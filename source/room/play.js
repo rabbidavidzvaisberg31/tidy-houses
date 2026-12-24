@@ -62,7 +62,7 @@ const base = process.argv[3] || 'http://localhost:8123/';
     await p.tap('#tr'); await W(500); d = await dbg(); ok('turns', Math.abs(at(d, 'sofa').yaw) > .2, at(d, 'sofa').yaw);
     await p.tap('#cp'); await W(600); d = await dbg(); ok('copy', d.items.filter(x => x.id === 'sofa').length === 2);
     await p.tap('button:has-text("Remove")'); await W(600); d = await dbg(); ok('take out', d.items.length === 2);
-    await tap(a.x, a.y); await p.tap('#tip'); await W(500); st = await saved(); ok('tips over', Math.abs(st.i[1][5][0]) > .4, JSON.stringify(st.i[1][5]));
+    await tap(a.x, a.y); await p.tap('#tip'); await W(300); await p.tap('#tipq'); await W(500); await p.tap('#dx'); st = await saved(); ok('tips over', Math.abs(st.i[1][5][0]) > .4, JSON.stringify(st.i[1][5]));
     a = at(await dbg(), 'teddy'); s = at(d, 'sofa'); await drag([a.x, a.y], [s.x + 30, s.y + 10]); d = await dbg(); ok('armchair can be stacked on the sofa', at(d, 'teddy').p === 1, JSON.stringify(at(d, 'teddy').pos));
     await p.tap('#pile'); await W(2500); for (let i = 0; i < 90 && (await dbg()).need; i++) await W(300); await W(6000); await W(1500); d = await dbg(); const P = d.items.filter(x => x.u > 2), ys = P.map(x => x.pos[1]);
     ok('pile of 24', P.length >= 24); ok('pile heaps up', Math.max(...ys) > .12 && P.some(x => x.p > 2), Math.max(...ys).toFixed(2) + ' high, ' + P.filter(x => x.p > 2).length + ' (still loading: ' + d.need + ')' + ' resting on others; highest: ' + JSON.stringify(P.sort((a, b) => b.pos[1] - a.pos[1]).slice(0, 3).map(x => [x.u, x.id, x.p, x.wl, x.pos[1]])));
@@ -75,6 +75,57 @@ const base = process.argv[3] || 'http://localhost:8123/';
     await p.tap('#room'); await p.tap('#floors button:nth-child(4)'); await W(700); await p.tap('#walls button:nth-child(8)'); await W(500); st = await saved(); ok('wall and floor change', st.f === 3 && st.w === '#3e4c5b');
     await p.tap('#empty'); await W(700); ok('empty room', (await dbg()).items.length === 0); await p.tap('#undo'); await W(1500); ok('undo brings it back', (await dbg()).items.length === 26);
     await p.tap('#fb'); await p.tap('[data-k=look] button:nth-child(4)'); await p.fill('#note', 'test'); await p.tap('#fc'); await W(300); ok('feedback', /Copied|Copy the text/.test(await p.textContent('#fc')));
+  }
+  if (only === 'mir2') {   // a second apple stands, hidden behind the wall, exactly where the first one's reflection belongs
+    const { execFileSync } = require('child_process'); const zp = -2.7 + .0148;
+    for (const [ax, ay, az, v] of [[-2.6, 1.35, -1.5, { yaw: .25, pitch: .02, dist: 2.2, t: [-2.35, 1.4, -2.6] }], [-2.0, 1.5, -1.3, { yaw: -.3, pitch: .12, dist: 2, t: [-2.4, 1.4, -2.6] }], [-2.6, 1.2, .5, { yaw: .1, pitch: -.05, dist: 1.6, t: [-2.4, 1.4, -2.6] }]]) {
+      await p.goto('about:blank').catch(() => {}); await p.goto(base); await ready(); await p.evaluate(s => G.call('load', s), { i: [it(1, 'mirr', -2.4, 1.4, -2.7, 0, 0), it(2, 'apple', ax, ay, az), it(3, 'apple', ax, ay, 2 * zp - az)], w: '#efece6', f: 0 }); await calm(); await view(v); await W(700); const d = await dbg(), e = d.items.find(x => x.u === 3), real = d.items.find(x => x.u === 2);
+      await p.screenshot({ path: S + 'mm.png' }); const c = JSON.parse(execFileSync('python3', ['-c', `
+from PIL import Image;import numpy as np,json
+a=np.asarray(Image.open('${S}mm.png').convert('RGB')).astype(float);m=(a[...,0]>a[...,1]*1.9)&(a[...,0]>60);y,x=np.nonzero(m);k=np.hypot(x-${e.x},y-${e.y})<45;x,y=x[k],y[k]
+print(json.dumps([float(x.min()+x.max())/2,float(y.min()+y.max())/2,int(len(x))]) if len(x) else '[0,0,0]')`]).toString());
+      ok('reflection is where it belongs', c[2] > 20 && Math.hypot(c[0] - e.x, c[1] - e.y) < 3, `off by ${Math.hypot(c[0] - e.x, c[1] - e.y).toFixed(1)} px (${c[2]} red pixels)`); }
+  }
+  if (only === 'mir') {   // mirrors: a marker's reflection must appear where geometry says it should
+    await open({ i: [it(1, 'mirr', -2.45, 1.4, -2.7, 0, 0), it(2, 'mirg', 1.9, 1.5, -2.7, 0, 0), it(3, 'mirf', .2 + 2.5, 0, -1.2, -1.1), it(4, 'sofav', .3, 0, 1.4, Math.PI), it(5, 'ptree', -1.6, 0, .6), it(6, 'bookr', 1.2, 0, -.6)], w: '#efece6', f: 0 });
+    await calm(); await view({ yaw: -.15, pitch: .08, dist: 2.6, t: [1.6, 1.25, -2.4] }); await W(900); await p.screenshot({ path: S + 'm1.png' });
+    await view({ yaw: .5, pitch: .1, dist: 2.4, t: [-2.2, 1.2, -2.4] }); await W(900); await p.screenshot({ path: S + 'm2.png' });
+    await view({ yaw: -.8, pitch: .1, dist: 2.6, t: [2.4, .9, -1.4] }); await W(900); await p.screenshot({ path: S + 'm3.png' });
+  }
+  if (only === 'lit') {
+    await p.goto(base); await ready(); await calm(); await p.tap('#light'); await W(500); const names = await p.$$eval('#tod button', b => b.map(x => x.textContent));
+    for (const [i, n] of names.entries()) { await p.tap(`#tod button:nth-child(${i + 1})`); await W(1300); await p.screenshot({ path: S + 'l' + i + '.png' }); }
+    let d = await dbg(); ok('night turns the lamps on', d.lit >= 3, d.lit + ' lamps'); let st = await saved(); ok('time of day is saved', st.l && st.l.t === 1);
+    await p.tap('#lall'); await W(800); d = await dbg(); ok('all lamps off', d.lit === 0); await p.tap('#lall'); await W(700);
+    await p.tap('#lx'); await W(400); d = await dbg(); const f = at(d, 'flamp'); await tap(f.x, f.y - 47); d = await dbg(); const on = d.lit; const vis = await p.isVisible('#lamp'); if (vis) await p.tap('#lamp'); await W(800); d = await dbg(); ok('one lamp has its own switch', vis && d.lit === on - 1, on + ' -> ' + d.lit);
+    await p.tap('#undo'); await W(900); ok('undo turns it back on', (await dbg()).lit === on);
+  }
+  if (only === 'lit2') {
+    await open({ i: [it(1, 'tlamp', 0, 0, 0).concat(1), it(2, 'flamp', 1, 0, -1).concat(0)], w: '#efece6', f: 0, l: { t: 1, b: .2, w: -.4, k: 1 } }); let d = await dbg(); ok('only the lamp left on is on', d.lit === 1, d.lit); await p.tap('#light'); await W(300);
+    ok('sliders show the saved light', await p.$eval('#l_w', e => +e.value) === -.4); await p.evaluate(() => { const e = document.getElementById('l_b'); e.value = -.5; e.dispatchEvent(new Event('input')); e.dispatchEvent(new Event('change')); }); await W(600); await p.reload(); await ready(); await W(900); const st = await saved(); ok('light is kept after reload', st.l.t === 1 && st.l.b === -.5 && (await dbg()).lit === 1, JSON.stringify(st.l));
+  }
+  if (only === 'rot') {
+    await open({ i: [it(1, 'booktall', 0, 0, -2.5), it(2, 'cbin', 1, 0, -1.6), it(3, 'apple', 1, .01, -1.6, 0, -1, 2), it(4, 'frame_sea', -1.9, 1.6, -2.7, 0, 0)], w: '#efece6', f: 0 }); await view({ yaw: .1, pitch: .3, dist: 4, t: [.2, .9, -1.8] });
+    let d = await dbg(), b = at(d, 'cbin'); await tap(b.x - 24, b.y + 8); await p.tap('#tip'); await W(400); ok('dials open', await p.isVisible('#dials'));
+    const dial = async (ax, px) => { const e = await (await p.$(`[data-ax=${ax}]`)).boundingBox(); const x = e.x + e.width / 2 - px / 2, y = e.y + e.height / 2; await T('touchStart', [[x, y]]); await W(80); for (let i = 1; i <= 6; i++) { await T('touchMove', [[x + px * i / 6, y]]); await W(70); } await T('touchEnd', []); await W(400); };
+    await dial('spin', 50); d = await dbg(); ok('spin 40 degrees', Math.abs(at(d, 'cbin').yaw - 40 * Math.PI / 180) < .03, at(d, 'cbin').yaw.toFixed(3));
+    await dial('tip', 75); d = await dbg(); b = at(d, 'cbin'); ok('tip to any angle (60)', Math.abs(b.up[1] - .5) < .03, b.up.map(v => v.toFixed(2)).join()); ok('still rests on the floor', Math.abs(b.low) < .004, b.low);
+    const a = at(d, 'apple'); ok('what is inside turns with it', Math.hypot(...a.up.map((v, i) => v - b.up[i])) < .01);
+    await dial('roll', -62); d = await dbg(); b = at(d, 'cbin'); ok('roll as well', Math.abs(b.low) < .004 && b.up.every(v => Math.abs(v) < .999), b.up.map(v => v.toFixed(2)).join()); await p.screenshot({ path: S + 'r1.png' });
+    await p.tap('#strt'); await W(400); d = await dbg(); ok('straighten', at(d, 'cbin').up[1] > .9999);
+    await dial('tip', 225); d = await dbg(); ok('upside down snaps square', at(d, 'cbin').up[1] < -.9999, at(d, 'cbin').up[1]); await p.tap('#dx');
+    let f = at(d, 'frame_sea'); await tap(f.x, f.y); await p.tap('#tip'); await W(300); await dial('roll', 38); d = await dbg(); f = at(d, 'frame_sea'); ok('picture tilts on the wall', f.wl === 0 && Math.abs(f.up[1] - Math.cos(30 * Math.PI / 180)) < .03, f.up.map(v => v.toFixed(2)).join());
+    b = at(d, 'cbin'); await p.tap('#dx'); await drag([b.x - 24, b.y + 6], [b.x - 60, b.y + 40]); d = await dbg(); ok('keeps its angle when dragged', at(d, 'cbin').up[1] < -.99);
+  }
+  if (only === 'peg') {
+    await open({ i: [it(1, 'peg', -.5, 1.5, -2.7, 0, 0), it(2, 'hooks', .75, 1.6, -2.7, 0, 0), it(3, 'hook', 1.5, 1.6, -2.7, 0, 0)], w: '#b7c4cb', f: 1 }); await view({ yaw: 0, pitch: .22, dist: 3, t: [.2, 1.1, -2.6] });
+    let d = await dbg(); const P = at(d, 'peg'), H = at(d, 'hooks'), K = at(d, 'hook'), s = 700 / 2.7 * .62;
+    const scale = (H.x - P.x) / 1.25; const X = (o, dx, dy) => [o.x + dx * scale, o.y - dy * scale + 26];
+    const go = [['hat', 'hat', X(P, -.35, .15)], ['headphones', 'phones', X(P, -.15, .15)], ['watch', 'watch', X(P, .25, .15)], ['mug', 'mug', X(P, .35, .15)], ['tote', 'tote', X(H, -.28, 0)], ['camera', 'cam', X(H, 0, 0)], ['gloves', 'gloves', X(H, .28, 0)], ['ukulele', 'uke', X(K, 0, 0)]];
+    for (const [q, id, to] of go) await place(q, id, to);
+    d = await dbg(); for (const [, id] of go) { const x = at(d, id); ok(id + ' hangs', x && x.p > 0 && x.p < 4 && x.wl === 0, x && JSON.stringify([x.p, x.pos.map(v => +v.toFixed(2)), x.up.map(v => +v.toFixed(1))])); }
+    await p.tap('#clr'); await tap(60, 130); await W(300); await p.screenshot({ path: S + 'p1.png' });
+    const h = at(d, 'hat'); await drag([h.x, h.y], [h.x + 60, 474]); d = await dbg(); const h2 = at(d, 'hat'); ok('hat off the peg sits upright again', h2.p === 0 && h2.wl < 0 && h2.up[1] > .99, JSON.stringify([h2.p, h2.wl, h2.up])); await drag([h2.x, h2.y], [P.x - .25 * scale, P.y - .15 * scale]); d = await dbg(); ok('and hangs again', at(d, 'hat').p === 1, JSON.stringify([h2, at(d, 'hat')])); await p.screenshot({ path: S + 'p2.png' });
   }
   console.log(only, 'errors:', [...new Set(er)].join('|') || 'none'); await b.close();
 })().catch(e => { console.error('CRASH', e.message); process.exit(1); });

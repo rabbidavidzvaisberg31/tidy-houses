@@ -12,6 +12,8 @@ A 3D organizing game to try in the browser on iPhone and iPad. Four houses, thre
 
 A sandbox: one realistic room, 171 things to put in it, no goals and no score. Search or browse, drag things anywhere, stack them, hang them, fill bins and shelves, or dump a pile and sort it (or not). The room is saved on the player's own device.
 
+Mirrors show true reflections, the light can be set (time of day, brightness, warmth, each lamp), things turn on all three axes, and small things turn themselves to hang properly on hooks and pegs.
+
 - `room/` is the finished page. Each item is downloaded the first time it is used.
 - `source/room/` builds it: `get.py` and `gettex.py` download models and textures, `conv.py`, `mats.py` and `room.py` prepare them, `make.py` models the modern furniture and organizers, and `build.sh` packs the Godot project.
 - Scanned models, textures and sky photos are from [Poly Haven](https://polyhaven.com) (CC0).

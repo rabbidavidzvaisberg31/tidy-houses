@@ -1,15 +1,17 @@
 uniform sampler3D grid : filter_linear, repeat_disable;
 uniform sampler2D atlas : filter_linear, repeat_disable;
 uniform sampler2D smap : filter_nearest, repeat_disable;
-uniform mat4 sunm; uniform vec3 sund; uniform vec3 sunc; uniform vec3 rsize; uniform vec3 gdim; uniform vec3 c0; uniform float expo=0.43; uniform float bk=1.0;
-vec3 tone(vec3 x){ x*=expo; x=max(mix(vec3(dot(x,vec3(0.3,0.59,0.11))),x,1.10),vec3(0.0)); x=(x*(2.51*x+0.03))/(x*(2.43*x+0.59)+0.14); x=clamp(x,0.0,1.0); return mix(12.92*x,1.055*pow(x,vec3(0.41667))-0.055,step(0.0031308,x)); }
+uniform mat4 sunm; uniform vec3 sund; uniform vec3 sunc; uniform vec3 rsize; uniform vec3 gdim; uniform vec3 c0; uniform float expo=0.43; uniform vec3 wb=vec3(1.0); uniform vec3 dayc=vec3(1.0); uniform vec3 lampa=vec3(0.0);
+uniform int ln=0; uniform vec4 lpos[8]; uniform vec3 lcol[8]; uniform vec3 ldir[8]; uniform vec3 lrt[4]; uniform vec3 lup[4];
+uniform sampler2D ls0 : filter_nearest, repeat_disable; uniform sampler2D ls1 : filter_nearest, repeat_disable; uniform sampler2D ls2 : filter_nearest, repeat_disable; uniform sampler2D ls3 : filter_nearest, repeat_disable; uniform float bk=1.0;
+vec3 tone(vec3 x){ x*=expo*wb; x=max(mix(vec3(dot(x,vec3(0.3,0.59,0.11))),x,1.10),vec3(0.0)); x=(x*(2.51*x+0.03))/(x*(2.43*x+0.59)+0.14); x=clamp(x,0.0,1.0); return mix(12.92*x,1.055*pow(x,vec3(0.41667))-0.055,step(0.0031308,x)); }
 vec3 lin(vec3 c){ return pow(c,vec3(2.2)); }
 vec3 amb(vec3 p, vec3 n){
 	vec3 q=clamp((p+vec3(rsize.x*0.5,0.0,rsize.z*0.5))/rsize,0.5/gdim,1.0-0.5/gdim); vec3 n2=n*n;
 	vec3 b=vec3(n.x<0.0?1.0:0.0,n.y<0.0?3.0:2.0,n.z<0.0?5.0:4.0);
-	return texture(grid,vec3(q.xy,(q.z+b.x)/6.0)).rgb*n2.x+texture(grid,vec3(q.xy,(q.z+b.y)/6.0)).rgb*n2.y+texture(grid,vec3(q.xy,(q.z+b.z)/6.0)).rgb*n2.z;
+	return lampa+dayc*(texture(grid,vec3(q.xy,(q.z+b.x)/6.0)).rgb*n2.x+texture(grid,vec3(q.xy,(q.z+b.y)/6.0)).rgb*n2.y+texture(grid,vec3(q.xy,(q.z+b.z)/6.0)).rgb*n2.z);
 }
-vec3 lvl(vec2 uv, vec4 r){ return texture(atlas,(r.xy+clamp(uv*r.zw,vec2(0.6),r.zw-0.6))/vec2(512.0,320.0)).rgb; }
+vec3 lvl(vec2 uv, vec4 r){ vec3 c=texture(atlas,(r.xy+clamp(uv*r.zw,vec2(0.6),r.zw-0.6))/vec2(512.0,320.0)).rgb; return c*dayc+min(c,vec3(1.2))*lampa; }
 vec3 refl(vec3 p, vec3 r, float rough){
 	vec3 h=vec3(rsize.x*0.5,rsize.y,rsize.z*0.5); vec3 lo=vec3(-h.x,0.0,-h.z); vec3 s=sign(r)*max(abs(r),vec3(1e-4));
 	vec3 t=max((h-p)/s,(lo-p)/s); vec3 d=normalize(p+s*max(min(t.x,min(t.y,t.z)),0.0)-c0);
@@ -27,16 +29,29 @@ float shadow(vec3 p, vec3 n, vec2 fc){
 	for(int i=0;i<10;i++){ float r=sqrt((float(i)+0.5)/10.0)*0.0024; float t=a+float(i)*2.39996; o+=step(z,dep(s.xy+r*vec2(cos(t),sin(t)))); }
 	return o/10.0;
 }
+vec3 ltap(int i, vec2 u){ if(i==0) return textureLod(ls0,u,0.0).rgb; if(i==1) return textureLod(ls1,u,0.0).rgb; if(i==2) return textureLod(ls2,u,0.0).rgb; return textureLod(ls3,u,0.0).rgb; }
+float lshadow(int i, vec3 p, vec2 fc){
+	vec3 d=p-lpos[i].xyz; float z=dot(d,ldir[i]); if(z<0.02) return 1.0; vec2 u=vec2(dot(d,lrt[i]),-dot(d,lup[i]))/(z*2.1445)*0.5+0.5; vec2 e=min(u,1.0-u); float k=clamp(min(e.x,e.y)*14.0,0.0,1.0); if(k<=0.0) return 1.0;
+	float w=length(d)/12.0-0.0022; float a=ign(fc)*6.2831853; float o=0.0;
+	for(int j=0;j<6;j++){ float r=sqrt((float(j)+0.5)/6.0)*0.007; float t=a+float(j)*2.39996; o+=step(w,dot(ltap(i,u+r*vec2(cos(t),sin(t))),vec3(1.0,1.0/255.0,1.0/65025.0))); }
+	return mix(1.0,o/6.0,k);
+}
 vec3 bump(vec3 n, vec3 p, vec2 uv, vec2 t){
 	vec3 a=dFdx(p),b=dFdy(p); vec2 c=dFdx(uv),d=dFdy(uv); vec3 bp=cross(b,n),ap=cross(n,a); vec3 T=bp*c.x+ap*d.x,B=bp*c.y+ap*d.y;
 	float k=inversesqrt(max(max(dot(T,T),dot(B,B)),1e-20)); float z=sqrt(max(1.0-dot(t,t),0.05)); return normalize(T*k*t.x-B*k*t.y+n*z);
 }
-vec3 lit(vec3 alb, float metal, float rough, float ao, vec3 n, vec3 ng, vec3 p, vec3 v, vec3 irr, float fuzz, vec2 fc, float kspec){
+vec3 lit(vec3 alb, float metal, float rough, float ao, vec3 n, vec3 ng, vec3 p, vec3 v, vec3 irr, float fuzz, vec2 fc, float kspec, float ksun){
 	float nv=clamp(dot(n,v),0.02,1.0); vec3 f0=mix(vec3(0.04),alb,metal); vec4 r=rough*vec4(-1.0,-0.0275,-0.572,0.022)+vec4(1.0,0.0425,1.04,-0.04); float a4=min(r.x*r.x,exp2(-9.28*nv))*r.x+r.y; vec2 ab=vec2(-1.04,1.04)*a4+r.zw;
 	vec3 fs=f0*ab.x+ab.y; float so=clamp(pow(nv+ao,exp2(-16.0*rough-1.0))-1.0+ao,0.0,1.0);
 	ao=pow(ao,1.35); vec3 dif=alb*(1.0-metal)*irr*mix(vec3(ao),vec3(1.0),alb*(1.0-ao)*0.6*(1.0-metal));
 	vec3 sp=refl(p,reflect(-v,n),rough)*fs*so*kspec;
 	dif+=alb*irr*ao*fuzz*pow(1.0-nv,3.0)*0.9;
-	float nl=dot(n,sund); if(nl>0.0&&dot(ng,sund)>-0.1){ float s=shadow(p,ng,fc); if(s>0.0){ vec3 h=normalize(v+sund); float nh=max(dot(n,h),0.0); float al=max(rough*rough,0.02); float dn=nh*nh*(al*al-1.0)+1.0; float D=al*al/(3.1416*dn*dn); vec3 F=f0+(1.0-f0)*pow(1.0-max(dot(v,h),0.0),5.0); dif+=sunc*nl*s*(alb*(1.0-metal)*0.62+min(D*0.25/(max(nl,nv)*(1.0-al*0.5)+al*0.5),6.0)*F*kspec); } }
+	float nl=dot(n,sund); if(ksun>0.0&&sunc.r>0.0&&nl>0.0&&dot(ng,sund)>-0.1){ float s=shadow(p,ng,fc); if(s>0.0){ vec3 h=normalize(v+sund); float nh=max(dot(n,h),0.0); float al=max(rough*rough,0.02); float dn=nh*nh*(al*al-1.0)+1.0; float D=al*al/(3.1416*dn*dn); vec3 F=f0+(1.0-f0)*pow(1.0-max(dot(v,h),0.0),5.0); dif+=sunc*nl*s*(alb*(1.0-metal)*0.62+min(D*0.25/(max(nl,nv)*(1.0-al*0.5)+al*0.5),6.0)*F*kspec); } }
+	for(int i=0;i<8;i++){ if(i>=ln) break;   // lamps that are switched on
+		vec3 L=lpos[i].xyz-p; float d2=dot(L,L); L*=inversesqrt(max(d2,1e-6)); float q=dot(n,L); if(q<=0.0||dot(ng,L)<-0.1) continue;
+		float t=dot(-L,ldir[i]); float k=1.0/(d2+0.05); if(lpos[i].w>1.5) k*=mix(0.42,1.0,smoothstep(0.45,0.78,abs(t))); else if(lpos[i].w>0.5) k*=smoothstep(0.12,0.62,t);
+		if(k*lcol[i].r<0.004) continue; if(i<4) k*=lshadow(i,p+ng*0.02,fc);
+		vec3 h=normalize(v+L); float nh=max(dot(n,h),0.0); float al=max(rough*rough,0.06); float dn=nh*nh*(al*al-1.0)+1.0; float D=al*al/(3.1416*dn*dn); vec3 F=f0+(1.0-f0)*pow(1.0-max(dot(v,h),0.0),5.0);
+		dif+=lcol[i]*k*q*(alb*(1.0-metal)*mix(ao,1.0,0.5)+min(D*0.25/(max(q,nv)*(1.0-al*0.5)+al*0.5),4.0)*F*kspec); }
 	return dif+sp;
 }

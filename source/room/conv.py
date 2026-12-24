@@ -248,6 +248,9 @@ def build(c):
             o=0;fs=[]
             for p in l:fs.append(p['F']+o);o+=len(p['P'])
             src.append(dict(mat=mt,F=np.concatenate(fs),**{a:np.concatenate([p[a] for p in l]) for a in 'PNUC'}))
+        if id=='mirg':   # the glass becomes a real mirror
+            p=src[0];F=p['F'];P=p['P'];n=np.cross(P[F[:,1]]-P[F[:,0]],P[F[:,2]]-P[F[:,0]]);ar=np.linalg.norm(n,axis=1);n/=ar[:,None]+1e-12;z=P[F][:,:,2].mean(1);fr=n[:,2]>.99;z0=z[fr][np.argmax(ar[fr])];gl=fr&(abs(z-z0)<.0012)&(ar>.0004);print('glass faces',gl.sum(),'area',ar[gl].sum()/2)
+            f=F[gl];use,inv=np.unique(f,return_inverse=True);N=np.zeros((len(use),3));N[:,2]=1;src=[dict(p,F=F[~gl]),dict(mat='mirror',F=inv.reshape(-1,3),P=P[use],N=N,U=P[use][:,:2],C=np.ones((len(use),3)))]
     P=np.concatenate([p['P'] for p in src]);lo,hi=P.min(0),P.max(0);sh=np.zeros(3)
     if kind=='w':sh=-np.array([(lo[0]+hi[0])/2,(lo[1]+hi[1])/2,lo[2]])
     elif kind=='c':sh=-np.array([(lo[0]+hi[0])/2,hi[1],(lo[2]+hi[2])/2])
