@@ -1,5 +1,5 @@
 // node house.js nav|walk|paint|open|keep [url]   plays the beach house with finger touches
-const src=require('fs').readFileSync(__dirname+'/play.js','utf8');const head=src.slice(src.indexOf("const { chromium }"),src.indexOf("  if (only === 'a')")).replace("?house=room'","'");
+const src=require('fs').readFileSync(__dirname+'/play.js','utf8');let head=src.slice(src.indexOf("const { chromium }"),src.indexOf("  if (only === 'a')")).replace("?house=room'","'");
 const body=`
   const seed=async(i,s={})=>{await p.addInitScript(r=>{if(!sessionStorage.x){sessionStorage.x=1;localStorage.setItem('house.beach',JSON.stringify(r));localStorage.setItem('house.seen','1')}},{i,s});await p.goto(base);await ready();await calm();await W(900)};
   const sv=()=>p.evaluate(()=>JSON.parse(localStorage['house.beach']));const label=()=>p.textContent('#where');const close=()=>p.evaluate(()=>{document.getElementById('min').click()});
@@ -16,7 +16,7 @@ const body=`
     await p.evaluate(()=>G.call('hop',{r:0}));await W(500);const seen=new Set();for(let k=0;k<6;k++){await p.keyboard.down('ArrowRight');await W(1500);await p.keyboard.up('ArrowRight');const g=await dbg();seen.add(g.cur);console.log('   ',g.cur,g.mode,JSON.stringify(g.view))}ok('keys walk through a doorway into another room',seen.size>1,[...seen].join());
     await p.evaluate(()=>G.call('hop',{r:6}));await W(700);a=await pos();await tap(350,640);await W(2600);b=await pos();ok('tap the floor walks there',Math.hypot(a.x-b.x,a.z-b.z)>.25,JSON.stringify([a,b]));await p.tap('#walk');await W(900);ok('stop walking',(await dbg()).mode==='orbit'&&await p.$eval('#joy',e=>e.hidden))}
   if(only==='paint'){await seed([it(1,'kbase',5,0,-2.6),it(2,'kbase2',5.9,0,-2.6),it(3,'mirr',9,1.6,-1,-Math.PI/2,3),it(4,'sofa',1,0,-2)]);await p.evaluate(()=>G.call('hop',{r:1}));await W(700);
-    await p.tap('#paint');await W(700);await p.screenshot({path:S+'paint.png'});ok('every kind of finish',await p.$$eval('#ptab button',a=>a.length)===7);
+    await p.tap('#paint');await W(700);await p.screenshot({path:S+'paint.png'});ok('every kind of finish',await p.$$eval('#ptab button',a=>a.length)===8);
     await p.tap('#ptab [data-g=Tile]');await p.tap('#pfin button:nth-child(2)');await W(900);const f=await p.$eval('#pfin [aria-pressed=true]',e=>e.dataset.f);await tap(200,170);let s=await sv();const k=Object.keys(s.s);ok('one wall tiled',k.length===1&&s.s[k[0]][0]===f,JSON.stringify(s.s));
     await p.tap('#pall [data-a="1"]');await W(300);await tap(200,170);s=await sv();ok('whole room: four walls',Object.values(s.s).filter(v=>v[0]===f).length===4);
     await p.tap('#ptab [data-g=Wood]');await W(900);const w=await p.$eval('#pfin [aria-pressed=true]',e=>e.dataset.f);let d=await dbg(),c=at(d,'kbase');await tap(c.x,c.y);s=await sv();ok('all cabinets in the room',[1,2].every(u=>{const o=(s.i.find(x=>x[0]===u)[9])||{};return Object.values(o).some(v=>v[0]===w)})&&!s.i.find(x=>x[0]===4)[9],JSON.stringify(s.i.map(x=>x[9])));await W(700);await p.screenshot({path:S+'paint2.png'});
@@ -29,7 +29,7 @@ const body=`
     let d=await dbg();await p.evaluate(()=>G.call('hop',{r:0}));await W(500);await view({yaw:-1.2,pitch:.55,dist:7.5,t:[2.4,.6,-2.4]});d=await dbg();const t=at(d,'coffee');await p.evaluate(()=>{});await drag([t.x,t.y],[t.x+230,t.y-20],14);d=await dbg();const q=at(d,'coffee');ok('furniture moves with a drag',Math.hypot(q.pos[0]-t.pos[0],q.pos[2]-t.pos[2])>.3,JSON.stringify([t.pos,q.pos,t.r,q.r]));
     await p.tap('#where');await W(400);ok('two houses',await p.$$eval('#hl button',a=>a.length)===2);await p.tap('#hl [data-h=room]');await W(1500);await ready();await calm();d=await dbg();ok('old room opens with its things',d.items.length===1&&d.items[0].id==='pouf');await p.screenshot({path:S+'oldroom.png'});
     await p.tap('#where');await W(400);await p.tap('#hl [data-h=beach]');await W(1500);await ready();await calm();d=await dbg();ok('beach house kept its changes',d.items.length===3&&Math.abs(at(d,'coffee').pos[0]-q.pos[0])<.02);
-    await p.tap('#room');await W(300);await p.tap('#furn');await W(2500);d=await dbg();ok('start again furnished',d.items.length===205,d.items.length)}
+    await p.tap('#room');await W(300);await p.tap('#furn');await W(2500);d=await dbg();ok('start again furnished',d.items.length===272,d.items.length)}
   if(er.length)console.log('ERRORS',[...new Set(er)].join('\\n'));else ok('no errors',true);await b.close();
 })();`;
 require('module').prototype;eval(head+body);

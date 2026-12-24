@@ -1,10 +1,10 @@
 extends Node3D
 ## A room you can do anything in. The page (index.html) loads files and draws the menus; this file owns the 3D room.
-const LAMPS = {   # bulb position, kind of shade (0 bare, 1 solid, 2 fabric), strength, which way it points
+var LAMPS = {   # bulb position, kind of shade (0 bare, 1 solid, 2 fabric), strength, which way it points
 	"flamp": [Vector3(0, 1.37, 0), 2.0, 1.5], "arc": [null, 1.0, 2.6], "tlamp": [Vector3(0, 0.34, 0), 2.0, 0.8], "pend": [null, 1.0, 2.6], "globe": [Vector3(0, -0.8, 0), 0.0, 2.0],
 	"chand": [Vector3(0, -0.45, 0), 0.0, 2.6], "dlamp": [Vector3(0.013, 0.75, -0.2), 1.0, 1.1, Vector3(0, -0.94, -0.34)], "candle": [Vector3(0, 0.1, 0), 0.0, 0.09], "candst": [Vector3(0, 0.236, 0), 0.0, 0.09]}
-const GLOW = {"shade": 0.85, "glow": 3.0, "@globe0": 0.9, "@globe2": 3.0, "@chand1": 3.0, "@chand0": 0.7, "@dlamp1": 3.0}
-const MIRRORS = {"mirr": Vector3(0, 0, 1), "mirg": Vector3(0, 0, 1), "mirf": Vector3(0, 0.0998334, 0.9950042), "mirw": Vector3(0, 0, 1)}
+const GLOW = {"shade": 0.85, "glow": 3.0, "@globe0": 0.9, "@globe2": 3.0, "@chand1": 3.0, "@chand0": 0.7, "@dlamp1": 3.0, "neon": 0.8}
+var MIRRORS = {"mirr": Vector3(0, 0, 1), "mirg": Vector3(0, 0, 1), "mirf": Vector3(0, 0.0998334, 0.9950042), "mirw": Vector3(0, 0, 1)}
 const BOX = {"kdraw": [[0.0], 0.24, 0.3, [0.133, 0.463, 0.713]], "kdraw2": [[0.0], 0.39, 0.3, [0.133, 0.463, 0.713]], "vanity": [[-0.4, 0.4], 0.155, 0.26, [0.32, 0.59]], "fridge": [[0.0], 0.37, 0.36, [0.205]]}   # open drawers: middles, half width, cabinet front, floors
 const PULL = {"kdraw": [[0.1, 0.43, 0.42, 0.0], [0.43, 0.68, 0.30, 0.0], [0.68, 0.86, 0.18, 0.0]], "kdraw2": [[0.1, 0.43, 0.42, 0.0], [0.43, 0.68, 0.30, 0.0], [0.68, 0.86, 0.18, 0.0]], "vanity": [[0.29, 0.56, 0.28, 0.2], [0.56, 0.82, 0.16, 0.2]], "fridge": [[0.1, 0.64, 0.36, 0.0]]}   # drawers: from, to, how far they slide, only beyond this x
 # time of day: when, daylight, sun, sky, glow at the horizon, sun height and direction (degrees), how far your eyes adapt
@@ -39,7 +39,12 @@ func buf(k) -> PackedByteArray: return JavaScriptBridge.js_buffer_to_packed_byte
 func _js(args):
 	var d = JSON.parse_string(str(args[1])); wake = 30
 	match str(args[0]):
-		"defs": mats = d.mats; for c in d.cat: defs[c.id] = c
+		"defs":
+			mats = d.mats
+			for c in d.cat:
+				defs[c.id] = c
+				if c.has("l") and not LAMPS.has(c.id): LAMPS[c.id] = [Vector3(c.l[0], c.l[1], c.l[2]), float(c.l[3]), float(c.l[4])]
+				if c.has("mi"): MIRRORS[c.id] = Vector3(c.mi[0], c.mi[1], c.mi[2])
 		"room": _room(d)
 		"tex": _tex(d)
 		"asset": _asset(d)
@@ -62,6 +67,8 @@ func _js(args):
 		"desel": _select(0)
 		"brush": brush = d if d.has("f") else null
 		"open": _open()
+		"size": _resize(d.id)
+		"scheme": _scheme(d)
 		"walk": _walk(d.on)
 		"stick": stick = Vector2(d.x, d.y); goal = null
 		"over": _over(d.on)
@@ -203,7 +210,7 @@ func _dress(it):
 	for c in it.n.get_children(): c.queue_free()
 	var a = assets[it.id]; var mi = MeshInstance3D.new(); mi.mesh = a.mesh; var lf = []; it.n.add_child(mi); var solid = false; var tinted = false
 	for i in a.mats.size():
-		var nm = a.mats[i]; var main = nm == _main(a.mats, it.id); mi.set_surface_override_material(i, _mat(it.f[nm][0] if it.f.has(nm) and not nm.begins_with("@") else nm, it.f[nm][1] if it.f.has(nm) else it.t if main or (it.id in ["bed", "bedt"] and nm in ["linen", "velvet"]) else null, it.on)); lf.append(nm.trim_prefix("@").trim_suffix("!") if nm.ends_with("!") else null)
+		var nm = a.mats[i]; var main = nm == _main(a.mats, it.id) or (nm.begins_with("@") and not nm.ends_with("!") and _main(a.mats, it.id).begins_with("@")); mi.set_surface_override_material(i, _mat(it.f[nm][0] if it.f.has(nm) and not nm.begins_with("@") else nm, it.f[nm][1] if it.f.has(nm) else it.t if main or (it.id in ["bed", "bedt", "canop"] and nm in ["linen", "velvet"]) else null, it.on)); lf.append(nm.trim_prefix("@").trim_suffix("!") if nm.ends_with("!") else null)
 		if not (mats.has(nm) and mats[nm].has("glass")): solid = true
 	it.mi = mi
 	if solid:
@@ -217,7 +224,9 @@ func _dress(it):
 		var q2 = MeshInstance3D.new(); var pm2 = PlaneMesh.new(); pm2.size = Vector2.ONE; q2.mesh = pm2; var m2 = m.duplicate(); m2.set_shader_parameter("t", blob); q2.material_override = m2; q2.top_level = true; it.n.add_child(q2); it.sh2 = q2
 	_place(it); sm_dirty = 2
 func _main(ms, id):
+	if defs[id].has("mm") and defs[id].mm in ms: return defs[id].mm
 	for m in ["front", "linen", "velvet", "teddy", "knit", "cotton", "cord", "terry", "denim", "wool", "canvas", "enamel", "card", "ceramic", "white", "shade", "oak"]: if m in ms: return m
+	for m in ms: if not m.ends_with("!") and not m in ["glow", "neon", "led", "clear", "water", "mirror", "leafm", "petal", "soil"]: return m
 	return ms[0]
 func ext(it) -> AABB:   # box around the piece as it is turned, relative to its spot
 	var a = assets.get(it.id)
@@ -332,12 +341,12 @@ func _aim(it, sp: Vector2):   # put a piece where the finger points
 			if c != null: p = b.n.global_transform * c
 		elif h.n.y < 0.6: p = h.p - h.n * 0.03; p = _down(Vector3(p.x, h.p.y + 0.25, p.z), skip).p
 	else: p = w.p; if w.w < 4: p.y = 0.0
-	if on == 0 and w.w < 4 and w.w != was and defs[it.id].g in ["Seating", "Storage", "Tables", "Beds", "Electronics", "Kitchen", "Bathroom"] and last_wall != w.w: it.yaw = WY[w.w]; last_wall = w.w; _place(it)
+	if on == 0 and w.w < 4 and w.w != was and defs[it.id].g in ["Seating", "Storage", "Tables", "Beds", "Electronics", "Kitchen", "Bathroom", "Kids"] and last_wall != w.w: it.yaw = WY[w.w]; last_wall = w.w; _place(it)
 	var y0 = p.y; p = _clamp(it, p)
 	if on == 0: p.y = 0.0
-	if it.k == "f" and it.id.begins_with("rug") == false and on == 0:
+	if it.k == "f" and defs[it.id].g != "Rugs" and on == 0:
 		var dn = _down(Vector3(p.x, 0.06, p.z), skip)
-		if dn.u and items[dn.u].id.begins_with("rug"): p.y = dn.p.y; on = dn.u
+		if dn.u and defs[items[dn.u].id].g == "Rugs": p.y = dn.p.y; on = dn.u
 	if absf(p.y - y0) > 0.4 and on: p.y = y0
 	p.y -= ext(it).position.y; it.p = on; it.n.position = p
 func _drawer(it, u, o, d) -> Variant:   # over an open drawer: aim inside it, clear of the rims and handles
@@ -701,7 +710,7 @@ func _process(dt):
 			fpsn = 0; fpst = 0.0
 	else: fpsn = 0; fpst = 0.0
 func _thumb(d):
-	thumb = true; cam.cull_mask = 1; get_viewport().disable_3d = false; cam.projection = Camera3D.PROJECTION_PERSPECTIVE; sel_q.visible = false; env.background_color = Color("#f3f1ed"); sky.visible = false
+	thumb = true; cam.cull_mask = 1; get_viewport().disable_3d = false; cam.projection = Camera3D.PROJECTION_PERSPECTIVE; sel_q.visible = false; env.background_color = Color("#a79f94") if defs[d.id].g == "Lamps" else Color("#f3f1ed"); sky.visible = false
 	for e in SH: e.n.visible = false
 	for u in items: items[u].n.queue_free()
 	items = {}; var it = _new(d.id, null); await get_tree().process_frame
@@ -816,6 +825,7 @@ const RAILS = ["rail", "wardr", "wardr_o", "closet"]
 const PEGS = {"wardr": [[Vector3(-0.4, 1.79, 0), Vector3(-0.27, 1.79, 0), Vector3(-0.14, 1.79, 0), Vector3(0, 1.79, 0), Vector3(0.13, 1.79, 0), Vector3(0.26, 1.79, 0), Vector3(0.39, 1.79, 0)], -9.0], "wardr_o": [[Vector3(-0.4, 1.79, 0), Vector3(-0.27, 1.79, 0), Vector3(-0.14, 1.79, 0), Vector3(0, 1.79, 0), Vector3(0.13, 1.79, 0), Vector3(0.26, 1.79, 0), Vector3(0.39, 1.79, 0)], -9.0],
 	"closet": [[Vector3(-0.78, 1.71, 0), Vector3(-0.67, 1.71, 0), Vector3(-0.56, 1.71, 0), Vector3(-0.45, 1.71, 0), Vector3(-0.36, 1.71, 0), Vector3(0.36, 1.71, 0), Vector3(0.45, 1.71, 0), Vector3(0.56, 1.71, 0), Vector3(0.67, 1.71, 0), Vector3(0.78, 1.71, 0)], -9.0], "hook": [[Vector3(0, 0.006, 0.04)], 0.0], "hooks": [[Vector3(-0.28, 0.006, 0.058), Vector3(-0.14, 0.006, 0.058), Vector3(0, 0.006, 0.058), Vector3(0.14, 0.006, 0.058), Vector3(0.28, 0.006, 0.058)], 0.018],
 	"peg": [[Vector3(-0.35, 0.156, 0.062), Vector3(-0.25, 0.156, 0.062), Vector3(-0.15, 0.156, 0.062), Vector3(0.25, 0.156, 0.062), Vector3(0.35, 0.156, 0.062)], 0.022],
+	"halltr": [[Vector3(-0.36, 1.586, -0.15), Vector3(-0.18, 1.586, -0.15), Vector3(0, 1.586, -0.15), Vector3(0.18, 1.586, -0.15), Vector3(0.36, 1.586, -0.15)], -0.188],
 	"rail": [[Vector3(-0.465, 1.565, 0), Vector3(-0.335, 1.565, 0), Vector3(-0.205, 1.565, 0), Vector3(-0.075, 1.565, 0), Vector3(0.055, 1.565, 0), Vector3(0.185, 1.565, 0), Vector3(0.315, 1.565, 0), Vector3(0.445, 1.565, 0)], -9.0]}
 func _strap(it, s: Vector3):   # hang by the far end of a strap that lies in direction s
 	var e = -s
@@ -827,6 +837,7 @@ func _hang(it):   # [how it is turned against the wall, the spot on it that rest
 		"hat": return [flat, Vector3(0, 0.035, -0.078)]
 		"tote": return [Basis.IDENTITY, Vector3(0, 0.592, 0)]
 		"coat": return [Basis.IDENTITY, Vector3(0, 0.47, 0.035)]
+		"dress": return [Basis.IDENTITY, Vector3(0, assets[it.id].lo.y + assets[it.id].sp.y - 0.008, assets[it.id].lo.z + 0.045)]
 		"phones": return [Basis.IDENTITY, Vector3(0, 0.186, 0)]
 		"specs": return [Basis(Vector3.RIGHT, -PI / 2), Vector3(0, 0.038, 0.066)]
 		"watch": return [flat, Vector3(0, 0.004, -0.1)]
@@ -857,7 +868,7 @@ func _off_wall(it, host):   # sit in front of the board, not inside it
 	for v in assets[it.id].hull: back = minf(back, (it.n.position + b * v - host.n.global_position).dot(n))
 	it.n.position += n * clampf(PEGS[host.id][1] + 0.002 - back, 0.0, 0.055)
 func _to_peg(it, sp, skip) -> bool:
-	if not (it.k in "fh" or it.id == "coat") or not assets.has(it.id) or (it.k == "f" and not defs[it.id].g in ["Stuff", "Soft things", "Organizers", "Little things", "Plants"]): return false
+	if not (it.k in "fh" or it.id in ["coat", "dress"]) or not assets.has(it.id) or (it.k == "f" and not defs[it.id].g in ["Stuff", "Soft things", "Organizers", "Little things", "Plants", "Food", "Dishes", "Kids", "Bathroom"]): return false
 	var z = assets[it.id].sp; var mn = minf(z.x, minf(z.y, z.z))
 	if it.k == "f" and (maxf(z.x, maxf(z.y, z.z)) > 0.7 or mn > 0.3): return false
 	var best = 0.13; var pick = []
@@ -867,7 +878,7 @@ func _to_peg(it, sp, skip) -> bool:
 			var host = items[u]
 			if not PEGS.has(host.id) or u in skip or not host.has("mi") or host.mi.layers != 1: continue
 			var rail = host.id in RAILS; var n = host.n.global_basis.z
-			if (rail and not it.id in ["coat", "tote"]) or (not rail and (n.dot(r[1]) > -0.05 or absf(n.y) > 0.6)): continue
+			if (rail and not it.id in ["coat", "tote", "dress"]) or (not rail and (n.dot(r[1]) > -0.05 or absf(n.y) > 0.6)): continue
 			for q in PEGS[host.id][0]:
 				var g = host.n.global_transform * q; var t = (g - r[0]).dot(r[1]); var d = (g - r[0] - r[1] * t).length()
 				if t < 0.0 or d >= best: continue
@@ -924,3 +935,26 @@ func _open():
 		if not need.has(nx): need[nx] = []; js_g.need(nx)
 		need[nx].append(it.u)
 	emit("opened", {"o": not was}); _select(it.u); _changed()
+
+# ---------- rugs in other sizes, and dressing a room in one set of colors
+func _swap_to(it, nx):
+	it.id = nx; it.erase("eb")
+	if assets.has(nx): _dress(it)
+	else:
+		if not need.has(nx): need[nx] = []; js_g.need(nx)
+		need[nx].append(it.u)
+func _resize(id):
+	var it = items.get(sel)
+	if it == null or not defs.has(id) or it.id == id: return
+	_swap_to(it, id)
+	if assets.has(id): _place(it)
+	it.n.position = _clamp(it, it.n.position); _sel_box()
+	_select(it.u); _changed()
+func _scheme(d):   # c: {thing: color}, s: {surface: [finish, color]}
+	for u in d.c:
+		var it = items.get(int(u))
+		if it == null: continue
+		it.t = d.c[u]
+		if assets.has(it.id): it.f.erase(_main(assets[it.id].mats, it.id)); _dress(it)
+	for k in d.s: surf[k] = d.s[k]
+	_shell_look(); sm_dirty = 3; _changed()

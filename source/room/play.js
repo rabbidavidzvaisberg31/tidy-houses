@@ -126,5 +126,49 @@ print(json.dumps([float(x.min()+x.max())/2,float(y.min()+y.max())/2,int(len(x))]
     await p.tap('#clr'); await tap(60, 130); await W(300); await p.screenshot({ path: S + 'p1.png' });
     const h = at(d, 'hat'); await drag([h.x, h.y], [h.x + 60, 474]); d = await dbg(); const h2 = at(d, 'hat'); ok('hat off the peg sits upright again', h2.p === 0 && h2.wl < 0 && h2.up[1] > .99, JSON.stringify([h2.p, h2.wl, h2.up])); await drag([h2.x, h2.y], [P.x - .25 * scale, P.y - .15 * scale]); d = await dbg(); ok('and hangs again', at(d, 'hat').p === 1, JSON.stringify([h2, at(d, 'hat')])); await p.screenshot({ path: S + 'p2.png' });
   }
+  if (only === 'sort') {
+    await open({ i: [it(1, 'sofa', 0, 0, -2.1)], w: '#efece6', f: 0 }); await calm();
+    const chips = await p.$$eval('#chips button', a => a.map(x => x.textContent)); ok('new groups shown', ['Food', 'Dishes', 'Rugs', 'Kids', 'Lights and fans'].every(x => chips.includes(x)), chips.length);
+    for (const [q, w] of [['ceiling fan', 'fan5'], ['fridge food', 'eggs'], ['cereal', 'cereal'], ['hanging plant', 'hpoth'], ['plates', 'plates'], ['tv', 'tv'], ['bunk', 'bunk'], ['chandelier', 'chan2'], ['backpack', 'backpk'], ['runner', 'rugw'], ['round rug', 'rugr']]) { const r = await search(q); ok('search ' + q, r.includes(w), r.length + ': ' + r.slice(0, 4)); }
+    await search(''); await p.tap('[data-f]'); ok('sort window opens', await p.isVisible('#fl')); await p.waitForTimeout(200); await p.screenshot({ path: S + 'ps1.png' });
+    const pick = async (k, v) => { await p.tap(`#fbox [data-k=${k}][data-v="${v}"]`); await W(150); return p.textContent('#fgo'); };
+    const n1 = await pick('r', 'Kitchen'), n2 = await pick('y', 'Farmhouse'); ok('choices narrow the list', parseInt(n1.slice(5)) > parseInt(n2.slice(5)) && parseInt(n2.slice(5)) > 0, n1 + ' -> ' + n2);
+    await p.tap('#fgo'); await W(300); const row = await p.$$eval('#row button', a => a.map(x => x.dataset.id)); ok('list matches the count', row.length === parseInt(n2.slice(5)), row.join(' '));
+    await p.screenshot({ path: S + 'ps2.png' }); await p.tap('[data-x=y]'); await W(200); ok('X removes one choice', (await p.$$eval('#row button', a => a.length)) >= 50);
+    await p.tap('[data-f]'); await p.tap('#fclr'); await pick('p', 'Antique'); await pick('c', 'green'); await p.tap('#fgo'); await W(200); ok('period with color', (await p.$$('#row button')).length > 0 || /Nothing matches/.test(await p.textContent('#row')));
+    await p.tap('[data-f]'); await p.tap('#fclr'); await pick('o', 'big'); await p.tap('#fgo'); await W(200); const big = await p.$$eval('#row button', a => a.slice(0, 3).map(x => x.dataset.id)); ok('biggest first', !big.includes('mug'), big.join(' ')); 
+    await p.reload(); await ready(); await W(800); ok('sorting is remembered', (await p.$$eval('#row button', a => a.slice(0, 3).map(x => x.dataset.id))).join() === big.join());
+  }
+  if (only === 'rug') {
+    await open({ i: [it(1, 'rugw', 0, 0, -.8), it(2, 'coffee', 0, 0.014, -.8, 0, -1, 1), it(3, 'sofa', 0, 0, -2.2)], w: '#efece6', f: 0 }); await view({ yaw: 0, pitch: .75, dist: 5, t: [0, .2, -.8] }); await calm();
+    let d = await dbg(); { const k = at(d, 'rugw'); await tap(k.x - 130, k.y + 25); await W(300); await p.screenshot({ path: S + 'pr1.png' }); }
+    ok('sizes offered for a rug', await p.isVisible('#sizes') && (await p.$$('#sizes button')).length === 5, await p.textContent('#sizes')); await p.screenshot({ path: S + 'pr1.png' });
+    for (const [n, id] of [['Extra large', 'rugw4'], ['Runner', 'rugw5'], ['Small', 'rugw1']]) { await p.tap(`#sizes button:text-is("${n}")`); await calm(); d = await dbg(); ok(n, !!at(d, id) && d.sel === 1 && (await p.textContent('#sizes [aria-pressed=true]')) === n); await p.screenshot({ path: S + 'pr_' + id + '.png' }); }
+    d = await dbg(); ok('table stays put on it', Math.abs(at(d, 'coffee').pos[0]) < .02 && at(d, 'coffee').pos[1] < .03, JSON.stringify(at(d, 'coffee').pos));
+    await p.tap('#undo'); await W(900); d = await dbg(); ok('undo goes back a size', !!at(d, 'rugw5')); await p.reload(); await ready(); await calm(); ok('size kept after reload', !!at(await dbg(), 'rugw5'));
+  }
+  if (only === 'pal') {
+    await open({ i: [it(1, 'rugw', 0, 0, -.8), it(2, 'sofa', 0, 0, -2.1), it(3, 'pillow', -.5, .6, -2.0), it(4, 'coffm2', 0, 0.02, -.8), it(5, 'apple', 0, .5, -.8)], w: '#efece6', f: 0 }); await view({ yaw: 0, pitch: .4, dist: 5, t: [0, .5, -.8] }); await calm();
+    await p.screenshot({ path: S + 'pp0.png' }); await p.tap('#paint'); await W(500); await p.tap('#ptab [data-g=Palettes]'); await W(300); ok('palettes listed', (await p.$$('#pfin .pal')).length === 13);
+    await p.tap('#pfin [data-p="Navy and gold"]'); await W(200); await p.tap('#pmr'); await W(1200); await p.screenshot({ path: S + 'pp1.png' }); let s = await saved(); const t = id => s.i.find(x => x[1] === id)[2];
+    ok('room recolored', t('sofa') === '#3a4659' && s.s['living.0'][1] === '#eceae4', JSON.stringify(s.i.map(x => [x[1], x[2]]))); ok('scanned table and fruit left alone', !t('coffm2') && !t('apple'));
+    await p.tap('#ptx'); await W(300); await p.tap('#undo'); await W(900); s = await saved(); ok('one undo puts it all back', t('sofa') !== '#3a4659');
+    await search('armchair'); await (await p.$('#row button')).tap(); await calm(); ok('new things arrive in the palette', (await saved()).i.pop()[2] === '#3a4659', JSON.stringify((await saved()).i.pop().slice(1, 3)));
+    ok('house colors in the color row', (await p.$$('#tints [data-c]')).length > 6); await p.evaluate(() => { const e = document.getElementById('tany'); e.value = '#aa3377'; e.dispatchEvent(new Event('change')); }); await W(600); ok('any color works', (await saved()).i.pop()[2] === '#aa3377'); await p.screenshot({ path: S + 'pp2.png' });
+  }
+  if (only === 'eat') {
+    await open({ i: [it(1, 'fridge_o', -.3, 0, -2.25), it(2, 'halltr', 1.4, 0, -2.45)], w: '#efece6', f: 0 }); await view({ yaw: 0, pitch: .12, dist: 3.6, t: [.4, 1, -2.2] }); await calm(); let d = await dbg(); const f = at(d, 'fridge_o');
+    await place('eggs', 'eggs', [f.x - 10, f.y + 8]); d = await dbg(); const e = at(d, 'eggs'); ok('eggs land on a fridge shelf', e && e.p === 1 && e.pos[1] > .5 && e.pos[1] < 1.6, JSON.stringify(e)); await p.screenshot({ path: S + 'pe1.png' });
+    const h = at(d, 'halltr'), sc = 760 / 3.6 * .72; await place('dress', 'dress', [h.x, h.y - .62 * sc]); d = await dbg(); const q = at(d, 'dress'); ok('dress hangs on the hall tree', q && q.p === 2, JSON.stringify(q)); await p.screenshot({ path: S + 'pe2.png' });
+  }
+  if (/^lamps\d$/.test(only)) {   // each new light, alone at night: the room must get brighter when it is switched on
+    const K = +only[5], L = (await (await fetch(base.split('?')[0] + 'catalog.json')).json()).filter(x => x.l).filter((x, i) => i % 3 === K), sharp = require('zlib');
+    const lum = async () => { await W(450); return p.evaluate(async () => { const c = document.getElementById('canvas'); return new Promise(r => requestAnimationFrame(() => { const o = document.createElement('canvas'); o.width = 90; o.height = 60; const x = o.getContext('2d'); x.drawImage(c, 0, 0, 90, 60); const d = x.getImageData(0, 0, 90, 60).data; let s = 0; for (let i = 0; i < d.length; i += 4) s += d[i] + d[i + 1] + d[i + 2]; r(s / 16200); })); }); };
+    await open({ i: [it(1, 'sofa', 0, 0, -2.1)], w: '#efece6', f: 0 }); await calm(); await view({ yaw: 0, pitch: .08, dist: 5, t: [0, 1.3, -1.4] });
+    for (const x of L) {
+      const mk = on => ({ i: [it(1, 'sofa', 0, 0, -2.1), [...it(2, x.id, 0, x.k === 'c' ? 2.75 : x.k === 'w' ? 1.6 : 0, x.k === 'w' ? -2.7 : -1.2, 0, x.k === 'w' ? 0 : -1), on]], s: {}, l: { t: 1, b: 0, w: 0, k: 1 } });
+      await p.evaluate(v => G.call('load', v), mk(0)); await calm(); const a = await lum(); await p.evaluate(v => G.call('load', v), mk(1)); await calm(); const z = await lum(); ok(x.id, z > a * 1.12 + .3, a.toFixed(1) + ' -> ' + z.toFixed(1)); if (x.id === 'chan2' || x.id === 'fan5' || x.id === 'neonh' || x.id === 'pipel') await p.screenshot({ path: S + 'pl_' + x.id + '.png' });
+    }
+  }
   console.log(only, 'errors:', [...new Set(er)].join('|') || 'none'); await b.close();
 })().catch(e => { console.error('CRASH', e.message); process.exit(1); });
