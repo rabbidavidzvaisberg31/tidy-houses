@@ -1,0 +1,4 @@
+source/dist/
+source/godot/.godot/
+source/godot/raw/
+__pycache__/

@@ -1,1 +1,9 @@
-# tidy-houses
+# Tidy Houses
+
+A 3D organizing game to try in the browser on iPhone and iPad. Four houses, three ways to play each, and a short survey after every one. Made with Godot 4.5.
+
+- The files at the top level are the finished website. GitHub Pages serves them as they are.
+- Answers stay on the player's own device. "Copy results to send" turns them into text to share.
+- `source/` holds everything the site is built from. After `./build.sh`, copy `source/dist/` over the top-level files.
+  - `./build.sh` needs `GODOT` (the Godot 4.5 program) and `ENGINE` (a folder with a web export's `godot.js` and `godot.wasm`). The top-level `engine.js` and `engine.wasm` are a slimmed build of that engine and can be renamed and reused.
+  - `./build.sh art` also rebuilds the 3D models, and needs Python with numpy and embreex. Make an empty `source/godot/raw/` folder first.

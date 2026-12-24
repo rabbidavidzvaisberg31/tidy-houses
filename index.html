@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<title>Tidy Houses</title>
+<meta name="claude:search" content="A bright 3D home-organizing game to playtest in the browser on iPhone and iPad. Four houses (beach house, penthouse, treehouse, castle) each play in three rule styles, twelve versions in all. After each one there is a short survey, and a results page ranks the favorites. Also known as: organizing game, unpacking game, restocking game, tidy up game.">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;600;700;800&display=swap">
+<style>
+:root{color-scheme:light;--ink:#3a2140;--soft:#6d5474;--pink:#e8447e;--st:max(12px,env(safe-area-inset-top,0px));--sb:max(14px,env(safe-area-inset-bottom,0px));--sl:max(16px,env(safe-area-inset-left,0px));--sr:max(16px,env(safe-area-inset-right,0px))}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%}
+body{margin:0;background:#ffd9e4;color:var(--ink);font:500 17px/1.4 "Baloo 2",ui-rounded,"SF Pro Rounded",system-ui,sans-serif;overflow:hidden;-webkit-user-select:none;user-select:none}
+button,textarea{font:inherit;color:inherit}button{border:0;cursor:pointer;touch-action:manipulation}
+button:focus-visible,textarea:focus-visible,input:focus-visible{outline:3px solid #2b6de0;outline-offset:2px}
+h1,h2,h3,p{margin:0}h1,h2,h3{font-weight:800;line-height:1.05;text-wrap:balance}
+[hidden]{display:none!important}
+canvas{position:fixed;inset:0;width:100%;height:100%;touch-action:none;outline:0;display:block}
+.page{position:fixed;inset:0;overflow-y:auto;-webkit-overflow-scrolling:touch;background:#ffd9e4}
+.btn{min-height:48px;padding:8px 22px;border-radius:24px;background:var(--pink);color:#fff;font-weight:700;box-shadow:0 4px 0 #b52a5e}.btn:active{transform:translateY(3px);box-shadow:0 1px 0 #b52a5e}
+.btn.alt{background:#fff;color:var(--ink);box-shadow:0 4px 0 #0002}.btn:disabled{opacity:.45}
+/* menu */
+#hub header{display:flex;flex-wrap:wrap;gap:10px 20px;align-items:center;justify-content:space-between;padding:calc(var(--st) + 10px) var(--sr) 16px var(--sl)}
+#hub h1{font-size:clamp(34px,7vw,52px)}#hub header p{color:var(--soft);max-width:44ch}
+.house{position:relative;padding-bottom:22px}
+.house img{display:block;width:100%;height:clamp(230px,46vw,480px);object-fit:cover;object-position:50% 62%}
+.house .in{max-width:1100px;margin:-34px auto 0;padding:0 var(--sr) 0 var(--sl);position:relative}
+.house .card{background:#fff;border-radius:26px;padding:18px 18px 20px;display:grid;gap:14px}
+.house h2{font-size:30px}.house .d{color:var(--soft)}
+.modes{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.modes button{min-height:84px;border-radius:18px;padding:10px 12px;text-align:left;background:var(--c);display:grid;align-content:space-between;gap:6px}
+.modes button:active{transform:scale(.97)}.modes b{font-weight:800;font-size:19px;line-height:1.1}.modes small{font-size:14px;line-height:1.25}
+.modes .got{font-weight:700;font-size:14px;display:flex;gap:5px;align-items:center}
+@media(min-width:800px){.house .card{grid-template-columns:minmax(0,5fr) minmax(0,8fr);align-items:center;padding:24px}.house h2{font-size:36px}}
+@media(max-width:560px){.modes{grid-template-columns:minmax(0,1fr)}.modes button{min-height:60px}}
+#hub footer{padding:16px var(--sr) calc(var(--sb) + 20px) var(--sl);text-align:center;color:var(--soft);font-size:15px}
+/* who is playing */
+#who{background:#b9ecdf}#names{display:grid;gap:12px}#names button{min-height:60px;border-radius:20px;background:#fff;padding:8px 20px;text-align:left;font-weight:700;font-size:20px;display:flex;justify-content:space-between;align-items:center;gap:12px;overflow-wrap:anywhere}#names small{font-weight:500;font-size:15px;color:var(--soft);flex:none}
+#add{display:grid;gap:12px}#add input{width:100%;min-height:56px;border:0;border-radius:18px;padding:8px 18px;background:#fff;font:inherit;font-size:20px;color:inherit;-webkit-user-select:text;user-select:text}
+#sw{background:none;padding:6px 0;min-height:44px;font-weight:700;text-decoration:underline;text-underline-offset:3px;overflow-wrap:anywhere;text-align:left}
+/* in-game */
+#hud{position:fixed;inset:0;pointer-events:none}#hud>*{pointer-events:auto}
+.round{width:48px;height:48px;border-radius:50%;background:#fff;display:grid;place-items:center;flex:none;box-shadow:0 3px 0 #0002}.round svg{width:24px;height:24px}
+#top{position:absolute;top:var(--st);left:var(--sl);right:var(--sr);display:flex;gap:10px;align-items:center;pointer-events:none}#top>*{pointer-events:auto}
+#bar{flex:1;max-width:420px;margin:0 auto;height:30px;border-radius:15px;background:#fff;padding:5px;position:relative;box-shadow:0 3px 0 #0002}
+#fill{height:100%;border-radius:10px;background:linear-gradient(90deg,#ff9e6b,#e8447e);width:0;min-width:20px;transition:width .4s cubic-bezier(.3,1.6,.5,1)}
+#num{position:absolute;inset:0;display:grid;place-items:center;font-weight:800;font-size:15px}
+#tabs{position:absolute;bottom:var(--sb);left:0;right:0;margin:auto;width:max-content;max-width:calc(100% - 24px);display:flex;gap:6px;background:#fff;border-radius:28px;padding:6px;box-shadow:0 4px 0 #0002}
+#tabs button{min-height:46px;padding:4px 16px;border-radius:23px;background:none;font-weight:700;line-height:1.1}#tabs button[aria-pressed=true]{background:var(--ink);color:#fff}#tabs small{display:block;font-weight:500;font-size:13px}
+#extra{position:absolute;right:var(--sr);bottom:calc(var(--sb) + 72px);display:grid;gap:10px;justify-items:end}
+#clues{position:absolute;top:calc(var(--st) + 60px);left:var(--sl);width:min(330px,calc(100% - 32px));background:#fffdf3;border-radius:20px;padding:10px 14px;box-shadow:0 4px 0 #0002}
+#clues button{background:none;width:100%;display:flex;justify-content:space-between;font-weight:800;min-height:32px;align-items:center;padding:0}
+#clues ul{list-style:none;margin:4px 0 2px;padding:0;display:grid;gap:6px;font-size:15px;line-height:1.25}#clues li{display:grid;grid-template-columns:22px 1fr;gap:8px}
+#clues li i{width:20px;height:20px;border-radius:50%;border:2.5px solid #d9c9b0}#clues li.ok{color:#2c7a4b}#clues li.ok i{border-color:#36a566;background:#36a566 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3E%3Cpath d='M5 10l3.5 3.5L15 7' fill='none' stroke='%23fff' stroke-width='3' stroke-linecap='round'/%3E%3C/svg%3E") center/contain}
+#toast{position:absolute;left:0;right:0;top:34%;margin:auto;width:max-content;max-width:86%;background:#fff;border-radius:24px;padding:10px 22px;font-weight:800;font-size:20px;opacity:0;transform:scale(.6);pointer-events:none;transition:.25s cubic-bezier(.3,1.7,.5,1);text-align:center}#toast.on{opacity:1;transform:none}#toast.big{font-size:26px;background:#ffe27a}
+#tip{position:absolute;left:0;right:0;bottom:calc(var(--sb) + 74px);margin:auto;width:max-content;max-width:min(80%,420px);background:var(--ink);color:#fff;border-radius:20px;padding:8px 18px;pointer-events:none;text-align:center;font-weight:600}
+/* loading, dialogs */
+#load{display:grid;place-content:center;justify-items:center;gap:16px;text-align:center;padding:24px}#load .t{width:min(300px,70vw);height:22px;border-radius:11px;background:#fff;padding:4px}#load .t div{height:100%;width:0;border-radius:8px;background:var(--pink)}
+#ask{position:fixed;inset:0;background:#3a214088;display:grid;place-items:center;padding:20px}#ask>div{background:#fff;border-radius:28px;padding:24px;width:min(380px,100%);display:grid;gap:12px;text-align:center}
+/* survey */
+.sheet{max-width:640px;margin:0 auto;padding:calc(var(--st) + 14px) var(--sr) calc(var(--sb) + 24px) var(--sl);display:grid;gap:24px}
+.sheet h1{font-size:36px}.q{display:grid;gap:10px}.q>h3{font-size:21px}
+.row{display:flex;gap:8px;flex-wrap:wrap}.row button{flex:1 1 0;min-height:52px;border-radius:18px;background:#fff;padding:8px 6px;font-weight:700;line-height:1.15}.row.chips button{flex:0 1 auto;padding:8px 16px;min-height:46px}
+.row button[aria-pressed=true]{background:var(--ink);color:#fff}.row svg{width:44px;height:44px;display:block;margin:0 auto 2px}.row.f button{font-size:13px}
+.ends{display:flex;justify-content:space-between;font-size:14px;color:var(--soft)}
+textarea{width:100%;min-height:84px;border:0;border-radius:18px;padding:12px 16px;background:#fff;font-size:17px;-webkit-user-select:text;user-select:text;resize:vertical}
+#ba{position:relative;border-radius:22px;overflow:hidden;background:#fff}#ba canvas{position:static;display:block;width:100%;height:auto;touch-action:pan-y}#ba #aft{position:absolute;inset:0;height:100%;clip-path:inset(0 0 0 50%)}
+#ba input{position:absolute;inset:0;width:100%;height:100%;opacity:0;margin:0;cursor:ew-resize}#ba .ln{position:absolute;top:0;bottom:0;left:50%;width:4px;margin-left:-2px;background:#fff;pointer-events:none}#ba .ln::after{content:"";position:absolute;top:50%;left:-16px;width:36px;height:36px;margin-top:-18px;border-radius:50%;background:#fff;box-shadow:0 2px 8px #0004}
+#ba span{position:absolute;bottom:10px;background:#fff;border-radius:12px;padding:1px 12px;font-weight:700;font-size:14px;pointer-events:none}
+/* results */
+.rank{display:grid;gap:12px}.rank .r{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 12px}.rank .r b{font-weight:700}.rank .b{grid-column:1/-1;height:16px;border-radius:8px;background:#fff}.rank .b div{height:100%;border-radius:8px}
+#win{border-radius:26px;overflow:hidden;background:#fff}#win img{width:100%;display:block;aspect-ratio:16/9;object-fit:cover}#win div{padding:16px 20px}#win h2{font-size:30px}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style></head><body>
+<canvas id="canvas" tabindex="-1" hidden></canvas>
+<main id="hub" class="page">
+ <header><div><h1>Tidy Houses</h1><p id="sub">Four houses, three ways to play each. No timers, no mini-games, nothing to buy. Play one, answer a quick survey, then try the next.</p><button id="sw"></button></div><button class="btn" id="toRes">See results</button></header>
+ <div id="houses"></div>
+ <footer>Your answers are saved only on this device. Best with sound on.</footer>
+</main>
+<section id="who" class="page" hidden><div class="sheet"><h1>Who's playing?</h1><div id="names"></div><form id="add"><h3 id="al"></h3><input id="nn" aria-labelledby="al" maxlength="20" autocomplete="off" placeholder="First name or nickname"><button class="btn">Start playing</button></form></div></section>
+<section id="load" class="page" hidden><h2 id="lt">Opening the front door</h2><div class="t"><div id="lp"></div></div><p id="lm">Loading</p><button class="btn alt" id="lb" hidden>Back to the houses</button></section>
+<section id="hud" hidden>
+ <div id="top"><button class="round" id="home" aria-label="Leave this house"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 11l8-7 8 7v8a1 1 0 0 1-1 1h-4v-6H9v6H5a1 1 0 0 1-1-1z"/></svg></button>
+ <div id="bar"><div id="fill"></div><div id="num"></div></div>
+ <button class="round" id="snd" aria-label="Sound on or off"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9.5v5h3.5L12 18.500V5.500L7.500 9.500z" fill="currentColor"/><path id="wv" d="M15.500 9a4 4 0 0 1 0 6M18 6.500a8 8 0 0 1 0 11"/></svg></button></div>
+ <div id="clues" hidden><button id="ct" aria-expanded="true"><span>Clues</span><span id="cn"></span></button><ul id="cl"></ul></div>
+ <div id="extra"><button class="btn alt" id="paint">Paint walls</button><button class="btn" id="fin">I'm done</button></div>
+ <div id="tip"></div><div id="tabs"><button id="t0"></button><button id="t1"></button></div><div id="toast" role="status"></div>
+</section>
+<section id="survey" class="page" hidden><div class="sheet"><h1 id="sh"></h1><div id="ba" hidden></div><div id="qs"></div><button class="btn" id="save">Save my answers</button></div></section>
+<section id="results" class="page" hidden><div class="sheet" id="rs"></div></section>
+<div id="ask" hidden><div role="dialog" aria-modal="true"><h2>Leaving already?</h2><button class="btn" id="a1">Keep playing</button><button class="btn alt" id="a2">Stop and rate it</button><button class="btn alt" id="a3">Leave without rating</button></div></div>
+<script src="sound.js"></script>
+<script>{
+const $=i=>document.getElementById(i), store={get(k,d){try{return JSON.parse(localStorage.getItem(k))??d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+const H={beach:{n:'Beach House',c:'#b9ecdf',k:'#2fa894',d:'Unpack moving boxes and fill a sunny house by the sea. Bright, glossy animated-movie look.',t:['Bookcase','Window seat'],best:['Opening the boxes','Filling the shelves','The pillows and plush','The ocean view']},
+ pent:{n:'City Penthouse',c:'#ffd3df',k:'#ec6f9b',d:'Restock a giant fridge and pantry, and pour jars full. Soft candy-colored look.',t:['Fridge','Pantry'],best:['Stocking the fridge','Rainbow rows','Pouring the jars','The skyline']},
+ tree:{n:'Treehouse',c:'#ffe0a0',k:'#e08a2c',d:'Clean up a huge mess, scrub smudges and straighten pictures. Hand-drawn storybook look.',t:['Playroom','Living room'],best:['Clearing the mess','Scrubbing smudges','Toys and stuffed animals','The cozy treehouse']},
+ castle:{n:'Castle Closet',c:'#dccbff',k:'#8a5fe0',d:'Hang gowns, line up shoes and fold sweaters in a royal closet. Sparkly jewel-toned look.',t:['Wardrobe','Vanity'],best:['Hanging the gowns','Shoes and purses','Folding sweaters','The sparkle']}};
+const R={relaxed:{n:'Relaxed',d:'Everything has a kind of place. Glowing dots show where.'},free:{n:'Free',d:'Put anything anywhere. You decide when it is done.'},puzzle:{n:'Puzzle',d:'Follow the clues to find where each thing goes.'}};
+const Q=[{id:'overall',q:'How much did you like it?',f:['Not for me','Meh','It’s okay','Really good','Love it']},{id:'sat',q:'How satisfying was the organizing?',n:['Not at all','So satisfying']},{id:'look',q:'How do you like the way it looks?',n:['Don’t like it','Beautiful']},
+ {id:'hard',q:'How were the rules?',o:['Too easy','Just right','Too hard']},{id:'best',q:'Best parts? Pick any.',m:1},{id:'again',q:'Would you play this one again?',o:['Yes','Maybe','No']},{id:'note',q:'Anything you would add or change?',t:1}];
+let men=store.get('tidy.players',[]),me=null,ans={},cur=null,pics={},hud=null,engine=null,G_ready=false,send=null,draft=null,muted=store.get('tidy.mute',false),tipT,open=innerWidth>700,running=false;
+const show=id=>{for(const p of['who','hub','load','hud','survey','results'])$(p).hidden=p!==id;$('canvas').hidden=!(id==='hud');$('ask').hidden=true;if($(id).scrollTop)$(id).scrollTop=0};
+const key=(g,r)=>g+'-'+r, played=()=>Object.keys(ans).length;
+/* ---- players: each has their own answers and half-finished survey on this device ---- */
+const mine=k=>`tidy.${k}.${me.id}`;
+function who(){running=false;if(send&&cur)send('stop',{});cur=null;draft=null;Sound.music(null);show('who');$('names').replaceChildren(...men.map(m=>{const b=document.createElement('button'),t=document.createElement('span'),c=document.createElement('small');t.textContent=m.n;c.textContent=Object.keys(store.get('tidy.answers.'+m.id,{})).length+' of 12 played';b.append(t,c);b.onclick=()=>{Sound.play('ui');pick(m)};return b}));$('names').hidden=!men.length;$('al').textContent=men.length?'Someone new':'Pick a name';$('nn').value=''}
+function pick(m){me=m;ans=store.get(mine('answers'),{});const d=store.get(mine('draft'),null);pics={};if(d&&H[d.g]&&R[d.r])survey(d);else hub()}
+$('add').onsubmit=e=>{e.preventDefault();const n=$('nn').value.trim();if(!n)return $('nn').focus();$('nn').blur();let m=men.find(x=>x.n.toLowerCase()===n.toLowerCase());if(!m){m={id:'p'+Date.now().toString(36),n};men.push(m);store.set('tidy.players',men)}pick(m)};
+$('sw').onclick=()=>{Sound.play('ui');who()};
+/* ---- menu ---- */
+function hub(){running=false;if(send&&cur)send('stop',{});cur=null;Sound.music(null);show('hub');$('sw').textContent=`Playing as ${me.n}. Switch player`;
+ $('houses').innerHTML=Object.entries(H).map(([g,h])=>`<section class="house" style="background:${h.c}"><img src="${g}.jpg" alt="Inside the ${h.n}, fully organized" width="1600" height="900"><div class="in"><div class="card"><div><h2>${h.n}</h2><p class="d">${h.d}</p></div><div class="modes" style="--c:${h.c}">${Object.entries(R).map(([r,m])=>{const a=ans[key(g,r)];return`<button data-g="${g}" data-r="${r}"><b>${m.n}</b><small>${m.d}</small>${a?`<span class="got">Played, you gave it ${+a.overall||0} of 5</span>`:''}</button>`}).join('')}</div></div></div></section>`).join('');
+ const n=played();$('toRes').hidden=!n;$('toRes').textContent=`Results (${n} of 12)`;}
+$('houses').onclick=e=>{const b=e.target.closest('button');if(b){Sound.play('ui');play(b.dataset.g,b.dataset.r)}};
+/* ---- engine ---- */
+window.G={call:(n,d)=>send&&send(n,d),dpr:Math.max(1,devicePixelRatio||1),setGodot(cb){send=(n,d)=>cb(n,JSON.stringify(d||{}))},sfx:(n,p)=>Sound.play(n,p),
+ on(n,s){const d=JSON.parse(s),f=ev[n];if(n==='debug')window.G.last=d;if(f)f(d)}};
+const ev={ready(){G_ready=true;if(cur)begin()},
+ hud(d){hud=d;if(running)draw()},toast(d){toast(d.text,d.big)},finishing(){$('extra').hidden=$('tabs').hidden=$('tip').hidden=$('clues').hidden=true},
+ pic(d){const c=document.createElement('canvas');c.width=d.w;c.height=d.h;const b=atob(d.b),a=new Uint8ClampedArray(b.length);for(let i=0;i<b.length;i++)a[i]=b.charCodeAt(i);for(let i=3;i<a.length;i+=4)a[i]=255;c.getContext('2d').putImageData(new ImageData(a,d.w,d.h),0,0);pics[d.name]=c},
+ finished(d){if(running){cur.done=d.done;cur.total=d.total;survey()}}};
+const files={'engine.wasm':24255802,'game.pck':9247436};let got={};
+function boot(){if(engine)return;const s=document.createElement('script');s.src='engine.js';s.onerror=()=>fail('The game could not load. Check your connection and reload the page.');
+ s.onload=()=>{const miss=Engine.getMissingFeatures({threads:false});if(miss.length)return fail('This browser is missing something the game needs: '+miss.join(', '));
+  engine=new Engine({canvas:$('canvas'),executable:'engine',mainPack:'game.pck',canvasResizePolicy:2,focusCanvas:false,args:['--audio-driver','Dummy'],fileSizes:files,onProgress:(a,b)=>{const t=b||files['engine.wasm']+files['game.pck'];$('lp').style.width=Math.min(100,a/t*100)+'%';$('lm').textContent=a>=t?'Unpacking the furniture':`${(a/1e6).toFixed(0)} of ${(t/1e6).toFixed(0)} MB. Only the first house takes this long.`},onPrintError:(...a)=>console.error(...a)});
+  engine.startGame().catch(e=>{console.error(e);fail('The game could not start on this device. Try closing other tabs and reloading.')})};document.head.append(s)}
+function fail(m){$('lt').textContent='Something went wrong';$('lm').textContent=m;$('lb').hidden=false}
+$('lb').onclick=()=>hub();
+function play(g,r){cur={g,r};pics={};document.body.style.background=H[g].c;$('load').style.background=H[g].c;$('lt').textContent='Opening the '+H[g].n;$('lm').textContent='One moment';$('lb').hidden=true;show('load');
+ $('canvas').hidden=false;$('canvas').style.zIndex=-1;if(G_ready)setTimeout(begin,60);else boot()}
+function begin(){send('start',{game:cur.g,rule:cur.r});$('canvas').style.zIndex='';running=true;show('hud');Sound.music(cur.g);$('extra').hidden=cur.r!=='free';$('tabs').hidden=false;$('tip').hidden=false;if(hud)draw();
+ const first={beach:'Tap the box to open it, then drag things where they go',pent:'Tap the grocery bag, then drag food to its shelf',tree:'Drag things home. Rub smudges and leaves away, tap crooked pictures',castle:'Tap the trunk, then drag things into the closet'}[cur.g];tip(first);
+ clearTimeout(tipT);tipT=setTimeout(()=>{tip(cur&&cur.r==='free'?'Tap something you placed to turn it':cur&&cur.r==='puzzle'?'Drop one thing on another to swap them':'Pinch to zoom, drag the wall to look around');tipT=setTimeout(()=>$('tip').hidden=true,6500)},9000)}
+const tip=t=>{$('tip').textContent=t;$('tip').hidden=false};
+let toT;function toast(t,big){const e=$('toast');e.textContent=t;e.className='on'+(big?' big':'');clearTimeout(toT);toT=setTimeout(()=>e.className='',big?1700:1200)}
+function draw(){const h=H[cur.g],n=hud;$('fill').style.width=(n.total?n.done/n.total*100:0)+'%';$('num').textContent=`${n.done} of ${n.total}`;
+ [0,1].forEach(i=>{const b=$('t'+i);b.setAttribute('aria-pressed',n.area===i);b.innerHTML=`${h.t[i]}<small>${n.left[i]?n.left[i]+' left':'All tidy'}</small>`});
+ const p=cur.r==='puzzle';$('clues').hidden=!p;if(p){const L=n.rules.filter(r=>r.a===n.area),ok=L.filter(r=>r.ok).length;$('cn').textContent=`${ok} of ${L.length}`+(open?' ':', tap to read');$('ct').setAttribute('aria-expanded',open);$('cl').hidden=!open;$('cl').innerHTML=L.map(r=>`<li class="${r.ok?'ok':''}"><i></i><span>${r.t}</span></li>`).join('')}}
+[0,1].forEach(i=>$('t'+i).onclick=()=>{Sound.play('ui');send('area',{n:i})});
+$('ct').onclick=()=>{open=!open;Sound.play('ui');draw()};$('fin').onclick=()=>send('finish',{});$('paint').onclick=()=>send('wall',{});
+const snd=()=>{$('wv').setAttribute('d',muted?'M16 9.500l5 5M21 9.500l-5 5':'M15.500 9a4 4 0 0 1 0 6M18 6.500a8 8 0 0 1 0 11');Sound.mute(muted)};$('snd').onclick=()=>{muted=!muted;store.set('tidy.mute',muted);snd()};snd();
+$('home').onclick=()=>{Sound.play('ui');$('ask').hidden=false};$('a1').onclick=()=>$('ask').hidden=true;$('a3').onclick=hub;$('a2').onclick=()=>{$('ask').hidden=true;cur.done=hud.done;cur.total=hud.total;send('wide',{on:true});setTimeout(()=>{send('pics',{name:'after'});setTimeout(survey,350)},900)};
+/* ---- survey ---- */
+const face=i=>`<svg viewBox="0 0 44 44"><circle cx="22" cy="22" r="20" fill="${['#ff8f8f','#ffb37a','#ffd35e','#b5df6e','#6fd39a'][i]}"/><circle cx="15" cy="18" r="2.800" fill="#3a2140"/><circle cx="29" cy="18" r="2.800" fill="#3a2140"/><path d="${['M14 32q8-8 16 0','M15 30q7-4 14 0','M15 29h14','M14 27q8 7 16 0','M12 25q10 14 20 0z'][i]}" fill="${i>3?'#3a2140':'none'}" stroke="#3a2140" stroke-width="2.800" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
+function survey(d){const old=!d&&ans[key(cur.g,cur.r)];running=false;Sound.music(null);if(send)send('stop',{});draft=d||{g:cur.g,r:cur.r,done:cur.done,total:cur.total,best:[],...(old?{best:old.best||[],note:old.note||''}:{})};cur={g:draft.g,r:draft.r};$('survey').style.background=H[cur.g].c;show('survey');
+ $('sh').textContent=`${H[cur.g].n}, ${R[cur.r].n}`;const ba=$('ba');ba.hidden=!(pics.before&&pics.after);if(!ba.hidden){ba.innerHTML='';pics.after.id='aft';pics.before.id='bef';ba.append(pics.before,pics.after);ba.insertAdjacentHTML('beforeend','<div class="ln"></div><span style="left:10px">Before</span><span style="right:10px">After</span><input id="sl" type="range" min="0" max="100" value="50" aria-label="Slide between before and after">');$('sl').oninput=e=>{pics.after.style.clipPath=`inset(0 0 0 ${e.target.value}%)`;ba.querySelector('.ln').style.left=e.target.value+'%'}}
+ $('qs').className='sheet';$('qs').style.padding=0;
+ $('qs').innerHTML=Q.map(q=>{const o=q.f||q.o||(q.m?H[cur.g].best:q.n?[1,2,3,4,5]:null);return`<div class="q"><h3 id="q-${q.id}">${q.q}</h3>${q.t?`<textarea id="note" aria-labelledby="q-note" maxlength="600" placeholder="Optional"></textarea>`:`<div class="row ${q.f?'f':q.m?'chips':''}" role="group" aria-labelledby="q-${q.id}">${o.map((x,i)=>`<button data-q="${q.id}" data-v="${q.f||q.n?i+1:x}">${q.f?face(i):''}${x}</button>`).join('')}</div>${q.n?`<div class="ends"><span>${q.n[0]}</span><span>${q.n[1]}</span></div>`:''}`}</div>`}).join('');
+ $('note').value=draft.note||'';$('note').oninput=e=>{draft.note=e.target.value;keep()};mark();keep()}
+const keep=()=>store.set(mine('draft'),draft);
+function mark(){document.querySelectorAll('#qs button').forEach(b=>{const v=draft[b.dataset.q];b.setAttribute('aria-pressed',Array.isArray(v)?v.includes(b.dataset.v):String(v)===b.dataset.v)});const need=['overall','sat','look','hard','again'].filter(k=>!draft[k]).length;$('save').disabled=!!need;$('save').textContent=need?`${need} more to answer`:'Save my answers'}
+$('qs').onclick=e=>{const b=e.target.closest('button');if(!b)return;const{q,v}=b.dataset;Sound.play('ui');if(q==='best')draft.best=draft.best.includes(v)?draft.best.filter(x=>x!==v):[...draft.best,v];else draft[q]=/^\d$/.test(v)?+v:v;mark();keep()};
+$('save').onclick=()=>{ans[key(draft.g,draft.r)]=draft;store.set(mine('answers'),ans);store.set(mine('draft'),null);draft=null;Sound.play('win');results()};
+/* ---- results ---- */
+const score=a=>(a.overall*2+a.sat+a.look+(a.again==='Yes'?5:a.again==='Maybe'?3:1))/5, avg=l=>l.reduce((x,y)=>x+y,0)/l.length;
+function tally(){const L=Object.values(ans).map(a=>({...a,s:score(a)})).sort((x,y)=>y.s-x.s);const by=(f,M)=>Object.keys(M).map(k=>{const l=L.filter(a=>a[f]===k);return{k,n:l.length,s:l.length?avg(l.map(a=>a.s)):0}}).filter(x=>x.n).sort((x,y)=>y.s-x.s);return{L,h:by('g',H),r:by('r',R)}}
+const nm=a=>`${H[a.g].n}, ${R[a.r].n}`, bar=(t,s,c)=>`<div class="r"><b>${t}</b><span>${s.toFixed(1)}</span><div class="b"><div style="width:${s/5*100}%;background:${c}"></div></div></div>`;
+function results(){cur=null;const{L,h,r}=tally(),n=L.length;show('results');if(!n)return hub();const t=L[0],e=document.createElement('p');
+ $('rs').innerHTML=`<h1>${n===12?'All twelve played':`${n} of 12 played`}</h1><div id="win"><img src="${t.g}.jpg" alt=""><div><p>Favorite so far</p><h2>${nm(t)}</h2></div></div>
+ <div class="q"><h3>Every version, best first</h3><div class="rank">${L.map(a=>bar(nm(a),a.s,H[a.g].k)).join('')}</div></div>
+ ${h.length>1?`<div class="q"><h3>Favorite house</h3><div class="rank">${h.map(x=>bar(H[x.k].n,x.s,H[x.k].k)).join('')}</div></div>`:''}${r.length>1?`<div class="q"><h3>Favorite rules</h3><div class="rank">${r.map(x=>bar(R[x.k].n,x.s,'#3a2140')).join('')}</div></div>`:''}
+ <p class="d">Scores are out of 5. Overall liking counts double, along with satisfaction, looks and wanting to play again.</p>
+ <button class="btn" id="cp">Copy results to send</button><textarea id="txt" readonly aria-label="Results as text" hidden></textarea><button class="btn alt" id="bk">${n<12?'Try another house':'Back to the houses'}</button>`;
+ $('bk').onclick=hub;$('cp').onclick=async()=>{const s=text();try{await navigator.clipboard.writeText(s);$('cp').textContent='Copied. Paste it in a message';}catch(e){$('txt').hidden=false;$('txt').value=s;$('txt').style.minHeight='200px';$('txt').focus();$('txt').select();$('cp').textContent='Copy the text below'}}}
+function text(){const{L,h,r}=tally();return['Tidy Houses results from '+me.n+' ('+L.length+' of 12 played)','','Ranking (out of 5):',...L.map((a,i)=>`${i+1}. ${nm(a)}: ${a.s.toFixed(1)}`),'','Houses: '+h.map(x=>`${H[x.k].n} ${x.s.toFixed(1)}`).join(', '),'Rules: '+r.map(x=>`${R[x.k].n} ${x.s.toFixed(1)}`).join(', '),'','Details:',...L.map(a=>`${nm(a)}: liked ${a.overall}/5, satisfying ${a.sat}/5, looks ${a.look}/5, ${a.hard.toLowerCase()}, play again: ${a.again.toLowerCase()}, tidied ${a.done||0} of ${a.total||0}${a.best&&a.best.length?'. Best: '+a.best.join(', '):''}${a.note?'. Note: '+a.note:''}`)].join('\n')}
+$('toRes').onclick=results;
+document.addEventListener('gesturestart',e=>e.preventDefault());
+if(men.length===1)pick(men[0]);else who();
+}</script></body></html>

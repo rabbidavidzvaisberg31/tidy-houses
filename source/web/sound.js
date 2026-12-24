@@ -1,0 +1,53 @@
+// Every sound is synthesised here, so there are no audio files to download.
+(() => {
+  let ac, out, mus, on = true, step = 0, timer;
+  const scale = [0, 2, 4, 7, 9], midi = m => 440 * 2 ** ((m - 69) / 12), note = i => midi(72 + scale[i % 5] + 12 * Math.floor(i / 5));
+  const rnd = (a, b) => a + Math.random() * (b - a);
+  function init() {
+    if (ac) { if (ac.state !== 'running') ac.resume(); return; }
+    ac = new (window.AudioContext || window.webkitAudioContext)();
+    const c = ac.createDynamicsCompressor(); out = ac.createGain(); out.gain.value = on ? .8 : 0; out.connect(c); c.connect(ac.destination);
+    const len = ac.sampleRate * 1.6, ir = ac.createBuffer(2, len, ac.sampleRate);
+    for (let k = 0; k < 2; k++) { const d = ir.getChannelData(k); for (let i = 0; i < len; i++) d[i] = (Math.random() * 2 - 1) * (1 - i / len) ** 3; }
+    const rv = ac.createConvolver(); rv.buffer = ir; const wet = ac.createGain(); wet.gain.value = .22; out.rev = rv; rv.connect(wet); wet.connect(out);
+    mus = ac.createGain(); mus.gain.value = .5; mus.connect(out); mus.connect(rv);
+  }
+  function tone(f, t, d, v, type = 'sine', to = out, f2) {
+    const o = ac.createOscillator(), g = ac.createGain(); o.type = type; o.frequency.setValueAtTime(f, t); if (f2) o.frequency.exponentialRampToValueAtTime(f2, t + d);
+    g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(v, t + .004); g.gain.exponentialRampToValueAtTime(.0001, t + d); o.connect(g); g.connect(to); if (to === out) g.connect(out.rev); o.start(t); o.stop(t + d + .02);
+  }
+  let nb;
+  function noise(t, d, v, f, q = 1, type = 'bandpass', f2) {
+    if (!nb) { nb = ac.createBuffer(1, ac.sampleRate, ac.sampleRate); const a = nb.getChannelData(0); for (let i = 0; i < a.length; i++) a[i] = Math.random() * 2 - 1; }
+    const s = ac.createBufferSource(), b = ac.createBiquadFilter(), g = ac.createGain(); s.buffer = nb; b.type = type; b.Q.value = q; b.frequency.setValueAtTime(f, t); if (f2) b.frequency.exponentialRampToValueAtTime(f2, t + d);
+    g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(v, t + Math.min(.01, d / 4)); g.gain.exponentialRampToValueAtTime(.0001, t + d); s.connect(b); b.connect(g); g.connect(out); s.start(t, Math.random() * .5, d + .02);
+  }
+  const bell = (f, t, v = .16) => { tone(f, t, .7, v); tone(f * 2, t, .35, v * .4); tone(f * 4.1, t, .12, v * .18); };
+  const S = {
+    pop: (t, p) => { tone(300 + p * 60, t, .1, .3, 'sine', out, 700 + p * 90); noise(t, .03, .12, 2400); },
+    snap: (t, p) => { tone(190, t, .07, .4, 'sine', out, 95); noise(t, .025, .3, 3200, .8); bell(note(p), t + .02); },
+    mat_soft: t => noise(t, .14, .22, 700, .6, 'lowpass'), mat_glass: t => { tone(rnd(2300, 2700), t, .22, .07); tone(rnd(3700, 4100), t, .15, .035); },
+    mat_metal: t => { tone(1750, t, .18, .05, 'triangle'); tone(2930, t, .22, .035); }, mat_wood: t => { tone(420, t, .05, .2, 'triangle', out, 260); noise(t, .02, .14, 1500); },
+    pick: (t, p) => { tone(520 + p * 18, t, .06, .13, 'sine', out, 780 + p * 18); }, whoosh: t => noise(t, .24, .13, 500, 1, 'bandpass', 1700),
+    boop: (t, p) => tone(330 + p * 34, t, .13, .18, 'sine', out, 480 + p * 34), tick: t => { noise(t, .02, .2, 3800); tone(900, t, .03, .08); }, thunk: t => tone(170, t, .12, .3, 'sine', out, 110),
+    tape: t => { for (let i = 0; i < 13; i++) noise(t + i * .024, .024, .16 + i * .012, 1700 + i * 170, 2); }, paper: t => { for (let i = 0; i < 9; i++) noise(t + i * .035 + rnd(0, .02), .05, rnd(.08, .2), rnd(2200, 5200), .8); },
+    chest: t => { tone(210, t, .3, .07, 'sawtooth', out, 330); bell(note(5), t + .25); bell(note(7), t + .35); bell(note(9), t + .45); }, drop: t => { tone(120, t + .16, .16, .45, 'sine', out, 60); noise(t + .16, .09, .24, 500, .6, 'lowpass'); },
+    flatten: t => { noise(t, .18, .3, 900, .7, 'lowpass'); tone(140, t, .14, .3, 'sine', out, 70); }, cloth: (t, p) => { noise(t, .17, .24, 1100 + p * 250, .7); },
+    scrub: (t, p) => { noise(t, .1, .13, 1900 + p * 170, 3, 'bandpass', 2700 + p * 200); tone(620 + p * 45, t, .07, .035, 'triangle', out, 800 + p * 50); }, leaf: t => { noise(t, .08, .15, rnd(3000, 5200), .7); noise(t + .04, .06, .1, rnd(2500, 4000), .7); },
+    pour: (t, p) => { tone(note(0) * .5 * 2 ** (p / 20), t, .05, .09, 'triangle'); noise(t, .03, .1, 2600 + p * 110, 2); },
+    sparkle: t => [0, 2, 4, 7].forEach((n, i) => bell(note(n + 5), t + i * .05, .08)), arp: (t, p) => bell(note(2 + p % 13), t, .09), clue: t => [0, 4, 7].forEach((n, i) => bell(midi(76 + n), t + i * .08, .15)),
+    paint: t => { noise(t, .32, .16, 600, .8, 'lowpass', 1800); bell(note(6), t + .22, .1); }, win: t => { [0, 2, 4, 5, 7, 9, 10, 12].forEach((n, i) => bell(note(n), t + i * .09, .15)); [60, 64, 67, 72].forEach(m => tone(midi(m), t + .75, 1.8, .09, 'triangle')); },
+    ui: t => { tone(620, t, .06, .12, 'sine', out, 860); }
+  };
+  const chords = { beach: [[60, 64, 67, 71], [57, 60, 64, 67], [53, 57, 60, 64], [55, 59, 62, 67]], pent: [[65, 69, 72, 76], [62, 65, 69, 72], [58, 62, 65, 69], [60, 64, 67, 70]], tree: [[55, 59, 62, 64], [52, 55, 59, 62], [48, 52, 55, 59], [50, 54, 57, 60]], castle: [[62, 66, 69, 73], [59, 62, 66, 69], [55, 59, 62, 66], [57, 61, 64, 67]] };
+  const pluck = (m, t, v) => { tone(midi(m), t, .9, v, 'triangle', mus); tone(midi(m + 12), t, .3, v * .3, 'sine', mus); };
+  function music(game) {
+    clearInterval(timer); if (!game || !ac) return; let next = ac.currentTime + .4; step = 0; const C = chords[game], b = { beach: .30, pent: .26, tree: .34, castle: .32 }[game];
+    timer = setInterval(() => { if (ac.state !== 'running') { next = ac.currentTime + .2; return; } if (next < ac.currentTime) next = ac.currentTime + .1;
+      while (next < ac.currentTime + .5) { const c = C[Math.floor(step / 16) % 4], s = step % 8; if (s === 0) tone(midi(c[0] - 12), next, b * 7, .11, 'sine', mus); if ([0, 3, 4, 6].includes(s) || Math.random() < .2) pluck(c[(s * 3 + (step >> 3)) % 4] + 12 * (Math.random() < .3 ? 1 : 0), next, .055); if (Math.random() < .13) pluck(c[Math.floor(rnd(0, 4))] + 24, next, .03); next += b; step++; } }, 120);
+  }
+  const mute = v => { on = !v; if (ac) out.gain.setTargetAtTime(on ? .8 : 0, ac.currentTime, .05); };
+  addEventListener('pointerdown', init, true); addEventListener('touchend', init, true);
+  document.addEventListener('visibilitychange', () => { if (ac) document.hidden ? ac.suspend() : ac.resume(); });
+  window.Sound = { play(n, p = 0) { if (!ac || !on || !S[n]) return; try { S[n](ac.currentTime + .004, +p || 0); } catch (e) {} }, music, mute };
+})();
