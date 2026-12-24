@@ -1,0 +1,15 @@
+shader_type spatial; render_mode unshaded, cull_disabled, ambient_light_disabled;
+#include "common.gdshaderinc"
+uniform sampler2D td : filter_linear_mipmap_anisotropic, repeat_enable; uniform sampler2D tn : filter_linear_mipmap_anisotropic, repeat_enable;
+uniform bool tex=false; uniform bool own=false; uniform bool leaf=false; uniform bool pic=false; uniform vec3 col=vec3(1.0); uniform float rough=0.5; uniform float metal=0.0; uniform float rep=1.0; uniform float fab=0.0; uniform float glow=0.0;
+varying vec3 wp; varying vec3 wn; varying vec4 vc;
+void vertex(){ wp=(MODEL_MATRIX*vec4(VERTEX,1.0)).xyz; wn=mat3(MODEL_MATRIX)*NORMAL; vc=COLOR; }
+void fragment(){
+	vec3 ng=normalize(wn); if(!FRONT_FACING) ng=-ng; vec3 n=ng; vec2 uv=pic||own?UV:UV/rep; vec3 a=col*vc.rgb; float r=rough,m=metal,ao=vc.a;
+	if(tex){ vec4 d=texture(td,uv); a*=lin(d.rgb); if(leaf){ if(d.a<0.45) discard; } 
+		if(!pic){ vec4 q=texture(tn,uv); n=bump(ng,wp,uv,(q.xy*2.0-1.0)*0.95); r=clamp(q.z*(own?1.0:rough),0.05,1.0); if(own){ ao*=q.w; if(!leaf) m=d.a; } } }
+	vec3 v=normalize(CAMERA_POSITION_WORLD-wp); if(dot(n,v)<0.0) n=normalize(n-1.02*dot(n,v)*v);
+	vec3 irr=amb(wp+ng*0.12,n); if(leaf) irr=mix(irr,amb(wp,-n),0.3);
+	vec3 c=lit(a,m,r,ao,n,ng,wp,v,irr,fab,FRAGCOORD.xy,1.0); c+=a*glow*1.4;
+	ALBEDO=tone(c);
+}

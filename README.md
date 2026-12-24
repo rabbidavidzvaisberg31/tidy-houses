@@ -7,3 +7,11 @@ A 3D organizing game to try in the browser on iPhone and iPad. Four houses, thre
 - `source/` holds everything the site is built from. After `./build.sh`, copy `source/dist/` over the top-level files.
   - `./build.sh` needs `GODOT` (the Godot 4.5 program) and `ENGINE` (a folder with a web export's `godot.js` and `godot.wasm`). The top-level `engine.js` and `engine.wasm` are a slimmed build of that engine and can be renamed and reused.
   - `./build.sh art` also rebuilds the 3D models, and needs Python with numpy and embreex. Make an empty `source/godot/raw/` folder first.
+
+## My House (`room/`)
+
+A sandbox: one realistic room, 171 things to put in it, no goals and no score. Search or browse, drag things anywhere, stack them, hang them, fill bins and shelves, or dump a pile and sort it (or not). The room is saved on the player's own device.
+
+- `room/` is the finished page. Each item is downloaded the first time it is used.
+- `source/room/` builds it: `get.py` and `gettex.py` download models and textures, `conv.py`, `mats.py` and `room.py` prepare them, `make.py` models the modern furniture and organizers, and `build.sh` packs the Godot project.
+- Scanned models, textures and sky photos are from [Poly Haven](https://polyhaven.com) (CC0).

@@ -1,0 +1,11 @@
+shader_type spatial; render_mode unshaded, cull_back, ambient_light_disabled;
+#include "common.gdshaderinc"
+uniform sampler2D td : filter_linear_mipmap_anisotropic, repeat_enable; uniform sampler2D tn : filter_linear_mipmap_anisotropic, repeat_enable; uniform sampler2D lm : filter_linear, repeat_disable;
+uniform vec3 o; uniform vec3 ua; uniform vec3 va; uniform vec2 sz; uniform vec3 col=vec3(1.0); uniform float rep=2.0; uniform float nk=1.0; uniform float rk=1.0; uniform bool wood=false; 
+varying vec3 wp; varying vec3 wn;
+void vertex(){ wp=VERTEX; wn=NORMAL; }
+void fragment(){
+	vec2 m=vec2(dot(wp-o,ua),dot(wp-o,va)); vec2 uv=m/rep; vec3 a=lin(texture(td,uv).rgb)*col; vec4 q=texture(tn,uv); vec3 ng=normalize(wn); vec3 n=bump(ng,wp,uv,(q.xy*2.0-1.0)*nk); float r=clamp(q.z*rk,0.30,1.0);
+	vec3 v=normalize(CAMERA_POSITION_WORLD-wp); vec3 irr=texture(lm,m/sz).rgb; irr*=mix(1.0,clamp(0.5+0.5*dot(n,ng)*1.0,0.0,1.0),0.6)*(1.0+dot(n-ng,vec3(0.0,0.0,-0.25)));
+	vec3 sng=ng; if(!wood&&(m.y<0.07||m.x<0.07||m.x>sz.x-0.07)) sng=-sund*1.0; ALBEDO=tone(lit(a,0.0,r,1.0,n,sng,wp,v,irr,0.0,FRAGCOORD.xy,wood?0.9:0.35));
+}
