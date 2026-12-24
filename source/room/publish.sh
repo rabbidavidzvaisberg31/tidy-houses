@@ -3,7 +3,15 @@
 set -e; A=/home/user/realroom; R=/home/user/tidy-houses; cd $A
 P=$(grep -o 'game-[0-9a-f]*\.pck' site/index.html | head -1)
 cp site/{index.html,sound.js,catalog.json,mats.json,finishes.json,start.json,start_beach.json,h_room.bin,h_beach.bin,$P} $R/room/
-for d in items mats thumbs fin; do cp -r site/$d $R/room/; done
-cp *.py *.sh house.js play.js serve.js thumbs.js tour.js $R/source/room/ ; rm -f $R/source/room/edit?.py
+cp -r site/mats site/fin $R/room/; mkdir -p $R/room/items $R/room/thumbs
+python3 - "$R" <<'PY'
+import json,shutil,sys,os,filecmp
+ids={e['id'] for e in json.load(open('site/catalog.json'))}
+for d in('items','thumbs'):
+    for f in os.listdir('site/'+d):
+        stem,x=os.path.splitext(f);t=f'{sys.argv[1]}/room/{d}/{f}'   # leftovers of pieces no longer in the menu stay behind
+        if (stem in ids or (d=='items' and x=='.jpg')) and not(os.path.exists(t) and filecmp.cmp('site/'+d+'/'+f,t,False)):shutil.copy2('site/'+d+'/'+f,t)
+PY
+cp *.py *.sh house.js play.js tests2.js phone.js phone2.js zoom.js serve.js thumbs.js tour.js $R/source/room/ ; rm -f $R/source/room/edit?.py
 mkdir -p $R/source/room/godot $R/source/room/web; cp godot/*.gd godot/*.gdshader godot/*.gdshaderinc godot/project.godot godot/*.tscn godot/*.cfg $R/source/room/godot/ 2>/dev/null || true; cp web/* $R/source/room/web/
 echo $P

@@ -1,9 +1,9 @@
 """Where each thing belongs: rooms, style, period, kind -> added to the catalogue for sorting"""
 import re
-RW=dict(Living='living|sofa|couch|coffee|tv|television|mantel|hearth|media|armchair|recliner|music|ottoman|lounge|bookshelf|fireplace',Kitchen='kitchen|refrigerator|pantry|cooking|baking|breakfast|counter|freezer|sink dish|appliance|oven',Dining='dining|table wood round|china|hutch|formal|tablecloth|buffet|silverware|dessert',Bedroom='bedroom|bed|bedside|sleep|nightstand|dressing|dresser|night|makeup',Kids='kids|toy|teen|nursery|baby|school|gaming|play|stuffed',Bathroom='bathroom|bath|shower|toothbrush|beauty|vanity|towels|scent',Office='office|desk|study|work|computer|library|craft',Laundry='laundry|cleaning|cleaner|garage|ironing',Entry='entry|hallway|coat|shoes|hooks|umbrella|console|keys',Closet='closet|clothes|clothing|shoes|hat|purse|bag|hanger|jewelry',Outdoors='patio|outdoor|garden|sport')
+RW=dict(Living='living|piano|sofa|couch|coffee|tv|television|mantel|hearth|media|armchair|recliner|music|ottoman|lounge|bookshelf|fireplace',Kitchen='kitchen|refrigerator|pantry|cooking|baking|breakfast|counter|freezer|sink dish|appliance|oven',Dining='dining|table wood round|china|hutch|formal|tablecloth|buffet|silverware|dessert',Bedroom='bedroom|bed|bedside|sleep|nightstand|dressing|dresser|night|makeup',Kids='kids|toy|teen|nursery|baby|school|gaming|play|stuffed',Bathroom='bathroom|bath|shower|toothbrush|beauty|vanity|towels|scent',Office='office|desk|study|work|computer|library|craft',Laundry='laundry|cleaning|cleaner|garage|ironing',Entry='entry|hallway|coat|shoes|hooks|umbrella|console|keys',Closet='closet|clothes|clothing|shoes|hat|purse|bag|hanger|jewelry',Outdoors='patio|outdoor|garden|sport')
 RG=dict(Food=['Kitchen'],Dishes=['Kitchen','Dining'],Kitchen=['Kitchen'],Bathroom=['Bathroom'],Beds=['Bedroom'],Kids=['Kids'],Plants=['Living'],Rugs=['Living','Bedroom'],**{'Wall art':['Living','Bedroom'],'Soft things':['Living','Bedroom']})
-ST=dict(Modern='sofa sofa2 sofac teddy pouf lounge coffee sidet desk cofm cofw booktall bookw booklow credenza rail shelfo shelfw bed flamp arc tlamp globe tv lap fan3 fanbl flush drump linear cluster track sconu sconb ledst neonh neonm neonw torch globefl mirr mirf frame_sea frame_tree frame_hills frame_wood officec gamec beanb stott acryl nestt sdesk tvst platf monit monitw pctow art0 art1 art2 rugc rugg toast coffm airf dtable dchair bstool lounger coffm2 ptray vanity mirw closet wardr shoecb smart speak rugb wboard ubench steelsh dispsh fullm',
-Classic='armch sofa_a greench ottoman paint1 paint2 mirg chand bust v5 ency conso nightc coffo sofa2v sofa3v hutch chan2 chan3 wingc chaise banker tiff piano firepl picl sconf canop mantc grcl teas1 teas2 teas3 rugpr rugpb rugpc rugrm brcan gold1 gold2 gold3 gold4 spfr1 spfr2 ovmir curtv sofav pilvel dinc rtab2 buffet booken globew flrose flrosw oill gobl recln pbench',
+ST=dict(Modern='grandp digpi tvw tvarm tvart sbar wspk wcd pscreen projc wfire minis thermo whub dclock pframe wcam bell sofa sofa2 sofac teddy pouf lounge coffee sidet desk cofm cofw booktall bookw booklow credenza rail shelfo shelfw bed flamp arc tlamp globe tv lap fan3 fanbl flush drump linear cluster track sconu sconb ledst neonh neonm neonw torch globefl mirr mirf frame_sea frame_tree frame_hills frame_wood officec gamec beanb stott acryl nestt sdesk tvst platf monit monitw pctow art0 art1 art2 rugc rugg toast coffm airf dtable dchair bstool lounger coffm2 ptray vanity mirw closet wardr shoecb smart speak rugb wboard ubench steelsh dispsh fullm',
+Classic='grandp babyg parlor pstool armch sofa_a greench ottoman paint1 paint2 mirg chand bust v5 ency conso nightc coffo sofa2v sofa3v hutch chan2 chan3 wingc chaise banker tiff piano firepl picl sconf canop mantc grcl teas1 teas2 teas3 rugpr rugpb rugpc rugrm brcan gold1 gold2 gold3 gold4 spfr1 spfr2 ovmir curtv sofav pilvel dinc rtab2 buffet booken globew flrose flrosw oill gobl recln pbench',
 Farmhouse='rtable ntable crate basket wbasket jars farmt dbench wheel wst1 wst2 pntab pnnig pnch1 pnch2 pnben pnsof pnsto pncab pncab2 pnshe rocker halltr rugrb ladder milkj jug bucke broom easel ladsh cubby wstool lantn wolan sideb smtab lgtab gallc gallt kettle pota herbs pherb dishr bmat dmat caniset mixbo consol estove watering wcan oldbk spinw',
 Industrial='stool indt metald steels3 filing barst cage indpl indwl indws pipel msto2 stsh2 grshe toolb trcan chanl metal wire track industrial peg pcrate',
 Beach='pend rugj curt frame_sea fanrat ppalm swing lounger whale shell neonw art1 rugs hammock egg rattan hamper strings plch foch fotab',
@@ -11,10 +11,22 @@ Boho='pend rattan rugm tapes hpoth hpear hspid wplant swing beanb teepe cork diy
 Glam='sofav barcart vanityt vstool sputnik arc mirg nestt ubench acryl perfum makeup jewel chaise chan3 cluster',
 Gothic='gbed gcab gcom gchair coffg chanl brcan',
 Asian='csofa carm cstool ccab ccom cscr chanc teatb cconso pbons paperl bento teapo carvp eleph')
-PE={'Antique':'armch sofa_a paint1 paint2 mirg v5 ency crate trech conso nightc coffo gbed gcab gcom gchair coffg chanl csofa carm cstool ccab ccom cscr chanc teatb cconso chan2 chan3 chand brcan oill brlan diya gold1 gold2 gold3 gold4 grcl mantc spinw teas1 teas2 teas3 gobl brpan brpot brpo2 jug hutch sofa3v rugpr rugpb rugpc bust carvp ovmir bucke wolan spfr2 gallt broom',
+PE={'Antique':'parlor armch sofa_a paint1 paint2 mirg v5 ency crate trech conso nightc coffo gbed gcab gcom gchair coffg chanl csofa carm cstool ccab ccom cscr chanc teatb cconso chan2 chan3 chand brcan oill brlan diya gold1 gold2 gold3 gold4 grcl mantc spinw teas1 teas2 teas3 gobl brpan brpot brpo2 jug hutch sofa3v rugpr rugpb rugpc bust carvp ovmir bucke wolan spfr2 gallt broom',
 'Early 1900s':'greench rocker daybed schd schch wheel banker tiff piano recln wingc halltr sideb obed suitcase ladder candst filing pnch1 pnch2 pnben pnsof pnsto pntab pnnig pncab pncab2 pnshe canop farmt dinc rtab2 micro2 cam oldbk wtab2 chaise indt metald pota sofa2v',
-'Mid-century':'egg lounge sputnik credenza tvst mushl tripod estove kettle micro telcl uke mirr globefl globew nestt cofw platf turnt recds barst nightm coffm2 plinth oldtv',
+'Mid-century':'wphone wrecp egg lounge sputnik credenza tvst mushl tripod estove kettle micro telcl uke mirr globefl globew nestt cofw platf turnt recds barst nightm coffm2 plinth oldtv',
 'Retro 70s to 90s':'lava boom casp oldtv2 oldlap vcam beanb swing tapes neonh neonm neonw plch rugsun gamep console hpoth cards skate wooden phones'}
+# small things that truly belong in each room, for a pile that fits the room
+PILE=dict(Living='pillin pilvel piltwo pillum thrpl throw books books2 bookr bookr2 ency booken v1 v2 v3 v5 v4 candle cam chess horse eleph bust phones cards mug whale shell mantc spfr1 spfr2 photof carvp tablet phone smart speak recds hourg gamep reedd diffu casp globew lap uke basket tray fltul gold1 gold3',
+Dining='plates bowls glass mug bowl placeset gobl teas1 teas2 teas3 teapo jug bowl2 cutl brcan candle candst v1 v3 fltul flrose ccake cake bdayc cupck cooki donut salad bread bagel bagmt baglx pizza waterb brpot',
+Kitchen='mug bowl pota kettle board plates bowls glass pan pot jug wspoo cutl teapo cutlc mixbo caniset bento lunchb bakesh knifb toast coffm standm blend airf papert spices jars jar jarl lazys cbins apple lemon banan milkj oj eggs butter chees cereal pasta bread bagel bagas bagmt tomat pepr carro brocc cucum honey ketch mayo oliveo flour sugar soda6 cansn cooki chips waterb',
+Bedroom='pillin pilvel piltwo pillum throw tee tees jeans sweat alarm books books2 specs watch phones phone tablet jewel perfum makeup polish candle photof spfr2 tissue hairdr handb hat sneak gbox noteb mug ringd diffu hamper',
+Kids='bear bunny blocks ball bball bball2 fball toypi paints noteb pens cards gamep backpk sneak tee sweat cap skate duck books piltwo phones globew bottle boom gloves uke',
+Bathroom='towel towelr pump soapd tbrush shamp tissue hairdr makeup polish perfum ringd duck tp scale diffu reedd candle psucc cbins basket clean spray2 jewel',
+Closet='tee tees jeans sweat hat cap tote handb backpk sneak boots gbox cbin cbins cbinl pbin suitcase basket gloves specs watch jewel towel ringd',
+Office='lap kbm tablet phone phones printr pens noteb clip bindr stapl statn tapem magf cup deskor ptray books books2 bookr ency dlamp globew magni micro2 postc pads specs mug paints cbins',
+Entry='tote hat cap gloves handb backpk sneak boots watch specs basket tray phone ball postc bball2 wcan',
+Laundry='towel towelr tee tees jeans sweat deterg iron lbask hamper clean clean2 spray2 bucke dustp papert basket cbin cbinl pbin tapem toolb pcrate milk cereal cracker pasta cansn cansb cansv flour riceb soda6 spark jarp bagas',
+Outdoors='ball bball fball bball2 gloves wcan bucke potcl gnome catst yogam dumbb psucc paloe pcact lantn plav sneak shell')
 def tag(K):
     st={i:[] for i in(e['id'] for e in K)};pe={}
     for k,l in ST.items():
@@ -34,9 +46,10 @@ def tag(K):
         if e['g']=='Food':r=[x for x in r if x in('Kitchen','Dining')]
         if e['g']=='Stuff' and not r:r=['Kids','Living']
         if e['g'] in('Organizers','Electronics') and not r:r=['Living','Office'] if e['g']=='Electronics' else ['Closet','Kitchen','Office']
-        e['r']=r
+        e['r']=r;e.pop('b',None);b=[k for k,l in PILE.items() if e['id'] in l.split()]
+        if b:e['b']=b
         if st[e['id']]:e['y']=st[e['id']]
-        furn=e['g'] in('Seating','Tables','Storage','Lamps','Beds','Electronics','Rugs','Wall art','Little things','Kitchen')
+        furn=e['g'] in('Seating','Tables','Storage','Lamps','Beds','Electronics','Music','Rugs','Wall art','Little things','Kitchen')
         if e['id'] in pe:e['p']=pe[e['id']]
         elif furn:e['p']='Today'
         for x in r:n[x]=n.get(x,0)+1

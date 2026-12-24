@@ -64,7 +64,7 @@ const base = process.argv[3] || 'http://localhost:8123/?house=room';
     await p.tap('button:has-text("Remove")'); await W(600); d = await dbg(); ok('take out', d.items.length === 2);
     await tap(a.x, a.y); await p.tap('#tip'); await W(300); await p.tap('#tipq'); await W(500); await p.tap('#dx'); st = await saved(); ok('tips over', Math.abs(st.i[1][5][0]) > .4, JSON.stringify(st.i[1][5]));
     a = at(await dbg(), 'teddy'); s = at(d, 'sofa'); await drag([a.x, a.y], [s.x + 30, s.y + 10]); d = await dbg(); ok('armchair can be stacked on the sofa', at(d, 'teddy').p === 1, JSON.stringify(at(d, 'teddy').pos));
-    await p.tap('#pile'); await W(2500); for (let i = 0; i < 90 && (await dbg()).need; i++) await W(300); await W(6000); await W(1500); d = await dbg(); const P = d.items.filter(x => x.u > 2), ys = P.map(x => x.pos[1]);
+    await p.tap('#pile'); await p.tap('#dps [data-v=any]'); await p.tap('#dpg'); await W(2500); for (let i = 0; i < 90 && (await dbg()).need; i++) await W(300); await W(6000); await W(1500); d = await dbg(); const P = d.items.filter(x => x.u > 2), ys = P.map(x => x.pos[1]);
     ok('pile of 24', P.length >= 24); ok('pile heaps up', Math.max(...ys) > .12 && P.some(x => x.p > 2), Math.max(...ys).toFixed(2) + ' high, ' + P.filter(x => x.p > 2).length + ' (still loading: ' + d.need + ')' + ' resting on others; highest: ' + JSON.stringify(P.sort((a, b) => b.pos[1] - a.pos[1]).slice(0, 3).map(x => [x.u, x.id, x.p, x.wl, x.pos[1]])));
     await W(500); await p.screenshot({ path: S + 'pc.png' });
   }
@@ -154,7 +154,7 @@ print(json.dumps([float(x.min()+x.max())/2,float(y.min()+y.max())/2,int(len(x))]
     ok('room recolored', t('sofa') === '#3a4659' && s.s['living.0'][1] === '#eceae4', JSON.stringify(s.i.map(x => [x[1], x[2]]))); ok('scanned table and fruit left alone', !t('coffm2') && !t('apple'));
     await p.tap('#ptx'); await W(300); await p.tap('#undo'); await W(900); s = await saved(); ok('one undo puts it all back', t('sofa') !== '#3a4659');
     await search('armchair'); await (await p.$('#row button')).tap(); await calm(); ok('new things arrive in the palette', (await saved()).i.pop()[2] === '#3a4659', JSON.stringify((await saved()).i.pop().slice(1, 3)));
-    ok('house colors in the color row', (await p.$$('#tints [data-c]')).length > 6); await p.evaluate(() => { const e = document.getElementById('tany'); e.value = '#aa3377'; e.dispatchEvent(new Event('change')); }); await W(600); ok('any color works', (await saved()).i.pop()[2] === '#aa3377'); await p.screenshot({ path: S + 'pp2.png' });
+    ok('house colors in the color row', (await p.$$('#tints [data-c]')).length > 6); await p.evaluate(() => { const e = document.getElementById('tany'); e.value = '#aa3377'; e.dispatchEvent(new Event('change')); }); await W(600); ok('any color works', (await saved()).i.pop()[2] === '=#aa3377'); await p.screenshot({ path: S + 'pp2.png' });
   }
   if (only === 'eat') {
     await open({ i: [it(1, 'fridge_o', -.3, 0, -2.25), it(2, 'halltr', 1.4, 0, -2.45)], w: '#efece6', f: 0 }); await view({ yaw: 0, pitch: .12, dist: 3.6, t: [.4, 1, -2.2] }); await calm(); let d = await dbg(); const f = at(d, 'fridge_o');
@@ -170,5 +170,6 @@ print(json.dumps([float(x.min()+x.max())/2,float(y.min()+y.max())/2,int(len(x))]
       await p.evaluate(v => G.call('load', v), mk(0)); await calm(); const a = await lum(); await p.evaluate(v => G.call('load', v), mk(1)); await calm(); const z = await lum(); ok(x.id, z > a * 1.12 + .3, a.toFixed(1) + ' -> ' + z.toFixed(1)); if (x.id === 'chan2' || x.id === 'fan5' || x.id === 'neonh' || x.id === 'pipel') await p.screenshot({ path: S + 'pl_' + x.id + '.png' });
     }
   }
+  await require('./tests2.js')({ only, p, open, it, view, calm, dbg, at, tap, drag, W, ok, S, search, place, ready, base });
   console.log(only, 'errors:', [...new Set(er)].join('|') || 'none'); await b.close();
 })().catch(e => { console.error('CRASH', e.message); process.exit(1); });

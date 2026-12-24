@@ -5,7 +5,7 @@ import ast
 for n in ast.parse(src).body:
     if isinstance(n,ast.FunctionDef) or isinstance(n,ast.Assign) and getattr(n.targets[0],'id','') in('WH','PT','CP','WP'):exec(compile(ast.Module([n],[]),'fin','exec'))
 M=json.load(open('site/mats.json'));L=json.load(open('site/finishes.json'));P=lambda c,r,m=0,**k:dict(c=c,r=r,m=m,fab=0,rep=1,**k)
-M.update(leafm=P([1,1,1],.5),petal=P([1,1,1],.62),matte=P([1,1,1],.85),plas=P([.9,.9,.9],.38),steel=P([.72,.73,.75],.24,1),neon=P([1,1,1],.5,glow=.8),led=P([1,1,1],.5,glow=.9),water=P([.85,.94,.97],.04,glass=1),blade=P([.85,.84,.82],.45))
+M.update(leafm=P([1,1,1],.5),petal=P([1,1,1],.62),matte=P([1,1,1],.85),bake=P([1,1,1],.5),plas=P([.9,.9,.9],.38),steel=P([.72,.73,.75],.24,1),neon=P([1,1,1],.5,glow=.8),led=P([1,1,1],.5,glow=.9),water=P([.85,.94,.97],.04,glass=1),blade=P([.85,.84,.82],.45))
 g=np.random.RandomState(5)
 def nz(p,s=0):return noise(p,s)
 def picz(k,a,w,h,rough=.9,fab=1,grain=True):   # a: srgb 0..1 array

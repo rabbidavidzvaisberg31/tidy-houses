@@ -233,23 +233,27 @@ C+=[
 ('oldtv2','Portable TV','television screen retro','f','Electronics',PF('television_02')),('oldlap','Old laptop','computer screen desk retro','f','Electronics',PF('classic_laptop',k=.55)),('gamep','Game controller','video games','f','Electronics',PF('gamepad',k=.4)),('console','Game console','video games','f','Electronics',PF('gaming_console')),('vcam','Old movie camera','video camera retro','f','Electronics',PF('vintage_video_camera')),
 ('gold1','Brass vase','metal antique','f','Little things',PF('brass_vase_01')),('gold2','Slim brass vase','metal antique','f','Little things',PF('brass_vase_02')),('gold3','Brass urn','metal antique vase','f','Little things',PF('brass_vase_03')),('gold4','Engraved brass vase','metal antique','f','Little things',PF('brass_vase_04')),('v4','Speckled vase','vase ceramic pot','f','Little things',PF('ceramic_vase_04')),('whale','Bronze whale','statue sculpture beach sea','f','Little things',PF('bronze_whale_statue',k=.4)),('catst','Stone cat','statue sculpture garden','f','Little things',PF('concrete_cat_statue')),('gnome','Garden gnome','statue patio','f','Little things',PF('garden_gnome')),('mantc','Mantel clock','time antique','f','Little things',PF('mantel_clock_01')),('grcl','Grandfather clock','time antique tall','f','Little things',PF('vintage_grandfather_clock_01')),('shell','Seashell','beach sea decoration','f','Little things',PF('lambis_shell')),('magni','Magnifying glass','desk detective','f','Little things',PF('magnifying_glass_01')),('micro2','Microscope','science desk','f','Little things',PF('vintage_microscope')),('spfr1','Black photo frame','picture shelf','f','Little things',PF('standing_picture_frame_01')),('spfr2','White photo frame','picture shelf','f','Little things',PF('standing_picture_frame_02')),('carvp','Carved wood plate','dish decoration','f','Little things',PF('carved_wooden_plate')),('spinw','Spinning wheel','antique yarn','f','Little things',PF('spinning_wheel_01',max=30000)),
 ('dartb','Dartboard','game sport wall','w','Wall art',PF('dartboard')),('blkar','White framed photo','picture frame wall','w','Wall art',PF('hanging_picture_frame_02')),('ovmir','Oval framed photo','picture mirror wall','w','Wall art',PF('hanging_picture_frame_03')),('telcl','Telephone wall clock','time retro phone','w','Wall art',PF('vintage_telephone_wall_clock')),('chalk','Chalkboard','easel kids school standing','f','Kids',PF('standing_chalkboard_01')),('duck','Rubber duck','toy bath bathroom','f','Kids',PF('rubber_duck_toy')),
-('bbat','Baseball bat','sport','f','Stuff',PF('baseball_bat')),('bindr','Leather notebook','school desk office paper','f','Stuff',PF('binder_notebook',sel=lambda n,c:n=='Cube.003')),('stapl','Stapler','desk office','f','Stuff',PF('vintage_stapler')),('statn','Desk supplies','pens scissors ruler school','f','Stuff',PF('stationery_supplies')),('tapem','Tape measure','tools','f','Stuff',PF('measuring_tape_01')),('postc','Postcards','travel mail','f','Stuff',PF('postcard_set_01')),('therm','Thermos','drink bottle','f','Stuff',PF('plastic_thermos')),('therm2','Travel flask','drink bottle','f','Stuff',PF('modified_thermos')),('wcan','Watering can','garden plants patio','f','Stuff',PF('watering_can_metal_01')),('bucke','Wooden bucket','cleaning garden','f','Stuff',PF('wooden_bucket_01')),('broom','Straw broom','cleaning laundry','f','Stuff',PF('wooden_broom')),('broom2','Broom','cleaning laundry','f','Stuff',PF('plastic_broom')),('dustp','Dustpan','cleaning laundry','f','Stuff',PF('dustpan')),('clean2','Cleaner bottle','cleaning laundry','f','Stuff',PF('multi_cleaner_bottle')),
+('bbat','Baseball bat','sport','f','Stuff',PF('baseball_bat')),('bindr','Leather notebook','school desk office paper','f','Stuff',PF('binder_notebook',sel=lambda n,c:n=='Cube.003')),('stapl','Stapler','desk office','f','Stuff',PF('vintage_stapler')),('statn','Desk supplies','pens scissors ruler school','f','Stuff',PF('stationery_supplies')),('tapem','Tape measure','tools','f','Stuff',PF('measuring_tape_01')),('postc','Postcards','travel mail','f','Stuff',PF('postcard_set_01',rx=1)),('therm','Thermos','drink bottle','f','Stuff',PF('plastic_thermos')),('therm2','Travel flask','drink bottle','f','Stuff',PF('modified_thermos')),('wcan','Watering can','garden plants patio','f','Stuff',PF('watering_can_metal_01')),('bucke','Wooden bucket','cleaning garden','f','Stuff',PF('wooden_bucket_01')),('broom','Straw broom','cleaning laundry','f','Stuff',PF('wooden_broom')),('broom2','Broom','cleaning laundry','f','Stuff',PF('plastic_broom')),('dustp','Dustpan','cleaning laundry','f','Stuff',PF('dustpan')),('clean2','Cleaner bottle','cleaning laundry','f','Stuff',PF('multi_cleaner_bottle')),
 ('thrpl','Zigzag pillows','cushion couch','f','Soft things',PF('throw_pillows_01')),
 ('avoc','Avocado','fruit produce refrigerator','f','Food',PF('food_avocado_01',max=5000)),('ginge','Ginger','produce cooking','f','Food',PF('food_ginger_01',k=.25,max=5000)),('lych','Lychee','fruit produce','f','Food',PF('food_lychee_01',max=5000)),('pear','Pear','fruit produce refrigerator','f','Food',PF('food_pears_asian_01',sel=lambda n,c:n.endswith('01c'),max=4000)),('pomeg','Pomegranate','fruit produce refrigerator','f','Food',PF('food_pomegranate_01',max=5000)),('swpot','Sweet potato','vegetable produce pantry','f','Food',PF('sweet_potato',max=5000)),('onion','Yellow onion','vegetable produce pantry','f','Food',PF('yellow_onion',max=5000)),('buns','Bread roll','bread bakery pantry','f','Food',PF('hamburger_buns',sel=lambda n,c:n=='mesh.023')),('ccake','Carrot cake','dessert bakery sweets','f','Food',PF('carrot_cake')),
 ('teas1','China sugar bowl','tea set antique','f','Dishes',PF('tea_set_01',sel=lambda n,c:n in('Circle.001','Circle.005'))),('teas2','China teacup','tea set antique china','f','Dishes',PF('tea_set_01',sel=lambda n,c:n=='Circle.003')),('teas3','Dessert plate','dish antique china','f','Dishes',PF('tea_set_01',sel=lambda n,c:n=='Circle.023')),('gobl','Brass goblets','cup antique dining','f','Dishes',PF('brass_goblets')),('brpan','Brass pan','cooking kitchen antique','f','Dishes',PF('brass_pan_01')),('brpot','Brass pot','cooking kitchen antique','f','Dishes',PF('brass_pot_01')),('brpo2','Brass pot with lid','cooking kitchen antique','f','Dishes',PF('brass_pot_02')),('jug','Flowered pitcher','pitcher rustic','f','Dishes',PF('jug_01')),('bowl2','Carved wood bowl','fruit rustic','f','Dishes',PF('wooden_bowl_02')),('wspoo','Wooden spoon','cooking utensil','f','Dishes',PF('wooden_spoon')),
 ('psuc2','Rosette succulent','plant pot small shelf','f','Plants',PF('cheiridopsis_succulent',sel=lambda n,c:n.startswith('Icosphere.004'),pot=(.055,.08,.45))),('pperi','Periwinkle','plant pot flower','f','Plants',PF('periwinkle_plant',sel=lambda n,c:n=='tree.048',pot=(.085,.14,.8))),('plntb','Planter box','plant patio garden','f','Plants',PF('planter_box_01')),('plntb2','Long planter box','plant patio garden','f','Plants',PF('planter_box_02')),('potcl','Clay planter','pot garden patio empty','f','Plants',PF('planter_pot_clay')),
 ]
 import kit2;NEWK={k[0] for k in kit2.KIT2};C+=kit2.KIT2
-MOVE=dict(Food='apple lemon lime kiwi banan milk cereal cereal2 cracker pasta jarp jarc jarr cake crois',Dishes='plates bowls glass pan pot mug kettle pota board bowl',Rugs='rugw rugj rugr');MV={i:g for g,l in MOVE.items() for i in l.split()}
+MOVE=dict(Food='apple lemon lime kiwi banan milk cereal cereal2 cracker pasta jarp jarc jarr cake crois',Dishes='plates bowls glass pan pot mug kettle pota board bowl',Rugs='rugw rugj rugr',Music='uke boom keybd turnt recds speak pbench');MV={i:g for g,l in MOVE.items() for i in l.split()}
 have=set();D=[]
 for c in C[::-1]:   # the newer version of a piece wins
     if c[0] not in have:have.add(c[0]);D.append(c if c[0] not in MV else (*c[:4],MV[c[0]],*c[5:]))
 C=D[::-1];_o=[c[0] for c in C]
-MM=dict(fan3='blade',airf='plas',lbask='plas',deterg='plas',sneak='canvas',dumbb='plas',umbst='enamel',printr='plas',spray2='plas',yogam='plas',bento='plas',lunchb='plas')
+# sets that can be taken apart: how many objects (the biggest pieces lead), or which material leads; then what one is called
+SETS=dict(tees=(10,'T-shirt'),jeans=(4,'Pair of jeans'),sweat=(2,'Sweater'),towel=(6,'Towel'),towelr=(3,'Rolled towel'),noteb=('paper','Notebook'),cards=(3,'Card deck'),boots=(4,'Rubber boot'),pads=(10,'Note pad'),statn=('touch','Desk supply'),postc=(20,'Postcard'),milk=(4,'Food carton'),plates=(6,'Plate'),bowls=(4,'Bowl'),mixbo=(3,'Mixing bowl'),caniset=(3,'Canister'),gobl=(3,'Goblet'),yogs=(4,'Yogurt'),soda6=(6,'Soda can'),spark=(6,'Sparkling water'),tomat=(3,'Tomato'),cucum=(2,'Cucumber'),cansn=(3,'Can of soup'),cansb=(3,'Can of beans'),cansv=(5,'Can'),cupck=(4,'Cupcake'),bagel=(4,'Everything bagel'),bagas=(4,['Everything bagel','Bagel','Bagel','Bagel']),bagmt=(4,'Montreal bagel'),donut=(6,['Plate']+['Donut']*5),cooki=(8,['Plate']+['Cookie']*7),polish=(6,'Nail polish'),shamp=(2,['Shampoo','Conditioner']),sneak=(2,'Sneaker'),dumbb=('pairs','Dumbbell'),recds=(18,'Record'),blocks=(6,'Block'),thrpl=(2,'Zigzag pillow'),bookr=(9,'Book'),bookr2=(6,'Book'),ency=(4,'Encyclopedias'),books=('paper','Book'),books2=('paper','Book'),booken=(18,'Book'),placeset=('touch','Place setting piece'),gloves=(2,'Glove'),kbm=('xhalf',['Keyboard','Mouse']),gallw=('pic','Framed photo'))
+PRE={}
+MM=dict(grandp='enamel',babyg='enamel',piano='enamel',toypi='enamel',fan3='blade',airf='plas',lbask='plas',deterg='plas',sneak='canvas',dumbb='plas',umbst='enamel',printr='plas',spray2='plas',yogam='plas',bento='plas',lunchb='plas')
 PHL={'chan2':(0,2.4),'chan3':(0,2.6),'chanl':(0,2.2),'chanc':(0,2.0),'diya':(0,.6),'indpl':(1,2.2),'indwl':(0,.9),'indws':(0,.9),'pipel':(0,.8),'oill':(0,.35),'brlan':(0,.12),'wolan':(0,.12),'brcan':(0,.12)}
 def build(c):
     id,nm,wd,kind,grp,fn=c[:6];tn=c[6] if len(c)>6 else None;r=fn();parts=[];tex=0
-    if isinstance(r,K.M):
+    if isinstance(r,list):src=r;ph=False
+    elif isinstance(r,K.M):
         src=r.parts();ph=False
         if id in NEWK:
             for p in src:
@@ -263,7 +267,7 @@ def build(c):
             c0=p['P'].mean(0)
             if 'sel' in k and not k['sel'](p['name'],c0):continue
             src.append(p)
-        tot=sum(len(p['F']) for p in src);Q=np.concatenate([p['P'] for p in src]);lo,hi=Q.min(0),Q.max(0);s=k.get('k',1);cn,sn=np.cos(k.get('ry',0)),np.sin(k.get('ry',0));R=np.array([[cn,0,sn],[0,1,0],[-sn,0,cn]]);piv=np.array([(lo[0]+hi[0])/2,lo[1],(lo[2]+hi[2])/2])
+        tot=sum(len(p['F']) for p in src);Q=np.concatenate([p['P'] for p in src]);lo,hi=Q.min(0),Q.max(0);s=k.get('k',1);cn,sn=np.cos(k.get('ry',0)),np.sin(k.get('ry',0));R=np.array([[cn,0,sn],[0,1,0],[-sn,0,cn]]);R=R@np.array([[1,0,0],[0,0,1],[0,-1,0]]) if 'rx' in k else R;piv=np.array([(lo[0]+hi[0])/2,lo[1],(lo[2]+hi[2])/2])
         if 'pot' in k: q=Q[Q[:,1]<lo[1]+.06];piv=np.array([q[:,0].mean(),lo[1],q[:,2].mean()])
         big=max(hi-lo)*s;nm_=len({q['mat'].name for q in src})
         for p in src:
@@ -291,7 +295,8 @@ def build(c):
     elif not ph or 1:sh=-np.array([(lo[0]+hi[0])/2 if 'pot' not in str(r) else 0,lo[1],(lo[2]+hi[2])/2 if 'pot' not in str(r) else 0])
     if id in KID:sh[0]=0;sh[2]=-lo[2] if kind=='w' else 0
     for p in src:p['P']=p['P']+sh
-    P=P+sh;lo,hi=lo+sh,hi+sh;o=0;Fa=[]
+    P=P+sh;lo,hi=lo+sh,hi+sh;o=0;Fa=[];PRE[id]=sh
+    kept=[{k:(v.copy() if hasattr(v,'copy') else v) for k,v in p.items()} for p in src] if id in SETS else None
     for p in src:Fa.append(p['F']+o);o+=len(p['P'])
     Fa=np.concatenate(Fa);N=np.concatenate([p['N'] for p in src]);occ=ao(P,N,Fa,kind in 'wc');soft=grp in('Seating','Beds') and id not in('barst','stool')
     pl=id[0]=='p' and grp=='Plants';lv=[] if grp in('Soft things','Plants','Lamps','Rugs') and id not in('throw',) else levels(P,Fa,soft);blob=b'';meta=[];o=0;span=np.maximum(hi-lo,1e-5)
@@ -312,7 +317,7 @@ def build(c):
     hd=json.dumps(dict(lo=[float(x) for x in lo],sp=[float(x) for x in span],parts=meta,levels=L,shw=None if W is None else [float(x) for x in W],shr=48)).encode();raw=struct.pack('<I',len(hd))+hd;raw+=b'\0'*(-len(raw)%4)+blob+sha.tobytes();open(f'site/items/{id}.bin','wb').write(zlib.compress(raw,9))
     e=dict(id=id,n=nm,w=wd,k=kind,g=grp,s=[round(float(x),3) for x in span])
     if tn:e['t']=tn
-    if id.endswith('_o') or grp=='Rugs' and not nm:e['h']=1
+    if id.endswith('_o') or not nm:e['h']=1
     if id in kit2.ZS:e['zs']=kit2.ZS[id]
     lm=kit2.LAMP.get(id) or PHL.get(id)
     if lm:
@@ -323,6 +328,16 @@ def build(c):
         e['l']=[round(float(x),4) for x in b]+[lm[0],lm[1]]
     if id in MM:e['mm']=MM[id]
     if id in kit2.MIRR:e['mi']=kit2.MIRR[id]
+    if kept:
+        import split;e['sp']=[];ch=[];done=[]
+        for j,(g,name) in enumerate(split.pieces(kept,SETS[id],id)):
+            q=np.concatenate([p['P'] for p in g]);key=(name,tuple((p['mat'],len(p['P'])) for p in g),tuple(np.round(q.max(0)-q.min(0),3)),tuple(np.round(np.concatenate([p['C'] for p in g]).mean(0),2)));kid=next((d[1] for d in done if d[0]==key and not ph),None)
+            if kid is None:
+                kid=f'{id}-{j}';k2,_=build((kid,name,'',kind,grp,lambda g=g:[dict(p) for p in g],tn));k2['h']=1;ch.append(k2);PRE[key]=PRE[kid]
+                if id in MM:k2['mm']=MM[id]
+                done.append((key,kid))
+            a=np.array([(q[:,0].min()+q[:,0].max())/2,(q[:,1].min()+q[:,1].max())/2 if kind=='w' else q[:,1].min(),q[:,2].min() if kind=='w' else (q[:,2].min()+q[:,2].max())/2]);e['sp'].append([kid,*[round(float(x),4) for x in a]])
+        e['_ch']=ch
     return e,f"{id}:{sum(len(p['F']) for p in src)}t/{len(L)}L/{os.path.getsize(f'site/items/{id}.bin')//1024}K"
 def safe(i):
     c=C[i]
@@ -331,11 +346,12 @@ def safe(i):
         import traceback;return None,'ERR '+c[0]+' '+traceback.format_exc()[-300:]
 if __name__=='__main__':
     if len(sys.argv)>1 and sys.argv[1]=='join':
-        old={e['id']:e for e in json.load(open('site/catalog.json'))};old.update({k:v for f in sorted(os.listdir('parts')) for k,v in json.load(open('parts/'+f)).items()});K_=[old[i] for i in _o if i in old]
+        old={e['id']:e for e in json.load(open('site/catalog.json'))};old.update({k:v for f in sorted(os.listdir('parts')) for k,v in json.load(open('parts/'+f)).items()});K_=[old[i] for i in _o if i in old]+[old[i] for i in sorted({q[0] for e in old.values() if e['id'] in _o for q in e.get('sp',[])})]
         for e,c in((old[c[0]],c) for c in C if c[0] in old):e.update(n=c[1],w=c[2],g=c[4]);c[0] in MM and e.update(mm=MM[c[0]])
         import meta;meta.tag(K_);json.dump(K_,open('site/catalog.json','w'),separators=(',',':'));print(len(K_),'in catalog; missing',[i for i in _o if i not in old]);sys.exit()
     L=[i for i,c in enumerate(C) if len(sys.argv)<2 or c[0] in sys.argv[1:]]
     with Pool(4) as p:R=p.map(safe,L,chunksize=1)
+    R+=[(k,'') for r in R if r[0] for k in r[0].pop('_ch',[])]
     print(' '.join(r[1] for r in R if 'ERR' in r[1] or len(R)<30));os.makedirs('parts',exist_ok=True);json.dump({r[0]['id']:r[0] for r in R if r[0]},open(f'parts/{int(__import__("time").time()*1000)}.json','w'))
     if len(sys.argv)>1 and sys.argv[1]=='part':pass
     if len(sys.argv)<2:json.dump([r[0] for r in R if r[0]],open('site/catalog.json','w'),separators=(',',':'))

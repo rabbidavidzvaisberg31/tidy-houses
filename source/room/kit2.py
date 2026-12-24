@@ -403,3 +403,4 @@ def canrack():
     for j in range(3):[can(*MIXC[(i+j)%5],m=m,at=(0,0,0)) if 0 else m.merge(can(*MIXC[(i+j)%5]),(-.1+.21*(i//3)-.05,.068+j*.12-.008*(i%3),-.1+.08*(i%3)),rz=-pi/2) for i in range(6)]
     return m
 exec(open('kit3.py').read())
+exec(open(__file__.replace('kit2.py','kit4.py')).read());KIT2=[k for k in KIT2 if k[0] not in('piano','bagel')]+KIT4

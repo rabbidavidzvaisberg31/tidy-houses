@@ -20,6 +20,10 @@ var yaw = -0.46; var pitch = 0.17; var dist = 5.6; var tgt = Vector3(0.45, 0.9, 
 var touches = {}; var mode = ""; var start_p = Vector2(); var moved = false; var grab = Vector2(); var drag_uid = 0; var pinch = 0.0; var pinch_mid = Vector2(); var pinch_a = 0.0
 var sm_dirty = 3; var wake = 0; var px = 1.0; var last_wall = -1; var fpsn = 0; var fpst = 0.0; var scale3 = 1.0; var thumb = false
 var low = 0.0
+var lock = []   # rooms that may not be changed
+func _lk(i) -> bool:
+	if not RM[int(i)].id in lock: return false
+	emit("locked", {"r": int(i)}); return true
 var allm = []; var sunmats = []; var lit_n = -1; var lsv = []; var day = {"t": 0.3, "b": 0.0, "w": 0.0, "k": 1.0}; var rot = {}; var finger = Vector2(); var blob: Texture2D; var white_env: Environment; var mir_n = 3
 # what each camera sees: 1 everything, 2 sun shadows, 4 your eye only, 8 lamp shadows, 16 mirrors only
 
@@ -68,6 +72,9 @@ func _js(args):
 		"brush": brush = d if d.has("f") else null
 		"open": _open()
 		"size": _resize(d.id)
+		"tie": _tie(d)
+		"split": _split()
+		"lock": lock = d.k; _select(0)
 		"scheme": _scheme(d)
 		"walk": _walk(d.on)
 		"stick": stick = Vector2(d.x, d.y); goal = null
@@ -82,6 +89,7 @@ func _js(args):
 		"snapview": yaw = gy; pitch = gp; dist = gd; tgt = gt; _cam()
 		"thumb": _thumb(d)
 		"debug": emit("debug", _debug())
+		"spot": var q = cam.unproject_position(Vector3(d.p[0], d.p[1], d.p[2])) / px; emit("spot", {"x": q.x, "y": q.y})
 
 # ---------- pictures and models arriving from the page
 func _img(k, w, h, f = Image.FORMAT_RGBA8, mip = true):
@@ -98,15 +106,15 @@ func _sp(m, extra = {}):
 func _mat(name: String, tint, on = false):
 	var leaf = name.ends_with("!"); var own = name.begins_with("@"); var gl = GLOW.get(name, 0.0) if on else 0.0; var key = name + "|" + str(tint) + ("*" if gl > 0.0 else "")
 	if mcache.has(key): return mcache[key]
-	var m = ShaderMaterial.new(); var c = Vector3.ONE; var tc = Color(tint).srgb_to_linear() if tint != null else Color.WHITE; var tv = Vector3(tc.r, tc.g, tc.b)
+	var m = ShaderMaterial.new(); var c = Vector3.ONE; var rec = str(tint).begins_with("="); var tc = Color(str(tint).trim_prefix("=")).srgb_to_linear() if tint != null else Color.WHITE; var tv = Vector3(tc.r, tc.g, tc.b)
 	if own:
 		m.shader = load("res://leaf.gdshader" if leaf else "res://item.gdshader"); var t = tex[name.trim_prefix("@").trim_suffix("!")]
-		_sp(m, {"td": t.d, "tn": t.n, "tex": true, "own": true, "leaf": leaf, "col": tv * (1.0 if tint == null else 1.15), "glow": gl, "gm": Vector4(-0.62, -0.36, 0.2, 0) if name == "@chand0" else Vector4(-9, 9, -1, 0)})
+		_sp(m, {"td": t.d, "tn": t.n, "tex": true, "own": true, "leaf": leaf, "rec": rec, "col": tv * (1.0 if tint == null or rec else 1.15), "glow": gl, "gm": Vector4(-0.62, -0.36, 0.2, 0) if name == "@chand0" else Vector4(-9, 9, -1, 0)})
 	else:
 		var d = mats[name]
 		if d.has("glass"): m.shader = load("res://clear.gdshader"); m.render_priority = 5; _sp(m)
 		else:
-			m.shader = load("res://item.gdshader"); c = Vector3(d.c[0], d.c[1], d.c[2]) * tv; var e = {"col": c, "rough": d.r, "metal": d.m, "fab": d.fab, "rep": maxf(d.rep, 0.01), "glow": gl if GLOW.has(name) else d.get("glow", 0.0)}
+			m.shader = load("res://item.gdshader"); c = tv * 0.95 if rec else Vector3(d.c[0], d.c[1], d.c[2]) * tv; var e = {"rec": rec, "col": c, "rough": d.r, "metal": d.m, "fab": d.fab, "rep": maxf(d.rep, 0.01), "glow": gl if GLOW.has(name) else d.get("glow", 0.0)}
 			if d.has("t"):
 				var t = tex[d.t]; e.td = t.d; e.tex = true; e.pic = d.has("pic")
 				if t.has("n"): e.tn = t.n
@@ -244,6 +252,59 @@ func kids(u) -> Array:
 	for k in items:
 		if items[k].p == u: o.append(k); o.append_array(kids(k))
 	return o
+func movers(u) -> Array:   # what comes along when this is picked up: everything on it that was not unticked or just heaped there
+	var o = []
+	for k in items:
+		if items[k].p == u and not items[k].get("lo", false): o.append(k); o.append_array(movers(k))
+	return o
+const HOLD = ["Seating", "Tables", "Storage", "Beds", "Kitchen", "Bathroom", "Organizers", "Rugs"]
+func _holds(u) -> bool: return u == 0 or not items.has(u) or defs[items[u].id].g in HOLD or (defs[items[u].id].g == "Music" and defs[items[u].id].s[0] > 0.9)
+func _fall(k, skip = []):   # nothing holds this up any more: down it goes, with whatever stands on it
+	var q = items[k]
+	if q.k in "wc" and not q.has("pre"): q.p = 0; q.erase("lo"); return
+	var g = {"y": q.yaw, "ks": []}; var inv = q.n.global_transform.affine_inverse()
+	for j in kids(k): g.ks.append([j, inv * items[j].n.global_transform, items[j].yaw])
+	if q.wl >= 0 or q.has("pre"): q.tip = q.pre[0] if q.has("pre") else Basis.IDENTITY; q.erase("pre"); q.wl = -1; _place(q)
+	_settle(q, skip); _carry(q, g)
+	if _holds(q.p): q.erase("lo")
+	else: q.lo = true
+func _shed(u):   # leave behind what is not coming along
+	var mv = [u] + movers(u); var L = []
+	for k in items: if items[k].p in mv and items[k].get("lo", false): L.append(k)
+	L.sort_custom(func(a, b): return items[a].n.position.y < items[b].n.position.y)
+	for k in L: _fall(k, mv)
+func _resettle(u):   # after a turn: heaped things find their feet again
+	for k in kids(u): if items.has(k) and items[k].get("lo", false) and items[k].wl < 0: _fall(k)
+func _tie(d):   # tick or untick what comes along; no "u" means all of it
+	if not items.has(sel): return
+	for k in kids(sel) if not d.has("u") else [int(d.u)]:
+		if not items.has(k): continue
+		if d.on:
+			while k != sel and items.has(k): items[k].erase("lo"); k = items[k].p
+		elif d.has("u") or items[k].p == sel: items[k].lo = true
+	_emit_sel(); _changed()
+func _split():   # take a set apart into its pieces, each left where it was
+	var it = items.get(sel)
+	if it == null or not defs[it.id].has("sp") or not assets.has(it.id): return
+	var u0 = it.u; var us = []; _select(0)
+	for q in defs[it.id].sp:
+		var c = _new(q[0], it.t); c.r = it.r; c.yaw = it.yaw; c.tip = it.tip; c.wl = it.wl; c.p = it.p; c.f = it.f.duplicate(true); c.n.visible = false; _place(c); c.n.position = it.n.transform * Vector3(q[1], q[2], q[3]); us.append(c.u)
+	for n in 75:
+		if us.all(func(u): return not items.has(u) or assets.has(items[u].id)): break
+		await get_tree().create_timer(0.1).timeout
+	if not items.has(u0): return
+	us = us.filter(func(u): return items.has(u))
+	for u in us: _dress(items[u]); items[u].n.visible = true
+	var ks = []
+	for k in items: if items[k].p == u0: ks.append(k)
+	it.n.queue_free(); it.n.visible = false; items.erase(u0)
+	if it.wl < 0 and it.k != "w":
+		us.sort_custom(func(a, b): return items[a].n.position.y < items[b].n.position.y)
+		for i in us.size():
+			var c = items[us[i]]; var y = c.n.position.y; _settle(c, us.slice(i + 1))
+			if absf(c.n.position.y - y) < 0.012: c.n.position.y = y
+	for k in ks: _fall(k)
+	sm_dirty = 2; wake = 30; emit("drop", {"n": 1}); emit("splitted", {"n": us.size()}); _changed()
 func ray(sp):
 	var vs = get_viewport().get_visible_rect().size; var q = cam.get_camera_projection().inverse() * Vector4(sp.x / vs.x * 2.0 - 1.0, 1.0 - sp.y / vs.y * 2.0, 0.0, 1.0)
 	return [cam.global_position, (cam.global_basis * (Vector3(q.x, q.y, q.z) / q.w)).normalized()]
@@ -338,10 +399,29 @@ func _aim(it, sp: Vector2):   # put a piece where the finger points
 				if c != null:
 					var top = _down(b.n.global_transform * (c + Vector3(0, 0.28, 0)), skip)
 					if top.u and items[top.u].p == on: c = b.n.global_transform.affine_inverse() * top.p
-			if c != null: p = b.n.global_transform * c
-		elif h.n.y < 0.6: p = h.p - h.n * 0.03; p = _down(Vector3(p.x, h.p.y + 0.25, p.z), skip).p
-	else: p = w.p; if w.w < 4: p.y = 0.0
-	if on == 0 and w.w < 4 and w.w != was and defs[it.id].g in ["Seating", "Storage", "Tables", "Beds", "Electronics", "Kitchen", "Bathroom", "Kids"] and last_wall != w.w: it.yaw = WY[w.w]; last_wall = w.w; _place(it)
+			var up = null if c == null else _top(it, b, h, skip) if _tight(it, b, pick, c) else null
+			if up != null: p = up.p; on = up.u   # too big for the shelf: on top instead
+			elif c != null: p = b.n.global_transform * c
+		elif h.n.y < 0.6:
+			p = h.p - h.n * 0.03; var a = _down(Vector3(p.x, h.p.y + 0.25, p.z), skip); var up = _top(it, b, h, skip) if a.u == 0 or a.p.y < h.p.y - 0.02 else null
+			p = a.p if up == null else up.p
+			if up != null: on = up.u
+	else:
+		p = w.p
+		if w.w < 4:
+			var a = {"u": 0} if defs[it.id].g in ["Seating", "Storage", "Tables", "Beds", "Rugs"] else _down(p + w.n * (minf(ext(it).size.x, ext(it).size.z) * 0.5 + 0.03), skip)
+			if a.u and a.n.y > 0.6 and a.p.y > 0.2 and _holds(a.u): p = a.p; on = a.u   # the wall just above a dresser means on the dresser
+			else: p.y = 0.0
+	if not defs[it.id].g in ["Seating", "Storage", "Tables", "Beds", "Rugs"] and ext(it).size.y < 1.1:   # no headroom there: it belongs on top
+		var c = _clamp(it, p); c.y = p.y; var u = _hit(c + Vector3(0, 0.02, 0), Vector3.UP, skip, ext(it).size.y - 0.03, false)
+		if u != null and defs[items[u.u].id].g in ["Storage", "Tables", "Kitchen"]:
+			var y = items[u.u].n.position.y + ext(items[u.u]).end.y; var a = _down(Vector3(c.x, y + 0.3, c.z), skip)
+			if y < 1.6 and a.u and a.n.y > 0.6 and a.p.y > p.y + 0.05: p = a.p; on = a.u; it.r = items[on].r
+	if on and defs[it.id].g == "Electronics" and items[on].wl < 0 and items[on].tip.is_equal_approx(Basis.IDENTITY):
+		if it.get("onto") != on and defs[items[on].id].g in ["Storage", "Tables", "Kitchen"]: it.yaw = items[on].yaw; _place(it)   # screens face the way the furniture does
+		p = _inside(it, items[on], p, skip)
+	it.onto = on
+	if on == 0 and w.w < 4 and w.w != was and defs[it.id].g in ["Seating", "Storage", "Tables", "Beds", "Electronics", "Music", "Kitchen", "Bathroom", "Kids"] and last_wall != w.w: it.yaw = WY[w.w]; last_wall = w.w; _place(it)
 	var y0 = p.y; p = _clamp(it, p)
 	if on == 0: p.y = 0.0
 	if it.k == "f" and defs[it.id].g != "Rugs" and on == 0:
@@ -349,6 +429,20 @@ func _aim(it, sp: Vector2):   # put a piece where the finger points
 		if dn.u and defs[items[dn.u].id].g == "Rugs": p.y = dn.p.y; on = dn.u
 	if absf(p.y - y0) > 0.4 and on: p.y = y0
 	p.y -= ext(it).position.y; it.p = on; it.n.position = p
+func _tight(it, b, l, c) -> bool:   # a shelf with a board above it, too low or too narrow for this
+	var e = ext(it).size; var q = b.n.global_transform * (c + Vector3(0, 0.01, 0)); var oth = items.keys(); oth.erase(b.u); var up = _hit(q, Vector3.UP, oth, 3.0, false)
+	return up != null and (up.p.y - q.y < e.y - 0.015 or minf(e.x, e.z) > minf(l.nx, l.nz) * l.s + 0.04 or maxf(e.x, e.z) > maxf(l.nx, l.nz) * l.s + 0.04)
+func _top(it, b, h, skip) -> Variant:   # the spot on top of a piece above where the finger points
+	var e = ext(b); var y = b.n.position.y + e.end.y; var me = ext(it).size
+	if y > 1.6 or h.n.y < -0.3: return null
+	var n = Vector3(h.n.x, 0, h.n.z).normalized(); var dp = absf(e.size.x * n.x) + absf(e.size.z * n.z); var q = h.p - n * minf(dp * 0.5, minf(me.x, me.z) * 0.5 + 0.04); var a = _down(Vector3(q.x, y + 0.3, q.z), skip)
+	return a if a.u and a.n.y > 0.6 else null
+func _inside(it, b, p, skip) -> Vector3:   # keep the whole base on the piece when it fits
+	var B = AABB(assets[b.id].lo, assets[b.id].sp); var q = b.n.global_transform.affine_inverse() * p; var t = Basis(Vector3.UP, it.yaw - b.yaw); var e = ext(it).size; var s = [absf(assets[it.id].sp.x * t.x.x) + absf(assets[it.id].sp.z * t.z.x), 0.0, absf(assets[it.id].sp.x * t.x.z) + absf(assets[it.id].sp.z * t.z.z)] if assets.has(it.id) else [e.x, 0.0, e.z]
+	for i in [0, 2]:
+		var a = B.position[i] + s[i] * 0.5; var c = B.end[i] - s[i] * 0.5; q[i] = clampf(q[i], a, c) if a < c else (a + c) * 0.5
+	var o = b.n.global_transform * q; var dn = _down(o + Vector3(0, 0.03, 0), skip)
+	return Vector3(o.x, p.y, o.z) if dn.u and absf(dn.p.y - p.y) < 0.03 else p
 func _drawer(it, u, o, d) -> Variant:   # over an open drawer: aim inside it, clear of the rims and handles
 	var b = items[u]; var id = b.id.trim_suffix("_o")
 	if not b.id.ends_with("_o") or not BOX.has(id): return null
@@ -373,10 +467,10 @@ func _cell(l, lp, avoid = []):   # nearest usable spot on a shelf level
 			var q = (x - i) * (x - i) + (y - j) * (y - j)
 			if q < best: best = q; r = Vector3(l.x + (x + 0.5) * l.s, l.y + c * 0.0005, l.z + (y + 0.5) * l.s)
 	return r
-func _settle(it):   # let go: drop onto whatever is underneath
+func _settle(it, more = []):   # let go: drop onto whatever is underneath
 	it.erase("settle")
 	if it.k in "wc" or it.wl >= 0: return
-	var p = it.n.position; var e = ext(it); var h = _down(p + Vector3(0, e.position.y + 0.05, 0), [it.u] + kids(it.u)); p.y = h.p.y - e.position.y; it.p = h.u; it.n.position = _clamp(it, p) if e.position.y > -0.001 else p; sm_dirty = 2
+	var p = it.n.position; var e = ext(it); var h = _down(p + Vector3(0, e.position.y + 0.05, 0), [it.u] + kids(it.u) + more); p.y = h.p.y - e.position.y; it.p = h.u; it.n.position = _clamp(it, p) if e.position.y > -0.001 else p; sm_dirty = 2
 
 # ---------- what the buttons do
 func _spawn_drag(id, sp, t):
@@ -387,7 +481,7 @@ func _drag(sp):
 	finger = sp; var g = _grip(it); _aim(it, sp + grab); _carry(it, g); _sel_box(); sm_dirty = 2; wake = 30
 func _grip(it):   # remember how everything on this piece sits
 	var ks = []; var inv = it.n.global_transform.affine_inverse()
-	for k in kids(it.u): ks.append([k, inv * items[k].n.global_transform, items[k].yaw])
+	for k in movers(it.u): ks.append([k, inv * items[k].n.global_transform, items[k].yaw])
 	return {"y": it.yaw, "ks": ks}
 func _carry(it, g):
 	for e in g.ks:
@@ -399,9 +493,12 @@ func _end_drag(cancel):
 	var it = items.get(drag_uid); drag_uid = 0; mode = ""; emit("dragging", {"on": 0})
 	if it == null: return
 	if cancel: _erase(it.u); _select(0); return
-	emit("drop", {"n": 1 if it.p else 0}); _where(); _changed()
+	if _lk(it.r): _select(0); emit("revert", {}); return
+	emit("drop", {"n": 1 if it.p else 0}); _emit_sel(); _where(); _changed()
 func _add_center(id, t):
-	var it = _new(id, t); last_wall = -1; var vs = get_viewport().get_visible_rect().size; var y = {"w": 0.42, "c": 0.12}.get(it.k, 0.8) * (1.0 - low); _aim(it, vs * Vector2(0.5 + randf_range(-0.12, 0.12), y)); _select(it.u); emit("drop", {"n": 0}); _changed()
+	var it = _new(id, t); last_wall = -1; var vs = get_viewport().get_visible_rect().size; var y = {"w": 0.42, "c": 0.12}.get(it.k, 0.8) * (1.0 - low); _aim(it, vs * Vector2(0.5 + randf_range(-0.12, 0.12), y))
+	if _lk(it.r): _erase(it.u); return
+	_select(it.u); emit("drop", {"n": 0}); _changed()
 func _turn(a):
 	var it = items.get(sel)
 	if it == null: return
@@ -441,7 +538,7 @@ func _rot(d):   # the three dials
 		if absf(it.yaw - q) < 0.06: it.yaw = q
 	else: it.tip = _snap(Basis(rot.ax, a) * rot.tip)
 	it.n.position = rot.pos; _place(it); _fit(it, rot.foot, rot.pg); _carry(it, rot.g); _sel_box(); wake = 30
-	if d.has("e"): rot = {}; _changed()
+	if d.has("e"): rot = {}; _resettle(it.u); _changed()
 func _straight():
 	var it = items.get(sel)
 	if it == null: return
@@ -450,7 +547,7 @@ func _straight():
 	else:
 		it.tip = Basis.IDENTITY
 		if it.wl < 0: it.yaw = roundf(it.yaw / (PI / 2)) * PI / 2
-	_place(it); _fit(it, foot, pg); _carry(it, g); _sel_box(); _changed()
+	_place(it); _fit(it, foot, pg); _carry(it, g); _resettle(it.u); _sel_box(); _changed()
 func _tip():
 	_rot({"ax": "tip", "a": PI / 2, "s": 1, "e": 1})
 func _tint(c):
@@ -469,15 +566,12 @@ func _erase(u):
 	var ks = []
 	for k in items: if items[k].p == u: ks.append(k)
 	items[u].n.queue_free(); items[u].n.visible = false; items.erase(u); sm_dirty = 2
-	for k in ks:
-		if items[k].k in "fh":
-			var q = items[k]
-			if q.wl >= 0 or q.has("pre"): q.tip = q.pre[0] if q.has("pre") else Basis.IDENTITY; q.erase("pre"); q.wl = -1; _place(q)
-			_settle(q)
+	for k in ks: _fall(k)
 func _delete():
 	if items.has(sel): _erase(sel); _select(0); _changed()
 func _pile(ids):
 	var c = _walls(cam.global_position, ray(get_viewport().get_visible_rect().size * Vector2(0.5, (1.0 - low) * 0.74))[1]).p; var rr = _near(c); var lo = RM[rr].lo + Vector3.ONE * 1.25; var hi = RM[rr].hi - Vector3.ONE * 1.25; c = Vector3(clampf(c.x, minf(lo.x, hi.x), maxf(lo.x, hi.x)), 0, clampf(c.z, minf(lo.z, hi.z), maxf(lo.z, hi.z))); var us = []; _select(0)
+	if _lk(rr): return
 	for id in ids:
 		var it = _new(id, null if not defs[id].has("t") else defs[id].t.pick_random()); it.r = rr; it.wait = true; it.n.visible = false; it.yaw = randf() * TAU; it.tip = Basis(Vector3(randf() - 0.5, 0, randf() - 0.5).normalized(), randf_range(0.2, 1.25) if randf() < 0.6 else 0.0); us.append(it.u)
 	for n in 75:
@@ -492,18 +586,25 @@ func _pile(ids):
 		for o in [Vector2.ZERO, Vector2(0.28, 0), Vector2(-0.28, 0), Vector2(0, 0.28), Vector2(0, -0.28)]:
 			var h = _down(it.n.position + Vector3(o.x * e.size.x, 1.6, o.y * e.size.z), [u]); ys.append(h.p.y)
 			if h.p.y > ty: ty = h.p.y; top = h.u
-		ys.sort(); it.n.position.y = ys[2] - e.position.y; it.p = top if ys[2] > 0.01 else 0; it.erase("wait"); it.n.visible = true; sm_dirty = 2; wake = 30
+		ys.sort(); it.n.position.y = ys[2] - e.position.y; it.p = top if ys[2] > 0.01 else 0; it.erase("lo"); it.erase("wait")
+		if not _holds(it.p): it.lo = true   # only heaped on it, not part of it
+		it.n.visible = true; sm_dirty = 2; wake = 30
 		if i % 4 == 1: emit("drop", {"n": i % 8 / 4})
 		await get_tree().create_timer(0.045).timeout
 	_changed()
 func _select(u):
-	sel = u; _sel_box(); var it = items.get(u); emit("sel", {} if it == null else {"u": it.u, "id": it.id, "t": it.t, "k": it.k, "lamp": LAMPS.has(it.id), "on": it.on, "open": 2 if it.id.ends_with("_o") else 1 if defs.has(it.id + "_o") else 0}); _where()
+	sel = u; _sel_box(); _emit_sel(); _where()
+func _emit_sel():
+	var it = items.get(sel); var mv = [] if it == null else movers(sel); var w = [] if it == null else kids(sel).map(func(k): return [k, items[k].id, items[k].t, k in mv])
+	emit("sel", {} if it == null else {"w": w, "u": it.u, "id": it.id, "t": it.t, "k": it.k, "lamp": LAMPS.has(it.id), "on": it.on, "open": 2 if it.id.ends_with("_o") else 1 if defs.has(it.id + "_o") else 0})
 func _where():   # lets the page keep its buttons off the selected piece
 	var it = items.get(sel)
 	if it == null: return
-	var e = ext(it); var hi = -1e6
-	for i in 8: var p = it.n.position + e.get_endpoint(i); if not cam.is_position_behind(p): hi = maxf(hi, cam.unproject_position(p).y)
-	emit("where", {"y": hi / px})
+	var e = ext(it); var hi = -1e6; var lo = 1e6
+	for i in 8:
+		var p = it.n.position + e.get_endpoint(i)
+		if not cam.is_position_behind(p): var y = cam.unproject_position(p).y; hi = maxf(hi, y); lo = minf(lo, y)
+	emit("where", {"y": hi / px, "t": lo / px})
 func _sel_box():
 	var it = items.get(sel); sel_q.visible = it != null
 	if it == null: return
@@ -514,12 +615,13 @@ func _sel_box():
 		var s = Vector2(e.size.x + 0.14, e.size.z + 0.14); sel_q.basis = Basis.from_scale(Vector3(s.x, 1, s.y)); m.set_shader_parameter("sz", s); sel_q.position = it.n.position + Vector3(e.get_center().x, (e.position.y if it.k != "c" else e.end.y) + 0.01, e.get_center().z)
 func state():
 	var o = []
-	for u in items: var i = items[u]; var q = i.n.global_basis.get_rotation_quaternion(); var p = i.n.position; o.append([u, i.id, i.t, [snappedf(p.x, 0.001), snappedf(p.y, 0.001), snappedf(p.z, 0.001)], snappedf(i.yaw, 0.0001), [snappedf(q.x, 0.0001), snappedf(q.y, 0.0001), snappedf(q.z, 0.0001), snappedf(q.w, 0.0001)], i.p, i.wl, 1 if i.on else 0, i.f if i.f.size() else null])
-	return {"i": o, "s": surf.duplicate(true), "l": day.duplicate()}
+	for u in items: var i = items[u]; var q = i.n.global_basis.get_rotation_quaternion(); var p = i.n.position; o.append([u, i.id, i.t, [snappedf(p.x, 0.001), snappedf(p.y, 0.001), snappedf(p.z, 0.001)], snappedf(i.yaw, 0.0001), [snappedf(q.x, 0.0001), snappedf(q.y, 0.0001), snappedf(q.z, 0.0001), snappedf(q.w, 0.0001)], i.p, i.wl, 1 if i.on else 0, i.f if i.f.size() else null] + ([1] if i.get("lo", false) else []))
+	var s = {"i": o, "s": surf.duplicate(true), "l": day.duplicate()}; if lock.size(): s.k = lock.duplicate()
+	return s
 func _changed(): emit("state", state())
 func _load(d):
 	for u in items: items[u].n.queue_free()
-	items = {}; need = {}; _select(0); surf = d.get("s", {}).duplicate(true); _shell_look(); var dl = d.get("l", {"t": 0.3, "b": 0.0, "w": 0.0, "k": 1.0})
+	items = {}; need = {}; lock = d.get("k", []); _select(0); surf = d.get("s", {}).duplicate(true); _shell_look(); var dl = d.get("l", {"t": 0.3, "b": 0.0, "w": 0.0, "k": 1.0})
 	for k in day: day[k] = float(dl.get(k, day[k]))
 	_light()
 	for e in d.i:
@@ -528,6 +630,7 @@ func _load(d):
 		if it.tip.get_rotation_quaternion().angle_to(Quaternion.IDENTITY) < 0.003: it.tip = Basis.IDENTITY
 		it.n.position = Vector3(e[3][0], e[3][1], e[3][2]); it.r = _near(it.n.position)
 		if e.size() > 9 and e[9] != null: it.f = e[9]
+		if e.size() > 10 and e[10]: it.lo = true
 		if d.get("settle", false) and it.k == "f": it.settle = true
 		if (LAMPS.has(it.id) or it.f.size()) and assets.has(it.id): _dress(it)
 		_place(it)
@@ -562,8 +665,8 @@ func _unhandled_input(ev):
 		elif mode in ["tap", "look", "move"]:
 			if not moved and ev.position.distance_to(start_p) > 7.0 * px:
 				moved = true; var hu = get_meta("hu")
-				if hu and items.has(hu) and brush == null and vm != "over" and (vm != "walk" or hu == sel):
-					mode = "move"; emit("dragging", {"on": 1}); drag_uid = hu; last_wall = items[hu].wl; _select(hu); var it = items[hu]; var e = ext(it); var q = it.n.position + (Vector3(0, e.position.y, 0) if it.wl < 0 and it.k != "w" else Vector3.ZERO)
+				if hu and items.has(hu) and not RM[items[hu].r].id in lock and brush == null and vm != "over" and (vm != "walk" or hu == sel):
+					mode = "move"; emit("dragging", {"on": 1}); drag_uid = hu; last_wall = items[hu].wl; _select(hu); _shed(hu); items[hu].erase("lo"); var it = items[hu]; var e = ext(it); var q = it.n.position + (Vector3(0, e.position.y, 0) if it.wl < 0 and it.k != "w" else Vector3.ZERO)
 					if it.wl >= 0 and it.k == "h": q.y += e.end.y
 					elif it.wl >= 0 and it.k == "f": q += e.get_center()
 					grab = cam.unproject_position(q) - start_p
@@ -581,6 +684,7 @@ func _tap(sp):
 	if vm == "over": _hop(w.r if not w.has("miss") else cur); return
 	if brush != null: _paint(sp); return
 	if vm == "walk" and not hu and not sel and w.w == 5 and not w.has("miss"): goal = Vector3(w.p.x, 0, w.p.z); stuck = 0.0; emit("goal", {}); return
+	if hu and items.has(hu) and _lk(items[hu].r): _select(0); return
 	_select(hu)
 func _frame(i):   # stand back and look at one room
 	var q = RM[i]; var s = q.hi - q.lo; var vz = get_viewport().get_visible_rect().size; var tall = vz.x < vz.y * 0.8; cur = i
@@ -724,7 +828,7 @@ func _thumb(d):
 	emit("thumbok", {"id": d.id})
 func _debug():
 	var o = []
-	for u in items: var p = cam.unproject_position(items[u].n.position + ext(items[u]).get_center()) / px; o.append({"u": u, "id": items[u].id, "r": items[u].r, "x": p.x, "y": p.y, "pos": [items[u].n.position.x, items[u].n.position.y, items[u].n.position.z], "p": items[u].p, "wl": items[u].wl, "yaw": items[u].yaw, "up": [items[u].n.basis.y.x, items[u].n.basis.y.y, items[u].n.basis.y.z], "low": items[u].n.position.y + ext(items[u]).position.y})
+	for u in items: var p = cam.unproject_position(items[u].n.position + ext(items[u]).get_center()) / px; o.append({"u": u, "id": items[u].id, "r": items[u].r, "x": p.x, "y": p.y, "pos": [items[u].n.position.x, items[u].n.position.y, items[u].n.position.z], "p": items[u].p, "wl": items[u].wl, "lo": items[u].get("lo", false), "yaw": items[u].yaw, "up": [items[u].n.basis.y.x, items[u].n.basis.y.y, items[u].n.basis.y.z], "low": items[u].n.position.y + ext(items[u]).position.y})
 	return {"items": o, "sel": sel, "fps": Engine.get_frames_per_second(), "scale": scale3, "need": need.size(), "lit": lit_n, "st": st, "cur": cur, "mode": vm, "in": inside, "view": [yaw, pitch, dist, tgt.x, tgt.y, tgt.z]}
 
 # ---------- light: time of day, lamps
@@ -781,7 +885,7 @@ func _lamps():
 func _lamp(d):   # one switch, or all of them
 	for u in items:
 		var it = items[u]
-		if not LAMPS.has(it.id) or (not d.has("all") and u != sel): continue
+		if not LAMPS.has(it.id) or (not d.has("all") and u != sel) or RM[it.r].id in lock: continue
 		it.on = bool(d.all) if d.has("all") else not it.on
 		if assets.has(it.id): _dress(it)
 	sm_dirty = 3; _changed()
@@ -868,7 +972,7 @@ func _off_wall(it, host):   # sit in front of the board, not inside it
 	for v in assets[it.id].hull: back = minf(back, (it.n.position + b * v - host.n.global_position).dot(n))
 	it.n.position += n * clampf(PEGS[host.id][1] + 0.002 - back, 0.0, 0.055)
 func _to_peg(it, sp, skip) -> bool:
-	if not (it.k in "fh" or it.id in ["coat", "dress"]) or not assets.has(it.id) or (it.k == "f" and not defs[it.id].g in ["Stuff", "Soft things", "Organizers", "Little things", "Plants", "Food", "Dishes", "Kids", "Bathroom"]): return false
+	if not (it.k in "fh" or it.id in ["coat", "dress"]) or not assets.has(it.id) or (it.k == "f" and not defs[it.id].g in ["Stuff", "Soft things", "Organizers", "Little things", "Plants", "Food", "Dishes", "Kids", "Bathroom", "Music"]): return false
 	var z = assets[it.id].sp; var mn = minf(z.x, minf(z.y, z.z))
 	if it.k == "f" and (maxf(z.x, maxf(z.y, z.z)) > 0.7 or mn > 0.3): return false
 	var best = 0.13; var pick = []
@@ -895,13 +999,14 @@ func _to_peg(it, sp, skip) -> bool:
 # ---------- paint: any finish on any surface
 func _paint(sp):
 	var ry = ray(sp); var w = _walls(ry[0], ry[1]); var h = _hit(ry[0], ry[1], [], w.get("t", 60.0) + 0.01); var f = [brush.f, brush.get("c")]
+	if h != null or not w.has("miss"): if _lk(items[h.u].r if h != null else w.r): return
 	if h != null:
 		var it = items[h.u]; var a = assets[it.id]; var i = 0
 		while i < a.fc.size() - 1 and h.f >= a.fc[i]: i += 1
 		var nm = a.mats[i]
 		if nm == "mirror" or (mats.has(nm) and mats[nm].has("glass")): emit("painted", {"no": "glass"}); return
 		var own = nm.begins_with("@")
-		if own: f = ["tint", brush.get("c") if brush.get("c") != null else brush.a]
+		if own: f = ["tint", "=" + str(brush.get("c") if brush.get("c") != null else brush.a).trim_prefix("=")]
 		for u in items:
 			var o = items[u]
 			if u != it.u and not (brush.all and o.r == it.r and defs[o.id].g == defs[it.id].g and assets.has(o.id) and nm in assets[o.id].mats and not own): continue
@@ -953,8 +1058,8 @@ func _resize(id):
 func _scheme(d):   # c: {thing: color}, s: {surface: [finish, color]}
 	for u in d.c:
 		var it = items.get(int(u))
-		if it == null: continue
+		if it == null or RM[it.r].id in lock: continue
 		it.t = d.c[u]
 		if assets.has(it.id): it.f.erase(_main(assets[it.id].mats, it.id)); _dress(it)
-	for k in d.s: surf[k] = d.s[k]
+	for k in d.s: if not k.get_slice(".", 0) in lock: surf[k] = d.s[k]
 	_shell_look(); sm_dirty = 3; _changed()
