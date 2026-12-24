@@ -1,0 +1,50 @@
+"""Furnishes the beach house -> site/start_beach.json (things then settle onto whatever is under them)"""
+import json,math
+L=[];S={};OAK=['w_floor0',None]
+def a(id,x,z,y=0,yaw=0,t=None,wl=-1,p=0):
+    q=[0,math.sin(math.radians(yaw)/2),0,math.cos(math.radians(yaw)/2)];L.append([len(L)+1,id,t,[x,y,z],math.radians(yaw),q,p,wl]);return len(L)
+def on(h,lx,ly,lz,id,yaw=0,t=None):   # in the host's own directions
+    e=L[h-1];c,s=math.cos(e[4]),math.sin(e[4]);return a(id,e[3][0]+lx*c+lz*s,e[3][2]-lx*s+lz*c,e[3][1]+ly+.01,math.degrees(e[4])+yaw,t)
+def hang(h,px,t,py=1.71):
+    e=L[h-1];c,s=math.cos(e[4]),math.sin(e[4]);x,z=e[3][0]+px*c,e[3][2]-px*s;w=e[4]+math.pi/2;a('coat',x-.035*math.sin(w),z-.035*math.cos(w),py-.47,t=t,p=h);L[-1][4]=e[4];L[-1][5]=[0,math.sin(w/2),0,math.cos(w/2)]
+F='#f4f2ec';B='#7f927f'
+# living
+a('rugw',1.0,-2.45,yaw=0,t='#eee6d8');a('sofa',1.3,-.56,yaw=180,t='#efece6');a('coffee',1.1,-2.35);a('teddy',-.85,-3.2,yaw=66,t='#eee6d8');a('lounge',-.75,-1.75,yaw=104);a('arc',2.6,-.9,yaw=180);a('ptree',2.55,-4.75);a('sidet',-.18,-.5)
+c=a('credenza',-2.92,-3.35,yaw=90);on(c,0,.68,0,'tv');on(c,-.95,.68,.02,'v1',t='#a9b3a4');on(c,.95,.68,.02,'bookr2');a('pillin',.55,-.62,.6,170,'#6d7f92');a('pillin',2.1,-.62,.6,190,'#8f9a8b');a('throw',1.35,-.6,.6,180,'#a9a39b');a('books',1.0,-2.3,.45,20);a('bowl',1.32,-2.52,.45);a('candle',.86,-2.55,.45,t='#efece6');a('mug',-.18,-.45,.55,t='#6d7f92');a('pouf',.25,-3.65,t='#b9a68c')
+a('frame_sea',1.3,0,1.68,180,wl=2);a('pclimb',-2.8,-4.85);a('basket',-2.85,-1.75);a('pend',1.1,-2.4,2.85)
+# kitchen: cooking wall, sink wall, island, dining
+a('fridge',3.62,-.40,yaw=180);k=a('kdraw',4.40,-.345,yaw=180,t=F);r=a('krange',5.09,-.36,yaw=180);k2=a('kbase',5.78,-.345,yaw=180,t=F);a('kup',4.40,0,1.85,180,F,2);a('khood',5.09,0,2.0,180,F,2);a('kup',5.78,0,1.85,180,F,2);on(r,-.2,.94,-.14,'pot',t='#26374a');on(r,.2,.94,.14,'pan',yaw=60);on(k,0,.9,-.05,'jarp');on(k,.17,.9,-.05,'jarc');on(k,-.17,.9,-.05,'jarr');on(k2,0,.9,-.05,'spices');on(k2,-.05,.9,.13,'board')
+for id,x in(('kbase2',4.0),('kdraw2',4.905),('ksink',5.81),('kdish',6.565),('kbase2',7.32)):a(id,x,-4.88,t=F)
+a('kettle',4.1,-4.9,.92,30);a('psucc',5.2,-4.98,.92);a('towelr',6.6,-4.85,.92,t='#efece6');a('plates',7.1,-4.9,.92,t='#efece6');a('bowls',7.45,-4.9,.92,t='#a9b3a4');a('lemon',4.72,-4.85,.92);a('lemon',4.8,-4.9,.92,40)
+i=a('island',5.1,-2.6,t=B);on(i,-.4,.91,.0,'bowl');on(i,-.42,.98,.02,'apple');on(i,-.35,.98,-.04,'apple');on(i,.5,.91,.05,'pcal');on(i,-.75,.63,.2,'cbinl');on(i,-.25,.63,.2,'cbinl');on(i,.27,.63,.2,'bowls',t='#efece6');on(i,.8,.63,.2,'pot',t='#c9a66b');on(i,-.75,.38,.2,'wbasket');on(i,.3,.38,.2,'plates',t='#6d7f92');on(i,.8,.13,.2,'kettle')
+for x in(4.45,5.1,5.75):a('bstool',x,-3.4,t='#efece6')
+a('globe',4.6,-2.6,2.85);a('globe',5.6,-2.6,2.85);a('dtable',8.0,-2.6,yaw=90)
+for x,y in((7.35,90),(8.62,-90)):
+    for z in(-3.15,-2.1):a('dchair',x,z,yaw=y,t='#d9d2c5')
+a('pend',8.0,-2.6,2.85);a('v2',8.0,-2.6,.76,t='#c9a08c');a('plates',7.85,-3.2,.76,t='#efece6');a('glass',8.1,-3.0,.76);a('glass',8.12,-2.15,.76);a('pfern',3.55,-2.4)
+# main bedroom
+a('rugw',-6.0,-1.95,yaw=90,t='#eee6d8');a('bed',-6.84,-1.95,yaw=90,t='#8f9a8b');
+for z in(-3.12,-.78):n=a('ntable',-7.74,z,yaw=90,t='#ffffff');on(n,0,.55,0,'tlamp',t='#efece6')
+a('alarm',-7.6,-2.98,.56,90);a('books2',-7.6,-.66,.56,80);d=a('dresser',-3.6,-3.3,yaw=-90,t='#ffffff');on(d,-.35,.87,0,'v3',t='#ffffff');on(d,.35,.87,0,'gbox');a('mirg',-3.32,-3.3,1.6,-90,wl=3);a('bench',-5.35,-1.95,yaw=90);a('throw',-5.35,-2.2,.47,90,'#a9a39b');a('rocker',-4.5,-4.4,yaw=-150);a('pleaf',-7.55,-4.75);a('globe',-5.6,-2.2,2.85)
+# closet
+c=a('closet',-6.75,3.93,yaw=180,t=F)
+for x,t in((-.78,'#efece6'),(-.67,'#6d7f92'),(-.56,'#3c4757'),(-.36,'#b98b7a'),(.36,'#8f9a8b'),(.45,'#c9a66b'),(.67,'#57524e')):hang(c,x,t)
+on(c,-.1,.43,0,'tees');on(c,0,.77,0,'sweat',t='#c9a7a0');on(c,-.02,1.11,0,'jeans');on(c,0,1.45,.02,'gbox');on(c,0,.09,0,'cbinl');on(c,-.6,.09,0,'boots');on(c,.55,.09,0,'suitcase');on(c,-.55,1.85,0,'cbinl');on(c,.6,1.85,0,'basket')
+w=a('wardr',-5.82,1.9,yaw=-90,t=F);a('shoer',-7.82,1.95,yaw=90);a('pouf',-6.95,2.2,t='#c9a7a0');a('mirf',-7.6,3.2,yaw=60);a('rugr',-6.9,2.1,t='#eee6d8')
+# bathroom
+v=a('vanity',-5.1,1.95,yaw=90,t='#5d7c93');a('mirw',-5.38,1.95,1.55,90,wl=1);on(v,-.42,.86,0,'pump',t='#efece6');on(v,.42,.86,0,'towelr',t='#efece6');on(v,.45,.98,0,'candle');a('tub',-4.15,3.7,yaw=180);a('toilet',-3.27,2.45,yaw=-90);a('tp',-3.1,2.02);a('towbar',-2.9,3.05,1.25,-90,wl=3);a('panth',-5.05,3.75);a('basket',-3.2,.4);a('towelr',-3.2,.4,.2,t='#8fa39a');a('globe',-4.1,2.0,2.85);a('rugr',-4.2,2.0,t='#eee6d8')
+# entry
+b=a('bench',-2.57,2.75,yaw=90);h=a('hooks',-2.78,2.75,1.65,90,wl=1);on(b,.05,.45,0,'tote');on(b,-.3,.18,0,'boots');on(b,.35,.18,0,'cbin');o=a('booklow',-.4,1.35,yaw=-90);on(o,.3,.77,0,'tlamp',t='#efece6');on(o,-.35,.77,0,'tray');on(o,-.35,.81,.0,'cards');on(o,0,.77,0,'v5');a('mirr',-.2,1.35,1.6,-90,wl=3);a('rugj',-1.5,2.35,yaw=90);a('pclimb',-.55,3.85);a('globe',-1.5,3.4,2.85)
+# bedroom two
+a('rugr',2.75,2.35,t='#c9a7a0');a('bedt',1.15,1.28,t='#c79a96');n=a('ntable',.22,.36,t='#ffffff');on(n,0,.55,0,'tlamp',t='#efece6');d=a('desk',4.56,2.75,yaw=-90);on(d,-.05,.76,.02,'lap');on(d,.45,.76,-.05,'dlamp');on(d,-.45,.76,-.1,'pens');on(d,-.5,.76,.12,'noteb');a('egg',3.75,2.75,yaw=90);k=a('booktall',2.45,.3,t='#ffffff');on(k,-.2,.08,0,'cbinl');on(k,.2,.08,0,'cbins');on(k,-.1,.46,0,'bookr');on(k,.25,.46,0,'ency');on(k,-.2,.85,0,'boom');on(k,-.2,1.25,0,'books');on(k,.2,1.25,0,'horse');on(k,0,1.64,0,'bookr2')
+a('peg',3.75,.12,1.5,0,wl=0);a('uke',3.3,.4,yaw=20);a('fball',3.9,.6);a('frame_hills',-.08,1.5,1.6,90,wl=1);a('frame_tree',-.08,.85,1.6,90,wl=1);a('tee',2.2,2.6,yaw=30);a('jeans',2.7,3.1,yaw=-40);a('sweat',3.0,2.0,yaw=70);a('pouf',.6,3.65,t='#eee6d8');a('phones',1.5,3.2);a('pillin',1.2,.8,.7,0,'#efece6');a('globe',2.4,2.3,2.85)
+# laundry and pantry
+a('washer',6.3,3.88,yaw=180);a('dryer',6.92,3.88,yaw=180);k=a('kbase2',7.68,3.88,yaw=180,t='#5d7c93');on(k,-.2,.9,0,'towel');on(k,.25,.9,0,'cbin');a('clean',6.3,3.85,.86);a('hamper',8.65,3.8);a('pantry',8.68,.68,yaw=-90,t='#5d7c93')
+p=a('pshelf',5.24,2.95,yaw=90)
+for y,l in((.13,('pcrate','pcrate2')),(.52,('cbinl','cbinl')),(.91,('jarp','jarc','jarr','jar','jarl')),(1.3,('cereal','cereal2','cracker','pasta','jars')),(1.69,('bin','wbasket'))):
+    for i,id in enumerate(l):on(p,-.5+(i+.5)*1.0/len(l),y,0,id)
+a('milk',6.0,2.9);a('pota',5.6,1.75,yaw=30);a('globe',7.0,2.2,2.85);a('steelsh',8.65,2.3,yaw=-90)
+W=lambda r,c,ws=(0,1,2,3):[S.__setitem__(f'{r}.{w}',['paint',c] if isinstance(c,str) else c) for w in ws]
+for r in('living','kitchen','bed','closet','bath','hall','teen','laundry'):W(r,'#f3f0e9');S[r+'.4']=['paint','#f7f6f3'];S[r+'.5']=OAK
+S['kitchen.2']=['stack','#ffffff'];S['kitchen.0']=['stack','#ffffff'];S['bed.1']=['paint','#b9ccd3'];S['closet.5']=['loop','#cfc6b8'];S['closet.2']=['grass','#e6dfd2'];S['bath.5']=['hexa','#ffffff'];W('bath',['zellige','#8fb6c9'],(1,2));S['hall.1']=['shiplap','#ffffff'];S['hall.3']=['shiplap','#ffffff'];S['teen.0']=['wcoralr',None];S['laundry.5']=['check',None];S['laundry.0']=['wscal','#c9d8de'];S['living.1']=['slats',None]
+json.dump(dict(i=L,s=S,l=dict(t=.3,b=0,w=0,k=1),settle=True),open('site/start_beach.json','w'));print(len(L),len({x[1] for x in L}))

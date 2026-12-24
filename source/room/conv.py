@@ -220,6 +220,7 @@ def simp(P,N,U,A,F,target):
     if len(F)<=target:return P,N,U,A,F
     idx=F.astype(np.uint32).ravel();V=P.astype('f4').copy(order='C');dst=np.zeros_like(idx);n=mo.simplify(dst,idx,V,target_index_count=target*3,target_error=.02);n=n[0] if isinstance(n,tuple) else n;f=dst[:n].reshape(-1,3)
     k,inv=np.unique(f,return_inverse=True);return P[k],N[k],U[k],A[k],inv.reshape(-1,3)
+import kit;KID={k[0] for k in kit.KIT};C+=kit.KIT+[('bedt','Twin bed','single bed teen kid','f','Beds',lambda:K.bed(1.05),['#8f9a8b','#d9d2c5','#6d7f92','#c79a96','#b38a45','#57524e'])]
 def build(c):
     id,nm,wd,kind,grp,fn=c[:6];tn=c[6] if len(c)>6 else None;r=fn();parts=[];tex=0
     if isinstance(r,K.M): src=r.parts();ph=False
@@ -255,6 +256,7 @@ def build(c):
     if kind=='w':sh=-np.array([(lo[0]+hi[0])/2,(lo[1]+hi[1])/2,lo[2]])
     elif kind=='c':sh=-np.array([(lo[0]+hi[0])/2,hi[1],(lo[2]+hi[2])/2])
     elif not ph or 1:sh=-np.array([(lo[0]+hi[0])/2 if 'pot' not in str(r) else 0,lo[1],(lo[2]+hi[2])/2 if 'pot' not in str(r) else 0])
+    if id in KID:sh[0]=0;sh[2]=-lo[2] if kind=='w' else 0
     for p in src:p['P']=p['P']+sh
     P=P+sh;lo,hi=lo+sh,hi+sh;o=0;Fa=[]
     for p in src:Fa.append(p['F']+o);o+=len(p['P'])
@@ -277,6 +279,7 @@ def build(c):
     hd=json.dumps(dict(lo=[float(x) for x in lo],sp=[float(x) for x in span],parts=meta,levels=L,shw=None if W is None else [float(x) for x in W],shr=48)).encode();raw=struct.pack('<I',len(hd))+hd;raw+=b'\0'*(-len(raw)%4)+blob+sha.tobytes();open(f'site/items/{id}.bin','wb').write(zlib.compress(raw,9))
     e=dict(id=id,n=nm,w=wd,k=kind,g=grp,s=[round(float(x),3) for x in span])
     if tn:e['t']=tn
+    if id.endswith('_o'):e['h']=1
     return e,f"{id}:{sum(len(p['F']) for p in src)}t/{len(L)}L/{os.path.getsize(f'site/items/{id}.bin')//1024}K"
 def safe(i):
     c=C[i]

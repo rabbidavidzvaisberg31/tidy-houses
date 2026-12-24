@@ -23,6 +23,7 @@ c=rg.rand(S,S);pk=(c==maximum_filter(c,size=15,mode='wrap')).astype(float);h=gau
 M['canvas']={**M['linen'],'rep':.3};M['rattan']={**M['jute'],'rep':.22,'c':[1.25,1.1,.9]}
 P=lambda c,r,m=0,**k:dict(c=c,r=r,m=m,fab=0,rep=1,**k)
 M.update(white=P([.80,.79,.77],.42),black=P([.022,.022,.024],.42),brass=P([.78,.56,.27],.28,1),alu=P([.75,.76,.78],.35,1),ceramic=P([.82,.80,.77],.22),gloss=P([1,1,1],.08),enamel=P([.82,.82,.8],.32),card=P([.75,.75,.75],.6),paper=P([.85,.84,.8],.8),soil=P([.05,.035,.025],.95),shade=P([.86,.80,.70],.9,glow=.55),glow=P([1,.85,.62],.5,glow=3.),mirror=P([.93,.94,.95],.02,1),clear=P([.9,.95,.97],.06,glass=1))
+M['ctop']={**M['stone'],'r':.5};M['front']=P([.80,.79,.77],.38)
 from PIL import ImageEnhance
 Image.MAX_IMAGE_PIXELS=None
 def pic(k,n,cx,cy,w,asp):

@@ -1,7 +1,7 @@
 // node play.js a|b|c   plays the sandbox with simulated finger touches
 const { chromium } = require('playwright');
 const S = '/tmp/claude-0/s/865137171667/scratchpad/', only = process.argv[2];
-const base = process.argv[3] || 'http://localhost:8123/';
+const base = process.argv[3] || 'http://localhost:8123/?house=room';
 (async () => {
   const b = await chromium.launch({ args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader'] });
   const ctx = await b.newContext({ viewport: { width: 700, height: 760 }, hasTouch: true });
@@ -72,9 +72,8 @@ const base = process.argv[3] || 'http://localhost:8123/';
     await open({ i: Array.from({ length: 26 }, (_, i) => it(i + 1, ['books', 'mug', 'apple'][i % 3], (i % 6) * .4 - 1, 0, Math.floor(i / 6) * .4 - 1)), w: '#8f9d8c', f: 2 }); let st;
     const v = (await dbg()).view; await drag([60, 130], [260, 130]); const v2 = (await dbg()).view; ok('dragging a wall looks around', Math.abs(v2[0] - v[0]) > .2, (v2[0] - v[0]).toFixed(2));
     await T('touchStart', [[250, 300], [450, 300]]); await W(120); for (let i = 1; i < 6; i++) { await T('touchMove', [[250 - 20 * i, 300], [450 + 20 * i, 300]]); await W(90); } await T('touchEnd', []); await W(900); ok('pinch moves closer', (await dbg()).view[2] < v2[2] - .3);
-    await p.tap('#room'); await p.tap('#floors button:nth-child(4)'); await W(700); await p.tap('#walls button:nth-child(8)'); await W(500); st = await saved(); ok('wall and floor change', st.f === 3 && st.w === '#3e4c5b');
-    await p.tap('#empty'); await W(700); ok('empty room', (await dbg()).items.length === 0); await p.tap('#undo'); await W(1500); ok('undo brings it back', (await dbg()).items.length === 26);
-    await p.tap('#fb'); await p.tap('[data-k=look] button:nth-child(4)'); await p.fill('#note', 'test'); await p.tap('#fc'); await W(300); ok('feedback', /Copied|Copy the text/.test(await p.textContent('#fc')));
+    await p.tap('#room'); await W(300); await p.tap('#empty'); await W(700); ok('empty room', (await dbg()).items.length === 0); await p.tap('#undo'); await W(1500); ok('undo brings it back', (await dbg()).items.length === 26); st = await saved(); ok('old wall and floor choices carried over', st.s['living.0'][1] === '#8f9d8c' && st.s['living.5'][0] === 'w_floor2', JSON.stringify(st.s));
+    await p.tap('#room'); await W(300); await p.tap('#fb'); await p.tap('[data-k=look] button:nth-child(4)'); await p.fill('#note', 'test'); await p.tap('#fc'); await W(300); ok('feedback', /Copied|Copy the text/.test(await p.textContent('#fc')));
   }
   if (only === 'mir2') {   // a second apple stands, hidden behind the wall, exactly where the first one's reflection belongs
     const { execFileSync } = require('child_process'); const zp = -2.7 + .0148;
