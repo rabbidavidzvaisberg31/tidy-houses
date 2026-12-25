@@ -1,0 +1,226 @@
+"""The Victorian: plan, mouldings, stairs and the outside of the house (used by house.py)"""
+import numpy as np,make as K
+from math import pi
+OAK=(.42,.31,.21);DARK=(.26,.16,.10);TIL=(.72,.71,.69);BRK=(.40,.26,.21)
+G=0;U=3.4;C=-2.7
+R=lambda i,n,x0,x1,z0,z1,fc,yaw,y=G,h=3.05:(i,n,x0,x1,z0,z1,fc,yaw,y,h)
+PLAN=dict(H=3.05,tx=.095,u0=.73,hdri='je_gray_park',style='vic',ground=1,gy=-.75,lot=[0,0,6.5,5.5],path=[.1,.8,8.45],foot=[0,1.0,6.3,6.3],rooms=[
+ R('parlor','Parlor',-6,-1.32,.9,5,OAK,.55),R('bay','Bay window',-5.2,-2.6,5.12,6.9,OAK,pi-.01),R('library','Library',-6,-1.32,-3,.78,DARK,.6),R('bathd','Downstairs bathroom',-6,-1.32,-5,-3.12,TIL,1.35),
+ R('hall','Front hall',-1.2,1.2,-5,5,OAK,pi),R('dining','Dining room',1.32,6,.4,5,OAK,-.55),R('kitchen','Kitchen',1.32,6,-5,.28,TIL,-.6),
+ R('porch','Front porch',-2.46,6.14,5.14,7.4,(.40,.40,.40),.35,G,2.8),R('garden','Garden terrace',-6.6,6.6,-10.6,-5.14,BRK,pi-.35),
+ R('landing','Upstairs landing',-1.2,1.2,-5,5,OAK,0.0,U,2.75),R('main','Main bedroom',-6,-1.32,.9,5,OAK,.55,U,2.75),R('nook','Tower nook',-5.2,-2.6,5.12,6.9,OAK,pi-.01,U,2.75),R('sewing','Sewing room',-6,-1.32,-3,.78,OAK,.6,U,2.75),
+ R('closet','Dressing closet',-6,-1.32,-5,-3.12,OAK,.5,U,2.75),R('second','Second bedroom',1.32,6,-1.08,5,OAK,-.6,U,2.75),R('bathu','Upstairs bathroom',1.32,6,-5,-1.2,TIL,-.6,U,2.75),
+ R('cellar','Cellar',-1.2,6,-3.6,5,(.45,.44,.42),-.6,C,2.35)],
+ # rooms by number: 0 parlor 1 bay 2 library 3 bathd 4 hall 5 dining 6 kitchen 7 porch 8 garden 9 landing 10 main 11 nook 12 sewing 13 closet 14 second 15 bathu 16 cellar
+ win=[(0,1,1.55,2.45,.55,2.55,1),(0,1,3.4,4.3,.55,2.55,1),(1,2,-4.85,-3.95,.55,2.55,1),(1,2,-3.85,-2.95,.55,2.55,1),(1,1,5.55,6.45,.55,2.55,1),(1,3,5.55,6.45,.55,2.55,1),(2,1,-2.55,-1.65,.55,2.55,1),(2,1,-.55,.35,.55,2.55,1),(3,0,-4.2,-3.4,1.2,2.45,1),
+  (5,2,1.9,2.8,.55,2.55,1),(5,2,3.3,4.2,.55,2.55,1),(5,2,4.7,5.6,.55,2.55,1),(5,3,1.4,2.3,.55,2.55,1),(5,3,3.1,4.0,.55,2.55,1),(6,0,2.6,3.5,1.15,2.5,1),(6,0,3.6,4.5,1.15,2.5,1),(6,3,-3.9,-3.0,1.15,2.5,1),(6,3,-1.6,-.7,1.15,2.5,1),
+  (9,0,-.45,.45,.6,2.3,1),(9,2,-.45,.45,.5,2.3,1),(10,1,1.55,2.45,.5,2.3,1),(10,1,3.4,4.3,.5,2.3,1),(11,2,-4.85,-3.95,.5,2.3,1),(11,2,-3.85,-2.95,.5,2.3,1),(11,1,5.55,6.45,.5,2.3,1),(11,3,5.55,6.45,.5,2.3,1),(12,1,-2.3,-1.4,.5,2.3,1),(12,1,-.8,.1,.5,2.3,1),(13,0,-4.1,-3.3,1.2,2.3,1),
+  (14,2,2.7,3.6,.5,2.3,1),(14,2,3.75,4.65,.5,2.3,1),(14,3,.2,1.1,.5,2.3,1),(14,3,2.7,3.6,.5,2.3,1),(15,0,3.2,4.1,1.1,2.3,1),(15,3,-3.6,-2.7,1.1,2.3,1),(16,3,-1.9,-1.0,1.98,2.24,1),(16,3,1.4,2.3,1.98,2.24,1)],
+ doors=[(0,1,-4.95,-2.85,2.62),(0,2,-4.5,-2.8,2.45),(4,0,3.2,4.7,2.45),(4,5,2.4,4.1,2.45),(6,4,-3.5,-2.6,2.2),(3,4,-4.55,-3.7,2.2),(5,6,2.1,3.0,2.2),(4,7,-.5,.5,2.3),(4,8,-.45,.45,2.3),
+  (9,10,3.2,4.1,2.12),(10,11,-4.95,-2.85,2.4),(9,12,-2.92,-2.05,2.12),(9,13,-4.55,-3.7,2.12),(9,14,3.0,3.9,2.12),(9,15,-3.6,-2.75,2.12)],
+ out={7:(0,1,4,5),8:(2,5)},bare=[(7,1,7.04,7.5),(8,2,-6.7,-6.14),(8,2,6.14,6.7)],sky=[],
+ # a below, b above, footprint, axis (1: along z), which way is up, treads, opening in the floor above
+ stairs=[dict(a=4,b=9,x0=-1.2,x1=-.15,z0=-1.9,z1=2.9,ax=1,s=-1,n=17,well=[-1.2,-.15,-1.9,1.5]),dict(a=16,b=4,x0=-1.2,x1=-.15,z0=-1.9,z1=1.9,ax=1,s=-1,n=13,well=[-1.2,-.15,-1.9,1.3])])
+_V=np.array([[x,y,z] for x in(-.5,.5) for y in(-.5,.5) for z in(-.5,.5)]);_Q=[((0,1,3,2),(-1,0,0)),((4,6,7,5),(1,0,0)),((0,4,5,1),(0,-1,0)),((2,3,7,6),(0,1,0)),((0,2,6,4),(0,0,-1)),((1,5,7,3),(0,0,1))]
+_BP=np.array([_V[i] for q,_ in _Q for i in q]);_BN=np.array([n for q,n in _Q for _ in range(4)],float);_BF=np.array([[k,k+1,k+2] for k in range(0,24,4)]+[[k,k+2,k+3] for k in range(0,24,4)])
+def bx(m,mat,w,h,d,c,ry=0,rx=0,rz=0,**k):   # a plain box, light enough for hundreds of them
+    b=K.M().add(mat,_BP*[w,h,d],_BF,np.zeros((24,2)),N=_BN);m.merge(b,c,ry=ry,rx=rx,rz=rz)
+CROWN=[(0,-.16),(.013,-.16),(.017,-.135),(.045,-.098),(.080,-.052),(.098,-.036),(.112,-.036),(.112,0)]
+BASE=[(0,.215),(.007,.213),(.013,.198),(.013,.178),(.019,.170),(.019,0)]
+def mold(m,mat,prof,c0,c1,pt,mit0=1,mit1=1):   # a moulding run along a wall, mitred into the corners
+    P=[];F=[]
+    for i in range(len(prof)-1):
+        (a,y0),(b,y1)=prof[i],prof[i+1];k=len(P);P+=[pt(c0+a*mit0,y0,a),pt(c1-a*mit1,y0,a),pt(c1-b*mit1,y1,b),pt(c0+b*mit0,y1,b)];F+=[[k,k+1,k+2],[k,k+2,k+3]]
+    P=np.array(P,float);F=np.array(F);n=np.cross(P[1]-P[0],P[2]-P[0]);d=np.array(pt(c0,0,1.))-np.array(pt(c0,0,0.));up=np.array([0,-1. if prof[0][1]<0 else 1.,0])
+    if n@d+n@up*.5<0:F=F[:,::-1]
+    N=np.repeat(np.cross(P[1::4]-P[0::4],P[2::4]-P[0::4]),4,0);N/=np.linalg.norm(N,axis=1,keepdims=True)+1e-9;N=N if n@d+n@up*.5>=0 else -N
+    m.add(mat,P,F,np.zeros((len(P),2)),N=N)
+def newel(m,x,y,z,h=1.12,mat='white',s=.10):
+    bx(m,mat,s,h*.42,s,(x,y+h*.21,z),r=.006,seg=.4);m.merge(_turn(h*.36,.036),(x,y+h*.42,z));bx(m,mat,s,h*.16,s,(x,y+h*.86,z),r=.006,seg=.4);bx(m,mat,s+.03,.022,s+.03,(x,y+h*.95,z),r=.006,seg=.4)
+    P,F,U_=K.lathe([(0,0),(.022,.004),(.045,.03),(.052,.055),(.045,.08),(.025,.10),(0,.108)],14);m.add(mat,P+[x,y+h*.96,z],F,U_)
+_tc={}
+def _turn(h,r,mat='white',n=8):   # a turned post
+    n=6 if r<.021 else n
+    k=(round(h,3),r,mat)
+    if k not in _tc:
+        p=[(.8,0),(.55,.1),(1,.22),(.55,.55),(.5,.72),(.85,.8),(.8,1)] if r<.021 else [(.9,0),(.9,.06),(.55,.09),(.95,.13),(1,.2),(.85,.32),(.6,.5),(.5,.66),(.5,.74),(.85,.80),(.55,.84),(.9,.90),(.9,1)];m=K.M();P,F,U_=K.lathe([(r*a,h*b) for a,b in p],n);m.add(mat,P,F,U_);_tc[k]=m
+    return _tc[k]
+def stair(g,q,ya,yb):   # g(room, material) gives the mesh to add to
+    n=q['n'];x0,x1,z0,z1=q['x0'],q['x1'],q['z0'],q['z1'];L=z1-z0;ri=(yb-ya)/(n+1);td=L/n;main=q['b']==9 and not q.get('rail');wd=x1-x0;xc=(x0+x1)/2
+    zt=lambda k:z1-td*(k+.5);w=g(q['a'],'white');o=g(q['a'],'walnut' if main else 'oak')
+    for k in range(n):
+        y=ya+ri*(k+1);bx(o,'walnut' if main else 'oak',wd-.0,.032,td+.03,(xc,y-.016,zt(k)+.012),r=.007,seg=.4)
+        if main:bx(w,'white',wd-.02,ri,.018,(xc,y-ri/2-.016,z1-td*k-.008),r=.002,seg=.5)
+    if main:bx(w,'white',wd-.02,ri,.018,(xc,yb-ri/2-.02,z0+.009),r=.002,seg=.5)
+    # stringers, soffit and the panelled side below
+    sl=np.arctan2(yb-ya,L);ln=np.hypot(L,yb-ya)
+    for x in(x0+.012,x1-.012):bx(w if main else o,'white' if main else 'oak',.024,.30 if main else .24,ln,(x,(ya+yb)/2-.02 if main else (ya+yb)/2-.06,(z0+z1)/2),rx=sl,r=.003,seg=.5)
+    if main:
+        bx(w,'white',wd-.03,.03,ln-.1,(xc,(ya+yb)/2-.17,(z0+z1)/2),rx=sl,r=.003,seg=.6)
+        P=[];F=[];e=.20;x=x1-.004   # triangular side wall, open at the back where the cellar steps go down
+        zz=[z1,z1-(L)*.985];ys=[ya+.02,ya+(yb-ya)*.985-e]
+        for sx,s in((x,1),(x-.03,-1)):
+            k=len(P);P+=[(sx,ya,z1-.25),(sx,ya,zz[1]),(sx,min(ys[1],ya+3.0),zz[1])];F+=[[k,k+1,k+2] if s>0 else [k,k+2,k+1]]
+        w.add('white',np.array(P,float),np.array(F),np.zeros((6,2)),N=np.array([[1,0,0]]*3+[[-1,0,0]]*3,float))
+        for a in np.arange(z0+.35,z1-1.1,.62):   # raised panels
+            h=(z1-a-.55)*(yb-ya)/L-.42
+            if h>.3:bx(w,'white',.016,min(h,2.5),.46,(x+.004,ya+.14+min(h,2.5)/2,a+.25),r=.007,seg=.4)
+    # balusters and rail on the open side
+    x=x1-.05;hr=.88;ir=q.get('iron')
+    def post(m,h,at):
+        if ir:bx(g(q['b'] if at[1]>=yb-.01 else q['a'],'black'),'black',.016,h,.016,(at[0],at[1]+h/2,at[2]))
+        else:m.merge(_turn(h,.019),at)
+    top=q['well'][3];end=max(top,z0) if main else z0
+    for k in range(n):
+        z=zt(k);y=ya+ri*(k+1)
+        if main and y+1.0>ya+3.02 and z<top:break
+        if main:
+            for d in(-.07,.07):post(w,hr-(d)*(yb-ya)/L,(x,y,z+d))
+    if main:
+        k=max(1,sum(1 for i in range(n) if not(ya+ri*(i+1)+1.0>ya+3.02 and zt(i)<top)));za=z1-.05;zb=zt(k-1)-td/2;ya_=ya+ri*.5+hr+.09;yb_=ya_+(za-zb)*(yb-ya)/L;m=(za+zb)/2;bx(o,'walnut',.062,.05,np.hypot(za-zb,yb_-ya_),(x,(ya_+yb_)/2+.01,m),rx=sl,r=.02,seg=.4);newel(w,x,ya,z1+.02,1.22,s=.12)
+        b=g(q['b'],'white');bo=g(q['b'],'walnut');wx0,wx1,wz0,wz1=q['well'];X=wx1+.03;Z=wz1+.04   # around the opening upstairs
+        for z in np.arange(wz0+.16,Z-.08,.125):post(b,.86,(X,yb,z))
+        for z in np.arange(wx0+.10,X-.08,.125):post(b,.86,(z,yb,Z))
+        bx(bo,'walnut',.062,.05,Z-wz0,(X,yb+.885,(wz0+Z)/2),r=.02,seg=.4);bx(bo,'walnut',X-wx0,.05,.062,((wx0+X)/2,yb+.885,Z),r=.02,seg=.4);newel(b,X,yb,wz0+.05);newel(b,X,yb,Z)
+    else:
+        for a,b_ in((x0+.05,0),(x1-.05,1)):bx(o,'oak',.045,.045,ln*.92,(a,(ya+yb)/2+.86,(z0+z1)/2),rx=sl,r=.015,seg=.5)
+        for z in(z1-.15,(z0+z1)/2):bx(o,'oak',.05,.95,.05,(x1-.05,ya+(z1-z)/L*(yb-ya)+.42,z),r=.006,seg=.5)
+def shaft(g,q,y0,y1,hi):   # the edge of the floor, seen inside the opening
+    a,b,c,d=q['well'];m=g(q['a'],'white');h=y1-y0;y=(y0+y1)/2;t=.02
+    bx(m,'white',t,h,d-c,(b+t/2,y,(c+d)/2),r=.002,seg=.6);bx(m,'white',t,h,d-c,(a-t/2,y,(c+d)/2),r=.002,seg=.6)
+    for z in(c-t/2,d+t/2):bx(m,'white',b-a+2*t,h,t,((a+b)/2,y,z),r=.002,seg=.6)
+def medallion(m,x,y,z,r=.42):
+    P,F,U_=K.lathe([(0,-.05),(.05,-.048),(.07,-.03),(.13,-.022),(.16,-.036),(.19,-.022),(.30,-.014),(.34,-.034),(.38,-.030),(.42,0)],48);k=r/.42;m.add('white',P*[k,1,k]+[x,y,z],F,U_)
+    for a in np.arange(12)*pi/6:bx(m,'white',.075*k,.014,.03*k,(x+.245*k*np.cos(a),y-.021,z+.245*k*np.sin(a)),ry=-a,r=.006,seg=.3)
+def inside(put,g,RMS,OUT,Y0,HH,cuts):
+    for r,q in enumerate(RMS):
+        if r in OUT:continue
+        x0,x1,z0,z1=q[2:6];y,h=Y0[r],HH[r];m=g(r,'white');plain=q[0]=='cellar'
+        for w in range(4):
+            al=w in(0,2);b=(z0,x0,z1,x1)[w];s=1 if w<2 else -1;lo,hi=(x0,x1) if al else (z0,z1)
+            pt=(lambda y_:(lambda c,v,o:(c,y_+v,b+s*o) if al else (b+s*o,y_+v,c)))
+            if plain:continue
+            m2=g((r,w),'white');mold(m2,'white',CROWN,lo,hi,pt(y+h));x=lo
+            for p,k in sorted(cuts.get((r,w),[]))+[(hi,hi)]:
+                if p-x>.02:mold(m2,'white',BASE,x,p,pt(y),x==lo,p==hi)
+                x=k
+        if q[0] in('parlor','dining','main','library'):medallion(g((r,4),'white'),(x0+x1)/2,y+h,(z0+z1)/2,.5 if q[0]!='library' else .4)
+        if q[0]=='hall':medallion(g((r,4),'white'),.55,y+h,3.9,.34)
+# ---------- the outside: planes to paint (siding, shingles, roof, brick), and trim
+SID,SHI,ROOF,FND=(.66,.70,.70),(.58,.62,.63),(.20,.20,.22),(.42,.25,.20)
+BX=(-6.14,6.14,-5.14,5.14);EV=6.32;OV=.42;SL=.86;TW=(-5.34,-2.46,7.04)
+def planes(PL,wins,doors):
+    x0,x1,z0,z1=BX
+    def wall(w,mat,a,b,y0,y1,at,poly=None):   # w: which way it faces: 0 back 1 left 2 front 3 right
+        al=w in(0,2);nn=((0,0,-1),(-1,0,0),(0,0,1),(1,0,0))[w];o=(a,y1,at) if al else (at,y1,a);hs=[]
+        for (ww,p,q,s,t,pos) in wins+doors:
+            if ww==w and abs(pos-at)<.2 and p<b and q>a and s<y1 and t>y0:hs.append((p-a,q-a,y1-t,y1-s))
+        PL.append((7,20+mat,o,(1,0,0) if al else (0,0,1),(0,-1,0),b-a,y1-y0,nn,(SID,SHI,ROOF,FND)[mat],hs)+((poly,) if poly else ()))
+    gy=-.75;bt=3.22
+    for w,a,b,at in((0,x0,x1,z0),(1,z0,z1,x0),(3,z0,z1,x1),(2,x0,TW[0],z1),(2,TW[1],x1,z1),(1,z1,TW[2],TW[0]),(3,z1,TW[2],TW[1]),(2,TW[0],TW[1],TW[2])):
+        wall(w,3,a,b,gy,-.10,at)
+        if w==2 and at==z1 and a>-3 or w==3 and at==TW[1]:wall(w,0,a,b,2.84,bt,at)   # the porch has its own wall lower down
+        elif w==0:wall(w,0,a,b,3.05,bt,at)
+        else:wall(w,0,a,b,-.10,bt,at)
+        wall(w,0,a,b,bt,EV,at)
+    for w in(1,2,3,0):   # top of the tower
+        a,b,at=((TW[0],TW[1],TW[2]) if w==2 else (TW[0],TW[1],z1-.3) if w==0 else (z1-.3,TW[2],TW[0] if w==1 else TW[1]));wall(w,1,a,b,EV,8.75,at)
+    n=lambda v:tuple(np.array(v,float)/np.linalg.norm(v))
+    # main roof: ridge along x, gables at the sides
+    E=5.14+OV;top=EV+E*SL;ln=np.hypot(E,top-EV);X0,X1=x0-.35,x1+.35
+    for s in(1,-1):PL.append((7,22,(X0,top,0),(1,0,0),n((0,-(top-EV),s*E)),X1-X0,ln,n((0,E,s*(top-EV))),ROOF,[]))
+    for w,at in((1,x0),(3,x1)):
+        h=(z1)*SL;wall(w,1,z0,z1,EV+OV*SL-.02,EV+OV*SL+h,at,[(0,h+.02),(2*z1,h+.02),(z1,0)]);wall(w,1,z0,z1,EV-.02,EV+OV*SL,at)
+    # front gable over the second bedroom
+    cx,hw=3.68,2.42;gx=hw+.35;ry=EV+gx*1.12+.0;zf=z1+OV;zb=(top-ry)/SL;gl=np.hypot(gx,ry-EV)
+    for s in(1,-1):
+        v=n((s*gx,-(ry-EV),0));L=zf-zb;PL.append((7,22,(cx,ry,zf),(0,0,-1),v,L,gl,n((s*(ry-EV),gx,0)),ROOF,[],[(0,0),(L,0),(0,gl)]))
+    hh=hw*1.12;wall(2,1,cx-hw,cx+hw,EV+.35*1.12-.02,EV+.35*1.12+hh,z1,[(0,hh+.02),(2*hw,hh+.02),(hw,0)]);wall(2,1,cx-hw,cx+hw,EV-.02,EV+.35*1.12,z1)
+    # tower roof: a steep pyramid
+    a0,a1,b0,b1=TW[0]-.34,TW[1]+.34,z1-.3-.34,TW[2]+.34;ax,az=(a0+a1)/2,(b0+b1)/2;ty=8.72;tp=12.1
+    for o,u,L,d,nn in(((a0,ty,b1),(1,0,0),a1-a0,(b1-az),(0,1,1)),((a0,ty,b0),(1,0,0),a1-a0,(az-b0),(0,1,-1)),((a0,ty,b0),(0,0,1),b1-b0,(ax-a0),(-1,1,0)),((a1,ty,b0),(0,0,1),b1-b0,(a1-ax),(1,1,0))):
+        h=tp-ty;s=np.hypot(d,h);side=np.array([np.sign(nn[0])*-d,h,np.sign(nn[2])*-d]);v=side/s;N=n((np.sign(nn[0])*h,d,np.sign(nn[2])*h));O=np.array(o)+v*s
+        PL.append((7,22,tuple(O),u,tuple(-v),L,s,N,ROOF,[],[(0,s),(L,s),(L/2,0)]))
+    # porch roof: a low lean-to
+    px0,px1,pz=-2.46,6.14+.45,7.4+.42;yt=3.62;yb=3.06;s=np.hypot(pz-z1,yt-yb);PL.append((7,22,(px0,yt,z1),(1,0,0),n((0,yb-yt,pz-z1)),px1-px0,s,n((0,pz-z1,yt-yb)),ROOF,[]))
+    PL.append((7,22,(x1-.02,yb,z1),(0,0,1),(0,-1,0),.01,.01,(1,0,0),ROOF,[]))
+def outside(g,wins,doors,glass):
+    x0,x1,z0,z1=BX;m=g(7,'ext');B=lambda w,h,d,c,**k:bx(m,'ext',w,h,d,c,**{**dict(r=.006,seg=.5),**k});gy=-.75
+    pt=lambda w,c,y,at,o:(c,y,at+(o if w==2 else -o)) if w in(0,2) else (at+(o if w==3 else -o),y,c)
+    def bar(w,c,y,at,o,W,h,d,**k):B(W,h,d,pt(w,c,y,at,o),ry=0 if w in(0,2) else pi/2,**k)
+    for w,a,b,s,t,at in wins:   # casings, hoods and sashes
+        W=b-a;c=(a+b)/2;small=t-s<.5
+        for q in(a-.055,b+.055):bar(w,q,(s+t)/2,at,.014,.11,t-s,.03)
+        if not small:bar(w,c,t+.075,at,.02,W+.24,.15,.045);bar(w,c,t+.165,at,.045,W+.34,.035,.10);bar(w,c,s-.03,at,.035,W+.28,.05,.09);[bar(w,q,s-.10,at,.02,.07,.10,.05) for q in(a-.03,b+.03)]
+        glass.append((w,a,b,s,t,at-(.09 if w>1 else -.09)))
+        bar(w,c,(s+t)/2,at,-.075,W,.04,.03)
+        for q in(a+.02,b-.02):bar(w,q,(s+t)/2,at,-.075,.04,t-s,.03)
+        for q in(s+.02,t-.02):bar(w,c,q,at,-.075,W,.04,.03)
+    F=[(0,x0,x1,z0),(1,z0,z1,x0),(3,z0,z1,x1),(2,x0,TW[0],z1),(2,TW[1],x1,z1),(1,z1,TW[2],TW[0]),(3,z1,TW[2],TW[1]),(2,TW[0],TW[1],TW[2])]
+    for w,a,b,at in F:
+        c=(a+b)/2;W=b-a
+        porch=w==2 and at==z1 and a>-3 or w==3 and at==TW[1]
+        if not porch:bar(w,c,-.10,at,.02,W+.06,.16,.05)
+        bar(w,c,3.24,at,.022,W+.05,.20,.05);bar(w,c,3.355,at,.05,W+.10,.03,.11);bar(w,c,EV-.16,at,.02,W+.04,.28,.045)
+        n=max(2,int(W/.62))   # brackets under the eaves
+        for i in range(n+1):bar(w,a+.12+(W-.24)*i/n,EV-.12,at,.10,.07,.20,.18)
+    for x in(x0,x1):
+        for z in(z0,z1):B(.16,6.4,.16,(x,3.05,z))
+    for x in TW[:2]:B(.16,9.4,.16,(x,4.05,TW[2]));[B(.14,2.45,.14,(x,7.5,z)) for z in(TW[2],z1-.3)]
+    # eaves, fascias, bargeboards
+    E=5.14+OV;top=EV+E*SL
+    for s in(1,-1):B(x1-x0+.72,.17,.05,(0,EV-.05,s*E));B(x1-x0+.70,.03,OV+.02,(0,EV-.12,s*(z1+OV/2)))
+    a=np.arctan2(top-EV,E);l=np.hypot(E,top-EV)
+    for x in(x0-.34,x1+.34):
+        for s in(1,-1):B(.05,.24,l+.1,(x,(EV+top)/2-.07,s*E/2),rx=s*a)
+        B(.05,.05,1.9,(x,top-1.05,0));B(.05,1.25,.06,(x,top-.55,0));[B(.045,.05,.95,(x,top-.62,s*.36),rx=s*-.75) for s in(1,-1)]
+        P,F_,U_=K.lathe([(.03,-1.5),(.05,-1.42),(.03,-1.3),(.03,.1),(.06,.2),(.03,.3),(.05,.42),(.012,.62),(0,.66)],10);m.add('ext',P+[x,top,0],F_,U_)
+    cx,gx,ry=3.68,2.77,EV+2.77*1.12;zf=z1+OV;a=np.arctan2(ry-EV,gx);l=np.hypot(gx,ry-EV)
+    for s in(1,-1):B(l+.1,.24,.05,(cx+s*gx/2,(EV+ry)/2-.07,zf),rz=-s*a);B(.95,.05,.045,(cx+s*.32,ry-.78,zf),rz=s*.8)
+    B(1.7,.05,.05,(cx,ry-.98,zf));B(.06,1.2,.05,(cx,ry-.55,zf));P,F_,U_=K.lathe([(.03,-1.45),(.05,-1.36),(.03,-1.25),(.03,.1),(.06,.2),(.03,.3),(.05,.42),(.012,.62),(0,.66)],10);m.add('ext',P+[cx,ry,zf],F_,U_)
+    # round window in the gable
+    P,F_,U_=K.lathe([(.30,0),(.30,.05),(.40,.05),(.42,.02),(.42,0)],28);R_=P[:,[0,2,1]]*[1,1,1];m.add('ext',R_+[cx,EV+1.35,z1],F_[:,::-1],U_);B(.62,.03,.03,(cx,EV+1.35,z1+.03));B(.03,.62,.03,(cx,EV+1.35,z1+.03));glass.append((2,cx-.26,cx+.26,EV+1.35-.26,EV+1.35+.26,z1+.012))
+    a0,a1,b0,b1=TW[0]-.34,TW[1]+.34,z1-.64,TW[2]+.34;ty=8.72
+    for z in(b0,b1):B(a1-a0,.18,.05,((a0+a1)/2,ty-.05,z))
+    for x in(a0,a1):B(.05,.18,b1-b0,(x,ty-.05,(b0+b1)/2))
+    B(a1-a0-.04,.03,b1-b0-.04,((a0+a1)/2,ty-.12,(b0+b1)/2))
+    for w,a,b,at in((2,TW[0],TW[1],TW[2]),(1,z1-.3,TW[2],TW[0]),(3,z1-.3,TW[2],TW[1])):
+        c=(a+b)/2;W=b-a;n=max(2,int(W/.5));[bar(w,a+.1+(W-.2)*i/n,ty-.22,at,.09,.07,.20,.17) for i in range(n+1)]
+        for d in((-.62,.62) if w==2 else (0,)):
+            s,t=7.05,8.15;A,B_=c+d-.36,c+d+.36;[bar(w,q,(s+t)/2,at,.014,.09,t-s,.03) for q in(A-.04,B_+.04)];bar(w,c+d,t+.05,at,.03,.96,.11,.06);bar(w,c+d,s-.03,at,.03,.92,.05,.07);bar(w,c+d,(s+t)/2,at,.012,.72,.03,.02);glass.append((w,A,B_,s,t,at+(.008 if w>1 else -.008)))
+    P,F_,U_=K.lathe([(.10,-.25),(.05,-.05),(.09,.06),(.04,.18),(.02,.6),(.05,.68),(.02,.76),(.012,1.15),(0,1.2)],12);m.add('ext',P+[(a0+a1)/2,12.1,(b0+b1)/2],F_,U_)
+    # porch: columns, frieze, railings, steps
+    X0,X1,ZF=-2.30,5.98,7.24;st=(-.75,.95);cols=[X0,st[0]-.1,st[1]+.1,2.75,4.4,X1];_,_,H=0,0,2.8
+    for x in cols:
+        B(.17,.75,.17,(x,.375,ZF));m.merge(_turn(1.62,.075,'ext',14),(x,.75,ZF));B(.15,.44,.15,(x,2.58,ZF));B(.22,.03,.22,(x,.76,ZF))
+        for s in(1,-1):
+            if x+s*.1<X0 or x+s*.1>X1:continue
+            for i in range(5):t=i/4*pi/2;B(.10,.035,.035,(x+s*(.10+.30*(1-np.cos(t))),2.28-.36*(1-np.sin(t))+.0,ZF),rz=s*(pi/2-t))
+    B(.17,.75,.17,(X1,.375,5.3));B(.15,2.05,.15,(X1,1.78,5.3))
+    B(X1-X0+.2,.16,.16,((X0+X1)/2,2.76,ZF));B(X1-X0,.035,.05,((X0+X1)/2,2.30,ZF));B(.16,.16,ZF-5.14,(X1,2.76,(ZF+5.14)/2));B(.05,.035,ZF-5.14,(X1,2.30,(ZF+5.14)/2))
+    for x in np.arange(X0+.12,X1-.05,.105):
+        if min(abs(x-c) for c in cols)>.09:m.merge(_turn(.36,.014,'ext',6),(x,2.32,ZF))
+    for z in np.arange(5.42,ZF-.1,.105):m.merge(_turn(.36,.014,'ext',6),(X1,2.32,z))
+    def rail(a,b,al,at):
+        L=b-a;p=(lambda u,y:(u,y,at)) if al else (lambda u,y:(at,y,u));r=0 if al else pi/2;B(L,.05,.08,p((a+b)/2,.88),ry=r);B(L,.04,.06,p((a+b)/2,.12),ry=r)
+        for u in np.arange(a+.07,b-.03,.115):m.merge(_turn(.72,.02,'ext',7),p(u,.14))
+    for a,b in zip(cols[:-1],cols[1:]):
+        if a!=cols[1]:rail(a+.08,b-.08,True,ZF)
+    rail(5.38,ZF-.08,False,X1)
+    B(X1-X0+.5,.16,.06,((X0+X1)/2,-.09,7.42));B(.06,.16,2.2,(X1+.18,-.09,6.3))
+    for i in range(3):B(st[1]-st[0]+.1,.05,.34,((st[0]+st[1])/2,-.1875*(i+1),7.42+.15+.3*i));B(st[1]-st[0]+.06,.17,.03,((st[0]+st[1])/2,-.1875*(i+1)+.10,7.43+.3*i))
+    for x in st:[newel(m,x+(-.1 if x<0 else .1),-.60 if z>8 else -.75,z,1.1 if z>8 else 1.1,'ext') for z in(8.38,)];B(.06,.06,1.25,(x+(-.1 if x<0 else .1),.62,7.82),rx=.42)
+    for x in np.arange(X0+.05,X1,.13):   # lattice under the porch
+        if not st[0]-.1<x<st[1]+.1:B(.03,.60,.02,(x,-.46,7.36))
+    px1=6.14+.45;B(px1+2.46,.14,.05,((px1-2.46)/2,3.02,7.82));B(.05,.14,2.68,(px1,3.02,6.48));B(px1+2.46-.1,.03,2.6,((px1-2.46)/2,2.945,6.5))
+    for a,b in((X0,st[0]-.1),(st[1]+.1,X1)):B(b-a,.06,.05,((a+b)/2,-.72,7.36))
+    for z in np.arange(5.3,7.3,.13):B(.02,.60,.03,(X1+.14,-.46,z))
+    B(.05,.06,2.2,(X1+.14,-.72,6.3))
+    P=np.array([(px1-.02,3.05,5.14),(px1-.02,3.05,7.80),(px1-.02,3.60,5.14)]);m.add('ext',P,np.array([[0,2,1]]),np.zeros((3,2)),N=np.array([[1.,0,0]]*3))
+    # garden: steps down from the terrace and a low wall
+    for a,b in((-6.5,-1.0),(1.0,6.5)):bx(g(8,'brickt'),'brickt',b-a,.42,.20,((a+b)/2,.21,-10.48),r=.01,seg=.5);B(b-a+.05,.06,.27,((a+b)/2,.45,-10.48))
+    for x in(-6.48,6.48):bx(g(8,'brickt'),'brickt',.20,.42,5.3,(x,.21,-7.85),r=.01,seg=.5);B(.27,.06,5.35,(x,.45,-7.85))
+    for x in(-1.0,1.0):bx(g(8,'brickt'),'brickt',.36,.80,.36,(x,.40,-10.48),r=.01,seg=.5);B(.44,.06,.44,(x,.83,-10.48));P,F_,U_=K.lathe([(0,0),(.09,0),(.10,.03),(.05,.06),(.12,.13),(.15,.21),(.12,.29),(.05,.33),(0,.335)],18);m.add('ext',P+[x,.86,-10.48],F_,U_)
+    for i in range(3):B(1.9,.05,.34,(0,-.1875*(i+1),-10.62-.15-.3*i))
+    # chimneys
+    for x,z,h in((-4.2,-1.2,12.3),(5.0,-1.0,12.3)):bx(g(7,'brickt'),'brickt',.85,h-8.2,.6,(x,(h+8.2)/2,z),r=.01,seg=.6);bx(g(7,'brickt'),'brickt',1.0,.14,.75,(x,h-.35,z),r=.01,seg=.6);bx(g(7,'brickt'),'brickt',1.0,.12,.75,(x,h,z),r=.01,seg=.6)

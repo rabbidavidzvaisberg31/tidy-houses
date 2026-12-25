@@ -1,0 +1,52 @@
+"""Pieces shared by the houses with a full outside: roofs, windows, posts, stairs down to the garden"""
+import numpy as np,make as K,vic
+from math import pi
+bx=vic.bx
+SID,SHI,ROOF,FND=vic.SID,vic.SHI,vic.ROOF,vic.FND;COL=(SID,SHI,ROOF,FND)
+unit=lambda v:tuple(np.array(v,float)/np.linalg.norm(v))
+NW=((0,0,-1),(-1,0,0),(0,0,1),(1,0,0))
+class Shell:   # planes to paint: 0 siding, 1 shingles, 2 roof, 3 foundation
+    def __init__(s,PL,wins,doors,r):s.PL,s.h,s.r=PL,list(wins)+list(doors),r
+    def wall(s,w,mat,a,b,y0,y1,at,poly=None):
+        al=w in(0,2);o=(a,y1,at) if al else (at,y1,a);hs=[(p-a,q-a,y1-t,y1-u) for ww,p,q,u,t,pos in s.h if ww==w and abs(pos-at)<.2 and p<b and q>a and u<y1 and t>y0]
+        s.PL.append((s.r,20+mat,o,(1,0,0) if al else (0,0,1),(0,-1,0),b-a,y1-y0,NW[w],COL[mat],hs)+((poly,) if poly else ()))
+    def box(s,x0,x1,z0,z1,gy,ev,skip=(),mat=0,base=-.10):
+        for w,a,b,at in((0,x0,x1,z0),(1,z0,z1,x0),(2,x0,x1,z1),(3,z0,z1,x1)):
+            if w in skip:continue
+            s.wall(w,3,a,b,gy,base,at);s.wall(w,mat,a,b,base,ev,at)
+    def slope(s,o,u,L,down,d,n,poly=None):s.PL.append((s.r,22,tuple(o),u,unit(down),L,d,unit(n),ROOF,[])+((poly,) if poly else ()))
+    def gable_z(s,x0,x1,z0,z1,ev,sl,ov,ovz,walls=(0,2),mat=1):   # ridge runs front to back
+        cx=(x0+x1)/2;hw=(x1-x0)/2;g=hw+ov;ry=ev+hw*sl;ye=ry-g*sl;d=np.hypot(g,g*sl)
+        for q in(1,-1):s.slope((cx,ry,z0-ovz),(0,0,1),z1-z0+2*ovz,(q*g,-g*sl,0),d,(q*sl,1,0))
+        for w in walls:s.wall(w,mat,x0,x1,ev,ry,z0 if w==0 else z1,[(0,ry-ev),(2*hw,ry-ev),(hw,0)])
+        return cx,ry,g,ye
+    def gable_x(s,x0,x1,z0,z1,ev,sl,ov,ovx,walls=(1,3),mat=1):
+        cz=(z0+z1)/2;hw=(z1-z0)/2;g=hw+ov;ry=ev+hw*sl;d=np.hypot(g,g*sl)
+        for q in(1,-1):s.slope((x0-ovx,ry,cz),(1,0,0),x1-x0+2*ovx,(0,-g*sl,q*g),d,(0,1,q*sl))
+        for w in walls:s.wall(w,mat,z0,z1,ev,ry,x0 if w==1 else x1,[(0,ry-ev),(2*hw,ry-ev),(hw,0)])
+        return cz,ry,g,ry-g*sl
+    def hip(s,x0,x1,z0,z1,ye,sl):   # eaves already counted in; ridge along the longer side
+        X=x1-x0;Z=z1-z0;h=min(X,Z)/2;d=np.hypot(h,h*sl);ry=ye+h*sl;cx,cz=(x0+x1)/2,(z0+z1)/2
+        for q in(1,-1):
+            zb=cz+q*Z/2;xb=cx+q*X/2;t=lambda L,k:[(0,d),(L,d),(L-k,0),(k,0)] if L-2*k>.01 else [(0,d),(L,d),(L/2,0)]
+            s.slope((x0,ry,zb-q*h),(1,0,0),X,(0,-h*sl,q*h),d,(0,1,q*sl),t(X,h));s.slope((xb-q*h,ry,z0),(0,0,1),Z,(q*h,-h*sl,0),d,(q*sl,1,0),t(Z,h))
+        return ry
+class Trim:
+    def __init__(s,g,r,gy):s.g=g;s.m=g(r,'ext');s.gy=gy;s.r=r
+    def B(s,w,h,d,c,mat='ext',**k):bx(s.m if mat=='ext' else s.g(s.r,mat),mat,w,h,d,c,**k)
+    def pt(s,w,c,y,at,o):return (c,y,at+(o if w==2 else -o)) if w in(0,2) else (at+(o if w==3 else -o),y,c)
+    def bar(s,w,c,y,at,o,W,h,d,mat='ext',**k):s.B(W,h,d,s.pt(w,c,y,at,o),mat,ry=0 if w in(0,2) else pi/2,**k)
+    def sash(s,glass,w,a,b,lo,hi,at,n=1,cross=True):
+        c=(a+b)/2;W=b-a;glass.append((w,a,b,lo,hi,at-(.09 if w>1 else -.09)))
+        for q in(a+.02,b-.02):s.bar(w,q,(lo+hi)/2,at,-.075,.04,hi-lo,.03)
+        for q in(lo+.02,hi-.02):s.bar(w,c,q,at,-.075,W,.04,.03)
+    def lathe(s,P,at,n=12,mat='ext'):P,F,U=K.lathe(P,n);(s.m if mat=='ext' else s.g(s.r,mat)).add(mat,P+np.array(at,float),F,U)
+    def steps(s,x0,x1,z,q,n=3,mat='ext'):   # down from floor level towards q (+1 front, -1 back)
+        c=(x0+x1)/2;ri=-s.gy/(n+1)
+        for i in range(n):s.B(x1-x0,.05,.34,(c,-ri*(i+1),z+q*(.17+.30*i)),mat);s.B(x1-x0-.04,ri,.03,(c,-ri*(i+1)+ri/2,z+q*(.02+.30*i)),mat)
+    def rake(s,cx,g,ry,sl,z,w=.22,t=.05,q=1):   # boards along the edge of a gable facing z
+        a=np.arctan(sl);l=g*np.hypot(1,sl)
+        for e in(1,-1):s.B(l+.06,w,t,(cx+e*g/2,ry-g*sl/2-w/2*.8,z),rz=-e*a)
+    def rakex(s,cz,g,ry,sl,x,w=.22,t=.05):
+        a=np.arctan(sl);l=g*np.hypot(1,sl)
+        for e in(1,-1):s.B(t,w,l+.06,(x,ry-g*sl/2-w/2*.8,cz+e*g/2),rx=e*a)

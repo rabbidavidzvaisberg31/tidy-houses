@@ -14,13 +14,14 @@ var js_g = null; var cb = null
 var cam: Camera3D; var svp: SubViewport; var scam: Camera3D; var sel_q: MeshInstance3D; var env: Environment
 var com = {}                 # shader values every surface shares
 var mats = {}; var tex = {}; var assets = {}; var defs = {}; var mcache = {}; var need = {}
-var R = {}; var RM = []; var HB = AABB(); var SH = []; var cur = 0; var st = []; var inside = false; var surf = {}; var brush = null; var pin = -1; var auto = []; var vm = "orbit"; var stick = Vector2(); var goal = null; var stuck = 0.0; var ssz = 9.4; var seen_key = ""; var sm_wait = 0.0; var sky: MeshInstance3D
+var stairs = []; var tall = false; var R = {}; var RM = []; var HB = AABB(); var SH = []; var cur = 0; var st = []; var inside = false; var surf = {}; var brush = null; var pin = -1; var auto = []; var vm = "orbit"; var stick = Vector2(); var goal = null; var stuck = 0.0; var ssz = 9.4; var seen_key = ""; var sm_wait = 0.0; var sky: MeshInstance3D
 var items = {}; var uid = 1; var sel = 0
 var yaw = -0.46; var pitch = 0.17; var dist = 5.6; var tgt = Vector3(0.45, 0.9, -0.35); var gy = -0.46; var gp = 0.17; var gd = 5.6; var gt = Vector3(0.45, 0.9, -0.35)
 var touches = {}; var mode = ""; var start_p = Vector2(); var moved = false; var grab = Vector2(); var drag_uid = 0; var pinch = 0.0; var pinch_mid = Vector2(); var pinch_a = 0.0
 var sm_dirty = 3; var wake = 0; var px = 1.0; var last_wall = -1; var fpsn = 0; var fpst = 0.0; var scale3 = 1.0; var thumb = false
 var low = 0.0
 var pen = null; var pp = {}; var pb = {}; var dab = {}; var stroke = null   # brushwork: strokes for each surface, and the pictures they make
+var tap1 = false   # things move only once they have been tapped
 var lock = []   # rooms that may not be changed
 func _lk(i) -> bool:
 	if not RM[int(i)].id in lock: return false
@@ -43,6 +44,7 @@ func emit(n, d): if js_g: js_g.on(n, JSON.stringify(d))
 func buf(k) -> PackedByteArray: return JavaScriptBridge.js_buffer_to_packed_byte_array(js_g.take(int(k)))
 func _js(args):
 	var d = JSON.parse_string(str(args[1])); wake = 30
+	if str(args[0]) in ["turn", "tip", "rot", "straight", "del", "size", "send", "split", "tie"] and items.has(sel) and items[sel].get("pk", false): return
 	match str(args[0]):
 		"defs":
 			mats = d.mats
@@ -78,6 +80,9 @@ func _js(args):
 		"brush": brush = d if d.has("f") else null
 		"pen": pen = d if d.has("k") or d.has("look") else null
 		"open": _open()
+		"pin": _pin(d)
+		"reach": _reach()
+		"tapfirst": tap1 = d.on
 		"size": _resize(d.id)
 		"send": _send(int(d.r))
 		"doors": _all_doors()
@@ -88,11 +93,13 @@ func _js(args):
 		"walk": _walk(d.on)
 		"stick": stick = Vector2(d.x, d.y); goal = null
 		"over": _over(d.on)
+		"outside": _outside(d.on)
 		"hop": _hop(int(d.r))
 		"at": emit("at", _at())
 		"load": _load(d)
 		"pile": _pile(d.ids)
 		"sheet": low = float(d.f)
+		"hide": get_viewport().disable_3d = true
 		"show": get_viewport().disable_3d = false; sm_dirty = 3
 		"view": gy = d.yaw; gp = d.pitch; gd = d.dist; if d.has("t"): gt = Vector3(d.t[0], d.t[1], d.t[2]);
 		"snapview": yaw = gy; pitch = gp; dist = gd; tgt = gt; _cam()
@@ -155,16 +162,22 @@ func _asset(d):
 func _v(a) -> Vector3: return Vector3(a[0], a[1], a[2])
 func _room(d):
 	var b = buf(d.b); var hl = b.decode_u32(0); R = JSON.parse_string(b.slice(4, 4 + hl).get_string_from_utf8()); var o = 4 + hl; var raw = []
-	for q in R.rooms: RM.append({"id": q.id, "lo": _v(q.lo), "hi": _v(q.hi), "yaw": q.yaw, "dr": [], "wn": [], "out": q.get("out")}); st.append(1); HB = AABB(_v(q.lo), _v(q.hi) - _v(q.lo)) if RM.size() == 1 else HB.merge(AABB(_v(q.lo), _v(q.hi) - _v(q.lo)))
-	for q in R.doors: RM[int(q.a)].dr.append([int(q.wa), q.p, q.q, q.h, int(q.b), int(q.get("way", 0))]); RM[int(q.b)].dr.append([int(q.wb), q.p, q.q, q.h, int(q.a), int(q.get("way", 0))])
+	for q in R.rooms: RM.append({"id": q.id, "lo": _v(q.lo), "hi": _v(q.hi), "yaw": q.yaw, "dr": [], "wn": [], "wells": [], "out": q.get("out")}); st.append(1); HB = AABB(_v(q.lo), _v(q.hi) - _v(q.lo)) if RM.size() == 1 else HB.merge(AABB(_v(q.lo), _v(q.hi) - _v(q.lo)))
+	for q in R.doors: RM[int(q.a)].dr.append([int(q.wa), q.p, q.q, q.h + RM[int(q.a)].lo.y, int(q.b), int(q.get("way", 0))]); RM[int(q.b)].dr.append([int(q.wb), q.p, q.q, q.h + RM[int(q.a)].lo.y, int(q.a), int(q.get("way", 0))])
+	tall = HB.position.y < -0.6 or RM.any(func(q): return q.lo.y > 0.6)
+	stairs = R.get("stairs", [])   # a below, b above; ax 0 along x, 1 along z; s the way up
+	for q in stairs:
+		q.a = int(q.a); q.b = int(q.b); q.y0 = RM[q.a].lo.y; q.y1 = RM[q.b].lo.y; q.n = int(q.n); var w = q.well; RM[q.a].wells.append([w[0], w[1], w[2], w[3], RM[q.a].hi.y, q.b]); RM[q.b].wells.append([w[0], w[1], w[2], w[3], RM[q.b].lo.y, q.a])
 	for q in R.get("win", []):   # windows that look out on a deck or patio, seen from both sides
 		var a = int(q[0]); var w = int(q[1]); var ax = [2, 0, 2, 0][w]; var at = RM[a].lo[ax] if w < 2 else RM[a].hi[ax]
 		for i in RM.size():
-			if RM[i].out == null or (at - RM[i].lo[ax] if w < 2 else RM[i].hi[ax] - at) < 0.3: continue
-			RM[a].wn.append([w, q[2], q[3], q[5], i, 0, at, q[4]]); RM[i].wn.append([w, q[2], q[3], q[5], a, 0, at, q[4]])
+			if RM[i].out == null or absf(RM[i].lo.y - RM[a].lo.y) > 0.6 or (at - RM[i].lo[ax] if w < 2 else RM[i].hi[ax] - at) < 0.3: continue
+			var fy = RM[a].lo.y; RM[a].wn.append([w, q[2], q[3], q[5] + fy, i, 0, at, q[4] + fy]); RM[i].wn.append([w, q[2], q[3], q[5] + fy, a, 0, at, q[4] + fy])
 	for p in R.parts:
 		var v = int(p.v) * 12; var P = b.slice(o, o + v).to_vector3_array(); var N = b.slice(o + v, o + 2 * v).to_vector3_array(); var I = b.slice(o + 2 * v, o + 2 * v + int(p.i) * 4).to_int32_array(); o += 2 * v + int(p.i) * 4
-		var am = ArrayMesh.new(); var C = PackedColorArray(); C.resize(P.size()); C.fill(Color.WHITE); var U = PackedVector2Array(); U.resize(P.size()); am.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, _arr(P, N, I, U, C)); raw.append([p, am])
+		var am = ArrayMesh.new(); var C = PackedColorArray(); C.resize(P.size()); C.fill(Color.WHITE); var U = PackedVector2Array(); U.resize(P.size())
+		if p.get("mat", "white") in ["walnut", "oak", "brickt"]: for j in P.size(): var q = P[j]; var nn = N[j].abs(); U[j] = Vector2(q.x, q.z) if nn.y > 0.7 else Vector2(q.z, q.y) if nn.x > 0.7 else Vector2(q.x, q.y)
+		am.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, _arr(P, N, I, U, C)); raw.append([p, am])
 	var lms = []
 	for p in R.parts:
 		if p.m != "plane": lms.append(null); continue
@@ -179,20 +192,22 @@ func _room(d):
 	white_env = e2
 	get_viewport().disable_3d = not OS.has_feature("editor")
 	var lo = PackedVector3Array(); var sz = PackedVector3Array(); var c0 = PackedVector3Array(); var la = PackedVector3Array()
-	for a in [lo, sz, c0, la]: a.resize(12)
+	for a in [lo, sz, c0, la]: a.resize(18)
 	for i in rn: lo[i] = RM[i].lo; sz[i] = RM[i].hi - RM[i].lo; c0[i] = _v(R.rooms[i].c0)
-	com = {"grid": t3, "atlas": at, "smap": svp.get_texture(), "rn": rn, "rlo": lo, "rsz": sz, "rc0": c0, "rla": la, "gdim": Vector3(g[0], g[1], g[2])}
+	com = {"grid": t3, "atlas": at, "smap": svp.get_texture(), "rn": rn, "rlo": lo, "rsz": sz, "rc0": c0, "rla": la, "gdim": Vector3(g[0], g[1], g[2]), "acol": int(R.atlas[0]) / 512}
 	for k in raw.size():
-		var p = raw[k][0]; var mi = MeshInstance3D.new(); mi.mesh = raw[k][1]; add_child(mi); var e = {"r": int(p.r), "w": int(p.w), "m": p.m, "n": mi}; SH.append(e)
-		if p.m != "cap": _depth(mi, null)
+		var p = raw[k][0]; var mi = MeshInstance3D.new(); mi.mesh = raw[k][1]; add_child(mi); var e = {"r": int(p.r), "w": int(p.w), "m": p.m, "n": mi, "top": p.get("top", HB.end.y), "x": int(p.w) >= 20, "mat": p.get("mat", "")}; SH.append(e)
+		if not p.m in ["cap", "pane"]: _depth(mi, null)
 		if p.m == "plane":
 			var m = ShaderMaterial.new(); m.shader = load("res://shell.gdshader"); _sp(m, {"rfix": int(p.r), "lm": lms[k], "o": _v(p.o), "ua": _v(p.ua), "va": _v(p.va), "sz": Vector2(p.sz[0], p.sz[1])}); mi.material_override = m
 		elif p.m == "cap": var m = ShaderMaterial.new(); m.shader = load("res://cap.gdshader"); allm.append(m); mi.material_override = m
-		else: var tmt = _mat("white", null).duplicate(); tmt.set_shader_parameter("bk", 0.3); tmt.set_shader_parameter("rfix", int(p.r)); allm.append(tmt); mi.material_override = tmt
-	sky = MeshInstance3D.new(); var sp = SphereMesh.new(); sp.radius = 60; sp.height = 120; sky.mesh = sp; var km = ShaderMaterial.new(); km.shader = load("res://sky.gdshader"); km.set_shader_parameter("u0", R.u0)
+		elif p.m == "pane":
+			var m = ShaderMaterial.new(); m.shader = load("res://pane.gdshader"); m.set_shader_parameter("u0", R.u0); m.set_shader_parameter("t", tex.sky.d); allm.append(m); mi.material_override = m
+		else: var tmt = _mat({"ext": "white", "brickt": "brick"}.get(p.get("mat", "white"), p.get("mat", "white")), null).duplicate(); tmt.set_shader_parameter("bk", 0.3); tmt.set_shader_parameter("rfix", int(p.r)); allm.append(tmt); mi.material_override = tmt
+	sky = MeshInstance3D.new(); var sp = SphereMesh.new(); sp.radius = 60; sp.height = 120; sky.mesh = sp; var km = ShaderMaterial.new(); km.shader = load("res://sky.gdshader"); km.set_shader_parameter("u0", R.u0); km.set_shader_parameter("gk", int(R.get("ground", 0))); var gr = R.get("lot", [0.5, 3.0, 9.6, 8.0]); km.set_shader_parameter("lot", Vector4(gr[0], gr[1], gr[2], gr[3])); km.set_shader_parameter("gy", R.get("gy", -0.45)); var pt = R.get("path", [0, -1, 9]); km.set_shader_parameter("path", Vector3(pt[0], pt[1], pt[2])); var dv = R.get("drive", [0, -1, 9]); km.set_shader_parameter("drive", Vector3(dv[0], dv[1], dv[2])); var ft = R.get("foot", [0, 0, 6, 6]); km.set_shader_parameter("foot", Vector4(ft[0], ft[1], ft[2], ft[3]))
 	if tex.has("sky"): km.set_shader_parameter("t", tex.sky.d)
 	sky.material_override = km; add_child(sky); _light()
-	_frame(0); yaw = gy; pitch = gp; dist = gd; tgt = gt; _cam(); emit("roomready", {"rooms": R.rooms, "doors": R.doors})
+	_frame(0); yaw = gy; pitch = gp; dist = gd; tgt = gt; _cam(); emit("roomready", {"rooms": R.rooms, "doors": R.doors, "stairs": stairs})
 func _half(b, w, h, img = false):
 	var im = Image.create_from_data(int(w), int(h), false, Image.FORMAT_RGBH, b); im.convert(Image.FORMAT_RGBAH); return im if img else ImageTexture.create_from_image(im)
 func _depth(mi, leaf):
@@ -204,9 +219,13 @@ func _depth(mi, leaf):
 			if lf: m.set_shader_parameter("leaf", true); m.set_shader_parameter("td", tex[lf].d)
 		s.set_surface_override_material(i, mcache[key])
 	return s
-func _key(r, w) -> String: return "%s.%d" % [RM[r].id, w]
+func _key(r, w) -> String:
+	if w >= 20: return "ext.%d" % (w - 20)
+	if R.get("ext", false) and RM[r].out != null and w < 4: return "ext.0"
+	return "%s.%d" % [RM[r].id, w]
 func _shell_look():   # put the chosen finish on every wall, floor and ceiling
 	for e in SH:
+		if e.mat == "ext": var tc = Color(surf.get("ext.4", ["paint", "#f4f3f0"])[1]).srgb_to_linear(); e.n.material_override.set_shader_parameter("col", Vector3(tc.r, tc.g, tc.b) * 0.95); continue
 		if e.m != "plane": continue
 		var f = surf.get(_key(e.r, 0 if e.w == 8 else e.w), ["paint", "#f4f3f0"])
 		if not mats.has(f[0]) or not tex.has(mats[f[0]].t): f = ["paint", f[1]]
@@ -336,34 +355,57 @@ func _hit(o, d, skip = [], far = 60.0, eye = true):   # nearest thing along a ra
 			if t > 0.0 and t < best:
 				best = t; var n = (it.n.global_basis * h.normal).normalized(); res = {"u": u, "p": p, "n": n if n.dot(d) < 0.0 else -n, "t": t, "lp": h.position, "f": int(h.get("face_index", 0))}
 	return res
+func _tread(q, p) -> Variant:   # how high the stairs are here, or nothing
+	if p.x < q.x0 or p.x > q.x1 or p.z < q.z0 or p.z > q.z1: return null
+	var t = (p.x - q.x0) / (q.x1 - q.x0) if int(q.ax) == 0 else (p.z - q.z0) / (q.z1 - q.z0); return t if q.s > 0 else 1.0 - t
+func _step_y(q, k) -> float: return q.y0 + (q.y1 - q.y0) * (k + 1.0) / (q.n + 1.0)
+func _ground(p: Vector3) -> float:   # the floor or stair under a spot
+	var y = -1e6
+	for q in RM: if q.lo.y <= p.y + 0.06 and q.lo.y > y and p.x > q.lo.x - 0.2 and p.x < q.hi.x + 0.2 and p.z > q.lo.z - 0.2 and p.z < q.hi.z + 0.2: y = q.lo.y
+	for q in stairs:
+		var t = _tread(q, p)
+		if t != null: var ty = _step_y(q, mini(int(t * q.n), q.n - 1)); if ty <= p.y + 0.06 and ty > y: y = ty
+	return y if y > -1e5 else RM[cur].lo.y
+func _base(i, p) -> float:   # the same, within one room
+	var y = RM[i].lo.y
+	for q in stairs:
+		if q.a != i: continue
+		var t = _tread(q, p); if t != null: y = maxf(y, _step_y(q, mini(int(t * q.n), q.n - 1)))
+	return y
 func _down(p: Vector3, skip):
-	var h = _hit(p, Vector3.DOWN, skip, p.y + 0.01, false); return h if h != null else {"u": 0, "p": Vector3(p.x, 0, p.z), "n": Vector3.UP}
+	var g = _ground(p); var h = _hit(p, Vector3.DOWN, skip, p.y - g + 0.01, false); return h if h != null else {"u": 0, "p": Vector3(p.x, g, p.z), "n": Vector3.UP}
 func _near(p: Vector3) -> int:   # the room a spot belongs to
 	var b = 0; var d = 1e9
 	for i in RM.size():
-		var q = Vector2(maxf(maxf(RM[i].lo.x - p.x, p.x - RM[i].hi.x), 0.0), maxf(maxf(RM[i].lo.z - p.z, p.z - RM[i].hi.z), 0.0)).length()
+		var q = Vector3(maxf(maxf(RM[i].lo.x - p.x, p.x - RM[i].hi.x), 0.0), maxf(maxf(RM[i].lo.y - 0.1 - p.y, p.y - RM[i].hi.y - 0.1), 0.0) if tall else 0.0, maxf(maxf(RM[i].lo.z - p.z, p.z - RM[i].hi.z), 0.0)).length()
 		if q < d - 0.0001: d = q; b = i
 	return b
 func _hole(i, w, p) -> bool:   # doorways and skylights
 	for q in RM[i].dr:
 		if q[0] == w: var a = p.x if w in [0, 2] else p.z; if a > q[1] and a < q[2] and p.y < q[3]: return true
 	for q in R.get("bare", []): if int(q[0]) == i and int(q[1]) == w: var a = p.x if w in [0, 2] else p.z; if a > q[2] and a < q[3]: return true
+	if w > 3: for q in RM[i].wells: if absf(p.y - q[4]) < 0.1 and p.x > q[0] and p.x < q[1] and p.z > q[2] and p.z < q[3]: return true
 	if w == 4: for q in R.sky: if int(q[0]) == i and p.x > q[1] and p.x < q[2] and p.z > q[3] and p.z < q[4]: return true
 	return false
 func _walls(o, d):   # where a ray meets the house: 0 back 1 left 2 front 3 right 4 ceiling 5 floor, and in which room
-	var best = 99.0; var res = {"w": 5, "p": Vector3(RM[cur].lo.x + RM[cur].hi.x, 0, RM[cur].lo.z + RM[cur].hi.z) * 0.5, "r": cur, "n": Vector3.UP, "miss": true}
+	var best = 99.0; var res = {"w": 5, "p": Vector3((RM[cur].lo.x + RM[cur].hi.x) * 0.5, RM[cur].lo.y, (RM[cur].lo.z + RM[cur].hi.z) * 0.5), "r": cur, "n": Vector3.UP, "miss": true}
 	for i in RM.size():
 		if (st[i] != 1 and i != pin) or (pin >= 0 and i != pin): continue
 		var l = RM[i].lo; var h = RM[i].hi
-		for w in [[0, Vector3(0, 0, 1), l.z], [1, Vector3(1, 0, 0), l.x], [2, Vector3(0, 0, -1), -h.z], [3, Vector3(-1, 0, 0), -h.x], [4, Vector3(0, -1, 0), -h.y], [5, Vector3(0, 1, 0), 0.0]]:
+		for w in [[0, Vector3(0, 0, 1), l.z], [1, Vector3(1, 0, 0), l.x], [2, Vector3(0, 0, -1), -h.z], [3, Vector3(-1, 0, 0), -h.x], [4, Vector3(0, -1, 0), -h.y], [5, Vector3(0, 1, 0), l.y]]:
 			if RM[i].out != null and w[0] != 5 and not w[0] in RM[i].out.map(func(x): return int(x)): continue
 			var dn = d.dot(w[1]); if dn > -0.0001: continue
 			var t = (w[2] - o.dot(w[1])) / dn
 			if t > 0.0 and t < best:
 				var p = o + d * t
-				if p.x > l.x - 0.01 and p.x < h.x + 0.01 and p.z > l.z - 0.01 and p.z < h.z + 0.01 and p.y > -0.01 and p.y < h.y + 0.01 and (pin >= 0 or not (R.doors.size() and _hole(i, w[0], p))): best = t; res = {"w": w[0], "p": p, "t": t, "n": w[1], "r": i}
+				if p.x > l.x - 0.01 and p.x < h.x + 0.01 and p.z > l.z - 0.01 and p.z < h.z + 0.01 and p.y > l.y - 0.01 and p.y < h.y + 0.01 and ((pin >= 0 and w[0] < 5) or not (R.doors.size() and _hole(i, w[0], p))): best = t; res = {"w": w[0], "p": p, "t": t, "n": w[1], "r": i}
+	for q in stairs:
+		if (st[q.a] != 1 and q.a != pin) or (pin >= 0 and q.a != pin) or d.y > -0.001: continue
+		for k in q.n:
+			var y = _step_y(q, k); var t = (y - o.y) / d.y; var p = o + d * t; var f = _tread(q, p) if t > 0.0 and t < best else null
+			if f != null and int(f * q.n) == k: best = t; res = {"w": 5, "p": p, "t": t, "n": Vector3.UP, "r": q.a}
 	if res.has("miss") and (RM[cur].out != null or pin >= 0):   # past the railing: the nearest spot on the deck
-		var t = minf(-o.y / d.y, 14.0) if d.y < -0.02 else 14.0; var p = o + d * t; var l = RM[cur].lo; var h = RM[cur].hi; res.p = Vector3(clampf(p.x, l.x, h.x), 0, clampf(p.z, l.z, h.z))
+		var l = RM[cur].lo; var h = RM[cur].hi; var t = clampf((l.y - o.y) / d.y, 0.0, 14.0) if d.y < -0.02 else 14.0; var p = o + d * t; res.p = Vector3(clampf(p.x, l.x, h.x), l.y, clampf(p.z, l.z, h.z))
 	return res
 func _side(i, w) -> bool:   # is there a wall there
 	return RM[i].out == null or w in RM[i].out.map(func(x): return int(x))
@@ -373,7 +415,11 @@ func _clamp(it, p: Vector3):
 	for i in [0, 2]:
 		var a = l[i] - e.position[i] + (0.017 if _side(it.r, 0 if i == 2 else 1) else 0.19); var b = h[i] - e.end[i] - (0.017 if _side(it.r, 2 if i == 2 else 3) else 0.19)
 		p[i] = clampf(p[i], a, b) if a < b else (a + b) / 2.0
-	p.y = clampf(p.y, 0.0, maxf(0.0, h.y - e.end.y)); return p
+	if it.k == "f": for q in RM[it.r].wells:   # not over the stairwell
+		if q[4] > l.y + 0.1 or p.x + e.position.x > q[1] or p.x + e.end.x < q[0] or p.z + e.position.z > q[3] or p.z + e.end.z < q[2]: continue
+		var c = [[q[0] - e.end.x - 0.05, 0], [q[1] - e.position.x + 0.05, 0], [q[2] - e.end.z - 0.05, 2], [q[3] - e.position.z + 0.05, 2]].filter(func(v): return v[0] + e.position[v[1]] >= l[v[1]] and v[0] + e.end[v[1]] <= h[v[1]])
+		if c.size(): c.sort_custom(func(a, b): return absf(a[0] - p[a[1]]) < absf(b[0] - p[b[1]])); p[c[0][1]] = c[0][0]
+	p.y = clampf(p.y, l.y, maxf(l.y, h.y - e.end.y)); return p
 func _aim(it, sp: Vector2):   # put a piece where the finger points
 	if it.k == "d": _to_door(it, sp); return
 	var r = ray(sp); var o = r[0]; var d = r[1]; var skip = [it.u] + kids(it.u); pin = cur if vm != "over" else -1
@@ -392,10 +438,10 @@ func _aim_in(it, sp, o, d, skip):
 		else: it.tip = Basis.IDENTITY
 		was = -1
 	it.p = 0; it.wl = -1; it.r = w.r; var rl = RM[it.r].lo; var hh = RM[it.r].hi
-	if it.k == "c" and RM[it.r].out != null:   # nothing overhead outside, unless there is a pergola
-		_place(it); var p = _clamp(it, w.p); var up = _hit(Vector3(p.x, 1.9, p.z), Vector3.UP, skip, 1.2, false)
+	if it.k == "c" and not _side(it.r, 4):   # nothing overhead outside, unless there is a pergola
+		_place(it); var p = _clamp(it, w.p); var up = _hit(Vector3(p.x, rl.y + 1.9, p.z), Vector3.UP, skip, 1.2, false)
 		if up != null: p.y = up.p.y - ext(it).end.y; it.p = up.u
-		else: p.y = -ext(it).position.y
+		else: p.y = rl.y - ext(it).position.y
 		it.n.position = p; return
 	if it.k == "c":
 		var y = hh.y; var t = (y - o.y) / d.y if d.y > 0.03 else 5.0; var p = o + d * clampf(t, 0.5, 7.0); _place(it); p = _clamp(it, p); p.y = y - ext(it).end.y; it.n.position = p; return
@@ -404,7 +450,7 @@ func _aim_in(it, sp, o, d, skip):
 		if w.w > 3: 
 			var q = w.p; var di = [q.z - rl.z, q.x - rl.x, hh.z - q.z, hh.x - q.x]; 
 			for k in 4: if not _side(it.r, k): di[k] = 99.0
-			var i = di.find(di.min()); w = {"w": i, "p": Vector3(q.x, 0.4 if w.w == 5 else 2.3, q.z), "n": [Vector3(0, 0, 1), Vector3(1, 0, 0), Vector3(0, 0, -1), Vector3(-1, 0, 0)][i]}
+			var i = di.find(di.min()); w = {"w": i, "p": Vector3(q.x, rl.y + (0.4 if w.w == 5 else 2.3), q.z), "n": [Vector3(0, 0, 1), Vector3(1, 0, 0), Vector3(0, 0, -1), Vector3(-1, 0, 0)][i]}
 		if it.k == "h" and was < 0: it.tip = _hang(it)[0] if assets.has(it.id) else Basis.IDENTITY
 		it.yaw = WY[w.w]; it.wl = w.w; _place(it); var p = w.p
 		if it.k == "h": p.y -= ext(it).end.y - 0.02
@@ -450,22 +496,22 @@ func _aim_in(it, sp, o, d, skip):
 		p = w.p
 		if w.w < 4:
 			var a = {"u": 0} if defs[it.id].g in ["Seating", "Storage", "Tables", "Beds", "Rugs"] else _down(p + w.n * (minf(ext(it).size.x, ext(it).size.z) * 0.5 + 0.03), skip)
-			if a.u and a.n.y > 0.6 and a.p.y > 0.2 and _holds(a.u): p = a.p; on = a.u   # the wall just above a dresser means on the dresser
-			else: p.y = 0.0
+			if a.u and a.n.y > 0.6 and a.p.y > rl.y + 0.2 and _holds(a.u): p = a.p; on = a.u   # the wall just above a dresser means on the dresser
+			else: p.y = _base(it.r, p)
 	if not defs[it.id].g in ["Seating", "Storage", "Tables", "Beds", "Rugs"] and ext(it).size.y < 1.1:   # no headroom there: it belongs on top
 		var c = _clamp(it, p); c.y = p.y; var u = _hit(c + Vector3(0, 0.02, 0), Vector3.UP, skip, ext(it).size.y - 0.03, false)
 		if u != null and defs[items[u.u].id].g in ["Storage", "Tables", "Kitchen"]:
 			var y = items[u.u].n.position.y + ext(items[u.u]).end.y; var a = _down(Vector3(c.x, y + 0.3, c.z), skip)
-			if y < 1.6 and a.u and a.n.y > 0.6 and a.p.y > p.y + 0.05: p = a.p; on = a.u; it.r = items[on].r
+			if y < rl.y + 1.6 and a.u and a.n.y > 0.6 and a.p.y > p.y + 0.05: p = a.p; on = a.u; it.r = items[on].r
 	if on and defs[it.id].g == "Electronics" and items[on].wl < 0 and items[on].tip.is_equal_approx(Basis.IDENTITY):
 		if it.get("onto") != on and defs[items[on].id].g in ["Storage", "Tables", "Kitchen"]: it.yaw = items[on].yaw; _place(it)   # screens face the way the furniture does
 		p = _inside(it, items[on], p, skip)
 	it.onto = on
 	if on == 0 and w.w < 4 and w.w != was and defs[it.id].g in ["Seating", "Storage", "Tables", "Beds", "Electronics", "Music", "Kitchen", "Bathroom", "Kids"] and last_wall != w.w: it.yaw = WY[w.w]; last_wall = w.w; _place(it)
 	var y0 = p.y; p = _clamp(it, p)
-	if on == 0: p.y = 0.0
+	if on == 0: p.y = _base(it.r, p)
 	if it.k == "f" and defs[it.id].g != "Rugs" and on == 0:
-		var dn = _down(Vector3(p.x, 0.06, p.z), skip)
+		var dn = _down(Vector3(p.x, p.y + 0.06, p.z), skip)
 		if dn.u and defs[items[dn.u].id].g == "Rugs": p.y = dn.p.y; on = dn.u
 	if absf(p.y - y0) > 0.4 and on: p.y = y0
 	p.y -= ext(it).position.y; it.p = on; it.n.position = p
@@ -555,8 +601,8 @@ func _fit(it, foot, pg = null):   # after turning: stay on the peg, flat to the 
 	if it.wl >= 0:
 		var ax = 0 if it.wl % 2 == 0 else 2; var bx = 2 - ax
 		p[bx] = l[bx] - e.position[bx] if it.wl < 2 else h[bx] - e.end[bx]
-		var md = (l[ax] + h[ax]) * 0.5; p[ax] = clampf(p[ax], minf(l[ax] - e.position[ax], md), maxf(h[ax] - e.end[ax], md)); p.y = clampf(p.y, -e.position.y, maxf(-e.position.y, h.y - e.end.y))
-	elif it.k == "c" and RM[it.r].out == null: p = _clamp(it, p); p.y = h.y - e.end.y
+		var md = (l[ax] + h[ax]) * 0.5; p[ax] = clampf(p[ax], minf(l[ax] - e.position[ax], md), maxf(h[ax] - e.end[ax], md)); p.y = clampf(p.y, l.y - e.position.y, maxf(l.y - e.position.y, h.y - e.end.y))
+	elif it.k == "c" and _side(it.r, 4): p = _clamp(it, p); p.y = h.y - e.end.y
 	else: p = _clamp(it, p); p.y = foot - e.position.y
 	it.n.position = p
 func _snap(b: Basis) -> Basis:   # click into place when nearly square
@@ -610,10 +656,24 @@ func _erase(u):
 	for k in items: if items[k].p == u: ks.append(k)
 	items[u].n.queue_free(); items[u].n.visible = false; items.erase(u); sm_dirty = 2
 	for k in ks: _fall(k)
+func _pin(d):   # fix a piece, or all the furniture in this room, so that it cannot be moved
+	if _lk(cur): return
+	var n = 0
+	for u in items if d.has("all") else [sel]:
+		var it = items.get(int(u))
+		if it == null or RM[it.r].id in lock: continue
+		if d.has("all") and (it.r != cur or (d.on and it.p != 0)): continue
+		if it.get("pk", false) == d.on: continue
+		n += 1
+		if d.on: it.pk = true
+		else: it.erase("pk")
+	if n: _changed()
+	if d.has("all"): _select(0); emit("pinned", {"n": n, "on": d.on})
+	else: _emit_sel(); _where()
 func _delete():
 	if items.has(sel): _erase(sel); _select(0); _changed()
 func _pile(ids):
-	var c = _walls(cam.global_position, ray(get_viewport().get_visible_rect().size * Vector2(0.5, (1.0 - low) * 0.74))[1]).p; var rr = _near(c); var lo = RM[rr].lo + Vector3.ONE * 1.25; var hi = RM[rr].hi - Vector3.ONE * 1.25; c = Vector3(clampf(c.x, minf(lo.x, hi.x), maxf(lo.x, hi.x)), 0, clampf(c.z, minf(lo.z, hi.z), maxf(lo.z, hi.z))); var us = []; _select(0)
+	var c = _walls(cam.global_position, ray(get_viewport().get_visible_rect().size * Vector2(0.5, (1.0 - low) * 0.74))[1]).p; var rr = _near(c); var lo = RM[rr].lo + Vector3.ONE * 1.25; var hi = RM[rr].hi - Vector3.ONE * 1.25; c = Vector3(clampf(c.x, minf(lo.x, hi.x), maxf(lo.x, hi.x)), RM[rr].lo.y, clampf(c.z, minf(lo.z, hi.z), maxf(lo.z, hi.z))); var us = []; _select(0)
 	if _lk(rr): return
 	for id in ids:
 		var it = _new(id, null if not defs[id].has("t") else defs[id].t.pick_random()); it.r = rr; it.wait = true; it.n.visible = false; it.yaw = randf() * TAU; it.tip = Basis(Vector3(randf() - 0.5, 0, randf() - 0.5).normalized(), randf_range(0.2, 1.25) if randf() < 0.6 else 0.0); us.append(it.u)
@@ -625,11 +685,11 @@ func _pile(ids):
 		i += 1
 		if not items.has(u): continue
 		var it = items[u]; _place(it); var r = sqrt(randf()) * lerpf(0.75, 0.5, float(i) / us.size()); var a = randf() * TAU; var e = ext(it); var ys = []
-		it.n.position = _clamp(it, Vector3(c.x + cos(a) * r, 0.0, c.z + sin(a) * r)); var top = 0; var ty = -1.0
+		it.n.position = _clamp(it, Vector3(c.x + cos(a) * r, c.y, c.z + sin(a) * r)); var top = 0; var ty = -1.0
 		for o in [Vector2.ZERO, Vector2(0.28, 0), Vector2(-0.28, 0), Vector2(0, 0.28), Vector2(0, -0.28)]:
 			var h = _down(it.n.position + Vector3(o.x * e.size.x, 1.6, o.y * e.size.z), [u]); ys.append(h.p.y)
 			if h.p.y > ty: ty = h.p.y; top = h.u
-		ys.sort(); it.n.position.y = ys[2] - e.position.y; it.p = top if ys[2] > 0.01 else 0; it.erase("lo"); it.erase("wait")
+		ys.sort(); it.n.position.y = ys[2] - e.position.y; it.p = top if ys[2] > c.y + 0.01 else 0; it.erase("lo"); it.erase("wait")
 		if not _holds(it.p): it.lo = true   # only heaped on it, not part of it
 		it.n.visible = true; sm_dirty = 2; wake = 30
 		if i % 4 == 1: emit("drop", {"n": i % 8 / 4})
@@ -639,7 +699,7 @@ func _select(u):
 	sel = u; _sel_box(); _emit_sel(); _where()
 func _emit_sel():
 	var it = items.get(sel); var mv = [] if it == null else movers(sel); var w = [] if it == null else kids(sel).map(func(k): return [k, items[k].id, items[k].t, k in mv])
-	emit("sel", {} if it == null else {"w": w, "u": it.u, "id": it.id, "t": it.t, "k": it.k, "lamp": LAMPS.has(it.id), "on": it.on, "open": 2 if it.id.ends_with("_o") else 1 if defs.has(it.id + "_o") else 0})
+	emit("sel", {} if it == null else {"w": w, "u": it.u, "id": it.id, "t": it.t, "k": it.k, "lamp": LAMPS.has(it.id), "on": it.on, "pk": it.get("pk", false), "open": 2 if it.id.ends_with("_o") else 1 if defs.has(it.id + "_o") else 0})
 func _where():   # lets the page keep its buttons off the selected piece
 	var it = items.get(sel)
 	if it == null: return
@@ -658,7 +718,7 @@ func _sel_box():
 		var s = Vector2(e.size.x + 0.14, e.size.z + 0.14); sel_q.basis = Basis.from_scale(Vector3(s.x, 1, s.y)); m.set_shader_parameter("sz", s); sel_q.position = it.n.position + Vector3(e.get_center().x, (e.position.y if it.k != "c" else e.end.y) + 0.01, e.get_center().z)
 func state():
 	var o = []
-	for u in items: var i = items[u]; var q = i.n.global_basis.get_rotation_quaternion(); var p = i.n.position; o.append([u, i.id, i.t, [snappedf(p.x, 0.001), snappedf(p.y, 0.001), snappedf(p.z, 0.001)], snappedf(i.yaw, 0.0001), [snappedf(q.x, 0.0001), snappedf(q.y, 0.0001), snappedf(q.z, 0.0001), snappedf(q.w, 0.0001)], i.p, i.wl, 1 if i.on else 0, i.f if i.f.size() else null] + ([1] if i.get("lo", false) else []))
+	for u in items: var i = items[u]; var q = i.n.global_basis.get_rotation_quaternion(); var p = i.n.position; o.append([u, i.id, i.t, [snappedf(p.x, 0.001), snappedf(p.y, 0.001), snappedf(p.z, 0.001)], snappedf(i.yaw, 0.0001), [snappedf(q.x, 0.0001), snappedf(q.y, 0.0001), snappedf(q.z, 0.0001), snappedf(q.w, 0.0001)], i.p, i.wl, 1 if i.on else 0, i.f if i.f.size() else null] + ([1 if i.get("lo", false) else 0] if i.get("lo", false) or i.get("pk", false) else []) + ([1] if i.get("pk", false) else []))
 	var s = {"i": o, "s": surf.duplicate(true), "l": day.duplicate()}; if lock.size(): s.k = lock.duplicate()
 	if pp.size(): s.p = pp.duplicate(true)
 	return s
@@ -675,6 +735,7 @@ func _load(d):
 		it.n.position = Vector3(e[3][0], e[3][1], e[3][2]); it.r = _near(it.n.position)
 		if e.size() > 9 and e[9] != null: it.f = e[9]
 		if e.size() > 10 and e[10]: it.lo = true
+		if e.size() > 11 and e[11]: it.pk = true
 		if d.get("settle", false) and it.k == "f": it.settle = true
 		if (LAMPS.has(it.id) or it.f.size()) and assets.has(it.id): _dress(it)
 		_place(it)
@@ -710,23 +771,33 @@ func _unhandled_input(ev):
 			var v = touches.values(); var l = v[0].distance_to(v[1]); var m = (v[0] + v[1]) / 2.0; _zoom(pinch / maxf(l, 1.0)); var dm = (m - pinch_mid) * gd * 0.9 / get_viewport().get_visible_rect().size.y; var f = cam.global_basis.z; f.y = 0; f = f.normalized()
 			
 			if pen != null: var s = 0.0042 / px; var dd = m - pinch_mid; gy -= dd.x * s * (-1.0 if vm == "walk" else 1.0); gp = clampf(gp + dd.y * s * (-0.8 if vm == "walk" else 0.8), -0.12 if vm != "walk" else -1.1, 1.35 if vm != "walk" else 1.1)
-			elif vm != "walk": gt += -cam.global_basis.x * dm.x + Vector3(0, dm.y * 0.5, 0) - f * dm.y * 0.9; gt = Vector3(clampf(gt.x, HB.position.x + 0.3, HB.end.x - 0.3), clampf(gt.y, 0.3, 2.0), clampf(gt.z, HB.position.z + 0.3, HB.end.z - 0.3))
+			elif vm != "walk" and vm != "ext": gt += -cam.global_basis.x * dm.x + Vector3(0, dm.y * 0.5, 0) - f * dm.y * 0.9; gt = Vector3(clampf(gt.x, HB.position.x + 0.3, HB.end.x - 0.3), clampf(gt.y, RM[cur].lo.y + 0.3, RM[cur].lo.y + 2.0), clampf(gt.z, HB.position.z + 0.3, HB.end.z - 0.3))
 			pinch = l; pinch_mid = m
 		elif mode == "pen": _pen_move(ev.position)
 		elif mode in ["tap", "look", "move"]:
 			if not moved and ev.position.distance_to(start_p) > 7.0 * px:
 				moved = true; var hu = get_meta("hu")
-				if hu and items.has(hu) and not RM[items[hu].r].id in lock and brush == null and pen == null and vm != "over" and (vm != "walk" or hu == sel):
+				if hu and items.has(hu) and not RM[items[hu].r].id in lock and brush == null and pen == null and not vm in ["over", "ext"] and (vm != "walk" or hu == sel) and not items[hu].get("pk", false) and (not tap1 or hu == sel):
 					mode = "move"; emit("dragging", {"on": 1}); drag_uid = hu; last_wall = items[hu].wl; _select(hu); _shed(hu); items[hu].erase("lo"); var it = items[hu]; var e = ext(it); var q = it.n.position + (Vector3(0, e.position.y, 0) if it.wl < 0 and it.k != "w" else Vector3.ZERO)
 					if it.wl >= 0 and it.k == "h": q.y += e.end.y
 					elif it.wl >= 0 and it.k == "f": q += e.get_center()
 					grab = cam.unproject_position(q) - start_p
-				else: mode = "look"
+				else:
+					mode = "look"
+					if hu and items.has(hu) and brush == null and pen == null and vm == "orbit":
+						if items[hu].get("pk", false): emit("fixed", {})
+						elif tap1 and not RM[items[hu].r].id in lock: emit("tapfirst", {})
 			if mode == "look": var s = 0.0042 / px; gy -= ev.relative.x * s * (-1.0 if vm == "walk" else 1.0); gp = clampf(gp + ev.relative.y * s * (-0.8 if vm == "walk" else 0.8), -0.12 if vm != "walk" else -1.1, 1.35 if vm != "walk" else 1.1)
 			elif mode == "move": _drag(ev.position)
 
+var over_d = 20.0
 func _zoom(k):
 	if vm == "walk": return
+	if vm == "ext":
+		gd = clampf(gd * k, 11.0, 44.0)
+		if gd <= 11.0 and k < 1.0: _over(true)
+		return
+	if vm == "over" and R.get("ext", false) and k > 1.0 and gd * k > over_d * 1.25: _outside(true); return
 	gd = clampf(gd * k, 0.9, 9.0 if RM.size() == 1 else 34.0)
 	if vm == "orbit" and gd > 10.5 and k > 1.0: _over(true)
 	elif vm == "over" and gd < 9.5 and k < 1.0: vm = "orbit"; emit("mode", {"m": vm})
@@ -747,7 +818,7 @@ func _dw(it) -> Variant:   # the doorway this door stands in
 	var p = it.n.position
 	for q in R.doors:
 		if int(q.way): continue
-		var al = int(q.wa) in [0, 2]; if Vector2((p.x if al else p.z) - (q.p + q.q) * 0.5, (p.z if al else p.x) - q.at).length() < 0.1: return q
+		var al = int(q.wa) in [0, 2]; if Vector2((p.x if al else p.z) - (q.p + q.q) * 0.5, (p.z if al else p.x) - q.at).length() < 0.1 and absf(p.y - RM[int(q.a)].lo.y) < 0.6: return q
 	return null
 func _fits(q) -> int: return 0 if q.q - q.p < 1.3 else 1 if q.q - q.p < 2.5 else 2
 func _dscale(it) -> Vector3:
@@ -758,7 +829,7 @@ func _hang_door(it, q):
 	var al = int(q.wa) in [0, 2]; var f = [q.a, q.wa, q.b, q.wb]
 	if minf(RM[int(q.a)].hi.x - RM[int(q.a)].lo.x, RM[int(q.a)].hi.z - RM[int(q.a)].lo.z) < 1.8: f = [q.b, q.wb, q.a, q.wa]   # swing into the room, not the hallway
 	it.r = int(f[0]); it.wl = int(f[1]); it.p = 0; it.tip = Basis.IDENTITY; it.yaw = WY[it.wl]; var m = (q.p + q.q) * 0.5; var s = 0.01 if it.wl < 2 else -0.01
-	it.n.position = Vector3(m, 0, q.at + s) if al else Vector3(q.at + s, 0, m)
+	it.n.position = Vector3(m, RM[it.r].lo.y, q.at + s) if al else Vector3(q.at + s, RM[it.r].lo.y, m)
 	var o = it.id.ends_with("_o"); var b = it.id.trim_suffix("_o").trim_suffix("w").trim_suffix("q"); var id = b + ["", "w", "q"][_fits(q)] + ("_o" if o else "")
 	if id != it.id: _swap_to(it, id)
 	_place(it)
@@ -770,7 +841,8 @@ func _to_door(it, sp):   # the nearest doorway of this room
 	for ps in 2:
 		for q in R.doors:
 			if int(q.way) or (ps == 0 and vm != "over" and int(q.a) != cur and int(q.b) != cur): continue
-			var al = int(q.wa) in [0, 2]; var m = (q.p + q.q) * 0.5; var c = Vector3(m, q.h * 0.5, q.at) if al else Vector3(q.at, q.h * 0.5, m)
+			var al = int(q.wa) in [0, 2]; var m = (q.p + q.q) * 0.5; var qy = RM[int(q.a)].lo.y + q.h * 0.5; var c = Vector3(m, qy, q.at) if al else Vector3(q.at, qy, m)
+			if st[int(q.a)] != 1 and st[int(q.b)] != 1: continue
 			var d = 9e4 + c.distance_to(cam.position) if cam.is_position_behind(c) else cam.unproject_position(c).distance_to(sp)
 			if it.has("fresh") and _doorway_free(q, it.u): d += 5e4
 			if d < best: best = d; pick = q
@@ -791,68 +863,185 @@ func _walk_doors():   # closed doors open as you come up to them, and close behi
 	for u in items:
 		var it = items[u]
 		if it.k != "d": continue
-		var p = it.n.position; var d = Vector2(p.x - gt.x, p.z - gt.z).length()
+		var p = it.n.position; var d = Vector2(p.x - gt.x, p.z - gt.z).length() + absf(p.y + 1.55 - gt.y)
 		if d < 0.95 and not it.id.ends_with("_o"): auto.append(u); _swap_to(it, it.id + "_o"); emit("opened", {"o": true})
 		elif d > 1.7 and u in auto and it.id.ends_with("_o"): auto.erase(u); _swap_to(it, it.id.trim_suffix("_o")); emit("opened", {"o": false})
 func _tap(sp):
 	var hu = get_meta("hu"); var ry = ray(sp); var w = _walls(ry[0], ry[1])
+	if vm == "ext":
+		if brush != null: _paint_ext(ry)
+		return
 	if vm == "over": _hop(w.r if not w.has("miss") else cur); return
 	if pen != null: return
 	if brush != null: _paint(sp); return
-	if vm == "walk" and not hu and not sel and w.w == 5 and not w.has("miss"): goal = Vector3(w.p.x, 0, w.p.z); stuck = 0.0; emit("goal", {}); return
+	if vm == "walk" and not hu and not sel and w.w == 5 and not w.has("miss"): goal = _path(gt, w.p); stuck = 0.0; emit("goal", {}); return
 	if hu and items.has(hu) and _lk(items[hu].r): _select(0); return
 	if get_meta("far", 0) and items.has(get_meta("far")): emit("far", {"r": items[get_meta("far")].r})
 	_select(hu)
 func _frame(i):   # stand back and look at one room
 	var q = RM[i]; var s = q.hi - q.lo; var vz = get_viewport().get_visible_rect().size; var tall = vz.x < vz.y * 0.8; cur = i
 	if RM.size() == 1: gy = -0.46; gp = 0.17; gd = 6.0 if tall else 5.6; gt = Vector3(1.0 if tall else 0.45, 0.9, -0.35); return
-	gy = q.yaw; gp = 0.24; gt = (q.lo + q.hi) * 0.5; gt.y = 0.95; gd = clampf(maxf(s.x, s.z) * (0.98 if tall else 0.9) + 0.4, 3.6, 6.4)
+	gy = q.yaw; gp = 0.24; gt = (q.lo + q.hi) * 0.5; gt.y = q.lo.y + 0.95; gd = clampf(maxf(s.x, s.z) * (0.98 if tall else 0.9) + 0.4, 3.6, 6.4)
 func _hop(i):
 	_select(0); goal = null; stick = Vector2()
-	if vm == "over": vm = "orbit"
+	if vm in ["over", "ext"]: vm = "orbit"
 	if vm == "walk":
-		cur = i; gt = (RM[i].lo + RM[i].hi) * 0.5; gt.y = 1.55; gy = RM[i].yaw; gp = 0.0; gd = 0.02; var f = Vector3(sin(gy), 0, cos(gy)); gt = _step(gt, f * 1.2); var nr = RM[i].hi.z - RM[i].lo.z < 1.8
+		cur = i; gt = (RM[i].lo + RM[i].hi) * 0.5; gt.y = RM[i].lo.y + 1.55; gy = RM[i].yaw; gp = 0.0; gd = 0.02; var f = Vector3(sin(gy), 0, cos(gy)); gt = _step(gt, f * 1.2); var nr = RM[i].hi.z - RM[i].lo.z < 1.8
 		if nr: gy = PI / 2; gt.x = RM[i].hi.x - 1.2; gt.z = (RM[i].lo.z + RM[i].hi.z) * 0.5   # a hallway: look down its length
-		gt = Vector3(clampf(gt.x, RM[i].lo.x + 0.3, RM[i].hi.x - 0.3), 1.55, clampf(gt.z, RM[i].lo.z + 0.3, RM[i].hi.z - 0.3))
+		gt = Vector3(clampf(gt.x, RM[i].lo.x + 0.3, RM[i].hi.x - 0.3), RM[i].lo.y + 1.55, clampf(gt.z, RM[i].lo.z + 0.3, RM[i].hi.z - 0.3)); gt = _clear(gt)
 	else: _frame(i)
 	yaw = gy; pitch = gp; dist = gd; tgt = gt; seen_key = ""; sm_dirty = 3; wake = 30; emit("mode", {"m": vm}); emit("room", {"r": cur})
+func _story() -> AABB:   # the floor you are on
+	var b = AABB(RM[cur].lo, RM[cur].hi - RM[cur].lo)
+	for q in RM: if absf(q.lo.y - RM[cur].lo.y) < 0.6: b = b.merge(AABB(q.lo, q.hi - q.lo))
+	return b
 func _over(on):   # the whole house from above, roof off
 	_select(0); goal = null
-	if on: vm = "over"; gt = HB.get_center(); gt.y = 0.5; gy = 0.0; gp = 1.02; var vz = get_viewport().get_visible_rect().size; var asp = maxf(vz.x / vz.y, 0.1); var tv = tan(deg_to_rad(clampf(rad_to_deg(2.0 * atan(tan(deg_to_rad(33.0)) / maxf(asp, 0.62))), 42.0, 74.0) * 0.5)); gd = clampf(maxf(HB.size.x * 0.6 / (tv * asp), HB.size.z * 0.6 / (tv * (1.0 - low * 0.7))), 14.0, 34.0)
+	if on: vm = "over"; var HB = _story(); gt = HB.get_center(); gt.y = HB.position.y + 0.5; gy = 0.0; gp = 1.02; var vz = get_viewport().get_visible_rect().size; var asp = maxf(vz.x / vz.y, 0.1); var tv = tan(deg_to_rad(clampf(rad_to_deg(2.0 * atan(tan(deg_to_rad(33.0)) / maxf(asp, 0.62))), 42.0, 74.0) * 0.5)); gd = clampf(maxf(HB.size.x * 0.6 / (tv * asp), HB.size.z * 0.6 / (tv * (1.0 - low * 0.7))), 14.0, 34.0); over_d = gd
 	else: vm = "orbit"; _frame(cur)
 	emit("mode", {"m": vm})
+func _outside(on):   # the whole house from the street, roof and all
+	_select(0); goal = null
+	if on: vm = "ext"; gt = Vector3(0, 4.4, 0.5); gy = 0.42; gp = 0.13; var vz = get_viewport().get_visible_rect().size; gd = clampf(22.0 / minf(vz.x / vz.y / 1.3, 1.0) ** 0.8, 22.0, 42.0); yaw = gy; pitch = gp; dist = gd; tgt = gt
+	else: vm = "orbit"; _frame(cur); yaw = gy; pitch = gp; dist = gd; tgt = gt
+	seen_key = ""; sm_dirty = 3; wake = 30; emit("mode", {"m": vm})
+func _paint_ext(ry):
+	var best = 1e9; var pick = null
+	for e in SH:
+		if not e.x or e.m == "pane": continue
+		if not e.has("tri"): e.tri = e.n.mesh.generate_triangle_mesh()
+		var h = e.tri.intersect_ray(ry[0], ry[1])
+		if not h.is_empty() and ry[0].distance_to(h.position) < best: best = ry[0].distance_to(h.position); pick = e
+	if pick == null: return
+	if pick.m == "trim": surf["ext.4"] = ["paint", brush.get("c") if brush.get("c") != null else brush.a]
+	else: surf[_key(pick.r, pick.w)] = [brush.f, brush.get("c")]
+	_shell_look(); emit("painted", {}); sm_dirty = 2; _changed()
 func _walk(on):
 	_select(0); goal = null; stick = Vector2()
 	if on:
-		var c = RM[cur]; var p = Vector3(clampf(cam.position.x, c.lo.x + 0.4, c.hi.x - 0.4), 1.55, clampf(cam.position.z, c.lo.z + 0.4, c.hi.z - 0.4)); vm = "walk"; gt = p; gd = 0.02; gp = 0.05; tgt = cam.position; dist = 0.02; pitch = clampf(pitch, -1.0, 1.0)
+		var c = RM[cur]; var p = Vector3(clampf(cam.position.x, c.lo.x + 0.4, c.hi.x - 0.4), c.lo.y + 1.55, clampf(cam.position.z, c.lo.z + 0.4, c.hi.z - 0.4)); vm = "walk"; gt = _clear(p); gd = 0.02; gp = 0.05; tgt = cam.position; dist = 0.02; pitch = clampf(pitch, -1.0, 1.0)
 	else: vm = "orbit"; var y = gy; _frame(cur); gy = y; tgt = gt; dist = minf(gd, 2.0)
 	emit("mode", {"m": vm})
-func _free(p) -> bool:   # floor you can walk on: rooms, and the doorways between them
-	for q in RM: if p.x > q.lo.x + 0.25 and p.x < q.hi.x - 0.25 and p.z > q.lo.z + 0.25 and p.z < q.hi.z - 0.25: return true
+func _foot(p) -> Variant:   # the floor to stand on here, no more than a step up or down: rooms, the doorways between them, and stairs
+	var y = p.y - 1.55; var c = []; var on = []
+	for q in stairs:
+		var g = 0.2 if int(q.ax) == 0 else 0.0; var f = 0.2 - g; var t = _tread(q, p)
+		if t == null: continue
+		on.append(q.a)
+		if p.z > q.z0 + g and p.z < q.z1 - g and p.x > q.x0 + f and p.x < q.x1 - f: c.append(lerpf(q.y0, q.y1, t))
+	for i in RM.size():
+		var q = RM[i]
+		if i in on or p.x < q.lo.x + 0.25 or p.x > q.hi.x - 0.25 or p.z < q.lo.z + 0.25 or p.z > q.hi.z - 0.25: continue
+		if q.wells.any(func(w): return w[4] < q.lo.y + 0.1 and p.x > w[0] - 0.15 and p.x < w[1] + 0.15 and p.z > w[2] - 0.05 and p.z < w[3] + 0.05): continue
+		c.append(q.lo.y)
 	for q in R.doors:
 		var al = p.x if int(q.wa) in [0, 2] else p.z; var ac = p.z if int(q.wa) in [0, 2] else p.x
-		if al > q.p + 0.2 and al < q.q - 0.2 and absf(ac - q.at) < 0.4: return true
-	return false
+		if al > q.p + 0.2 and al < q.q - 0.2 and absf(ac - q.at) < 0.4: c.append(RM[int(q.a)].lo.y)
+	var b = null
+	for v in c: if absf(v - y) < 0.42 and (b == null or absf(v - y) < absf(b - y)): b = v
+	return b
+const CELL = 0.08
+func _solid(it, fy) -> Variant:   # where a piece is in the way of someone walking on a floor at this height, as cells in its own frame; null when they can walk over it, step across it or pass under it
+	if it.k == "d" or it.has("wait") or it.has("settle") or not assets.has(it.id) or it.id in ["curt", "curtv"]: return null
+	var y = it.n.position.y - fy; var e = ext(it); var b0 = y + e.position.y; var b1 = y + e.end.y
+	if b1 < 0.13 or b0 > 1.62: return null   # rugs and mats; lamps and shelves overhead
+	if b1 < 0.36 and maxf(e.size.x, e.size.z) < 0.55: return null   # shoes, balls, books: step over
+	var key = [it.id, snappedf(y, 0.04), it.tip]
+	if it.get("wk") == key: return it.wc
+	var c = {}; var F = assets[it.id].mesh.get_faces(); var b = it.tip; var lo = 0.13 - y; var hi = 1.62 - y; var upright = b.is_equal_approx(Basis.IDENTITY)
+	for i in range(0, F.size(), 3):
+		var p = F[i]; var q = F[i + 1]; var t = F[i + 2]
+		if not upright: p = b * p; q = b * q; t = b * t
+		if (p.y < lo and q.y < lo and t.y < lo) or (p.y > hi and q.y > hi and t.y > hi): continue
+		var u = q - p; var v = t - p; var n = clampi(ceili(maxf(maxf(u.length_squared(), v.length_squared()), (t - q).length_squared()) ** 0.5 / CELL), 1, 40)
+		for a in n + 1:
+			for d in n + 1 - a:
+				var o = p + u * (float(a) / n) + v * (float(d) / n)
+				if o.y >= lo and o.y <= hi: c[Vector2i(floori(o.x / CELL), floori(o.z / CELL))] = true
+	it.wk = key; it.wc = c; return c
+func _bump(p) -> int:   # how much furniture is where someone at p would stand
+	var n = 0; var fy = p.y - 1.55
+	for u in items:
+		var it = items[u]; var o = it.n.position; var e = ext(it)
+		if p.x < o.x + e.position.x - 0.2 or p.x > o.x + e.end.x + 0.2 or p.z < o.z + e.position.z - 0.2 or p.z > o.z + e.end.z + 0.2: continue
+		var c = _solid(it, fy)
+		if c == null or c.is_empty(): continue
+		var q = Basis(Vector3.UP, -it.yaw) * (p - o); var ix = floori(q.x / CELL); var iz = floori(q.z / CELL)
+		for a in range(-3, 4):
+			for b in range(-3, 4):
+				if c.has(Vector2i(ix + a, iz + b)) and Vector2((ix + a + 0.5) * CELL - q.x, (iz + b + 0.5) * CELL - q.z).length_squared() < 0.0324: n += 1
+	return n
 func _step(p, v):
-	if _free(p + v): return p + v
-	for a in [Vector3(v.x, 0, 0), Vector3(0, 0, v.z)]: if a.length() > 0.0001 and _free(p + a): return p + a
+	var here = _bump(p); var w = v.length()
+	for a in [v, v.rotated(Vector3.UP, 0.7) * 0.8, v.rotated(Vector3.UP, -0.7) * 0.8, Vector3(v.x, 0, 0), Vector3(0, 0, v.z), v.rotated(Vector3.UP, 1.3) * 0.5, v.rotated(Vector3.UP, -1.3) * 0.5]:
+		if a.length() < w * 0.05: continue
+		var f = _foot(p + a)
+		if f == null: continue
+		var o = p + a; o.y = f + 1.55
+		if _bump(o) <= (here if here == 0 else here - (0 if a == v else 1)): return o   # if something was put down on top of you, you can still get out
 	return p
+func _clear(p) -> Vector3:   # the nearest spot with nothing in it, and with room to walk away from it
+	if _bump(p) == 0 and _path(p, null, 45).size() >= 45: return p
+	for k in range(1, 17):
+		for a in 12:
+			var o = p + Vector3(sin(a * TAU / 12), 0, cos(a * TAU / 12)) * k * 0.25; var f = _foot(o)
+			if f != null and absf(f + 1.55 - p.y) < 0.1 and _near(o - Vector3(0, 1.0, 0)) == cur and _bump(o) == 0:
+				o.y = f + 1.55
+				if _path(o, null, 45).size() >= 45: return o
+	return p
+func _path(a, g, cap = 1500) -> Array:   # a way round the furniture from a to g, or as near as it gets; with no g, everywhere that can be reached
+	var S = 0.2; var all = g == null
+	if not all:   # straight there if nothing is in the way
+		var n = ceili((g - a).length() / 0.12); var o = a; var free = true
+		for i in range(1, n + 1):
+			var p = a.lerp(g, float(i) / n); p.y = o.y; var f = _foot(p)
+			if f == null: free = false; break
+			p.y = f + 1.55
+			if _bump(p) > 0: free = false; break
+			o = p
+		if free: return [g]
+	var came = {Vector2i.ZERO: null}; var at = {Vector2i.ZERO: a}; var cost = {Vector2i.ZERO: 0.0}; var open = [[0.0, Vector2i.ZERO]]; var near = Vector2i.ZERO; var nd = 1e9; var seen = 0
+	while open.size() and seen < cap:
+		var k = open.pop_back()[1]; seen += 1; var p = at[k]
+		if not all:
+			var d = Vector2(p.x - g.x, p.z - g.z).length() + absf(p.y - 1.55 - g.y)
+			if d < nd: nd = d; near = k
+			if d < S * 0.75: break
+		for m in [Vector2i(1, 0), Vector2i(-1, 0), Vector2i(0, 1), Vector2i(0, -1), Vector2i(1, 1), Vector2i(1, -1), Vector2i(-1, 1), Vector2i(-1, -1)]:
+			var c = k + m
+			if cost.has(c) and cost[c] <= cost[k] + m.length() * S + 0.001 and not (all and absf(at[c].y - p.y) > 0.5): continue
+			var o = Vector3(a.x + c.x * S, p.y, a.z + c.y * S); var f = _foot(o)
+			if f == null: continue
+			o.y = f + 1.55
+			if _bump(o) > 0: continue
+			came[c] = k; at[c] = o; cost[c] = cost[k] + m.length() * S; var h = cost[c] + (0.0 if all else Vector2(o.x - g.x, o.z - g.z).length() * 1.2)
+			open.insert(open.bsearch_custom([h, c], func(x, y): return x[0] > y[0]), [h, c])
+	if all: return at.values()
+	var L = []; var k = near
+	while k != null and k != Vector2i.ZERO: L.push_front(at[k]); k = came[k]
+	if nd < S and L.size(): L[-1] = g if _bump(Vector3(g.x, L[-1].y, g.z)) == 0 else L[-1]
+	return L
 func _stroll(dt):
 	var v = Vector3.ZERO; var q = stick
 	if q.length() > 0.05: goal = null; v = (Vector3(cos(yaw), 0, -sin(yaw)) * q.x + Vector3(sin(yaw), 0, cos(yaw)) * q.y).limit_length(1.0) * 2.4 * dt
 	elif goal != null:
-		var g = goal - gt; g.y = 0
-		if g.length() < 0.06 or stuck > 0.35: goal = null; emit("goal", {"done": 1})
-		else: v = g.normalized() * minf(2.6 * dt, g.length())
+		var left = 2.6 * dt
+		while goal.size() and Vector2(goal[0].x - gt.x, goal[0].z - gt.z).length() < 0.06: goal.pop_front()
+		if goal.is_empty() or stuck > 0.35: goal = null; emit("goal", {"done": 1})
+		else: var g = goal[0] - gt; g.y = 0; v = g.normalized() * minf(left, g.length())
 	if v.length() > 0.0: var p = _step(gt, v); stuck = 0.0 if p.distance_to(gt) > v.length() * 0.2 else stuck + dt; gt = p; wake = 30; _walk_doors()
-func _at(): return {"r": cur, "x": (tgt if vm == "walk" else cam.position).x, "z": (tgt if vm == "walk" else cam.position).z, "yaw": yaw, "m": vm}
+func _reach():   # for the tests: which rooms can be walked to from here
+	var rs = {}; var cl = 0
+	for o in _path(gt, null, 9000): rs[_near(o - Vector3(0, 1.0, 0))] = true; cl += 1
+	emit("reach", {"ids": RM.map(func(q): return q.id), "r": rs.keys(), "n": cl, "bump": _bump(gt)})
+func _at(): return {"r": cur, "y": tgt.y, "x": (tgt if vm == "walk" else cam.position).x, "z": (tgt if vm == "walk" else cam.position).z, "yaw": yaw, "m": vm}
 func _cam():
 	var vs = get_viewport().get_visible_rect().size; var asp = vs.x / maxf(vs.y, 1.0); cam.fov = clampf(rad_to_deg(2.0 * atan(tan(deg_to_rad(33.0)) / maxf(asp, 0.62))), 42.0, 74.0)
-	var dir = Vector3(sin(yaw) * cos(pitch), sin(pitch), cos(yaw) * cos(pitch)); cam.position = tgt + dir * dist; cam.position.y = clampf(cam.position.y, 0.12, 6.5 if RM.size() == 1 else 32.0); cam.look_at(cam.position - dir if vm == "walk" else tgt); var kk = tan(deg_to_rad(cam.fov * 0.5)); cam.set_frustum(2.0 * kk * cam.near, Vector2(0, -kk * cam.near * low * 0.9), cam.near, cam.far)
+	var dir = Vector3(sin(yaw) * cos(pitch), sin(pitch), cos(yaw) * cos(pitch)); cam.position = tgt + dir * dist; cam.position.y = clampf(cam.position.y, (RM[cur].lo.y if vm != "ext" else -0.3) + 0.12, 6.5 if RM.size() == 1 else RM[cur].lo.y + 32.0); cam.look_at(cam.position - dir if vm == "walk" else tgt); var kk = tan(deg_to_rad(cam.fov * 0.5)); cam.set_frustum(2.0 * kk * cam.near, Vector2(0, -kk * cam.near * low * 0.9), cam.near, cam.far)
 	if RM.size() > 1:
 		var n = -1
-		for i in RM.size(): if tgt.x > RM[i].lo.x and tgt.x < RM[i].hi.x and tgt.z > RM[i].lo.z and tgt.z < RM[i].hi.z: n = i
-		if n >= 0 and n != cur and vm != "over": cur = n; emit("room", {"r": cur})
+		for i in RM.size(): if (not tall or (tgt.y > RM[i].lo.y - 0.1 and tgt.y < RM[i].hi.y + 0.1)) and tgt.x > RM[i].lo.x and tgt.x < RM[i].hi.x and tgt.z > RM[i].lo.z and tgt.z < RM[i].hi.z: n = i
+		if n >= 0 and n != cur and not vm in ["over", "ext"]: cur = n; emit("room", {"r": cur})
 	_see()
 	var a = Vector2(sky.position.x, sky.position.z); if a.distance_to(Vector2(cam.position.x, cam.position.z)) > 0.001: sky.position = Vector3(cam.position.x, 0, cam.position.z) * 0.85
 func _thru(i, rect, path, out):   # rooms you can see through the open doorways
@@ -860,7 +1049,7 @@ func _thru(i, rect, path, out):   # rooms you can see through the open doorways
 	for q in RM[i].dr + RM[i].wn:
 		if q[4] in path or q[5]: continue
 		var al = q[0] in [0, 2]; var at = q[6] if q.size() > 6 else [RM[i].lo.z, RM[i].lo.x, RM[i].hi.z, RM[i].hi.x][q[0]]; var lo = Vector2(9, 9); var hi = -lo; var behind = 0
-		for c in [[q[1], 0.0], [q[2], 0.0], [q[1], q[3]], [q[2], q[3]]]:
+		for c in [[q[1], RM[i].lo.y], [q[2], RM[i].lo.y], [q[1], q[3]], [q[2], q[3]]]:
 			var v = T * (Vector4(c[0], c[1], at, 1) if al else Vector4(at, c[1], c[0], 1))
 			if v.w < 0.02: behind += 1; continue
 			var p = Vector2(v.x, v.y) / v.w; lo = lo.min(p); hi = hi.max(p)
@@ -869,6 +1058,17 @@ func _thru(i, rect, path, out):   # rooms you can see through the open doorways
 		var z = Rect2(lo, hi - lo).intersection(rect)
 		if shut.size() and q.size() < 7 and shut.any(func(p): return Vector2((p.x if al else p.z) - (q[1] + q[2]) * 0.5, (p.z if al else p.x) - at).length() < 0.2): continue   # a closed door
 		if z.size.x > 0.004 and z.size.y > 0.004 and path.size() < 6: _thru(q[4], z, path + [q[4]], out)
+	for q in RM[i].wells:   # up or down the stairs
+		if q[5] in path or path.size() > 5: continue
+		var lo = Vector2(9, 9); var hi = -lo; var behind = 0
+		for c in [[q[0], q[2]], [q[1], q[2]], [q[0], q[3]], [q[1], q[3]]]:
+			var v = T * Vector4(c[0], q[4], c[1], 1)
+			if v.w < 0.02: behind += 1; continue
+			var p = Vector2(v.x, v.y) / v.w; lo = lo.min(p); hi = hi.max(p)
+		if behind == 4: continue
+		if behind: lo = rect.position; hi = rect.end
+		var z = Rect2(lo, hi - lo).intersection(rect)
+		if z.size.x > 0.004 and z.size.y > 0.004: _thru(q[5], z, path + [q[5]], out)
 func _blocks(it, o) -> bool:   # tall things against a wall that is out of the way go with it, and so does what is on them
 	if RM.size() == 1 or it.k == "d": return false
 	var g = 0
@@ -878,8 +1078,9 @@ func _blocks(it, o) -> bool:   # tall things against a wall that is out of the w
 	var p = it.n.position; var l = RM[it.r].lo; var h = RM[it.r].hi
 	return (o[0] and p.z + e.position.z - l.z < 0.3) or (o[1] and p.x + e.position.x - l.x < 0.3) or (o[2] and h.z - p.z - e.end.z < 0.3) or (o[3] and h.x - p.x - e.end.x < 0.3)
 func _see():
-	var c = cam.position; var q0 = RM[cur]; inside = vm != "over" and c.x > q0.lo.x and c.x < q0.hi.x and c.z > q0.lo.z and c.z < q0.hi.z and c.y < q0.hi.y; var n = RM.size(); var now = []; now.resize(n); now.fill(1)
-	if n > 1 and vm != "over":
+	var c = cam.position; var q0 = RM[cur]; inside = not vm in ["over", "ext"] and c.x > q0.lo.x and c.x < q0.hi.x and c.z > q0.lo.z and c.z < q0.hi.z and c.y < q0.hi.y and c.y > q0.lo.y; var n = RM.size(); var now = []; now.resize(n); now.fill(1)
+	if tall and vm == "over": for i in n: now[i] = int(absf(RM[i].lo.y - q0.lo.y) < 0.6)
+	if n > 1 and not vm in ["over", "ext"]:
 		if inside or vm == "walk":
 			now.fill(0); var i0 = cur if inside else _near(c); _thru(i0, Rect2(-1, -1, 2, 2), [i0], now)
 		else:
@@ -887,6 +1088,7 @@ func _see():
 			for k in 8: ps.append(b0.get_endpoint(k))
 			for i in n:
 				if i == cur: continue
+				if absf(RM[i].lo.y - q0.lo.y) > 0.6: now[i] = int(q0.wells.any(func(q): return q[5] == i) and (c.y < q0.hi.y if RM[i].lo.y > q0.lo.y else true)); continue   # other floors, unless the stairs lead there
 				if RM[i].out != null and not (RM[cur].dr + RM[cur].wn).any(func(q): return q[4] == i): now[i] = 0; continue   # a deck you could not see from here anyway
 				var bx = AABB(RM[i].lo, RM[i].hi - RM[i].lo).grow(0.06)
 				for p in ps: if bx.has_point(c) or bx.intersects_segment(c, p): now[i] = 0; break
@@ -895,23 +1097,30 @@ func _see():
 				for q in RM[items[u].r].dr + RM[items[u].r].wn:
 					if now[q[4]] == 0: now[q[4]] = 2
 					for z in RM[q[4]].dr: if now[z[4]] == 0: now[z[4]] = 2
+	if vm == "ext": for i in n: now[i] = int(RM[i].out != null)
 	var hides = [] ; var outs = []
 	for i in n:
 		var l = RM[i].lo; var h = RM[i].hi; var o = [false, false, false, false, false, false, false, false, true]
-		if not inside and vm != "walk": o[0] = c.z < l.z; o[1] = c.x < l.x; o[2] = c.z > h.z; o[3] = c.x > h.x; o[4] = c.y > h.y
+		if not inside and not vm in ["walk", "ext"]: o[0] = c.z < l.z; o[1] = c.x < l.x; o[2] = c.z > h.z; o[3] = c.x > h.x; o[4] = c.y > h.y
 		o[8] = vm == "over" or not (inside or vm == "walk" or (i == cur and RM[i].out != null and not o[int(RM[i].out[0])] and c.y < h.y - 0.1))
 		outs.append(o); hides.append(now[i])
-	var key = str(hides) + str(outs) + str(items.size()) + str(need.size()) + str(inside) + str(cur) + ("w" if sel else "")
-	var km = sky.material_override; km.set_shader_parameter("ins", inside or vm == "walk" or (q0.out != null and vm != "over")); km.set_shader_parameter("blo", q0.lo); km.set_shader_parameter("bhi", q0.hi)
+	var key = vm + str(hides) + str(outs) + str(items.size()) + str(need.size()) + str(inside) + str(cur) + ("w" if sel else "")
+	var km = sky.material_override; km.set_shader_parameter("ins", inside or vm in ["walk", "ext"] or (q0.out != null and vm != "over")); km.set_shader_parameter("blo", q0.lo); km.set_shader_parameter("bhi", q0.hi)
 	if key == seen_key and sm_dirty == 0: return
 	if now != st: st = now; sm_dirty = maxi(sm_dirty, 2)
-	seen_key = key
+	seen_key = key; var xon = inside or vm == "walk" or (q0.out != null and vm == "orbit" and not outs[cur][int(q0.out[0])])
 	for e in SH:
 		var v = now[e.r]
-		if e.m == "cap": e.n.visible = c.y > HB.end.y; continue
+		if e.x or vm == "ext":
+			e.n.layers = 1 if (e.x and (vm == "ext" or (e.m != "pane" and xon))) or (not e.x and vm == "ext" and RM[e.r].out != null and e.m != "cap") else 16
+			if e.m in ["cap", "pane"]: e.n.visible = vm == "ext" and e.m == "pane"
+			continue
+		if e.m == "cap": e.n.visible = vm == "over" and c.y > e.top and absf(RM[e.r].lo.y - q0.lo.y) < 0.6; continue
 		e.n.layers = 16 if v == 2 or (v == 1 and (((e.m == "trim" or e.w == 8) and outs[e.r][e.w]) or (e.m == "trim" and e.w == 4 and not inside and vm != "walk"))) else v
 	for u in items:
 		var it = items[u]; var v = now[it.r]
+		if vm == "ext":
+			var dq = _dw(it) if it.k == "d" else null; v = int(RM[it.r].out != null or (dq != null and (RM[int(dq.a)].out != null or RM[int(dq.b)].out != null)))
 		if not it.has("wait"): it.n.visible = v > 0
 		var dhide = false
 		if it.k == "d":
@@ -965,7 +1174,8 @@ func _light():
 	while i < DAY.size() - 2 and t > DAY[i + 1][0]: i += 1
 	var a = DAY[i]; var b = DAY[i + 1]; var f = clampf((t - a[0]) / (b[0] - a[0]), 0.0, 1.0); var v = []
 	for k in 8: v.append(lerp(a[k], b[k], f))
-	var el = deg_to_rad(v[5]); var az = deg_to_rad(v[6]); var sd = Vector3(-sin(az) * cos(el), sin(el), -cos(az) * cos(el)); var c = HB.get_center(); c.y = 1.2; var one = RM.size() == 1; var far = 20.0 if one else 32.0
+	var el = deg_to_rad(v[5]); var az = deg_to_rad(v[6]); var sd = Vector3(-sin(az) * cos(el), sin(el), -cos(az) * cos(el)); var c = HB.get_center(); if not tall: c.y = 1.2
+	var one = RM.size() == 1; var far = 20.0 if one else 44.0 if tall else 32.0
 	scam.look_at_from_position(c + sd * far * 0.5, c); ssz = 9.4
 	if not one:
 		var ex2 = 0.0; var B = HB.grow(0.3)
@@ -997,10 +1207,11 @@ func _lamps():
 	var all = L.duplicate(); var pr = func(a): return LAMPS[a.id][2] + (20.0 if a.r == cur else 10.0 if st[a.r] == 1 else 0.0)
 	L.sort_custom(func(a, b): return pr.call(a) > pr.call(b) or (pr.call(a) == pr.call(b) and a.u < b.u)); L = L.slice(0, 8); lit_n = L.size()
 	# > LAMPS[b.id][2] or (LAMPS[a.id][2] == LAMPS[b.id][2] and a.u < b.u)); L = L.slice(0, 8); lit_n = L.size()
-	var pos = PackedVector4Array(); var col = PackedVector3Array(); var dir = PackedVector3Array(); var rt = PackedVector3Array(); var up = PackedVector3Array(); pos.resize(8); col.resize(8); dir.resize(8); rt.resize(4); up.resize(4); var amb = PackedVector3Array(); amb.resize(12); var rms = PackedInt32Array(); rms.resize(8); var o = {"ln": lit_n}
+	var pos = PackedVector4Array(); var col = PackedVector3Array(); var dir = PackedVector3Array(); var rt = PackedVector3Array(); var up = PackedVector3Array(); pos.resize(8); col.resize(8); dir.resize(8); rt.resize(4); up.resize(4); var amb = PackedVector3Array(); amb.resize(18); var rms = PackedInt32Array(); rms.resize(8); var o = {"ln": lit_n}
 	for it in all:   # soft light that fills the room, with a little for the rooms next door
 		var c = (Vector3(1.0, 0.52, 0.2) if LAMPS[it.id][2] < 0.3 else Vector3(1.0, 0.78, 0.56)) * LAMPS[it.id][2] * day.k * (0.07 if it in L else 0.2); amb[it.r] += c
 		for q in RM[it.r].dr: amb[q[4]] += c * 0.16
+		for q in RM[it.r].wells: amb[q[5]] += c * 0.3
 	for i in lit_n:
 		var it = L[i]; var l = LAMPS[it.id]; var p = it.n.global_transform * _bulb(it); var dd = (it.n.global_basis * (l[3] if l.size() > 3 else Vector3.DOWN)).normalized(); var small = l[2] < 0.3
 		var c = (Vector3(1.0, 0.52, 0.2) if small else Vector3(1.0, 0.78, 0.56)) * l[2] * day.k * 1.55; pos[i] = Vector4(p.x, p.y, p.z, l[1]); col[i] = c; dir[i] = dd; rms[i] = it.r
@@ -1154,7 +1365,7 @@ func _paint(sp):
 
 # ---------- brushwork: strokes are kept in half centimeters on the wall and drawn into a picture laid over its finish
 func _face(k):
-	for e in SH: if e.m == "plane" and e.w != 8 and _key(e.r, e.w) == k: return e
+	for e in SH: if e.m == "plane" and e.w < 8 and not (R.get("ext", false) and RM[e.r].out != null and e.w < 4) and _key(e.r, e.w) == k: return e
 	return null
 func _board(k):
 	if pb.has(k): return pb[k]
@@ -1204,7 +1415,8 @@ func _wipe(nd):   # once it is in the picture the stroke itself can go
 func _pen_at(sp) -> Variant:
 	var ry = ray(sp); var w = _walls(ry[0], ry[1])
 	if w.has("miss"): return null
-	var k = _key(w.r, w.w); var e = _face(k)
+	var k = _key(w.r, w.w); if k.begins_with("ext"): return null
+	var e = _face(k)
 	if e == null: return null
 	var m = e.n.material_override; var d = w.p - m.get_shader_parameter("o"); return {"k": k, "r": w.r, "q": Vector2(d.dot(m.get_shader_parameter("ua")), d.dot(m.get_shader_parameter("va"))) * 200.0}
 func _pen_down(sp) -> bool:

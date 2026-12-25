@@ -2,7 +2,9 @@
 # copies the finished page and its sources into the repository
 set -e; A=/home/user/realroom; R=/home/user/tidy-houses; cd $A
 P=$(grep -o 'game-[0-9a-f]*\.pck' site/index.html | head -1)
-cp site/{index.html,sound.js,catalog.json,mats.json,finishes.json,start.json,start_beach.json,h_room.bin,h_beach.bin,$P} $R/room/
+for f in index.html sound.js catalog.json mats.json finishes.json start.json start_beach.json start_vic.json start_craft.json start_villa.json h_room.bin h_beach.bin h_vic.bin h_craft.bin h_villa.bin $P; do
+  n=${f#start_}; n=${n#h_}; n=${n%.*}   # a house goes out only once the page lists it
+  case $n in craft|villa) grep -q "$n:{n:" site/index.html || continue;; esac; cp site/$f $R/room/; done
 cp -r site/mats site/fin $R/room/; mkdir -p $R/room/items $R/room/thumbs
 python3 - "$R" <<'PY'
 import json,shutil,sys,os,filecmp
