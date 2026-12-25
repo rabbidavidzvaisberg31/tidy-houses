@@ -6,7 +6,7 @@ S='/tmp/claude-0/s/865137171667/scratchpad/'; rnd=np.random.default_rng(5); FAST
 SUN=np.array([.24,.70,.67]);SUN/=np.linalg.norm(SUN)
 CZ=-17.;RR=9.6;RW=3.8   # the turning circle and half the road
 # where each house stands: x, z, which way it faces, name, how far its floor is above the ground
-H=dict(beach=(-23.5,11,90,'Modern beach house'),vic=(22.5,12,-90,'Victorian house'),villa=(-26.5,-21,72,'Mediterranean villa'),craft=(27,-21,-72,'Craftsman bungalow'),show=(16.5,37,-90,'Showroom'))
+H=dict(beach=(-23.5,11,90,'Modern beach house'),vic=(22.5,12,-90,'Victorian house'),villa=(-26.5,-21,72,'Mediterranean villa'),craft=(27,-21,-72,'Craftsman bungalow'),show=(0,77.5,180,'Showroom'))
 FRONT=dict(beach=(-5.42,8.9),vic=(.1,8.5),villa=(.6,7.8),craft=(-1.4,8.6),show=(0,5.6))   # where the front path begins
 G={}   # (house, surface, material) -> pieces
 def rot(a):a=a*pi/180;return np.array([[cos(a),0,sin(a)],[0,1,0],[-sin(a),0,cos(a)]])
@@ -142,7 +142,8 @@ for x,z,c,r in((-7.6,-2.2,'mred','mslate'),(-3.8,-3.6,'mblue','mslate'),(3.8,-3.
 B('cedarc',2.6,1.05,.7,(0,.52,-5.6));B('white',2.8,.06,.85,(0,1.08,-5.6))
 for x in np.linspace(-8,8,5):B('lampg',.9,.05,.9,(x,HT-.06,-2.5))
 # ---------- ground
-cur[:]=['',np.eye(3),np.zeros(3)];C=Point(0,CZ).buffer(RR,64);road=unary_union([box(-RW,CZ,RW,88),C]);island=Point(0,CZ).buffer(3.1,48);road=road.buffer(2.5).buffer(-2.5,quad_segs=16)
+cur[:]=['',np.eye(3),np.zeros(3)];C=Point(0,CZ).buffer(RR,64);road=unary_union([box(-RW,CZ,RW,65),box(-27,60.5,70,67.5),C])   # the street, and the road it meets at the far end with the showroom across it
+island=Point(0,CZ).buffer(3.1,48);road=road.buffer(2.5).buffer(-2.5,quad_segs=16)
 curb=road.buffer(.22).difference(road);walkp=road.buffer(3.0).difference(road.buffer(1.45)).intersection(box(-60,-60,60,88));pads=[];drives=[]
 for h in H:
     at(h);x,z=FRONT[h];p=loc((x,0,z));n=np.array([p[0],p[2]]);f=loc((x,0,z+60));L=LineString([n,(f[0],f[2])]);hit=L.intersection(road.buffer(2.2));e=np.array(min(hit.coords,key=lambda c:np.hypot(*(np.array(c)-n))) if hit.geom_type=='LineString' else (n[0],n[1]));wd=1.0 if h=='beach' else 3.2 if h=='show' else .8
@@ -218,7 +219,7 @@ for x in np.arange(PIER[0]+.2,PIER[1],2.4):
 for q in(-1,1):
     for y in(.50,.90):B('cedarc',-44-PIER[0]-.2,.07,.045,((PIER[0]+.2-44)/2,PIER[4]+y,PIER[2]+q*(PIER[3]+.05)))
 B('cedarc',.045,.07,PIER[3]*2,(PIER[0]+.2,PIER[4]+.9,PIER[2]));B('cedarc',.045,.07,PIER[3]*2,(PIER[0]+.2,PIER[4]+.5,PIER[2]))
-back=[(-9.3,57,7.6),(9.3,58,7.5),(-24,60,9),(25,61,9.4),(41,45,9.8),(-28,-50,10),(28,-52,10.5),(42,-43,9.5),(47,-25,10),(43,-6,9),(42,10,10),(41,27,9.6),(-28,33,8.2),(34,30,8.6),(-6,-60,9.5),(7,-61,10),(-22,44,8.4),(33,47,8.6)]
+back=[(-13,51,7.6),(17,54,7.5),(-25,54,9),(28,54,9.4),(-17,82,9),(17,83,9.5),(-6,89,10),(7,90,10),(-28,77,8.4),(30,78,9.6),(43,74,9),(-19,90,9.4),(20,91,10),(41,45,9.8),(-28,-50,10),(28,-52,10.5),(42,-43,9.5),(47,-25,10),(43,-6,9),(42,10,10),(41,27,9.6),(-28,33,8.2),(34,30,8.6),(-6,-60,9.5),(7,-61,10),(-22,44,8.4),(33,47,8.6)]
 for x,z,hh,k in yard:tree(x,z,hh,k)
 for x,z,hh in back:tree(x+rnd.uniform(-1,1),z+rnd.uniform(-1,1),hh,'leafA' if rnd.random()<.7 else 'leafB',1.2)
 def bed(h,x0,x1,z,step=.75,kinds=('leafB','leafB','leafF')):   # shrubs along the front of a house
@@ -233,11 +234,11 @@ for h in('beach','vic','craft','villa'):   # low plants all round, clear of step
 bed('vic',2.2,6.4,6.0) if 0 else 0;bed('vic',-6.3,-3.2,9.2);bed('craft',-7.0,-3.2,9.2);bed('villa',-6.6,-3.6,8.3);bed('villa',3.6,6.8,8.4);bed('beach',5.4,9.0,7.9);bed('show',-10.5,-4.2,6.2,.8,('leafB',));bed('show',4.4,10.8,6.2,.8,('leafB',))
 cur[:]=['',np.eye(3),np.zeros(3)]
 LAMPS=[]
-for x,z in((-5.9,33),(5.9,20),(-5.9,5),(6.9,-3.6),(-11.6,-26.5),(11.6,-26.5)):   # street lamps
+for x,z in((-7.4,70.2),(7.4,70.2),(-5.9,46),(-5.9,33),(5.9,20),(-5.9,5),(6.9,-3.6),(-11.6,-26.5),(11.6,-26.5)):   # street lamps
     LAMPS.append([x,3.56,z,1.5,1]);    cyl('black',[(x,0,z,.11),(x,.5,z,.10),(x,.55,z,.055),(x,3.3,z,.045)],10,local=False,h='');B('black',.34,.04,.34,(x,3.34,z));B('lampg',.24,.40,.24,(x,3.56,z));B('black',.40,.06,.40,(x,3.79,z));B('black',.2,.10,.2,(x,3.87,z));SOL.append(['c',x,z,.2])
 for h,m in(('beach','black'),('vic','mred'),('villa','mterra'),('craft','mgreen')):   # letter boxes by the walk
     at(h);x,z=FRONT[h];p=loc((x+1.7,0,z));f=loc((x+1.7,0,z+60));n=np.array([p[0],p[2]]);L=LineString([n,(f[0],f[2])]).intersection(road.buffer(1.1));c=np.array(L.coords[0]) if L.geom_type=='LineString' else np.array(L.geoms[0].coords[0]);a=H[h][2]*pi/180;cur[:]=['',np.eye(3),np.zeros(3)];B('white',.09,1.05,.09,(c[0],.52,c[1]),ry=a);B(m,.22,.24,.48,(c[0],1.16,c[1]),ry=a);SOL.append(['c',float(c[0]),float(c[1]),.2])
-for (x,_,z),a in((spot('show',-4.8,5.4),-pi/2),(spot('show',4.8,5.4),-pi/2)):   # benches
+for (x,_,z),a in((spot('show',-4.8,5.4),pi),(spot('show',4.8,5.4),pi)):   # benches
     B('cedarc',1.6,.07,.45,(x,.5,z),ry=a);B('cedarc',1.6,.4,.05,(x-sin(a)*.24,.8,z-cos(a)*.24),ry=a);[B('black',.06,.5,.42,(x+q*.65*cos(a),.25,z-q*.65*sin(a)),ry=a) for q in(-1,1)];SOL.append(['c',x,z,.75])
 # what a walker meets, in house terms. body: walls to the sky; low: rails, posts and low walls [x0,x1,z0,z1,from,to]; flat: floors [x0,x1,z0,z1]; step: [x0,x1,z0,z1, height at z0, height at z1]
 A=99

@@ -1,6 +1,6 @@
 """Where each thing belongs: rooms, style, period, kind -> added to the catalogue for sorting"""
 import re
-RW=dict(Living='living|piano|sofa|couch|coffee|tv|television|mantel|hearth|media|armchair|recliner|music|ottoman|lounge|bookshelf|fireplace',Kitchen='kitchen|refrigerator|pantry|cooking|baking|breakfast|counter|freezer|sink dish|appliance|oven',Dining='dining|table wood round|china|hutch|formal|tablecloth|buffet|silverware|dessert',Bedroom='bedroom|bed|bedside|sleep|nightstand|dressing|dresser|night|makeup',Kids='kids|toy|teen|nursery|baby|school|gaming|play|stuffed',Bathroom='bathroom|bath|shower|toothbrush|beauty|vanity|towels|scent',Office='office|desk|study|work|computer|library|craft',Laundry='laundry|cleaning|cleaner|garage|ironing',Entry='entry|hallway|coat|shoes|hooks|umbrella|console|keys',Closet='closet|clothes|clothing|shoes|hat|purse|bag|hanger|jewelry',Outdoors='patio|deck|outdoor|garden|sport')
+RW=dict(Living='living|piano|sofa|couch|coffee|tv|television|mantel|hearth|media|armchair|recliner|music|ottoman|lounge|bookshelf|fireplace',Kitchen='kitchen|refrigerator|pantry|cooking|baking|breakfast|counter|freezer|sink dish|appliance|oven',Dining='dining|table wood round|china|hutch|formal|tablecloth|buffet|silverware|dessert',Bedroom='bedroom|bed|bedside|sleep|nightstand|dressing|dresser|night|makeup',Kids='kids|toy|teen|nursery|baby|school|gaming|play|stuffed',Bathroom='bathroom|bath|shower|toothbrush|beauty|vanity|towels|scent',Office='office|desk|study|work|computer|library|craft',Laundry='laundry|cleaning|cleaner|garage|ironing',Entry='entry|hallway|coat|shoes|hooks|umbrella|console|keys',Closet='closet|clothes|clothing|shoes|hat|purse|bag|hanger|jewelry',Outdoors='patio|deck|outdoor|garden|sport|yard|driveway|roof|pool')
 RG=dict(Food=['Kitchen'],Dishes=['Kitchen','Dining'],Kitchen=['Kitchen'],Bathroom=['Bathroom'],Beds=['Bedroom'],Kids=['Kids'],Plants=['Living'],Rugs=['Living','Bedroom'],**{'Wall art':['Living','Bedroom'],'Soft things':['Living','Bedroom']})
 ST=dict(Modern='grandp digpi tvw tvarm tvart sbar wspk wcd pscreen projc wfire minis thermo whub dclock pframe wcam bell sofa sofa2 sofac teddy pouf lounge coffee sidet desk cofm cofw booktall bookw booklow credenza rail shelfo shelfw bed flamp arc tlamp globe tv lap fan3 fanbl flush drump linear cluster track sconu sconb ledst neonh neonm neonw torch globefl mirr mirf frame_sea frame_tree frame_hills frame_wood officec gamec beanb stott acryl nestt sdesk tvst platf monit monitw pctow art0 art1 art2 rugc rugg toast coffm airf dtable dchair bstool lounger coffm2 ptray vanity mirw closet wardr shoecb smart speak rugb wboard ubench steelsh dispsh fullm',
 Classic='grandp babyg parlor pstool armch sofa_a greench ottoman paint1 paint2 mirg chand bust v5 ency conso nightc coffo sofa2v sofa3v hutch chan2 chan3 wingc chaise banker tiff piano firepl picl sconf canop mantc grcl teas1 teas2 teas3 rugpr rugpb rugpc rugrm brcan gold1 gold2 gold3 gold4 spfr1 spfr2 ovmir curtv sofav pilvel dinc rtab2 buffet booken globew flrose flrosw oill gobl recln pbench',
@@ -27,6 +27,16 @@ Office='lap kbm tablet phone phones printr pens noteb clip bindr stapl statn tap
 Entry='tote hat cap gloves handb backpk sneak boots watch specs basket tray phone ball postc bball2 wcan',
 Laundry='hgwire hgplas hshirt towel towelr tee tees jeans sweat deterg iron lbask hamper clean clean2 spray2 bucke dustp papert basket cbin cbinl pbin tapem toolb pcrate milk cereal cracker pasta cansn cansb cansv flour riceb soda6 spark jarp bagas',
 Outdoors='cooler umbb ball bball fball bball2 gloves wcan bucke potcl gnome catst yogam dumbb psucc paloe pcact lantn plav sneak shell')
+import kit2 as _K
+ARCH={}   # furniture made for one kind of architecture
+for _i,_s in _K.STYLE12.items():ARCH.setdefault({'Beach modern':'Beach'}.get(_s,_s),[]).append(_i)
+FIT=dict(Victorian='parlor armch sofa_a grandp chand picl canop mantc tiff hutch chaise wingc grcl teas1 teas2 teas3 rugpr rugpb rugpc gold1 gold2 gold3 gold4 spfr1 spfr2 ovmir booken paint1 paint2 chan2 chan3 dinc buffet firepl obed parlor pstool curtv flrose brcan sofa3v panth',
+Craftsman='tiff recln piano grcl mantc halltr kettle firepl banker daybed rugpb rugpc rocker pota hearth flrose lantn sideb',
+Mediterranean='gcom gbed gchair hpear rugm rugpr lantn wolan olive v5 gold4 terra pota mantc brcan urnpl hpoth',
+Beach='')
+for _s in FIT:ST[_s]=(ST.get(_s,'')+' '+FIT[_s]+' '+' '.join(ARCH.get(_s,[]))).strip()
+ST['Modern']+=' '+' '.join(ARCH.get('Beach',[]))
+for _p,_s in(('Antique','Victorian'),('Early 1900s','Craftsman')):PE[_p]+=' '+' '.join(ARCH.get(_s,[]))
 def tag(K):
     st={i:[] for i in(e['id'] for e in K)};pe={}
     for k,l in ST.items():
@@ -40,7 +50,7 @@ def tag(K):
         if e['g']=='Food' and 'food' not in e['w']:e['w']+=' food'
         if e.get('zs') and e['g']=='Rugs' and 'runner' not in e['w']:e['w']+=' rug carpet'+(' runner' if len(e['zs'])==5 else '')
         t=(e['n']+' '+e['w']).lower();r=[k for k,p in RW.items() if re.search(r'\b(%s)\b'%p,t)]
-        if e['g']=='Cars':r=['Outdoors']
+        if e['g'] in('Cars','Garden','Water','Outdoor lights','Driveway','Roof','Fences','Outdoor sports','Play','Tools'):r=['Outdoors']
         for q in RG.get(e['g'],[]):
             if q not in r:r.append(q)
         if e['g'] in('Seating','Tables','Storage','Lamps','Little things') and not r:r=['Living','Bedroom']
@@ -52,6 +62,7 @@ def tag(K):
         e['r']=r;e.pop('b',None);b=[k for k,l in PILE.items() if e['id'] in l.split()]
         if b:e['b']=b
         if st[e['id']]:e['y']=st[e['id']]
+        if e['id'] in _K.STYLE12:e['a']=1
         furn=e['g'] in('Seating','Tables','Storage','Lamps','Beds','Electronics','Music','Rugs','Wall art','Little things','Kitchen')
         if e['id'] in pe:e['p']=pe[e['id']]
         elif furn:e['p']='Today'

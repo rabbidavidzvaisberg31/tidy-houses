@@ -19,3 +19,53 @@ renderer/rendering_method.mobile="gl_compatibility"
 anti_aliasing/quality/msaa_3d=2
 textures/default_filters/anisotropic_filtering_level=2
 textures/vram_compression/import_etc2_astc=false
+
+[shader_globals]
+d_sun={
+"type": "vec3",
+"value": Vector3(1, 1, 1)
+}
+d_amb={
+"type": "vec3",
+"value": Vector3(1, 1, 1)
+}
+d_sky={
+"type": "vec3",
+"value": Vector3(1, 1, 1)
+}
+d_hz={
+"type": "vec3",
+"value": Vector3(0, 0, 0)
+}
+d_out={
+"type": "vec3",
+"value": Vector3(1, 1, 1)
+}
+d_lit={
+"type": "float",
+"value": 1.0
+}
+d_w={
+"type": "mat4",
+"value": Projection(1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1)
+}
+d_iw={
+"type": "mat4",
+"value": Projection(1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1)
+}
+d_blo={
+"type": "vec3",
+"value": Vector3(0, 0, 0)
+}
+d_bhi={
+"type": "vec3",
+"value": Vector3(0, 0, 0)
+}
+d_bg={
+"type": "vec3",
+"value": Vector3(0.914, 0.902, 0.882)
+}
+d_ins={
+"type": "float",
+"value": 1.0
+}

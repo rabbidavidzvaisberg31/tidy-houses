@@ -2,20 +2,61 @@ extends Node3D
 ## The street that joins the houses: look from above and tap a house, or walk up to its front door.
 var M; var cam: Camera3D; var H = []; var sol = []; var gr = [] ; var grp = []; var sun = Vector3.UP; var look = {}; var b: PackedByteArray; var o0 = 0
 var walk = false; var yaw = 0.0; var pitch = 0.50; var dist = 74.0; var tgt = Vector3(0, 2, -10); var gy = 0.0; var gp = 0.50; var gd = 74.0; var gt = Vector3(0, 2, -10); var goal = null; var near = ""; var picked = ""; var lastk = ""; var fast = false
-var touches = {}; var pinch = 0.0; var mid = Vector2(); var moved = false; var start = Vector2(); var many = false; var dome; var blades; var flr = []; var fy = 0.0; var way = []; var nd = 0; var nt = 0.0; var nt2 = 0.0; var lps = []; var glow; var sea; var gb = INF; var gl = null; var gs = 0.0; var rnd = false; var things = []; var tmat = []; var tbox = []; var base = {}
+var touches = {}; var pinch = 0.0; var mid = Vector2(); var moved = false; var start = Vector2(); var many = false; var dome; var blades; var flr = []; var fy = 0.0; var way = []; var nd = 0; var nt = 0.0; var nt2 = 0.0; var lps = []; var glow; var sea; var gb = INF; var gl = null; var gs = 0.0; var rnd = false; var things = []; var tmat = []; var tbox = []; var base = {}; var yd = null; var meshes = []; var gmats = []; var lampk = 1.0; var lamp_all = []
 const COL = {"palmt": [0.30, 0.225, 0.155], "palmf": [0.115, 0.215, 0.050], "duneg": [0.36, 0.38, 0.17], "white": [0.80, 0.79, 0.76], "black": [0.030, 0.031, 0.034], "walnut": [0.20, 0.105, 0.055], "doorw": [0.23, 0.105, 0.050], "brickt": [0.36, 0.17, 0.12], "brass": [0.62, 0.45, 0.20], "bark": [0.16, 0.115, 0.080], "curbc": [0.50, 0.49, 0.46], "stonec": [0.52, 0.50, 0.46], "cedarc": [0.42, 0.22, 0.115], "modgrass": [0.12, 0.24, 0.05], "mred": [0.50, 0.07, 0.05], "mblue": [0.10, 0.22, 0.36], "mstone": [0.68, 0.55, 0.36], "mgreen": [0.12, 0.24, 0.16], "mslate": [0.09, 0.10, 0.12], "mterra": [0.52, 0.19, 0.09], "lampg": [1.6, 1.35, 0.95], "copper": [0.5, 0.25, 0.14]}
 const LEAF = {"leafA": [[0.050, 0.110, 0.018], [0.155, 0.235, 0.045]], "leafB": [[0.026, 0.075, 0.022], [0.080, 0.150, 0.040]], "leafG": [[0.070, 0.130, 0.055], [0.200, 0.270, 0.120]], "leafP": [[0.60, 0.30, 0.36], [0.86, 0.62, 0.66]], "leafF": [[0.10, 0.19, 0.04], [0.92, 0.42, 0.50]]}
 const FIXED = {"white": ["paint", "#f1efe9"], "sfloor": ["polconc", null], "stoneb": ["concr", null], "roofw": ["concr", null], "cedars": ["cedar", null]}
 func _arr(k, n, t): var s = b.slice(o0 + k, o0 + k + n); return s
 func _img(q) -> ImageTexture:
 	var w = int(q[0]); var h = int(q[1]); return ImageTexture.create_from_image(Image.create_from_data(w, h, false, Image.FORMAT_RGB8, b.slice(o0 + int(q[2]), o0 + int(q[2]) + w * h * 3)))
-func build(m, bytes, lk, pos = null):
-	M = m; b = bytes; look = lk; cam = M.cam; var hl = b.decode_u32(0); o0 = 4 + hl; var R = JSON.parse_string(b.slice(4, 4 + hl).get_string_from_utf8()); H = R.houses; sol = R.sol; flr = R.get("floor", []); sun = M._v(R.sun); var at = _img(R.atlas); var gl = _img(R.glight); gr = R.ground
-	var u0 = 0.604 - atan2(sun.x, -sun.z) / TAU; var sk = M.tex["sky"].d; var S = load("res://street.gdshader")
-	var dm = MeshInstance3D.new(); var sp = SphereMesh.new(); sp.radius = 300; sp.height = 600; dm.mesh = sp; var sm = ShaderMaterial.new(); sm.shader = load("res://streetsky.gdshader"); sm.set_shader_parameter("t", sk); sm.set_shader_parameter("u0", u0); sm.render_priority = -20; dm.material_override = sm; dm.extra_cull_margin = 9999; add_child(dm); dome = dm
+const CLIP = "vec3 hp_=(INV_VIEW_MATRIX*vec4(VERTEX,1.0)).xyz,ho_=CAMERA_POSITION_WORLD,hq_=hp_-ho_; float hl_=length(hq_); vec3 hs_=hq_/hl_; hs_=mix(vec3(-1.0),vec3(1.0),step(0.0,hs_))*max(abs(hs_),vec3(1e-5)); vec3 ha_=(d_blo+0.04-ho_)/hs_,hb_=(d_bhi-0.04-ho_)/hs_,hn_=min(ha_,hb_),hf_=max(ha_,hb_); float h0_=max(hn_.x,max(hn_.y,hn_.z)),h1_=min(hf_.x,min(hf_.y,hf_.z)); bool hc_=d_ins<0.5&&(h1_<max(h0_,0.0)||hl_<h1_); "
+var own = ""; var up = false; var shc = {}; var mine = []; var OX = Transform3D(); var holes = []
+func sh(n) -> Shader:   # round a house, the same surfaces are drawn in the house's own frame, and only where the windows let you see out
+	if own == "": return load("res://" + n + ".gdshader")
+	if shc.has(n): return shc[n]
+	var c = load("res://" + n + ".gdshader").code; var i = c.find(";", c.find("shader_type spatial;") + 20) + 1
+	c = c.substr(0, i) + "\nglobal uniform mat4 d_w; global uniform mat4 d_iw; global uniform vec3 d_blo; global uniform vec3 d_bhi; global uniform vec3 d_bg; global uniform float d_ins; " + ("uniform int fn_=0; uniform vec4 fr_[8]; " if n == "street" else "") + c.substr(i)
+	c = c.replace("CAMERA_POSITION_WORLD", "((d_w*vec4(CAMERA_POSITION_WORLD,1.0)).xyz)")
+	if n == "cast": c = c.replace("(MODEL_MATRIX*", "(d_w*MODEL_MATRIX*").replace("VIEW_MATRIX*vec4(w", "VIEW_MATRIX*d_iw*vec4(w")
+	elif n != "glow": c = c.replace("MODEL_MATRIX", "(d_w*MODEL_MATRIX)")
+	var j = c.find("void fragment(){") + 16; var k = c.rfind("}"); var ex = "if(kind==3) for(int i=0;i<fn_;i++) if(hp_.x>fr_[i].x&&hp_.x<fr_[i].z&&hp_.z>fr_[i].y&&hp_.z<fr_[i].w) hc_=true; " if n == "street" else ""
+	c = c.substr(0, j) + CLIP + (ex + "if(hc_) discard; " + c.substr(j) if n != "streetsky" else c.substr(j, k - j) + " if(hc_) ALBEDO=d_bg; }")
+	var s = Shader.new(); s.code = c; shc[n] = s; return s
+func loc(t: Transform3D) -> Transform3D: return OX * t   # from the scene into the street's own frame
+func relook(l):   # the house you are in has new colors outside
+	look[own].merge(l, true)
+	for q in mine:
+		var g = q[1]
+		if g.k == "": continue
+		if g.t == "plane": _finish(q[2], look[own].get(g.k, FIXED.get(g.k, ["paint", "#f1efe9"])))
+		else: var f = look[own].get(g.k, ["paint", "#f1efe9"]); var tc = Color(f[1] if f[1] != null else "#b08a6a").srgb_to_linear(); q[2].set_shader_parameter("col", Vector3(tc.r, tc.g, tc.b) * 0.92)
+func front(asp: float) -> float:   # the side to stand on to have the house in front of you and the neighbors behind it
+	var best = 0.42; var bs = -1.0
+	for i in range(-13, 14):
+		var y = i * 0.1; var e = OX * (Vector3(sin(y), 0.25, cos(y)) * 36.0); var f = (OX.origin - e); f.y = 0; f = f.normalized(); var s = 1.0 - absf(absf(y) - 0.5) * 0.9
+		for h in H:
+			var d = Vector3(h.x - e.x, 0, h.z - e.z); var a = absf(Vector2(f.x, f.z).angle_to(Vector2(d.x, d.z)))
+			if h.id != own: s += clampf((0.62 * clampf(asp, 0.5, 1.4) - a) * 4.0, 0.0, 1.0) if d.length() > 26.0 else -2.0
+		if s > bs: bs = s; best = y
+	return best
+func follow(vm):
+	dome.position = OX * M.cam.global_position; var e = vm == "ext"
+	if mine.size() and mine[0][0].visible != e: for q in mine: q[0].visible = e
+func build(m, bytes, lk, pos = null, hood = ""):
+	var t0 = Time.get_ticks_msec(); own = hood
+	M = m; b = bytes; look = lk; cam = M.cam; var hl = b.decode_u32(0); o0 = 4 + hl; var R = JSON.parse_string(b.slice(4, 4 + hl).get_string_from_utf8()); H = R.houses
+	if own != "":
+		visible = false; set_process(false)
+		for h in H: if h.id == own: OX = Transform3D(Basis(Vector3.UP, h.a), Vector3(h.x, h.y, h.z))
+		transform = OX.affine_inverse(); RenderingServer.global_shader_parameter_set("d_w", Projection(OX)); RenderingServer.global_shader_parameter_set("d_iw", Projection(transform))
+		for q in M.RM: if q.lo.y < -0.6 and holes.size() < 8: holes.append(Vector4(q.lo.x, q.lo.z, q.hi.x, q.hi.z))
+	sol = R.sol; flr = R.get("floor", []); sun = M._v(R.sun); var at = _img(R.atlas); var gl = _img(R.glight); gr = R.ground
+	var u0 = 0.604 - atan2(sun.x, -sun.z) / TAU; var sk = M.tex["sky"].d; var S = sh("street")
+	var dm = MeshInstance3D.new(); var sp = SphereMesh.new(); sp.radius = 300; sp.height = 600; dm.mesh = sp; var sm = ShaderMaterial.new(); sm.shader = sh("streetsky"); sm.set_shader_parameter("t", sk); sm.set_shader_parameter("u0", u0); sm.render_priority = -20; dm.material_override = sm; dm.extra_cull_margin = 9999; add_child(dm); dome = dm
 	for g in R.groups:
 		var n = int(g.n); var a = []; a.resize(Mesh.ARRAY_MAX); var P = PackedVector3Array(); P.resize(n); var N = PackedVector3Array(); N.resize(n); var lo = M._v(g.lo); var sz = M._v(g.sp) / 65535.0; var p = o0 + int(g.P); var q = o0 + int(g.N)
 		for i in n:
+			if own != "" and i & 1023 == 1023 and Time.get_ticks_msec() - t0 > clampf(get_process_delta_time() * 500.0, 7.0, 60.0): await get_tree().process_frame; t0 = Time.get_ticks_msec()   # a little at a time, so the house stays lively
 			P[i] = lo + Vector3(b.decode_u16(p), b.decode_u16(p + 2), b.decode_u16(p + 4)) * sz; p += 6
 			N[i] = Vector3(b.decode_s8(q), b.decode_s8(q + 1), b.decode_s8(q + 2)) / 127.0; q += 3
 		a[Mesh.ARRAY_VERTEX] = P; a[Mesh.ARRAY_NORMAL] = N; a[Mesh.ARRAY_INDEX] = b.slice(o0 + int(g.I), o0 + int(g.I) + int(g.i) * 4).to_int32_array()
@@ -28,7 +69,7 @@ func build(m, bytes, lk, pos = null):
 			for i in n: C[i] = Color8(b[c], b[c + 1], b[c + 2], b[c + 3]); c += 4
 			a[Mesh.ARRAY_COLOR] = C
 		var me = ArrayMesh.new(); me.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, a); var mi = MeshInstance3D.new(); mi.mesh = me; var mt = ShaderMaterial.new()
-		if g.m in ["pane", "clearp"]: mt.shader = load("res://pane.gdshader" if g.m == "pane" else "res://clearp.gdshader"); mt.set_shader_parameter("t", sk); mt.set_shader_parameter("u0", u0)
+		if g.m in ["pane", "clearp"]: mt.shader = sh("pane" if g.m == "pane" else "clearp"); mt.set_shader_parameter("t", sk); mt.set_shader_parameter("u0", u0)
 		else:
 			mt.shader = S; mt.set_shader_parameter("t", sk); mt.set_shader_parameter("u0", u0); mt.set_shader_parameter("sun", sun); mt.set_shader_parameter("lm", gl if g.t == "ground" else at); mt.set_shader_parameter("gr", Vector4(gr[0], gr[1], gr[2], gr[3]))
 			if g.t == "leaf": mt.set_shader_parameter("kind", 2); mt.set_shader_parameter("col", M._v(LEAF[g.m][0])); mt.set_shader_parameter("col2", M._v(LEAF[g.m][1])); mt.set_shader_parameter("td", M.tex["pic_leaf"].d)
@@ -43,13 +84,21 @@ func build(m, bytes, lk, pos = null):
 				if g.m == "lampg": mt.set_shader_parameter("em", 1.0)
 				if g.m == "brickt": mt.set_shader_parameter("tex", true); mt.set_shader_parameter("td", M.tex["pic_brick"].d); mt.set_shader_parameter("rep", 1.05); mt.set_shader_parameter("col", Vector3(1.15, 1.05, 1.0))
 			if g.h == "show" and g.k == "white" or g.k in ["sfloor", "cedars"]: mt.set_shader_parameter("ex", 0.85)
-		mi.material_override = mt; mi.layers = 1; add_child(mi); grp.append([g.h, mt])
+		mi.material_override = mt; mi.layers = 1; add_child(mi); grp.append([g.h, mt]); if own != "" and g.h == own: mine.append([mi, g, mt]); mi.visible = false
+		if holes.size() and g.t == "ground": mt.set_shader_parameter("fn_", holes.size()); mt.set_shader_parameter("fr_", holes)
+		meshes.append([g.h, g.m, me])
+		if g.t == "ground" and g.m in ["lawn", "bed", "drive", "walk"]: gmats.append(mt)
 	var se = MeshInstance3D.new(); var pm = PlaneMesh.new(); pm.size = Vector2(300, 640); pm.subdivide_width = 4; pm.subdivide_depth = 8; se.mesh = ArrayMesh.new(); var sa = pm.get_mesh_arrays(); var sv = sa[Mesh.ARRAY_VERTEX]
 	for i in sv.size(): sv[i] += Vector3(-193.5, -0.35, 0)
-	sa[Mesh.ARRAY_VERTEX] = sv; se.mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, sa); sea = ShaderMaterial.new(); sea.shader = load("res://sea.gdshader"); sea.render_priority = 2; sea.set_shader_parameter("t", sk); sea.set_shader_parameter("u0", u0); sea.set_shader_parameter("sun", sun); se.material_override = sea; add_child(se); grp.append(["", sea])
+	sa[Mesh.ARRAY_VERTEX] = sv; se.mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, sa); sea = ShaderMaterial.new(); sea.shader = sh("sea"); sea.render_priority = 2; sea.set_shader_parameter("t", sk); sea.set_shader_parameter("u0", u0); sea.set_shader_parameter("sun", sun); se.material_override = sea; add_child(se); grp.append(["", sea])
 	base = {"lm": gl, "t": sk, "u0": u0, "gr": Vector4(gr[0], gr[1], gr[2], gr[3]), "sun": sun}
 	lps = R.get("lamps", []).map(func(q): return Vector4(q[0], q[1], q[2], q[3])); _glows(R.get("lamps", []))
-	if R.has("gmask"): _blades(gl, R.gmask)
+	if R.has("gmask") and own == "": _blades(gl, R.gmask); gmats.append(blades.material_override)
+	lamp_all = lps; yd = Node3D.new(); yd.set_script(load("res://yard.gd")); add_child(yd); yd.setup(self)
+	if own != "":
+		b = PackedByteArray(); yd.set_process(false)
+		for e in grp: e[1].set_shader_parameter("lp", lps); e[1].set_shader_parameter("ln", lps.size())
+		visible = true; up = true; M.hood_up(); M.emit("hoodready", {"h": H, "park": R.get("park", [])}); return
 	b = PackedByteArray(); cam.far = 400; cam.near = 0.2; cam.cull_mask = 1; cam.projection = Camera3D.PROJECTION_PERSPECTIVE; get_viewport().disable_3d = false
 	for e in grp + ([[null, blades.material_override]] if blades else []): e[1].set_shader_parameter("lp", lps); e[1].set_shader_parameter("ln", lps.size())
 	if pos != null: start_at(pos)
@@ -64,10 +113,20 @@ func _smat(nm: String, tint):   # a piece's own material, in the daylight of the
 		elif d.has("t"):
 			var t = M.tex[d.t]; e.td = t.d; e.tex = true; e.pic = d.has("pic")
 			if t.has("n"): e.tn = t.n
-	m.shader = load("res://yardg.gdshader" if not own and M.mats[nm].has("glass") else "res://yard.gdshader")
+	m.shader = sh("yardg" if not own and M.mats[nm].has("glass") else "yard")
+	if nm == "water": m.set_shader_parameter("wat", true)
 	for k in e: m.set_shader_parameter(k, e[k])
 	for k in base: m.set_shader_parameter(k, base[k])
-	m.set_shader_parameter("lp", lps); m.set_shader_parameter("ln", lps.size()); m.set_shader_parameter("nt", nt); return m
+	m.set_shader_parameter("lp", lamp_all); m.set_shader_parameter("ln", lamp_all.size()); m.set_shader_parameter("nt", nt); return m
+func _piece(n, id, tint, f, on) -> Array:   # a thing standing outdoors, put together under n; gives back its materials
+	var a = M.assets[id]; var ms = []; var mi = MeshInstance3D.new(); mi.mesh = a.mesh; n.add_child(mi); mi.visibility_range_end = clampf(a.sp.length() * 40.0, 16.0, 160.0) if a.sp.length() < 4.0 else 0.0; var mn = M._main(a.mats, id)
+	for i in a.mats.size():
+		var nm = a.mats[i]; var own = nm.begins_with("@"); var m = _smat(f[nm][0] if f.has(nm) and not own else nm, f[nm][1] if f.has(nm) else tint if nm == mn or (own and not nm.ends_with("!") and mn.begins_with("@")) else null)
+		if M.GLOW.has(nm): m.set_shader_parameter("glow", M.GLOW[nm] * 0.6 if on else 0.0)
+		mi.set_surface_override_material(i, m); ms.append(m)
+	if a.shw != null:
+		var s = MeshInstance3D.new(); var pm = PlaneMesh.new(); pm.size = Vector2(a.shw[2], a.shw[3]); s.mesh = pm; var m = ShaderMaterial.new(); m.shader = sh("contact"); m.set_shader_parameter("t", a.sh); m.set_shader_parameter("g", 2.0); m.render_priority = 1; s.material_override = m; s.position = Vector3(a.shw[0] + a.shw[2] / 2, a.lo.y + 0.02, a.shw[1] + a.shw[3] / 2); n.add_child(s); s.visibility_range_end = mi.visibility_range_end if mi.visibility_range_end > 0.0 else 90.0
+	return ms
 func _things(L):   # [id, [x, y, z], turn, color] in the street, or {h: house, e: a saved row of that house}: whatever stands outside
 	for q in things: q.queue_free()
 	things = []; tmat = []; tbox = []; var more = []
@@ -88,7 +147,7 @@ func _things(L):   # [id, [x, y, z], turn, color] in the street, or {h: house, e
 			if M.GLOW.has(nm): m.set_shader_parameter("glow", M.GLOW[nm] * 0.6 if on else 0.0)
 			mi.set_surface_override_material(i, m); tmat.append(m)
 		if a.shw != null and q[1][1] < 0.1 and flat:
-			var s = MeshInstance3D.new(); var pm = PlaneMesh.new(); pm.size = Vector2(a.shw[2], a.shw[3]); s.mesh = pm; var m = ShaderMaterial.new(); m.shader = load("res://contact.gdshader"); m.set_shader_parameter("t", a.sh); m.set_shader_parameter("g", 2.0); m.render_priority = 1; s.material_override = m; s.position = Vector3(a.shw[0] + a.shw[2] / 2, a.lo.y + 0.02, a.shw[1] + a.shw[3] / 2); n.add_child(s)
+			var s = MeshInstance3D.new(); var pm = PlaneMesh.new(); pm.size = Vector2(a.shw[2], a.shw[3]); s.mesh = pm; var m = ShaderMaterial.new(); m.shader = sh("contact"); m.set_shader_parameter("t", a.sh); m.set_shader_parameter("g", 2.0); m.render_priority = 1; s.material_override = m; s.position = Vector3(a.shw[0] + a.shw[2] / 2, a.lo.y + 0.02, a.shw[1] + a.shw[3] / 2); n.add_child(s)
 		if hm != null:   # the same rules as indoors: under a parasol is fine, through a table is not
 			if q[1][1] < 0.5:
 				var tw = hm.a + float(w.e[4]); var cl = M._solid({"k": "f", "id": q[0], "n": n, "tip": Basis(Vector3.UP, tw).inverse() * n.basis}, hm.y)
@@ -97,16 +156,23 @@ func _things(L):   # [id, [x, y, z], turn, color] in the street, or {h: house, e
 					for k in cl: r2 = maxf(r2, Vector2(k).length())
 					tbox.append([Transform3D(Basis(Vector3.UP, tw), n.position).affine_inverse(), cl, r2 * M.CELL + 0.3, hm.y])
 		elif flat and a.sp.y > 0.32: tbox.append([n.global_transform.affine_inverse(), AABB(a.lo, a.sp)])
-	var al = lps + more.slice(0, 24 - lps.size())
+	var al = lamp_all + more.slice(0, 24 - lamp_all.size())
 	for m in tmat + grp.map(func(e): return e[1]) + ([blades.material_override] if blades else []): m.set_shader_parameter("lp", al); m.set_shader_parameter("ln", al.size())
 func _glows(L):   # soft light round every lamp at night
 	var q = QuadMesh.new(); q.size = Vector2.ONE * 2.6; var mm = MultiMesh.new(); mm.transform_format = MultiMesh.TRANSFORM_3D; mm.mesh = q; L = L.filter(func(e): return e[4] > 0); mm.instance_count = L.size()
 	for i in L.size(): mm.set_instance_transform(i, Transform3D(Basis(), Vector3(L[i][0], L[i][1], L[i][2])))
-	var mt = ShaderMaterial.new(); mt.shader = load("res://glow.gdshader"); glow = MultiMeshInstance3D.new(); glow.multimesh = mm; glow.material_override = mt; glow.visible = false; add_child(glow)
+	var mt = ShaderMaterial.new(); mt.shader = sh("glow"); glow = MultiMeshInstance3D.new(); glow.multimesh = mm; glow.material_override = mt; glow.visible = false; add_child(glow)
+const HOURS = [[0.0, Vector3(0.80, 0.58, 0.38), Vector3(0.72, 0.70, 0.74), Vector3(0.92, 0.80, 0.74), Vector3(0.40, 0.22, 0.10)], [0.3, Vector3.ONE, Vector3.ONE, Vector3.ONE, Vector3.ZERO], [0.62, Vector3(0.85, 0.42, 0.18), Vector3(0.62, 0.52, 0.50), Vector3(0.80, 0.55, 0.42), Vector3(0.80, 0.30, 0.08)], [0.8, Vector3(0.10, 0.05, 0.05), Vector3(0.28, 0.28, 0.36), Vector3(0.22, 0.22, 0.34), Vector3(0.25, 0.10, 0.10)], [1.0, Vector3.ZERO, Vector3.ONE * 0.15, Vector3.ONE * 0.1, Vector3.ZERO]]   # when, sun, open sky, what the sky shows, glow along the horizon
+func _light(d):   # the same sliders as indoors: time of day, brightness, warmth, lamps
+	var t = clampf(d.t, 0.0, 1.0); var i = 0
+	while i < HOURS.size() - 2 and t > HOURS[i + 1][0]: i += 1
+	var a = HOURS[i]; var c = HOURS[i + 1]; var f = clampf((t - a[0]) / (c[0] - a[0]), 0.0, 1.0); var nm = ["", "d_sun", "d_amb", "d_sky", "d_hz"]; var w = float(d.w)
+	for k in range(1, 5): RenderingServer.global_shader_parameter_set(nm[k], a[k].lerp(c[k], f))
+	RenderingServer.global_shader_parameter_set("d_out", Vector3(1.0 + 0.16 * w, 1.0 + 0.01 * w, 1.0 - 0.26 * w) * pow(2.0, float(d.b) * 1.3)); lampk = 0.0 if d.get("off") else float(d.k); RenderingServer.global_shader_parameter_set("d_lit", minf(lampk, 1.3)); nt2 = smoothstep(0.62, 0.94, t); nt = nt2; _night(nt); yd.lamps(true)
 func _night(v):
 	nt = v; var m = [dome.material_override, glow.material_override] + ([blades.material_override] if blades else []) + grp.map(func(e): return e[1]) + tmat
 	for e in m: e.set_shader_parameter("nt", v)
-	glow.visible = v > 0.02; M.wake = 20
+	yd.night(v); glow.visible = v > 0.02; M.wake = 20
 func _blades(gl, q):   # real blades of grass near the player
 	var gm = ImageTexture.create_from_image(Image.create_from_data(int(q[0]), int(q[1]), false, Image.FORMAT_L8, b.slice(o0 + int(q[2]), o0 + int(q[2]) + int(q[0]) * int(q[1])))); var r = RandomNumberGenerator.new(); r.seed = 7
 	var P = PackedVector3Array(); var U = PackedVector2Array()
@@ -115,7 +181,7 @@ func _blades(gl, q):   # real blades of grass near the player
 		P.append_array([o - w, o + w, o + t]); U.append_array([Vector2(0, 0), Vector2(1, 0), Vector2(0.5, 1)])
 	var a = []; a.resize(Mesh.ARRAY_MAX); a[Mesh.ARRAY_VERTEX] = P; a[Mesh.ARRAY_TEX_UV] = U; var me = ArrayMesh.new(); me.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, a); var mm = MultiMesh.new(); mm.transform_format = MultiMesh.TRANSFORM_3D; mm.mesh = me; mm.instance_count = 7000
 	for i in mm.instance_count: mm.set_instance_transform(i, Transform3D(Basis(Vector3.UP, r.randf() * TAU).scaled(Vector3.ONE * r.randf_range(0.8, 1.3)), Vector3(r.randf() * 13.0, 0, r.randf() * 13.0)))
-	var mt = ShaderMaterial.new(); mt.shader = load("res://blades.gdshader"); mt.set_shader_parameter("lm", gl); mt.set_shader_parameter("gm", gm); mt.set_shader_parameter("gr", Vector4(gr[0], gr[1], gr[2], gr[3]))
+	var mt = ShaderMaterial.new(); mt.shader = sh("blades"); mt.set_shader_parameter("lm", gl); mt.set_shader_parameter("gm", gm); mt.set_shader_parameter("gr", Vector4(gr[0], gr[1], gr[2], gr[3]))
 	blades = MultiMeshInstance3D.new(); blades.multimesh = mm; blades.material_override = mt; blades.custom_aabb = AABB(Vector3(-100, -2, -100), Vector3(200, 4, 220)); add_child(blades)
 func _finish(mt, f):
 	if not M.mats.has(f[0]) or not M.tex.has(M.mats[f[0]].get("t", "")): f = ["paint", f[1]]
@@ -142,16 +208,29 @@ func _floor(p: Vector3, y: float) -> float:   # what is underfoot, no more than 
 func cmd(d):
 	M.wake = 30
 	if d.has("things"): _things(d.things)
+	if d.has("yards"): for h in d.yards: yd.load_rows(h, d.yards[h])
+	if d.has("edit"): _edit(d.edit)
+	if d.has("yview"):   # for the tests
+		if yd.h == "": gy = d.yview.yaw; gp = d.yview.pitch; gd = d.yview.dist; gt = M._v(d.yview.t)
+		for h in H: if h.id == yd.h: gy = h.a + d.yview.yaw; gp = d.yview.pitch; gd = d.yview.dist; if d.yview.has("t"): gt = _wd(h, M._v(d.yview.t))
+	if d.has("light"): _light(d.light)
 	if d.has("night"): nt2 = 1.0 if d.night else 0.0
 	if d.has("night") and d.has("now"): _night(nt2)
 	if d.has("walk"):
+		if yd.h != "": yd.edit("")
 		walk = d.walk; goal = null; near = ""
 		if walk: fy = 0.0; gt = Vector3(0, 1.62, 24); tgt = gt; gy = 0.0; yaw = 0.0; gp = 0.0; pitch = 0.0
 		else: _home(); tgt = gt; dist = gd; yaw = gy; pitch = gp
 	if d.has("pick"): pick(d.pick)
 	if d.has("go"): _to(d.go)
 	if d.has("at"): goal = null; gt = M._v(d.at); fy = _floor(gt, gt.y - 1.55); tgt = gt; way = []; gy = d.get("yaw", gy); yaw = gy; gp = -d.get("pitch", 0.0); pitch = gp
-	if d.has("info"): M.emit("streetinfo", {"things": things.size(), "at": [tgt.x, tgt.y, tgt.z], "yaw": yaw, "walk": walk, "near": near, "door": nd, "fy": fy, "pick": picked, "dist": dist, "fps": Engine.get_frames_per_second(), "draws": RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_DRAW_CALLS_IN_FRAME)})
+	if d.has("info"): M.emit("streetinfo", {"things": things.size(), "yard": yd.it.size(), "sel": yd.sel, "edit": yd.h, "want": yd.want.size(), "dist": dist, "rows": yd.rows(yd.h) if yd.h != "" else [], "at": [tgt.x, tgt.y, tgt.z], "yaw": yaw, "walk": walk, "near": near, "door": nd, "fy": fy, "pick": picked, "fps": Engine.get_frames_per_second(), "draws": RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_DRAW_CALLS_IN_FRAME)})
+func _edit(id):   # come close to one house and change what stands round it
+	for g in grp: g[1].set_shader_parameter("hi", 0.0)
+	yd.edit(id)
+	if id == "": gd = 34.0; return
+	walk = false; goal = null
+	for h in H: if h.id == id: gt = Vector3(h.x, 1.2, h.z) + Vector3(sin(h.a), 0, cos(h.a)) * 7.0; gd = 24.0; gp = 0.42; gy = h.a + 0.35
 func pick(id):
 	picked = id
 	for g in grp: g[1].set_shader_parameter("hi", 0.0)
@@ -172,8 +251,9 @@ func _to(id):   # up the path, up the steps, to the front door
 func _round(a: Vector3, g: Vector3) -> Array:   # a way round whatever is standing between a and g, or as near as it gets
 	const C = 0.15; var lo = Vector2(minf(a.x, g.x), minf(a.z, g.z)) - Vector2.ONE * 4.0; var hi2 = Vector2(maxf(a.x, g.x), maxf(a.z, g.z)) + Vector2.ONE * 4.0; var w = ceili((hi2.x - lo.x) / C); var h = ceili((hi2.y - lo.y) / C)
 	if w * h > 16000: return []
-	var keep = [sol, tbox]; var c = Vector3((lo.x + hi2.x) / 2, 0, (lo.y + hi2.y) / 2); var rr = (hi2 - lo).length() / 2
+	var keep = [sol, tbox, yd.boxes]; var c = Vector3((lo.x + hi2.x) / 2, 0, (lo.y + hi2.y) / 2); var rr = (hi2 - lo).length() / 2
 	tbox = tbox.filter(func(q): var o = q[0].affine_inverse().origin; return Vector2(o.x - c.x, o.z - c.z).length() < rr + 3.0)
+	yd.boxes = yd.boxes.filter(func(q): var o = q[0].affine_inverse().origin; return Vector2(o.x - c.x, o.z - c.z).length() < rr + q[2])
 	sol = sol.filter(func(s): return Vector2(s[1] - c.x, s[2] - c.z).length() < rr + 16.0)
 	var s0 = int((a.z - lo.y) / C) * w + int((a.x - lo.x) / C); var from = {s0: -1}; var ht = {s0: fy}; var Q = [s0]; var i = 0; var best = s0; var bd = INF
 	while i < Q.size():
@@ -186,18 +266,18 @@ func _round(a: Vector3, g: Vector3) -> Array:   # a way round whatever is standi
 			var q = Vector3(lo.x + (x2 + 0.5) * C, 0, lo.y + (z2 + 0.5) * C); var y = _floor(q, ht[n])
 			if y > 90.0 or ht[n] - y > 0.34 or _blocked(q, y): continue
 			from[m] = n; ht[m] = y; Q.append(m)
-	sol = keep[0]; tbox = keep[1]; var out = []; var n = best
+	sol = keep[0]; tbox = keep[1]; yd.boxes = keep[2]; var out = []; var n = best
 	while n >= 0 and n != s0: out.push_front(Vector3(lo.x + (n % w + 0.5) * C, 0, lo.y + (n / w + 0.5) * C)); n = from[n]
 	return out
 func _blocked(p: Vector3, y: float) -> bool:
-	if p.x > 44 or p.x < (-61.5 if y > 0.2 else -48.4) or p.z < -56 or p.z > 54: return true
+	if p.x > 44 or p.x < (-61.5 if y > 0.2 else -48.4) or p.z < -56 or p.z > 90: return true
 	for s in sol:
 		if s[0] == "c":
 			if Vector2(p.x - s[1], p.z - s[2]).length() < s[3] + 0.3: return true
 		elif s.size() < 10 or (y + 1.7 > s[8] and y + 0.36 < s[9]):
 			var x = p.x - s[1]; var z = p.z - s[2]; var c = cos(s[3]); var q = sin(s[3]); var lx = x * c - z * q; var lz = x * q + z * c; var m = 0.3 if s.size() < 10 else 0.24
 			if lx > s[4] - m and lx < s[5] + m and lz > s[6] - m and lz < s[7] + m: return true
-	for q in tbox:
+	for q in tbox + yd.boxes:
 		var l = q[0] * Vector3(p.x, 0, p.z); var bb = q[1]
 		if bb is Dictionary:
 			if absf(y - q[3]) > 0.6 or l.x * l.x + l.z * l.z > q[2] * q[2]: continue
@@ -216,6 +296,11 @@ func _go1(d: Vector3):   # one step, sliding along whatever is in the way, up an
 	for a in ([0.0, 0.6, -0.6, 1.1, -1.1, 1.45, -1.45, 1.6, -1.6, 1.8] if goal != null else [0.0, 0.6, -0.6, 1.1, -1.1]):
 		var q = gt + d.rotated(Vector3.UP, a) * cos(a * 0.8); var y = _floor(q, fy)
 		if y < 90.0 and fy - y < 0.34 and not _blocked(q, y): fy = y; gt = Vector3(q.x, y + 1.62, q.z); return true
+	if _blocked(gt, fy):   # something arrived right where you stand: step to the nearest free spot
+		for i in range(1, 21):
+			for j in 16:
+				var q = gt + Vector3(i * 0.15, 0, 0).rotated(Vector3.UP, j * TAU / 16.0); var y = _floor(q, fy)
+				if y < 90.0 and absf(fy - y) < 0.34 and not _blocked(q, y): fy = y; gt = Vector3(q.x, y + 1.62, q.z); gl = null; return true
 	return false
 func _process(dt):
 	if nt != nt2: _night(move_toward(nt, nt2, dt * 0.7))
@@ -243,36 +328,41 @@ func _process(dt):
 			if nh == "" and Vector2(gt.x - h.door[0], gt.z - h.door[1]).length() < 3.4: nh = h.id; dk = 0
 		if nh != near or dk != nd: near = nh; nd = dk; M.emit("near", {"h": nh, "d": dk})
 	yaw = lerp_angle(yaw, gy, k); pitch = lerpf(pitch, gp, k); dist = lerpf(dist, gd, k); tgt = tgt.lerp(gt, k); _cam()
+	yd.lamps()
+	if walk: yd.walk_gates(gt)
 	if absf(angle_difference(yaw, gy)) + absf(pitch - gp) + absf(dist - gd) * 0.05 + tgt.distance_to(gt) > 0.002: M.wake = 20
 	M.wake -= 1; Engine.max_fps = 0 if M.wake > 0 else 12
 	if M.wake > 0 or sin(yaw) > -0.3:   # the sea keeps moving
-		M.fpsn += 1; M.fpst += dt
-		if M.fpst > 2.0:
-			if M.fpsn / M.fpst < 27.0 and M.scale3 * M.px > 1.05: M.scale3 = maxf(M.scale3 * 0.85, 1.0 / M.px); get_viewport().scaling_3d_scale = M.scale3
-			M.fpsn = 0; M.fpst = 0.0
+		M.tune(dt)
 	var key = str(cam.global_transform) + str(get_viewport().get_visible_rect().size)
 	if key != lastk:
 		lastk = key; var L = []
 		for h in H:
 			var p = M._v(h.lab); var f = not cam.is_position_behind(p); var q = cam.unproject_position(p) / M.px if f else Vector2(); L.append([h.id, roundf(q.x), roundf(q.y), int(f and cam.position.distance_to(p) < 130.0)])
 		M.emit("labels", {"l": L})
+		if yd.sel: yd._where()
+		if yd.h != "": yd.clear_view(cam.position)
 func _cam():
 	var vs = get_viewport().get_visible_rect().size; var asp = vs.x / maxf(vs.y, 1.0); var tall = 1.0 + 0.32 * clampf((1.1 - asp) / 0.6, 0.0, 1.0) * smoothstep(40.0, 70.0, dist); cam.fov = 60.0 if walk else lerpf(42.0, 62.0, clampf((1.1 - asp) / 0.6, 0.0, 1.0)); var dir = Vector3(sin(yaw) * cos(pitch), sin(pitch), cos(yaw) * cos(pitch))
 	cam.set_perspective(cam.fov, 0.2, 400.0)
 	if walk: cam.position = tgt; cam.look_at(tgt - dir)
-	else: cam.position = tgt + dir * dist * tall; cam.look_at(tgt)
+	else:
+		cam.position = tgt + dir * dist * tall; cam.look_at(tgt)
+		if yd and yd.h != "":   # keep clear of the menu, and above the ground
+			cam.position -= cam.global_basis.y * (M.low * dist * tall * tan(deg_to_rad(cam.fov / 2.0)) * 0.9); cam.position.y = maxf(cam.position.y, 0.35)
 	dome.position = cam.position
 	if blades: blades.visible = walk
 func _ground(p: Vector2):
 	var o = cam.project_ray_origin(p); var d = cam.project_ray_normal(p); return o + d * (-o.y / d.y) if d.y < -0.01 else null
 func _house(p: Vector2) -> String:   # which house is under the finger
-	var o = cam.project_ray_origin(p); var d = cam.project_ray_normal(p); var best = 1e9; var r = ""
+	var o = OX * cam.project_ray_origin(p); var d = OX.basis * cam.project_ray_normal(p); var best = 1e9; var r = ""
 	for h in H:
 		var c = Vector3(h.x, 0, h.z); var q = (o - c).rotated(Vector3.UP, -h.a); var e = d.rotated(Vector3.UP, -h.a); var bx = AABB(Vector3(-9, 0, -9.5), Vector3(18, 9.5 if h.id == "vic" else 7.0, 18)); if h.id == "show": bx = AABB(Vector3(-12, 0, -9), Vector3(24, 7, 14))
 		var t = bx.intersects_ray(q, e); if t != null and t.distance_to(q) < best: best = t.distance_to(q); r = h.id
 	return r
 func input(ev):
 	M.wake = 30
+	if yd.h != "": yd.input(ev); return
 	if ev is InputEventMouseButton and ev.pressed and ev.button_index in [MOUSE_BUTTON_WHEEL_UP, MOUSE_BUTTON_WHEEL_DOWN] and not walk: gd = clampf(gd * (0.92 if ev.button_index == MOUSE_BUTTON_WHEEL_UP else 1.087), 16.0, 92.0)
 	elif ev is InputEventScreenTouch:
 		if ev.pressed:
@@ -294,7 +384,7 @@ func input(ev):
 		if touches.size() == 2:
 			var v = touches.values(); var l = v[0].distance_to(v[1]); var m = (v[0] + v[1]) * 0.5
 			if not walk:
-				gd = clampf(gd * pinch / maxf(l, 1.0), 16.0, 92.0); var s = gd * 0.9 / get_viewport().get_visible_rect().size.y; var f = cam.global_basis.z; f.y = 0; f = f.normalized(); gt += (-cam.global_basis.x * (m.x - mid.x) - f * (m.y - mid.y) * 1.3) * s; gt = Vector3(clampf(gt.x, -30, 30), 2, clampf(gt.z, -45, 32))
+				gd = clampf(gd * pinch / maxf(l, 1.0), 16.0, 92.0); var s = gd * 0.9 / get_viewport().get_visible_rect().size.y; var f = cam.global_basis.z; f.y = 0; f = f.normalized(); gt += (-cam.global_basis.x * (m.x - mid.x) - f * (m.y - mid.y) * 1.3) * s; gt = Vector3(clampf(gt.x, -30, 30), 2, clampf(gt.z, -45, 78))
 			pinch = l; mid = m
 		elif touches.size() == 1:
 			if ev.position.distance_to(start) > 7.0 * M.px: moved = true

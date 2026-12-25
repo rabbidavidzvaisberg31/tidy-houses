@@ -114,7 +114,7 @@ const body=`
     let d=await dbg();await p.evaluate(()=>G.call('hop',{r:0}));await W(500);await view({yaw:-1.2,pitch:.55,dist:7.5,t:[2.4,.6,-2.4]});d=await dbg();const t=at(d,'coffee');await p.evaluate(()=>{});await drag([t.x,t.y],[t.x+230,t.y-20],14);d=await dbg();const q=at(d,'coffee');ok('furniture moves with a drag',Math.hypot(q.pos[0]-t.pos[0],q.pos[2]-t.pos[2])>.3,JSON.stringify([t.pos,q.pos,t.r,q.r]));
     await p.tap('#where');await W(400);{const hs=await p.$$eval('#hl button',a=>a.map(x=>x.dataset.h));ok('every house is listed',['beach','vic','craft','villa'].every(h=>hs.includes(h))&&!hs.includes('room')&&new Set(hs).size===hs.length,hs.join())};await p.tap('#hl [data-h=vic]');await W(1500);await ready();await calm();d=await dbg();ok('another house opens with its things',d.items.length===1&&d.items[0].id==='pouf');await p.screenshot({path:S+'oldroom.png'});
     await p.tap('#where');await W(400);await p.tap('#hl [data-h=beach]');await W(1500);await ready();await calm();d=await dbg();ok('beach house kept its changes',d.items.length===3&&Math.abs(at(d,'coffee').pos[0]-q.pos[0])<.02);
-    await p.tap('#room');await W(300);await p.tap('#furn');await W(2500);d=await dbg();ok('start again furnished',d.items.length===340,d.items.length)}
+    await p.tap('#room');await W(300);await p.tap('#furn');for(let q=0;q<20;q++){await W(1500);d=await dbg();if(d.items.length>300)break};ok('start again furnished',d.items.length===340,d.items.length)}
   if(er.length)console.log('ERRORS',[...new Set(er)].join('\\n'));else ok('no errors',true);await b.close();
 })();`;
 require('module').prototype;eval(head+body);

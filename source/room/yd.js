@@ -1,0 +1,10 @@
+// the yard editor: node yd.js <url> <w> <h> <mode> [house]
+const {chromium}=require('playwright');(async()=>{const S='/tmp/claude-0/s/865137171667/scratchpad/';const [url,w='900',h='640',m='look',H='beach']=process.argv.slice(2);const b=await chromium.launch({args:['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader']});const p=await(await b.newContext({viewport:{width:+w,height:+h},hasTouch:true})).newPage();p.on('pageerror',e=>console.log('ERR',e.message));p.on('console',x=>(x.type()==='error'||process.env.V)&&console.log('E',x.text().slice(0,500)));
+await p.addInitScript(()=>{localStorage.setItem('house.street','1')});await p.goto(url+'?house=street');const t0=Date.now();while(!await p.evaluate(()=>window.READY)){await p.waitForTimeout(200);if(Date.now()-t0>60000){console.log('TIMEOUT');await b.close();return}}console.log('ready',Date.now()-t0);
+const W=t=>p.waitForTimeout(t),info=()=>p.evaluate(()=>new Promise(r=>{const o=G.on;G.on=(n,s)=>{if(n==='streetinfo'){G.on=o;r(JSON.parse(s))}else o(n,s)};G.call('st',{info:1})})),shot=async n=>{await W(900);await p.screenshot({path:S+`yd_${n}.png`})};
+const settle=async()=>{for(let i=0;i<80;i++){if((await info()).want===0)return;await W(250)}console.log('still waiting')};
+const open=async()=>{await p.evaluate(h=>G.call('st',{pick:h}),H);await W(900);await p.click('#scy');await W(1500);await settle()};
+const add=async id=>{await p.evaluate(i=>G.call('add',{id:i}),id);await W(500);await settle();await W(300)};const view=async(a)=>{await p.evaluate(a=>G.call('st',{yview:a}),a);await W(700)};
+if(m==='look'){await open();await shot('a');for(const id of(process.argv[7]||'toak,poolk,fpick,shedw,solr4,lantw,bhoop').split(',')){const n=(await info()).yard;await add(id);const i=await info();console.log(id,i.yard-n,JSON.stringify(i.rows.find(r=>r[0]===i.sel)))}await shot('b');await p.evaluate(()=>G.call('desel',{}));await view({yaw:2.6,pitch:.5,dist:32});await shot('c')}
+if(m==='run')await eval(`(async()=>{${require('fs').readFileSync(process.argv[7],'utf8')}})()`);
+await b.close()})()

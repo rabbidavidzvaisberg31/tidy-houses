@@ -252,6 +252,7 @@ PRE={}
 MM=dict(htee='cotton',hkid='cotton',hshirt='cotton',hdenj='denim',hknit='knit',hhood='cotton',hcard='knit',hblaz='wool',htrou='wool',hjean='denim',hshor='cotton',hskir='cotton',hsund='cotton',hgown='cotton',hbag='canvas',hgwood='oak',hgset='oak',hgvel='velvet',hgplas='plas',hgsat='cotton',dinc='gingm',dincp='linen',dincr='linen',osofa='linen',osofa3='linen',olounge='linen',ochair='linen',slounge='linen',umbp='linen',umbb='linen',adir='enamel',kgrill='enamel',surfb='enamel',cooler='enamel',cornh='enamel',grandp='enamel',babyg='enamel',piano='enamel',toypi='enamel',fan3='blade',airf='plas',lbask='plas',deterg='plas',sneak='canvas',dumbb='plas',umbst='enamel',printr='plas',spray2='plas',yogam='plas',bento='plas',lunchb='plas')
 PHL={'chan2':(0,2.4),'chan3':(0,2.6),'chanl':(0,2.2),'chanc':(0,2.0),'diya':(0,.6),'indpl':(1,2.2),'indwl':(0,.9),'indws':(0,.9),'pipel':(0,.8),'oill':(0,.35),'brlan':(0,.12),'wolan':(0,.12),'brcan':(0,.12)}
 MM.update({c[0]:'gloss' for c in kitcar.CAR})
+MM.update({i:'leather' for i in 'morrs morrr settl setts misdc misda frcha frcar savon'.split()});MM.update({i:'oak' for i in 'misbk canes'.split()})   # STYLE12: what takes the color
 def build(c):
     id,nm,wd,kind,grp,fn=c[:6];tn=c[6] if len(c)>6 else None;r=fn();parts=[];tex=0
     if isinstance(r,list):src=r;ph=False
@@ -295,6 +296,7 @@ def build(c):
     if kind=='d':sh=np.zeros(3)
     elif kind=='w':sh=-np.array([(lo[0]+hi[0])/2,(lo[1]+hi[1])/2,lo[2]])
     elif kind=='c':sh=-np.array([(lo[0]+hi[0])/2,hi[1],(lo[2]+hi[2])/2])
+    elif id in kit2.KEEP7:sh=np.zeros(3)
     elif not ph or 1:sh=-np.array([(lo[0]+hi[0])/2 if 'pot' not in str(r) else 0,lo[1],(lo[2]+hi[2])/2 if 'pot' not in str(r) else 0])
     if id in KID:sh[0]=0;sh[2]=-lo[2] if kind=='w' else 0
     for p in src:p['P']=p['P']+sh
@@ -302,7 +304,7 @@ def build(c):
     kept=[{k:(v.copy() if hasattr(v,'copy') else v) for k,v in p.items()} for p in src] if id in SETS else None
     for p in src:Fa.append(p['F']+o);o+=len(p['P'])
     Fa=np.concatenate(Fa);N=np.concatenate([p['N'] for p in src]);occ=ao(P,N,Fa,kind in 'wc');soft=grp in('Seating','Beds') and id not in('barst','stool')
-    pl=id[0]=='p' and grp=='Plants';lv=[] if kind in 'dh' and grp in('Clothes','Doors') or grp in('Soft things','Plants','Lamps','Rugs') and id not in('throw',) else levels(P,Fa,soft);blob=b'';meta=[];o=0;span=np.maximum(hi-lo,1e-5)
+    pl=id[0]=='p' and grp=='Plants';lv=[] if kind in 'dh' and grp in('Clothes','Doors') or grp in('Soft things','Plants','Lamps','Rugs','Fences','Outdoor lights','Roof') and id not in('throw',) or id in kit2.TREES7 or id in kit2.SINK else levels(P,Fa,soft);blob=b'';meta=[];o=0;span=np.maximum(hi-lo,1e-5)
     for p in src:
         n=len(p['P']);U=p['U'];ulo,uhi=U.min(0),U.max(0);us=np.maximum(uhi-ulo,1e-6);nn=np.where(np.linalg.norm(p['N'],axis=1,keepdims=True)<.5,[[0,1.,0]],p['N']);l1=np.abs(nn).sum(1,keepdims=True)+1e-9;q=nn/l1;e=q[:,[0,2]].copy();neg=q[:,1]<0;e[neg]=((1-np.abs(q[:,[2,0]]))*np.where(q[:,[0,2]]>=0,1,-1))[neg]
         F=p['F'][:,::-1].astype(np.uint32);big=n>65535
@@ -311,7 +313,7 @@ def build(c):
     L=[]
     for l in lv:c_=l.pop('c');L.append(l);blob+=c_.tobytes();
     # soft contact shadow: how much sky the ground under and around the piece loses
-    if kind in 'fh' and hi[1]>.02:
+    if kind in 'fh' and hi[1]>.02 and grp!='Roof' and id not in kit2.SINK:
         pad=.35 if max(span[0],span[2])>.35 else .12;W=[lo[0]-pad,lo[2]-pad,span[0]+2*pad,span[2]+2*pad];r_=48;X,Z=np.meshgrid(W[0]+(np.arange(r_)+.5)/r_*W[2],W[1]+(np.arange(r_)+.5)/r_*W[3]);O=np.stack([X.ravel(),0*X.ravel()-.001,Z.ravel()],1);s=rs.EmbreeScene();TriangleMesh(s,(P+[0,.002,0])[Fa].astype('f4'));acc=np.zeros(len(O));rg=np.random.RandomState(0)
         for k in range(160):
             rr=np.sqrt((k+.5)/160);ph_=2*pi*(k*.618+rg.rand(len(O))*.05);D=np.stack([rr*np.cos(ph_),np.full(len(O),np.sqrt(1-rr*rr)),rr*np.sin(ph_)],1).astype('f4');t=s.run(O.astype('f4'),D,query='DISTANCE');acc+=np.clip(np.minimum(t,9)/1.1,0,1)
@@ -329,6 +331,8 @@ def build(c):
         if id in('brlan','wolan'):b[1]=lo[1]+.4*(hi[1]-lo[1])
         if lm[0]==1 and q is not None:b[1]=q[:,1].min()-.004
         e['l']=[round(float(x),4) for x in b]+[lm[0],lm[1]]
+    if id in kit2.YARD7:e['yd']=kit2.YARD7[id]
+    if id in kit2.FENCE:e['fn']=kit2.FENCE[id.replace('_o','')]
     if id in MM:e['mm']=MM[id]
     if id in kit2.HSPOT:e['hs']=[round(float(x),4) for x in np.array(kit2.HSPOT[id])+PRE[id]]
     if id in kit2.RODS:e['pg']=[round(float(x),4) for q in kit2.RODS[id] for x in np.array(q)+PRE[id]]

@@ -29,7 +29,7 @@ const base = process.argv[3] || 'http://localhost:8123/?house=room';
     await open({ i: [it(1, 'coffee', 0, 0, 0), it(2, 'booktall', -1.5, 0, -2.5), it(3, 'bookr', -1.5, .86, -2.48, 0, -1, 2)], w: '#efece6', f: 0 });
     await view({ yaw: 0, pitch: .3, dist: 4.5, t: [0, .7, -.8] });
     for (const [q, w] of [['lamp', 'flamp'], ['bins', 'cbin'], ['hooks', 'hooks'], ['blue mug', 'mug'], ['clothes', 'tee'], ['couch', 'sofa'], ['jars', 'jar'], ['books', 'books'], ['wire', 'wire']]) { const r = await search(q); ok('search ' + q, r.includes(w), r.length + ' found: ' + r.slice(0, 4)); }
-    const r = await search('trampoline'); ok('nothing found message', !r.length && /No .*trampoline/.test(await p.textContent('#row')));
+    const r = await search('zeppelin'); ok('nothing found message', !r.length && /No .*zeppelin/.test(await p.textContent('#row')));
     let d = await dbg(), t = at(d, 'coffee');
     await place('mug', 'mug', [t.x, t.y + 6]); d = await dbg(); const m = at(d, 'mug'); ok('mug dragged from the menu lands on the table', m && m.p === 1 && m.pos[1] > .35, JSON.stringify(m && m.pos));
     await search('books'); await (await p.$('[data-id=books]')).tap(); await calm(); d = await dbg(); ok('tap adds books', !!at(d, 'books'));
