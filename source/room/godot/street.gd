@@ -83,13 +83,14 @@ func build(m, bytes, lk, pos = null, hood = ""):
 				mt.set_shader_parameter("kind", 4 if g.h == "show" and g.k == "" else 1); mt.set_shader_parameter("col", c)
 				if g.m == "lampg": mt.set_shader_parameter("em", 1.0)
 				if g.m == "brickt": mt.set_shader_parameter("tex", true); mt.set_shader_parameter("td", M.tex["pic_brick"].d); mt.set_shader_parameter("rep", 1.05); mt.set_shader_parameter("col", Vector3(1.15, 1.05, 1.0))
+			if g.k.begins_with("garage."): mt.set_shader_parameter("ex", 0.9)
 			if g.h == "show" and g.k == "white" or g.k in ["sfloor", "cedars"]: mt.set_shader_parameter("ex", 0.85)
 		mi.material_override = mt; mi.layers = 1; add_child(mi); grp.append([g.h, mt]); if own != "" and g.h == own: mine.append([mi, g, mt]); mi.visible = false
 		if holes.size() and g.t == "ground": mt.set_shader_parameter("fn_", holes.size()); mt.set_shader_parameter("fr_", holes)
 		meshes.append([g.h, g.m, me])
 		if g.t == "ground" and g.m in ["lawn", "bed", "drive", "walk"]: gmats.append(mt)
-	var se = MeshInstance3D.new(); var pm = PlaneMesh.new(); pm.size = Vector2(300, 640); pm.subdivide_width = 4; pm.subdivide_depth = 8; se.mesh = ArrayMesh.new(); var sa = pm.get_mesh_arrays(); var sv = sa[Mesh.ARRAY_VERTEX]
-	for i in sv.size(): sv[i] += Vector3(-193.5, -0.35, 0)
+	var se = MeshInstance3D.new(); var pm = PlaneMesh.new(); pm.size = Vector2(700, 1300); pm.subdivide_width = 8; pm.subdivide_depth = 16; se.mesh = ArrayMesh.new(); var sa = pm.get_mesh_arrays(); var sv = sa[Mesh.ARRAY_VERTEX]
+	for i in sv.size(): sv[i] += Vector3(-373.5, -0.35, 0)
 	sa[Mesh.ARRAY_VERTEX] = sv; se.mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, sa); sea = ShaderMaterial.new(); sea.shader = sh("sea"); sea.render_priority = 2; sea.set_shader_parameter("t", sk); sea.set_shader_parameter("u0", u0); sea.set_shader_parameter("sun", sun); se.material_override = sea; add_child(se); grp.append(["", sea])
 	base = {"lm": gl, "t": sk, "u0": u0, "gr": Vector4(gr[0], gr[1], gr[2], gr[3]), "sun": sun}
 	lps = R.get("lamps", []).map(func(q): return Vector4(q[0], q[1], q[2], q[3])); _glows(R.get("lamps", []))
@@ -99,7 +100,7 @@ func build(m, bytes, lk, pos = null, hood = ""):
 		b = PackedByteArray(); yd.set_process(false)
 		for e in grp: e[1].set_shader_parameter("lp", lps); e[1].set_shader_parameter("ln", lps.size())
 		visible = true; up = true; M.hood_up(); M.emit("hoodready", {"h": H, "park": R.get("park", [])}); return
-	b = PackedByteArray(); cam.far = 400; cam.near = 0.2; cam.cull_mask = 1; cam.projection = Camera3D.PROJECTION_PERSPECTIVE; get_viewport().disable_3d = false
+	b = PackedByteArray(); cam.far = 900; cam.near = 0.2; cam.cull_mask = 1; cam.projection = Camera3D.PROJECTION_PERSPECTIVE; get_viewport().disable_3d = false
 	for e in grp + ([[null, blades.material_override]] if blades else []): e[1].set_shader_parameter("lp", lps); e[1].set_shader_parameter("ln", lps.size())
 	if pos != null: start_at(pos)
 	else: _home(); tgt = gt; dist = gd; yaw = gy; pitch = gp
@@ -127,17 +128,40 @@ func _piece(n, id, tint, f, on) -> Array:   # a thing standing outdoors, put tog
 	if a.shw != null:
 		var s = MeshInstance3D.new(); var pm = PlaneMesh.new(); pm.size = Vector2(a.shw[2], a.shw[3]); s.mesh = pm; var m = ShaderMaterial.new(); m.shader = sh("contact"); m.set_shader_parameter("t", a.sh); m.set_shader_parameter("g", 2.0); m.render_priority = 1; s.material_override = m; s.position = Vector3(a.shw[0] + a.shw[2] / 2, a.lo.y + 0.02, a.shw[1] + a.shw[3] / 2); n.add_child(s); s.visibility_range_end = mi.visibility_range_end if mi.visibility_range_end > 0.0 else 90.0
 	return ms
-func _things(L):   # [id, [x, y, z], turn, color] in the street, or {h: house, e: a saved row of that house}: whatever stands outside
-	for q in things: q.queue_free()
-	things = []; tmat = []; tbox = []; var more = []
+var gds = []; var gask = false   # garage doors: [node, shut, open, materials, how far up, going up, opened by itself]
+func _gdoors(dt):
+	for g in gds:
+		if walk:
+			var l = g[0].global_transform.affine_inverse() * gt; var e = absf(l.z) + maxf(0.0, absf(l.x) - 2.2) + absf(l.y - 1.6)
+			if e < 15.0 and not gask: gask = true; M.emit("gnear", {})
+			if e < 4.0 and not g[5]: g[5] = true; g[6] = true; M.emit("opened", {"o": true, "g": 1})
+			elif e > 5.5 and g[5] and g[6]: g[5] = false; g[6] = false; M.emit("opened", {"o": false, "g": 1})
+		var to = M.ROLL if g[5] else 0.0
+		if g[4] == to: continue
+		g[4] = move_toward(g[4], to, dt * 1.5); M.wake = 20; g[1].visible = g[4] < M.ROLL; g[2].visible = not g[1].visible
+		for m in g[3]: m.set_shader_parameter("roll", g[4])
+func _garage(w, hm):
+	var n = Node3D.new(); var id = str(w.e[1]).trim_suffix("_o"); var t = w.e[5]; add_child(n); things.append(n)
+	if not M.assets.has(id) or not M.assets.has(id + "_o"): return
+	n.transform = Transform3D(Basis(Vector3.UP, hm.a), Vector3(hm.x, hm.y, hm.z)) * Transform3D(Basis(Quaternion(t[0], t[1], t[2], t[3]).normalized()), M._v(w.e[3]))
+	var a = Node3D.new(); var b2 = Node3D.new(); n.add_child(a); n.add_child(b2); var f = w.e[9] if w.e.size() > 9 and w.e[9] != null else {}; var ms = _piece(a, id, w.e[2], f, false); var up = str(w.e[1]).ends_with("_o"); tmat.append_array(ms + _piece(b2, id + "_o", w.e[2], f, false)); a.visible = not up; b2.visible = up
+	var rm = []; for i in ms.size(): if not M.assets[id].mats[i] in ["steel", "alu"]: rm.append(ms[i])
+	gds.append([n, a, b2, rm, M.ROLL if up else 0.0, up, false])
+func _things(L, more_ = false):   # [id, [x, y, z], turn, color] in the street, or {h: house, e: a saved row of that house}: whatever stands outside
+	if not more_:
+		for q in things: q.queue_free()
+		things = []; tmat = []; tbox = []; gds = []
+	var more = []
 	for w in L:
 		var q = w; var f = {}; var on = false; var hm = null
 		if w is Dictionary:
 			var e = w.e; q = [e[1], e[3], 0.0, e[2]]; f = e[9] if e.size() > 9 and e[9] != null else {}; on = e.size() > 8 and int(e[8]) == 1
 			for h in H: if h.id == w.h: hm = h
 			if hm == null: continue
+			if str(q[0]).begins_with("drga"): _garage(w, hm); continue
 		if not M.assets.has(q[0]): continue
-		var a = M.assets[q[0]]; var n = Node3D.new(); n.position = M._v(q[1]); n.rotation.y = q[2]
+		var a = M.assets[q[0]]; var n = Node3D.new(); n.position = M._v(q[1]); n.rotation.y = q[2]; var tilt = hm == null and q.size() > 4
+		if tilt: n.rotation.x = q[4]   # parked on a slope
 		if hm != null: var t = w.e[5]; n.transform = Transform3D(Basis(Vector3.UP, hm.a), Vector3(hm.x, hm.y, hm.z)) * Transform3D(Basis(Quaternion(t[0], t[1], t[2], t[3]).normalized()), n.position)
 		var flat = n.basis.y.y > 0.99
 		if on and M.LAMPS.has(q[0]) and M.LAMPS[q[0]][0] != null: var lq = n.transform * M.LAMPS[q[0]][0]; more.append(Vector4(lq.x, lq.y, lq.z, 0.5))
@@ -146,7 +170,7 @@ func _things(L):   # [id, [x, y, z], turn, color] in the street, or {h: house, e
 			var nm = a.mats[i]; var own = nm.begins_with("@"); var m = _smat(f[nm][0] if f.has(nm) and not own else nm, f[nm][1] if f.has(nm) else q[3] if nm == mn or (own and not nm.ends_with("!") and mn.begins_with("@")) else null)
 			if M.GLOW.has(nm): m.set_shader_parameter("glow", M.GLOW[nm] * 0.6 if on else 0.0)
 			mi.set_surface_override_material(i, m); tmat.append(m)
-		if a.shw != null and q[1][1] < 0.1 and flat:
+		if a.shw != null and (q[1][1] < 0.1 and flat or tilt):
 			var s = MeshInstance3D.new(); var pm = PlaneMesh.new(); pm.size = Vector2(a.shw[2], a.shw[3]); s.mesh = pm; var m = ShaderMaterial.new(); m.shader = sh("contact"); m.set_shader_parameter("t", a.sh); m.set_shader_parameter("g", 2.0); m.render_priority = 1; s.material_override = m; s.position = Vector3(a.shw[0] + a.shw[2] / 2, a.lo.y + 0.02, a.shw[1] + a.shw[3] / 2); n.add_child(s)
 		if hm != null:   # the same rules as indoors: under a parasol is fine, through a table is not
 			if q[1][1] < 0.5:
@@ -155,7 +179,7 @@ func _things(L):   # [id, [x, y, z], turn, color] in the street, or {h: house, e
 					var r2 = 0.0
 					for k in cl: r2 = maxf(r2, Vector2(k).length())
 					tbox.append([Transform3D(Basis(Vector3.UP, tw), n.position).affine_inverse(), cl, r2 * M.CELL + 0.3, hm.y])
-		elif flat and a.sp.y > 0.32: tbox.append([n.global_transform.affine_inverse(), AABB(a.lo, a.sp)])
+		elif (flat or tilt) and a.sp.y > 0.32: tbox.append([n.global_transform.affine_inverse(), AABB(a.lo, a.sp)])
 	var al = lamp_all + more.slice(0, 24 - lamp_all.size())
 	for m in tmat + grp.map(func(e): return e[1]) + ([blades.material_override] if blades else []): m.set_shader_parameter("lp", al); m.set_shader_parameter("ln", al.size())
 func _glows(L):   # soft light round every lamp at night
@@ -208,6 +232,7 @@ func _floor(p: Vector3, y: float) -> float:   # what is underfoot, no more than 
 func cmd(d):
 	M.wake = 30
 	if d.has("things"): _things(d.things)
+	if d.has("gar"): _things(d.gar, true)
 	if d.has("yards"): for h in d.yards: yd.load_rows(h, d.yards[h])
 	if d.has("edit"): _edit(d.edit)
 	if d.has("yview"):   # for the tests
@@ -330,6 +355,7 @@ func _process(dt):
 	yaw = lerp_angle(yaw, gy, k); pitch = lerpf(pitch, gp, k); dist = lerpf(dist, gd, k); tgt = tgt.lerp(gt, k); _cam()
 	yd.lamps()
 	if walk: yd.walk_gates(gt)
+	_gdoors(dt)
 	if absf(angle_difference(yaw, gy)) + absf(pitch - gp) + absf(dist - gd) * 0.05 + tgt.distance_to(gt) > 0.002: M.wake = 20
 	M.wake -= 1; Engine.max_fps = 0 if M.wake > 0 else 12
 	if M.wake > 0 or sin(yaw) > -0.3:   # the sea keeps moving

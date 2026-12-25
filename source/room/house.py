@@ -225,7 +225,7 @@ if __name__=='__main__':
             Q=np.array(Q);k=np.arange(0,len(Q),4)[:,None];f=np.concatenate([k+[0,1,2],k+[0,2,3]]);parts.append(dict(n='cap',r=r0,w=7,m='cap',top=yt,v=len(Q),i=int(f.size)));blob+=mesh(Q,np.tile([0,1.,0],(len(Q),1)),f)
     if GLASS:   # panes that show the sky when the house is seen from outside
         Q=[];N_=[]
-        for w,a,b,s_,t,at in GLASS+([(w,p,q,s_,t,at-(.2 if w>1 else -.2)) for w,p,q,s_,t,at in XD]):
+        for w,a,b,s_,t,at in GLASS+([(w,p,q,s_,t,at-(.2 if w>1 else -.2)) for w,p,q,s_,t,at in XD if q-p<4]):
             al=w in(0,2);nn=((0,0,-1.),(-1.,0,0),(0,0,1.),(1.,0,0))[w];c=[((x,y,at) if al else (at,y,x)) for x,y in((a,s_),(b,s_),(b,t),(a,t))];c=np.array(c,float)
             if np.cross(c[1]-c[0],c[2]-c[0])@np.array(nn)<0:c=c[::-1]
             Q+=list(c);N_+=[nn]*4

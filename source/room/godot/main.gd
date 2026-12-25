@@ -11,7 +11,7 @@ const PULL = {"kdraw": [[0.1, 0.43, 0.42, 0.0], [0.43, 0.68, 0.30, 0.0], [0.68, 
 const DAY = [[0.0, Vector3(0.62, 0.57, 0.57), Vector3(0.72, 0.46, 0.25), Vector3(0.92, 0.78, 0.70), Vector3(0.45, 0.25, 0.12), 13.0, 60.0, 1.08], [0.3, Vector3.ONE, Vector3.ONE, Vector3.ONE, Vector3.ZERO, 31.51, 46.8, 1.0],
 	[0.62, Vector3(0.56, 0.43, 0.37), Vector3(0.72, 0.32, 0.12), Vector3(0.80, 0.52, 0.38), Vector3(0.95, 0.36, 0.10), 10.0, 32.0, 1.15], [0.8, Vector3(0.11, 0.13, 0.22), Vector3.ZERO, Vector3(0.13, 0.17, 0.33), Vector3(0.22, 0.09, 0.09), 5.0, 28.0, 1.5], [1.0, Vector3(0.02, 0.027, 0.052), Vector3.ZERO, Vector3(0.010, 0.016, 0.042), Vector3.ZERO, 5.0, 28.0, 1.7]]
 var js_g = null; var cb = null
-var cam: Camera3D; var svp: SubViewport; var scam: Camera3D; var sel_q: MeshInstance3D; var env: Environment
+var cam: Camera3D; var svp: SubViewport; var scam: Camera3D; var sel_q: MeshInstance3D; var cen_q: MeshInstance3D; var env: Environment
 var com = {}                 # shader values every surface shares
 var mats = {}; var tex = {}; var assets = {}; var defs = {}; var mcache = {}; var need = {}
 var stairs = []; var tall = false; var R = {}; var RM = []; var HB = AABB(); var SH = []; var cur = 0; var st = []; var inside = false; var surf = {}; var brush = null; var pin = -1; var auto = []; var vm = "orbit"; var stick = Vector2(); var goal = null; var stuck = 0.0; var ssz = 9.4; var seen_key = ""; var sm_wait = 0.0; var sky: MeshInstance3D
@@ -35,6 +35,7 @@ func _ready():
 	get_viewport().msaa_3d = Viewport.MSAA_4X
 	cam = Camera3D.new(); cam.near = 0.05; cam.far = 80; cam.cull_mask = 5; add_child(cam)
 	var we = WorldEnvironment.new(); env = Environment.new(); env.background_mode = Environment.BG_COLOR; env.background_color = Color("#e9e6e1"); env.tonemap_mode = Environment.TONE_MAPPER_LINEAR; we.environment = env; add_child(we)
+	cen_q = MeshInstance3D.new(); var cq = PlaneMesh.new(); cq.size = Vector2.ONE * 0.72; cen_q.mesh = cq; var cm = ShaderMaterial.new(); cm.shader = load("res://center.gdshader"); cm.render_priority = 6; cen_q.material_override = cm; cen_q.visible = false; add_child(cen_q)
 	sel_q = MeshInstance3D.new(); var q = PlaneMesh.new(); q.size = Vector2.ONE; sel_q.mesh = q; var sm = ShaderMaterial.new(); sm.shader = load("res://sel.gdshader"); sm.render_priority = 20; sel_q.material_override = sm; sel_q.visible = false; sel_q.layers = 4; add_child(sel_q)
 	var g = Gradient.new(); g.set_color(0, Color(0.35, 0.35, 0.35)); g.set_color(1, Color.WHITE); g.add_point(0.45, Color(0.6, 0.6, 0.6)); var gt2 = GradientTexture2D.new(); gt2.gradient = g; gt2.width = 64; gt2.height = 64; gt2.fill = GradientTexture2D.FILL_RADIAL; gt2.fill_from = Vector2(0.5, 0.5); gt2.fill_to = Vector2(1.0, 0.5); blob = gt2
 	if OS.has_feature("web"):
@@ -63,7 +64,7 @@ func emit(n, d): if js_g: js_g.on(n, JSON.stringify(d))
 func buf(k) -> PackedByteArray: return JavaScriptBridge.js_buffer_to_packed_byte_array(js_g.take(int(k)))
 func _js(args):
 	var d = JSON.parse_string(str(args[1])); wake = 30
-	if str(args[0]) in ["turn", "tip", "rot", "straight", "del", "size", "send", "split", "tie"] and items.has(sel) and items[sel].get("pk", false): return
+	if str(args[0]) in ["turn", "tip", "rot", "straight", "del", "size", "send", "split", "tie", "center"] and items.has(sel) and items[sel].get("pk", false): return
 	if strt and strt.yd and strt.yd.h != "" and strt.yd.cmd(str(args[0]), d): return
 	match str(args[0]):
 		"defs":
@@ -105,6 +106,7 @@ func _js(args):
 		"brush": brush = d if d.has("f") else null
 		"pen": pen = d if d.has("k") or d.has("look") else null
 		"open": _open()
+		"center": _center()
 		"pin": _pin(d)
 		"reach": _reach(d)
 		"tapfirst": tap1 = d.on
@@ -262,7 +264,7 @@ func _shell_look():   # put the chosen finish on every wall, floor and ceiling
 		m.set_shader_parameter("rk", d.r); m.set_shader_parameter("nk", 0.35 if d.t == "wall" else 0.8); m.set_shader_parameter("kspec", d.get("ks", 0.35)); m.set_shader_parameter("fuzz", d.fab * 0.6)
 	if hood and hood.up:
 		var o = {}
-		for k in surf: if str(k).begins_with("ext.") or RM.any(func(q): return q.out != null and str(k).begins_with(q.id + ".")): o[k] = surf[k]
+		for k in surf: if str(k).begins_with("ext.") or RM.any(func(q): return q.out != null and str(k).begins_with(q.id + ".")) or str(k).begins_with("garage."): o[k] = surf[k]
 		hood.relook(o)
 	wake = 30
 # ---------- things in the room
@@ -285,6 +287,9 @@ func _dress(it):
 		var nm = a.mats[i]; var main = nm == _main(a.mats, it.id) or (nm.begins_with("@") and not nm.ends_with("!") and _main(a.mats, it.id).begins_with("@")); mi.set_surface_override_material(i, _mat(it.f[nm][0] if it.f.has(nm) and not nm.begins_with("@") else nm, it.f[nm][1] if it.f.has(nm) else it.t if main or (it.id in ["bed", "bedt", "canop"] and nm in ["linen", "velvet"]) else null, it.on)); lf.append(nm.trim_prefix("@").trim_suffix("!") if nm.ends_with("!") else null)
 		if not (mats.has(nm) and mats[nm].has("glass")): solid = true
 	it.mi = mi
+	if _gar(it):   # its own copies, so that it can roll up by itself
+		for i in a.mats.size(): mi.set_surface_override_material(i, mi.get_surface_override_material(i).duplicate())
+		for i in a.mats.size(): mi.get_surface_override_material(i).set_shader_parameter("twos", true)
 	if solid:
 		it.z = _depth(mi, lf)
 		if LAMPS.has(it.id): it.z.layers = 2
@@ -294,6 +299,7 @@ func _dress(it):
 	if a.shw != null:
 		var q = MeshInstance3D.new(); var pm = PlaneMesh.new(); pm.size = Vector2(a.shw[2], a.shw[3]); q.mesh = pm; var m = ShaderMaterial.new(); m.shader = load("res://contact.gdshader"); m.set_shader_parameter("t", a.sh); m.set_shader_parameter("k", 0.92 if solid else 0.4); m.render_priority = 1; q.material_override = m; it.n.add_child(q); it.sh = q
 		var q2 = MeshInstance3D.new(); var pm2 = PlaneMesh.new(); pm2.size = Vector2.ONE; q2.mesh = pm2; var m2 = m.duplicate(); m2.set_shader_parameter("t", blob); q2.material_override = m2; q2.top_level = true; it.n.add_child(q2); it.sh2 = q2
+	if it.has("rl"): _rollmat(it)
 	_place(it); sm_dirty = 2
 func _main(ms, id):
 	if defs[id].has("mm") and defs[id].mm in ms: return defs[id].mm
@@ -476,7 +482,7 @@ func _aim_in(it, sp, o, d, skip):
 		else: p.y = rl.y - ext(it).position.y
 		it.n.position = p; return
 	if it.k == "c":
-		var y = hh.y; var t = (y - o.y) / d.y if d.y > 0.03 else 5.0; var p = o + d * clampf(t, 0.5, 7.0); _place(it); p = _clamp(it, p); p.y = y - ext(it).end.y; it.n.position = p; return
+		var y = hh.y; var t = (y - o.y) / d.y if d.y > 0.03 else 5.0; var p = o + d * clampf(t, 0.5, 7.0); _place(it); p = _clamp(it, p); p.y = y - ext(it).end.y; it.n.position = _to_mid(it, p, 0.3, 0.1); return
 	var h = _hit(o, d, skip, w.get("t", 60.0) + 0.01)
 	if it.k == "w" or (it.k == "h" and w.w < 4 and (h == null or items[h.u].k == "w")):
 		if w.w > 3: 
@@ -618,6 +624,7 @@ func _add_center(id, t):
 	var it = _new(id, t); it.fresh = true; last_wall = -1; var vs = get_viewport().get_visible_rect().size; var y = {"w": 0.42, "c": 0.12}.get(it.k, 0.8) * (1.0 - low); _aim(it, vs * Vector2(0.5 + randf_range(-0.12, 0.12), y))
 	if _lk(it.r): _erase(it.u); return
 	if it.k == "d": it.erase("fresh"); _one_door(it)
+	if it.k == "c" and _side(it.r, 4) and not items.values().any(func(o): return o.u != it.u and o.k == "c" and o.r == it.r and Vector2(o.n.position.x, o.n.position.z).distance_to(_mid(it.r)) < 0.6): it.n.position = _to_mid(it, it.n.position, 1e3, 0.0)   # the first one goes in the middle
 	_select(it.u); emit("drop", {"n": 0}); _changed()
 func _turn(a):
 	var it = items.get(sel)
@@ -741,8 +748,9 @@ func _where():   # lets the page keep its buttons off the selected piece
 		if not cam.is_position_behind(p): var y = cam.unproject_position(p).y; hi = maxf(hi, y); lo = minf(lo, y)
 	emit("where", {"y": hi / px, "t": lo / px})
 func _sel_box():
-	var it = items.get(sel); sel_q.visible = it != null
+	var it = items.get(sel); sel_q.visible = it != null; cen_q.visible = it != null and it.k == "c" and _side(it.r, 4) and vm != "over"
 	if it == null: return
+	if cen_q.visible: var c = _mid(it.r); var o = it.n.position + ext(it).get_center(); cen_q.position = Vector3(c.x, RM[it.r].hi.y - 0.012, c.y); cen_q.material_override.set_shader_parameter("hit", 1.0 if Vector2(o.x, o.z).distance_to(c) < 0.01 else 0.0)
 	var e = ext(it); var m = sel_q.material_override
 	if it.wl >= 0 or it.k == "w":
 		var ax = 0 if it.wl in [0, 2] else 2; var s = Vector2(e.size[ax] + 0.12, e.size.y + 0.12); sel_q.basis = Basis(Vector3.UP, WY[maxi(it.wl, 0)]) * Basis(Vector3.RIGHT, PI / 2) * Basis.from_scale(Vector3(s.x, 1, s.y)); m.set_shader_parameter("sz", s); sel_q.position = it.n.position + e.get_center()
@@ -853,29 +861,31 @@ func _dw(it) -> Variant:   # the doorway this door stands in
 		if int(q.way): continue
 		var al = int(q.wa) in [0, 2]; if Vector2((p.x if al else p.z) - (q.p + q.q) * 0.5, (p.z if al else p.x) - q.at).length() < 0.1 and absf(p.y - RM[int(q.a)].lo.y) < 0.6: return q
 	return null
-func _fits(q) -> int: return 0 if q.q - q.p < 1.3 else 1 if q.q - q.p < 2.5 else 2
+func _gar(it) -> bool: return it.id.begins_with("drga")   # a garage door
+func _fits(q) -> int: return 0 if q.q - q.p < 1.3 else 1 if q.q - q.p < 2.5 else 2 if q.q - q.p < 4.0 else 3
 func _dscale(it) -> Vector3:
 	var q = _dw(it); if q == null: return Vector3.ONE
-	var n = _fits(q); return Vector3((q.q - q.p - 0.01) / [0.92, 1.7, 3.4][n], (q.h - 0.004) / [2.12, 2.45, 2.45][n], 1)
-func _shut(it) -> bool: return it.k == "d" and not it.id.ends_with("_o") and not it.id.begins_with("drgla") and assets.has(it.id)
+	var n = _fits(q); return Vector3((q.q - q.p - 0.01) / [0.92, 1.7, 3.4, 4.7][n], (q.h - 0.004) / [2.12, 2.45, 2.45, 2.2][n], 1)
+func _shut(it) -> bool: return it.k == "d" and not it.id.ends_with("_o") and not it.id.begins_with("drgla") and assets.has(it.id) and it.get("rl", 0.0) < 0.05
 func _hang_door(it, q):
 	var al = int(q.wa) in [0, 2]; var f = [q.a, q.wa, q.b, q.wb]
 	if minf(RM[int(q.a)].hi.x - RM[int(q.a)].lo.x, RM[int(q.a)].hi.z - RM[int(q.a)].lo.z) < 1.8: f = [q.b, q.wb, q.a, q.wa]   # swing into the room, not the hallway
 	it.r = int(f[0]); it.wl = int(f[1]); it.p = 0; it.tip = Basis.IDENTITY; it.yaw = WY[it.wl]; var m = (q.p + q.q) * 0.5; var s = 0.01 if it.wl < 2 else -0.01
 	it.n.position = Vector3(m, RM[it.r].lo.y, q.at + s) if al else Vector3(q.at + s, RM[it.r].lo.y, m)
-	var o = it.id.ends_with("_o"); var b = it.id.trim_suffix("_o").trim_suffix("w").trim_suffix("q"); var id = b + ["", "w", "q"][_fits(q)] + ("_o" if o else "")
+	var o = it.id.ends_with("_o"); var b = it.id.trim_suffix("_o").trim_suffix("w").trim_suffix("q"); var id = b + ["", "w", "q", ""][_fits(q)] + ("_o" if o else "")
 	if id != it.id: _swap_to(it, id)
 	_place(it)
 func _doorway_free(q, but = 0) -> int:   # the door that is already there
 	for u in items: if u != but and items[u].k == "d" and _dw(items[u]) == q: return u
 	return 0
 func _to_door(it, sp):   # the nearest doorway of this room
-	var best = 1e9; var pick = null
+	var best = 1e9; var pick = null; var ga = _gar(it)
 	for ps in 2:
 		for q in R.doors:
+			if ga != (_fits(q) == 3): continue
 			if int(q.way) or (ps == 0 and vm != "over" and int(q.a) != cur and int(q.b) != cur): continue
 			var al = int(q.wa) in [0, 2]; var m = (q.p + q.q) * 0.5; var qy = RM[int(q.a)].lo.y + q.h * 0.5; var c = Vector3(m, qy, q.at) if al else Vector3(q.at, qy, m)
-			if st[int(q.a)] != 1 and st[int(q.b)] != 1: continue
+			if not ga and st[int(q.a)] != 1 and st[int(q.b)] != 1: continue
 			var d = 9e4 + c.distance_to(cam.position) if cam.is_position_behind(c) else cam.unproject_position(c).distance_to(sp)
 			if it.has("fresh") and _doorway_free(q, it.u): d += 5e4
 			if d < best: best = d; pick = q
@@ -889,6 +899,7 @@ func _all_doors():   # the same door in every empty doorway
 	if it == null or it.k != "d": return
 	var n = 0
 	for q in R.doors:
+		if _gar(it) != (_fits(q) == 3): continue
 		if int(q.way) or _doorway_free(q) or _lk(int(q.a)) or _lk(int(q.b)): continue
 		var e = _new(it.id, it.t); e.f = it.f.duplicate(true); _hang_door(e, q); n += 1
 	emit("doors", {"n": n}); _changed()
@@ -896,9 +907,51 @@ func _walk_doors():   # closed doors open as you come up to them, and close behi
 	for u in items:
 		var it = items[u]
 		if it.k != "d": continue
+		if _gar(it):   # measured from the door's whole width, and it takes a moment to roll up
+			var l = Basis(Vector3.UP, -it.yaw) * (gt - it.n.position); var e = absf(l.z) + maxf(0.0, absf(l.x) - 2.2) + absf(l.y - 1.55); var up = it.id.ends_with("_o") or it.get("rd", 0.0) > 0.0
+			if e < 3.0 and not up: auto.append(u); _roll(it, true)
+			elif e > 4.2 and up and u in auto: auto.erase(u); _roll(it, false)
+			continue
 		var p = it.n.position; var d = Vector2(p.x - gt.x, p.z - gt.z).length() + absf(p.y + 1.55 - gt.y)
 		if d < 0.95 and not it.id.ends_with("_o"): auto.append(u); _swap_to(it, it.id + "_o"); emit("opened", {"o": true})
 		elif d > 1.7 and u in auto and it.id.ends_with("_o"): auto.erase(u); _swap_to(it, it.id.trim_suffix("_o")); emit("opened", {"o": false})
+const ROLL = 2.385   # how far a garage door travels
+func _roll(it, up: bool):   # a garage door on its way up along the ceiling, or down again
+	var id = it.id.trim_suffix("_o")
+	if not assets.has(id) or not assets.has(id + "_o"): 
+		_swap_to(it, id + ("_o" if up else "")); emit("opened", {"o": up}); seen_key = ""; sm_dirty = 2; wake = 20
+		if it.get("rs", false): it.erase("rs"); _changed()
+		if sel == it.u: _select(it.u)
+		return
+	it.rl = ROLL if it.id.ends_with("_o") else it.get("rl", 0.0); it.rd = ROLL if up else 0.0
+	if it.id != id: _swap_to(it, id)
+	emit("opened", {"o": up, "g": 1}); seen_key = ""
+func _rolls(dt):
+	for u in items:
+		var it = items[u]
+		if not it.has("rl"): continue
+		it.rl = move_toward(it.rl, it.rd, dt * 1.5); wake = 20
+		if it.rl == it.rd:
+			var up = it.rd > 0.0; it.erase("rl"); it.erase("rd"); _swap_to(it, it.id.trim_suffix("_o") + ("_o" if up else "")); seen_key = ""; sm_dirty = 2
+			if it.get("rs", false): it.erase("rs"); _changed()
+			if sel == u: _select(u)
+		else: _rollmat(it)
+func _rollmat(it):
+	if not it.has("mi") or not is_instance_valid(it.mi): return
+	for i in assets[it.id].mats.size():
+		if not assets[it.id].mats[i] in ["steel", "alu"]: it.mi.get_surface_override_material(i).set_shader_parameter("roll", it.rl)
+	if it.has("z") and is_instance_valid(it.z): it.z.visible = false
+func _mid(r) -> Vector2: return Vector2(RM[r].lo.x + RM[r].hi.x, RM[r].lo.z + RM[r].hi.z) * 0.5   # the middle of a ceiling
+func _to_mid(it, p: Vector3, near: float, line: float) -> Vector3:   # what hangs from the ceiling clicks to its middle, or to a line through it
+	var m = _mid(it.r); var e = ext(it).get_center(); var d = Vector2(p.x + e.x, p.z + e.z) - m
+	if absf(d.x) < near and absf(d.y) < near: return Vector3(m.x - e.x, p.y, m.y - e.z)
+	if absf(d.x) < line: p.x = m.x - e.x
+	if absf(d.y) < line: p.z = m.y - e.z
+	return p
+func _center():
+	var it = items.get(sel)
+	if it == null or it.k != "c" or _lk(it.r) or not _side(it.r, 4): return
+	var p = _to_mid(it, it.n.position, 1e3, 0.0); p.y = RM[it.r].hi.y - ext(it).end.y; it.p = 0; it.n.position = p; sm_dirty = 2; _sel_box(); emit("drop", {"n": 0}); _changed()
 func _tap(sp):
 	var hu = get_meta("hu"); var ry = ray(sp); var w = _walls(ry[0], ry[1])
 	if vm == "ext":
@@ -1172,10 +1225,13 @@ func _see():
 			continue
 		if e.m == "cap": e.n.visible = vm == "over" and c.y > e.top and absf(RM[e.r].lo.y - q0.lo.y) < 0.6; continue
 		e.n.layers = 16 if v == 2 or (v == 1 and (((e.m == "trim" or e.w == 8) and outs[e.r][e.w]) or (e.m == "trim" and e.w == 4 and not inside and vm != "walk"))) else v
+	var gop = {}   # a garage standing open, seen from the street
+	if vm == "ext": for u in items: if _gar(items[u]) and not _shut(items[u]): gop[items[u].r] = true
 	for u in items:
 		var it = items[u]; var v = now[it.r]
+		if _gar(it) and it.has("mi") and is_instance_valid(it.mi): for i in it.mi.get_surface_override_material_count(): it.mi.get_surface_override_material(i).set_shader_parameter("dimx", Vector3(0.36, 0.28, 0.27) if vm == "ext" else Vector3.ONE)   # from the street, the light of the street
 		if vm == "ext":
-			var dq = _dw(it) if it.k == "d" else null; v = int(RM[it.r].out != null or (dq != null and (RM[int(dq.a)].out != null or RM[int(dq.b)].out != null)))
+			var dq = _dw(it) if it.k == "d" else null; v = int(RM[it.r].out != null or gop.has(it.r) or (dq != null and (RM[int(dq.a)].out != null or RM[int(dq.b)].out != null)))
 		if not it.has("wait"): it.n.visible = v > 0
 		var dhide = false
 		if it.k == "d":
@@ -1190,6 +1246,7 @@ func _process(dt):
 	if R.is_empty() or thumb: return
 	var k = 1.0 - exp(-dt * 14.0); yaw = lerpf(yaw, gy, k); pitch = lerpf(pitch, gp, k); dist = lerpf(dist, gd, k)
 	if vm == "walk": _stroll(dt)
+	_rolls(dt)
 	tgt = tgt.lerp(gt, k); _cam()
 	if absf(yaw - gy) + absf(pitch - gp) + absf(dist - gd) + tgt.distance_to(gt) > 0.001: wake = 20
 	sm_wait -= dt
@@ -1515,6 +1572,7 @@ func _pen_up(cancel):
 func _open():
 	var it = items.get(sel)
 	if it == null: return
+	if _gar(it): it.rs = true; auto.erase(it.u); _roll(it, not (it.id.ends_with("_o") or it.get("rd", 0.0) > 0.0)); return
 	var was = it.id.ends_with("_o"); var id = it.id.trim_suffix("_o"); var nx = id if was else id + "_o"
 	if not defs.has(nx): return
 	if PULL.has(id):   # what is in a drawer comes out with it

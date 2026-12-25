@@ -64,6 +64,7 @@ for r in L:
 H9={0:0,1:90,2:180,3:-90}
 def dr(id,x,z,w,t='#7a4a2a'):a(id,x,z,yaw=H9[w],wl=w,t=t)
 dr('drpan',-1.425,5,2,'#5f7a6c');dr('drpan',-2.96,-2.875,1);dr('drpan',-2.96,-.775,1);dr('drpan',3.6,-.325,3) if 0 else None;dr('drgla',.65,-5,0,'#5f7a6c')
+dr('drgar',6.7,5,2,'#5f7a6c')
 Y=-2.7
 dr('drpan',-2.96,-2.975,1);dr('drpan',-2.96,1.55,1)
 def W(r,c,ws=(0,1,2,3)):
@@ -72,6 +73,6 @@ FL=dict(living='w_floor1',dining='w_floor1',kitchen='check',hall='w_floor1',bed=
 for r,f in FL.items():S[r+'.5']=[f,None];S[r+'.4']=['paint','#f3ecdd']
 S['kitchen.5']=['cork',None];S['den.5']=['loop','#b9a88c'];S['guest.5']=S['gcloset.5']=S['den.5']
 W('living','#c7c19a');W('dining','#a85a48' if 0 else '#b88a5a');W('hall','#ece0c4');W('kitchen','#f1e6c8');W('bed',['wleaf','#a9bba9']);W('closet','#ece0c4');W('bath',['subway','#e9e2d4']);W('den','#d9ccb0');W('guest','#a9b99a');W('gcloset','#ece0c4');W('bbath',['square','#c3cbbd']);W('shop',['brickb',None]);W('garage','#e4e0d6')
-S['kitchen.0']=['subway','#c3cbbd'];S['shop.4']=['w_floor3',None];S['porch.5']=['silverd',None];S['porch.4']=['cedar',None];S['deck.5']=['cedar',None]
+S['kitchen.0']=['subway','#c3cbbd'];S['shop.4']=['w_floor3',None];S['porch.5']=['silverd',None];S['porch.4']=['cedar',None];S['deck.5']=['cedar',None];S['drive.5']=S['ext.6']=['concr',None]
 S['ext.0']=['shakes','#5f7a6c'];S['ext.1']=['shakes','#a98d6c'];S['ext.2']=['rslate','#6b5a4a'];S['ext.3']=['brickb',None];S['ext.4']=['paint','#e9dcc0']
 json.dump(dict(i=L,s=S,l=dict(t=.3,b=0,w=0,k=1),settle=True),open('site/start_craft.json','w'));C={e['id'] for e in json.load(open('site/catalog.json'))};K_=json.load(open('site/mats.json'));print(len(L),{x[1] for x in L}-C,{v[0] for v in S.values()}-set(K_)-{'paint'})

@@ -1,6 +1,6 @@
 """The street: the real outsides of the four houses round a cul-de-sac, a showroom at the end, trees, sidewalks; daylight baked -> site/street.bin
 run "python3 house.py <house> --ext" for each house first, then: python3 street.py"""
-import numpy as np,json,struct,zlib,pickle,cv2,sys; from math import pi,sin,cos; from embreex import rtcore_scene as rs; from embreex.mesh_construction import TriangleMesh; from multiprocessing import Pool
+import numpy as np,json,struct,zlib,pickle,cv2,sys; from math import pi,sin,cos,exp; from embreex import rtcore_scene as rs; from embreex.mesh_construction import TriangleMesh; from multiprocessing import Pool
 from shapely.geometry import Point,LineString,Polygon,box; from shapely.ops import unary_union; from shapely import constrained_delaunay_triangles as cdt
 S='/tmp/claude-0/s/865137171667/scratchpad/'; rnd=np.random.default_rng(5); FAST='--fast' in sys.argv
 SUN=np.array([.24,.70,.67]);SUN/=np.linalg.norm(SUN)
@@ -82,12 +82,16 @@ def leaf(w,a,b,lo,hi,at_,mat='doorw',glass=False):   # a front door with panels
         for y0,y1 in((.12,.40),(.45,.92)):
             y0=lo+(hi-lo)*y0;y1=lo+(hi-lo)*y1;bx(c+i*W*.22,(y0+y1)/2,W*.32,y1-y0,.02,-.07);bx(c+i*W*.22,(y0+y1)/2,W*.25,y1-y0-.09,.02,-.06)
     bx(b-.09,lo+1.0,.03,.16,.05,-.05,'brass')
+def garage(d,w,a,b,lo,hi,z):   # behind a garage door: the room itself, for when it stands open
+    frame(w,a,b,lo,hi,z,.14);x0,x1,z0,z1,y,H_=next(q for q in d['rooms'] if q[0]=='garage')[2:8];t=y+H_
+    rect('garage.0',(x0,t,z0),(1,0,0),(0,-1,0),x1-x0,H_,(0,0,1));rect('garage.1',(x0,t,z0),(0,0,1),(0,-1,0),z1-z0,H_,(1,0,0));rect('garage.3',(x1,t,z0),(0,0,1),(0,-1,0),z1-z0,H_,(-1,0,0));rect('garage.2',(x0,t,z1),(1,0,0),(0,-1,0),x1-x0,H_,(0,0,-1),[(a-x0,b-x0,t-hi,H_+.1)])
+    rect('garage.5',(x0,y,z0),(1,0,0),(0,0,1),x1-x0,z1-z0+.08,(0,1,0));rect('garage.4',(x0,t,z0),(1,0,0),(0,0,1),x1-x0,z1-z0,(0,-1,0));leaf(3,-.75,.1,y,y+2.12,x0+.11,'white')
 for h in('vic','craft','villa'):
     d=pickle.load(open(S+f'ext_{h}.pkl','rb'));at(h)
     for p in d['planes']:plane(*p[:9],step=.07)
     for mt,P,N,F in d['trim']:verts(mt,P,N,F,'ext.4' if mt=='ext' else '')
     for g in d['glass']:wpane(*[int(g[0]),*map(float,g[1:])])
-    for w,a,b,lo,hi,z in d['xd']:leaf(w,a,b,lo,hi,z)
+    for w,a,b,lo,hi,z in d['xd']:garage(d,w,a,b,lo,hi,z) if b-a>4 else leaf(w,a,b,lo,hi,z)
     for w,a,b,lo,hi,z in d['xw']:frame(w,a,b,lo,hi,z,.13)
 # the beach house from outside: white walls, big black-framed glass, cedar, wide flat roofs
 at('beach');T=3.35
@@ -148,10 +152,10 @@ curb=road.buffer(.22).difference(road);walkp=road.buffer(3.0).difference(road.bu
 for h in H:
     at(h);x,z=FRONT[h];p=loc((x,0,z));n=np.array([p[0],p[2]]);f=loc((x,0,z+60));L=LineString([n,(f[0],f[2])]);hit=L.intersection(road.buffer(2.2));e=np.array(min(hit.coords,key=lambda c:np.hypot(*(np.array(c)-n))) if hit.geom_type=='LineString' else (n[0],n[1]));wd=1.0 if h=='beach' else 3.2 if h=='show' else .8
     pads.append(LineString([n-(e-n)/np.linalg.norm(e-n)*.7,e]).buffer(wd,cap_style=2));DOOR[h]=[float(p[0]),float(p[2])];y=dict(beach=5.6,vic=13.6,villa=9.6,craft=7.6,show=7.6)[h];c=loc((0,0,0 if h!='show' else 0));LAB[h]=[float(c[0]),y+GY[h],float(c[2])]
-for dh,dx,dz0,dw in(('craft',6.7,5.0,2.45),('vic',-8.75,-1.5,1.6),('beach',-10.35,-1.5,1.6),('villa',-8.85,-1.0,1.6)):   # a driveway for everyone
+for dh,dx,dz0,dw in(('craft',6.7,14.15,2.5),('vic',-8.75,-1.5,1.6),('beach',-10.35,-1.5,1.6),('villa',-8.85,-1.0,1.6)):   # a driveway for everyone
   at(dh);a=loc((dx,0,dz0));b=loc((dx,0,45));L=LineString([(a[0],a[2]),(b[0],b[2])]);e=L.difference(road);e=list(e.geoms)[0] if e.geom_type!='LineString' else e;drives.append(LineString([e.coords[0],np.array(e.coords[-1])+(np.array(e.coords[-1])-np.array(e.coords[0]))*.02]).buffer(dw,cap_style=2))
 cur[:]=['',np.eye(3),np.zeros(3)];curb=curb.difference(unary_union(drives));GR=(-62.,-66.,62.,92.)
-gx=lambda z:-37.4+.9*sin(z*.13)+.5*sin(z*.31+1);gz=lambda x:-.045*max(0.,-40-x)   # where the lawn ends and the sand begins; how the sand falls away to the water
+gx=lambda z:-37.4+.9*sin(z*.13)+.5*sin(z*.31+1);gz=lambda x:-.045*max(0.,-40-x);coast=lambda z:(lambda t:(1-exp(-t/30))*(8*sin(t*.027)+3.2*sin(t*.081+.6)+1.1*sin(t*.23)))(max(0.,-60-z,z-88))   # where the lawn ends and the sand begins; how the sand falls away to the water
 PIER=(-62.,-34.6,5.4,1.0,.30)   # the boardwalk from the beach house: from, to, middle, half width, height
 def flat(mat,g,y,sides=None):
     for t in cdt(g).geoms:
@@ -170,11 +174,11 @@ def flat(mat,g,y,sides=None):
                 verts('curbc',P,[nn]*4,F,local=False,h='')
 FLT={}
 def sand():
-    zs=np.r_[np.linspace(-420,-66,12)[:-1],np.linspace(-66,92,120),np.linspace(92,420,12)[1:]];L=[]
-    f=lambda s,z:gx(np.clip(z,-66,92))+.5-s*(-40.5+90) if 0 else [gx(np.clip(z,-66,92))+.4,-40.,-43.,-46.,-50.,-70.][s]
+    zs=np.r_[np.linspace(-420,-260,12)[:-1],np.linspace(-260,-66,90)[:-1],np.linspace(-66,92,120),np.linspace(92,260,80)[1:],np.linspace(260,420,12)[1:]];L=[]
+    f=lambda s,z:[gx(z)+(.4 if GR[1]<=z<=GR[3] else 0),-40.,-43.,-46.,-50.,-70.][s]
     for a,b in zip(zs[:-1],zs[1:]):
         for s in range(5):
-            q=[(f(s,a),a),(f(s+1,a),a),(f(s+1,b),b),(f(s,b),b)];p=[np.array([x,(gz(x) if s_ else -.012),z]) for (x,z),s_ in zip(q,(s,s+1,s+1,s))]
+            q=[(f(s,a),a),(f(s+1,a),a),(f(s+1,b),b),(f(s,b),b)];p=[np.array([x+coast(z),(gz(x) if s_ else -.012),z]) for (x,z),s_ in zip(q,(s,s+1,s+1,s))]
             for t in((0,1,2),(0,2,3)):
                 c=np.array([p[i] for i in t]);c=c if np.cross(c[1]-c[0],c[2]-c[0])[1]>0 else c[::-1];L.append(c)
     FLT['sand']=L
@@ -182,7 +186,7 @@ def spot(h,x,z,y=0):
     X,Z,a,_=H[h];p=rot(a)@[x,0,z]+[X,0,Z];return [round(float(p[0]),3),round(y+GY[h],3),round(float(p[2]),3)]
 WK_STEP=dict(beach=[(-6.32,-4.52,8.8,9.5),(4.6,6.6,-9.3,-8.6)],vic=[(-1.0,1.2,7.4,8.4),(-1.3,1.3,-11.6,-10.6)],craft=[(-2.5,-.3,7.6,8.6),(-.8,1.0,-9.44,-8.5)],villa=[(-.4,1.6,6.7,7.3),(-1.2,1.2,-9.3,-8.7)])
 EDGE={}   # a gravel strip where each house meets the lawn
-for h,rs_ in dict(beach=[(-8.14,9.14,-8.6,4.4),(-2.9,9.14,4.3,6.0),(-8.1,-2.9,4.3,8.8)],vic=[(-6.2,6.2,-5.2,7.45),(-6.65,6.65,-10.7,-5.1)],craft=[(-6.7,3.8,-5.2,7.7),(3.7,9.8,-1.2,5.2),(-3.5,3.85,-8.6,-5.1)],villa=[(-6.7,6.7,-8.75,6.7),(3.9,6.7,6.6,7.4)],show=[(-11.0,11.0,-8.0,2.2)]).items():
+for h,rs_ in dict(beach=[(-8.14,9.14,-8.6,4.4),(-2.9,9.14,4.3,6.0),(-8.1,-2.9,4.3,8.8)],vic=[(-6.2,6.2,-5.2,7.45),(-6.65,6.65,-10.7,-5.1)],craft=[(-6.7,3.8,-5.2,7.7),(3.7,9.8,-1.2,5.2),(4.06,9.34,5.1,14.2),(-3.5,3.85,-8.6,-5.1)],villa=[(-6.7,6.7,-8.75,6.7),(3.9,6.7,6.6,7.4)],show=[(-11.0,11.0,-8.0,2.2)]).items():
     x,z,a,_=H[h];R=rot(a);g=unary_union([Polygon([(R@[p,0,q])[[0,2]]+[x,z] for p,q in((x0,z0),(x1,z0),(x1,z1),(x0,z1))]) for x0,x1,z0,z1 in rs_]);EDGE[h]=(g,g.buffer(.42,join_style=2).difference(g.buffer(-.3)))
 pv=unary_union([road.buffer(3.0),*pads,*drives]);edge=unary_union([e[1] for e in EDGE.values()]).difference(pv);NOG=unary_union([road.buffer(.25),walkp,*pads,*drives,edge,*[e[0] for e in EDGE.values()]])
 flat('bed',edge,.035,.035);LAWN=Polygon([(gx(z),z) for z in np.linspace(GR[1],GR[3],120)]+[(GR[2],GR[3]),(GR[2],GR[1])]);NOG=unary_union([NOG,box(GR[0],GR[1],GR[2],GR[3]).difference(LAWN)]);flat('lawn',LAWN,0);sand();flat('road',road,.03);flat('curb',curb,.12,.12);flat('walk',walkp.difference(unary_union(drives)),.06);flat('walk',unary_union(pads).difference(road.buffer(3.0)),.055)
@@ -247,8 +251,8 @@ WK=dict(
   low=[(-8.1,4.6,-8.6,-8.48,0,1.05),(6.6,9.1,-8.6,-8.48,0,1.05),(-8.1,-7.98,-8.6,-5.3,0,1.05),(8.98,9.1,-8.6,-5.3,0,1.05),(-8.1,-7.94,4.3,8.8,0,.47),(-8.1,-6.2,8.64,8.8,0,.47),(-4.65,-2.9,8.64,8.8,0,.47),(-3.06,-2.9,5.98,8.8,0,.47),(.1,5.1,6.1,6.6,-.45,.05),(9.34,9.46,6.94,7.06,-.45,3)],path=[(-5.42,8.3),(-3.75,5.02)]),
  vic=dict(body=[(-6.14,6.14,-5.14,5.14),(-5.34,-2.46,5.1,7.04)],flat=[(-2.46,6.2,5.1,7.42),(-6.6,6.6,-10.62,-5.1)],step=[(-.75,.95,7.40,8.32,0,-.75),(-.95,.95,-11.52,-10.6,-.75,0)],
   low=[(-2.46,-.80,7.18,7.32,0,2.8),(1.0,6.14,7.18,7.32,0,2.8),(5.92,6.06,5.1,7.32,0,2.8),(-6.6,-.82,-10.6,-10.36,0,.5),(.82,6.6,-10.6,-10.36,0,.5),(-6.6,-6.36,-10.6,-5.1,0,.5),(6.36,6.6,-10.6,-5.1,0,.5),(-1.2,-.98,-11.6,-10.6,-.75,-.08),(.98,1.2,-11.6,-10.6,-.75,-.08)],path=[(.1,7.0),(.02,6.3)]),
- craft=dict(body=[(-6.64,3.74,-5.14,5.14),(3.7,9.74,-1.14,5.14)],flat=[(-6.64,.9,5.1,7.64),(-3.42,3.76,-8.52,-5.1)],step=[(-2.15,-.65,7.62,8.54,0,-.75),(-.8,1.0,-9.44,-8.5,-.75,0)],
-  low=[(-6.7,-2.19,7.14,7.7,0,2.6),(-.61,.96,7.14,7.7,0,2.6),(-6.6,-6.44,5.1,7.7,0,2.6),(.70,.88,5.1,7.7,0,2.6),(-2.46,-2.16,7.6,8.65,-.75,-.2),(-.64,-.34,7.6,8.65,-.75,-.2),(-3.4,-.8,-8.48,-8.36,0,1.05),(1.0,3.74,-8.48,-8.36,0,1.05),(-3.4,-3.26,-8.5,-5.1,0,1.05),(3.6,3.74,-8.5,-5.1,0,1.05),(-7.2,-6.5,1.9,3.5,-.75,9)],path=[(-1.4,7.2),(-1.42,6.2)]),
+ craft=dict(body=[(-6.64,3.74,-5.14,5.14),(3.7,9.74,-1.14,5.14)],flat=[(-6.64,.9,5.1,7.64),(-3.42,3.76,-8.52,-5.1),(4.2,9.2,5.0,9.62)],step=[(-2.15,-.65,7.62,8.54,0,-.75),(-.8,1.0,-9.44,-8.5,-.75,0),(4.2,9.2,9.6,14.2,0,-.70)],
+  low=[(4.06,4.2,5.1,14.2,-.75,.28),(9.2,9.34,5.1,14.2,-.75,.28),(-6.7,-2.19,7.14,7.7,0,2.6),(-.61,.96,7.14,7.7,0,2.6),(-6.6,-6.44,5.1,7.7,0,2.6),(.70,.88,5.1,7.7,0,2.6),(-2.46,-2.16,7.6,8.65,-.75,-.2),(-.64,-.34,7.6,8.65,-.75,-.2),(-3.4,-.8,-8.48,-8.36,0,1.05),(1.0,3.74,-8.48,-8.36,0,1.05),(-3.4,-3.26,-8.5,-5.1,0,1.05),(3.6,3.74,-8.5,-5.1,0,1.05),(-7.2,-6.5,1.9,3.5,-.75,9)],path=[(-1.4,7.2),(-1.42,6.2)]),
  villa=dict(body=[(-6.64,6.64,-5.14,2.34),(-6.64,-2.76,2.3,6.34),(3.96,6.64,2.3,7.34)],flat=[(-2.76,3.96,2.3,6.74),(-6.66,6.66,-8.74,-5.1)],step=[(-.34,1.54,6.7,7.34,0,-.45),(-1.2,1.2,-9.34,-8.7,-.45,0)],
   low=[(-2.76,-.34,6.5,6.74,0,3),(1.54,3.96,6.5,6.74,0,3)]+[(x-.17,x+.17,-8.70,-8.36,0,3) for x in np.linspace(-6.47,6.47,6)],path=[(.6,6.2),(.65,3.6)]))
 FLR=[[0,0,0,PIER[0]+.3,PIER[1],PIER[2]-PIER[3],PIER[2]+PIER[3],PIER[4],PIER[4]]];SOL+=[['r',0,0,0,PIER[0],-44.2,PIER[2]+q*(PIER[3]+.05)-.05,PIER[2]+q*(PIER[3]+.05)+.05,-1,1.3] for q in(-1,1)]+[['r',0,0,0,PIER[0],PIER[0]+.3,PIER[2]-1,PIER[2]+1,-1,1.3]];BACK={};PATH={};DRS={};OUTR={}
@@ -363,7 +367,7 @@ if __name__=='__main__':
         if X is None:   # corners that are the same become one
             K_=np.c_[(P*2000).round(),(N*100).round(),C//6];_,ix,inv=np.unique(K_,axis=0,return_index=True,return_inverse=True);P,N,C=P[ix],N[ix],C[ix];F=inv.ravel()[F]
         group(*k,'leaf' if X is not None and k[2]!='sign' else 'corner',P,N,F,X,C)
-    def pk(id,h,x,z,t,turn=0):p=spot(h,x,z);return [id,[p[0],.05,p[2]],round(float(H[h][2]*pi/180+turn),4),t]
-    hd['park']=[pk('car_suv','craft',5.45,10.2,'#33533f'),pk('car_classic','vic',-8.75,4.4,'#a3211f'),pk('car_hatch','beach',-10.35,6.2,'#6fa3b5'),pk('car_sedan','villa',-8.85,5.0,'#f3f2ee'),['car_pickup',[2.72,.03,30.5],round(pi,4),'#1f3f73'],['car_minivan',[-2.72,.03,14.5],0,'#8d9196']]
+    def pk(id,h,x,z,t,turn=0,y=.05):p=spot(h,x,z);return [id,[p[0],round(y+.03 if y>.05 else y,3),p[2]],round(float(H[h][2]*pi/180+turn),4),t]
+    hd['park']=[[*pk('car_suv','craft',5.5,11.9,'#33533f',y=.35),round(float(np.arctan2(.7,4.6)),4)],pk('car_classic','vic',-8.75,4.4,'#a3211f'),pk('car_hatch','beach',-10.35,6.2,'#6fa3b5'),pk('car_sedan','villa',-8.85,5.0,'#f3f2ee'),['car_pickup',[2.72,.03,30.5],round(pi,4),'#1f3f73'],['car_minivan',[-2.72,.03,14.5],0,'#8d9196']]
     for h in H:hd['houses'].append(dict(id=h,n=H[h][3],x=H[h][0],z=H[h][1],a=H[h][2]*pi/180,door=DOOR[h],y=GY[h],path=PATH[h],back=BACK.get(h,[]),doors=DRS[h],lab=LAB[h],out=OUTR.get(h,[])))
     j=json.dumps(hd,separators=(',',':')).encode();j+=b' '*(-len(j)%4);z=zlib.compress(struct.pack('<I',len(j))+j+b''.join(blob),9);open('site/h_street.bin','wb').write(z);print('groups',len(hd['groups']),'corners',sum(g['n'] for g in hd['groups']),'faces',sum(g['i'] for g in hd['groups'])//3,'size',len(z))

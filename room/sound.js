@@ -30,6 +30,7 @@
     mat_metal: t => { tone(1750, t, .18, .05, 'triangle'); tone(2930, t, .22, .035); }, mat_wood: t => { tone(420, t, .05, .2, 'triangle', out, 260); noise(t, .02, .14, 1500); },
     pick: (t, p) => { tone(520 + p * 18, t, .06, .13, 'sine', out, 780 + p * 18); }, whoosh: t => noise(t, .24, .13, 500, 1, 'bandpass', 1700),
     boop: (t, p) => tone(330 + p * 34, t, .13, .18, 'sine', out, 480 + p * 34), tick: t => { noise(t, .02, .2, 3800); tone(900, t, .03, .08); }, thunk: t => tone(170, t, .12, .3, 'sine', out, 110),
+    garage: t => { noise(t, 1.6, .16, 170, .8, 'lowpass', 320); for (let i = 0; i < 16; i++) noise(t + i * .1, .035, .07, 1100 + (i % 3) * 250, 2); tone(74, t, 1.5, .10, 'triangle', out, 86); tone(120, t + 1.55, .14, .3, 'sine', out, 70); },
     tape: t => { for (let i = 0; i < 13; i++) noise(t + i * .024, .024, .16 + i * .012, 1700 + i * 170, 2); }, paper: t => { for (let i = 0; i < 9; i++) noise(t + i * .035 + rnd(0, .02), .05, rnd(.08, .2), rnd(2200, 5200), .8); },
     chest: t => { tone(210, t, .3, .07, 'sawtooth', out, 330); bell(note(5), t + .25); bell(note(7), t + .35); bell(note(9), t + .45); }, drop: t => { tone(120, t + .16, .16, .45, 'sine', out, 60); noise(t + .16, .09, .24, 500, .6, 'lowpass'); },
     flatten: t => { noise(t, .18, .3, 900, .7, 'lowpass'); tone(140, t, .14, .3, 'sine', out, 70); }, cloth: (t, p) => { noise(t, .17, .24, 1100 + p * 250, .7); },

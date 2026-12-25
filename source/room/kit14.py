@@ -126,10 +126,13 @@ def cordch():   # lounge chair with a woven cord sling
     [bar7(m,'oak',(-.33,y,z),(.33,y,z),.017,C) for y,z in((.37,.30),(.27,-.30),(.86,-.50))];n=34
     for i in range(n):x=-.285+.57*i/(n-1);bar7(m,'rattan',(x,.385,.30),(x,.29,-.29),.0065,(1.1,1.0,.82),6);bar7(m,'rattan',(x,.31,-.315),(x*.93,.855,-.485),.0065,(1.1,1.0,.82),6)
     B(m,'jute',.57,.005,.60,(0,.332,0),(1.1,1.0,.85),rx=-.157);B(m,'jute',.55,.56,.005,(0,.585,-.405),(1.1,1.0,.85),rx=-.30);return m
-def wishb():   # dining chair, Y back, curved top rail, cord seat
-    m=M();C=TEAK;[T(m,'oak',[(s*.21,0,.20),(s*.205,.25,.195),(s*.20,.45,.185)],.017,10,C,k=4) for s in(-1,1)];[T(m,'oak',[(s*.19,0,-.22),(s*.19,.30,-.20),(s*.21,.52,-.13),(s*.255,.70,.0)],.017,10,C,k=6) for s in(-1,1)];a=np.linspace(-.62*pi,.62*pi,27);T(m,'oak',[(.275*np.sin(t),.715,.03-.265*np.cos(t)) for t in a],.016,10,C)
-    T(m,'oak',[(0,.42,-.19),(0,.54,-.215)],.015,8,C) if 0 else BW(m,'oak',.045,.14,.016,(0,.49,-.20),C,rx=-.10);[T(m,'oak',[(s*.012,.54,-.208),(s*.05,.62,-.222),(s*.085,.705,-.224)],.012,8,C,k=5) for s in(-1,1)];[bar7(m,'oak',p,q,.013,C) for p,q in(((-.2,.42,.185),(.2,.42,.185)),((-.19,.42,-.19),(.19,.42,-.19)),((-.2,.42,.185),(-.19,.42,-.19)),((.2,.42,.185),(.19,.42,-.19)),((-.205,.22,.19),(-.19,.22,-.205)),((.205,.22,.19),(.19,.22,-.205)))]
-    BW(m,'jute',.41,.028,.39,(0,.432,0),(1.05,.95,.76),r=.012,seg=.1);[bar7(m,'rattan',(-.2+.4*i/22,.447,.19),(-.0+(-.2+.4*i/22)*.1,.449,0),.004,(1.1,1.0,.82),5) for i in range(23)];[bar7(m,'rattan',(-.2+.4*i/22,.447,-.19),((-.2+.4*i/22)*.1,.449,0),.004,(1.1,1.0,.82),5) for i in range(23)];return m
+def wishb():   # dining chair: straight posts, three bowed slats, woven cord seat
+    m=M();C=TEAK;[T(m,'oak',[(s*.21,0,.20),(s*.21,.25,.20),(s*.21,.455,.20)],.017,8,C,k=4) for s in(-1,1)];[T(m,'oak',[(s*.19,0,-.23),(s*.19,.42,-.19),(s*.19,.86,-.265)],.017,10,C,k=6) for s in(-1,1)]
+    for y,h,z in((.56,.045,-.205),(.68,.05,-.226),(.80,.06,-.25)):
+        for i in range(8):
+            t0,t1=i/8*2-1,(i+1)/8*2-1;x0,x1=t0*.185,t1*.185;z0,z1=z-.028*(1-t0*t0),z-.028*(1-t1*t1);o=M();BW(o,'oak',np.hypot(x1-x0,z1-z0)+.004,h,.013,(0,0,0),C,r=.003);m.merge(o,((x0+x1)/2,y,(z0+z1)/2),ry=-np.arctan2(z1-z0,x1-x0))
+    [bar7(m,'oak',p,q,.013,C) for p,q in(((-.2,.42,.195),(.2,.42,.195)),((-.19,.42,-.19),(.19,.42,-.19)),((-.2,.42,.195),(-.19,.42,-.19)),((.2,.42,.195),(.19,.42,-.19)),((-.21,.22,.20),(-.19,.22,-.21)),((.21,.22,.20),(.19,.22,-.21)),((-.21,.16,.20),(.21,.16,.20)))]
+    BW(m,'jute',.41,.028,.39,(0,.432,0),(1.05,.95,.76),r=.012,seg=.1);[bar7(m,'rattan',(-.2,.448,-.18+.36*i/26),(.2,.448,-.18+.36*i/26),.004,(1.1,1.0,.82),5) for i in range(27)];return m
 def ovalt():   # oval dining table on two fluted drums
     m=M();C=TEAK;p=oval(1.12,.52,56,p=2.3);gon(m,'oak',p,.715,.75,C);gon(m,'oak',p*.97,.70,.715,tuple(np.array(C)*.85))
     for x in(-.46,.46):cy(m,'oak',.19,.70,(x,0,0),C,n=40);[cy(m,'oak',.021,.69,(x+.19*np.cos(a),.004,.19*np.sin(a)),C,n=8) for a in np.arange(26)*2*pi/26]
@@ -183,7 +186,7 @@ add12('Mediterranean','Lamps',[('irons','Iron candle sconce','light wall hallway
 add12('Mediterranean','Lamps',[('ironf','Standing iron candelabra','light floor candles',ironfl)])
 add12('Mediterranean','Little things',[('oljar','Large terracotta oil jar','urn amphora vase floor clay living',oljar),('oljas','Terracotta oil jar','urn amphora vase clay',O(oljar,k=1))])
 add12('Mediterranean','Wall art',[('plat5','Painted wall plates','majolica ceramic blue yellow kitchen dining',plates3)],'w')
-add12('Beach modern','Seating',[('teaks','Low platform sofa','couch teak linen coastal living',teaks,WHL),('teak2','Low platform loveseat','couch sofa teak linen coastal',O(teaks,w=1.55,n=2),WHL),('cordc','Woven cord lounge chair','armchair teak rope coastal living',cordch),('wishb','Wishbone dining chair','chair oak cord seat danish coastal',wishb,BWC),('dbech','Canvas sling chair','striped deck chair coastal',dbeach,['#ffffff','#e6c36a','#c8653f','#8f9a8b'])])
+add12('Beach modern','Seating',[('teaks','Low platform sofa','couch teak linen coastal living',teaks,WHL),('teak2','Low platform loveseat','couch sofa teak linen coastal',O(teaks,w=1.55,n=2),WHL),('cordc','Woven cord lounge chair','armchair teak rope coastal living',cordch),('wishb','Cord-seat dining chair','chair oak woven slat back coastal',wishb,BWC),('dbech','Canvas sling chair','striped deck chair coastal',dbeach,['#ffffff','#e6c36a','#c8653f','#8f9a8b'])])
 add12('Beach modern','Tables',[('ovalt','Oval fluted dining table','oak coastal pedestal',ovalt,BWC),('plcof','Plaster coffee table','round white sculptural coastal living',plcof,['#ffffff','#d8c7ae','#9aa39b']),('cornt','Curved night table','nightstand bedside oak bedroom coastal',cornt,BWC)])
 add12('Beach modern','Storage',[('canes','Cane sideboard','tv stand credenza cabinet rattan oak coastal living dining',canesb,BWC)])
 add12('Beach modern','Beds',[('caneb','Cane platform bed','queen bedroom sleep rattan oak coastal',canebd,FA)])
