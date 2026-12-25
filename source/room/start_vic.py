@@ -18,9 +18,9 @@ F='#f4f2ec';B='#7f927f'
 
 W0,W1,W2,W3=0,90,180,-90   # facing away from each wall
 # parlor
-a('rugpr',-3.6,2.75,yaw=0);a('csofa',-3.9,1.42);a('carm',-5.15,2.3,yaw=70);a('wingc',-2.2,2.4,yaw=-62,t='#7d3f4a');a('coffo',-3.75,2.75);a('teas2',-3.55,2.7,.53);a('teapo',-3.9,2.8,.53);a('books',-4.2,2.6,.53,20)
+a('rugpr',-3.6,3.1,yaw=0);a('csofa',-3.9,2.0);a('carm',-5.15,3.75,yaw=110);a('wingc',-1.95,-1.8,yaw=-60,t='#7d3f4a');a('coffo',-3.75,3.3);a('teas2',-3.55,3.25,.53);a('teapo',-3.9,3.35,.53);a('books',-4.2,3.15,.53,20)
 a('parlor',-1.72,1.85,yaw=W3);a('pstool',-2.4,1.85) if 0 else None;f=a('firepl',-5.72,2.92,yaw=W1);on(f,-.45,1.15,.0,'brcan');on(f,.45,1.15,.0,'brcan');on(f,0,1.15,0,'mantc');a('mirg',-6,2.92,2.0,W1,wl=1)
-a('sidet',-5.55,1.35);a('tiff',-5.55,1.35,.53);a('grcl',-1.65,2.78,yaw=W3);a('chan3',-3.66,2.95,3.05);a('panth',-5.6,4.6);a('curtv',-6,2.0,1.3,W1,'#7d3f4a',1) if 0 else None;a('paint1',-1.9,.9,1.75,W0,wl=0);a('pillin',-4.4,1.45,.5,8,'#7d3f4a');a('pillin',-3.4,1.45,.5,-8,'#c9962e')
+a('sidet',-5.55,1.35);a('tiff',-5.55,1.35,.53);a('grcl',-1.65,2.78,yaw=W3);a('chan3',-3.66,2.95,3.05);a('panth',-5.6,4.6);a('curtv',-6,2.0,1.3,W1,'#7d3f4a',1) if 0 else None;a('paint1',-1.9,.9,1.75,W0,wl=0);a('pillin',-4.4,2.03,.5,8,'#7d3f4a');a('pillin',-3.4,2.03,.5,-8,'#c9962e')
 # bay window
 a('chaise',-3.9,6.1,yaw=0) if 0 else a('smtab',-3.9,6.25);a('pfern',-3.9,6.25,.54);a('wst1',-4.85,6.3) if 0 else a('ottoman',-4.75,5.85,yaw=20);a('panth',-3.0,6.45)
 # library
