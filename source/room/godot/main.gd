@@ -81,7 +81,6 @@ func _js(args):
 		"pen": pen = d if d.has("k") or d.has("look") else null
 		"open": _open()
 		"pin": _pin(d)
-		"reach": _reach()
 		"tapfirst": tap1 = d.on
 		"size": _resize(d.id)
 		"send": _send(int(d.r))
@@ -874,7 +873,7 @@ func _tap(sp):
 	if vm == "over": _hop(w.r if not w.has("miss") else cur); return
 	if pen != null: return
 	if brush != null: _paint(sp); return
-	if vm == "walk" and not hu and not sel and w.w == 5 and not w.has("miss"): goal = _path(gt, w.p); stuck = 0.0; emit("goal", {}); return
+	if vm == "walk" and not hu and not sel and w.w == 5 and not w.has("miss"): goal = w.p; stuck = 0.0; emit("goal", {}); return
 	if hu and items.has(hu) and _lk(items[hu].r): _select(0); return
 	if get_meta("far", 0) and items.has(get_meta("far")): emit("far", {"r": items[get_meta("far")].r})
 	_select(hu)
@@ -888,7 +887,7 @@ func _hop(i):
 	if vm == "walk":
 		cur = i; gt = (RM[i].lo + RM[i].hi) * 0.5; gt.y = RM[i].lo.y + 1.55; gy = RM[i].yaw; gp = 0.0; gd = 0.02; var f = Vector3(sin(gy), 0, cos(gy)); gt = _step(gt, f * 1.2); var nr = RM[i].hi.z - RM[i].lo.z < 1.8
 		if nr: gy = PI / 2; gt.x = RM[i].hi.x - 1.2; gt.z = (RM[i].lo.z + RM[i].hi.z) * 0.5   # a hallway: look down its length
-		gt = Vector3(clampf(gt.x, RM[i].lo.x + 0.3, RM[i].hi.x - 0.3), RM[i].lo.y + 1.55, clampf(gt.z, RM[i].lo.z + 0.3, RM[i].hi.z - 0.3)); gt = _clear(gt)
+		gt = Vector3(clampf(gt.x, RM[i].lo.x + 0.3, RM[i].hi.x - 0.3), RM[i].lo.y + 1.55, clampf(gt.z, RM[i].lo.z + 0.3, RM[i].hi.z - 0.3))
 	else: _frame(i)
 	yaw = gy; pitch = gp; dist = gd; tgt = gt; seen_key = ""; sm_dirty = 3; wake = 30; emit("mode", {"m": vm}); emit("room", {"r": cur})
 func _story() -> AABB:   # the floor you are on
@@ -919,7 +918,7 @@ func _paint_ext(ry):
 func _walk(on):
 	_select(0); goal = null; stick = Vector2()
 	if on:
-		var c = RM[cur]; var p = Vector3(clampf(cam.position.x, c.lo.x + 0.4, c.hi.x - 0.4), c.lo.y + 1.55, clampf(cam.position.z, c.lo.z + 0.4, c.hi.z - 0.4)); vm = "walk"; gt = _clear(p); gd = 0.02; gp = 0.05; tgt = cam.position; dist = 0.02; pitch = clampf(pitch, -1.0, 1.0)
+		var c = RM[cur]; var p = Vector3(clampf(cam.position.x, c.lo.x + 0.4, c.hi.x - 0.4), c.lo.y + 1.55, clampf(cam.position.z, c.lo.z + 0.4, c.hi.z - 0.4)); vm = "walk"; gt = p; gd = 0.02; gp = 0.05; tgt = cam.position; dist = 0.02; pitch = clampf(pitch, -1.0, 1.0)
 	else: vm = "orbit"; var y = gy; _frame(cur); gy = y; tgt = gt; dist = minf(gd, 2.0)
 	emit("mode", {"m": vm})
 func _foot(p) -> Variant:   # the floor to stand on here, no more than a step up or down: rooms, the doorways between them, and stairs
@@ -940,100 +939,19 @@ func _foot(p) -> Variant:   # the floor to stand on here, no more than a step up
 	var b = null
 	for v in c: if absf(v - y) < 0.42 and (b == null or absf(v - y) < absf(b - y)): b = v
 	return b
-const CELL = 0.08
-func _solid(it, fy) -> Variant:   # where a piece is in the way of someone walking on a floor at this height, as cells in its own frame; null when they can walk over it, step across it or pass under it
-	if it.k == "d" or it.has("wait") or it.has("settle") or not assets.has(it.id) or it.id in ["curt", "curtv"]: return null
-	var y = it.n.position.y - fy; var e = ext(it); var b0 = y + e.position.y; var b1 = y + e.end.y
-	if b1 < 0.13 or b0 > 1.62: return null   # rugs and mats; lamps and shelves overhead
-	if b1 < 0.36 and maxf(e.size.x, e.size.z) < 0.55: return null   # shoes, balls, books: step over
-	var key = [it.id, snappedf(y, 0.04), it.tip]
-	if it.get("wk") == key: return it.wc
-	var c = {}; var F = assets[it.id].mesh.get_faces(); var b = it.tip; var lo = 0.13 - y; var hi = 1.62 - y; var upright = b.is_equal_approx(Basis.IDENTITY)
-	for i in range(0, F.size(), 3):
-		var p = F[i]; var q = F[i + 1]; var t = F[i + 2]
-		if not upright: p = b * p; q = b * q; t = b * t
-		if (p.y < lo and q.y < lo and t.y < lo) or (p.y > hi and q.y > hi and t.y > hi): continue
-		var u = q - p; var v = t - p; var n = clampi(ceili(maxf(maxf(u.length_squared(), v.length_squared()), (t - q).length_squared()) ** 0.5 / CELL), 1, 40)
-		for a in n + 1:
-			for d in n + 1 - a:
-				var o = p + u * (float(a) / n) + v * (float(d) / n)
-				if o.y >= lo and o.y <= hi: c[Vector2i(floori(o.x / CELL), floori(o.z / CELL))] = true
-	it.wk = key; it.wc = c; return c
-func _bump(p) -> int:   # how much furniture is where someone at p would stand
-	var n = 0; var fy = p.y - 1.55
-	for u in items:
-		var it = items[u]; var o = it.n.position; var e = ext(it)
-		if p.x < o.x + e.position.x - 0.2 or p.x > o.x + e.end.x + 0.2 or p.z < o.z + e.position.z - 0.2 or p.z > o.z + e.end.z + 0.2: continue
-		var c = _solid(it, fy)
-		if c == null or c.is_empty(): continue
-		var q = Basis(Vector3.UP, -it.yaw) * (p - o); var ix = floori(q.x / CELL); var iz = floori(q.z / CELL)
-		for a in range(-3, 4):
-			for b in range(-3, 4):
-				if c.has(Vector2i(ix + a, iz + b)) and Vector2((ix + a + 0.5) * CELL - q.x, (iz + b + 0.5) * CELL - q.z).length_squared() < 0.0324: n += 1
-	return n
 func _step(p, v):
-	var here = _bump(p); var w = v.length()
-	for a in [v, v.rotated(Vector3.UP, 0.7) * 0.8, v.rotated(Vector3.UP, -0.7) * 0.8, Vector3(v.x, 0, 0), Vector3(0, 0, v.z), v.rotated(Vector3.UP, 1.3) * 0.5, v.rotated(Vector3.UP, -1.3) * 0.5]:
-		if a.length() < w * 0.05: continue
-		var f = _foot(p + a)
-		if f == null: continue
-		var o = p + a; o.y = f + 1.55
-		if _bump(o) <= (here if here == 0 else here - (0 if a == v else 1)): return o   # if something was put down on top of you, you can still get out
+	for a in [v, Vector3(v.x, 0, 0), Vector3(0, 0, v.z)]:
+		if a.length() < 0.0001: continue
+		var f = _foot(p + a); if f != null: var o = p + a; o.y = f + 1.55; return o
 	return p
-func _clear(p) -> Vector3:   # the nearest spot with nothing in it, and with room to walk away from it
-	if _bump(p) == 0 and _path(p, null, 45).size() >= 45: return p
-	for k in range(1, 17):
-		for a in 12:
-			var o = p + Vector3(sin(a * TAU / 12), 0, cos(a * TAU / 12)) * k * 0.25; var f = _foot(o)
-			if f != null and absf(f + 1.55 - p.y) < 0.1 and _near(o - Vector3(0, 1.0, 0)) == cur and _bump(o) == 0:
-				o.y = f + 1.55
-				if _path(o, null, 45).size() >= 45: return o
-	return p
-func _path(a, g, cap = 1500) -> Array:   # a way round the furniture from a to g, or as near as it gets; with no g, everywhere that can be reached
-	var S = 0.2; var all = g == null
-	if not all:   # straight there if nothing is in the way
-		var n = ceili((g - a).length() / 0.12); var o = a; var free = true
-		for i in range(1, n + 1):
-			var p = a.lerp(g, float(i) / n); p.y = o.y; var f = _foot(p)
-			if f == null: free = false; break
-			p.y = f + 1.55
-			if _bump(p) > 0: free = false; break
-			o = p
-		if free: return [g]
-	var came = {Vector2i.ZERO: null}; var at = {Vector2i.ZERO: a}; var cost = {Vector2i.ZERO: 0.0}; var open = [[0.0, Vector2i.ZERO]]; var near = Vector2i.ZERO; var nd = 1e9; var seen = 0
-	while open.size() and seen < cap:
-		var k = open.pop_back()[1]; seen += 1; var p = at[k]
-		if not all:
-			var d = Vector2(p.x - g.x, p.z - g.z).length() + absf(p.y - 1.55 - g.y)
-			if d < nd: nd = d; near = k
-			if d < S * 0.75: break
-		for m in [Vector2i(1, 0), Vector2i(-1, 0), Vector2i(0, 1), Vector2i(0, -1), Vector2i(1, 1), Vector2i(1, -1), Vector2i(-1, 1), Vector2i(-1, -1)]:
-			var c = k + m
-			if cost.has(c) and cost[c] <= cost[k] + m.length() * S + 0.001 and not (all and absf(at[c].y - p.y) > 0.5): continue
-			var o = Vector3(a.x + c.x * S, p.y, a.z + c.y * S); var f = _foot(o)
-			if f == null: continue
-			o.y = f + 1.55
-			if _bump(o) > 0: continue
-			came[c] = k; at[c] = o; cost[c] = cost[k] + m.length() * S; var h = cost[c] + (0.0 if all else Vector2(o.x - g.x, o.z - g.z).length() * 1.2)
-			open.insert(open.bsearch_custom([h, c], func(x, y): return x[0] > y[0]), [h, c])
-	if all: return at.values()
-	var L = []; var k = near
-	while k != null and k != Vector2i.ZERO: L.push_front(at[k]); k = came[k]
-	if nd < S and L.size(): L[-1] = g if _bump(Vector3(g.x, L[-1].y, g.z)) == 0 else L[-1]
-	return L
 func _stroll(dt):
 	var v = Vector3.ZERO; var q = stick
 	if q.length() > 0.05: goal = null; v = (Vector3(cos(yaw), 0, -sin(yaw)) * q.x + Vector3(sin(yaw), 0, cos(yaw)) * q.y).limit_length(1.0) * 2.4 * dt
 	elif goal != null:
-		var left = 2.6 * dt
-		while goal.size() and Vector2(goal[0].x - gt.x, goal[0].z - gt.z).length() < 0.06: goal.pop_front()
-		if goal.is_empty() or stuck > 0.35: goal = null; emit("goal", {"done": 1})
-		else: var g = goal[0] - gt; g.y = 0; v = g.normalized() * minf(left, g.length())
+		var g = goal - gt; g.y = 0
+		if g.length() < 0.06 or stuck > 0.35: goal = null; emit("goal", {"done": 1})
+		else: v = g.normalized() * minf(2.6 * dt, g.length())
 	if v.length() > 0.0: var p = _step(gt, v); stuck = 0.0 if p.distance_to(gt) > v.length() * 0.2 else stuck + dt; gt = p; wake = 30; _walk_doors()
-func _reach():   # for the tests: which rooms can be walked to from here
-	var rs = {}; var cl = 0
-	for o in _path(gt, null, 9000): rs[_near(o - Vector3(0, 1.0, 0))] = true; cl += 1
-	emit("reach", {"ids": RM.map(func(q): return q.id), "r": rs.keys(), "n": cl, "bump": _bump(gt)})
 func _at(): return {"r": cur, "y": tgt.y, "x": (tgt if vm == "walk" else cam.position).x, "z": (tgt if vm == "walk" else cam.position).z, "yaw": yaw, "m": vm}
 func _cam():
 	var vs = get_viewport().get_visible_rect().size; var asp = vs.x / maxf(vs.y, 1.0); cam.fov = clampf(rad_to_deg(2.0 * atan(tan(deg_to_rad(33.0)) / maxf(asp, 0.62))), 42.0, 74.0)
@@ -1056,7 +974,9 @@ func _thru(i, rect, path, out):   # rooms you can see through the open doorways
 		if behind == 4: continue
 		if behind: lo = rect.position; hi = rect.end
 		var z = Rect2(lo, hi - lo).intersection(rect)
-		if shut.size() and q.size() < 7 and shut.any(func(p): return Vector2((p.x if al else p.z) - (q[1] + q[2]) * 0.5, (p.z if al else p.x) - at).length() < 0.2): continue   # a closed door
+		if shut.size() and q.size() < 7 and shut.any(func(p): return absf(p.y - RM[i].lo.y) < 0.6 and Vector2((p.x if al else p.z) - (q[1] + q[2]) * 0.5, (p.z if al else p.x) - at).length() < 0.2 and (vm != "walk" or Vector2(p.x - cam.position.x, p.z - cam.position.z).length() > 1.3)):
+			if z.size.x > 0.0 and z.size.y > 0.0: edge[int(q[4])] = true
+			continue   # a closed door: only the bare room behind it, for the cracks around the door
 		if z.size.x > 0.004 and z.size.y > 0.004 and path.size() < 6: _thru(q[4], z, path + [q[4]], out)
 	for q in RM[i].wells:   # up or down the stairs
 		if q[5] in path or path.size() > 5: continue
@@ -1077,7 +997,9 @@ func _blocks(it, o) -> bool:   # tall things against a wall that is out of the w
 	var e = ext(it); if e.size.y < 1.15 or e.size.x * e.size.z < 0.1: return false
 	var p = it.n.position; var l = RM[it.r].lo; var h = RM[it.r].hi
 	return (o[0] and p.z + e.position.z - l.z < 0.3) or (o[1] and p.x + e.position.x - l.x < 0.3) or (o[2] and h.z - p.z - e.end.z < 0.3) or (o[3] and h.x - p.x - e.end.x < 0.3)
+var edge = {}   # rooms behind closed doors
 func _see():
+	edge = {}
 	var c = cam.position; var q0 = RM[cur]; inside = not vm in ["over", "ext"] and c.x > q0.lo.x and c.x < q0.hi.x and c.z > q0.lo.z and c.z < q0.hi.z and c.y < q0.hi.y and c.y > q0.lo.y; var n = RM.size(); var now = []; now.resize(n); now.fill(1)
 	if tall and vm == "over": for i in n: now[i] = int(absf(RM[i].lo.y - q0.lo.y) < 0.6)
 	if n > 1 and not vm in ["over", "ext"]:
@@ -1104,13 +1026,13 @@ func _see():
 		if not inside and not vm in ["walk", "ext"]: o[0] = c.z < l.z; o[1] = c.x < l.x; o[2] = c.z > h.z; o[3] = c.x > h.x; o[4] = c.y > h.y
 		o[8] = vm == "over" or not (inside or vm == "walk" or (i == cur and RM[i].out != null and not o[int(RM[i].out[0])] and c.y < h.y - 0.1))
 		outs.append(o); hides.append(now[i])
-	var key = vm + str(hides) + str(outs) + str(items.size()) + str(need.size()) + str(inside) + str(cur) + ("w" if sel else "")
+	var key = vm + str(hides) + str(edge.keys()) + str(outs) + str(items.size()) + str(need.size()) + str(inside) + str(cur) + ("w" if sel else "")
 	var km = sky.material_override; km.set_shader_parameter("ins", inside or vm in ["walk", "ext"] or (q0.out != null and vm != "over")); km.set_shader_parameter("blo", q0.lo); km.set_shader_parameter("bhi", q0.hi)
 	if key == seen_key and sm_dirty == 0: return
 	if now != st: st = now; sm_dirty = maxi(sm_dirty, 2)
 	seen_key = key; var xon = inside or vm == "walk" or (q0.out != null and vm == "orbit" and not outs[cur][int(q0.out[0])])
 	for e in SH:
-		var v = now[e.r]
+		var v = now[e.r] if now[e.r] or not edge.has(e.r) else 1
 		if e.x or vm == "ext":
 			e.n.layers = 1 if (e.x and (vm == "ext" or (e.m != "pane" and xon))) or (not e.x and vm == "ext" and RM[e.r].out != null and e.m != "cap") else 16
 			if e.m in ["cap", "pane"]: e.n.visible = vm == "ext" and e.m == "pane"
