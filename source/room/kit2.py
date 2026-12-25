@@ -404,3 +404,4 @@ def canrack():
     return m
 exec(open('kit3.py').read())
 exec(open(__file__.replace('kit2.py','kit4.py')).read());KIT2=[k for k in KIT2 if k[0] not in('piano','bagel')]+KIT4
+exec(open(__file__.replace('kit2.py','kit5.py')).read());KIT2+=KIT5

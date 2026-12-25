@@ -39,10 +39,10 @@ w=a('wardr',-5.82,1.9,yaw=-90,t=F);a('shoer',-7.82,1.95,yaw=90);a('pouf',-6.95,2
 # bathroom
 v=a('vanity',-5.1,1.95,yaw=90,t='#5d7c93');a('mirw',-5.38,1.95,1.55,90,wl=1);on(v,-.42,.86,0,'pump',t='#efece6');on(v,.42,.86,0,'towelr',t='#efece6');on(v,.45,.98,0,'candle');a('tub',-4.15,3.7,yaw=180);a('toilet',-3.27,2.45,yaw=-90);a('tp',-3.1,2.02);a('towbar',-2.9,3.05,1.25,-90,wl=3);a('panth',-5.05,3.75);a('basket',-3.2,.4);a('towelr',-3.2,.4,.2,t='#8fa39a');a('globe',-4.1,2.0,2.85);a('rugr',-4.2,2.0,t='#eee6d8')
 # entry
-b=a('bench',-2.57,2.75,yaw=90);h=a('hooks',-2.78,2.75,1.65,90,wl=1);on(b,.05,.45,0,'tote');on(b,-.3,.18,0,'boots');on(b,.35,.18,0,'cbin');o=a('booklow',-.4,1.35,yaw=-90);on(o,.3,.77,0,'tlamp',t='#efece6');on(o,-.35,.77,0,'tray');on(o,-.35,.81,.0,'cards');on(o,0,.77,0,'v5');a('mirr',-.2,1.35,1.6,-90,wl=3);a('rugj',-1.5,2.35,yaw=90);a('pclimb',-.55,3.85);a('globe',-1.5,3.4,2.85)
+b=a('bench',-2.57,1.45,yaw=90);h=a('hooks',-2.78,1.45,1.65,90,wl=1);on(b,.05,.45,0,'tote');on(b,-.3,.18,0,'boots');on(b,.35,.18,0,'cbin');o=a('booklow',-.4,1.35,yaw=-90);on(o,.3,.77,0,'tlamp',t='#efece6');on(o,-.35,.77,0,'tray');on(o,-.35,.81,.0,'cards');on(o,0,.77,0,'v5');a('mirr',-.2,1.35,1.6,-90,wl=3);a('rugj',-1.5,2.35,yaw=90);a('pclimb',-.55,3.85);a('globe',-1.5,3.4,2.85)
 # bedroom two
 a('rugr',2.75,2.35,t='#c9a7a0');a('bedt',1.15,1.28,t='#c79a96');n=a('ntable',.22,.36,t='#ffffff');on(n,0,.55,0,'tlamp',t='#efece6');d=a('desk',4.56,2.75,yaw=-90);on(d,-.05,.76,.02,'lap');on(d,.45,.76,-.05,'dlamp');on(d,-.45,.76,-.1,'pens');on(d,-.5,.76,.12,'noteb');a('egg',3.75,2.75,yaw=90);k=a('booktall',2.45,.3,t='#ffffff');on(k,-.2,.08,0,'cbinl');on(k,.2,.08,0,'cbins');on(k,-.1,.46,0,'bookr');on(k,.25,.46,0,'ency');on(k,-.2,.85,0,'boom');on(k,-.2,1.25,0,'books');on(k,.2,1.25,0,'horse');on(k,0,1.64,0,'bookr2')
-a('peg',3.75,.12,1.5,0,wl=0);a('uke',3.3,.4,yaw=20);a('fball',3.9,.6);a('frame_hills',-.08,1.5,1.6,90,wl=1);a('frame_tree',-.08,.85,1.6,90,wl=1);a('tee',2.2,2.6,yaw=30);a('jeans',2.7,3.1,yaw=-40);a('sweat',3.0,2.0,yaw=70);a('pouf',.6,3.65,t='#eee6d8');a('phones',1.5,3.2);a('pillin',1.2,.8,.7,0,'#efece6');a('fanbl',2.4,2.3,2.85);a('monit',4.68,2.45,.76,-90);a('strings',2.4,.12,2.45,0,wl=0);a('bear',1.0,.5,.75,20)
+a('peg',3.4,.12,1.5,0,wl=0);a('uke',3.15,.4,yaw=20);a('fball',3.6,.5);a('frame_hills',-.08,1.5,1.6,90,wl=1);a('frame_tree',-.08,.85,1.6,90,wl=1);a('tee',2.2,2.6,yaw=30);a('jeans',2.7,3.1,yaw=-40);a('sweat',3.0,2.0,yaw=70);a('pouf',.6,3.65,t='#eee6d8');a('phones',1.5,3.2);a('pillin',1.2,.8,.7,0,'#efece6');a('fanbl',2.4,2.3,2.85);a('monit',4.68,2.45,.76,-90);a('strings',2.4,.12,2.45,0,wl=0);a('bear',1.0,.5,.75,20)
 # laundry and pantry
 a('washer',6.3,3.88,yaw=180);a('dryer',6.92,3.88,yaw=180);k=a('kbase2',7.68,3.88,yaw=180,t='#5d7c93');on(k,-.2,.9,0,'towel');on(k,.25,.9,0,'cbin');a('clean',6.3,3.85,.86);a('hamper',8.65,3.8);pt=a('pantry_o',8.68,.68,yaw=-90,t='#5d7c93')
 p=a('pshelf',5.24,2.95,yaw=90)
@@ -50,7 +50,23 @@ for y,l in((.13,('pcrate','pcrate2')),(.52,('cbinl','cbinl')),(.91,('jarp','jarc
     for i,id in enumerate(l):on(p,-.5+(i+.5)*1.0/len(l),y,0,id)
 on(p,.35,1.69,0,'pota');a('globe',7.0,2.2,2.85);a('steelsh',8.65,2.3,yaw=-90)
 shelf(pt,.519,-.04,'flour sugar riceb pancm',.72);shelf(pt,.859,-.04,'cansn cansb cansv',.7);shelf(pt,1.199,-.04,'mac pbut honey pickl popc',.74);shelf(pt,1.539,-.04,'cereal cereal2 chips chips2',.74);shelf(pt,.128,-.04,'papert soda6 spark',.7);shelf(pt,1.879,-.04,'cbinl cbinl',.7)
+for e in L:   # the front rooms stand forward of the hallway
+    if e[3][0]>-2.84 and e[3][2]>.06:e[3][2]+=1.6
+NR0=len(L)
+# hallway
+a('rugj5',1.6,.88);a('rugj5',5.9,.88);c=a('hcons',1.9,.30);on(c,-.4,.815,0,'tlamp',t='#efece6');on(c,.35,.815,0,'v3',t='#8fb8c4');on(c,.0,.815,.03,'bowl');on(c,-.3,.23,0,'basket');on(c,.3,.23,0,'cbinl');a('gallry',1.9,.12,1.62,0,wl=0);a('bench',5.35,.34,yaw=0);a('pillin',5.1,.32,.47,8,'#6d7f92');a('mirr',5.35,.12,1.6,0,wl=0);a('pleaf',8.62,.5);a('ledge',2.6,1.6,1.35,180,wl=2);a('flush',.3,.86,2.85);a('flush',3.4,.86,2.85);a('flush',7.4,.86,2.85);a('sneak',5.6,.34)
+# back deck
+a('osofa3',-3.0,-5.86,yaw=180,t='#efece6');c=a('ocoff',-3.0,-7.05);on(c,0,.38,0,'tray');on(c,.3,.38,.1,'lantn');a('olounge',-4.75,-7.0,yaw=90,t='#6d7f92');a('olounge',-1.25,-7.35,yaw=-90,t='#6d7f92');a('pillin',-3.8,-5.9,.5,175,'#3f6f97');a('hottub',-7.0,-7.4);a('oside',-5.65,-8.1);a('towel',-5.65,-8.1,.46)
+a('slounge',1.2,-7.1,yaw=180,t='#efece6');a('slounge',2.9,-7.1,yaw=180,t='#efece6');a('oside',2.05,-6.7);a('umbb',2.05,-7.3,t='#4f95a3');a('surfb',2.9,-5.5,yaw=180,t='#8fb8c4');a('grill',3.75,-5.75,yaw=180);d=a('odine',7.6,-7.0,yaw=90)
+for x,y in((6.9,90),(8.3,-90)):
+    for z in(-7.5,-6.6):a('ochair',x,z,yaw=y,t='#efece6')
+on(d,0,.74,0,'v2',t='#c9a08c');on(d,.55,.74,.0,'plates',t='#efece6');on(d,-.55,.74,.0,'bowl');a('fbox2',-1.0,-8.2);a('fboxl',3.7,-8.2);a('boxball',8.6,-5.75);a('boxball',-7.75,-5.75);a('cooler',4.7,-5.7,yaw=180,t='#8fb8c4')
+# front patio
+a('firep',-5.55,6.75)
+for x,z,y,t in((-6.95,6.35,72,'#f4f2ec'),(-6.6,7.85,140,'#8fb8c4'),(-4.5,7.95,-140,'#f4f2ec'),(-4.05,6.5,-82,'#8fb8c4')):a('adir',x,z,yaw=y,t=t)
+a('raisedb',-7.35,5.0);a('obench',-4.7,4.62);a('topiary',-3.2,5.82);a('birdb',-7.45,8.15);a('fbox',-3.95,8.35);a('spole',-5.5,8.45)
 W=lambda r,c,ws=(0,1,2,3):[S.__setitem__(f'{r}.{w}',['paint',c] if isinstance(c,str) else c) for w in ws]
 for r in('living','kitchen','bed','closet','bath','hall','teen','laundry'):W(r,'#f3f0e9');S[r+'.4']=['paint','#f7f6f3'];S[r+'.5']=OAK
 S['kitchen.2']=['stack','#ffffff'];S['kitchen.0']=['stack','#ffffff'];S['bed.1']=['paint','#b9ccd3'];S['closet.5']=['loop','#cfc6b8'];S['closet.2']=['grass','#e6dfd2'];S['bath.5']=['hexa','#ffffff'];W('bath',['zellige','#8fb6c9'],(1,2));S['hall.1']=['shiplap','#ffffff'];S['hall.3']=['shiplap','#ffffff'];S['teen.0']=['wcoralr',None];S['laundry.5']=['check',None];S['laundry.0']=['wscal','#c9d8de'];S['living.1']=['slats',None]
-json.dump(dict(i=L,s=S,l=dict(t=.3,b=0,w=0,k=1),settle=True),open('site/start_beach.json','w'));print(len(L),len({x[1] for x in L}))
+W('hway','#f3f0e9');S['hway.2']=['shiplap','#ffffff'];S['hway.4']=['paint','#f7f6f3'];S['hway.5']=OAK;S['deck.2']=['shiplap','#ffffff'];S['deck.5']=['cedar',None];S['patio.0']=S['patio.3']=['shiplap','#ffffff'];S['patio.5']=['cobble',None]
+json.dump(dict(nr=[e[0] for e in L[NR0:]],i=L,s=S,l=dict(t=.3,b=0,w=0,k=1),settle=True),open('site/start_beach.json','w'));print(len(L),len({x[1] for x in L}))

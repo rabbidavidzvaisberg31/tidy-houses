@@ -1,7 +1,7 @@
 uniform sampler3D grid : filter_linear, repeat_disable;
 uniform sampler2D atlas : filter_linear, repeat_disable;
 uniform sampler2D smap : filter_nearest, repeat_disable;
-uniform mat4 sunm; uniform vec3 sund; uniform vec3 sunc; uniform vec3 gdim; uniform int rn=1; uniform vec3 rlo[10]; uniform vec3 rsz[10]; uniform vec3 rc0[10]; uniform vec3 rla[10]; uniform int rfix=-1; uniform vec3 smk=vec3(0.0024,0.0011,0.0); varying flat int rm; uniform float expo=0.43; uniform vec3 wb=vec3(1.0); uniform vec3 dayc=vec3(1.0); uniform int lrm[8];
+uniform mat4 sunm; uniform vec3 sund; uniform vec3 sunc; uniform vec3 gdim; uniform int rn=1; uniform vec3 rlo[12]; uniform vec3 rsz[12]; uniform vec3 rc0[12]; uniform vec3 rla[12]; uniform int rfix=-1; uniform vec3 smk=vec3(0.0024,0.0011,0.0); varying flat int rm; uniform float expo=0.43; uniform vec3 wb=vec3(1.0); uniform vec3 dayc=vec3(1.0); uniform int lrm[8];
 uniform int ln=0; uniform vec4 lpos[8]; uniform vec3 lcol[8]; uniform vec3 ldir[8]; uniform vec3 lrt[4]; uniform vec3 lup[4];
 uniform sampler2D ls0 : filter_nearest, repeat_disable; uniform sampler2D ls1 : filter_nearest, repeat_disable; uniform sampler2D ls2 : filter_nearest, repeat_disable; uniform sampler2D ls3 : filter_nearest, repeat_disable; uniform float bk=1.0;
 vec3 tone(vec3 x){ x*=expo*wb; x=max(mix(vec3(dot(x,vec3(0.3,0.59,0.11))),x,1.10),vec3(0.0)); x=(x*(2.51*x+0.03))/(x*(2.43*x+0.59)+0.14); x=clamp(x,0.0,1.0); return mix(12.92*x,1.055*pow(x,vec3(0.41667))-0.055,step(0.0031308,x)); }
