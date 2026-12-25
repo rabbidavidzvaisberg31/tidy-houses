@@ -1,15 +1,15 @@
 shader_type spatial; render_mode unshaded, cull_disabled, ambient_light_disabled;
 #include "common.gdshaderinc"
 uniform sampler2D td : filter_linear_mipmap_anisotropic, repeat_enable; uniform sampler2D tn : filter_linear_mipmap_anisotropic, repeat_enable;
-uniform bool tex=false; uniform bool own=false; uniform bool leaf=false; uniform bool pic=false; uniform vec3 col=vec3(1.0); uniform float rough=0.5; uniform float metal=0.0; uniform float rep=1.0; uniform float fab=0.0; uniform float glow=0.0; uniform bool rec=false; uniform vec4 gm=vec4(-9.0,9.0,-1.0,0.0);
+uniform bool tex=false; uniform bool own=false; uniform bool pic=false; uniform vec3 col=vec3(1.0); uniform float rough=0.5; uniform float metal=0.0; uniform float rep=1.0; uniform float fab=0.0; uniform float glow=0.0; uniform bool rec=false; uniform vec4 gm=vec4(-9.0,9.0,-1.0,0.0);
 varying vec3 wp; varying vec3 wn; varying vec4 vc; varying vec3 lp;
 void vertex(){ wp=(MODEL_MATRIX*vec4(VERTEX,1.0)).xyz; wn=mat3(MODEL_MATRIX)*NORMAL; vc=COLOR; lp=VERTEX; rm=froom(MODEL_MATRIX[3].xyz); }
 void fragment(){
 	vec3 ng=normalize(wn); if(!FRONT_FACING) ng=-ng; vec3 n=ng; vec2 uv=pic||own?UV:UV/rep; vec3 a=col*vc.rgb; float r=rough,m=metal,ao=vc.a;
-	if(tex){ vec4 d=texture(td,uv); vec3 q0=lin(d.rgb); if(rec){ float g0=max(dot(lin(textureLod(td,vec2(0.5),12.0).rgb),vec3(0.3,0.59,0.11)),0.004); a=min(a*pow(clamp(dot(q0,vec3(0.3,0.59,0.11))/g0,0.12,1.6),0.8),vec3(0.96)); } else a*=q0; if(leaf){ if(d.a<0.45) discard; } 
-		if(!pic){ vec4 q=texture(tn,uv); n=bump(ng,wp,uv,(q.xy*2.0-1.0)*0.95); r=clamp(q.z*(own?1.0:rough),0.05,1.0); if(own){ ao*=q.w; if(!leaf) m=d.a; } } }
+	if(tex){ vec4 d=texture(td,uv); vec3 q0=lin(d.rgb); if(rec){ float g0=max(dot(lin(textureLod(td,vec2(0.5),12.0).rgb),vec3(0.3,0.59,0.11)),0.004); a=min(a*pow(clamp(dot(q0,vec3(0.3,0.59,0.11))/g0,0.12,1.6),0.8),vec3(0.96)); } else a*=q0; if(d.a<0.45) discard; 
+		if(!pic){ vec4 q=texture(tn,uv); n=bump(ng,wp,uv,(q.xy*2.0-1.0)*0.95); r=clamp(q.z*(own?1.0:rough),0.05,1.0); if(own) ao*=q.w; } }
 	vec3 v=normalize(CAMERA_POSITION_WORLD-wp); if(dot(n,v)<0.0) n=normalize(n-1.02*dot(n,v)*v);
-	vec3 irr=amb(wp+ng*0.12,n); if(leaf) irr=mix(irr,amb(wp,-n),0.3);
+	vec3 irr=amb(wp+ng*0.12,n); irr=mix(irr,amb(wp,-n),0.3);
 	vec3 c=lit(a,m,r,ao,n,ng,wp,v,irr,fab,FRAGCOORD.xy,1.0,1.0); if(glow>0.0&&lp.y>gm.x&&lp.y<gm.y&&length(lp.xz)>gm.z) c+=mix(a,vec3(1.0,0.86,0.66)*max(max(a.r,a.g),a.b),0.35)*glow*1.4;
 	ALBEDO=tone(c);
 }

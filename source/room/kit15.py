@@ -71,6 +71,8 @@ ART=[
 ('merien','437053','The Afternoon Meal','Luis Melendez','still life fruit melon bread grapes kitchen dining',1.3,.89,'dark'),
 ('marco','435839','Piazza San Marco','Canaletto','venice italy city square tower',1.124,.686,'gold'),
 ('sculls','10819','The Champion Single Sculls','Thomas Eakins','rowing boat river sport philadelphia',1.175,.819,'gold'),
+('rattray','jv01','Rattray Marsh, Autumn','Jules Vaisberg','landscape boardwalk fall trees stream nature red orange living artist',.92,.68,'thin'),
+('grlil','jv02','Grandma Lil','Jules Vaisberg','portrait woman hat face living artist',.46,.605,'wood'),
 ]
 def _pic(i,w,h,fr):
     try:

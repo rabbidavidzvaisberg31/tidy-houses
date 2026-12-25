@@ -1,7 +1,7 @@
 extends Node3D
 ## The street that joins the houses: look from above and tap a house, or walk up to its front door.
 var M; var cam: Camera3D; var H = []; var sol = []; var gr = [] ; var grp = []; var sun = Vector3.UP; var look = {}; var b: PackedByteArray; var o0 = 0
-var walk = false; var yaw = 0.0; var pitch = 0.50; var dist = 74.0; var tgt = Vector3(0, 2, -10); var gy = 0.0; var gp = 0.50; var gd = 74.0; var gt = Vector3(0, 2, -10); var goal = null; var near = ""; var picked = ""; var lastk = ""; var fast = false
+var walk = false; var yaw = 0.0; var pitch = 0.50; var dist = 74.0; var tgt = Vector3(0, 2, -10); var gy = 0.0; var gp = 0.50; var gd = 74.0; var gt = Vector3(0, 2, -10); var goal = null; var near = ""; var picked = ""; var lastk = null
 var touches = {}; var pinch = 0.0; var mid = Vector2(); var moved = false; var start = Vector2(); var many = false; var dome; var blades; var flr = []; var fy = 0.0; var way = []; var nd = 0; var nt = 0.0; var nt2 = 0.0; var lps = []; var glow; var sea; var gb = INF; var gl = null; var gs = 0.0; var rnd = false; var things = []; var tmat = []; var tbox = []; var base = {}; var yd = null; var meshes = []; var gmats = []; var lampk = 1.0; var lamp_all = []
 const COL = {"palmt": [0.30, 0.225, 0.155], "palmf": [0.115, 0.215, 0.050], "duneg": [0.36, 0.38, 0.17], "white": [0.80, 0.79, 0.76], "black": [0.030, 0.031, 0.034], "walnut": [0.20, 0.105, 0.055], "doorw": [0.23, 0.105, 0.050], "brickt": [0.36, 0.17, 0.12], "brass": [0.62, 0.45, 0.20], "bark": [0.16, 0.115, 0.080], "curbc": [0.50, 0.49, 0.46], "stonec": [0.52, 0.50, 0.46], "cedarc": [0.42, 0.22, 0.115], "modgrass": [0.12, 0.24, 0.05], "mred": [0.50, 0.07, 0.05], "mblue": [0.10, 0.22, 0.36], "mstone": [0.68, 0.55, 0.36], "mgreen": [0.12, 0.24, 0.16], "mslate": [0.09, 0.10, 0.12], "mterra": [0.52, 0.19, 0.09], "lampg": [1.6, 1.35, 0.95], "copper": [0.5, 0.25, 0.14]}
 const LEAF = {"leafA": [[0.050, 0.110, 0.018], [0.155, 0.235, 0.045]], "leafB": [[0.026, 0.075, 0.022], [0.080, 0.150, 0.040]], "leafG": [[0.070, 0.130, 0.055], [0.200, 0.270, 0.120]], "leafP": [[0.60, 0.30, 0.36], [0.86, 0.62, 0.66]], "leafF": [[0.10, 0.19, 0.04], [0.92, 0.42, 0.50]]}
@@ -12,7 +12,11 @@ func _img(q) -> ImageTexture:
 const CLIP = "vec3 hp_=(INV_VIEW_MATRIX*vec4(VERTEX,1.0)).xyz,ho_=CAMERA_POSITION_WORLD,hq_=hp_-ho_; float hl_=length(hq_); vec3 hs_=hq_/hl_; hs_=mix(vec3(-1.0),vec3(1.0),step(0.0,hs_))*max(abs(hs_),vec3(1e-5)); vec3 ha_=(d_blo+0.04-ho_)/hs_,hb_=(d_bhi-0.04-ho_)/hs_,hn_=min(ha_,hb_),hf_=max(ha_,hb_); float h0_=max(hn_.x,max(hn_.y,hn_.z)),h1_=min(hf_.x,min(hf_.y,hf_.z)); bool hc_=d_ins<0.5&&(h1_<max(h0_,0.0)||hl_<h1_); "
 var own = ""; var up = false; var shc = {}; var mine = []; var OX = Transform3D(); var holes = []
 func sh(n) -> Shader:   # round a house, the same surfaces are drawn in the house's own frame, and only where the windows let you see out
-	if own == "": return load("res://" + n + ".gdshader")
+	if own == "":
+		if not n in ["streetf", "yardf"]: return load("res://" + n + ".gdshader")
+		if not shc.has(n): var f = Shader.new(); f.code = load("res://" + n.trim_suffix("f") + ".gdshader").code.replace("if(q.g<0.42) discard;", "").replace("if(hn>0&&hole(wp.xz)>0.5) discard;", "").replace("if(leaf&&d.a<0.45) discard;", ""); shc[n] = f   # solid things: the graphics chip can then skip whatever they cover
+		return shc[n]
+	if n in ["streetf", "yardf"]: n = n.trim_suffix("f")
 	if shc.has(n): return shc[n]
 	var c = load("res://" + n + ".gdshader").code; var i = c.find(";", c.find("shader_type spatial;") + 20) + 1
 	c = c.substr(0, i) + "\nglobal uniform mat4 d_w; global uniform mat4 d_iw; global uniform vec3 d_blo; global uniform vec3 d_bhi; global uniform vec3 d_bg; global uniform float d_ins; " + ("uniform int fn_=0; uniform vec4 fr_[8]; " if n == "street" else "") + c.substr(i)
@@ -71,7 +75,7 @@ func build(m, bytes, lk, pos = null, hood = ""):
 		var me = ArrayMesh.new(); me.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, a); var mi = MeshInstance3D.new(); mi.mesh = me; var mt = ShaderMaterial.new()
 		if g.m in ["pane", "clearp"]: mt.shader = sh("pane" if g.m == "pane" else "clearp"); mt.set_shader_parameter("t", sk); mt.set_shader_parameter("u0", u0)
 		else:
-			mt.shader = S; mt.set_shader_parameter("t", sk); mt.set_shader_parameter("u0", u0); mt.set_shader_parameter("sun", sun); mt.set_shader_parameter("lm", gl if g.t == "ground" else at); mt.set_shader_parameter("gr", Vector4(gr[0], gr[1], gr[2], gr[3]))
+			mt.shader = S if g.t in ["leaf", "ground"] else sh("streetf"); mt.set_shader_parameter("t", sk); mt.set_shader_parameter("u0", u0); mt.set_shader_parameter("sun", sun); mt.set_shader_parameter("lm", gl if g.t == "ground" else at); mt.set_shader_parameter("gr", Vector4(gr[0], gr[1], gr[2], gr[3]))
 			if g.t == "leaf": mt.set_shader_parameter("kind", 2); mt.set_shader_parameter("col", M._v(LEAF[g.m][0])); mt.set_shader_parameter("col2", M._v(LEAF[g.m][1])); mt.set_shader_parameter("td", M.tex["pic_leaf"].d)
 			elif g.m == "sign": mt.set_shader_parameter("kind", 5); mt.set_shader_parameter("td", M.tex["pic_sign"].d)
 			elif g.t == "ground":
@@ -114,7 +118,7 @@ func _smat(nm: String, tint):   # a piece's own material, in the daylight of the
 		elif d.has("t"):
 			var t = M.tex[d.t]; e.td = t.d; e.tex = true; e.pic = d.has("pic")
 			if t.has("n"): e.tn = t.n
-	m.shader = sh("yardg" if not own and M.mats[nm].has("glass") else "yard")
+	m.shader = sh("yardg" if not own and M.mats[nm].has("glass") else "yard" if leaf else "yardf")
 	if nm == "water": m.set_shader_parameter("wat", true)
 	for k in e: m.set_shader_parameter(k, e[k])
 	for k in base: m.set_shader_parameter(k, base[k])
@@ -357,10 +361,10 @@ func _process(dt):
 	if walk: yd.walk_gates(gt)
 	_gdoors(dt)
 	if absf(angle_difference(yaw, gy)) + absf(pitch - gp) + absf(dist - gd) * 0.05 + tgt.distance_to(gt) > 0.002: M.wake = 20
-	M.wake -= 1; Engine.max_fps = 0 if M.wake > 0 else 12
-	if M.wake > 0 or sin(yaw) > -0.3:   # the sea keeps moving
-		M.tune(dt)
-	var key = str(cam.global_transform) + str(get_viewport().get_visible_rect().size)
+	M.wake -= 1; Engine.max_fps = 0 if M.wake > 0 else 30 if sin(yaw) > -0.3 else 12   # the sea keeps moving when it is in view
+	if M.wake > 0: M.tune(dt)
+	else: M.fpsn = 0; M.fpst = 0.0
+	var key = [cam.global_transform, get_viewport().get_visible_rect().size]
 	if key != lastk:
 		lastk = key; var L = []
 		for h in H:
@@ -415,3 +419,8 @@ func input(ev):
 		elif touches.size() == 1:
 			if ev.position.distance_to(start) > 7.0 * M.px: moved = true
 			if moved: var s = 0.0042 / M.px; gy -= ev.relative.x * s * (-1.0 if walk else 1.0); gp = clampf(gp + ev.relative.y * s * (-0.8 if walk else 0.8), -1.0 if walk else 0.12, 1.0 if walk else 1.35)
+
+func groups_info():
+	var r = []
+	for g in get_children(): if g is MeshInstance3D and g.mesh is ArrayMesh: r.append([g.mesh.surface_get_array_index_len(0) / 3 if g.mesh.surface_get_array_index_len(0) else g.mesh.surface_get_array_len(0) / 3, int(g.visible)])
+	return {"groups": r, "yard": yd.it.size() if yd else 0, "kids": get_child_count()}

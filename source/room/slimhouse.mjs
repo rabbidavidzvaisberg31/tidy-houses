@@ -1,0 +1,10 @@
+// the house itself, lighter: node slimhouse.mjs <in.bin> <out.bin>
+import {readFileSync,writeFileSync} from 'fs';import zlib from 'zlib';import {MeshoptSimplifier as S,MeshoptEncoder as E} from '/home/user/tools/node_modules/meshoptimizer/index.js';await S.ready;await E.ready;
+const[a,z]=process.argv.slice(2),b=zlib.inflateSync(readFileSync(a)),hl=b.readUInt32LE(0),R=JSON.parse(b.subarray(4,4+hl).toString());let o=4+hl;const out=[];let t0=0,t1=0;const raw=x=>Buffer.from(x.buffer,x.byteOffset,x.byteLength);
+for(const p of R.parts){const v=p.v*12,P=new Float32Array(new Uint8Array(b.subarray(o,o+v)).buffer),N=new Float32Array(new Uint8Array(b.subarray(o+v,o+2*v)).buffer),I=new Uint32Array(new Uint8Array(b.subarray(o+2*v,o+2*v+p.i*4)).buffer);o+=2*v+p.i*4;t0+=p.i/3;
+ if(p.m==='plane'||p.i<600){out.push(raw(P),raw(N),raw(I));t1+=p.i/3;continue}
+ const map=new Map(),rm=new Uint32Array(p.v),key=[];for(let i=0;i<p.v;i++){const s=[0,1,2].map(k=>Math.round(P[i*3+k]*2e4)+','+Math.round(N[i*3+k]*200)).join();let r=map.get(s);if(r===undefined){r=key.length;map.set(s,r);key.push(i)}rm[i]=r}
+ const J=[];for(let i=0;i<I.length;i+=3){const x=rm[I[i]],y=rm[I[i+1]],w=rm[I[i+2]];if(x!==y&&y!==w&&x!==w)J.push(x,y,w)}const Q=Float32Array.from(key.flatMap(i=>[P[i*3],P[i*3+1],P[i*3+2]])),A=Float32Array.from(key.flatMap(i=>[N[i*3],N[i*3+1],N[i*3+2]]));
+ const sc=S.getScale(Q,3),[K]=S.simplifyWithAttributes(Uint32Array.from(J),Q,3,A,3,[.008/sc,.008/sc,.008/sc],null,0,4e-4,['ErrorAbsolute']),[re,m]=E.reorderMesh(K,true,true),P2=new Float32Array(m*3),N2=new Float32Array(m*3);for(let i=0;i<key.length;i++)if(re[i]!==0xffffffff)for(let k=0;k<3;k++){P2[re[i]*3+k]=Q[i*3+k];N2[re[i]*3+k]=A[i*3+k]}
+ p.v=m;p.i=K.length;t1+=p.i/3;out.push(raw(P2),raw(N2),raw(K))}
+let hd=Buffer.from(JSON.stringify(R));while((4+hd.length)%4)hd=Buffer.concat([hd,Buffer.from(' ')]);const u=Buffer.alloc(4);u.writeUInt32LE(hd.length);const c=zlib.deflateSync(Buffer.concat([u,hd,...out,b.subarray(o)]),{level:9});writeFileSync(z,c);console.log(z,Math.round(t0),'->',Math.round(t1),'triangles',(c.length/1e6).toFixed(1),'MB')

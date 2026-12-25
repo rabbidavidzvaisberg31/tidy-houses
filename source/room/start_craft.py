@@ -56,7 +56,7 @@ a('closet2' if 0 else 'rail',-5.6,.35,yaw=W2) if 0 else a('ladsh',-3.4,.4,yaw=W2
 a('shower',-5.95,2.3,yaw=W1);a('vanity',-4.6,1.16,t='#8fa08d');a('mirw',-4.6,.82,1.5,0,wl=0);a('toilet',-4.6,2.55,yaw=W2);a('tp',-4.1,2.7);a('flush',-4.7,1.9,2.35);a('bmat',-4.6,1.75);a('hamper',-3.5,2.6)
 w=a('wtab2',2.6,4.6,yaw=W2) if 0 else a('lgtab',.0,4.55,yaw=W2) if 0 else a('wtab2',-.2,4.6,yaw=W2);on(w,.2,.8,0,'toolb');on(w,-.3,.8,0,'paints');a('peg',-.2,5,1.5,W2,wl=2);a('msto2',-.2,3.9);a('steelsh',3.25,3.6,yaw=W3)
 for y,id in zip((.16,.72,1.28),('crate','cardb','pcrate')):a(id,3.25,3.6,y,90)
-a('gallt',-2.4,4.6);a('suitcase',-2.4,3.6,yaw=80);a('dryrk',1.6,4.3) if 0 else a('ironb',1.7,4.55,yaw=W2);a('umbst',-2.7,2.7)
+a('gallt',-1.6,4.65);a('suitcase',-1.5,2.7,yaw=5);a('dryrk',1.6,4.3) if 0 else a('ironb',1.7,4.55,yaw=W2);a('umbst',-2.7,2.7)
 for x in(-1.0,1.8):a('cage',x,3.6,2.35)
 NR1=len(L);Y=0
 for r in L:

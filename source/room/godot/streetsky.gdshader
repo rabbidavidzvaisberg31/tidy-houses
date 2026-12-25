@@ -1,5 +1,5 @@
 shader_type spatial; render_mode unshaded, cull_front, ambient_light_disabled, depth_draw_never;
-global uniform vec3 d_sun; global uniform vec3 d_amb; global uniform vec3 d_sky; global uniform vec3 d_hz; global uniform vec3 d_out;
+global uniform vec3 d_sky; global uniform vec3 d_hz; global uniform vec3 d_out;
 uniform sampler2D t : filter_linear, repeat_enable; uniform float u0; uniform float nt=0.0; float h1(vec3 p){ p=fract(p*0.3183099+0.1); p*=17.0; return fract(p.x*p.y*p.z*(p.x+p.y+p.z)); } varying vec3 w;
 float coast(float z){ float q=max(0.0,max(-60.0-z,z-88.0)); return (1.0-exp(-q/30.0))*(8.0*sin(q*0.027)+3.2*sin(q*0.081+0.6)+1.1*sin(q*0.23)); }
 float h2(vec2 p){ p=fract(p*vec2(123.34,456.21)); p+=dot(p,p+45.32); return fract(p.x*p.y); }

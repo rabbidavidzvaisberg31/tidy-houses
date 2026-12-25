@@ -1,6 +1,6 @@
 extends Node3D
 ## Everything the player stands outside: yards, driveways, walls and roofs. Rows are kept in each house's own frame, like the rows indoors.
-var S; var M; var root = {}; var hs = {}; var it = {}; var uid = 1; var h = ""; var sel = 0; var want = {}; var tri = {}; var gtri = []; var boxes = []; var sinks = []; var smask = {}; var hold = []
+var S; var M; var root = {}; var hs = {}; var it = {}; var uid = 1; var h = ""; var sel = 0; var want = {}; var tri = {}; var gtri = []; var boxes = []; var sinks = []; var smask = {}
 var touches = {}; var mode = ""; var start = Vector2(); var moved = false; var hu = 0; var grab = Vector2(); var drag = 0; var pinch = 0.0; var mid = Vector2(); var rot = {}; var lastf = 0.0; var kidsT = {}; var gates = []; var lkey = Vector3(1e6, 0, 0); var atlas = {}; var ring; var fresh = false; var cc = {}
 const LOT = {"beach": [-13.5, 14.0, -23.0, 20.0], "vic": [-13.5, 12.5, -20.5, 20.0], "craft": [-12.5, 13.0, -19.0, 20.0], "villa": [-13.0, 12.5, -16.0, 20.0]}
 const HOLDG = ["Seating", "Tables", "Storage", "Beds", "Kitchen", "Bathroom", "Organizers", "Rugs"]
@@ -100,7 +100,7 @@ func load_rows(hh, L):
 	for r in L:
 		if not M.defs.has(r[1]) or M.defs[r[1]].k == "d": continue
 		var e = _new(r[1], r[2], hh, r[9] if r.size() > 9 and r[9] != null else {}, r.size() > 8 and int(r[8]) == 1); m[int(r[0])] = e.u; mine.append([e, int(r[6])]); var q = Basis(Quaternion(r[5][0], r[5][1], r[5][2], r[5][3]).normalized())
-		e.yaw = float(r[4]); e.wl = int(r[7]); e.n.position = M._v(r[3]); var nq = M.defs[e.id]
+		e.yaw = float(r[4]); e.wl = int(r[7]); e.n.position = M._v(r[3])
 		if e.wl == 9: e.sl = q * Basis(Vector3.UP, -e.yaw)
 		else: e.tip = Basis(Vector3.UP, -e.yaw) * q
 		if r.size() > 10 and r[10]: e.lo = true
@@ -117,7 +117,7 @@ func _cells(id) -> Dictionary:   # which bits of a pond or pool lie below the gr
 	var a = M.assets[id]; var c = {}; const C = 0.08
 	for i in range(floori(a.lo.x / C), ceili((a.lo.x + a.sp.x) / C)):
 		for j in range(floori(a.lo.z / C), ceili((a.lo.z + a.sp.z) / C)):
-			var r = a.tri.intersect_ray(Vector3((i + 0.5) * C, 9.0, (j + 0.5) * C), Vector3.DOWN)
+			var r = M.tri(a).intersect_ray(Vector3((i + 0.5) * C, 9.0, (j + 0.5) * C), Vector3.DOWN)
 			if not r.is_empty() and r.position.y < -0.03: c[Vector2i(i, j)] = true
 	smask[id] = c; return c
 func _world():
@@ -147,7 +147,7 @@ func _deck(hh, p) -> bool:
 	return false
 const TL = 96
 func _holes():   # cut the lawn open over every pond and pool
-	var A = []; var B = []; var C = []; var im = null; var ids = []
+	var A = []; var B = []; var im = null; var ids = []
 	for u in sinks: if not it[u].id in ids: ids.append(it[u].id)
 	ids.sort()
 	if ids.size() and atlas.get("ids") != ids:
@@ -211,7 +211,7 @@ func _hit(o, d, skip = [], what = "ghi", f = null):   # nearest thing along a ra
 			if e.h != h or u in skip or not M.assets.has(e.id) or (f != null and not f.call(e)): continue
 			var a = M.assets[e.id]; var v = e.n.global_transform.affine_inverse(); var lo = v * o; var ld = v.basis * d; var bx = AABB(a.lo, a.sp).grow(0.02)
 			if not bx.has_point(lo) and bx.intersects_ray(lo, ld) == null: continue
-			var r = a.tri.intersect_ray(lo, ld)
+			var r = M.tri(a).intersect_ray(lo, ld)
 			if r.is_empty(): continue
 			var p = e.n.global_transform * r.position; var l = (p - o).dot(d)
 			if l > 0.0 and l < best: best = l; var n = (e.n.global_basis * r.normal).normalized(); res = {"p": inv * p, "n": inv.basis * (n if n.dot(d) < 0.0 else -n), "u": u, "w": "i", "t": l}
@@ -233,7 +233,7 @@ func _aim(e, sp: Vector2) -> bool:   # put a piece where the finger points
 		q = {"p": root[h].global_transform.affine_inverse() * (o + d * (-o.y / d.y)), "n": Vector3.UP, "u": 0, "w": "g"}
 	return _put(e, q, sk)
 func _put(e, q, sk) -> bool:
-	var df = M.defs[e.id]; var yd = df.get("yd", ""); var p = q.p; var n = q.n; e.erase("lo"); var was = e.sl
+	var df = M.defs[e.id]; var yd = df.get("yd", ""); var p = q.p; var n = q.n; e.erase("lo")
 	if e.k == "w":
 		if absf(n.y) < 0.35:
 			var y = atan2(n.x, n.z); e.yaw = y; e.sl = Basis.IDENTITY; _place(e); e.wl = [0, 1, 2, 3][posmod(roundi(y / (PI / 2)), 4)]; var x = ext(e); var c = x.get_center(); var nf = Vector3(sin(y), 0, cos(y)); var back = INF

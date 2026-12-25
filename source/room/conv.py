@@ -253,7 +253,7 @@ PRE={}
 MM=dict(htee='cotton',hkid='cotton',hshirt='cotton',hdenj='denim',hknit='knit',hhood='cotton',hcard='knit',hblaz='wool',htrou='wool',hjean='denim',hshor='cotton',hskir='cotton',hsund='cotton',hgown='cotton',hbag='canvas',hgwood='oak',hgset='oak',hgvel='velvet',hgplas='plas',hgsat='cotton',dinc='gingm',dincp='linen',dincr='linen',osofa='linen',osofa3='linen',olounge='linen',ochair='linen',slounge='linen',umbp='linen',umbb='linen',adir='enamel',kgrill='enamel',surfb='enamel',cooler='enamel',cornh='enamel',grandp='enamel',babyg='enamel',piano='enamel',toypi='enamel',fan3='blade',airf='plas',lbask='plas',deterg='plas',sneak='canvas',dumbb='plas',umbst='enamel',printr='plas',spray2='plas',yogam='plas',bento='plas',lunchb='plas')
 PHL={'chan2':(0,2.4),'chan3':(0,2.6),'chanl':(0,2.2),'chanc':(0,2.0),'diya':(0,.6),'indpl':(1,2.2),'indwl':(0,.9),'indws':(0,.9),'pipel':(0,.8),'oill':(0,.35),'brlan':(0,.12),'wolan':(0,.12),'brcan':(0,.12)}
 MM.update({c[0]:'gloss' for c in kitcar.CAR})
-MM.update({i:'leather' for i in 'morrs morrr settl setts misdc misda frcha frcar savon'.split()});MM.update({i:'oak' for i in 'misbk canes'.split()})   # STYLE12: what takes the color
+MM.update({i:'leather' for i in 'morrs morrr settl setts misdc misda frcha frcar savon cfots mbars'.split()});MM.update({i:'oak' for i in 'misbk canes'.split()})   # STYLE12: what takes the color
 def build(c):
     id,nm,wd,kind,grp,fn=c[:6];tn=c[6] if len(c)>6 else None;r=fn();parts=[];tex=0
     if isinstance(r,list):src=r;ph=False
@@ -274,7 +274,7 @@ def build(c):
         tot=sum(len(p['F']) for p in src);Q=np.concatenate([p['P'] for p in src]);lo,hi=Q.min(0),Q.max(0);s=k.get('k',1);cn,sn=np.cos(k.get('ry',0)),np.sin(k.get('ry',0));R=np.array([[cn,0,sn],[0,1,0],[-sn,0,cn]]);R=R@np.array([[1,0,0],[0,0,1],[0,-1,0]]) if 'rx' in k else R;piv=np.array([(lo[0]+hi[0])/2,lo[1],(lo[2]+hi[2])/2])
         if 'pot' in k: q=Q[Q[:,1]<lo[1]+.06];piv=np.array([q[:,0].mean(),lo[1],q[:,2].mean()])
         big=max(hi-lo)*s;nm_=len({q['mat'].name for q in src})
-        for p in src:
+        for p in list(src):
             P,N,U,A,F=simp(p['P'],p['N'],p['U'],np.ones((len(p['P']),3)),p['F'],max(60,int(mx*len(p['F'])/tot)));P=(P-piv)*s@R.T;N=N@R.T
             if 'pot' in k:P=P*k['pot'][2]+[0,k['pot'][1]*.9-.012,0]
             if p['mp']:p.update(P=P,N=N,U=U,C=A,F=F,mat=p['mp'][0]);continue
@@ -285,6 +285,9 @@ def build(c):
             if key not in seen:
                 seen[key]=f'{id}{tex}';tex+=1;simple=m.baseColorTexture is None;texset(m,8 if simple and m.normalTexture is None else 1024 if big>1.1 and nm_<4 else 512,cut,seen[key])
             p.update(P=P,N=N,U=U,C=A,F=F,mat='@'+seen[key]+('!' if cut else ''))
+            if 'cloth' in k:   # reupholster a scanned seat: its cushion becomes a real cloth part
+                y0,y1,hx,z0,cm,cc=k['cloth'];Q=P[F].mean(1);u=(Q[:,1]>y0)&(Q[:,1]<y1)&(np.abs(Q[:,0])<hx)&(Q[:,2]>z0);iu,inv=np.unique(F[u],return_inverse=True)
+                src.append(dict(P=P[iu],N=N[iu],U=P[iu][:,[0,2]]*1.0,C=np.tile(np.array(cc,float),(len(iu),1)),F=inv.reshape(-1,3),mat=cm,mp=(cm,)));p['F']=F[~u]
         if 'pot' in k:src+=K.pot(k['pot'][0],k['pot'][1]).parts()
         g={}
         for p in src:g.setdefault(p['mat'],[]).append(p)
@@ -312,6 +315,7 @@ def build(c):
     for p in src:
         n=len(p['P']);U=p['U'];ulo,uhi=U.min(0),U.max(0);us=np.maximum(uhi-ulo,1e-6);nn=np.where(np.linalg.norm(p['N'],axis=1,keepdims=True)<.5,[[0,1.,0]],p['N']);l1=np.abs(nn).sum(1,keepdims=True)+1e-9;q=nn/l1;e=q[:,[0,2]].copy();neg=q[:,1]<0;e[neg]=((1-np.abs(q[:,[2,0]]))*np.where(q[:,[0,2]]>=0,1,-1))[neg]
         F=p['F'][:,::-1].astype(np.uint32);big=n>65535
+        if p['mat'].startswith('@art'):occ[o:o+n]=1   # a flat picture: its corners sit under the frame, the picture itself is not in shade
         b=np.round((p['P']-lo)/span*65535).astype('<u2').tobytes()+np.round((e*.5+.5)*65535).astype('<u2').tobytes()+np.round((U-ulo)/us*65535).astype('<u2').tobytes()+np.round(np.clip(np.column_stack([np.clip(p['C'],0,1.0),occ[o:o+n]]),0,1)*255).astype('u1').tobytes();b+=b'\0'*(-len(b)%4);b+=F.astype('<u4').tobytes();o+=n
         meta.append(dict(m=p['mat'],n=n,i=int(F.size),u=[float(x) for x in(*ulo,*us)]));blob+=b
     L=[]
@@ -323,7 +327,7 @@ def build(c):
             rr=np.sqrt((k+.5)/160);ph_=2*pi*(k*.618+rg.rand(len(O))*.05);D=np.stack([rr*np.cos(ph_),np.full(len(O),np.sqrt(1-rr*rr)),rr*np.sin(ph_)],1).astype('f4');t=s.run(O.astype('f4'),D,query='DISTANCE');acc+=np.clip(np.minimum(t,9)/1.1,0,1)
         v=acc/160;ed=np.minimum(np.minimum((X-W[0])/pad,(W[0]+W[2]-X)/pad),np.minimum((Z-W[1])/pad,(W[1]+W[3]-Z)/pad)).ravel();v=1-(1-v)*np.clip(ed*2,0,1);sha=np.round(v*255).astype('u1')
     else:W=None;sha=np.zeros(0,'u1')
-    hd=json.dumps(dict(lo=[float(x) for x in lo],sp=[float(x) for x in span],parts=meta,levels=L,shw=None if W is None else [float(x) for x in W],shr=48)).encode();raw=struct.pack('<I',len(hd))+hd;raw+=b'\0'*(-len(raw)%4)+blob+sha.tobytes();open(f'site/items/{id}.bin','wb').write(zlib.compress(raw,9))
+    hd=json.dumps(dict(lo=[float(x) for x in lo],sp=[float(x) for x in span],parts=meta,levels=L,shw=None if W is None else [float(x) for x in W],shr=48)).encode();raw=struct.pack('<I',len(hd))+hd;raw+=b'\0'*(-len(raw)%4)+blob+sha.tobytes();open(f'raw/{id}.bin','wb').write(zlib.compress(raw,9))
     e=dict(id=id,n=nm,w=wd,k=kind,g=grp,s=[round(float(x),3) for x in span])
     if tn:e['t']=tn
     if id.endswith('_o') or not nm:e['h']=1
@@ -351,7 +355,7 @@ def build(c):
                 done.append((key,kid))
             a=np.array([(q[:,0].min()+q[:,0].max())/2,(q[:,1].min()+q[:,1].max())/2 if kind=='w' else q[:,1].min(),q[:,2].min() if kind=='w' else (q[:,2].min()+q[:,2].max())/2]);e['sp'].append([kid,*[round(float(x),4) for x in a]])
         e['_ch']=ch
-    return e,f"{id}:{sum(len(p['F']) for p in src)}t/{len(L)}L/{os.path.getsize(f'site/items/{id}.bin')//1024}K"
+    return e,f"{id}:{sum(len(p['F']) for p in src)}t/{len(L)}L/{os.path.getsize(f'raw/{id}.bin')//1024}K"
 def safe(i):
     c=C[i]
     try:return build(c)
@@ -365,6 +369,7 @@ if __name__=='__main__':
     L=[i for i,c in enumerate(C) if len(sys.argv)<2 or c[0] in sys.argv[1:]]
     with Pool(4) as p:R=p.map(safe,L,chunksize=1)
     R+=[(k,'') for r in R if r[0] for k in r[0].pop('_ch',[])]
+    ids=[r[0]['id'] for r in R if r[0]];import subprocess;subprocess.run(['node','slim.mjs',*ids]) if ids else 0   # raw/ keeps the full models, the game gets the light ones
     print(' '.join(r[1] for r in R if 'ERR' in r[1] or len(R)<30));os.makedirs('parts',exist_ok=True);json.dump({r[0]['id']:r[0] for r in R if r[0]},open(f'parts/{int(__import__("time").time()*1000)}.json','w'))
     if len(sys.argv)>1 and sys.argv[1]=='part':pass
     if len(sys.argv)<2:json.dump([r[0] for r in R if r[0]],open('site/catalog.json','w'),separators=(',',':'))

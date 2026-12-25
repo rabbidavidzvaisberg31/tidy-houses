@@ -41,8 +41,6 @@ sculls='The rower is Max Schmitt, a champion and a school friend of the artist. 
 S=dict(
 s_danc=('Believed to be from the Sèvres factory, France, about 1900 · Porcelain','','This dancer belonged to a set of figures made to go down the middle of a dinner table. They were inspired by a craze for dancing with long, swirling scarves.','Cooper Hewitt, Smithsonian Design Museum'),
 s_garf=('Attributed to John Quincy Adams Ward, about 1883 to 1887 · Bronze','','James Garfield was the 20th president of the United States. He was shot after only four months in office and died that September, in 1881. This small bronze goes with the full-size statue by the Capitol in Washington.',SI),
-s_wash=('After Horatio Greenough, 1840 · A small copy; the real one is marble and over 11 feet tall','','Congress ordered this for Washington’s 100th birthday. The sculptor dressed him like an ancient Greek god, bare chest and all. People laughed, and joked that he was reaching for his clothes.','Smithsonian American Art Museum'),
-s_washb=('Horatio Greenough, 1840 · Marble, full size','','Congress ordered this for Washington’s 100th birthday. The sculptor dressed him like an ancient Greek god, bare chest and all. People laughed, and joked that he was reaching for his clothes.','Smithsonian American Art Museum'),
 s_mask=('Clark Mills, 1865; this cast about 1917 · Plaster','','This is Abraham Lincoln’s real face. The sculptor covered it in wet plaster on February 11, 1865, two months before Lincoln was killed. You can see how much the war had aged him.',SI),
 s_teddy=('Sally James Farnham, 1906 · Bronze','','Theodore Roosevelt, the 26th president. The artist had no art training. She started modeling clay to pass the time in a hospital bed, and became one of the best-known sculptors in America.',SI),
 s_budd=('China, about 1,450 years old · Limestone','','Look at his robe: it is covered in tiny carved scenes of the Buddhist universe, from the heavens at the top to the hells at the bottom. The carving is so shallow that scholars used this 3D scan to read it.','Freer Gallery of Art, Smithsonian'),
@@ -113,11 +111,42 @@ O={'grcl':CLK,'vcloc':CLK,'mclok':CLK,'piano':PIA,'grandp':PIA,'babyg':PIA,'parl
 'surfb':'Surfing comes from Polynesia and was a favorite sport of Hawaiian chiefs. Their boards were carved from one piece of wood, and some were over 15 feet long.',
 'hammk':'Hammocks were invented in the Americas, and Columbus’s crew saw them in 1492. Sailors loved the idea and slept in them for the next 400 years.',
 'grbow':'','flags':'The 13 stripes stand for the first 13 states, and the 50 stars for the states today. This version has been used since Hawaii joined in 1959; its first official day was July 4, 1960.'}
+JV={   # a living artist, with permission
+'a_rattray':('Jules Vaisberg · Oil on board','A wooden boardwalk winds through the marsh in fall, beside a quiet blue stream. Rattray Marsh is a real place, on the shore of Lake Ontario near Toronto. The artist is self-taught, and is also an engineer and a musician.'),
+'a_grlil':('Jules Vaisberg, 2011 · Oil on board','A warm smile, bright eyes, and a very good hat. The artist signed it in the bottom corner with the year.')}
+O.update(
+vicebx='Before electric refrigerators, a block of ice went in one side of this box and food in the other. The iceman came by wagon every few days to bring a new block.',
+vstove='A stove like this burned wood or coal. There was no temperature dial: cooks put a hand in the oven and counted how long they could keep it there.',
+treadl='Rocking the iron plate with your feet turns the wheel, and the wheel moves the needle. That leaves both hands free to guide the cloth.',
+vroll='The curved top is made of thin wooden slats glued to cloth, so it bends as it slides. Pulling it down hides the mess and locks every drawer.',
+vgram='Emile Berliner invented the flat record and the gramophone in 1887. There is no electricity in it. You wind a spring, and the horn makes the sound loud enough to hear.',
+hitlt='The tank is high on the wall because falling water flushes better. You pull the chain, and gravity does the rest.',
+wstand='Before bathrooms had running water, people washed in the bedroom with a pitcher and a bowl. Someone carried the water up the stairs.',
+domec='The glass keeps dust and smoke off the clock. Rooms with coal fires and gas lamps were sooty places.',
+ovalp='Silhouettes were a quick, cheap portrait before photography. They are named after Étienne de Silhouette, a French finance minister of 1759 who was famous for being stingy.',
+hoosr='This was a whole kitchen in one piece of furniture: flour bin, spice jars, bread drawer and counter. The best-known makers were in Indiana, the Hoosier State, which is how it got its name.',
+cradi='Radios with a pointed or rounded top are called cathedral radios, after the shape of a church window. Around 1930, families sat together in front of one the way people later sat in front of a television.',
+ctilf='Tile makers of the early 1900s cut one landscape into several tiles and kept the colors flat and matte, a little like a Japanese woodblock print.',
+cpilg='The ginkgo is one of the oldest kinds of tree still living. Leaves almost like these are found in fossils from the time of the dinosaurs.',
+cbowl='The dents are left on purpose. Craftsman makers wanted you to see that a person with a hammer had made it, not a machine.',
+mdeskv='A desk like this is called a vargueño. In Spain of the 1500s and 1600s, travelers and officials carried the chest from place to place and set it on a stand.',
+marmi='An armillary sphere is a model of the sky. The rings show the equator, the path of the sun and the circles the stars seem to follow. The ancient Greeks and the Chinese both made them.',
+mamph='Amphoras were the shipping boxes of the ancient world. The pointed end let them be packed together in the sand or in the hold of a ship, full of wine, oil or grain.',
+mjug='Pottery painted this way is called majolica. The white background is a glaze with tin in it. The painter works on the raw powdery glaze, so a wrong brushstroke cannot be erased.',
+mcuru='Folding stools with crossed legs go back to ancient Egypt. In Rome, a seat like this was reserved for high officials.',
+moven='A wood fire heats the bricks, then the oven bakes with the heat they have stored. It can get hotter than 700 degrees Fahrenheit and cook a pizza in about 90 seconds.',
+mmoka='Water boils in the bottom, and the steam pushes it up through the coffee into the top. This kind of pot was invented in Italy in 1933.',
+mpael='Paella comes from the rice country around Valencia, Spain. The word is simply the local name for the pan.',
+moliv='Olive trees can live for more than a thousand years, and some that old still give olives.',
+mtaps='Thick wall hangings did more than decorate. In stone houses and castles they kept out the cold and the drafts.',
+)
 def build(met):
     M={x['Object ID']:x for x in json.load(open(met))};R={}
     for a in ART:
+        if a[1][:2]=='jv':continue
         d=M.get(a[1],{});w=', '.join(x for x in(ACC.get(a[3],a[3]),(d.get('Object Date') or '')) if x);m=(d.get('Medium') or '').split(';')[0]
         R['a_'+a[0]]=[w+(' · '+m if m else ''),P[a[0]],MET,a[1]]
+    for k,(b,t) in JV.items():R[k]=[b,t,'Used with the artist’s permission']
     for k,(b,_,t,src) in S.items():R[k]=[b,t,src]
     for k,t in O.items():
         if t:R[k]=['',t,'']

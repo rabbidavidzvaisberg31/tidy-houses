@@ -1,5 +1,5 @@
 shader_type spatial; render_mode unshaded, cull_disabled, blend_mix, depth_draw_never, shadows_disabled, ambient_light_disabled;
-global uniform vec3 d_sun; global uniform vec3 d_amb; global uniform vec3 d_sky; global uniform vec3 d_hz; global uniform vec3 d_out;
+global uniform vec3 d_sun; 
 stencil_mode read, compare_not_equal, write, 1;
 // a thing's own shadow, laid flat on the lawn away from the sun; the stencil keeps every spot from being darkened twice
 uniform sampler2D td; uniform bool leaf=false; uniform vec3 sun; uniform float nt=0.0; uniform float gy=0.075;

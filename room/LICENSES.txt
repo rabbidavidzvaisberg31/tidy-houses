@@ -1,6 +1,6 @@
 MY HOUSE: WHERE EVERYTHING COMES FROM
 
-Everything here may be used in a paid app without royalties or permission.
+Everything here may be used in this app, free or paid, without royalties. The paintings by Jules Vaisberg are used with the artist's permission.
 
 Engine: Godot Engine, MIT License. Copyright (c) 2014-present Godot Engine contributors, (c) 2007-2014 Juan Linietsky, Ariel Manzur.
   Permission is hereby granted, free of charge, to any person obtaining a copy of this software and associated documentation files (the "Software"), to deal in the Software without restriction, including without limitation the rights to use, copy, modify, merge, publish, distribute, sublicense, and/or sell copies of the Software, and to permit persons to whom the Software is furnished to do so, subject to the following conditions: The above copyright notice and this permission notice shall be included in all copies or substantial portions of the Software.
@@ -9,5 +9,6 @@ Engine: Godot Engine, MIT License. Copyright (c) 2014-present Godot Engine contr
 Typeface: Figtree, SIL Open Font License 1.1. Copyright 2022 The Figtree Project Authors.
 Some furniture, objects and surface pictures: Poly Haven (polyhaven.com), CC0, public domain.
 Paintings: The Metropolitan Museum of Art, Open Access, CC0, public domain.
+Paintings by Jules Vaisberg: (c) Jules Vaisberg, used with the artist's permission. Please do not copy them from here.
 Scans of sculptures and artifacts: Smithsonian Open Access, CC0, public domain.
 Houses, street, all other objects, patterns and sounds: made for this game.

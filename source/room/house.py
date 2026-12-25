@@ -10,9 +10,9 @@ HOUSES=dict(
  beach=dict(H=2.85,tx=.075,u0=.73,rooms=[
   ('living','Living room',-3.2,3.0,-5.2,0,OAK,.5),('kitchen','Kitchen',3.12,9.0,-5.2,0,OAK,-.5),('bed','Main bedroom',-8.0,-3.32,-5.2,0,OAK,.45),('closet','Closet',-8.0,-5.5,.12,4.2,OAK,2.75),
   ('bath','Bathroom',-5.38,-2.9,.12,4.2,TIL,.62),('hall','Entry',-2.78,-.2,1.72,5.8,OAK,-2.8),('teen','Bedroom two',-.08,4.9,1.72,5.8,OAK,.3),('laundry','Laundry and pantry',5.02,9.0,1.72,5.8,TIL,2.7),
-  ('hway','Hallway',-2.78,9.0,.12,1.6,OAK,.3),('deck','Back deck',-8.1,9.1,-8.6,-5.34,(.36,.27,.19),.35),('patio','Front patio',-8.1,-2.9,4.34,8.8,(.42,.39,.35),-.45)],
-  win=[(0,0,-2.85,2.65,0,2.45,4),(1,0,4.6,8.6,1.02,2.45,4),(1,3,-4.4,-1.0,0,2.45,3),(2,0,-7.6,-4.0,0,2.45,3),(2,1,-4.4,-3.2,.95,2.45,1),(3,1,1.6,2.8,1.55,2.45,1),(4,2,-4.75,-3.55,1.45,2.45,1),(5,2,-2.45,-.55,0,2.45,2),(6,2,.9,4.2,.45,2.45,4),(7,2,5.9,8.2,1.15,2.45,2),(7,3,3.1,4.6,1.15,2.45,1),(8,3,.42,1.3,.45,2.45,1)],
-  doors=[(0,1,-4.1,-.7,2.45),(0,2,-1.35,-.4,2.12),(0,8,-2.35,-.65,2.45),(2,3,-7.2,-6.25,2.12),(2,4,-5.1,-4.15,2.12),(8,5,-2.35,-.65,2.45),(4,8,.55,1.4,2.12),(5,6,4.2,5.15,2.12),(1,8,6.6,7.6,2.12),(8,7,6.6,7.6,2.12),(8,6,4.0,4.78,2.12),(6,7,2.2,3.1,2.12),(10,5,4.55,5.5,2.12)],
+  ('hway','Hallway',-2.78,9.0,.12,1.6,OAK,.3),('deck','Back deck',-8.1,9.1,-8.6,-5.34,(.36,.27,.19),.35),('patio','Front patio',-8.1,-2.9,4.34,8.8,(.42,.39,.35),-.45),('mech','Mechanical room',9.12,11.2,1.72,5.8,(.45,.44,.42),-.35)],
+  win=[(0,0,-2.85,2.65,0,2.45,4),(1,0,4.6,8.6,1.02,2.45,4),(1,3,-4.4,-1.0,0,2.45,3),(2,0,-7.6,-4.0,0,2.45,3),(2,1,-4.4,-3.2,.95,2.45,1),(3,1,1.6,2.8,1.55,2.45,1),(4,2,-4.75,-3.55,1.45,2.45,1),(5,2,-2.45,-.55,0,2.45,2),(6,2,.9,4.2,.45,2.45,4),(7,2,5.9,8.2,1.15,2.45,2),(11,3,3.0,4.4,1.75,2.45,1),(8,3,.42,1.3,.45,2.45,1)],
+  doors=[(0,1,-4.1,-.7,2.45),(0,2,-1.35,-.4,2.12),(0,8,-2.35,-.65,2.45),(2,3,-7.2,-6.25,2.12),(2,4,-5.1,-4.15,2.12),(8,5,-2.35,-.65,2.45),(4,8,.55,1.4,2.12),(5,6,4.2,5.15,2.12),(1,8,6.6,7.6,2.12),(8,7,6.6,7.6,2.12),(8,6,4.0,4.78,2.12),(6,7,2.2,3.1,2.12),(10,5,4.55,5.5,2.12),(7,11,3.2,4.15,2.12)],
   way=[(0,9,-1.475,1.275,2.4),(2,9,-6.4,-5.2,2.4)],out={9:(2,5),10:(0,3,5)},bare=[(10,3,5.94,8.8)],skin=[(10,8,-2.9,9.14,5.94)],
   sky=[(3,-7.2,-6.3,1.9,3.2),(4,-4.7,-3.7,1.2,2.4),(5,-1.95,-1.05,2.9,4.2),(8,1.0,2.2,.5,1.2),(8,5.0,6.2,.5,1.2)]))
 HOUSES['vic']=vic.PLAN;HOUSES['craft']=craft.PLAN;HOUSES['villa']=villa.PLAN
@@ -202,13 +202,13 @@ if __name__=='__main__':
         c0=np.array([(R[2]+R[3])/2+(.5*(-1 if ST is craft else 1) if VIC and R[0] in('hall','landing','foyer','gallery') else 0),Y0[i]+1.25,(R[4]+R[5])/2+(.2 if NR==1 else 0)]);C0.append(c0.tolist());pano=np.minimum(radiance(np.tile(c0,(len(d),1)),d).reshape(256,512,3),24);s2=pano.reshape(64,4,128,4,3).mean((1,3)).reshape(-1,3);at=np.zeros((320,512,3));at[:256]=pano;x=0
         for w_,h_,k in KS:at[256:256+h_,x:x+w_]=(k@s2).reshape(h_,w_,3);x+=w_+2
         AT.append(at)
-    G=np.stack(A,1).reshape(NR,gx,gy,gz,6,3);lvl=np.array([np.mean([E[i].mean() for i,p in enumerate(PL) if p[0]==r and p[1]<6-2*(r not in OUT)]) for r in range(NR)]);GA=np.clip((1.28/lvl)**.55,.75,2.4)*np.array([9 if R[0]=='cellar' else 10 if R[0]=='shop' else 5.5 if Y0[RMS.index(R)]<-1 else 1 for R in RMS]) if NR>1 else np.ones(1);GA=np.array([(3.0/lvl[i] if i in(8,9) and not VIC else 2.4/lvl[i]) if i in OUT else g for i,g in enumerate(GA)]);print('level',lvl.round(2),'gain',GA.round(2))   # eyes adjust to darker rooms
+    G=np.stack(A,1).reshape(NR,gx,gy,gz,6,3);lvl=np.array([np.mean([E[i].mean() for i,p in enumerate(PL) if p[0]==r and p[1]<6-2*(r not in OUT)]) for r in range(NR)]);GA=np.clip((1.28/lvl)**.55,.75,2.4)*np.array([9 if R[0] in('cellar','boiler') or R[0]=='mech' and Y0[RMS.index(R)]<-1 else 10 if R[0]=='shop' else 5.5 if Y0[RMS.index(R)]<-1 else 1 for R in RMS]) if NR>1 else np.ones(1);GA=np.array([(3.0/lvl[i] if i in(8,9) and not VIC else 2.4/lvl[i]) if i in OUT else g for i,g in enumerate(GA)]);print('level',lvl.round(2),'gain',GA.round(2))   # eyes adjust to darker rooms
     XG=2.0/np.mean([e.mean() for e,p in zip(E,PL) if p[1]>=20]) if VIC else 1;E=[e*(XG if p[1]>=20 else GA[p[0]]) for e,p in zip(E,PL)];G=G*GA[:,None,None,None,None,None]
     if VIC:   # daylight under a clear sky is very blue: the eye takes most of that out
         ds_=lambda e:e*.45+(e@[.3,.59,.11])[...,None]*np.array([1.03,1,.955])*.55
         E=[ds_(e) if p[1]>=20 or p[0] in OUT else e for e,p in zip(E,PL)]
         for i in OUT:G[i]=ds_(G[i])
-    AT=[a*g for a,g in zip(AT,GA)];AC=2 if NR>12 else 1;AT+=[AT[0]*0]*(-NR%AC);atlas=np.concatenate([np.concatenate(AT[i:i+AC],1) for i in range(0,len(AT),AC)]);AT=AT[:NR];parts=[];blob=b'';qz=0xFFF0 if VIC else 0xFFFF;hf=lambda a:(np.minimum(a,60000).astype('<f2').view('<u2')&qz).tobytes();lm=[]
+    AT=[a*g for a,g in zip(AT,GA)];AC=2 if NR>12 else 1;AT+=[AT[0]*0]*(-NR%AC);atlas=np.concatenate([np.concatenate(AT[i:i+AC],1) for i in range(0,len(AT),AC)]);AT=AT[:NR];parts=[];blob=b'';qz=0xFFF0;hf=lambda a:(np.minimum(a,60000).astype('<f2').view('<u2')&qz).tobytes();lm=[]
     def mesh(P,N,F):
         global blob
         return P.astype('<f4').tobytes()+N.astype('<f4').tobytes()+F[:,::-1].astype('<u4').tobytes()

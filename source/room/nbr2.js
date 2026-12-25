@@ -22,7 +22,7 @@ const { chromium } = require('playwright');
   await p.mouse.click(1050, 250); await p.waitForTimeout(1200);
   await p.click('#paint'); await p.waitForTimeout(1500);
   const sw = await p.$$('#pcol button'); if (sw.length) await sw[Math.min(8, sw.length - 1)].click();
-  await p.waitForTimeout(700); await p.mouse.click(...(h === 'craft' ? [620, 505] : [690, 350])); await p.waitForTimeout(4000);
+  await p.waitForTimeout(700); await p.mouse.click(...(h === 'craft' ? [485, 325] : [690, 350])); await p.waitForTimeout(4000);
   ok('painted outside', await p.evaluate(() => LOG.some(x => x[0] === 'painted')), sw.length);
   await p.screenshot({ path: S + 'nbr1.png' });
   await p.click('#undo'); await p.waitForTimeout(4000);

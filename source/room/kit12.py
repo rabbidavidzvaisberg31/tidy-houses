@@ -55,7 +55,7 @@ def settle(w=1.95):
     for i in range(n):x=(i-(n-1)/2)*k;cush(m,k-.012,.16,.66,(x,.37,.02),'leather');cush(m,k-.02,.42,.14,(x,.64,-.24),'leather',rx=-.2)
     return m
 def misch(arm=False):
-    m=M();w=.46 if not arm else .56;[pst(m,s*(w/2-.022),.19,.45 if not arm else .66,.042) for s in(-1,1)];[beam(m,'oak',(s*(w/2-.022),0,-.21),(s*(w/2-.022),.46,-.20),.042,.042,FUM) or beam(m,'oak',(s*(w/2-.022),.45,-.20),(s*(w/2-.022),1.02,-.26),.042,.036,FUM) for s in(-1,1)]
+    m=M();w=.46 if not arm else .56;[pst(m,s*(w/2-.022),.19,.45 if not arm else .66,.042) for s in(-1,1)];[(beam(m,'oak',(s*(w/2-.022),0,-.21),(s*(w/2-.022),.46,-.20),.042,.042,FUM),beam(m,'oak',(s*(w/2-.022),.45,-.20),(s*(w/2-.022),1.02,-.26),.042,.036,FUM)) for s in(-1,1)]
     [BW(m,'oak',w-.05,.055,.022,(0,.42,z),FUM,r=.003) for z in(.19,-.20)];[BW(m,'oak',.022,.055,.36,(s*(w/2-.022),.42,0),FUM,r=.003) for s in(-1,1)];[BW(m,'oak',.018,.04,.36,(s*(w/2-.022),.16,0),FUM,r=.003) for s in(-1,1)];BW(m,'oak',w-.05,.04,.018,(0,.20,.19),FUM)
     b=M();[BW(b,'oak',w-.05,h,.02,(0,y,0),FUM,r=.003) for y,h in((.06,.04),(.49,.07))];spind(b,-w/2+.05,w/2-.05,.08,.46,0,5,w=.03);m.merge(b,(0,.50,-.206),rx=-.105)
     if arm:[BW(m,'oak',.07,.024,.46,(s*(w/2-.015),.665,-.02),FUM,r=.004) for s in(-1,1)]

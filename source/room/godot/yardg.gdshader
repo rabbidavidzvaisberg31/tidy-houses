@@ -1,8 +1,8 @@
 shader_type spatial; render_mode unshaded, cull_back, blend_mix, depth_draw_never, ambient_light_disabled;
-global uniform vec3 d_sun; global uniform vec3 d_amb; global uniform vec3 d_sky; global uniform vec3 d_hz; global uniform vec3 d_out;
+global uniform vec3 d_sun; global uniform vec3 d_amb; global uniform vec3 d_sky; global uniform vec3 d_out;
 // anything standing outdoors: cars, garden pieces. Same daylight as the street
-uniform sampler2D td : filter_linear_mipmap_anisotropic, repeat_enable; uniform sampler2D tn : filter_linear_mipmap_anisotropic, repeat_enable; uniform sampler2D lm : filter_linear, repeat_disable; uniform sampler2D t : filter_linear, repeat_enable; uniform float u0; uniform vec4 gr; uniform vec3 sun; uniform float gy=0.0;
-uniform bool tex=false; uniform bool own=false; uniform bool leaf=false; uniform bool pic=false; uniform vec3 col=vec3(1.0); uniform float rough=0.5; uniform float metal=0.0; uniform float rep=1.0; uniform float fab=0.0; uniform float glow=0.0; uniform bool rec=false; uniform bool glass=false;
+uniform sampler2D td : filter_linear_mipmap_anisotropic, repeat_enable; uniform sampler2D tn : filter_linear_mipmap_anisotropic, repeat_enable; uniform sampler2D lm : filter_linear, repeat_disable; uniform sampler2D t : filter_linear, repeat_enable; uniform float u0; uniform vec4 gr; uniform vec3 sun; 
+uniform bool tex=false; uniform bool own=false; uniform bool leaf=false; uniform bool pic=false; uniform vec3 col=vec3(1.0); uniform float rough=0.5; uniform float metal=0.0; uniform float rep=1.0; uniform float fab=0.0; uniform float glow=0.0; uniform bool rec=false; 
 uniform bool wat=false; uniform float nt=0.0; uniform vec4 lp[24]; uniform int ln=0; uniform float hi=0.0;
 varying vec3 wp; varying vec3 wn; varying vec4 vc;
 vec3 lamps(vec3 p, vec3 m){ vec3 e=vec3(0.0); for(int i=0;i<ln;i++){ vec3 d=lp[i].xyz-p; float r=dot(d,d); if(r<330.0) e+=vec3(1.0,0.66,0.34)*lp[i].w*max(dot(m,d)*inversesqrt(r),0.0)/(1.0+r*0.16)*(1.0-smoothstep(150.0,330.0,r)); } return e; }

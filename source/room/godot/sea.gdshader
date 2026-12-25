@@ -1,7 +1,7 @@
 shader_type spatial; render_mode unshaded, cull_disabled, ambient_light_disabled, blend_mix, depth_draw_never;
-global uniform vec3 d_sun; global uniform vec3 d_amb; global uniform vec3 d_sky; global uniform vec3 d_hz; global uniform vec3 d_out;
+global uniform vec3 d_sun; global uniform vec3 d_sky; global uniform vec3 d_hz; global uniform vec3 d_out;
 // open water: swell, sky in the surface, foam where it meets the sand
-uniform sampler2D t : filter_linear, repeat_enable; uniform float u0; uniform vec3 sun; uniform float nt=0.0; uniform vec4 lp[24]; uniform int ln=0; uniform float hi=0.0;
+uniform sampler2D t : filter_linear, repeat_enable; uniform float u0; uniform vec3 sun; uniform float nt=0.0; uniform vec4 lp[24]; uniform int ln=0; 
 varying vec3 wp;
 float h2(vec2 p){ p=fract(p*vec2(123.34,456.21)); p+=dot(p,p+45.32); return fract(p.x*p.y); }
 float ns(vec2 p){ vec2 i=floor(p),f=fract(p); f=f*f*(3.0-2.0*f); return mix(mix(h2(i),h2(i+vec2(1,0)),f.x),mix(h2(i+vec2(0,1)),h2(i+vec2(1,1)),f.x),f.y); }

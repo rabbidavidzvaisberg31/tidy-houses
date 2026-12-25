@@ -1,0 +1,4 @@
+// does the shadow picture come to rest? node sd.js <url> <house>
+const {chromium}=require('playwright');(async()=>{const [url,house]=process.argv.slice(2);const b=await chromium.launch({args:['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader']});const p=await b.newPage({viewport:{width:200,height:300}});await p.goto(url+'?hq&house='+house);const t0=Date.now();while(!await p.evaluate(()=>window.READY))await p.waitForTimeout(300);
+const ask=n=>p.evaluate(n=>new Promise(r=>{const o=G.on;G.on=(m,s)=>{if(m===n){G.on=o;r(JSON.parse(s))}else o(m,s)};G.call(n,{})}),n);
+for(let i=0;i<20;i++){const q=await ask('perf'),d=await ask('debug');console.log(((Date.now()-t0)/1000).toFixed(0)+'s','need',d.need,'sd',q.sd,'frames',q.frames,'main',q.main[0]);await p.waitForTimeout(1500)}await b.close()})();

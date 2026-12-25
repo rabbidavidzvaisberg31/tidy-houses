@@ -1,4 +1,5 @@
 """Furnishes the beach house -> site/start_beach.json (things then settle onto whatever is under them)"""
+# after running this, compare with the last start_beach.json: its resting heights came from settle.py and are lost by a plain re-run. Move single things in the json instead.
 import json,math
 from math import pi
 L=[];S={};OAK=['w_floor0',None]
@@ -54,7 +55,7 @@ a('washer',6.3,3.88,yaw=180);a('dryer',6.92,3.88,yaw=180);k=a('kbase2',7.68,3.88
 p=a('pshelf',5.24,2.95,yaw=90)
 for y,l in((.13,('pcrate','pcrate2')),(.52,('cbinl','cbinl')),(.91,('jarp','jarc','jarr','jar','jarl')),(1.3,('cereal','cereal2','cracker','pasta','jars')),(1.69,('bin','wbasket'))):
     for i,id in enumerate(l):on(p,-.5+(i+.5)*1.0/len(l),y,0,id)
-on(p,.35,1.69,0,'pota');a('globe',7.0,2.2,2.85);a('steelsh',8.65,2.3,yaw=-90)
+on(p,.35,1.69,0,'pota');a('globe',7.0,2.2,2.85);a('steelsh',5.93,.42)
 shelf(pt,.519,-.04,'flour sugar riceb pancm',.72);shelf(pt,.859,-.04,'cansn cansb cansv',.7);shelf(pt,1.199,-.04,'mac pbut honey pickl popc',.74);shelf(pt,1.539,-.04,'cereal cereal2 chips chips2',.74);shelf(pt,.128,-.04,'papert soda6 spark',.7);shelf(pt,1.879,-.04,'cbinl cbinl',.7)
 for e in L:   # the front rooms stand forward of the hallway
     if e[3][0]>-2.84 and e[3][2]>.06:e[3][2]+=1.6

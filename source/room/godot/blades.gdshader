@@ -1,5 +1,5 @@
 shader_type spatial; render_mode unshaded, cull_disabled, world_vertex_coords, ambient_light_disabled;
-global uniform vec3 d_sun; global uniform vec3 d_amb; global uniform vec3 d_sky; global uniform vec3 d_hz; global uniform vec3 d_out;
+global uniform vec3 d_sun; global uniform vec3 d_amb; global uniform vec3 d_out;
 // grass blades that stay round the camera: each tuft keeps its own spot on the lawn and is moved on when it falls behind
 uniform sampler2D lm : filter_linear, repeat_disable; uniform sampler2D gm : filter_linear, repeat_disable; uniform vec4 gr; uniform float ex=0.62; uniform float nt=0.0; uniform vec4 lp[24]; uniform int ln=0;
 vec3 lamps(vec3 p, vec3 m){ vec3 e=vec3(0.0); for(int i=0;i<ln;i++){ vec3 d=lp[i].xyz-p; float r=dot(d,d); if(r<330.0) e+=vec3(1.0,0.66,0.34)*lp[i].w*max(dot(m,d)*inversesqrt(r),0.0)/(1.0+r*0.16)*(1.0-smoothstep(150.0,330.0,r)); } return e; }
