@@ -49,7 +49,7 @@ def stair(g,q,ya,yb):   # g(room, material) gives the mesh to add to
     n=q['n'];x0,x1,z0,z1=q['x0'],q['x1'],q['z0'],q['z1'];L=z1-z0;ri=(yb-ya)/(n+1);td=L/n;main=q['b']==9 and not q.get('rail');wd=x1-x0;xc=(x0+x1)/2
     zt=lambda k:z1-td*(k+.5);w=g(q['a'],'white');o=g(q['a'],'walnut' if main else 'oak')
     for k in range(n):
-        y=ya+ri*(k+1);bx(o,'walnut' if main else 'oak',wd-.0,.032,td+.03,(xc,y-.016,zt(k)+.012),r=.007,seg=.4)
+        y=ya+ri*(k+1);bx(o,'walnut' if main else 'oak',wd-.02,.032,td+.03,(xc,y-.016,zt(k)+.012),r=.007,seg=.4)
         if main:bx(w,'white',wd-.02,ri,.018,(xc,y-ri/2-.016,z1-td*k-.008),r=.002,seg=.5)
     if main:bx(w,'white',wd-.02,ri,.018,(xc,yb-ri/2-.02,z0+.009),r=.002,seg=.5)
     # stringers, soffit and the panelled side below
@@ -57,11 +57,11 @@ def stair(g,q,ya,yb):   # g(room, material) gives the mesh to add to
     for x in(x0+.012,x1-.012):bx(w if main else o,'white' if main else 'oak',.024,.30 if main else .24,ln,(x,(ya+yb)/2-.02 if main else (ya+yb)/2-.06,(z0+z1)/2),rx=sl,r=.003,seg=.5)
     if main:
         bx(w,'white',wd-.03,.03,ln-.1,(xc,(ya+yb)/2-.17,(z0+z1)/2),rx=sl,r=.003,seg=.6)
-        P=[];F=[];e=.20;x=x1-.004   # triangular side wall, open at the back where the cellar steps go down
+        P=[];F=[];e=.13;x=x1-.004   # triangular side wall, open at the back where the cellar steps go down
         zz=[z1,z1-(L)*.985];ys=[ya+.02,ya+(yb-ya)*.985-e]
         for sx,s in((x,1),(x-.03,-1)):
-            k=len(P);P+=[(sx,ya,z1-.25),(sx,ya,zz[1]),(sx,min(ys[1],ya+3.0),zz[1])];F+=[[k,k+1,k+2] if s>0 else [k,k+2,k+1]]
-        w.add('white',np.array(P,float),np.array(F),np.zeros((6,2)),N=np.array([[1,0,0]]*3+[[-1,0,0]]*3,float))
+            k=len(P);yt=min(ys[1],ya+3.0);zc=z1-.14+(zz[1]-z1+.14)*(yt-ya)/(ys[1]-ya);P+=[(sx,ya,z1-.14),(sx,ya,zz[1]),(sx,yt,zz[1]),(sx,yt,zc)];F+=[[k,k+1,k+2],[k,k+2,k+3]] if s>0 else [[k,k+2,k+1],[k,k+3,k+2]]
+        w.add('white',np.array(P,float),np.array(F),np.zeros((8,2)),N=np.array([[1,0,0]]*4+[[-1,0,0]]*4,float))
         for a in np.arange(z0+.35,z1-1.1,.62):   # raised panels
             h=(z1-a-.55)*(yb-ya)/L-.42
             if h>.3:bx(w,'white',.016,min(h,2.5),.46,(x+.004,ya+.14+min(h,2.5)/2,a+.25),r=.007,seg=.4)

@@ -2,7 +2,7 @@
 # copies the finished page and its sources into the repository
 set -e; A=/home/user/realroom; R=/home/user/tidy-houses; cd $A
 P=$(grep -o 'game-[0-9a-f]*\.pck' site/index.html | head -1)
-for f in index.html sound.js catalog.json mats.json finishes.json start.json start_beach.json start_vic.json start_craft.json start_villa.json h_room.bin h_beach.bin h_vic.bin h_craft.bin h_villa.bin $P; do
+for f in index.html sound.js catalog.json mats.json finishes.json start.json start_beach.json start_vic.json start_craft.json start_villa.json h_street.bin h_room.bin h_beach.bin h_vic.bin h_craft.bin h_villa.bin $P; do
   n=${f#start_}; n=${n#h_}; n=${n%.*}   # a house goes out only once the page lists it
   case $n in craft|villa) grep -q "$n:{n:" site/index.html || continue;; esac; cp site/$f $R/room/; done
 cp -r site/mats site/fin $R/room/; mkdir -p $R/room/items $R/room/thumbs
@@ -14,6 +14,6 @@ for d in('items','thumbs'):
         stem,x=os.path.splitext(f);t=f'{sys.argv[1]}/room/{d}/{f}'   # leftovers of pieces no longer in the menu stay behind
         if (stem in ids or (d=='items' and x=='.jpg')) and not(os.path.exists(t) and filecmp.cmp('site/'+d+'/'+f,t,False)):shutil.copy2('site/'+d+'/'+f,t)
 PY
-cp *.py *.sh house.js play.js tests2.js phone.js phone2.js zoom.js serve.js thumbs.js tour.js $R/source/room/ ; rm -f $R/source/room/edit?.py
+cp *.py *.sh house.js play.js tests2.js phone.js phone2.js zoom.js serve.js thumbs.js tour.js reach.js strt.js $R/source/room/ ; rm -f $R/source/room/edit?.py
 mkdir -p $R/source/room/godot $R/source/room/web; cp godot/*.gd godot/*.gdshader godot/*.gdshaderinc godot/project.godot godot/*.tscn godot/*.cfg $R/source/room/godot/ 2>/dev/null || true; cp web/* $R/source/room/web/
 echo $P
