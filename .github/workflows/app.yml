@@ -15,7 +15,7 @@ jobs:
       - name: Build
         run: |
           mkdir -p out; xcodebuild -version | tee out/xcode.txt
-          xcodebuild -project ios/MyHouse.xcodeproj -scheme MyHouse -configuration Debug -sdk iphonesimulator -destination 'generic/platform=iOS Simulator' -derivedDataPath dd CODE_SIGNING_ALLOWED=NO build > out/build.txt 2>&1 || { grep -A3 "error:" out/build.txt | tee out/errors.txt; exit 1; }
+          xcodebuild -project ios/MyHouse.xcodeproj -scheme MyHouse -configuration Debug -sdk iphonesimulator -destination 'generic/platform=iOS Simulator' -derivedDataPath dd CODE_SIGN_IDENTITY=- CODE_SIGN_ENTITLEMENTS= build > out/build.txt 2>&1 || { grep -A3 "error:" out/build.txt | tee out/errors.txt; exit 1; }
           grep "warning:.*App/" out/build.txt | sort -u | head -20 > out/warnings.txt || true
       - name: Open it
         run: ios/tools/shots.sh dd/Build/Products/Debug-iphonesimulator/MyHouse.app out
