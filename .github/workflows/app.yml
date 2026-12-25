@@ -1,0 +1,40 @@
+name: iPhone and iPad app
+on:
+  push: {branches: [main], paths: ['room/**', 'ios/**', '.github/workflows/app.yml']}
+  workflow_dispatch:
+permissions: {contents: write}
+concurrency: {group: app, cancel-in-progress: true}
+jobs:
+  check:   # builds it, opens it on a simulated iPhone and iPad, and keeps pictures on the branch app-check
+    runs-on: macos-26
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - run: brew list xcodegen >/dev/null 2>&1 || brew install -q xcodegen
+      - run: ios/tools/files.sh && cd ios && xcodegen -q
+      - name: Build
+        run: |
+          mkdir -p out; xcodebuild -version | tee out/xcode.txt
+          xcodebuild -project ios/MyHouse.xcodeproj -scheme MyHouse -configuration Debug -sdk iphonesimulator -destination 'generic/platform=iOS Simulator' -derivedDataPath dd CODE_SIGNING_ALLOWED=NO build > out/build.txt 2>&1 || { grep -A3 "error:" out/build.txt | tee out/errors.txt; exit 1; }
+          grep "warning:.*App/" out/build.txt | sort -u | head -20 > out/warnings.txt || true
+      - name: Open it
+        run: ios/tools/shots.sh dd/Build/Products/Debug-iphonesimulator/MyHouse.app out
+      - name: Keep the pictures
+        if: always()
+        run: |
+          rm -f out/build.txt; cd out; git init -q -b app-check; git add -A
+          git -c user.name=build -c user.email=build@users.noreply.github.com commit -qm "App check for ${GITHUB_SHA::7}" --allow-empty
+          git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" app-check
+  testflight:
+    needs: check
+    runs-on: macos-26
+    timeout-minutes: 45
+    env: {KEY: '${{ secrets.ASC_KEY }}', KEY_ID: '${{ secrets.ASC_KEY_ID }}', ISSUER: '${{ secrets.ASC_ISSUER_ID }}', TEAM: '${{ secrets.APPLE_TEAM_ID }}'}
+    steps:
+      - id: have
+        run: |
+          if [ -n "$KEY" ] && [ -n "$KEY_ID" ] && [ -n "$ISSUER" ] && [ -n "$TEAM" ]; then echo go=1 >> "$GITHUB_OUTPUT"; else echo "::warning::Not sent to TestFlight: the Apple secrets are not all here yet"; fi
+      - if: steps.have.outputs.go
+        uses: actions/checkout@v4
+      - if: steps.have.outputs.go
+        run: ios/tools/testflight.sh "$GITHUB_RUN_NUMBER"

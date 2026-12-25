@@ -1,0 +1,21 @@
+name: MyHouse
+options: {bundleIdPrefix: com.tidyhouses, deploymentTarget: {iOS: "16.4"}, createIntermediateGroups: true}
+targets:
+  MyHouse:
+    type: application
+    platform: iOS
+    sources:
+      - path: App
+      - {path: room, type: folder, buildPhase: resources}
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.tidyhouses.app
+        PRODUCT_NAME: MyHouse
+        MARKETING_VERSION: "1.0"
+        CURRENT_PROJECT_VERSION: "1"
+        TARGETED_DEVICE_FAMILY: "1,2"
+        INFOPLIST_FILE: App/Info.plist
+        CODE_SIGN_ENTITLEMENTS: App/App.entitlements
+        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+        SWIFT_VERSION: "5.0"
+        ENABLE_BITCODE: "NO"

@@ -2,3 +2,6 @@ source/dist/
 source/godot/.godot/
 source/godot/raw/
 __pycache__/
+ios/room/
+ios/*.xcodeproj/
+ios/build/
