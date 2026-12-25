@@ -14,6 +14,6 @@ for d in('items','thumbs'):
         stem,x=os.path.splitext(f);t=f'{sys.argv[1]}/room/{d}/{f}'   # leftovers of pieces no longer in the menu stay behind
         if (stem in ids or (d=='items' and x=='.jpg')) and not(os.path.exists(t) and filecmp.cmp('site/'+d+'/'+f,t,False)):shutil.copy2('site/'+d+'/'+f,t)
 PY
-cp *.py *.sh house.js play.js tests2.js phone.js phone2.js zoom.js serve.js thumbs.js tour.js reach.js strt.js $R/source/room/ ; rm -f $R/source/room/edit?.py
+cp *.py *.sh house.js play.js tests2.js phone.js phone2.js zoom.js serve.js thumbs.js tour.js reach.js strt.js porch.js people.js eye.js $R/source/room/ ; rm -f $R/source/room/edit?.py $R/source/room/e?.py $R/source/room/e1h.py
 mkdir -p $R/source/room/godot $R/source/room/web; cp godot/*.gd godot/*.gdshader godot/*.gdshaderinc godot/project.godot godot/*.tscn godot/*.cfg $R/source/room/godot/ 2>/dev/null || true; cp web/* $R/source/room/web/
 echo $P

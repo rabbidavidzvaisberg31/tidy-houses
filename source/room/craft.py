@@ -54,7 +54,7 @@ def outside(g,wins,doors,glass):
     # attic window
     cx=(X0+X1)/2;y0,y1=3.72,4.42
     for q in(-1,0,1):
-        a=cx+q*.62-.27;t.sash(glass,2,a,a+.54,y0,y1,Z1+.10)
+        a=cx+q*.62-.27;t.sash(glass,2,a,a+.54,y0,y1,Z1+.115)
     for q in np.arange(-1.5,1.6,1):bar(2,cx+q*.62,(y0+y1)/2,Z1,.02,.09,y1-y0+.1,.04)
     for y in(y0-.05,y1+.05):bar(2,cx,y,Z1,.02,2.1,.10,.05)
     # porch: brick piers, tapered columns, a heavy beam
@@ -67,14 +67,14 @@ def outside(g,wins,doors,glass):
         for i in range(4):j=(i+1)%4;Q+=[P[i],P[j],P[4+j],P[4+i]];n=((0,0,-1.),(1.,0,0),(0,0,1.),(-1.,0,0))[i];N+=[n]*4
         F=np.concatenate([[[k,k+2,k+1],[k,k+3,k+2]] for k in range(0,16,4)]);t.m.add('ext',np.array(Q),F,np.zeros((16,2)),N=np.array(N))
         B(.40,.07,.40,(x,2.39,zf))
-    B(7.75,.34,.24,(-2.87,2.60,zf));[B(.24,.34,2.3,(x,2.60,6.3)) for x in(-6.42,.68)];B(7.54,.03,2.46,(-2.87,2.615,6.37))
+    B(7.75,.34,.24,(-2.87,2.60,zf));[B(.24,.34,2.3,(x,2.60,6.3)) for x in(-6.42,.68)];B(7.80,.34,.10,(-2.87,2.775,7.57));[B(.10,.34,2.42,(x,2.775,6.37)) for x in(-6.61,.87)]
     def rail(a,b,al,at):
         p=(lambda u,y:(u,y,at)) if al else (lambda u,y:(at,y,u));r=0 if al else pi/2;c=(a+b)/2;B(b-a,.06,.12,p(c,.86),ry=r);B(b-a,.05,.06,p(c,.14),ry=r)
         for u in np.arange(a+.08,b-.03,.14):B(.05,.70,.03,p(u,.50),ry=r)
     rail(-6.14,st[0]-.6,True,zf);rail(st[1]+.6,.4,True,zf) if .4-(st[1]+.6)>.2 else None;rail(5.2,7.14,False,-6.52);rail(5.2,7.14,False,.78)
     bx(g(EXT,'brickt'),'brickt',st[0]+6.7,.66,.16,((st[0]-6.7)/2,-.43,7.60));bx(g(EXT,'brickt'),'brickt',.95-st[1],.66,.16,((st[1]+.95)/2,-.43,7.60))
     for x in(-6.66,.92):bx(g(EXT,'brickt'),'brickt',.16,.66,2.4,(x,-.43,6.36))
-    B(7.7,.10,.10,(-2.87,-.05,7.64));t.steps(st[0],st[1],7.62,1)
+    B(7.7,.10,.10,(-2.87,-.052,7.655));t.steps(st[0],st[1],7.62,1)
     for x in(st[0]-.16,st[1]+.16):bx(g(EXT,'brickt'),'brickt',.30,.50,1.05,(x,-.50,8.1));B(.38,.06,1.1,(x,-.22,8.1))
     # deck
     dz=-8.5
@@ -82,8 +82,8 @@ def outside(g,wins,doors,glass):
     rail(-3.3,-.8,True,-8.42);rail(1.0,3.6,True,-8.42);t.steps(-.8,1.0,-8.52,-1)
     for x in(-3.32,-.84,1.04,3.66):B(.11,1.05,.11,(x,.5,-8.42));B(.15,.03,.15,(x,1.03,-8.42))
     B(7.2,.2,.05,(.17,-.11,-8.52));[B(.05,.2,3.4,(x,-.11,-6.8)) for x in(-3.42,3.76)]
-    for x in np.arange(-3.3,3.7,.14):
-        if not -.8<x<1.0:B(.03,.55,.02,(x,-.46,-8.46))
+    for a_,b_ in((-3.42,-.80),(1.0,3.76)):t.skirt(a_,b_,True,-8.50,-1)
+    t.skirt(-8.5,-5.16,False,-3.42,-1);t.skirt(-8.5,-5.16,False,3.76,1)
     # garage door: carriage style, seen from both sides
     a,b,h=GD;c=(a+b)/2
     for q in(a-.07,b+.07):bar(2,q,h/2-.35+.3,Z1,.014,.14,h+.1,.03)

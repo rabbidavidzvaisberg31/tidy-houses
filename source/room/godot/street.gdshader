@@ -2,6 +2,9 @@ shader_type spatial; render_mode unshaded, cull_back, ambient_light_disabled;
 // kind: 0 flat faces with a light patch, 1 corners, 2 leaves, 3 ground, 4 lit from inside, 5 sign
 uniform int kind=1; uniform sampler2D td : filter_linear_mipmap_anisotropic, repeat_enable; uniform sampler2D tn : filter_linear_mipmap, repeat_enable; uniform sampler2D lm : filter_linear, repeat_disable; uniform sampler2D t : filter_linear, repeat_enable; uniform float u0;
 uniform vec3 col=vec3(0.8); uniform vec3 col2=vec3(0.8); uniform bool tex=false; uniform float rep=1.0; uniform vec4 gr; uniform vec3 sun; uniform float ex=0.62; uniform int gk=0; uniform float hi=0.0;
+uniform float em=0.0;
+uniform float nt=0.0; uniform vec4 lp[24]; uniform int ln=0;
+vec3 lamps(vec3 p, vec3 m){ vec3 e=vec3(0.0); for(int i=0;i<ln;i++){ vec3 d=lp[i].xyz-p; float r=dot(d,d); if(r<330.0) e+=vec3(1.0,0.66,0.34)*lp[i].w*max(dot(m,d)*inversesqrt(r),0.0)/(1.0+r*0.16)*(1.0-smoothstep(150.0,330.0,r)); } return e; }
 varying vec3 wp; varying vec3 wn; varying vec4 vc;
 float h2(vec2 p){ p=fract(p*vec2(123.34,456.21)); p+=dot(p,p+45.32); return fract(p.x*p.y); }
 float ns(vec2 p){ vec2 i=floor(p),f=fract(p); f=f*f*(3.0-2.0*f); return mix(mix(h2(i),h2(i+vec2(1,0)),f.x),mix(h2(i+vec2(0,1)),h2(i+vec2(1,1)),f.x),f.y); }
@@ -12,16 +15,19 @@ void fragment(){
 	vec3 a=col; vec3 n=normalize(wn); vec3 l; float sp=0.0; vec3 v=normalize(CAMERA_POSITION_WORLD-wp);
 	if(kind==0){ l=texture(lm,UV2).rgb; if(tex){ a*=pow(texture(td,UV/rep).rgb,vec3(2.2)); vec3 q=texture(tn,UV/rep).rgb; l.r*=l.r; l.r*=clamp(1.0+(0.5-q.y)*1.6,0.4,1.6); l.r=sqrt(l.r); } }
 	else if(kind==3){ vec2 g=wp.xz; l=texture(lm,(g-gr.xy)/(gr.zw-gr.xy)).rgb; float far=clamp(length(CAMERA_POSITION_WORLD-wp)*0.02,0.0,1.0);
-		if(gk==0){ vec3 q=pow(texture(td,g/1.7).rgb,vec3(2.2)); float m=dot(q,vec3(0.3,0.6,0.1))/0.085; float w=ns(g*0.22)*0.6+ns(g*0.9)*0.4; a=mix(vec3(0.088,0.118,0.030),vec3(0.150,0.178,0.058),w)*mix(clamp(m,0.3,2.0),1.0,0.15+0.6*far); }
+		if(gk==0){ vec3 q=pow(texture(td,g/1.35).rgb,vec3(2.2)); vec3 q2=pow(texture(td,vec2(g.y,-g.x)/3.1+0.37).rgb,vec3(2.2)); q=mix(q,q2,0.30+0.35*far); float w=ns(g*0.13)*0.5+ns(g*0.45)*0.3+ns(g*1.7)*0.2; float st=smoothstep(-0.25,0.25,sin(g.x*3.1416/0.95)); a=q*mix(vec3(1.02,0.93,0.95),vec3(1.62,1.30,1.45),w)*(0.94+0.10*st); a=mix(a,vec3(dot(a,vec3(0.33))),0.10); }
+		else if(gk==3){ vec3 q=mix(pow(texture(td,g/1.7).rgb,vec3(2.2)),pow(texture(td,vec2(g.y,g.x)/5.3).rgb,vec3(2.2)),0.25+0.6*far); a=q*(0.92+0.16*ns(g*0.35)); float wet=smoothstep(-0.20,-0.33,wp.y+0.03*(ns(g*vec2(0.5,0.22))-0.5)); a=mix(a,a*vec3(0.50,0.50,0.52),wet); sp=wet; }
 		else { a*=mix(pow(texture(td,g/rep).rgb,vec3(2.2)),vec3(1.0)*0.30,tex?0.0:1.0); a*=0.90+0.2*ns(g*0.7); if(gk==2){ float j=abs(fract((g.x+g.y*0.0)/1.5)-0.5)*1.5; float k=abs(fract(g.y/1.5)-0.5)*1.5; a*=1.0-0.45*(1.0-smoothstep(0.012,0.03,min(j,k)))*(1.0-far*0.7); } } }
-	else l=vc.rgb;
+	else { l=vc.rgb; if(kind==1&&tex){ vec3 b=abs(n); vec2 u=b.y>0.6?wp.xz:vec2(b.x>b.z?wp.z/b.x*max(b.x,0.7):wp.x/b.z*max(b.z,0.7),-wp.y); a*=pow(texture(td,u/rep).rgb,vec3(2.2)); } }
 	if(kind==2){ vec4 q=texture(td,UV); if(q.g<0.42) discard; a=mix(col,col2,vc.a)*(0.45+1.0*q.r); float th=pow(max(dot(-v,sun),0.0),3.0); l.r=max(l.r,l.b*0.35); a*=1.0+0.9*th*l.r; if(!FRONT_FACING) a*=0.9; }
 	if(kind==5) a=pow(texture(td,UV).rgb,vec3(2.2))*1.2;
 	l*=l; vec3 e=vec3(1.0,0.90,0.76)*2.25*l.r+vec3(0.62,0.78,1.0)*0.95*l.g+mix(vec3(0.34,0.36,0.26),vec3(0.46,0.42,0.36),0.5)*0.85*l.b;
 	if(kind==4) e+=vec3(1.0,0.90,0.76)*1.1;
+	if(nt>0.0){ vec3 k=vec3(0.30,0.42,0.80)*0.15*l.g+vec3(0.55,0.68,1.0)*0.20*l.r+vec3(0.35,0.35,0.42)*0.03*l.b+lamps(wp,kind==2?normalize(n+v*0.6):n)*(0.35+0.65*sqrt(max(l.g+l.b*0.5,0.0)))*1.9; if(kind==4) k+=vec3(1.0,0.84,0.62)*1.5; e=mix(e,k,nt); }
 	vec3 c=a*e*ex; vec3 h=normalize(v+sun); if(kind<2) c+=vec3(1.0,0.92,0.8)*pow(max(dot(n,h),0.0),40.0)*0.10*l.r;
-	c*=1.0+hi*0.35;
-	float fz=max(smoothstep(46.0,59.0,abs(wp.x)),max(smoothstep(-52.0,-65.0,wp.z),smoothstep(72.0,90.0,wp.z))); vec3 d=normalize(wp-CAMERA_POSITION_WORLD);
-	if(kind==3&&fz>0.0){ vec3 s=skyc(normalize(vec3(d.x,min(d.y,-0.02),d.z))); c=mix(c,s,fz); }
+	c+=em*vec3(1.0,0.74,0.42)*2.6*nt; c*=1.0+hi*0.35;
+	float fz=max(smoothstep(46.0,59.0,wp.x),max(smoothstep(-52.0,-65.0,wp.z),smoothstep(72.0,90.0,wp.z))); vec3 d=normalize(wp-CAMERA_POSITION_WORLD);
+	if(sp>0.0){ vec3 r=reflect(-v,vec3(0.0,1.0,0.0)); c=mix(c,mix(skyc(vec3(r.x,max(r.y,0.42),r.z)),vec3(0.02,0.03,0.06),nt),sp*(0.03+0.6*pow(1.0-max(v.y,0.0),5.0))); }
+	if(kind==3&&gk!=3&&fz>0.0){ vec3 s=skyc(normalize(vec3(d.x,min(d.y,-0.02),d.z))); s=mix(s,vec3(0.165,0.285,0.052),smoothstep(0.02,0.09,-d.y)); s=mix(s,vec3(0.020,0.028,0.058),nt); c=mix(c,s,fz); }
 	ALBEDO=tone(c);
 }

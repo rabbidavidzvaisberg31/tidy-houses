@@ -53,17 +53,24 @@ for r,w,a,b,z in Hs.get('skin',[]):PL.append((r,w,(a,H,z),(1,0,0),(0,-1,0),b-a,H
 if VIC:   # windows and doors as the outside walls see them: side, from, to, bottom, top, where
     AT=lambda r,w:(RMS[r][4]-.14,RMS[r][2]-.14,RMS[r][5]+.14,RMS[r][3]+.14)[w];XW=[(w,a,b,Y0[r]+s_,Y0[r]+t,AT(r,w)) for r,w,a,b,s_,t,n in Hs['win']];XD=[(d['wa'],d['p'],d['q'],Y0[d['a']],Y0[d['a']]+d['h'],AT(d['a'],d['wa'])) for d in doors if d['b'] in OUT];ST.planes(PL,XW,XD)
 GLASS=[]
+def slab(m,p,t=.05):   # the underside and the edges of a roof face
+    o,u,v,n=(np.array(p[i],float) for i in(2,3,4,7));uv=p[10] if len(p)>10 else [(0,0),(p[5],0),(p[5],p[6]),(0,p[6])];C=np.array([o+u*a+v*b for a,b in uv]);D=C-n*t;k=len(C)
+    F=np.array([[0,i,i+1] for i in range(1,k-1)]);f=lambda P,F,nn:m.add('ext',P,F if np.cross(P[F[0][1]]-P[F[0][0]],P[F[0][2]]-P[F[0][0]])@nn>0 else F[:,::-1],np.zeros((len(P),2)),N=np.tile(nn,(len(P),1)));f(D,F,-n);c=C.mean(0)
+    for i in range(k):
+        a,b=C[i],C[(i+1)%k];e=np.cross(b-a,n);l=np.linalg.norm(e)
+        if l<1e-6:continue
+        e/=l;e=e if e@(a-c)>0 else -e;f(np.array([a,b,b-n*t,a-n*t]),np.array([[0,1,2],[0,2,3]]),e)
 def trims():
     G={};g_=lambda k,mt:G.setdefault((*(k if isinstance(k,tuple) else (k,4 if k in OUT else 5)),mt),K.M())
     def put(r,w,wd,h,d,c,y,o,rr=.003):   # c along the wall, o out from it into the room
         R=RMS[r];y+=Y0[r];g=G.setdefault((r,w,WD),K.M());al=w in(0,2);base=(R[4],R[2],R[5],R[3])[w];s=1 if w<2 else -1
         (vic.bx if VIC else K.B)(g,WD,wd,h,d,(c,y,base+s*o) if al else (base+s*o,y,c),r=rr,seg=.35,ry=0 if al else pi/2)
-    dp=.14;cs=.105 if VIC else .075;cth=.026 if VIC else .018;cuts={}
+    dp=.134;cs=.105 if VIC else .075;cth=.026 if VIC else .018;cuts={}
     for r,w,a0,a1,y0,y1,n in Hs['win']:
         W=a1-a0;c=(a0+a1)/2;e=.012;P=lambda wd,h,d,a,y,o:put(r,w,wd,h,d,a,y,o)
         P(W+2*e,e*2,dp,c,y1+e,-dp/2)
         for s,a in((-1,a0),(1,a1)):P(e*2,y1-y0,dp,a+s*e,(y0+y1)/2,-dp/2)
-        P(W+(.12 if y0>.1 else 0),.03,dp+(.06 if y0>.1 else 0),c,y0-.015+(0 if y0>.1 else .002),-dp/2+(.03 if y0>.1 else 0));f=.045
+        P(W+(.12 if y0>.1 else 0),.034,dp+(.06 if y0>.1 else 0),c,y0-.017+(0 if y0>.1 else .006),-dp/2+(.03 if y0>.1 else 0));f=.045
         ways=[d for d in doors if d['way'] and (d['a'],d['wa'])==(r,w)]
         for i in range(n+1):
             x=a0+W*i/n
@@ -98,8 +105,8 @@ def trims():
                 put(r,w,W+.26,.12,.03,c,y1+.06,.014)
                 if y0>.1:put(r,w,W+.26,.05,.07,c,y0-.025,.035)
     if VIC:
-        ST.outside(lambda r,mt:g_((r,27 if r==EXT else 5),mt),XW,XD,GLASS);ST.inside(put,g_,RMS,OUT,Y0,HH,cuts)
-        for q in STR:vic.stair(g_,q,Y0[q['a']],Y0[q['b']]);vic.shaft(g_,q,Y0[q['a']]+HH[q['a']],Y0[q['b']],0)
+        ST.outside(lambda r,mt:g_((r,27 if r==EXT else 5),mt),XW,XD,GLASS);[slab(g_((EXT,27),'ext'),p) for p in PL if p[1]==22 and p[5]>.05];ST.inside(put,g_,RMS,OUT,Y0,HH,cuts)
+        for q in STR:vic.stair(g_,q,Y0[q['a']],Y0[q['b']],RMS[q['b']][1:6]);vic.shaft(g_,q,Y0[q['a']]+HH[q['a']],Y0[q['b']],0)
     elif OUT:outside(G)
     for r,R in enumerate(RMS):
         if r in OUT or VIC:continue
@@ -122,7 +129,7 @@ def outside(G):   # railings, steps, low garden walls and the edge of the roof
         K.B(m,'white',b-a,.045,.095,pt((a+b)/2,1.012),r=.008,seg=.4,ry=ry)
         for y in(.13,.29,.45,.61,.77,.92):K.B(m,'white',b-a,.012 if y>.13 else .04,.012 if y>.13 else .04,pt((a+b)/2,y),r=.003,seg=.5,ry=ry)
     rail(g(9,0),x0+.06,st[0],z0+.06,True);rail(g(9,0),st[1],x1-.06,z0+.06,True);rail(g(9,1),z0+.06,z1-.06,x0+.06,False);rail(g(9,3),z0+.06,z1-.06,x1-.06,False)
-    for i in range(3):K.B(g(9,5),'white',st[1]-st[0],.05,.32,((st[0]+st[1])/2,-.16*(i+1)+.02,z0-.16-.3*i),r=.008,seg=.4)
+    for i in range(2):y=-.15*(i+1);K.B(g(9,5),'white',st[1]-st[0],.05,.34,((st[0]+st[1])/2,y-.025,z0-.19-.3*i),r=.008,seg=.4);vic.step_(lambda *a:vic.bx(g(9,5),'white',*a),st[0]+.02,st[1]-.02,z0-.19-.3*i,.30,y-.03,-.15*(i+2)-(0 if i<1 else .03),-.48)
     K.B(g(9,5),'white',x1-x0,.2,.03,((x0+x1)/2,-.101,z0-.015),r=.004,seg=.4);[K.B(g(9,5),'white',z1-z0,.2,.03,(x,-.101,(z0+z1)/2),r=.004,seg=.4,ry=pi/2) for x in(x0-.015,x1+.015)]
     _,_,x0,x1,z0,z1,*_=RMS[10]
     def low(m,w,d,c):K.B(m,'white',w,.42,d,(c[0],.21,c[1]),r=.008,seg=.4);K.B(m,'white',w+.05,.05,d+.07,(c[0],.445,c[1]),r=.01,seg=.4)
@@ -149,10 +156,17 @@ T=trims();P=[];F=[];ow=[];o=0;NP=len(PL)
 for i,p in enumerate(PL):a,b=quads(p);P.append(a);F.append(b+o);ow+=[i]*len(b);o+=len(a)
 for (r,w,mt),t in T.items():P.append(t['P']);F.append(t['F']+o);ow+=[NP+r]*len(t['F']);o+=len(t['P'])
 P=np.concatenate(P);F=np.concatenate(F);ow=np.array(ow);FN=np.cross(P[F[:,1]]-P[F[:,0]],P[F[:,2]]-P[F[:,0]]);FN/=np.linalg.norm(FN,axis=1,keepdims=True)+1e-12
+if '--geo' in sys.argv:
+    import pickle
+    def nm_(p):return f'ext.{p[1]-20}' if p[1]>=20 else f'{RMS[p[0]][0]}.{p[1]}'
+    it=[(nm_(p),nm_(p),*quads(p)) for p in PL]+[(f"{'outside' if w==27 else RMS[r][0]}:{w}:{mt}",mt,t['P'],t['F']) for (r,w,mt),t in T.items()]
+    pickle.dump(dict(items=it),open(f'/tmp/claude-0/s/865137171667/scratchpad/geo_{nm}.pkl','wb'));sys.exit()
 if '--ext' in sys.argv:   # hand the outside of the house to street.py: faces, trim, panes and front doors
     import pickle
-    key=lambda r,w:f'ext.{w-20}' if w>=20 else f'{RMS[r][0]}.{w}'
-    pickle.dump(dict(planes=[(key(p[0],p[1]),*quads(p),p[2],p[3],p[4],p[5],p[6],p[7]) for p in PL if p[1]>=20 or p[0] in OUT],trim=[(mt,t['P'],t['N'],t['F']) for (r,w,mt),t in T.items() if w==27 or r in OUT],glass=GLASS,xd=XD if VIC else [],path=Hs.get('path'),drive=Hs.get('drive'),gy=Hs.get('gy',-.45),rooms=[(*R[:6],Y0[i],HH[i],i in OUT) for i,R in enumerate(RMS)],win=Hs['win'],doors=doors),open(f'/tmp/claude-0/s/865137171667/scratchpad/ext_{nm}.pkl','wb'));sys.exit()
+    key=lambda r,w:f'ext.{w-20}' if w>=20 else 'ext.0' if w<4 and VIC else f'{RMS[r][0]}.{w}'
+    RG={}
+    if not VIC and OUT:outside(RG)
+    pickle.dump(dict(planes=[(key(p[0],p[1]),*quads(p),p[2],p[3],p[4],p[5],p[6],p[7]) for p in PL if p[1]>=20 or p[0] in OUT],trim=[(mt,t['P'],t['N'],t['F']) for (r,w,mt),t in T.items() if w==27 or r in OUT],rail=[(mt,*[t[k] for k in 'PNF']) for (r,w,mt),t in ((k,v.parts()[0]) for k,v in RG.items() if v.p and k[1]!=8)],glass=GLASS,xd=XD if VIC else [],xw=XW if VIC else [],path=Hs.get('path'),drive=Hs.get('drive'),gy=Hs.get('gy',-.45),rooms=[(*R[:6],Y0[i],HH[i],i in OUT) for i,R in enumerate(RMS)],win=Hs['win'],doors=doors),open(f'/tmp/claude-0/s/865137171667/scratchpad/ext_{nm}.pkl','wb'));sys.exit()
 S=rs.EmbreeScene();TriangleMesh(S,P[F].astype('f4'));A_=lambda i:np.array([p[i] for p in PL],float);PO,PU,PV,PW,PH=A_(2),A_(3),A_(4),A_(5),A_(6)
 shape=lambda p:(max(2,int(round(p[6]/TX))),max(2,int(round(p[5]/TX))));SH=np.array([shape(p) for p in PL]);OF=np.concatenate([[0],np.cumsum(SH[:,0]*SH[:,1])]);RAD=None;TRIM=np.tile([1.2,1.15,1.05],(NR,1))
 def texels(p):

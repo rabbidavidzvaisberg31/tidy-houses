@@ -53,7 +53,7 @@ def outside(g,wins,doors,glass):
         W=b-a;c=(a+b)/2;up=lo>3;t.sash(glass,w,a,b,lo,hi,at)
         for q in(a-.05,b+.05):bar(w,q,(lo+hi)/2,at,.012,.10,hi-lo+.10,.03)
         bar(w,c,hi+.05,at,.014,W+.2,.10,.034);bar(w,c,lo-.04,at,.05,W+.30,.07,.13)
-        bar(w,c,(lo+hi)/2,at,-.07,.05,hi-lo,.04) if W>.95 else None
+        bar(w,c,(lo+hi)/2,at,-.07,.058,hi-lo,.04) if W>.95 else None
         for k in(1,2):bar(w,c,lo+(hi-lo)*k/3,at,-.07,W,.022,.025)
         if up and w in(1,3) or w==1 and not up:   # shutters
             for e in(-1,1):
@@ -70,7 +70,7 @@ def outside(g,wins,doors,glass):
         for x in np.arange(a+.15,b,.5):bar(w,x,EV-.13,at,.28,.10,.12,.44,mat='walnut')
         if w!=2:bar(w,(a+b)/2,3.30,at,.02,b-a+.05,.10,.05) if w else None
     B(.05,.05,.05,(0,EV+1,0))
-    cx=(3.96+X1)/2;hw=(X1-3.96)/2;t.rake(cx,hw+.45,3.25+hw*.34,.34,7.34+.42,.12);[B(.45,.05,5.4,(x,3.13,4.9)) for x in(X1+.22,3.74)]
+    cx=(3.96+X1)/2;hw=(X1-3.96)/2;t.rake(cx,hw+.45,3.25+hw*.34,.34,7.34+.42,.12);[B(.45,.05,5.2,(x,3.13,5.0)) for x in(X1+.22,3.74)]
     # terrace over the study: balustrade
     def balus(a,b,al,at,y0=U):
         p=(lambda u,y:(u,y,at)) if al else (lambda u,y:(at,y,u));r=0 if al else pi/2;c=(a+b)/2;L=b-a;B(L,.10,.22,p(c,y0+.92),ry=r);B(L,.10,.20,p(c,y0+.05),ry=r);n=int(L/.24)
@@ -80,7 +80,7 @@ def outside(g,wins,doors,glass):
     # loggia: arches along the back, a beam at each end
     arcade(t,X0+.17,X1-.17,-8.53,0,3.0,5);t.steps(-1.2,1.2,-8.7,-1,2)
     for x in(X0+.17,X1-.17):B(.30,.40,3.3,(x,2.82,-6.85))
-    B(X1-X0+.5,.12,.10,(0,3.10,-9.02));B(X1-X0+.1,.32,.05,(0,-.17,-8.72));[B(.05,.32,3.6,(x,-.17,-6.95)) for x in(X0-.02,X1+.02)]
+    B(X1-X0+.5,.12,.10,(0,3.10,-9.02));B(X1-X0+.1,.50,.05,(0,-.255,-8.72));[B(.05,.50,3.6,(x,-.255,-6.92)) for x in(X0-.02,X1+.02)]
     for x in np.arange(X0+.3,X1,.6):B(.10,.12,3.5,(x,2.93,-6.9),'walnut')
     P=np.array([(X0-.28,3.22,-9.12),(X0-.28,3.22,Z0),(X0-.28,3.98,Z0),(X1+.28,3.22,-9.12),(X1+.28,3.22,Z0),(X1+.28,3.98,Z0)]);t.m.add('ext',P,np.array([[0,1,2],[3,5,4]]),np.zeros((6,2)),N=np.array([[-1.,0,0]]*3+[[1.,0,0]]*3))
     # courtyard: a wall with an arched gate, and a tiled fountain

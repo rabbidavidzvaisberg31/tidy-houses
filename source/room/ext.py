@@ -8,6 +8,7 @@ NW=((0,0,-1),(-1,0,0),(0,0,1),(1,0,0))
 class Shell:   # planes to paint: 0 siding, 1 shingles, 2 roof, 3 foundation
     def __init__(s,PL,wins,doors,r):s.PL,s.h,s.r=PL,list(wins)+list(doors),r
     def wall(s,w,mat,a,b,y0,y1,at,poly=None):
+        at+=(.006 if mat in(1,3) else 0)*(1 if w>1 else -1)
         if not poly:a-=.004;b+=.004;y0-=.004;y1+=.004   # neighbours overlap by a hair, so no light shows between them
         al=w in(0,2);o=(a,y1,at) if al else (at,y1,a);hs=[(p-a,q-a,y1-t,y1-u) for ww,p,q,u,t,pos in s.h if ww==w and abs(pos-at)<.2 and p<b and q>a and u<y1 and t>y0]
         s.PL.append((s.r,20+mat,o,(1,0,0) if al else (0,0,1),(0,-1,0),b-a,y1-y0,NW[w],COL[mat],hs)+((poly,) if poly else ()))
@@ -41,10 +42,17 @@ class Trim:
         c=(a+b)/2;W=b-a;glass.append((w,a,b,lo,hi,at-(.09 if w>1 else -.09)))
         for q in(a+.02,b-.02):s.bar(w,q,(lo+hi)/2,at,-.075,.04,hi-lo,.03)
         for q in(lo+.02,hi-.02):s.bar(w,c,q,at,-.075,W,.04,.03)
+    def skirt(s,a,b,al,at,out,mat='ext',lat=True):   # boards and lattice from a deck's edge down to the ground
+        ry=0 if al else pi/2;p=(lambda u,y,o:(u,y,at+out*o)) if al else (lambda u,y,o:(at+out*o,y,u));c=(a+b)/2;L=b-a;g0=s.gy;h=-g0-.20
+        s.B(L,h,.02,p(c,g0+h/2,-.05),'black',ry=ry);s.B(L,.07,.04,p(c,g0+.035,0),mat,ry=ry)
+        for u in np.linspace(a+.04,b-.04,max(2,round(L/1.3)+1)):s.B(.08,h,.045,p(u,g0+h/2,0),mat,ry=ry)
+        for y in np.arange(g0+.11,-.22,.085):s.B(L,.024,.014,p(c,y,-.012),mat,ry=ry)
+        for u in np.arange(a+.12,b-.06,.085):s.B(.024,h-.02,.014,p(u,g0+h/2,.0),mat,ry=ry)
     def lathe(s,P,at,n=12,mat='ext'):P,F,U=K.lathe(P,n);(s.m if mat=='ext' else s.g(s.r,mat)).add(mat,P+np.array(at,float),F,U)
     def steps(s,x0,x1,z,q,n=3,mat='ext'):   # down from floor level towards q (+1 front, -1 back)
         c=(x0+x1)/2;ri=-s.gy/(n+1)
-        for i in range(n):s.B(x1-x0,.05,.34,(c,-ri*(i+1),z+q*(.17+.30*i)),mat);s.B(x1-x0-.04,ri,.03,(c,-ri*(i+1)+ri/2,z+q*(.02+.30*i)),mat)
+        for i in range(n):y=-ri*(i+1);s.B(x1-x0,.05,.34,(c,y,z+q*(.17+.30*i)),mat);vic.step_(lambda *a:s.B(*a,mat),x0+.02,x1-.02,z+q*(.167+.30*i),.305,y-.02,-ri*(i+2)-(0 if i<n-1 else .02),s.gy-.02)   # solid down to the ground
+        s.B(x1-x0-.04,ri,.03,(c,-ri/2-.012,z+q*.005),mat)
     def rake(s,cx,g,ry,sl,z,w=.22,t=.05,q=1):   # boards along the edge of a gable facing z
         a=np.arctan(sl);l=g*np.hypot(1,sl)
         for e in(1,-1):s.B(l+.06,w,t,(cx+e*g/2,ry-g*sl/2-w/2*.8,z),rz=-e*a)

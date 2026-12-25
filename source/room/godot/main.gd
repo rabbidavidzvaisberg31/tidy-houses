@@ -99,6 +99,7 @@ func _js(args):
 		"outside": _outside(d.on)
 		"hop": _hop(int(d.r))
 		"at": emit("at", _at())
+		"out": emit("out", _at())
 		"load": _load(d)
 		"pile": _pile(d.ids)
 		"sheet": low = float(d.f)
@@ -1104,6 +1105,8 @@ func _see():
 				if RM[i].out != null and not (RM[cur].dr + RM[cur].wn).any(func(q): return q[4] == i): now[i] = 0; continue   # a deck you could not see from here anyway
 				var bx = AABB(RM[i].lo, RM[i].hi - RM[i].lo).grow(0.06)
 				for p in ps: if bx.has_point(c) or bx.intersects_segment(c, p): now[i] = 0; break
+			for i in n:   # and look down (or up) the stairwell of any room in sight
+				if now[i] == 1: for q in RM[i].wells: if now[q[5]] == 0 and RM[q[5]].lo.y < RM[i].lo.y: now[q[5]] = 1
 		for u in items:   # a mirror can show rooms that you are not facing
 			if items[u].has("mg") and now[items[u].r] == 1:
 				for q in RM[items[u].r].dr + RM[items[u].r].wn:
@@ -1113,7 +1116,9 @@ func _see():
 	var hides = [] ; var outs = []
 	for i in n:
 		var l = RM[i].lo; var h = RM[i].hi; var o = [false, false, false, false, false, false, false, false, true]
-		if not inside and not vm in ["walk", "ext"]: o[0] = c.z < l.z; o[1] = c.x < l.x; o[2] = c.z > h.z; o[3] = c.x > h.x; o[4] = c.y > h.y
+		if not inside and not vm in ["walk", "ext"]:
+			o[4] = c.y > h.y
+			if vm == "over" or not (h.y < RM[cur].lo.y + 0.2 and c.y > h.y or l.y > RM[cur].hi.y - 0.2 and c.y < l.y): o[0] = c.z < l.z; o[1] = c.x < l.x; o[2] = c.z > h.z; o[3] = c.x > h.x   # another floor, seen through the stairwell, keeps its walls
 		o[8] = vm == "over" or not (inside or vm == "walk" or (i == cur and RM[i].out != null and not o[int(RM[i].out[0])] and c.y < h.y - 0.1))
 		outs.append(o); hides.append(now[i])
 	var key = vm + str(hides) + str(edge.keys()) + str(outs) + str(items.size()) + str(need.size()) + str(inside) + str(cur) + ("w" if sel else "")
@@ -1170,6 +1175,7 @@ func _thumb(d):
 	it.n.position = Vector3(0, 0.9, 0)
 	if HANG.has(d.id): it.tip = _hang(it)[0]; _place(it)
 	if it.has("sh"): it.sh.visible = false
+	if defs[d.id].g == "Cars": it.n.basis = it.n.basis.scaled(Vector3.ONE * 0.3)   # small enough for the room it is pictured in
 	var e = ext(it); var c = it.n.position + e.get_center(); var r = e.size.length() / 2.0; cam.fov = 24.0; var dir = Vector3(0.45, 0.32, 1.0) if it.k != "w" else Vector3(0.3, 0.08, 1.0)
 	if e.size.y < 0.06: dir.y = 0.9
 	cam.position = c + dir.normalized() * r / sin(deg_to_rad(12.0)) * 0.93; cam.near = maxf(0.01, r); cam.look_at(c); svp.render_target_update_mode = SubViewport.UPDATE_ONCE

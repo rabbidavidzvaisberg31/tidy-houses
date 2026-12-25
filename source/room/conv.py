@@ -240,6 +240,7 @@ C+=[
 ('psuc2','Rosette succulent','plant pot small shelf','f','Plants',PF('cheiridopsis_succulent',sel=lambda n,c:n.startswith('Icosphere.004'),pot=(.055,.08,.45))),('pperi','Periwinkle','plant pot flower','f','Plants',PF('periwinkle_plant',sel=lambda n,c:n=='tree.048',pot=(.085,.14,.8))),('plntb','Planter box','plant patio garden','f','Plants',PF('planter_box_01')),('plntb2','Long planter box','plant patio garden','f','Plants',PF('planter_box_02')),('potcl','Clay planter','pot garden patio empty','f','Plants',PF('planter_pot_clay')),
 ]
 import kit2;NEWK={k[0] for k in kit2.KIT2};C+=kit2.KIT2
+import kitcar,garage;C+=kitcar.CAR+garage.GAR
 MOVE=dict(Food='apple lemon lime kiwi banan milk cereal cereal2 cracker pasta jarp jarc jarr cake crois',Dishes='plates bowls glass pan pot mug kettle pota board bowl',Rugs='rugw rugj rugr',Music='uke boom keybd turnt recds speak pbench');MV={i:g for g,l in MOVE.items() for i in l.split()}
 have=set();D=[]
 for c in C[::-1]:   # the newer version of a piece wins
@@ -250,6 +251,7 @@ SETS=dict(tees=(10,'T-shirt'),jeans=(4,'Pair of jeans'),sweat=(2,'Sweater'),towe
 PRE={}
 MM=dict(htee='cotton',hkid='cotton',hshirt='cotton',hdenj='denim',hknit='knit',hhood='cotton',hcard='knit',hblaz='wool',htrou='wool',hjean='denim',hshor='cotton',hskir='cotton',hsund='cotton',hgown='cotton',hbag='canvas',hgwood='oak',hgset='oak',hgvel='velvet',hgplas='plas',hgsat='cotton',dinc='gingm',dincp='linen',dincr='linen',osofa='linen',osofa3='linen',olounge='linen',ochair='linen',slounge='linen',umbp='linen',umbb='linen',adir='enamel',kgrill='enamel',surfb='enamel',cooler='enamel',cornh='enamel',grandp='enamel',babyg='enamel',piano='enamel',toypi='enamel',fan3='blade',airf='plas',lbask='plas',deterg='plas',sneak='canvas',dumbb='plas',umbst='enamel',printr='plas',spray2='plas',yogam='plas',bento='plas',lunchb='plas')
 PHL={'chan2':(0,2.4),'chan3':(0,2.6),'chanl':(0,2.2),'chanc':(0,2.0),'diya':(0,.6),'indpl':(1,2.2),'indwl':(0,.9),'indws':(0,.9),'pipel':(0,.8),'oill':(0,.35),'brlan':(0,.12),'wolan':(0,.12),'brcan':(0,.12)}
+MM.update({c[0]:'gloss' for c in kitcar.CAR})
 def build(c):
     id,nm,wd,kind,grp,fn=c[:6];tn=c[6] if len(c)>6 else None;r=fn();parts=[];tex=0
     if isinstance(r,list):src=r;ph=False

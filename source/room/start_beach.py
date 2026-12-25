@@ -63,10 +63,10 @@ NR0=len(L)
 a('rugj5',1.6,.88);a('rugj5',5.9,.88);c=a('hcons',1.9,.30);on(c,-.4,.815,0,'tlamp',t='#efece6');on(c,.35,.815,0,'v3',t='#8fb8c4');on(c,.0,.815,.03,'bowl');on(c,-.3,.23,0,'basket');on(c,.3,.23,0,'cbinl');a('gallry',1.9,.12,1.62,0,wl=0);a('bench',5.35,.34,yaw=0);a('pillin',5.1,.32,.47,8,'#6d7f92');a('mirr',5.35,.12,1.6,0,wl=0);a('pleaf',8.62,.5);a('ledge',2.6,1.6,1.35,180,wl=2);a('flush',.3,.86,2.85);a('flush',3.4,.86,2.85);a('flush',7.4,.86,2.85);a('sneak',5.6,.34)
 # back deck
 a('osofa3',-3.0,-5.86,yaw=180,t='#efece6');c=a('ocoff',-3.0,-7.05);on(c,0,.38,0,'tray');on(c,.3,.38,.1,'lantn');a('olounge',-4.75,-7.0,yaw=90,t='#6d7f92');a('olounge',-1.25,-7.35,yaw=-90,t='#6d7f92');a('pillin',-3.8,-5.9,.5,175,'#3f6f97');a('hottub',-7.0,-7.4);a('oside',-5.65,-8.1);a('towel',-5.65,-8.1,.46)
-a('slounge',1.2,-7.1,yaw=180,t='#efece6');a('slounge',2.9,-7.1,yaw=180,t='#efece6');a('oside',2.05,-6.7);a('umbb',2.05,-7.3,t='#4f95a3');a('surfb',2.9,-5.5,yaw=180,t='#8fb8c4');a('grill',3.75,-5.75,yaw=180);d=a('odine',7.6,-7.0,yaw=90)
+a('slounge',1.2,-7.35,yaw=180,t='#efece6');a('slounge',2.9,-7.35,yaw=180,t='#efece6');a('oside',2.05,-6.95);a('umbb',2.05,-7.5,t='#4f95a3');a('surfb',7.1,-5.5,yaw=180,t='#8fb8c4');a('grill',5.05,-5.75,yaw=180);d=a('odine',7.6,-7.0,yaw=90)
 for x,y in((6.9,90),(8.3,-90)):
     for z in(-7.5,-6.6):a('ochair',x,z,yaw=y,t='#efece6')
-on(d,0,.74,0,'v2',t='#c9a08c');on(d,.55,.74,.0,'plates',t='#efece6');on(d,-.55,.74,.0,'bowl');a('fbox2',-1.0,-8.2);a('fboxl',3.7,-8.2);a('boxball',8.6,-5.75);a('boxball',-7.75,-5.75);a('cooler',4.7,-5.7,yaw=180,t='#8fb8c4')
+on(d,0,.74,0,'v2',t='#c9a08c');on(d,.55,.74,.0,'plates',t='#efece6');on(d,-.55,.74,.0,'bowl');a('fbox2',-1.0,-8.2);a('fboxl',3.7,-8.2);a('boxball',8.6,-5.75);a('boxball',-7.75,-5.75);a('cooler',6.2,-5.7,yaw=180,t='#8fb8c4')
 # front patio
 a('firep',-5.55,6.75)
 for x,z,y,t in((-6.95,6.35,72,'#f4f2ec'),(-6.6,7.85,140,'#8fb8c4'),(-4.5,7.95,-140,'#f4f2ec'),(-4.05,6.5,-82,'#8fb8c4')):a('adir',x,z,yaw=y,t=t)
