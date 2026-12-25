@@ -1,5 +1,6 @@
 """Furnishes the beach house -> site/start_beach.json (things then settle onto whatever is under them)"""
 import json,math
+from math import pi
 L=[];S={};OAK=['w_floor0',None]
 def a(id,x,z,y=0,yaw=0,t=None,wl=-1,p=0):
     q=[0,math.sin(math.radians(yaw)/2),0,math.cos(math.radians(yaw)/2)];L.append([len(L)+1,id,t,[x,y,z],math.radians(yaw),q,p,wl]);return len(L)
@@ -7,6 +8,10 @@ def on(h,lx,ly,lz,id,yaw=0,t=None):   # in the host's own directions
     e=L[h-1];c,s=math.cos(e[4]),math.sin(e[4]);return a(id,e[3][0]+lx*c+lz*s,e[3][2]-lx*s+lz*c,e[3][1]+ly+.01,math.degrees(e[4])+yaw,t)
 def hang(h,px,t,py=1.71):
     e=L[h-1];c,s=math.cos(e[4]),math.sin(e[4]);x,z=e[3][0]+px*c,e[3][2]-px*s;w=e[4]+math.pi/2;a('coat',x-.035*math.sin(w),z-.035*math.cos(w),py-.47,t=t,p=h);L[-1][4]=e[4];L[-1][5]=[0,math.sin(w/2),0,math.cos(w/2)]
+HS={e['id']:e['hs'] for e in json.load(open('site/catalog.json')) if 'hs' in e}
+def hung(h,px,id,t,py=1.7125,pz=0):   # clothes on a hanger, on the rod of a closet
+    e=L[h-1];c,s=math.cos(e[4]),math.sin(e[4]);w=e[4]+math.pi/2;x,y,z=HS[id];X,Y,Z=x,-z,y;C_,S_=math.cos(w),math.sin(w)   # flat to upright, then turned across the rod
+    a(id,e[3][0]+px*c-(X*C_+Z*S_),e[3][2]-px*s-(-X*S_+Z*C_),py-Y,t=t,p=h);k=math.sqrt(.5);L[-1][4]=e[4];L[-1][5]=[k*math.cos(w/2),k*math.sin(w/2),-k*math.sin(w/2),k*math.cos(w/2)]
 F='#f4f2ec';B='#7f927f'
 # living
 a('rugw4',1.0,-2.45,yaw=0,t='#eee6d8');a('sofa',1.3,-.56,yaw=180,t='#efece6');a('coffee',1.1,-2.35);a('teddy',-.85,-3.2,yaw=66,t='#eee6d8');a('lounge',-.75,-1.75,yaw=104);a('arc',2.6,-.9,yaw=180);a('ptree',2.55,-4.75);a('sidet',-.18,-.5)
@@ -33,7 +38,8 @@ for z in(-3.12,-.78):n=a('ntable',-7.74,z,yaw=90,t='#ffffff');on(n,0,.55,0,'tlam
 a('alarm',-7.6,-2.98,.56,90);a('books2',-7.6,-.66,.56,80);d=a('dresser',-3.6,-3.3,yaw=-90,t='#ffffff');on(d,-.35,.87,0,'v3',t='#ffffff');on(d,.35,.87,0,'gbox');a('mirg',-3.32,-3.3,1.6,-90,wl=3);a('bench',-5.35,-1.95,yaw=90);a('throw',-5.35,-2.2,.47,90,'#a9a39b');a('rocker',-4.5,-4.4,yaw=-150);a('pleaf',-7.55,-4.75);a('fan3',-5.9,-2.2,2.85)
 # closet
 c=a('closet',-6.75,3.93,yaw=180,t=F)
-for x,t in((-.78,'#efece6'),(-.67,'#6d7f92'),(-.56,'#3c4757'),(-.36,'#b98b7a'),(.36,'#8f9a8b'),(.45,'#c9a66b'),(.67,'#57524e')):hang(c,x,t)
+for x,t in((.36,'#8f9a8b'),(.67,'#57524e')):hang(c,x,t)
+for x,i,t in((-.78,'hsund','#e6c36a'),(-.67,'hgown','#26374a'),(-.56,'hskir','#c79a96'),(-.45,'hblaz','#a98d6c'),(-.36,'hshirt','#f4f2ec'),(.45,'hjean','#6f8fb3'),(.56,'hdenj','#8fa9c4'),(.78,'hgwood','#e2b98a')):hung(c,x,i,t,1.71)
 on(c,-.1,.43,0,'tees');on(c,0,.77,0,'sweat',t='#c9a7a0');on(c,-.02,1.11,0,'jeans');on(c,0,1.45,.02,'gbox');on(c,0,.09,0,'cbinl');on(c,-.6,.09,0,'boots');on(c,.55,.09,0,'suitcase');on(c,-.55,1.85,0,'cbinl');on(c,.6,1.85,0,'basket')
 w=a('wardr',-5.82,1.9,yaw=-90,t=F);a('shoer',-7.82,1.95,yaw=90);a('pouf',-6.95,2.2,t='#c9a7a0');a('mirf',-7.6,3.2,yaw=60);a('rugr',-6.9,2.1,t='#eee6d8')
 # bathroom
@@ -65,8 +71,13 @@ on(d,0,.74,0,'v2',t='#c9a08c');on(d,.55,.74,.0,'plates',t='#efece6');on(d,-.55,.
 a('firep',-5.55,6.75)
 for x,z,y,t in((-6.95,6.35,72,'#f4f2ec'),(-6.6,7.85,140,'#8fb8c4'),(-4.5,7.95,-140,'#f4f2ec'),(-4.05,6.5,-82,'#8fb8c4')):a('adir',x,z,yaw=y,t=t)
 a('raisedb',-7.35,5.0);a('obench',-4.7,4.62);a('topiary',-3.2,5.82);a('birdb',-7.45,8.15);a('fbox',-3.95,8.35);a('spole',-5.5,8.45)
+NR1=len(L)
+# doors, closed; the side door of the entry has glass
+H9={0:0,1:pi/2,2:pi,3:-pi/2}
+def dr(id,x,z,w,t='#f4f2ec'):a(id,x,z,yaw=H9[w]*180/pi,wl=w,t=t)
+dr('drlou',-6.725,.07,0);dr('drpan',-4.625,.07,0);dr('drpan',-2.85,.975,3);dr('drpan',4.39,1.67,0);dr('drpan',7.1,1.67,0);dr('drpan',4.95,2.65,3);dr('drgla',-2.85,5.025,3,'#26374a')
 W=lambda r,c,ws=(0,1,2,3):[S.__setitem__(f'{r}.{w}',['paint',c] if isinstance(c,str) else c) for w in ws]
 for r in('living','kitchen','bed','closet','bath','hall','teen','laundry'):W(r,'#f3f0e9');S[r+'.4']=['paint','#f7f6f3'];S[r+'.5']=OAK
 S['kitchen.2']=['stack','#ffffff'];S['kitchen.0']=['stack','#ffffff'];S['bed.1']=['paint','#b9ccd3'];S['closet.5']=['loop','#cfc6b8'];S['closet.2']=['grass','#e6dfd2'];S['bath.5']=['hexa','#ffffff'];W('bath',['zellige','#8fb6c9'],(1,2));S['hall.1']=['shiplap','#ffffff'];S['hall.3']=['shiplap','#ffffff'];S['teen.0']=['wcoralr',None];S['laundry.5']=['check',None];S['laundry.0']=['wscal','#c9d8de'];S['living.1']=['slats',None]
 W('hway','#f3f0e9');S['hway.2']=['shiplap','#ffffff'];S['hway.4']=['paint','#f7f6f3'];S['hway.5']=OAK;S['deck.2']=['shiplap','#ffffff'];S['deck.5']=['cedar',None];S['patio.0']=S['patio.3']=['shiplap','#ffffff'];S['patio.5']=['cobble',None]
-json.dump(dict(nr=[e[0] for e in L[NR0:]],i=L,s=S,l=dict(t=.3,b=0,w=0,k=1),settle=True),open('site/start_beach.json','w'));print(len(L),len({x[1] for x in L}))
+json.dump(dict(nr=[e[0] for e in L[NR0:NR1]],i=L,s=S,l=dict(t=.3,b=0,w=0,k=1),settle=True),open('site/start_beach.json','w'));print(len(L),len({x[1] for x in L}))

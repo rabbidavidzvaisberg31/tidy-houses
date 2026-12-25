@@ -23,7 +23,7 @@ const base = process.argv[3] || 'http://localhost:8123/?house=room';
   const view = async v => { await p.evaluate(v => { G.call('view', v); G.call('snapview', {}); }, v); await W(400); };
   const at = (d, id) => d.items.filter(x => x.id === id).pop();
   const saved = () => p.evaluate(() => JSON.parse(localStorage['house.room']));
-  const place = async (q, id, to) => { await search(q); const e = await p.$(`[data-id=${id}]`); await e.scrollIntoViewIfNeeded(); const bb = await e.boundingBox(); await drag([bb.x + 40, bb.y + 40], to); await calm(); };
+  const place = async (q, id, to) => { await search(q); const e = await p.waitForSelector(`[data-id=${id}]`, { state: 'attached', timeout: 8000 }); await e.scrollIntoViewIfNeeded(); const bb = await e.boundingBox(); await drag([bb.x + 40, bb.y + 40], to); await calm(); };
 
   if (only === 'a') {
     await open({ i: [it(1, 'coffee', 0, 0, 0), it(2, 'booktall', -1.5, 0, -2.5), it(3, 'bookr', -1.5, .86, -2.48, 0, -1, 2)], w: '#efece6', f: 0 });

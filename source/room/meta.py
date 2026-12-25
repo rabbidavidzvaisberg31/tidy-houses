@@ -22,10 +22,10 @@ Kitchen='mug bowl pota kettle board plates bowls glass pan pot jug wspoo cutl te
 Bedroom='pillin pilvel piltwo pillum throw tee tees jeans sweat alarm books books2 specs watch phones phone tablet jewel perfum makeup polish candle photof spfr2 tissue hairdr handb hat sneak gbox noteb mug ringd diffu hamper',
 Kids='bear bunny blocks ball bball bball2 fball toypi paints noteb pens cards gamep backpk sneak tee sweat cap skate duck books piltwo phones globew bottle boom gloves uke',
 Bathroom='towel towelr pump soapd tbrush shamp tissue hairdr makeup polish perfum ringd duck tp scale diffu reedd candle psucc cbins basket clean spray2 jewel',
-Closet='tee tees jeans sweat hat cap tote handb backpk sneak boots gbox cbin cbins cbinl pbin suitcase basket gloves specs watch jewel towel ringd',
+Closet='htee hkid hshirt hdenj hknit hhood hcard hblaz htrou hjean hskir hsund hgwood hgvel hgplas hgclip hgwire tee tees jeans sweat hat cap tote handb backpk sneak boots gbox cbin cbins cbinl pbin suitcase basket gloves specs watch jewel towel ringd',
 Office='lap kbm tablet phone phones printr pens noteb clip bindr stapl statn tapem magf cup deskor ptray books books2 bookr ency dlamp globew magni micro2 postc pads specs mug paints cbins',
 Entry='tote hat cap gloves handb backpk sneak boots watch specs basket tray phone ball postc bball2 wcan',
-Laundry='towel towelr tee tees jeans sweat deterg iron lbask hamper clean clean2 spray2 bucke dustp papert basket cbin cbinl pbin tapem toolb pcrate milk cereal cracker pasta cansn cansb cansv flour riceb soda6 spark jarp bagas',
+Laundry='hgwire hgplas hshirt towel towelr tee tees jeans sweat deterg iron lbask hamper clean clean2 spray2 bucke dustp papert basket cbin cbinl pbin tapem toolb pcrate milk cereal cracker pasta cansn cansb cansv flour riceb soda6 spark jarp bagas',
 Outdoors='cooler umbb ball bball fball bball2 gloves wcan bucke potcl gnome catst yogam dumbb psucc paloe pcact lantn plav sneak shell')
 def tag(K):
     st={i:[] for i in(e['id'] for e in K)};pe={}
@@ -38,7 +38,7 @@ def tag(K):
     for e in K:
         if 'refrigerator' in e['w'] and 'fridge' not in e['w']:e['w']+=' fridge'
         if e['g']=='Food' and 'food' not in e['w']:e['w']+=' food'
-        if e.get('zs') and 'runner' not in e['w']:e['w']+=' rug carpet'+(' runner' if len(e['zs'])==5 else '')
+        if e.get('zs') and e['g']=='Rugs' and 'runner' not in e['w']:e['w']+=' rug carpet'+(' runner' if len(e['zs'])==5 else '')
         t=(e['n']+' '+e['w']).lower();r=[k for k,p in RW.items() if re.search(r'\b(%s)\b'%p,t)]
         for q in RG.get(e['g'],[]):
             if q not in r:r.append(q)
@@ -46,6 +46,8 @@ def tag(K):
         if e['g']=='Food':r=[x for x in r if x in('Kitchen','Dining')]
         if e['g']=='Stuff' and not r:r=['Kids','Living']
         if e['g'] in('Organizers','Electronics') and not r:r=['Living','Office'] if e['g']=='Electronics' else ['Closet','Kitchen','Office']
+        if e['g']=='Clothes':r=['Closet']+[x for x in('Bedroom','Entry','Kids') if (x=='Bedroom' and e['k']=='h') or (x=='Entry' and e['id'] in('hdenj','hblaz','hgwood')) or (x=='Kids' and e['id'] in('hkid','hgplas'))]
+        if e['g']=='Doors':r=['Living','Bedroom','Entry','Closet','Bathroom']
         e['r']=r;e.pop('b',None);b=[k for k,l in PILE.items() if e['id'] in l.split()]
         if b:e['b']=b
         if st[e['id']]:e['y']=st[e['id']]

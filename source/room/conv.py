@@ -248,7 +248,7 @@ C=D[::-1];_o=[c[0] for c in C]
 # sets that can be taken apart: how many objects (the biggest pieces lead), or which material leads; then what one is called
 SETS=dict(tees=(10,'T-shirt'),jeans=(4,'Pair of jeans'),sweat=(2,'Sweater'),towel=(6,'Towel'),towelr=(3,'Rolled towel'),noteb=('paper','Notebook'),cards=(3,'Card deck'),boots=(4,'Rubber boot'),pads=(10,'Note pad'),statn=('touch','Desk supply'),postc=(20,'Postcard'),milk=(4,'Food carton'),plates=(6,'Plate'),bowls=(4,'Bowl'),mixbo=(3,'Mixing bowl'),caniset=(3,'Canister'),gobl=(3,'Goblet'),yogs=(4,'Yogurt'),soda6=(6,'Soda can'),spark=(6,'Sparkling water'),tomat=(3,'Tomato'),cucum=(2,'Cucumber'),cansn=(3,'Can of soup'),cansb=(3,'Can of beans'),cansv=(5,'Can'),cupck=(4,'Cupcake'),bagel=(4,'Everything bagel'),bagas=(4,['Everything bagel','Bagel','Bagel','Bagel']),bagmt=(4,'Montreal bagel'),donut=(6,['Plate']+['Donut']*5),cooki=(8,['Plate']+['Cookie']*7),polish=(6,'Nail polish'),shamp=(2,['Shampoo','Conditioner']),sneak=(2,'Sneaker'),dumbb=('pairs','Dumbbell'),recds=(18,'Record'),blocks=(6,'Block'),thrpl=(2,'Zigzag pillow'),bookr=(9,'Book'),bookr2=(6,'Book'),ency=(4,'Encyclopedias'),books=('paper','Book'),books2=('paper','Book'),booken=(18,'Book'),placeset=('touch','Place setting piece'),gloves=(2,'Glove'),kbm=('xhalf',['Keyboard','Mouse']),gallw=('pic','Framed photo'))
 PRE={}
-MM=dict(osofa='linen',osofa3='linen',olounge='linen',ochair='linen',slounge='linen',umbp='linen',umbb='linen',adir='enamel',kgrill='enamel',surfb='enamel',cooler='enamel',cornh='enamel',grandp='enamel',babyg='enamel',piano='enamel',toypi='enamel',fan3='blade',airf='plas',lbask='plas',deterg='plas',sneak='canvas',dumbb='plas',umbst='enamel',printr='plas',spray2='plas',yogam='plas',bento='plas',lunchb='plas')
+MM=dict(htee='cotton',hkid='cotton',hshirt='cotton',hdenj='denim',hknit='knit',hhood='cotton',hcard='knit',hblaz='wool',htrou='wool',hjean='denim',hshor='cotton',hskir='cotton',hsund='cotton',hgown='cotton',hbag='canvas',hgwood='oak',hgset='oak',hgvel='velvet',hgplas='plas',hgsat='cotton',dinc='gingm',dincp='linen',dincr='linen',osofa='linen',osofa3='linen',olounge='linen',ochair='linen',slounge='linen',umbp='linen',umbb='linen',adir='enamel',kgrill='enamel',surfb='enamel',cooler='enamel',cornh='enamel',grandp='enamel',babyg='enamel',piano='enamel',toypi='enamel',fan3='blade',airf='plas',lbask='plas',deterg='plas',sneak='canvas',dumbb='plas',umbst='enamel',printr='plas',spray2='plas',yogam='plas',bento='plas',lunchb='plas')
 PHL={'chan2':(0,2.4),'chan3':(0,2.6),'chanl':(0,2.2),'chanc':(0,2.0),'diya':(0,.6),'indpl':(1,2.2),'indwl':(0,.9),'indws':(0,.9),'pipel':(0,.8),'oill':(0,.35),'brlan':(0,.12),'wolan':(0,.12),'brcan':(0,.12)}
 def build(c):
     id,nm,wd,kind,grp,fn=c[:6];tn=c[6] if len(c)>6 else None;r=fn();parts=[];tex=0
@@ -290,7 +290,8 @@ def build(c):
             p=src[0];F=p['F'];P=p['P'];n=np.cross(P[F[:,1]]-P[F[:,0]],P[F[:,2]]-P[F[:,0]]);ar=np.linalg.norm(n,axis=1);n/=ar[:,None]+1e-12;z=P[F][:,:,2].mean(1);fr=n[:,2]>.99;z0=z[fr][np.argmax(ar[fr])];gl=fr&(abs(z-z0)<.0012)&(ar>.0004);print('glass faces',gl.sum(),'area',ar[gl].sum()/2)
             f=F[gl];use,inv=np.unique(f,return_inverse=True);N=np.zeros((len(use),3));N[:,2]=1;src=[dict(p,F=F[~gl]),dict(mat='mirror',F=inv.reshape(-1,3),P=P[use],N=N,U=P[use][:,:2],C=np.ones((len(use),3)))]
     P=np.concatenate([p['P'] for p in src]);lo,hi=P.min(0),P.max(0);sh=np.zeros(3)
-    if kind=='w':sh=-np.array([(lo[0]+hi[0])/2,(lo[1]+hi[1])/2,lo[2]])
+    if kind=='d':sh=np.zeros(3)
+    elif kind=='w':sh=-np.array([(lo[0]+hi[0])/2,(lo[1]+hi[1])/2,lo[2]])
     elif kind=='c':sh=-np.array([(lo[0]+hi[0])/2,hi[1],(lo[2]+hi[2])/2])
     elif not ph or 1:sh=-np.array([(lo[0]+hi[0])/2 if 'pot' not in str(r) else 0,lo[1],(lo[2]+hi[2])/2 if 'pot' not in str(r) else 0])
     if id in KID:sh[0]=0;sh[2]=-lo[2] if kind=='w' else 0
@@ -299,7 +300,7 @@ def build(c):
     kept=[{k:(v.copy() if hasattr(v,'copy') else v) for k,v in p.items()} for p in src] if id in SETS else None
     for p in src:Fa.append(p['F']+o);o+=len(p['P'])
     Fa=np.concatenate(Fa);N=np.concatenate([p['N'] for p in src]);occ=ao(P,N,Fa,kind in 'wc');soft=grp in('Seating','Beds') and id not in('barst','stool')
-    pl=id[0]=='p' and grp=='Plants';lv=[] if grp in('Soft things','Plants','Lamps','Rugs') and id not in('throw',) else levels(P,Fa,soft);blob=b'';meta=[];o=0;span=np.maximum(hi-lo,1e-5)
+    pl=id[0]=='p' and grp=='Plants';lv=[] if kind in 'dh' and grp in('Clothes','Doors') or grp in('Soft things','Plants','Lamps','Rugs') and id not in('throw',) else levels(P,Fa,soft);blob=b'';meta=[];o=0;span=np.maximum(hi-lo,1e-5)
     for p in src:
         n=len(p['P']);U=p['U'];ulo,uhi=U.min(0),U.max(0);us=np.maximum(uhi-ulo,1e-6);nn=np.where(np.linalg.norm(p['N'],axis=1,keepdims=True)<.5,[[0,1.,0]],p['N']);l1=np.abs(nn).sum(1,keepdims=True)+1e-9;q=nn/l1;e=q[:,[0,2]].copy();neg=q[:,1]<0;e[neg]=((1-np.abs(q[:,[2,0]]))*np.where(q[:,[0,2]]>=0,1,-1))[neg]
         F=p['F'][:,::-1].astype(np.uint32);big=n>65535
@@ -327,6 +328,8 @@ def build(c):
         if lm[0]==1 and q is not None:b[1]=q[:,1].min()-.004
         e['l']=[round(float(x),4) for x in b]+[lm[0],lm[1]]
     if id in MM:e['mm']=MM[id]
+    if id in kit2.HSPOT:e['hs']=[round(float(x),4) for x in np.array(kit2.HSPOT[id])+PRE[id]]
+    if id in kit2.RODS:e['pg']=[round(float(x),4) for q in kit2.RODS[id] for x in np.array(q)+PRE[id]]
     if id in kit2.MIRR:e['mi']=kit2.MIRR[id]
     if kept:
         import split;e['sp']=[];ch=[];done=[]
