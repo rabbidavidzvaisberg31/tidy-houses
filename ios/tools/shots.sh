@@ -5,13 +5,13 @@ ID=com.tidyhouses.app; bad=0
 pick(){ xcrun simctl list devices available | grep -E "$1" | tail -1 | grep -oE '[0-9A-F-]{36}'; }
 one(){ D=$(pick "$2"); [ -z "$D" ] && { echo "no $2" >> $O/log.txt; return 1; }
   xcrun simctl boot $D; xcrun simctl bootstatus $D -b > /dev/null; xcrun simctl install $D "$A" || return 1
-  for h in beach vic craft villa street; do
+  for h in $3; do
     q="?house=$h";
     xcrun simctl terminate $D $ID 2>/dev/null; xcrun simctl launch --stderr=$O/$1_$h.err $D $ID -quiet -open "$q" > $O/$1.say 2>&1 || { head -4 $O/$1.say; xcrun simctl spawn $D log show --style compact --last 1m --predicate 'eventMessage CONTAINS "tidyhouses"' | grep -iE "denied|fail|error|invalid|reject" | tail -6 | cut -c1-400; } >> $O/log.txt
     for i in $(seq 1 60); do grep -q READY $O/$1_$h.err 2>/dev/null && break; sleep 2; done
     sleep 6; xcrun simctl io $D screenshot --type=jpeg $O/$1_$h.jpg 2>/dev/null
     if grep -q READY $O/$1_$h.err; then echo "ok   $1 $h $(grep -o 'READY.*' $O/$1_$h.err | head -1)" >> $O/log.txt; else echo "FAIL $1 $h" >> $O/log.txt; touch $O/failed; fi
-    grep "house:\|gamecenter" $O/$1_$h.err | grep -v READY | sort -u | head -8 | cut -c1-260 >> $O/log.txt
-  done; }
-one iphone 'iPhone [0-9]+ Pro \(' & one ipad 'iPad (Pro|Air) 1[13]' & wait
+    grep "house:\|gamecenter" $O/$1_$h.err | grep -v READY | cut -c1-10,50- | grep -v ' at: ' | sort | uniq -c | sort -rn | head -10 | cut -c1-260 >> $O/log.txt
+  done; xcrun simctl shutdown $D; }
+one iphone 'iPhone [0-9]+ Pro \(' 'craft beach street'; one ipad 'iPad (Pro|Air) 1[13]' 'vic villa'   # one at a time: they share one graphics chip
 rm -f $O/*.err $O/*.say; cat $O/log.txt; [ ! -f $O/failed ]

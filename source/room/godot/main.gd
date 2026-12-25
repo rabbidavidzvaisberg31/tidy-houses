@@ -45,6 +45,8 @@ func _ready():
 		if desk: scale3 = clampf(sqrt(2.4e6 / _pix()), 0.4, scale3); var was = float(js_g.sc); if was > 0.2: scale3 = clampf(was * 1.12, 0.35, scale3)   # a big window on a computer is a great deal more to draw than a phone; and what ran well last time
 		get_viewport().scaling_3d_scale = scale3; get_viewport().mesh_lod_threshold = 0.8
 		if px > 1.5 and not desk: get_viewport().msaa_3d = Viewport.MSAA_2X   # so fine a screen needs no more
+		var low = int(js_g.low)   # this device ran out of graphics memory lately: 1 lighter, 2 lightest
+		if low > 0: scale3 = minf(scale3, 1.25 / px if low == 1 else 1.0 / px); get_viewport().scaling_3d_scale = scale3; get_viewport().msaa_3d = Viewport.MSAA_DISABLED; lite = low > 1
 		emit("ready", {})
 
 var slow = 0.0; var jobs = []; var got_at = 0.0; var few = false; var lamp_dirty = false; var lamp_key = null; var lamp_at = [null, null, null, null]   # which lamps light the rooms in sight
