@@ -30,7 +30,12 @@ LOTS=dict(
   body=[(-6.64,6.64,-5.14,5.14),(-1.52,1.52,5.14,6.04)],flat=[(-1.55,1.55,6.0,7.6),(-2.2,3.2,-7.7,-5.1)],step=[(-1.08,1.08,7.6,9.1,-.02,-.9),(-.9,1.1,-9.2,-7.7,-.9,-.02)],
   low=[(-1.58,-1.10,6.2,9.3,-.9,.7),(1.10,1.58,6.2,9.3,-.9,.7),(-2.2,-1.96,-7.7,-5.1,0,.7),(2.96,3.2,-7.7,-5.1,0,.7),(-1.96,-1.0,-7.7,-7.46,0,.7),(1.2,2.96,-7.7,-7.46,0,.7)],
   path=[(0,8.6),(0,6.9)],back=[(.1,-10.1),(.1,-8.2),(-.1,-6.3)],wstep=[(-1.2,1.2,7.6,9.2),(-1.0,1.2,-9.3,-7.7)],edge=[(-6.64,6.64,-5.14,5.14),(-1.6,1.6,5.1,7.6),(-2.2,3.2,-7.7,-5.1)],
-  lamps=[(-1.32,9.0,1.3,.55),(1.32,9.0,1.3,.55),(0,6.5,2.9,.6),(.4,-5.6,2.4,.6)],park=[('car_wagon' if 0 else 'car_minivan',10.2,1.2,'#d9a12c',pi*0,.0)],court=(-7.0,5.2,-15.3,-9.9)))
+  lamps=[(-1.32,9.0,1.3,.55),(1.32,9.0,1.3,.55),(0,6.5,2.9,.6),(.4,-5.6,2.4,.6)],park=[('car_wagon' if 0 else 'car_minivan',10.2,1.2,'#d9a12c',pi*0,.0)],court=(-7.0,5.2,-15.3,-9.9)),
+ factory=dict(n='Factory lofts',D=19.8,gy=.9,dx=10.6,px=0,front=(0,9.55),drive=(-1.6,1.45),ground='lawn',yard='mill',lab=11.6,letter='mslate',
+  body=[(-8.8,8.8,-5.9,5.9)],flat=[(-5.2,5.2,5.86,7.9),(-1.55,1.55,-7.3,-5.86)],step=[(-1.2,1.2,7.9,9.4,-.02,-.9),(-1.25,-.05,-8.8,-7.3,-.9,-.02)],
+  low=[(-5.2,-1.35,7.78,7.9,0,1.),(1.35,5.2,7.78,7.9,0,1.),(-5.2,-5.08,5.9,7.9,0,1.),(5.08,5.2,5.9,7.9,0,1.),(.10,1.55,-7.3,-7.18,0,1.),(-1.55,-1.43,-7.3,-5.9,0,1.),(1.43,1.55,-7.3,-5.9,0,1.),(4.1,5.9,-7.95,-5.9,-.9,12.)],
+  path=[(0,8.9),(0,7.2)],back=[(-.65,-9.7),(-.65,-7.9),(-.8,-6.4)],wstep=[(-1.3,1.3,7.9,9.5),(-1.35,.05,-8.9,-7.3)],edge=[(-8.8,8.8,-5.9,5.9),(-5.2,5.2,5.9,7.9),(-1.55,1.55,-7.3,-5.9),(4.1,5.9,-7.95,-5.9)],
+  lamps=[(-1.75,6.3,2.6,.6),(1.75,6.3,2.6,.6),(-.8,-6.2,2.3,.6)],park=[('car_hatch',10.6,1.0,'#4d5a55',pi*0,.0)],court=(-7.6,3.6,-15.2,-9.7)))
 Q=LOTS[LOT];OFF=DRV-Q['dx'];Z0_=SIDE*OFF   # the lot runs along the road; the house's own x runs the same way on the right and the other way on the left
 H=dict({LOT:(SIDE*Q['D'],Z0_,-SIDE*90,Q['n'])});GY[LOT]=Q['gy'];FRONT[LOT]=Q['front'];HALF=13.4;IN,BK=6.83,35.4
 LOTI=dict(yard=[-HALF-OFF+.4,HALF-OFF-.4,Q['D']-BK+.4,Q['D']-IN],fence=[-HALF-OFF+.8,HALF-OFF-.8,Q['D']-BK+.8,Q['D']-IN-.5,Q['px'],Q['dx'],2.0],bb=[min(e_[0] for e_ in Q['edge']),max(e_[1] for e_ in Q['edge']),min(e_[2] for e_ in Q['edge']),max(e_[3] for e_ in Q['edge']),Q['lab']]);at(LOT);d=pickle.load(open(S+f'ext_{LOT}.pkl','rb'))
@@ -320,8 +325,39 @@ def mountain():
         else:
             m=('flowB','flowW','flowY','flowR')[int(sin(x*.4)*1.5+cos(z*.5)*1.5+3+rnd.uniform(-.8,.8))%4]
             for _ in range(int(rnd.integers(1,4))):x_,z_=x+rnd.normal()*.2,z+rnd.normal()*.2;on(x_,z_,flower,rnd.uniform(.18,.36),m,rnd.uniform(.035,.055))
+def millyard():
+    # the old rail siding still runs past the loading dock, with a flat car left on it as a planter
+    at(LOT);X0,X1=-HALF-OFF+1.0,HALF-OFF-1.0;zc=11.25;sg=quad_(X0,X1,zc-1.0,zc+1.0);flat('gravel',sg.difference(pv.buffer(.02)),.045);over=lambda x,z:pv.contains(Point(*w2(x,z)));gy=-Q['gy']
+    for x in np.arange(X0+.3,X1-.2,.62):
+        if not any(over(x+a,zc+b) for a in(-.14,.14) for b in(-1.,0,1.)):B('packed',.20,.09,2.0,(x,gy+.055,zc),ry=rnd.uniform(-.03,.03))
+    n=30;l=(X1-X0)/n
+    for i in range(n):[B('iron',l+.004,.062,.055,(X0+l*(i+.5),gy+.085,zc+q*.55)) for q in(-1,1)]
+    cx=-7.3   # the flat car
+    for q in(-1,1):B('iron',2.5,.12,.08,(cx,gy+.52,zc+q*.55))
+    for i in range(9):B('cedarc',.285,.07,1.62,(cx-1.2+.3*i,gy+.615,zc),div=1.)
+    for a in(-.80,.80):
+        cyl('iron',[(cx+a,gy+.33,zc-.70,.035),(cx+a,gy+.33,zc+.70,.035)],8)
+        for q in(-1,1):cyl('iron',[(cx+a,gy+.33,zc+q*.51,.215),(cx+a,gy+.33,zc+q*.59,.215)],18);cyl('steel',[(cx+a,gy+.33,zc+q*.60,.06),(cx+a,gy+.33,zc+q*.63,.055)],10)
+    for q in(-1,1):B('iron',.16,.20,.20,(cx+q*1.36,gy+.50,zc))
+    for x,w in((cx-.62,1.05),(cx+.62,1.05)):
+        B('mslate',w,.36,1.10,(x,gy+.83,zc));B('soil',w-.08,.02,1.02,(x,gy+1.015,zc));p=loc((x,gy+1.22,zc))
+        for a in(-.27,.27):
+            for b in(-.26,.26):c=loc((x+a,gy+1.18+rnd.uniform(-.02,.08),zc+b));leaves('leafF' if (a>0)==(b>0) else 'leafB',c,(.24,.20,.24),26,.15,h='')
+        for v in(-1,1):c=w2(x+v*.25,zc);SOL.append(['c',float(c[0]),float(c[1]),.78])
+    for x0,x1 in((-8.4,-5.7),(5.7,8.4)):bed(LOT,x0,x1,6.45)
+    cur[:]=['',np.eye(3),np.zeros(3)]
+    # a gravel court behind, edged in steel, to sit outside
+    x0,x1,z0,z1=Q['court'];q=quad_(x0,x1,z0,z1);flat('gravel',q,.04)
+    for ax,az,bx_,bz in((x0,z0,x1,z0),(x0,z1,x1,z1),(x0,z0,x0,z1),(x1,z0,x1,z1)):
+        a,b=w2(ax,az),w2(bx_,bz);n=8
+        for i in range(n):m=a+(b-a)*(i+.5)/n;d_=np.abs(b-a)/n;B('iron',max(d_[0],.03)+.004,.09,max(d_[1],.03)+.004,(m[0],.045,m[1]))
+    a,b=w2(-.65,z1+.1),w2(-.65,-8.7);flat('walk',LineString([a,b]).buffer(.62,cap_style=2),.05)
+    CT=q.buffer(.7);SGB=sg.buffer(.3);tst=lambda f:lambda x,z:f(x,z) and not CT.contains(Point(x,z)) and not SGB.contains(Point(x,z))
+    for a,z in place(1,2.0,9.4,13.5,test=tst(lambda x,z:SIDE*(z-Z0_)>11.9)):tree(a,z,6.8,'leafA',.95)
+    for a,z in place(2,2.0,15,33.5,test=tst(lambda x,z:SIDE*(z-Z0_)>6.6 or SIDE*(z-Z0_)<-9.4)):tree(a,z,7.6,'leafA',1.05)
+    for a,z in place(2,1.6,29,34,test=tst(lambda x,z:True)):tree(a,z,6.4,'leafY',.9)
 SOIL={};WALLB=False
-GROUND=dict(desert=desert,meadow=meadow,lawn=churchyard,mountain=mountain,school=schoolyard);GROUND[Q.get('yard',Q['ground'])]()
+GROUND=dict(desert=desert,meadow=meadow,lawn=churchyard,mountain=mountain,school=schoolyard,mill=millyard);GROUND[Q.get('yard',Q['ground'])]()
 # lights, letter box, cars, and what a walker meets
 LAMPS=[];LAMPH={LOT:Q['lamps']};x_,z_=SIDE*(IN-.55),SIDE*(PTH-1.35);B('white',.09,1.05,.09,(x_,.52,z_));B(Q['letter'],.48,.24,.22,(x_,1.16,z_));SOL.append(['c',x_,z_,.2])
 for t in np.linspace(.18,.85,3):   # small lamps along the path

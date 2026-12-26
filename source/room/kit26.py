@@ -1,7 +1,7 @@
 """Made for the factory lofts (runs in kit2's namespace, after kit25): black steel, reclaimed planks, pipe and flanges, cast iron wheels, worn leather, enamel, concrete"""
 IRO=(.075,.077,.08);RCL=(.64,.44,.28);BRZ=(.62,.44,.22);CNC=(1.0,.98,.94);LFT=['#7a4a2c','#2f2a27','#5b2f22','#4a4f45','#8a6f4d','#39424e'];EPT=['#2f3437','#4d5a55','#7a2f28','#c08a2e','#33475c','#c9c4b6','#6f7a6a'];RWD=['#ffffff','#c9a27a','#7a5a40','#4a3f38']
 def plk(m,w,d,y,t=.04,n=4,C=RCL,x=0,z=0):   # a top of planks laid lengthwise, y is the upper face
-    k=d/n
+    k=d/n;n>1 and BW(m,'oak',w-.016,t*.55,d-.016,(x,y-t*.68,z),tuple(np.array(C)*.45),r=.002,uvrot=True)   # a dark layer below closes the gaps, so nothing small falls through
     for i in range(n):f=(.92,1.06,.98,1.10,.90,1.02,.95)[(i*3+n)%7];BW(m,'oak',w-(.004,0,.007,.002)[i%4],t,k-.005,(x,y-t/2,z+(i-(n-1)/2)*k),tuple(np.array(C)*f),r=.004,uvrot=True)
 def stl(m,a,b,w=.032,t=None,mat='black',C=IRO):   # a square steel bar between two points along one axis
     a,b=np.array(a,float),np.array(b,float);d=np.abs(b-a);t=t or w;i=int(np.argmax(d));s=[w,w,w];s[i]=d[i]+w;s[(i+1)%3 if i!=1 else 2]=t;BW(m,mat,*s,tuple((a+b)/2),C,r=.003)

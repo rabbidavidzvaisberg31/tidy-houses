@@ -36,6 +36,7 @@ Mediterranean='gcom gbed gchair hpear rugm rugpr lantn wolan olive v5 gold4 terr
 Beach='')
 for _s in FIT:ST[_s]=(ST.get(_s,'')+' '+FIT[_s]+' '+' '.join(ARCH.get(_s,[]))).strip()
 ST['Modern']+=' '+' '.join(ARCH.get('Beach',[]))
+ST['Industrial']+=' '+' '.join(ARCH.get('Industrial',[]))+' turnt recds oldtv neonw psnake pfern prubber pmonst pfiddle bikea skate pingp dartb uke rugpc tripod'
 ST['Cottage']=' '.join(ARCH.get('Cottage',[]))+' daybed strings lantn firwd basket kettle rugrb quilt laddr mladd wallpot potcl pothg pbell pan mug jarl candle throw thrpl booken books2'
 ST['Gothic']=' '.join(ARCH.get('Gothic',[]))+' books2 booken candle rugrb throw thrpl urn wreath gclock globe chess potpl fern'
 ST['Rustic lodge']=' '.join(ARCH.get('Rustic lodge',[]))+' wstov pbell firwd canoe lantn vstove quilt throw thrpl rugw rugrb basket mug kettle booken books2 boots ct_wood ct_lant radc s_jug a_rocky a_andes a_sculls candle fern cooler tent fishr'

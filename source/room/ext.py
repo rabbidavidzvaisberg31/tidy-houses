@@ -48,7 +48,9 @@ class Trim:
         for u in np.linspace(a+.04,b-.04,max(2,round(L/1.3)+1)):s.B(.08,h,.045,p(u,g0+h/2,0),mat,ry=ry)
         for y in np.arange(g0+.11,-.22,.085):s.B(L,.024,.014,p(c,y,-.012),mat,ry=ry)
         for u in np.arange(a+.12,b-.06,.085):s.B(.024,h-.02,.014,p(u,g0+h/2,.0),mat,ry=ry)
-    def lathe(s,P,at,n=12,mat='ext'):P,F,U=K.lathe(P,n);(s.m if mat=='ext' else s.g(s.r,mat)).add(mat,P+np.array(at,float),F,U)
+    def lathe(s,P,at,n=12,mat='ext'):
+        if sum(a[0]*b[1]-b[0]*a[1] for a,b in zip(P,[*P[1:],P[0]]))<0:P=P[::-1]   # an outline given from the top down would come out inside out
+        P,F,U=K.lathe(P,n);(s.m if mat=='ext' else s.g(s.r,mat)).add(mat,P+np.array(at,float),F,U)
     def steps(s,x0,x1,z,q,n=3,mat='ext'):   # down from floor level towards q (+1 front, -1 back)
         c=(x0+x1)/2;ri=-s.gy/(n+1)
         for i in range(n):y=-ri*(i+1);s.B(x1-x0,.05,.34,(c,y,z+q*(.17+.30*i)),mat);vic.step_(lambda *a:s.B(*a,mat),x0+.02,x1-.02,z+q*(.167+.30*i),.305,y-.02,-ri*(i+2)-(0 if i<n-1 else .02),s.gy-.02)   # solid down to the ground

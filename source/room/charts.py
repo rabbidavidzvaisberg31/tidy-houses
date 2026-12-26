@@ -91,7 +91,7 @@ def chalk():
     q=np.array(L).astype(float);gr=np.clip(rnd.normal(.80,.24,(H,W))+np.array(Image.fromarray(rnd.normal(0,1,(H//5,W//5)).astype('f4')).resize((W,H),3))*.12,.15,1);m=(q.max(2)/255*gr)[...,None];dust=np.array(L.filter(ImageFilter.GaussianBlur(16))).astype(float)*.10
     save(Image.fromarray(np.clip(a*(1-m)+q*gr[...,None]*1.0*(m>0)*.96+dust,0,255).astype('u1')),'chalk',(1280,640))
 def blue():   # a made-up gear drive, drawn the way workshops drew them
-    W,H=2048,1380;im=paper(W,H,(34,72,122));d=ImageDraw.Draw(im,'RGBA');w=(226,236,244,235);t=(200,218,234,150)
+    W,H=2048,1380;im=paper(W,H,(74,126,182));d=ImageDraw.Draw(im,'RGBA');w=(226,236,244,235);t=(200,218,234,150)
     [d.line([(x,0),(x,H)],fill=(255,255,255,12),width=2) for x in range(0,W,64)];[d.line([(0,y),(W,y)],fill=(255,255,255,12),width=2) for y in range(0,H,64)]
     def gear(cx,cy,R,n,a0=0,sp=5):
         p=[]

@@ -105,7 +105,7 @@ def outside(g,wins,doors,glass):
     # the tall round chimney behind, wider at the foot
     x,z=CH;T_=14.4;t.lathe([(0,T_),(.50,T_),(.58,T_-.02),(.60,T_-.22),(.52,T_-.30),(.52,T_-.62),(.57,T_-.68),(.57,T_-.80),(.50,T_-.86),(.70,1.6),(.86,1.45),(.88,GY-.1)],(x,0,z),28,'brickt')
     for y in(3.2,5.8,8.4,11.0):rr=.70-(y-1.6)*(.20/(T_-2.46));t.lathe([(rr,.05),(rr+.022,.05),(rr+.022,-.05),(rr,-.05)],(x,y,z),28,'black')
-    B(1.10,.80,.86,(x-.45,GY+.60,-6.15),'brickt',seg=.5)
+    B(1.10,.80,.86,(x-.45,GY+.60,-6.37),'brickt',seg=.5)
     # big steel letters on the roof, on their own frame
     yl=EV+PP+.52;zl=Z1-.30;h=1.15;W=.78;gap=.34;txt='LOFTS';L=len(txt)*W+(len(txt)-1)*gap;x=2.75;xc=x+L/2
     for ch in txt:
