@@ -22,10 +22,10 @@ func sh(n) -> Shader:   # round a house, the same surfaces are drawn in the hous
 	var c = load("res://" + n + ".gdshader").code; var i = c.find(";", c.find("shader_type spatial;") + 20) + 1
 	c = c.substr(0, i) + "\nglobal uniform mat4 d_w; global uniform mat4 d_iw; global uniform vec3 d_blo; global uniform vec3 d_bhi; global uniform vec3 d_bg; global uniform float d_ins; " + ("uniform int fn_=0; uniform vec4 fr_[8]; " if n == "street" else "") + c.substr(i)
 	c = c.replace("CAMERA_POSITION_WORLD", "((d_w*vec4(CAMERA_POSITION_WORLD,1.0)).xyz)")
-	if n == "cast": c = c.replace("(MODEL_MATRIX*", "(d_w*MODEL_MATRIX*").replace("VIEW_MATRIX*vec4(w", "VIEW_MATRIX*d_iw*vec4(w")
+	if n == "cast": c = c.replace("(MODEL_MATRIX*", "(d_w*MODEL_MATRIX*").replace("VIEW_MATRIX*vec4(w", "VIEW_MATRIX*d_iw*vec4(w").replace("void vertex(){", "varying vec3 cw_; void vertex(){").replace("POSITION=", "cw_=(d_iw*vec4(w,1.0)).xyz; POSITION=")
 	elif n != "glow": c = c.replace("MODEL_MATRIX", "(d_w*MODEL_MATRIX)")
 	var j = c.find("void fragment(){") + 16; var k = c.rfind("}"); var ex = "if(kind==3) for(int i=0;i<fn_;i++) if(hp_.x>fr_[i].x&&hp_.x<fr_[i].z&&hp_.z>fr_[i].y&&hp_.z<fr_[i].w) hc_=true; " if n == "street" else ""
-	c = c.substr(0, j) + CLIP + (ex + "if(hc_) discard; " + c.substr(j) if n != "streetsky" else c.substr(j, k - j) + " if(hc_) ALBEDO=d_bg; }")
+	c = c.substr(0, j) + (CLIP if n != "cast" else CLIP.replace("(INV_VIEW_MATRIX*vec4(VERTEX,1.0)).xyz", "cw_")) + (ex + "if(hc_) discard; " + c.substr(j) if n != "streetsky" else c.substr(j, k - j) + " if(hc_) ALBEDO=d_bg; }")
 	var s = Shader.new(); s.code = c; shc[n] = s; return s
 func loc(t: Transform3D) -> Transform3D: return OX * t   # from the scene into the street's own frame
 func relook(l):   # the house you are in has new colors outside

@@ -1247,8 +1247,10 @@ func _blocks(it, o) -> bool:   # tall things against a wall that is out of the w
 	while it.p and items.has(it.p) and g < 6: it = items[it.p]; g += 1
 	if it.wl >= 0: return o[it.wl]
 	var e = ext(it); if e.size.y < 1.15 or e.size.x * e.size.z < 0.1: return false
-	var p = it.n.position; var l = RM[it.r].lo; var h = RM[it.r].hi; var ex = e.size.x > 0.9 and e.size.x > e.size.z * 1.4; var ez = e.size.z > 0.9 and e.size.z > e.size.x * 1.4   # only its end touches the other wall: it stays, or a long closet in a small room would never be seen
-	return (o[0] and not ez and p.z + e.position.z - l.z < 0.3) or (o[1] and not ex and p.x + e.position.x - l.x < 0.3) or (o[2] and not ez and h.z - p.z - e.end.z < 0.3) or (o[3] and not ex and h.x - p.x - e.end.x < 0.3)
+	var p = it.n.position; var l = RM[it.r].lo; var h = RM[it.r].hi
+	var hx = e.size.x > (0.3 if it.has("up") else 0.8) and e.size.z < 1.3   # seen from the front or the back: wide and shallow like a cupboard goes; a bed or a narrow thing hides little and stays
+	var hz = e.size.z > (0.3 if it.has("up") else 0.8) and e.size.x < 1.3
+	return (o[0] and hx and p.z + e.position.z - l.z < 0.3) or (o[1] and hz and p.x + e.position.x - l.x < 0.3) or (o[2] and hx and h.z - p.z - e.end.z < 0.3) or (o[3] and hz and h.x - p.x - e.end.x < 0.3)
 var edge = {}   # rooms behind closed doors
 var view_out = true
 var thr_shut = []; var thr_T = Projection(); var see_n = 0; var see_k = 0; var winr = {}; var pushed = {}
@@ -1329,6 +1331,7 @@ func _see():
 		it.ly = ly; it.mi.layers = ly
 		if it.has("fl"): it.fl.layers = ly
 		if it.has("mg"): it.mg.layers = 4 if ly == 1 else 0
+		if it.has("up"): for q in it.up: q[0].layers = ly
 		if it.has("sh"): it.sh.layers = ly; it.sh2.layers = ly
 func _process(dt):
 	if R.is_empty() or thumb: return

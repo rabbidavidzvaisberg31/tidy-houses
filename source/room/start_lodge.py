@@ -49,7 +49,7 @@ d=a('lo_drs',3.06,3.38,U,W);on(d,-.35,.96,0,'jewel');on(d,.38,.96,0,'candle');a(
 a('lo_bnk',5.60,-2.97,U,D,t=RD);t_=a('lo_tb2',3.80,-1.80,U);on(t_,0,.765,0,'chess');[a('lo_stl',x,-2.52,U) for x in(3.45,4.15)];a('lo_sld',4.62,-2.05,U);a('lo_drs',3.62,-3.82,U);on(len(L),-.4,.96,0,'globe');on(len(L)-1,.35,.96,0,'books');a('rugr1' if 0 else 'rugs1',4.3,-3.1,U);a('lo_la2',4.3,-2.95,U+1.95)
 a('lo_sno',2.72,-2.35,U+1.65,W,wl=1)
 # upstairs bathroom and closet
-a('tub',4.10,-.20,U,D);a('lo_wst',3.62,-.86,U,N);a('mirg',3.62,-1.18,U+1.32,N,wl=0);a('lo_scn',4.22,-1.18,U+1.65,N,wl=0);a('toilet',4.62,-.85,U,E) if 0 else None;a('toilet',4.55,-.84,U,N);a('bmat',3.25,-.45,U) if 0 else None;a('flush',3.6,-.4,U+2.0)
+a('ct_shwr',4.58,-.11,U,D);a('lo_wst',3.55,-.86,U,N);a('mirg',3.55,-1.18,U+1.32,N,wl=0);a('lo_scn',4.22,-1.18,U+1.65,N,wl=0);a('toilet',4.62,-.85,U,E) if 0 else None;a('toilet',4.66,-.93,U,E);a('bmat',3.25,-.45,U) if 0 else None;a('flush',3.6,-.4,U+2.0)
 a('rail',5.74,-.92,U,N);a('basket',5.36,-.93,U);a('hamper',6.02,-.92,U);a('flush',5.7,-.45,U+2.0)
 # front deck, side steps, back terrace with the hot tub
 a('lo_adi',-4.6,5.75,yaw=8,t=GN);a('lo_adi',-3.3,5.75,yaw=-8,t=GN);a('lo_sid',-3.95,5.85);a('lo_rck',4.1,5.35,yaw=0,t=OA);a('lo_rck',5.3,5.35,yaw=-12,t=OA);a('lo_bnc',-1.2,4.62);a('firwd',3.45 if 0 else -5.75,4.66);a('lo_bea',.42,4.78,yaw=0);a('dmat',1.7,4.72)
