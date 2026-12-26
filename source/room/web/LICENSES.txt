@@ -13,4 +13,5 @@ Paintings by Jules Vaisberg: (c) Jules Vaisberg, used with the artist's permissi
 Scans of sculptures and artifacts: Smithsonian Open Access, CC0, public domain.
 Houses, street, all other objects, patterns and sounds: made for this game.
 Weather reports: data from MET Norway (met.no), Creative Commons Attribution 4.0, https://creativecommons.org/licenses/by/4.0/ . The game turns them into clouds, rain and snow.
-Names and places of towns: Natural Earth, public domain. Time zones: the IANA time zone database, public domain.
+Names and places of towns, and the world map on the classroom chart: Natural Earth, public domain. Time zones: the IANA time zone database, public domain.
+Handwriting on the classroom charts: Schoolbell by Font Diner, Apache License 2.0.

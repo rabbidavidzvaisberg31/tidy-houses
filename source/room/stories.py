@@ -139,6 +139,15 @@ mmoka='Water boils in the bottom, and the steam pushes it up through the coffee 
 mpael='Paella comes from the rice country around Valencia, Spain. The word is simply the local name for the pan.',
 moliv='Olive trees can live for more than a thousand years, and some that old still give olives.',
 mtaps='Thick wall hangings did more than decorate. In stone houses and castles they kept out the cold and the drafts.',
+sc_crd='Before computers, libraries kept a paper card for every book, filed in drawers like these. The last company that printed the cards stopped in 2015.',
+sc_orr='A model of the planets that turns is called an orrery, after the Earl of Orrery, who had one made about three hundred years ago.',
+sc_aba='People have counted with beads and pebbles for thousands of years. The word calculate comes from the Latin word for pebble.',
+sc_brd='Big blackboards on classroom walls came into use around 1800. Before that, each pupil wrote on a small slate, and the teacher went from one to the next.',
+sc_clk='Clocks of this shape hung in so many classrooms that they are still called schoolhouse clocks.',
+sc_dsk='The small cap in the corner covers an inkwell. Pupils dipped a pen into it every few words.',
+sc_wmp='No flat map of a round world can be exactly right. This kind keeps the shapes looking natural, but the lands near the poles come out too big.',
+sc_sol='If the sun were as tall as a front door, the Earth would be about the size of a nickel.',
+sc_lev='Fossil ginkgo leaves from the time of the dinosaurs look almost the same as the ones on the trees today.',
 )
 def build(met):
     M={x['Object ID']:x for x in json.load(open(met))};R={}

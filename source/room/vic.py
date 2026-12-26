@@ -50,14 +50,14 @@ def step_(b,x0,x1,zc,d,top,nxt,gy):   # one solid step: its face as far down as 
     for x in(x0+.015,x1-.015):b(.03,top-gy,d-.004,(x,(top+gy)/2,zc))
 def stair(g,q,ya,yb,room=None):   # g(room, material) gives the mesh to add to
     n=q['n'];x0,x1,z0,z1=q['x0'],q['x1'],q['z0'],q['z1'];L=z1-z0;ri=(yb-ya)/(n+1);td=L/n;main=q['b']==9 and not q.get('rail');wd=x1-x0;xc=(x0+x1)/2
-    zt=lambda k:z1-td*(k+.5);w=g(q['a'],'white');o=g(q['a'],'walnut' if main else 'oak')
+    zt=lambda k:z1-td*(k+.5);w=g(q['a'],'white');o=g(q['a'],'walnut' if main else 'oak');fr=q.get('frame','oak');of=g(q['a'],fr) if not main else o   # frame: what the sides and the rails are made of
     for k in range(n):
         y=ya+ri*(k+1);bx(o,'walnut' if main else 'oak',wd-.02,.032,td+.03,(xc,y-.016,zt(k)+.012),r=.007,seg=.4)
         if main:bx(w,'white',wd-.02,ri,.018,(xc,y-ri/2-.016,z1-td*k-.008),r=.002,seg=.5)
     if main:bx(w,'white',wd-.02,ri,.018,(xc,yb-ri/2-.02,z0+.009),r=.002,seg=.5)
     # stringers, soffit and the panelled side below
     sl=np.arctan2(yb-ya,L);ln=np.hypot(L,yb-ya)
-    for x in(x0+.012,x1-.012):bx(w if main else o,'white' if main else 'oak',.024,.30 if main else .24,ln,(x,(ya+yb)/2-.02 if main else (ya+yb)/2-.06,(z0+z1)/2),rx=sl,r=.003,seg=.5)
+    for x in(x0+.012,x1-.012):bx(w if main else of,'white' if main else fr,.024,.30 if main else .24,ln,(x,(ya+yb)/2-.02 if main else (ya+yb)/2-.06,(z0+z1)/2),rx=sl,r=.003,seg=.5)
     if main:
         bx(w,'white',wd-.03,.03,ln-.1,(xc,(ya+yb)/2-.17,(z0+z1)/2),rx=sl,r=.003,seg=.6)
         P=[];F=[];N=[];e=.13;x=x1+.06;xb=x1-.034   # the wall below the flight, as thick as a wall, open at the back where the cellar steps go down
@@ -93,13 +93,13 @@ def stair(g,q,ya,yb,room=None):   # g(room, material) gives the mesh to add to
         for z in np.arange(wx0+.10,X-.08,.125):post(b,.86,(z,yb,Z))
         bx(bo,'walnut',.062,.05,Z-wz0,(X,yb+.885,(wz0+Z)/2),r=.02,seg=.4);bx(bo,'walnut',X-wx0,.05,.062,((wx0+X)/2,yb+.885,Z),r=.02,seg=.4);newel(b,X,yb,wz0+.05);newel(b,X,yb,Z)
     else:
-        for a,b_ in((x0+.05,0),(x1-.05,1)):bx(o,'oak',.045,.045,ln*.92,(a,(ya+yb)/2+.86,(z0+z1)/2),rx=sl,r=.015,seg=.5)
-        for z in(z1-.15,(z0+z1)/2):bx(o,'oak',.05,.95,.05,(x1-.05,ya+(z1-z)/L*(yb-ya)+.42,z),r=.006,seg=.5)
+        for a,b_ in((x0+.05,0),(x1-.05,1)):bx(of,fr,.045,.045,ln*.92,(a,(ya+yb)/2+.86,(z0+z1)/2),rx=sl,r=.015,seg=.5)
+        for z in(z1-.15,(z0+z1)/2):bx(of,fr,.05,.95,.05,(x1-.05,ya+(z1-z)/L*(yb-ya)+.42,z),r=.006,seg=.5)
         if q.get('rail'):   # square posts and slats round the opening above, on the sides that are not walls
-            b=g(q['b'],'oak');wx0,wx1,wz0,wz1=q['well'];e=.045
+            b=g(q['b'],fr);wx0,wx1,wz0,wz1=q['well'];e=.045
             run=([] if q.get('sides') else [(wx0-e,wz0,wx0-e,wz1+e)])+([(wx1+e,wz0,wx1+e,wz1+e)] if room[2]-wx1>.3 else [])+[(max(wx0-e,room[1]+.03),wz1+e,min(wx1+e,room[2]-.03),wz1+e)]
             for ax_,az,bx_,bz in run:
-                d=np.array([bx_-ax_,bz-az]);l_=np.hypot(*d);al=abs(d[0])>abs(d[1]);S=lambda w,h,t,u,y:bx(b,'oak',*((w,h,t) if al else (t,h,w)),(ax_+d[0]*u,yb+y,az+d[1]*u))
+                d=np.array([bx_-ax_,bz-az]);l_=np.hypot(*d);al=abs(d[0])>abs(d[1]);S=lambda w,h,t,u,y:bx(b,fr,*((w,h,t) if al else (t,h,w)),(ax_+d[0]*u,yb+y,az+d[1]*u))
                 S(l_,.045,.075,.5,.93);S(l_,.03,.05,.5,.84);S(l_,.035,.05,.5,.09);n_=max(2,int(l_/.115))
                 for i in range(1,n_):S(.022,.72,.022,i/n_,.465)
                 for u in(0,1):S(.095,1.03,.095,u,.515);S(.125,.03,.125,u,1.045)

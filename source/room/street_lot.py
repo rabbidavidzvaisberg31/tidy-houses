@@ -25,7 +25,12 @@ LOTS=dict(
   path=[(1.72,7.1),(1.72,5.4)],back=[(-.8,-8.7),(-.8,-7.0),(-3.1,-5.4)],wstep=[(.8,2.64,6.7,7.5),(6.6,8.0,.1,.9),(-1.7,.1,-8.0,-7.2)],edge=[(-6.5,6.5,-4.3,6.7),(6.5,7.95,-1.5,.1),(-6.2,.2,-7.2,-4.3),(-7.12,-6.5,-1.05,1.05)],
   lamps=[(1.7,5.6,2.3,.6),(7.2,-.6,2.2,.5),(-1.8,-4.9,2.1,.6)],park=[('car_pickup',11.0,.6,'#7a2f28',pi*0,3.8)],
   road=[(6.6,8.57),(8.2,8.5),(9.9,7.4),(10.7,5.2),(11.2,0),(11.6,-5),(12.2,-8.2),(13.6,-10.1),(15.4,-10.3),(16.7,-8.8),(16.95,-6),(16.9,-1),(16.95,3),(17.9,5.9),(20.0,7.7),(22.5,8.1)],top=3.8,rise=(1.2,31.),level=[(18.6,32.9,-9.15,5.6),(17.8,27.6,5.4,10.1),(32.8,34.0,-4.4,-1.9)],apron=(19.4,27.2,5.75,9.95),
-  bumps=[(32.9,7.2,4.4,1.9,3.0),(34.2,-10.2,2.6,1.6,2.2),(30.2,12.0,1.4,2.2,1.0)]))
+  bumps=[(32.9,7.2,4.4,1.9,3.0),(34.2,-10.2,2.6,1.6,2.2),(30.2,12.0,1.4,2.2,1.0)]),
+ school=dict(n='Old schoolhouse',D=19.6,gy=.9,dx=10.2,px=0,front=(0,9.25),drive=(-1.4,1.45),ground='lawn',yard='school',lab=11.4,letter='mred',
+  body=[(-6.64,6.64,-5.14,5.14),(-1.52,1.52,5.14,6.04)],flat=[(-1.55,1.55,6.0,7.6),(-2.2,3.2,-7.7,-5.1)],step=[(-1.08,1.08,7.6,9.1,-.02,-.9),(-.9,1.1,-9.2,-7.7,-.9,-.02)],
+  low=[(-1.58,-1.10,6.2,9.3,-.9,.7),(1.10,1.58,6.2,9.3,-.9,.7),(-2.2,-1.96,-7.7,-5.1,0,.7),(2.96,3.2,-7.7,-5.1,0,.7),(-1.96,-1.0,-7.7,-7.46,0,.7),(1.2,2.96,-7.7,-7.46,0,.7)],
+  path=[(0,8.6),(0,6.9)],back=[(.1,-10.1),(.1,-8.2),(-.1,-6.3)],wstep=[(-1.2,1.2,7.6,9.2),(-1.0,1.2,-9.3,-7.7)],edge=[(-6.64,6.64,-5.14,5.14),(-1.6,1.6,5.1,7.6),(-2.2,3.2,-7.7,-5.1)],
+  lamps=[(-1.32,9.0,1.3,.55),(1.32,9.0,1.3,.55),(0,6.5,2.9,.6),(.4,-5.6,2.4,.6)],park=[('car_wagon' if 0 else 'car_minivan',10.2,1.2,'#d9a12c',pi*0,.0)],court=(-7.0,5.2,-15.3,-9.9)))
 Q=LOTS[LOT];OFF=DRV-Q['dx'];Z0_=SIDE*OFF   # the lot runs along the road; the house's own x runs the same way on the right and the other way on the left
 H=dict({LOT:(SIDE*Q['D'],Z0_,-SIDE*90,Q['n'])});GY[LOT]=Q['gy'];FRONT[LOT]=Q['front'];HALF=13.4;IN,BK=6.83,35.4
 LOTI=dict(yard=[-HALF-OFF+.4,HALF-OFF-.4,Q['D']-BK+.4,Q['D']-IN],fence=[-HALF-OFF+.8,HALF-OFF-.8,Q['D']-BK+.8,Q['D']-IN-.5,Q['px'],Q['dx'],2.0],bb=[min(e_[0] for e_ in Q['edge']),max(e_[1] for e_ in Q['edge']),min(e_[2] for e_ in Q['edge']),max(e_[3] for e_ in Q['edge']),Q['lab']]);at(LOT);d=pickle.load(open(S+f'ext_{LOT}.pkl','rb'))
@@ -230,6 +235,39 @@ def pine(x,z,hh=8.,R=None):   # a tall fir: rings of drooping branches, smaller 
             P+=[c-sd-u_,c+sd+u_,p1+sd+u_,p1-sd-u_];q_=o*.8+[0,.62,0];N+=[q_-sd/w*.4,q_+sd/w*.4,q_+sd/w*.3+o*.3,q_-sd/w*.3+o*.3];F+=[[b,b+1,b+2],[b,b+2,b+3]];v=rnd.uniform(.05,.6);T+=[v*.5,v*.5,v+.35,v+.35]
     for a in(0,1.57):o=np.array([cos(a),0,sin(a)])*.17;b=len(P);c=np.array([x,hh*.90,z]);P+=[c-o,c+o,c+o+[0,.10*hh,0],c-o+[0,.10*hh,0]];N+=[[0,1,0]]*4;F+=[[b,b+1,b+2],[b,b+2,b+3]];T+=[.6]*4
     verts('leafN',P,N,F,'',T,False,'');SOL.append(['c',x,z,.05*hh])
+def schoolyard():
+    # a brick wall with iron railings along the sidewalk, tall piers with stone balls at the gate and the drive
+    y0=PTHL.coords[-1][1];gaps=sorted([(y0-1.3,y0+1.3),(SIDE*DRV-1.95,SIDE*DRV+1.95)]);x=SIDE*(IN+.75);ends=[-HALF+1.2,*[v for q in gaps for v in q],HALF-1.2]
+    for a,b in zip(ends[::2],ends[1::2]):
+        L_=b-a
+        if L_<.5:continue
+        c=(a+b)/2;B('brickt',.30,.50,L_,(x,.23,c),div=1.2);B('stonec',.40,.07,L_,(x,.515,c),div=1.2)
+        for y in(.68,1.16):B('iron',.025,.028,L_,(x,y,c),div=1.5)
+        for z in np.linspace(a+.30,b-.30,max(2,round((L_-.6)/.17))):B('iron',.016,.68,.016,(x,.89,z))
+        SOL.append(['b',x-.2,x+.2,a,b]) if WALLB else [SOL.append(['c',x,q,.26]) for q in np.arange(a+.2,b,.45)]
+    for i,q in enumerate(gaps):
+        big=min(q,key=lambda v:abs(v-y0))<y0+1.4 and abs((q[0]+q[1])/2-y0)<.1
+        for v in q:
+            z=v+(-.24 if v==q[0] else .24);h_=1.72 if big else 1.30;B('stonec',.60,.12,.60,(x,.05,z));B('brickt',.48,h_,.48,(x,h_/2,z),div=.8);B('stonec',.60,.09,.60,(x,h_+.045,z));B('stonec',.34,.06,.34,(x,h_+.12,z));SOL.append(['c',x,z,.36])
+            cyl('stonec',[(x,h_+.14,z,.05),(x,h_+.19,z,.13),(x,h_+.28,z,.17),(x,h_+.37,z,.13),(x,h_+.44,z,.02)],14,local=False,h='')
+    for z in(ends[0],ends[-1]):B('brickt',.48,1.2,.48,(x,.6,z),div=.8);B('stonec',.60,.09,.60,(x,1.245,z));SOL.append(['c',x,z,.36])
+    # the play court behind the school, with its lines
+    x0,x1,z0,z1=Q['court'];q=quad_(x0,x1,z0,z1);flat('road',q,.045);P=lambda x,z:np.array([w2(x,z)[0],0,w2(x,z)[1]])
+    def line(ax,az,bx,bz,w=.05):
+        a,b=P(ax,az),P(bx,bz);l=np.hypot(*(b-a)[[0,2]]);n=max(1,int(l/1.2))
+        for i in range(n):m=a+(b-a)*(i+.5)/n;B('white',l/n+.004,.012,w,(m[0],.050,m[2]),ry=-np.arctan2(b[2]-a[2],b[0]-a[0]))
+    A,B_,C_,D_=x0+.35,x1-.35,z0+.35,z1-.35
+    for l in((A,C_,B_,C_),(A,D_,B_,D_),(A,C_,A,D_),(B_,C_,B_,D_)):line(*l)
+    zc=(C_+D_)/2;line(A,zc-1.2,A+3.4,zc-1.2);line(A,zc+1.2,A+3.4,zc+1.2);line(A+3.4,zc-1.2,A+3.4,zc+1.2)
+    p=[(A+3.4+1.2*sin(t),zc-1.2*cos(t)) for t in np.linspace(0,pi,15)];[line(*a,*b) for a,b in zip(p[:-1],p[1:])]
+    # big old trees, shrubs under the windows
+    CT=q.buffer(.7);tst=lambda f:lambda x,z:f(x,z) and not CT.contains(Point(x,z))
+    for a,z in place(1,2.2,9.6,13,test=tst(lambda x,z:SIDE*(z-Z0_)<-5.5)):tree(a,z,9.6,'leafA',1.35)
+    for a,z in place(1,1.6,9.4,12.4,test=tst(lambda x,z:1.6<SIDE*(z-Z0_)<7)):tree(a,z,6.2,'leafY',.9)
+    for a,z in place(1,2.0,16,27,test=tst(lambda x,z:SIDE*(z-Z0_)<-8.8)):tree(a,z,8.8,'leafA',1.2)
+    for a,z in place(1,1.8,29,33.5,test=tst(lambda x,z:SIDE*(z-Z0_)>6.4)):tree(a,z,8.0,'leafA',1.1)
+    for x0,x1 in((-6.2,-1.9),(2.1,6.4)):bed(LOT,x0,x1,5.72)
+    cur[:]=['',np.eye(3),np.zeros(3)]
 def mountain():
     w=lambda u,v:(SIDE*u,SIDE*v)
     # the land itself, then the road laid over it
@@ -283,7 +321,7 @@ def mountain():
             m=('flowB','flowW','flowY','flowR')[int(sin(x*.4)*1.5+cos(z*.5)*1.5+3+rnd.uniform(-.8,.8))%4]
             for _ in range(int(rnd.integers(1,4))):x_,z_=x+rnd.normal()*.2,z+rnd.normal()*.2;on(x_,z_,flower,rnd.uniform(.18,.36),m,rnd.uniform(.035,.055))
 SOIL={};WALLB=False
-GROUND=dict(desert=desert,meadow=meadow,lawn=churchyard,mountain=mountain);GROUND[Q['ground']]()
+GROUND=dict(desert=desert,meadow=meadow,lawn=churchyard,mountain=mountain,school=schoolyard);GROUND[Q.get('yard',Q['ground'])]()
 # lights, letter box, cars, and what a walker meets
 LAMPS=[];LAMPH={LOT:Q['lamps']};x_,z_=SIDE*(IN-.55),SIDE*(PTH-1.35);B('white',.09,1.05,.09,(x_,.52,z_));B(Q['letter'],.48,.24,.22,(x_,1.16,z_));SOL.append(['c',x_,z_,.2])
 for t in np.linspace(.18,.85,3):   # small lamps along the path

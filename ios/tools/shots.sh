@@ -7,8 +7,10 @@ one(){ D=$(pick "$2"); [ -z "$D" ] && { echo "no $2" >> $O/log.txt; return 1; }
   xcrun simctl boot $D; xcrun simctl bootstatus $D -b > /dev/null; xcrun simctl install $D "$A" || return 1
   for h in $3; do
     q="?house=$h";
+    for t in 1 2 3; do   # the simulator's graphics often crash; that says nothing about the game, so try again
     xcrun simctl terminate $D $ID 2>/dev/null; xcrun simctl launch --stderr=$O/$1_$h.err $D $ID -quiet -open "$q" > $O/$1.say 2>&1 || { head -4 $O/$1.say; xcrun simctl spawn $D log show --style compact --last 1m --predicate 'eventMessage CONTAINS "tidyhouses"' | grep -iE "denied|fail|error|invalid|reject" | tail -6 | cut -c1-400; } >> $O/log.txt
     for i in $(seq 1 35); do grep -q READY $O/$1_$h.err 2>/dev/null && break; sleep 2; done
+    grep -q READY $O/$1_$h.err 2>/dev/null && break; grep -q 'graphics lost' $O/$1_$h.err 2>/dev/null || break; done
     sleep 6; xcrun simctl io $D screenshot --type=jpeg $O/$1_$h.jpg 2>/dev/null
     if grep -q READY $O/$1_$h.err; then echo "ok   $1 $h $(grep -o 'READY.*' $O/$1_$h.err | head -1)" >> $O/log.txt
     elif grep -q 'STAGE Bringing' $O/$1_$h.err; then echo "ok   $1 $h: the app opens and the game loads; no picture, the simulator's own graphics crashed" >> $O/log.txt   # SimMetalHost fails on these virtual Macs, see probe.sh
