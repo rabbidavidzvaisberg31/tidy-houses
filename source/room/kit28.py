@@ -26,7 +26,7 @@ def desof(w=2.05,n=3):   # rolled round arms wrapped in steps, a channelled back
         x=s*(w/2-aw/2);slab(m,'velvet',rr8(aw,D,.11)+[x,0],.10,.50,(1,1,1),.045)
         for i in range(3):BW(m,'velvet',aw+.012,.010,D-.10,(x,.22+.10*i,0),(.55,.55,.55),r=.004)
         slab(m,'gloss',rr8(aw-.08,D-.16,.07)+[x,0],.602,.022,LAQ,.006)
-    B(m,'velvet',w-.10,.62,.12,(0,.44,-D/2+.07),r=.05,seg=.09);chan8(m,w-2*aw+.02,.52,.42,-D/2+.12,max(5,round((w-2*aw)/.115)),arch=.07)
+    B(m,'velvet',w-.12,.50,.12,(0,.38,-D/2+.07),r=.05,seg=.09);B(m,'velvet',w-2*aw+.01,.66,.08,(0,.52,-D/2+.09),r=.035,seg=.09);chan8(m,w-2*aw+.02,.52,.42,-D/2+.12,max(5,round((w-2*aw)/.115)),arch=.07)
     k=(w-2*aw)/n;[cush(m,k-.006,.17,D-.20,((i-(n-1)/2)*k,h-.05,.09),'velvet',puff=.03) for i in range(n)];return m
 def dearm():return desof(.92,1)
 def decha():   # lounge chair slung in one bent loop of chrome tube
@@ -49,7 +49,7 @@ def depou():   # round pouffe with a skirt of channels
     m=M();n=22;R=.27;slab(m,'gloss',wavy(R-.02,R-.02,(),48,2.),0,.05,LAQ,.004);a=np.linspace(0,2*pi,n*6+1)[:-1];slab(m,'velvet',np.stack([R*(1+.045*np.abs(np.sin(a*n/2)))*np.cos(a),R*(1+.045*np.abs(np.sin(a*n/2)))*np.sin(a)],1),.05,.30,(1,1,1),.02);L(m,'velvet',[(0,.34),(R*.98,.34),(R*1.0,.365),(R*.9,.40),(R*.5,.42),(0,.425)],n=44,sm=3);S(m,'velvet',.016,(0,.425,0),(.6,.6,.6),sy=.5);return m
 def dediv():   # chaise with one curled end
     m=M();w,D=1.72,.74;slab(m,'gloss',rr8(w-.12,D-.10,.14),0,.08,LAQ,.004);slab(m,'velvet',rr8(w,D,.16),.08,.20,(1,1,1),.03);cush(m,w-.30,.16,D-.06,(.12,.355,0),'velvet',puff=.03);P=curve([(-w/2+.26,.28),(-w/2+.20,.48),(-w/2+.06,.66),(-w/2-.05,.70),(-w/2-.09,.62),(-w/2-.02,.50),(-w/2+.0,.28)],6);upr(m,'velvet',P,-D/2+.02,D-.04,(1,1,1),.03)
-    for i in range(3):BW(m,'gloss',.006,.012,D+.004,(-w/2-.002+.0*i,.13+.05*i,0),LAQ,r=.002)
+    for i in range(3):BW(m,'gloss',.006,.012,D-.33,(-w/2-.002,.13+.05*i,0),LAQ,r=.002)
     o=M();cy(o,'velvet',.085,D-.14,(0,-(D-.14)/2,0),n=28);m.merge(o,(-w/2+.33,.52,0),rx=pi/2);return m
 # ---------- tables
 def dedt(w=2.0,d=1.0,h=.75):   # dining table on two fluted drums, joined by a black plinth
@@ -72,7 +72,7 @@ def desid():   # side table of three round shelves, each set off from the last
 def denes():   # nest of two half-round tables
     m=M()
     for w,h,z in((.62,.52,0),(.46,.43,.05)):
-        q=np.array([(-w/2,-.17),(w/2,-.17),*[(w/2*np.cos(a),-.17+.10+.30*np.sin(a)*w/.62) for a in np.linspace(0,pi,19)]])+[0,z];slab(m,'oak',q,h-.024,.024,BUR,.006,True);[BW(m,'oak',.024,h-.024,.30,(s*(w/2-.03),(h-.024)/2,z-.02),BUR,r=.006) for s in(-1,1)];BW(m,'gloss',w-.07,.03,.03,(0,.03,z-.14),LAQ,r=.006)
+        q=np.array([(-w/2,-.17),(w/2,-.17),*[(w/2*np.cos(a),-.17+.10+.30*np.sin(a)*w/.62) for a in np.linspace(0,pi,19)]])+[0,z];slab(m,'oak',q,h-.024,.024,BUR,.006,True);[BW(m,'oak',.024,h-.024,.17,(s*(w/2-.03),(h-.024)/2,z-.082),BUR,r=.006) for s in(-1,1)];BW(m,'gloss',w-.07,.03,.03,(0,.03,z-.14),LAQ,r=.006)
     return m
 def dedsk():   # desk: one end a stack of drawers with a round front, the other a black fin
     m=M();w,d,h=1.45,.70,.755;slab(m,'oak',rr8(w,d,.20),h-.036,.036,BUR,.008,True);slab(m,'leather',rr8(w-.24,d-.20,.10),h-.002,.004,(.10,.22,.20),.001);o=M();case8(o,.44,d-.06,.06,h-.036,r=.17)
@@ -158,7 +158,7 @@ def debed():   # bed with a scalloped headboard and round black ends
     slab(m,'oak',rr8(W,D-.10,.12,(0,0,1,1))+[0,.03],.12,.16,BUR,.008,True);slab(m,'gloss',rr8(W-.16,D-.30,.10),0,.12,LAQ,.004);n=7;H=[.80,.96,1.08,1.14,1.08,.96,.80];k=(W+.02)/n
     for i in range(n):
         x=(i-3)*k;q=np.array([(x-k/2+.002,.30),(x+k/2-.002,.30),*[(x+(k/2-.002)*np.cos(a),H[i]+k*.42*np.sin(a)) for a in np.linspace(0,pi,11)]]);upr(m,'velvet',q,z0+.02,.10,(1,1,1),.035)
-    BW(m,'oak',W+.04,.86,.03,(0,.52,z0+.008),BUR,r=.006);[slab(m,'gloss',wavy(.075,.10,(),36,2.6)+[s*(W/2+.075),z0+.09],0,.78,LAQ,.012) for s in(-1,1)]
+    BW(m,'oak',W+.04,.70,.03,(0,.44,z0+.008),BUR,r=.006);[slab(m,'gloss',wavy(.075,.10,(),36,2.6)+[s*(W/2+.075),z0+.09],0,.78,LAQ,.012) for s in(-1,1)]
     cush(m,W-.06,.22,D-.22,(0,.37,.03),'cotton',puff=.02);BW(m,'cotton',W+.03,.10,D-.72,(0,.455,.30),(.97,.95,.90),r=.045,seg=.08,puff=.012);BW(m,'velvet',W+.04,.035,.62,(0,.505,.62),r=.016,seg=.08,puff=.008)
     for s in(-1,1):B(m,'cotton',.66,.15,.42,(s*.38,.555,-.70),(1,.99,.96),r=.07,seg=.05,puff=.05,rx=.22)
     return m
@@ -211,7 +211,7 @@ def degra():   # console radio that stands on the floor, round shouldered, cloth
     m=M();w,h,d=.66,1.02,.34;q=np.array([(-w/2,.05),(w/2,.05),(w/2,h-.20),*[(w/2-.20+.20*np.cos(a),h-.20+.20*np.sin(a)) for a in np.linspace(0,pi/2,9)],*[(-w/2+.20+.20*np.cos(a),h-.20+.20*np.sin(a)) for a in np.linspace(pi/2,pi,9)]]);upr(m,'oak',q,-d/2,d,BUR,.010);BW(m,'gloss',w-.05,.05,d-.04,(0,.025,0),LAQ,r=.004);z=d/2
     BW(m,'linen',.38,.44,.004,(0,.34,z),(.55,.42,.26),r=.001);[BW(m,'oak',.020,.46,.022,(x,.34,z+.006),BUR,r=.006) for x in np.linspace(-.18,.18,7)];[BW(m,'gloss',.44,.012,.014,(0,y,z+.004),LAQ,r=.003) for y in(.105,.575)];upr(m,'gloss',rr8(.40,.20,.09)+[0,.73],z-.001,.010,LAQ,.003);upr(m,'glow',rr8(.30,.105,.05)+[0,.745],z+.009,.003,(.95,.74,.40),.0005);BW(m,'black',.003,.09,.002,(.04,.745,z+.0135),r=.0005);[BW(m,'black',.004,.014,.001,(-.12+.03*i,.722,z+.0128),r=.0002) for i in range(9)];[disk8(m,'plas',.020,.024,(x,.655,z+.008),(.32,.17,.08),n=24,rx=pi/2) for x in(-.13,0,.13)];return m
 def depho():   # desk telephone, our own shape
-    m=M();L(m,'gloss',[(0,0),(.095,0),(.10,.012),(.088,.035),(.060,.075),(.050,.10),(0,.10)],n=40,sm=2,C=LAQ);o=M();cy(o,'steel',.047,.006,(0,0,0),CHR,n=36);[cy(o,'black',.0065,.002,(.033*np.cos(a),.006,.033*np.sin(a)),n=12) for a in np.linspace(-.9,4.0,10)];cy(o,'enamel',.018,.003,(0,.006,0),(.95,.93,.86),n=22);m.merge(o,(0,.052,.062),rx=.88);[BW(m,'gloss',.022,.022,.05,(s*.040,.108,0),LAQ,r=.005) for s in(-1,1)];limb(m,'gloss',[(-.115,.118,0),(-.075,.140,0),(0,.146,0),(.075,.140,0),(.115,.118,0)],[.034,.026,.024,.026,.034],None,LAQ,up=(0,0,1),k=6);[L(m,'gloss',[(0,0),(.024,0),(.030,.010),(.026,.026),(0,.03)],(s*.112,.096,0),LAQ,24) for s in(-1,1)];T(m,'matte',[(-.03,.01,-.09),(-.10,.006,-.13),(-.17,.006,-.10),(-.21,.006,-.13)],.004,6,(.05,.05,.05),k=6);return m
+    m=M();L(m,'gloss',[(0,0),(.095,0),(.10,.012),(.088,.035),(.060,.075),(.050,.10),(0,.10)],n=40,sm=2,C=LAQ);o=M();cy(o,'steel',.047,.006,(0,0,0),CHR,n=36);[cy(o,'black',.0065,.002,(.033*np.cos(a),.006,.033*np.sin(a)),n=12) for a in np.linspace(-.9,4.0,10)];cy(o,'enamel',.018,.003,(0,.006,0),(.95,.93,.86),n=22);m.merge(o,(0,.057,.077),rx=.96);[BW(m,'gloss',.022,.022,.05,(s*.040,.108,0),LAQ,r=.005) for s in(-1,1)];limb(m,'gloss',[(-.115,.118,0),(-.075,.140,0),(0,.146,0),(.075,.140,0),(.115,.118,0)],[.034,.026,.024,.026,.034],None,LAQ,up=(0,0,1),k=6);[L(m,'gloss',[(0,0),(.024,0),(.030,.010),(.026,.026),(0,.03)],(s*.112,.096,0),LAQ,24) for s in(-1,1)];T(m,'matte',[(-.03,.01,-.09),(-.10,.006,-.13),(-.17,.006,-.10),(-.21,.006,-.13)],.004,6,(.05,.05,.05),k=6);return m
 def defan():   # desk fan with brass blades
     m=M();L(m,'enamel',[(0,0),(.085,0),(.09,.012),(.06,.035),(.022,.05),(.018,.13),(0,.13)],n=36,sm=2);o=M();cy(o,'enamel',.045,.10,(0,-.10,0),n=32);S(o,'enamel',.045,(0,-.10,0),n=22,sy=.6);cy(o,'brass',.022,.03,(0,.0,0),(.80,.62,.34),n=22)
     for i in range(4):a=i*pi/2;q=M();V=np.array([[.018,-.004,-.012],[.05,.012,-.038],[.105,.014,-.044],[.128,.010,-.018],[.120,-.004,.028],[.06,-.010,.030],[.018,-.004,.012]]);cc=V.mean(0);F=np.array([[j,(j+1)%7,7] for j in range(7)]);V=np.r_[V,[cc]];q.add('brass',V,np.r_[F,F[:,::-1]],V[:,[0,2]],(.80,.62,.34));o.merge(q,(0,.018,0),ry=a)
@@ -231,7 +231,7 @@ def degaz():   # leaping gazelle on a stepped block of black glass
         t([(.115,.335,z),(.095,.375,z*1.4),(.060,.402,z*1.8),(.040,.396,z*1.9)],[.008,.007,.006,.003],k=6);t([(.075,.250,z),(.130,.232,z*1.3),(.120,.190,z*1.3),(.095,.182,z*1.3)],[.026,.014,.009,.007],k=6);t([(-.100,.190,z),(-.150,.160,z*1.2),(-.140,.110,z*1.2),(-.178,.050,z*1.2)] if z>0 else [(-.100,.190,z),(-.135,.140,z*1.2),(-.105,.095,z*1.2),(-.120,.050,z*1.2)],[.032,.016,.010,.009],k=6)
     t([(-.125,.200,0),(-.145,.215,0),(-.150,.232,0)],[.012,.010,.003],k=5);return m
 def devas():   # vase in three steps, two square fins for handles
-    m=M();L(m,'ceramic',[(0,0),(.055,0),(.060,.008),(.060,.05),(.078,.055),(.080,.14),(.100,.146),(.104,.24),(.096,.25),(.090,.24),(.07,.06),(0,.02)],n=48);[[BW(m,'ceramic',.030-.006*i,.055,.014,(s*(.108-.012*(1-i)*1.6+.006*i),.085+.075*i,0),r=.003) for i in range(3)] for s in(-1,1)];return m
+    m=M();L(m,'ceramic',[(0,0),(.055,0),(.060,.008),(.060,.05),(.078,.055),(.080,.14),(.100,.146),(.104,.24),(.096,.25),(.090,.24),(.07,.06),(0,.02)],n=48);[[BW(m,'ceramic',.034-.004*i,.055,.014,(s*(.086,.108,.114)[i],(.095,.165,.212)[i],0),r=.003) for i in range(3)] for s in(-1,1)];return m
 def deva2():   # disc vase with a ribbed edge
     m=M();o=M();L(o,'ceramic',[(0,0),(.05,0),(.10,.004),(.128,.018),(.135,.034),(.128,.050),(.10,.064),(.05,.068),(0,.068)],n=56);[ring(o,'ceramic',.137,.006,(0,.018+.016*i,0),n=56,q=6) for i in range(3)];m.merge(o,(0,.165,-.034),rx=pi/2);BW(m,'ceramic',.11,.035,.07,(0,.0175,0),r=.006);BW(m,'ceramic',.075,.03,.05,(0,.305,0),r=.006);BW(m,'black',.055,.002,.032,(0,.3205,0),r=.0004);return m
 def debke():   # two bookends, quarter suns
@@ -243,7 +243,7 @@ def detyp():   # portable typewriter, a sheet of paper in it
     m=M();P=[(-.15,.0),(.15,.0),(.15,.018),(.02,.055),(-.02,.105),(-.15,.105)];side8(m,P,.30,(1,1,1),'enamel');[[cy(m,'gloss',.0085,.012,((i-4.5)*.026+.006*r,.030+.0125*r+.004,.118-.030*r),LAQ,n=12) for i in range(10)] for r in range(3)];BW(m,'gloss',.15,.008,.014,(0,.026,.140),LAQ,r=.003);o=M();cy(o,'rubber',.019,.33,(0,-.165,0),(.07,.07,.07),n=26);m.merge(o,(0,.118,-.075),rz=pi/2);[disk8(m,'gloss',.022,.016,(s*.175-(.008 if s>0 else .008),.118,-.075),LAQ,n=24,rz=-pi/2) for s in(-1,1)];o=M();BW(o,'paper',.205,.19,.0012,(0,.095,0),(.96,.95,.91),r=.0002);[BW(o,'black',.15-.03*(i%3),.0024,.0004,(-.015*(i%3)/2,.16-.013*i,.0011),r=.0001) for i in range(7)];m.merge(o,(0,.128,-.062),rx=-.20);T(m,'steel',[(-.165,.128,-.060),(-.20,.14,-.03),(-.215,.142,-.01)],.004,6,CHR,k=4);return m
 # ---------- kitchen and bath
 def debas(w=.75,k='door'):   # steel cabinet with a red linoleum-style edge: round corner doors, chrome trim
-    m=M();d=.60;h=.90;BW(m,'enamel',w-.004,h-.16,d-.03,(0,.09+(h-.16)/2,-.005),r=.012);BW(m,'black',w-.02,.09,d-.09,(0,.045,-.03),r=.003);BW(m,'gloss',w,.034,d+.01,(0,h-.017,0),LAQ,r=.006);BW(m,'steel',w,.024,.006,(0,h-.017,d/2+.006),CHR,r=.002);[BW(m,'black',w,.003,.002,(0,h-.013-.007*i,d/2+.0095),r=.0005) for i in range(2)];z=d/2-.020
+    m=M();d=.60;h=.90;BW(m,'enamel',w-.004,h-.120,d-.03,(0,.09+(h-.120)/2,-.005),r=.012);BW(m,'black',w-.02,.09,d-.09,(0,.045,-.03),r=.003);BW(m,'gloss',w,.034,d+.01,(0,h-.017,0),LAQ,r=.006);BW(m,'steel',w,.024,.006,(0,h-.017,d/2+.006),CHR,r=.002);[BW(m,'black',w,.003,.002,(0,h-.013-.007*i,d/2+.0095),r=.0005) for i in range(2)];z=d/2-.020
     pn=lambda x,y,W,H:upr(m,'enamel',rr8(W,H,.035)+[x,y],z-.002,.018,(1,1,1),.007)
     if k=='draw':
         for i in range(4):pn(0,.19+.175*i,w-.05,.155);pull8(m,0,.225+.175*i,z+.016,.16)

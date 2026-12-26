@@ -164,6 +164,15 @@ bc_sof='This style is called Art Nouveau, French for new art, after a shop that 
 bc_mir='Long curves that snap back on themselves are called whiplash lines. The name comes from an embroidery of a flower stem made in the 1890s by Hermann Obrist.',
 bc_vas='The rainbow shimmer comes from metal salts on the glass. Makers around 1900 loved the look of ancient Roman glass, which shimmers after centuries in the ground.',
 bc_prg='The bright petals of a bougainvillea are really leaves. The true flower is the tiny pale tube in the middle.',
+de_sof='Art Deco takes its name from a big design fair held in Paris in 1925. People only started calling it that in the 1960s. At the time it was simply modern.',
+de_drs='Chests like this were called waterfall furniture, because the veneer pours over the front edge in one curve. They were in countless American bedrooms by 1940.',
+de_gls='Glass block lets in daylight but blurs the view. It became the look of the 1930s after a Chicago world’s fair in 1933 showed off a building with walls of it.',
+de_rad='The case is Bakelite, the first fully synthetic plastic. Leo Baekeland invented it in New York in 1907.',
+de_gra='Before television, a family sat around the radio in the evening. From 1933, President Roosevelt used it to talk to the whole country at once, in what were called fireside chats.',
+de_pho='The dial phone goes back to Almon Strowger, an undertaker in Kansas City. The story goes that an operator was sending his callers to a rival, so in 1891 he patented a way to do without her.',
+de_typ='The letters are in the same order as on a phone today. That order was worked out for typewriters in the 1870s.',
+de_cha='Designers in the 1920s began bending chairs from steel tube, the way bicycle handlebars were made. The seat has no back legs, so it gives a little when you sit.',
+de_dck='Rounded corners and rails on houses of the 1930s were borrowed from ocean liners, the fastest and most glamorous way to cross the sea.',
 bc_con='In this style nothing was meant to look like straight sawn wood. Legs were carved to seem as if they had grown that way.',
 )
 def build(met):

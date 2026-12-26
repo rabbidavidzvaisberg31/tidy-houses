@@ -14,8 +14,8 @@ PLAN=dict(H=HA,tx=.10,u0=.73,hdri='lakeside',style='deco',rail='white',ground=1,
   (8,2,-.75,.75,.35,2.6,1),(9,2,-7.7,-5.4,.75,2.4,3),(9,2,-4.6,-2.5,.75,2.4,3),(9,1,2.4,4.85,.75,2.4,3),(11,1,-1.0,.4,1.25,2.35,2),(12,1,-4.85,-2.5,.75,2.4,3),(12,0,-7.7,-5.2,.75,2.4,3),(13,0,-3.4,-2.55,1.4,2.25,1),(8,0,-.7,.7,.75,2.4,2)],
  doors=[(0,1,2.7,4.3,2.4),(0,3,2.8,4.2,2.4),(0,4,-1.6,-.7,2.15),(0,7,-4.6,-3.75,2.1),(1,2,3.6,6.4,2.5),(3,4,-4.0,-3.0,2.15),(4,6,-5.0,-4.1,2.1),(5,6,-4.6,-3.7,2.1),(8,9,2.9,3.8,2.15),(8,12,-1.0,-.1,2.15) if 0 else (8,10,-.9,0,2.1),(9,10,-3.6,-2.7,2.1),(10,11,-.6,.3,2.1),(8,14,-3.0,-2.1,2.1),(12,14,-3.0,-2.1,2.1),(12,13,-4.6,-3.75,2.1),(8,15,2.7,4.1,2.3),(2,16,3.2,5.2,2.3),(0,17,-.75,.75,2.35)],
  out={15:(5,),16:(5,),17:(5,)},bare=[],sky=[],stairs=[dict(a=0,b=8,x0=.65,x1=1.75,z0=-2.4,z1=2.4,ax=1,s=-1,n=19,well=[.65,1.75,-2.4,2.0],rail=1,frame='white')])
-XA,ZA=8.99,6.09;RC=1.1;FX,FZ=XA-RC,ZA-RC;XU=1.90;EV=6.32;TOP=6.80;DT=U+.44   # outer faces, the round corners, the edge of the upper floor, roof, its parapet, the parapet of the deck
-def arc(cx,cz,a0,a1,off=0,n=9):
+XA,ZA=8.99,6.09;RC=.84;FX,FZ=XA-RC,ZA-RC;XU=1.90;EV=6.32;TOP=6.80;DT=U+.44   # outer faces, the round corners, the edge of the upper floor, roof, its parapet, the parapet of the deck
+def arc(cx,cz,a0,a1,off=0,n=13):
     a=np.linspace(a0,a1,n);return np.stack([cx+(RC+off)*np.cos(a),cz+(RC+off)*np.sin(a),np.cos(a),np.sin(a)],1)
 def path(parts,off=0):   # the way round the house, anticlockwise seen from above, with which way is out
     P=[]
@@ -44,7 +44,7 @@ def plate(m,mat,Q,y0,y1):   # an outline (x,z) with thickness, lying flat
     Q=np.array(Q,float);n=len(Q);c=Q.mean(0);j=np.arange(n);j2=(j+1)%n
     for y,s in((y1,1),(y0,-1)):
         V=np.r_[np.c_[Q[:,0],np.full(n,y),Q[:,1]],[[c[0],y,c[1]]]];T=np.c_[j,j2,np.full(n,n)];e=np.cross(V[T[:,1]]-V[T[:,0]],V[T[:,2]]-V[T[:,0]])[:,1]*s;T=np.where((e<0)[:,None],T[:,::-1],T);m.add(mat,V,T,np.zeros((n+1,2)),N=np.tile((0,float(s),0),(n+1,1)))
-    d=np.roll(Q,-1,0)-np.roll(Q,1,0);N=np.c_[d[:,1],0*d[:,0],-d[:,0]];N/=np.linalg.norm(N,axis=1,keepdims=True);N*=np.sign((N[:,[0,2]]*(Q-c)).sum(1)).mean();V=np.r_[np.c_[Q[:,0],np.full(n,y0),Q[:,1]],np.c_[Q[:,0],np.full(n,y1),Q[:,1]]];T=np.r_[np.c_[j,j2,j2+n],np.c_[j,j2+n,j+n]];e=np.cross(V[T[:,1]]-V[T[:,0]],V[T[:,2]]-V[T[:,0]]);NN=np.r_[N,N];T=np.where(((e*NN[T[:,0]]).sum(1)<0)[:,None],T[:,::-1],T);m.add(mat,V,T,np.zeros((2*n,2)),N=NN)
+    d=np.roll(Q,-1,0)-np.roll(Q,1,0);N=np.c_[d[:,1],0*d[:,0],-d[:,0]];N/=np.linalg.norm(N,axis=1,keepdims=True);N*=np.sign((N[:,[0,2]]*(Q-c)).sum(1)).mean();R_=max(1,round((y1-y0)/.5));V=np.concatenate([np.c_[Q[:,0],np.full(n,y),Q[:,1]] for y in np.linspace(y0,y1,R_+1)]);T=np.concatenate([np.r_[np.c_[j,j2,j2+n],np.c_[j,j2+n,j+n]]+n*q for q in range(R_)]);e=np.cross(V[T[:,1]]-V[T[:,0]],V[T[:,2]]-V[T[:,0]]);NN=np.tile(N,(R_+1,1));T=np.where(((e*NN[T[:,0]]).sum(1)<0)[:,None],T[:,::-1],T);m.add(mat,V,T,np.zeros((len(V),2)),N=NN)
 def rnd_(x0,x1,z0,z1,r,sides=(1,1,1,1),n=8):   # a box seen from above with chosen corners rounded: front left, front right, back right, back left
     o=[]
     for (cx,cz,a0),s in zip(((x0,z1,pi),(x1,z1,pi/2),(x1,z0,0),(x0,z0,-pi/2)),sides):
@@ -61,9 +61,17 @@ def planes(PL,wins,doors):
 def outside(g,wins,doors,glass):
     t=Trim(g,EXT,GY);B,bar=t.B,t.bar;W_=g(EXT,'white');K_=g(EXT,'black');E_=g(EXT,'ext')
     # the round corners
+    BD=[(GY-1,GY+.235),(.655,.735),(2.525,2.605),(2.985,3.05),(3.145,3.21),(3.305,3.37),(U+.655,U+.735),(U+2.425,U+2.505),(TOP-.355,TOP-.29),(TOP-.195,TOP-.13)]
+    def strips(y0,y1,q):   # only what shows between the things that run across, each strip with corners of its own, so no hidden dark corner bleeds into it
+        o=[];y=y0
+        for a,b in [(.855,.935) if q=='BR' and k==1 else v for k,v in enumerate(BD)]:
+            if b<=y0 or a>=y1:continue
+            if a>y+.01:o.append((y,a))
+            y=b
+        return o+[(y,y1)] if y1>y+.01 else o
     def turn(P,y0,y1,off,flip=False):
-        ys=np.linspace(y0,y1,max(2,int((y1-y0)/.45)+1));V=np.stack([np.broadcast_to(P[:,0]+P[:,2]*off,(len(ys),len(P))),np.broadcast_to(ys[:,None],(len(ys),len(P))),np.broadcast_to(P[:,1]+P[:,3]*off,(len(ys),len(P)))],-1);N=np.broadcast_to(np.stack([P[:,2],0*P[:,2],P[:,3]],1),V.shape).reshape(-1,3)*(-1 if flip else 1);k,n=V.shape[:2];V=V.reshape(-1,3);i=np.arange(k*n).reshape(k,n);a,b,c,d=i[:-1,:-1].ravel(),i[:-1,1:].ravel(),i[1:,1:].ravel(),i[1:,:-1].ravel();T=np.r_[np.c_[a,b,c],np.c_[a,c,d]];e=np.cross(V[T[:,1]]-V[T[:,0]],V[T[:,2]]-V[T[:,0]]);T=np.where(((e*N[T[:,0]]).sum(1)<0)[:,None],T[:,::-1],T);g(EXT,'skin').add('skin',V,T,np.zeros((len(V),2)),N=N)
-    for q,top,i_,y0 in(('FR',DT,.29,U-.05),('BR',DT,.29,U-.05),('BL',TOP,.26,EV-.05),('FL',TOP,.26,EV-.05)):P=path([q]);turn(P,GY,top,0);turn(P,y0,top,-i_,True)
+        ys=np.linspace(y0,y1,max(1,round((y1-y0)/.6))+1);V=np.stack([np.broadcast_to(P[:,0]+P[:,2]*off,(len(ys),len(P))),np.broadcast_to(ys[:,None],(len(ys),len(P))),np.broadcast_to(P[:,1]+P[:,3]*off,(len(ys),len(P)))],-1);N=np.broadcast_to(np.stack([P[:,2],0*P[:,2],P[:,3]],1),V.shape).reshape(-1,3)*(-1 if flip else 1);k,n=V.shape[:2];V=V.reshape(-1,3);i=np.arange(k*n).reshape(k,n);a,b,c,d=i[:-1,:-1].ravel(),i[:-1,1:].ravel(),i[1:,1:].ravel(),i[1:,:-1].ravel();T=np.r_[np.c_[a,b,c],np.c_[a,c,d]];e=np.cross(V[T[:,1]]-V[T[:,0]],V[T[:,2]]-V[T[:,0]]);T=np.where(((e*N[T[:,0]]).sum(1)<0)[:,None],T[:,::-1],T);g(EXT,'skin').add('skin',V,T,np.zeros((len(V),2)),N=N)
+    for q,top,i_,y0 in(('FR',DT,.29,U-.05),('BR',DT,.29,U-.05),('BL',TOP,.26,EV-.05),('FL',TOP,.26,EV-.05)):P=path([q]);[turn(P,u,v,0) for u,v in strips(GY,top,q)];turn(P,y0,top,-i_,True)
     # copings, and three painted lines that run right round the house, with the low black base
     sweep(W_,'white',path(WING),DT-.02,DT+.06,-.33,.05);sweep(W_,'white',path(UPR),TOP-.02,TOP+.07,-.31,.05);B(.36,.09,2*ZA+.10,(XU-.10,TOP+.025,0),'white')
     for y in(2.98,3.14,3.30):sweep(E_,'ext',path(ALLW),y,y+.075,-.01,.04,loop=True,sides='obt')
@@ -76,18 +84,18 @@ def outside(g,wins,doors,glass):
         a=c[0]-(c[1]-c[0])*0;ext_=.19;d0=np.array([-c[0,3],c[0,2]]);d0*=np.sign((d0*(c[0,:2]-c[1,:2])).sum());d1=np.array([-c[-1,3],c[-1,2]]);d1*=np.sign((d1*(c[-1,:2]-c[-2,:2])).sum())
         l0=min(ext_,.19);cc=np.r_[[np.r_[c[0,:2]+d0*l0,c[0,2:]]],c,[np.r_[c[-1,:2]+d1*.14,c[-1,2:]]]];sweep(K_,'black',cc,y0+lo-.01,y0+hi+.02,-.01,.012,sides='ob' if 0 else 'o')
         for f in(1/3,2/3):sweep(W_,'white',cc,y0+lo+(hi-lo)*f-.0125,y0+lo+(hi-lo)*f+.0125,0,.035,sides='obt')
-        for k in(1,5,9):p=cc[k];B(.03,hi-lo,.03,(p[0]+p[2]*.02,y0+(hi+lo)/2,p[1]+p[3]*.02),'white',ry=np.arctan2(p[2],p[3]))
+        for k in(1,7,13):p=cc[k];B(.03,hi-lo,.03,(p[0]+p[2]*.02,y0+(hi+lo)/2,p[1]+p[3]*.02),'white',ry=np.arctan2(p[2],p[3]))
     # steel windows, set back
     for w,a,b,lo,hi,at in wins:
         W=b-a;H=hi-lo;c=(a+b)/2;m=(lo+hi)/2;glass.append((w,a,b,lo,hi,at-(.09 if w>1 else -.09)));tall=w==2 and W<1.6 and H>2;o=-.075;hole=W<1.0 and H<.9
-        for q in(a+.012,b-.012):bar(w,q,m,at,.095,.03,H,.21,'white')
-        for q in(lo+.012,hi-.012):bar(w,c,q,at,.095,W,.03,.21,'white')
+        for q in(a+.012,b-.012):bar(w,q,m,at,.05,.03,H,.30,'white')
+        for q in(lo+.012,hi-.012):bar(w,c,q,at,.05,W,.03,.30,'white')
         if hole:   # a porthole: a plate with a round opening, and a rim
             n=32;th=np.arange(n+1)*2*pi/n;r=min(W,H)/2-.07;ro=np.minimum(W/2/np.maximum(np.abs(np.cos(th)),1e-6),H/2/np.maximum(np.abs(np.sin(th)),1e-6))
             for of,s in((.10,1),(-.06,-1)):
                 f=lambda rr:np.stack([(c+rr*np.cos(th)),m+rr*np.sin(th)],1);I,O=f(r),f(ro);sg=(1 if w in(2,3) else -1);pt=lambda Q:np.array([t.pt(w,u,y,at,of) for u,y in Q]);V=np.r_[pt(I),pt(O)];nn=np.array((0,0,sg*s) if w in(0,2) else (sg*s,0,0),float);j=np.arange(n);T=np.r_[np.c_[j,j+1,j+n+2],np.c_[j,j+n+2,j+n+1]];e=np.cross(V[T[:,1]]-V[T[:,0]],V[T[:,2]]-V[T[:,0]])@nn;T=np.where((e<0)[:,None],T[:,::-1],T);W_.add('white',V,T,np.zeros((len(V),2)),N=np.tile(nn,(len(V),1)))
             rr=[(r-.03,-.08),(r+.05,-.08),(r+.05,.13),(r+.02,.16),(r-.03,.13)]
-            o_=K.M();P_,F_,U_=K.lathe([*rr,rr[0]][::-1],n,False);o_.add('brass',P_,F_,U_);p=t.pt(w,c,m,at,0);W2=g(EXT,'brass');W2.merge(o_,p,rx=(pi/2 if w==2 else -pi/2) if w in(0,2) else 0,rz=(-pi/2 if w==3 else pi/2) if w in(1,3) else 0);bar(w,c,m,at,-.075,W-.1,.02,.02,'white');bar(w,c,m,at,-.075,.02,H-.1,.02,'white');continue
+            o_=K.M();P_,F_,U_=K.lathe([*rr,rr[0]],n,False);o_.add('brass',P_,F_,U_);p=t.pt(w,c,m,at,0);W2=g(EXT,'brass');W2.merge(o_,p,rx=(pi/2 if w==2 else -pi/2) if w in(0,2) else 0,rz=(-pi/2 if w==3 else pi/2) if w in(1,3) else 0);bar(w,c,m,at,-.075,W-.1,.02,.02,'white');bar(w,c,m,at,-.075,.02,H-.1,.02,'white');continue
         if tall:   # glass block
             nx,ny=round(W/.19),round(H/.19)
             for i in range(1,nx):bar(w,a+W*i/nx,m,at,-.05,.022,H,.05,'white')
@@ -122,7 +130,7 @@ def outside(g,wins,doors,glass):
     # the rail of the deck, like a ship's
     P=path(WING)
     for y,r in((DT+.20,.016),(DT+.36,.016),(DT+.52,.026)):pipe(W_,'white',P,y,-.14,r)
-    for q in([F(x) for x in np.arange(XU+.12,FX+.1,1.16)],[RT(z) for z in np.linspace(-FZ,FZ,9)],[BK(x) for x in np.arange(XU+.12,FX+.1,1.16)],[tuple(path(['FR'])[4])],[tuple(path(['BR'])[4])]):
+    for q in([F(x) for x in np.arange(XU+.12,FX+.1,1.16)],[RT(z) for z in np.linspace(-FZ,FZ,9)],[BK(x) for x in np.arange(XU+.12,FX+.1,1.16)],[tuple(path(['FR'])[6])],[tuple(path(['BR'])[6])]):
         for x,z_,nx,nz in q:t.lathe([(0,DT+.05),(.045,DT+.05),(.045,DT+.07),(.017,DT+.08),(.017,DT+.52),(0,DT+.52)],(x-nx*.14,0,z_-nz*.14),8,'white')
     # a round lantern on the roof, and a flagpole
     for r,y0,y1,mt in((1.30,EV,EV+.75,'white'),(1.12,EV+.75,EV+1.05,'white'),(.92,EV+1.05,EV+1.30,'white')):t.lathe([(0,y0),(r,y0),(r,y1-.03),(r-.03,y1),(0,y1)],(.1,0,-1.0),40,mt)

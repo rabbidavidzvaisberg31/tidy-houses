@@ -36,6 +36,11 @@ LOTS=dict(
   low=[(-5.2,-1.35,7.78,7.9,0,1.),(1.35,5.2,7.78,7.9,0,1.),(-5.2,-5.08,5.9,7.9,0,1.),(5.08,5.2,5.9,7.9,0,1.),(.10,1.55,-7.3,-7.18,0,1.),(-1.55,-1.43,-7.3,-5.9,0,1.),(1.43,1.55,-7.3,-5.9,0,1.),(4.1,5.9,-7.95,-5.9,-.9,12.)],
   path=[(0,8.9),(0,7.2)],back=[(-.65,-9.7),(-.65,-7.9),(-.8,-6.4)],wstep=[(-1.3,1.3,7.9,9.5),(-1.35,.05,-8.9,-7.3)],edge=[(-8.8,8.8,-5.9,5.9),(-5.2,5.2,5.9,7.9),(-1.55,1.55,-7.3,-5.9),(4.1,5.9,-7.95,-5.9)],
   lamps=[(-1.75,6.3,2.6,.6),(1.75,6.3,2.6,.6),(-.8,-6.2,2.3,.6)],park=[('car_hatch',10.6,1.0,'#4d5a55',pi*0,.0)],court=(-7.6,3.6,-15.2,-9.7)),
+ deco=dict(n='Streamline house',D=19.6,gy=.45,dx=11.1,px=0,front=(0,8.55),drive=(-1.5,1.4),ground='lawn',yard='deco',lab=9.2,letter='mterra',
+  body=[(-9.0,9.0,-6.1,6.1)],flat=[(-1.7,1.7,6.05,7.8),(1.87,7.0,-8.6,-6.05)],step=[(-1.5,1.5,7.7,8.35,-.02,-.45),(3.0,5.4,-9.25,-8.6,-.45,-.02)],
+  low=[(-1.8,-.80,5.95,6.42,-.45,7.),(.80,1.8,5.95,6.42,-.45,7.),(1.87,2.11,-8.45,-6.1,0,.6),(6.76,7.0,-8.45,-6.1,0,.6),(-1.38,-1.26,7.03,7.15,0,2.4),(1.26,1.38,7.03,7.15,0,2.4)],
+  path=[(0,8.1),(0,6.9)],back=[(4.2,-9.9),(4.2,-8.4),(4.2,-6.4)],wstep=[(-1.6,1.6,7.7,8.5),(2.9,5.5,-9.4,-8.6)],edge=[(-9.05,9.05,-6.15,6.15),(-1.8,1.8,6.1,7.8),(1.8,7.05,-8.65,-6.1)],
+  lamps=[(-1.02,6.7,2.0,.6),(1.02,6.7,2.0,.6),(4.2,-6.5,2.4,.6)],park=[('car_classic',11.1,.6,'#5f7f78',pi*0,.0)],court=(-6.4,6.8,-14.6,-9.9)),
  barca=dict(n='Barcelona apartment house',D=19.8,gy=.45,dx=11.2,px=0,front=(0,8.35),drive=(-1.5,1.4),ground='lawn',yard='barca',lab=12.4,letter='mred',
   body=[(-9.15,9.15,-6.25,6.25)],flat=[(-1.7,1.7,6.2,7.6)],step=[(-1.5,1.5,7.5,8.15,-.02,-.45)],low=[],
   path=[(0,7.9),(0,6.8)],back=[],wstep=[(-1.6,1.6,7.5,8.3)],edge=[(-9.3,9.3,-6.6,6.6),(-1.8,1.8,6.5,7.6)],
@@ -349,6 +354,27 @@ def patioyard():
                 N=np.zeros_like(P);[np.add.at(N,F[:,q],nn) for q in range(3)];N/=np.linalg.norm(N,axis=1,keepdims=True)+1e-9;verts(mt,P,N,F,key,local=False)
     for x0,x1 in((-8.8,-2.6),(2.6,8.8)):bed(LOT,x0,x1,7.0)
     cur[:]=['',np.eye(3),np.zeros(3)];q=quad_(*Q['court']);flat('walk',q,.04)
+def decoyard():
+    # a low white wall that curls in at the gates, a painted line along it, one round rail on top, clipped hedge behind
+    at(LOT);y0=PTHL.coords[-1][1];gaps=sorted([(y0-1.25,y0+1.25),(SIDE*DRV-1.85,SIDE*DRV+1.85)]);x=SIDE*(IN+.70);ends=[-HALF+1.2,*[v for q in gaps for v in q],HALF-1.2];r=.75
+    def ext_(mt,key,c,o0,o1,h0,h1):   # a band along the bent line c, standing between two offsets and two heights
+        d=np.gradient(c,axis=0);d/=np.linalg.norm(d,axis=1,keepdims=True);nn=np.c_[d[:,1],-d[:,0]];n=len(c);a=np.c_[(c+nn*o0)[:,0],np.full(n,h0),(c+nn*o0)[:,1]];b=np.c_[(c+nn*o1)[:,0],np.full(n,h0),(c+nn*o1)[:,1]];U=np.array([0,h1-h0,0]);N3=np.c_[nn[:,0],0*nn[:,0],nn[:,1]];up=np.tile((0,1.,0),(n,1));i=np.arange(n-1);S_=[(a,a+U,-N3 if o1>o0 else N3),(b,b+U,N3 if o1>o0 else -N3),(a+U,b+U,up)]
+        for e,s in((0,-1),(n-1,1)):t=np.array([d[e,0],0,d[e,1]])*s;S_.append((np.array([a[e],a[e]+U]),np.array([b[e],b[e]+U]),np.tile(t,(2,1))))
+        for p,q,m in S_:
+            k=len(p);j=np.arange(k-1);V=np.r_[p,q];F=np.r_[np.c_[j,j+1,j+k+1],np.c_[j,j+k+1,j+k]];M=np.r_[m,m];e=np.cross(V[F[:,1]]-V[F[:,0]],V[F[:,2]]-V[F[:,0]]);F=np.where(((e*M[F[:,0]]).sum(1)<0)[:,None],F[:,::-1],F);verts(mt,V,M,F,key,local=False)
+    for a,b in zip(ends[::2],ends[1::2]):
+        if b-a<.9:continue
+        rr=min(r,(b-a)*.45);A=[(x+SIDE*rr*(1-np.cos(q)) if a>-HALF+1.3 else x,a+rr*(1-np.sin(q)) if a>-HALF+1.3 else a+rr*(1-q/(pi/2))) for q in np.linspace(0,pi/2,8)][::-1] if 0 else [(x+SIDE*rr*(1-np.sin(q)),a+rr*(1-np.cos(q))) for q in np.linspace(0,pi/2,8)];B2=[(x+SIDE*rr*(1-np.sin(q)),b-rr*(1-np.cos(q))) for q in np.linspace(pi/2,0,8)];M=[(x,v) for v in np.linspace(a+rr,b-rr,max(2,int((b-a-2*rr)/.6)+2))[1:-1]];c=np.array(A+M+B2)
+        ext_('skin','ext.0',c,-.11,.11,-.03,.50);ext_('white','',c,-.15,.15,.50,.56)
+        for h in(.24,.34):ext_('ext','ext.4',c,.105,.13,h,h+.045);ext_('ext','ext.4',c,-.105,-.13,h,h+.045)
+        pts=[(p[0],.80,p[1],.022) for p in c];cyl('white',pts,8,local=False,h='')
+        for q in c[[0,7,*range(9,len(c)-8,2),len(c)-8,-1]]:cyl('white',[(q[0],.55,q[1],.016),(q[0],.80,q[1],.016)],7,local=False,h='')
+        SOL.extend([['c',float(p[0]),float(p[1]),.24] for p in c])
+        for v in np.arange(a+rr+.25,b-rr,.42):leaves('leafB',np.array([x+SIDE*.62,.30,v]),(.24,.26,.26),16,.13,h='');leaves('leafF',np.array([x+SIDE*.62,.44,v]),(.22,.16,.24),9,.12,h='')
+    for x0,x1 in((-8.6,-2.4),(2.4,8.6)):bed(LOT,x0,x1,7.05)
+    cur[:]=['',np.eye(3),np.zeros(3)];q=quad_(*Q['court']);flat('walk',q,.04);CT=q.buffer(.8);tst=lambda f:lambda x,z:f(x,z) and not CT.contains(Point(x,z))
+    for a,z in place(1,2.0,9.4,13.5,test=tst(lambda x,z:SIDE*(z-Z0_)<-7)):tree(a,z,6.4,'leafP' if 0 else 'leafA',.95)
+    for a,z in place(3,2.0,28.5,33.5,test=tst(lambda x,z:True)):tree(a,z,7.4,'leafA',1.05)
 def millyard():
     # the old rail siding still runs past the loading dock, with a flat car left on it as a planter
     at(LOT);X0,X1=-HALF-OFF+1.0,HALF-OFF-1.0;zc=11.25;sg=quad_(X0,X1,zc-1.0,zc+1.0);flat('gravel',sg.difference(pv.buffer(.02)),.045);over=lambda x,z:pv.contains(Point(*w2(x,z)));gy=-Q['gy']
@@ -381,7 +407,7 @@ def millyard():
     for a,z in place(2,2.0,15,33.5,test=tst(lambda x,z:SIDE*(z-Z0_)>6.6 or SIDE*(z-Z0_)<-9.4)):tree(a,z,7.6,'leafA',1.05)
     for a,z in place(2,1.6,29,34,test=tst(lambda x,z:True)):tree(a,z,6.4,'leafY',.9)
 SOIL={};WALLB=False
-GROUND=dict(desert=desert,meadow=meadow,lawn=churchyard,mountain=mountain,school=schoolyard,mill=millyard,barca=patioyard);GROUND[Q.get('yard',Q['ground'])]()
+GROUND=dict(desert=desert,meadow=meadow,lawn=churchyard,mountain=mountain,school=schoolyard,mill=millyard,barca=patioyard,deco=decoyard);GROUND[Q.get('yard',Q['ground'])]()
 # lights, letter box, cars, and what a walker meets
 LAMPS=[];LAMPH={LOT:Q['lamps']};x_,z_=SIDE*(IN-.55),SIDE*(PTH-1.35);B('white',.09,1.05,.09,(x_,.52,z_));B(Q['letter'],.48,.24,.22,(x_,1.16,z_));SOL.append(['c',x_,z_,.2])
 for t in np.linspace(.18,.85,3):   # small lamps along the path
