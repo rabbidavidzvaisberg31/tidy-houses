@@ -1,6 +1,6 @@
 """For the lighthouse keeper's house of 1874, own designs: little boats on waves, gulls over beach grass, a rope-and-star stripe, a painted checkerboard floor, a compass tile, whitewashed brick; two rugs, a chart, a storm, a ship, a whale -> site/mats, finishes.json"""
 _v6=open('mats26.py').read().split('\n');i_=[k for k,l in enumerate(_v6) if l.startswith('# ---------- silk')][0];exec('\n'.join(_v6[1:i_]).replace("'silkp','rostr','ballo','cabsq','ciment','parst'","'botwv','gulgr','ropst','pntck','cmpst','whibr'"))
-_i=[k for k,l in enumerate(_v6) if l.startswith('def oil(')][0];exec('\n'.join(_v6[_i:_i+3]));R=np.random.RandomState(74)
+_i=[k for k,l in enumerate(_v6) if l.startswith('def oil(')][0];exec('\n'.join(_v6[_i:_i+3]));R=np.random.RandomState(74);from scipy.ndimage import zoom
 Nv,Mb,Lb='#2f4766','#7f9cb4','#b9cbd6'
 # ---------- little boats on rows of waves
 new('#eef0ea')
@@ -17,7 +17,7 @@ def gull(X,Y,s,a):
     for q in(-1,1):stroke(D,sm([(X,Y),(X+q*58*s,Y-(46+a)*s),(X+q*132*s,Y-(30-a)*s),(X+q*176*s,Y+(4+a)*s)]),[26*s,28*s,18*s,3*s],'#ffffff');stroke(D,[(X+q*140*s,Y-(24-a)*s),(X+q*178*s,Y+(6+a)*s)],[9*s,3*s],'#5d6c76')
     lv(D,X,Y+34*s,-pi/2,96*s,'#ffffff',.30);D.ellipse([X-15*s,Y-40*s,X+15*s,Y-10*s],fill=hx('#ffffff'));D.polygon([(X-6*s,Y-38*s),(X+6*s,Y-38*s),(X,Y-56*s)],fill=hx('#dba14a'))
 def tuft_(X,Y,s,sd):
-    g=np.random.RandomState(sd);[stroke(D,sm([(X+q*26*s,Y),(X+q*48*s+t*20*s,Y-150*s*h),(X+q*92*s+t*74*s,Y-250*s*h)]),[8*s,7*s,2*s],('#8fa69a','#a9bbaf','#78938a')[i%3]) for i,(q,t,h) in enumerate(zip(np.linspace(-1.2,1.2,17),g.uniform(-.8,.8,17),g.uniform(.6,1.1,17)))];[lv(D,X+q*110*s,Y-(262+d)*s,-pi/2+q*.35,86*s,'#cdb98a',.24) for q,d in((-.9,0),(.1,34),(1.,6))]
+    g=np.random.RandomState(sd);[stroke(D,sm([(X+q*26*s,Y),(X+q*48*s+t*20*s,Y-150*s*h),(X+q*92*s+t*74*s,Y-250*s*h)]),[8*s,7*s,2*s],('#8fa69a','#a9bbaf','#78938a')[i%3]) for i,(q,t,h) in enumerate(zip(np.linspace(-1.2,1.2,17),g.uniform(-.8,.8,17),g.uniform(.6,1.1,17)))];[(stroke(D,sm([(X+q*12*s,Y),(X+q*52*s,Y-(150+d*.5)*s),(X+q*110*s,Y-(268+d)*s)]),[6*s,5*s,4*s],'#b9ab80'),[lv(D,X+q*(104+t*.34)*s,Y-(258+d+t)*s,-pi/2+q*.35+e,40*s,'#cdb98a',.30) for t in(0,20,40,60) for e in(-.55,.55)]) for q,d in((-.9,0),(.1,34),(1.,6))]
 for X,Y,s,a in((330,330,1.05,0),(1130,230,.85,14),(760,860,.95,8),(1510,1010,1.05,-6),(300,1420,.85,12)):al(lambda ox,oy:gull(X+ox,Y+oy,s,a))
 for X,Y,s,d in((820,560,1.05,1),(1420,700,.9,2),(260,1010,1.1,3),(1130,1460,1.1,4),(620,1580,.8,5)):al(lambda ox,oy:tuft_(X+ox,Y+oy,s,d))
 save('gulgr','Gulls over beach grass','Wallpaper',np.clip(pic(im),0,1),flatn,.88+nz(3,.02),1.40,['#ffffff','#f0dcc4','#c9dcec','#d6e2bc'],.4,ks=.2)
@@ -29,7 +29,7 @@ for k in range(4):
     for j in range(4):Y=j*400+(200 if k%2 else 0)+100;al(lambda ox,oy:[D.polygon([(X+200+ox+r*np.sin(a),Y+oy-r*np.cos(a)) for a,r in zip(np.arange(16)*pi/8,[(62,17,38,17)[i%4] for i in range(16)])],fill=hx(Nv)),D.ellipse([X+200+ox-9,Y+oy-9,X+200+ox+9,Y+oy+9],fill=hx('#eae6da'))])
 save('ropst','Rope stripes and stars','Wallpaper',np.clip(pic(im),0,1),flatn,.84+nz(3,.02),.95,['#ffffff','#f4d8cc','#d6e6d0','#eadcae'],.4,ks=.2)
 # ---------- a floor of boards painted in big worn squares
-n=10;fy=(y*n)%1;bd=np.floor(y*n);jt=((x+(bd*.37)%1)%1);edge=np.minimum(fy,1-fy)/n;je=np.minimum(jt,1-jt);u,w=(x*4+0.)%4,(y*4)%4;sq=(np.floor(u)+np.floor(w))%2;grn=nz(1.,1.,(1.2,40));bl=nz(1.,1.,(26,26));wr=np.clip(nz(1.,1.,(3,30))*.55+nz(1.,1.,(60,60))*.45-1.05,0,1)*1.6;wr=np.clip(wr+np.clip(.006-edge,0,1)*60*np.clip(bl+.3,0,1),0,1);P_=np.where(sq[...,None]>0,np.array([.40,.49,.55]),np.array([.88,.87,.81]))*(1+.018*grn+.02*bl)[...,None];Wd=np.array([.55,.41,.27])*(1+.08*grn)[...,None];A=P_*(1-wr)[...,None]+Wd*wr[...,None];gp=np.clip(1-np.minimum(edge,je)/.0022,0,1);A=A*(1-.72*gp)[...,None]
+n=10;fy=(y*n)%1;bd=np.floor(y*n);jt=((x+(bd*.37)%1)%1);edge=np.minimum(fy,1-fy)/n;je=np.minimum(jt,1-jt);u,w=(x*4+0.)%4,(y*4)%4;sq=(np.floor(u)+np.floor(w))%2;grn=nz(1.,1.,(1.2,40));bl=nz(1.,1.,(26,26));wr=np.clip(nz(1.,1.,(3,30))*.55+nz(1.,1.,(60,60))*.45-1.45,0,1)*1.3;wr=np.clip(wr+np.clip(.006-edge,0,1)*60*np.clip(bl+.3,0,1),0,1);P_=np.where(sq[...,None]>0,np.array([.40,.49,.55]),np.array([.88,.87,.81]))*(1+.018*grn+.02*bl)[...,None];Wd=np.array([.55,.41,.27])*(1+.08*grn)[...,None];A=P_*(1-wr)[...,None]+Wd*wr[...,None];gp=np.clip(1-np.minimum(edge,je)/.0022,0,1);A=A*(1-.72*gp)[...,None]
 save('pntck','Painted checkerboard boards','Wood',np.clip(A,0,1),gf(-gp*1.6-wr*.35+grn*.05,.8,mode='wrap'),np.clip(.36+.30*wr+.03*bl,0,1),1.8,['#ffffff','#f1d2c4','#d6e6cc','#efe0ac'],1.4,ks=.4)
 # ---------- compass tiles, two blues on white
 n=3;c=Z//n+1;new('#eceee9')
@@ -41,7 +41,7 @@ for i in range(n+1):
         X+=Z/n/2;Y+=Z/n/2;D.ellipse([X-128,Y-128,X+128,Y+128],outline=hx(Mb),width=14);[lv(D,X,Y,a,104,Nv,.26) for a in np.arange(4)*pi/2+pi/4];[lv(D,X,Y,a,78,Mb,.26) for a in np.arange(4)*pi/2];D.ellipse([X-14,Y-14,X+14,Y+14],fill=hx('#eceee9'))
 m2=n*2;fx=(x*m2+.0)%1;fy=(y*m2)%1;gt=np.minimum(np.minimum(fx,1-fx),np.minimum(fy,1-fy))<.010;A=pic(im)*(1+.02*nz(1.,1.,(30,30)))[...,None];A=np.where(gt[...,None],np.array([.70,.69,.65]),A);save('cmpst','Compass star tiles','Tile',np.clip(A,0,1),gf(np.where(gt,-1.3,0.),.9,mode='wrap'),np.where(gt,.8,.16)+.02*nz(1.,1.,(40,40)),.80,['#ffffff','#f0d8c8','#dcecd4','#efe4b8'],1.4,ks=.5)
 # ---------- brick under many coats of whitewash
-m_=14;yy=(y*m_)%1;r=np.floor(y*m_);u=(x*5+np.where(r%2==0,0,.5))%5;fx=u%1;j=np.minimum(np.minimum(yy,1-yy)/m_,np.minimum(fx,1-fx)/5);id_=(r*7+np.floor(u)*3).astype(int)%11;tn=np.array([1,.985,1.01,.975,1.012,.99,1.005,.98,1.0,1.012,.988])[id_];b1=nz(1.,1.,(9,9));b2=nz(1.,1.,(44,44));q=np.clip((j-.0030)/.0060,0,1);bare=np.clip(nz(1.,1.,(26,26))-2.15,0,1)*q;A=(tn*(1+.010*b1+.012*b2)*(.90+.10*q))[...,None]*np.array([.90,.895,.865]);A=A*(1-bare*.6)[...,None]+np.array([.62,.36,.28])*(bare*.6)[...,None]
+m_=14;yy=(y*m_)%1;r=np.floor(y*m_);u=(x*5+np.where(r%2==0,0,.5))%5;fx=u%1;j=np.minimum(np.minimum(yy,1-yy)/m_,np.minimum(fx,1-fx)/5);id_=(r*7+np.floor(u)*3).astype(int)%11;tn=np.array([1,.985,1.01,.975,1.012,.99,1.005,.98,1.0,1.012,.988])[id_];b1=nz(1.,1.,(9,9));b2=nz(1.,1.,(44,44));q=np.clip((j-.0030)/.0060,0,1);A=(tn*(1+.010*b1+.012*b2)*(.90+.10*q))[...,None]*np.array([.90,.895,.865]);A=A*(1-.05*np.clip(b2-1.4,0,1))[...,None]
 save('whibr','Whitewashed brick','Outside',np.clip(A,0,1),gf(q*1.5+b2*.10+b1*.05,.9,mode='wrap'),np.clip(.80+.03*b1,0,1),1.5,['#ffffff','#f0e4cc','#dfe6ea','#f2d9cc','#d9e2cf'],1.6,ks=.25)
 # ---------- pictures
 W_,H_=1500,1050;im=grad(W_,H_,['#2f3b4c','#4b5b6c','#7e8a92','#c3b59a','#8e979a']);D=ImageDraw.Draw(im);g=np.random.RandomState(3)   # a lighthouse in a storm
