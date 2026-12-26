@@ -160,6 +160,8 @@ for (h,k,m),L in VT.items():
         if m.startswith('leaf'):c=np.repeat((V[0::2,0]+V[0::2,2])/2,2,0)[:,None];V=c+(V-c)*.74
         tr.append(V)
 for m,L in FLT.items():tr.append(np.array(L))
+SOIL=globals().get('SOIL',{});HILL=globals().get('HILL')
+for L in SOIL.values():tr+=[P[F] for P,N,F in L]
 tr=np.concatenate(tr).astype('f4');print('triangles for the light',len(tr));SC=rs.EmbreeScene();TriangleMesh(SC,tr)
 gd=np.array([[(np.sqrt((i+.5)/NS)*cos(2.399963*i)),(np.sqrt((i+.5)/NS)*sin(2.399963*i)),np.sqrt(1-(i+.5)/NS)] for NS in[12 if FAST else 40] for i in range(NS)])
 def split(P,N,F,t,m=.8):   # cut long faces so the light can change along them
@@ -197,6 +199,7 @@ if __name__=='__main__':
     for q in PLN:
         X,Y=np.meshgrid(np.linspace(0,1,q['w']),np.linspace(0,1,q['hh']));O.append(q['o']+q['u']*(np.clip(X.ravel(),.004,.996)*q['sw'])[:,None]+q['v']*(np.clip(Y.ravel(),.004,.996)*q['sh'])[:,None]);N.append(np.tile(q['n'],(len(O[-1]),1)));cnt.append(len(O[-1]))
     gs=.30 if FAST else .15;gw,gh=int((GR[2]-GR[0])/gs),int((GR[3]-GR[1])/gs);X,Y=np.meshgrid(GR[0]+(np.arange(gw)+.5)*gs,GR[1]+(np.arange(gh)+.5)*gs);GO=np.c_[X.ravel(),np.full(gw*gh,.15),Y.ravel()];GN=np.tile([0,1.,0],(len(GO),1))
+    if HILL:Y_=HILL(X,Y);GO[:,1]=Y_.ravel()+.12;GN=np.stack([-np.gradient(Y_,gs,axis=1),np.ones_like(Y_),-np.gradient(Y_,gs,axis=0)],-1).reshape(-1,3);GN/=np.linalg.norm(GN,axis=1,keepdims=True)
     for k in VT:
         if not k[2].startswith('leaf') and k[2] not in('sign','pane','clearp'):VT[k]=[split(*x) for x in VT[k]]
     keys=list(VT);VV=[];VN=[];VO=[]
@@ -227,6 +230,8 @@ if __name__=='__main__':
             d=q['P']-q['o'];a,c=d@q['u'],d@q['v'];P.append(q['P']);N.append(np.tile(q['n'],(len(a),1)));F.append(q['F']+b);b+=len(a);X.append(np.c_[a,c,(q['ax']+.5+np.clip(a/q['sw'],0,1)*(q['w']-1))/AW,(q['ay']+.5+np.clip(c/q['sh'],0,1)*(q['hh']-1))/AH])
         group(h,k,'','plane',*map(np.concatenate,(P,N,F,X)),None)
     for m,T_ in FLT.items():P=np.concatenate(T_);group('','',m,'ground',P,np.tile([0,1.,0],(len(P),1)),np.arange(len(P)).reshape(-1,3),None,None)
+    for m,L_ in SOIL.items():
+        for P,N,F in L_:group('','',m,'ground',P,N,F,None,None)
     for k,P,N in zip(keys,VV,VN):
         l=L[i:i+len(P)];i+=len(P);F=[];b=0;t=np.concatenate([p[3] for p in VT[k]])
         for p in VT[k]:F.append(p[2]+b);b+=len(p[0])
@@ -241,5 +246,6 @@ if __name__=='__main__':
     if LOT:hd['park']=[pk(*q[:5],y=q[5]) for q in PARKED]
     else:hd['park']=[[*pk('car_suv','craft',5.5,11.9,'#33533f',y=.35),round(float(np.arctan2(.7,4.6)),4)],pk('car_classic','vic',-8.75,4.4,'#a3211f'),pk('car_hatch','beach',-10.35,6.2,'#6fa3b5'),pk('car_sedan','villa',-8.85,5.0,'#f3f2ee'),['car_pickup',[2.72,.03,30.5],round(pi,4),'#1f3f73'],['car_minivan',[-2.72,.03,14.5],0,'#8d9196']]
     for h in H:hd['houses'].append(dict(id=h,n=H[h][3],x=H[h][0],z=H[h][1],a=H[h][2]*pi/180,door=DOOR[h],y=GY[h],path=PATH[h],back=BACK.get(h,[]),doors=DRS[h],lab=LAB[h],out=OUTR.get(h,[]),**(dict(lot=LOTI) if LOT else {})))
+    if HILL:hd['hill']=[round(float(min(SIDE*HU[0],SIDE*HU[::2][-1])),3),round(float(min(SIDE*HV[0],SIDE*HV[::2][-1])),3),.5,len(HU[::2]),len(HV[::2]),[int(round(v*100)) for v in hh[::2,::2][::SIDE,::SIDE].ravel()]]
     if not LOT:hd['lots']=[dict(id=f"{'LR'[s_>0]}{i+1}",s=s_,z=z_) for i,z_ in enumerate(LOTZ) for s_ in(-1,1)]
     j=json.dumps(hd,separators=(',',':')).encode();j+=b' '*(-len(j)%4);z=zlib.compress(struct.pack('<I',len(j))+j+b''.join(blob),9);open(f"site/h_lot_{LOT}_{'LR'[SIDE>0]}.bin" if LOT else 'site/h_street.bin','wb').write(z);print('groups',len(hd['groups']),'corners',sum(g['n'] for g in hd['groups']),'faces',sum(g['i'] for g in hd['groups'])//3,'size',len(z))

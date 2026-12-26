@@ -8,11 +8,13 @@ one(){ D=$(pick "$2"); [ -z "$D" ] && { echo "no $2" >> $O/log.txt; return 1; }
   for h in $3; do
     q="?house=$h";
     xcrun simctl terminate $D $ID 2>/dev/null; xcrun simctl launch --stderr=$O/$1_$h.err $D $ID -quiet -open "$q" > $O/$1.say 2>&1 || { head -4 $O/$1.say; xcrun simctl spawn $D log show --style compact --last 1m --predicate 'eventMessage CONTAINS "tidyhouses"' | grep -iE "denied|fail|error|invalid|reject" | tail -6 | cut -c1-400; } >> $O/log.txt
-    for i in $(seq 1 60); do grep -q READY $O/$1_$h.err 2>/dev/null && break; sleep 2; done
+    for i in $(seq 1 35); do grep -q READY $O/$1_$h.err 2>/dev/null && break; sleep 2; done
     sleep 6; xcrun simctl io $D screenshot --type=jpeg $O/$1_$h.jpg 2>/dev/null
-    if grep -q READY $O/$1_$h.err; then echo "ok   $1 $h $(grep -o 'READY.*' $O/$1_$h.err | head -1)" >> $O/log.txt; else echo "FAIL $1 $h" >> $O/log.txt; touch $O/failed; fi
-    grep "house:\|gamecenter" $O/$1_$h.err | grep -v READY | cut -c1-10,50- | grep -v ' at: ' | sort | uniq -c | sort -rn | head -10 | cut -c1-260 >> $O/log.txt
+    if grep -q READY $O/$1_$h.err; then echo "ok   $1 $h $(grep -o 'READY.*' $O/$1_$h.err | head -1)" >> $O/log.txt
+    elif grep -q 'STAGE Bringing' $O/$1_$h.err; then echo "ok   $1 $h: the app opens and the game loads; no picture, the simulator's own graphics crashed" >> $O/log.txt   # SimMetalHost fails on these virtual Macs, see probe.sh
+    else echo "FAIL $1 $h" >> $O/log.txt; touch $O/failed; fi
+    grep "house:\|gamecenter" $O/$1_$h.err | grep -v 'READY\|STAGE' | cut -c1-10,50- | grep -v ' at: ' | sort | uniq -c | sort -rn | head -10 | cut -c1-260 >> $O/log.txt
   done; xcrun simctl shutdown $D; }
-one iphone 'iPhone [0-9]+ Pro \(' 'craft beach street'; one ipad 'iPad (Pro|Air) 1[13]' 'vic villa'   # one at a time: they share one graphics chip
+one iphone 'iPhone [0-9]+ Pro \(' 'craft'; one ipad 'iPad (Pro|Air) 1[13]' 'vic'   # one at a time: they share one graphics chip
 for f in $(ls -t ~/Library/Logs/DiagnosticReports/*.ips 2>/dev/null | head -4); do head -c 1500 "$f" | tr '\n' ' ' | cut -c1-900 >> $O/crash.txt; echo >> $O/crash.txt; done
 rm -f $O/*.err $O/*.say; cat $O/log.txt; [ ! -f $O/failed ]

@@ -1,5 +1,14 @@
 """Made for the converted church (runs in kit2's namespace, after kit22): Gothic Revival oak, pointed arches, iron rings of candles, carved stone"""
 DOK=(.36,.22,.13);LST=(1.45,1.38,1.24);IR3=(.07,.068,.07);GFA=['#7a2436','#2f4468','#2f5d46','#8a6a2f','#4a3560','#6b6f75','#d9cfba'];GWD=['#ffffff','#c9a27a','#6b5140','#3a3230'];GPT=['#4a5a52','#33475c','#6b2f33','#e6dfcf','#3b3a3a','#7d7a5c']
+def gon(m,mat,pts,y0,y1,C=(1,1,1)):   # a flat shape with thickness, closed on both faces, the grain running true
+    p=np.array(pts,float);n=len(p);a2=np.sum(p[:,0]*np.roll(p[:,1],-1)-np.roll(p[:,0],-1)*p[:,1]);p=p if a2<0 else p[::-1];c=p.mean(0);P=[];N=[];F=[];Q=[]
+    for y,e in((y1,1),(y0,-1)):k=len(P);P+=[(c[0],y,c[1])]+[(x,y,z) for x,z in p];N+=[(0,e,0)]*(n+1);Q+=[(q[2],q[0]) for q in P[k:]];F+=[[k,k+1+i,k+1+(i+1)%n] for i in range(n)]
+    for i in range(n):a,b=p[i],p[(i+1)%n];d=b-a;l=np.hypot(*d)+1e-9;nn=(-d[1]/l,0,d[0]/l);k=len(P);P+=[(a[0],y0,a[1]),(b[0],y0,b[1]),(b[0],y1,b[1]),(a[0],y1,a[1])];N+=[nn]*4;Q+=[(0,y0),(l,y0),(l,y1),(0,y1)];F+=[[k,k+1,k+2],[k,k+2,k+3]]
+    P,N,F=np.array(P,float),np.array(N,float),np.array(F);q=np.cross(P[F[:,1]]-P[F[:,0]],P[F[:,2]]-P[F[:,0]]);bad=(q*N[F[:,0]]).sum(1)<0;F[bad]=F[bad][:,::-1];m.add(mat,P,F,np.array(Q,float),C,N)
+def spand(m,mat,p,top,D,C,c=(0,0,0)):   # the solid part above a pointed opening: front, back and the curve underneath
+    p=np.array(p);n=len(p);x,y,z=c
+    for e in(1,-1):P=np.r_[np.c_[p[:,0],p[:,1],np.full(n,e*D/2)],np.c_[p[:,0],np.full(n,top),np.full(n,e*D/2)]];F=np.array([[i,i+1,n+i+1] for i in range(n-1)]+[[i,n+i+1,n+i] for i in range(n-1)]);F=F[:,::-1] if (np.cross(P[F[0,1]]-P[F[0,0]],P[F[0,2]]-P[F[0,0]])[2]*e)<0 else F;m.add(mat,P+[x,y,z],F,P[:,:2],C,np.tile((0,0,float(e)),(2*n,1)))
+    s=np.gradient(p,axis=0);s/=np.linalg.norm(s,axis=1,keepdims=True);nn=np.c_[-s[:,1],s[:,0],0*s[:,0]];nn=nn*np.where((nn[:,1]>0)[:,None],-1,1);P=np.r_[np.c_[p,np.full(n,D/2)],np.c_[p,np.full(n,-D/2)]];N_=np.r_[nn,nn];F=np.array([[i,i+1,n+i+1] for i in range(n-1)]+[[i,n+i+1,n+i] for i in range(n-1)]);q=np.cross(P[F[:,1]]-P[F[:,0]],P[F[:,2]]-P[F[:,0]]);b=(q*N_[F].mean(1)).sum(1)<0;F[b]=F[b][:,::-1];l=np.r_[0,np.cumsum(np.linalg.norm(np.diff(p,axis=0),axis=1))];m.add(mat,P+[x,y,z],F,np.c_[np.r_[l,l],P[:,2]],C,N_)
 def aout(w,h,n=9,k=1.):   # a pointed arch outline: foot, springing, point
     R=w*k;c=w/2-R;e=np.arccos(np.clip((0-c)/R,-1,1));H=R*np.sin(e);ys=h-H;t=np.linspace(0,e,n);r=[(c+R*np.cos(a),ys+R*np.sin(a)) for a in t];return [(w/2,0)]+r+[(-x,y) for x,y in r[::-1][1:]]+[(-w/2,0)]
 def aplate(m,mat,w,h,t,c,C=(1,1,1),k=1.):   # a solid pointed plate facing +z
@@ -45,8 +54,7 @@ def goshl(w=1.15,h=2.15):
     [BW(m,'oak',w-.05,.022,D-.08,(0,y,-.03),C,r=.003,uvrot=True) for y in(.93,1.28,1.63)];k=w/2-.03
     for s in(-1,1):
         x=s*(w/4-.005);W=k-.02;p=aout(W,.40,k=1.05);Y=h-.02
-        for (a,b),(c,d) in zip(p[1:-2],p[2:-1]):   # the spandrels above each pointed opening
-            q=np.array([(a,b),(c,d),(c,.43),(a,.43)]);o=M();gon(o,'oak',np.stack([q[:,0],-q[:,1]],1)[::-1] if 0 else np.stack([q[:,0],-q[:,1]],1),0,.022,C);m.merge(o,(x,Y-.44,D/2-.07),rx=pi/2)
+        spand(m,'oak',p[1:-1],.43,.022,C,(x,Y-.44,D/2-.059))
         amould(m,'oak',W-.004,.40,(x,Y-.44,D/2-.045),.010,tuple(np.array(C)*1.2),1.05)
     [finl(m,s*w/2,h+.02,D/2-.04,1.1) for s in(-1,1)];return m
 def gosid(w=1.7,h=.92,n=4):m=M();C=DOK;D=.48;BW(m,'oak',w-.02,h-.10,D-.03,(0,h/2+.02,-.01),C,uvrot=True);BW(m,'oak',w+.06,.045,D+.05,(0,h-.022,.0),C,r=.010,uvrot=True);BW(m,'oak',w+.02,.09,D,(0,.045,0),C,r=.010);k=w/n;[(apan(m,k-.03,h-.38,((i-(n-1)/2)*k,.41,D/2-.018),1,r=.010),BW(m,'oak',k-.03,.13,.018,((i-(n-1)/2)*k,h-.125,D/2-.018),tuple(np.array(C)*1.1),r=.004,uvrot=True),S(m,'brass',.012,((i-(n-1)/2)*k,h-.125,D/2+.0),n=10),S(m,'brass',.011,((i-(n-1)/2)*k+(k*.38 if i%2==0 else -k*.38),.46,D/2),n=10)) for i in range(n)];[BW(m,'oak',.05,h-.06,.05,(s*(w/2-.02),h/2,D/2-.02),C,r=.008) for s in(-1,1)];return m
@@ -97,7 +105,7 @@ def gotlp():   # table lamp: a small leaded shade on an iron column
     cy(m,'black',.048,.012,(0,y1-.004,0),IR3,n=20);finl(m,0,y1+.006,0,.5,IR3,'black');return m
 def gofir(w=1.7,h=1.55):   # carved stone chimneypiece, a fire under a pointed arch
     m=M();C=LST;D=.46;W=.98;k=1.15;p=aout(W,.98,k=k);[BW(m,'concr',(w-W)/2,h-.22,D,(s*(w+W)/4,(h-.22)/2,0),C,r=.012) for s in(-1,1)]
-    for (a,b),(c,d) in zip(p[1:-2],p[2:-1]):q=np.array([(a,b),(c,d),(c,h-.22),(a,h-.22)]);o=M();gon(o,'concr',np.stack([q[:,0],-q[:,1]],1),0,D,C);m.merge(o,(0,0,-D/2),rx=pi/2)
+    spand(m,'concr',p[1:-1],h-.22,D,C)
     ys=p[1][1];BW(m,'concr',w+.10,.10,D+.10,(0,h-.17,.02),C,r=.020);BW(m,'concr',w+.18,.07,D+.16,(0,h-.085,.03),C,r=.018);BW(m,'concr',w+.24,.05,D+.20,(0,h-.025,.03),C,r=.012);[amould(m,'concr',W+.03+q,.98+.02+q*.7,(0,0,D/2+.004),.022,C,k) for q in(0,.10)]
     for s in(-1,1):
         x=s*(w/2-.13);BW(m,'concr',.26,.16,.12,(x,.08,D/2+.03),C,r=.010);L(m,'concr',[(0,.16),(.075,.16),(.08,.19),(.055,.22),(.052,.92),(.075,.96),(.085,1.02),(.10,1.10),(.10,1.16),(0,1.16)],(x,0,D/2+.02),C,n=20)
@@ -151,7 +159,7 @@ def gorng(w=.95):   # black iron range with brass rails
     for x in(-w*.31,0,w*.31):
         for q in(-.14,.13):[ring(m,'black',r,.005,(x,h+.012,q),(.05,.05,.052),n=24) for r in(.045,.085)];[bar7(m,'black',(x+.02*np.cos(a),h+.014,q+.02*np.sin(a)),(x+.10*np.cos(a),h+.014,q+.10*np.sin(a)),.005,(.05,.05,.052),6) for a in np.arange(4)*pi/2]
     BW(m,'black',w+.03,.26,.03,(0,h+.12,-D/2+.02),IR3,r=.006);BW(m,'black',w+.03,.02,.14,(0,h+.255,-D/2+.075),(.11,.11,.115),r=.006);bar7(m,'brass',(-w/2,h+.30,-D/2+.14),(w/2,h+.30,-D/2+.14),.006);[bar7(m,'brass',(s*(w/2-.02),h+.26,-D/2+.14),(s*(w/2-.02),h+.30,-D/2+.14),.005) for s in(-1,1)];return m
-def gowst():m=M();C=DOK;w,h,D=.72,.80,.48;BW(m,'oak',w-.04,h-.24,D-.04,(0,h/2+.02,-.01),C,uvrot=True);BW(m,'concr',w+.03,.045,D+.03,(0,h-.0225,0),(1.15,1.12,1.05),r=.008);apan(m,w-.10,h-.34,(0,h/2+.02,D/2-.026),3);[BW(m,'oak',.055,h-.05,.055,(a*(w/2-.02),(h-.05)/2,b*(D/2-.025)),C,r=.008) for a in(-1,1) for b in(-1,1)];L(m,'concr',[(0,0),(.09,0),(.16,.045),(.195,.115),(.198,.13),(.18,.13),(.145,.06),(.06,.022),(0,.018)],(0,h,.03),(1.45,1.38,1.26),n=48,sm=2);T(m,'black',[(0,h,-.185),(0,h+.23,-.185),(0,h+.275,-.14),(0,h+.255,-.06),(0,h+.23,-.055)],.010,9,IR3,k=6);[(cy(m,'black',.013,.04,(s*.10,h,-.185),IR3,n=14),bar7(m,'black',(s*.10-.026,h+.044,-.185),(s*.10+.026,h+.044,-.185),.0045,IR3)) for s in(-1,1)];return m
+def gowst():m=M();C=DOK;w,h,D=.72,.80,.48;BW(m,'oak',w-.04,h-.19,D-.04,(0,h/2+.05,-.01),C,uvrot=True);BW(m,'concr',w+.03,.045,D+.03,(0,h-.0225,0),(1.15,1.12,1.05),r=.008);apan(m,w-.10,h-.34,(0,h/2+.02,D/2-.026),3);[BW(m,'oak',.055,h-.05,.055,(a*(w/2-.02),(h-.05)/2,b*(D/2-.025)),C,r=.008) for a in(-1,1) for b in(-1,1)];L(m,'concr',[(0,0),(.09,0),(.16,.045),(.195,.115),(.198,.13),(.18,.13),(.145,.06),(.06,.022),(0,.018)],(0,h,.03),(1.45,1.38,1.26),n=48,sm=2);T(m,'black',[(0,h,-.185),(0,h+.23,-.185),(0,h+.275,-.14),(0,h+.255,-.06),(0,h+.23,-.055)],.010,9,IR3,k=6);[(cy(m,'black',.013,.04,(s*.10,h,-.185),IR3,n=14),bar7(m,'black',(s*.10-.026,h+.044,-.185),(s*.10+.026,h+.044,-.185),.0045,IR3)) for s in(-1,1)];return m
 def goivy():   # carved stone planter with trailing ivy
     m=M();a=np.arange(8)*pi/4+pi/8;P=lambda r:np.stack([r*np.cos(a),-r*np.sin(a)],1);gon(m,'concr',P(.20),0,.07,LST);gon(m,'concr',P(.11),.07,.24,LST);gon(m,'concr',P(.23),.24,.52,LST);gon(m,'concr',P(.255),.52,.57,LST);[(lambda o:(amould(o,'concr',.12,.21,(0,.275,.214),.007,LST),m.merge(o,(0,0,0),ry=q)))(M()) for q in np.arange(8)*pi/4+pi/2];cy(m,'soil',.215,.01,(0,.565,0),(1.5,1.2,1.0),n=24);g=rnd(5)
     for i in range(16):

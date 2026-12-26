@@ -1062,7 +1062,7 @@ func _foot(p) -> Variant:   # the floor to stand on here, no more than a step up
 	for i in RM.size():
 		var q = RM[i]
 		if i in on or p.x < q.lo.x + 0.25 or p.x > q.hi.x - 0.25 or p.z < q.lo.z + 0.25 or p.z > q.hi.z - 0.25: continue
-		if q.wells.any(func(w): return w[4] < q.lo.y + 0.1 and p.x > w[0] - 0.15 and p.x < w[1] + 0.15 and p.z > w[2] - 0.05 and p.z < w[3] + 0.05): continue
+		if q.wells.any(func(w): return w[4] < q.lo.y + 0.1 and p.x > w[0] - 0.15 and p.x < w[1] + 0.15 and p.z > w[2] + 0.02 and p.z < w[3] + 0.05): continue
 		c.append(q.lo.y)
 	for q in R.doors:
 		var al = p.x if int(q.wa) in [0, 2] else p.z; var ac = p.z if int(q.wa) in [0, 2] else p.x

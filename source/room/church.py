@@ -8,7 +8,7 @@ LAN=[(0,1,.25,1.35),(0,1,2.55,3.65),(0,1,4.85,5.95),(0,3,.25,1.35),(0,3,5.2,6.3)
 ARC=[(*q,.9,3.75,2) for q in LAN]+[(1,1,-4.7,-3.8,1.05,2.4,1),(1,1,-3.1,-2.2,1.05,2.4,1),(4,0,1.5,2.3,.8,2.15,1),(4,0,2.7,3.5,.8,2.15,1),(4,3,-8.3,-7.5,.8,2.15,1),(2,1,-8.2,-7.6,1.15,2.15,1),(5,1,8.4,9.15,.9,2.75,1),(5,3,8.4,9.15,.9,2.75,1),(6,3,-4.4,-3.5,.95,2.3,1),(7,1,-5.3,-4.65,.95,2.05,1)]
 ROSE=(6,0,.35,2.25,.55,2.45,1)
 PLAN=dict(H=5.6,tx=.085,u0=.73,hdri='je_gray_park',style='church',ground=1,gy=-.75,lot=[1.4,.4,8.4,12.2],path=[0,0,13.0],foot=[0,.4,4.7,10.4],rooms=[
- R('nave','Great room',-4.2,4.2,-1.0,7.2,FLO,.35,G,H0),R('kitchen','Kitchen and dining',-4.2,4.2,-6.2,-1.12,FLO,.4),R('bath','Bathroom',-4.2,-1.5,-9.4,-6.32,TIL,.4,G,2.5),R('mech','Mechanical room',-1.38,.3,-9.4,-6.32,CON,.1,G,2.5),
+ R('nave','Great room',-4.2,4.2,-1.0,7.2,FLO,.35,G,H0),R('kitchen','Kitchen and dining',-4.2,4.2,-6.2,-1.12,FLO,.4),R('bath','Bathroom',-4.2,-1.5,-9.4,-6.32,TIL,.4,G,2.5),R('mech','Boiler room',-1.38,.3,-9.4,-6.32,CON,.1,G,2.5),
  R('study','Vestry study',.42,4.2,-9.4,-6.32,FLO,-.3,G,2.5),R('entry','Tower entry',-1.43,1.43,7.32,10.2,STO,pi,G,3.4),R('loft','Loft bedroom',-1.4,4.2,-6.2,-1.12,FLO,.3,U,H0-U),R('bathu','Loft bathroom',-4.2,-1.52,-6.2,-3.72,TIL,.4,U,H0-U),
  R('closet','Closet',-4.2,-1.52,-3.6,-1.12,FLO,.4,U,H0-U),R('steps','Front steps',-1.57,1.57,10.34,11.6,STO,.1,G,2.8),R('garden','Walled terrace',4.34,8.0,1.0,6.8,STO,-.6,G,2.8)],
  win=[*ARC,ROSE],
@@ -93,6 +93,7 @@ def outside(g,wins,doors,glass):
         c=(a+b)/2
         for x in(a-.09,b+.09):bar(w,x,(lo+hi)/2,at,.04,.18,hi-lo,.12)
         bar(w,c,hi+.09,at,.04,b-a+.5,.18,.12)
+        bar(w,c,-.021,at,-.07,b-a+.02,.05,.17)   # the sill
         if w==2:   # over the front door a pointed hood with a stone panel in it
             fill(t.m,'ext',True,at+.03,at-.0,a-.1,b+.1,hi+.18,lambda x:arcy(a-.1,b+.1,hi+.18,x),9,False);hood(bar,w,a-.1,b+.1,hi+.18,at,.09,.16,.18,9)
             for x in(a-.27,b+.27):bar(w,x,1.27,at,.09,.13,2.4,.14);bar(w,x,2.5,at,.10,.21,.12,.22)

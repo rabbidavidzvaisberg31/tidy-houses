@@ -29,7 +29,7 @@ final class GameViewController: UIViewController, WKScriptMessageHandler, WKNavi
         const copy=t=>{post({t:'copy',v:String(t)});return Promise.resolve()};try{Object.defineProperty(navigator,'clipboard',{value:{writeText:copy}})}catch(e){}
         addEventListener('error',e=>post({t:'log',m:'error '+e.message+' '+e.filename+':'+e.lineno}));addEventListener('unhandledrejection',e=>post({t:'log',m:'promise '+e.reason}));
         const ce=console.error;console.error=(...a)=>{post({t:'log',m:'console '+a.join(' ').slice(0,300)});ce(...a)};
-        const i=setInterval(()=>{if(window.READY){clearInterval(i);post({t:'log',m:'READY '+Math.round(performance.now())})}},250)})();
+        let st='';const i=setInterval(()=>{const m=document.getElementById('lm')?.textContent||'';if(m!==st&&!/MB/.test(m)){st=m;post({t:'log',m:'STAGE '+m})}if(window.READY){clearInterval(i);post({t:'log',m:'READY '+Math.round(performance.now())})}},250)})();
         """
         cfg.userContentController.addUserScript(WKUserScript(source: glue, injectionTime: .atDocumentStart, forMainFrameOnly: true))
         web = WKWebView(frame: view.bounds, configuration: cfg)
