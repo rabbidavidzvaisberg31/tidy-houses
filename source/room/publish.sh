@@ -22,6 +22,6 @@ for f in os.listdir(f'{sys.argv[1]}/room/mats'):
     if not os.path.exists('site/mats/'+f):os.remove(f'{sys.argv[1]}/room/mats/'+f);print('gone mats',f)
 PY
 cd $R/room; for f in $(ls -t game-*.pck | grep -v "^$P\$" | tail -n +3); do rm -- "$f"; echo gone $f; done; rm -f -- h_room.bin room.bin game.pck; cd $A
-cp *.py *.sh house.js play.js tests2.js phone.js phone2.js zoom.js serve.js thumbs.js tour.js reach.js wx.js strt.js porch.js people.js eye.js yd.js lt.js lamps.js hd.js desk.js ease.js fast.js rooms.js nbr2.js gar.js gar.sh sea.js all.js all2.js icon.js cred.js plantt.js players.sh lost.js perf.js prof.js sd.js look.js shopflow.js shopshot.js pair.py slim.mjs slimhouse.mjs $R/source/room/ ; rm -f $R/source/room/edit?.py $R/source/room/e?.py $R/source/room/e1h.py $R/source/room/e1?.py
+cp *.py *.sh house.js play.js tests2.js phone.js phone2.js zoom.js serve.js thumbs.js tour.js reach.js wx.js strt.js porch.js people.js eye.js yd.js lt.js lamps.js hd.js desk.js ease.js fast.js rooms.js nbr2.js gar.js gar.sh sea.js all.js all2.js icon.js cred.js plantt.js players.sh lost.js perf.js prof.js sd.js look.js shopflow.js show.js shopshot.js pair.py slim.mjs slimhouse.mjs $R/source/room/ ; rm -f $R/source/room/edit?.py $R/source/room/e?.py $R/source/room/e1h.py $R/source/room/e1?.py
 mkdir -p $R/source/room/godot $R/source/room/web; cp godot/*.gd godot/*.gdshader godot/*.gdshaderinc godot/project.godot godot/*.tscn godot/*.cfg $R/source/room/godot/ 2>/dev/null || true; cp web/* $R/source/room/web/
 echo $P

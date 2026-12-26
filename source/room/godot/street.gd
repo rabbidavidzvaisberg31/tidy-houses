@@ -99,7 +99,8 @@ func _groups(R, at, gl, gr, dz, sk, u0, S, taken):
 				if g.m == "lampg": mt.set_shader_parameter("em", 1.0)
 				if g.m == "brickt": mt.set_shader_parameter("tex", true); mt.set_shader_parameter("td", M.tex["pic_brick"].d); mt.set_shader_parameter("rep", 1.05); mt.set_shader_parameter("col", Vector3(1.15, 1.05, 1.0))
 			if g.k.begins_with("garage."): mt.set_shader_parameter("ex", 0.9)
-			if g.h == "show" and g.k == "white" or g.k in ["sfloor", "cedars"]: mt.set_shader_parameter("ex", 0.85)
+			if g.h == "show" and g.k in ["white", "sfloor"]: mt.set_shader_parameter("ex", 1.55 if g.k == "white" else 1.2); mt.set_shader_parameter("room", 0.7)
+			elif g.k == "cedars": mt.set_shader_parameter("ex", 0.95); mt.set_shader_parameter("room", 0.8)
 		mi.material_override = mt; mi.layers = 1; add_child(mi); grp.append([g.h, mt]); if own != "" and g.h == own: mine.append([mi, g, mt]); mi.visible = false
 		if holes.size() and g.t == "ground": mt.set_shader_parameter("fn_", holes.size()); mt.set_shader_parameter("fr_", holes)
 		meshes.append([g.h, g.m, me])
@@ -163,6 +164,8 @@ func _piece(n, id, tint, f, on) -> Array:   # a thing standing outdoors, put tog
 	if a.shw != null:
 		var s = MeshInstance3D.new(); var pm = PlaneMesh.new(); pm.size = Vector2(a.shw[2], a.shw[3]); s.mesh = pm; var m = ShaderMaterial.new(); m.shader = sh("contact"); m.set_shader_parameter("t", a.sh); m.set_shader_parameter("g", 2.0); m.render_priority = 1; s.material_override = m; s.position = Vector3(a.shw[0] + a.shw[2] / 2, a.lo.y + 0.02, a.shw[1] + a.shw[3] / 2); n.add_child(s); s.visibility_range_end = mi.visibility_range_end if mi.visibility_range_end > 0.0 else 90.0
 	return ms
+var face = null   # after walking up to a model: turn to it and look down a little
+var mask = false   # asked for the models yet?
 var mods = []   # the scale models in the showroom, rows as in _things
 var gds = []; var gask = false   # garage doors: [node, shut, open, materials, how far up, going up, opened by itself]
 func _gdoors(dt):
@@ -208,6 +211,7 @@ func _things(L, more_ = false):   # [id, [x, y, z], turn, color] in the street, 
 			if M.GLOW.has(nm): m.set_shader_parameter("glow", M.GLOW[nm] * 0.6 if on else 0.0)
 			mi.set_surface_override_material(i, m); tmat.append(m)
 			if hm != null and WXS.dry(w.h, M._v(w.e[3])): m.set_shader_parameter("cov", 1.0)
+			if hm == null and q.size() > 5: m.set_shader_parameter("cov", 1.0); m.set_shader_parameter("room", 1.0)
 		if a.shw != null and (q[1][1] < 0.1 and flat or tilt):
 			var s = MeshInstance3D.new(); var pm = PlaneMesh.new(); pm.size = Vector2(a.shw[2], a.shw[3]); s.mesh = pm; var m = ShaderMaterial.new(); m.shader = sh("contact"); m.set_shader_parameter("t", a.sh); m.set_shader_parameter("g", 2.0); m.render_priority = 1; s.material_override = m; s.position = Vector3(a.shw[0] + a.shw[2] / 2, a.lo.y + 0.02, a.shw[1] + a.shw[3] / 2); n.add_child(s)
 		if hm != null:   # the same rules as indoors: under a parasol is fine, through a table is not
@@ -319,10 +323,10 @@ func pick(id):
 func _home():   # the whole street, as far as houses stand on it
 	var v = get_viewport().get_visible_rect().size; var up = v.x < v.y * 0.9; var e = maxf(0.0, far_z - 24.0); gt = Vector3(-6, 2, (8 if up else 2) + e * 0.42); gd = (104.0 if up else 82.0) + e * 0.42; gp = (0.70 if up else 0.58) + e * 0.001; gy = 0.0
 func _model(o, d) -> bool:   # a model under the finger: walk up to it
-	var b2 = 0.9; var g = null
+	var b2 = 0.9; var g = null; face = null
 	for q in mods:
 		var p = M._v(q[1]) + Vector3(0, 0.25, 0); var k = (p - o).dot(d); var l = (o + d * k).distance_to(p)
-		if k > 0.0 and l < b2 and str(q[0]).begins_with("mod_"): b2 = l; g = p + Vector3(sin(q[2]), 0, cos(q[2])) * 1.35
+		if k > 0.0 and l < b2 and str(q[0]).begins_with("mod_"): b2 = l; g = p + Vector3(sin(q[2]), 0, cos(q[2])) * 1.85; face = [q[2], 0.30]
 	if g != null: goal = Vector3(g.x, gt.y, g.z); way = _round(gt, goal); goal = way.pop_front() if way.size() else goal; rnd = false; gl = null
 	return g != null
 func h_up(q) -> bool: return q.y > 1.0
@@ -391,6 +395,7 @@ func _go1(d: Vector3):   # one step, sliding along whatever is in the way, up an
 	return false
 func _process(dt):
 	if nt != nt2: _night(move_toward(nt, nt2, dt * 0.7))
+	if not mask and mods.size() and gt.z > 85.0: mask = true; M.emit("mnear", {})   # they are fetched when someone comes near
 	var k = 1.0 - exp(-dt * (14.0 if walk or not touches.is_empty() else 5.0))
 	if walk:
 		var v = Vector3()
@@ -406,6 +411,8 @@ func _process(dt):
 			if goal == null: pass
 			elif d.length() < 0.15: goal = way.pop_front() if way.size() else null
 			else: v = d.normalized() * minf(d.length(), dt * 4.0); gy = lerp_angle(gy, atan2(-d.x, -d.z), 1.0 - exp(-dt * 3.0))
+		if face != null and (M.stick.length() > 0.05 or not touches.is_empty()): face = null
+		if face != null and goal == null: gy = lerp_angle(gy, face[0], 1.0 - exp(-dt * 4.0)); gp = lerpf(gp, face[1], 1.0 - exp(-dt * 4.0)); M.wake = 20; if absf(angle_difference(gy, face[0])) < 0.01: face = null
 		if v.length() > 0.0001: M.wake = 30; if not _go(v) and goal != null: gs += dt * 2.0
 		var nh = ""; var dk = 0; var bd = 1.9
 		for h in H:
@@ -413,7 +420,7 @@ func _process(dt):
 				var p = h.doors[i].p; var l = Vector2(gt.x - p[0], gt.z - p[2]).length()
 				if l < bd and absf(fy - p[1]) < 0.4: bd = l; nh = h.id; dk = i
 			if nh == "" and Vector2(gt.x - h.door[0], gt.z - h.door[1]).length() < 3.4: nh = h.id; dk = 0
-		var ns = 1.75
+		var ns = 2.1
 		for q in mods:   # in the showroom: the model you are standing at
 			var l = Vector2(gt.x - q[1][0], gt.z - q[1][2]); if l.length() < ns and str(q[0]).begins_with("mod_") and l.dot(Vector2(sin(gy), cos(gy))) > 0.0: ns = l.length(); nh = q[0]; dk = 0
 		if nh != near or dk != nd: near = nh; nd = dk; M.emit("near", {"h": nh, "d": dk})
@@ -477,9 +484,9 @@ func input(ev):
 				var o = cam.project_ray_origin(ev.position); var d = cam.project_ray_normal(ev.position); var p = o + d * ((fy - o.y) / d.y) if d.y < -0.05 else null
 				if walk and fy > 0.1 and p != null and p.distance_to(gt) < 9.0 and absf(_floor(p, fy) - fy) < 0.05 and not _blocked(p, fy): goal = Vector3(p.x, gt.y, p.z); way = []
 				elif walk and g != null and Vector2(g.x - gt.x, g.z - gt.z).length() < 45.0 and h == "": goal = Vector3(g.x, gt.y, g.z); way = []
-				elif walk and h == "show" and fy > 0.1 and _model(o, d): pass
+				elif walk and h == "show" and fy > 0.1 and (_model(o, d) or gt.z > 129.5): pass
 				elif walk and h != "":
-					_to(h)
+					face = null; _to(h)
 				elif not walk: pick(h)
 	elif ev is InputEventScreenDrag and touches.has(ev.index):
 		touches[ev.index] = ev.position

@@ -60,8 +60,8 @@ B('cedarc',3.2,1.02,.7,(0,.53,-6.9));B('white',3.4,.05,.85,(0,1.065,-6.9));B('bl
 rect('cedars',(-4.2,HT-.02,-D+.235),(1,0,0),(0,-1,0),8.4,HT-.04,(0,0,1))
 for q in(-1,1):B('black',.05,HT-.04,.05,(q*4.22,HT/2,-D+.225),div=1)
 for q in(-1,1):
-    show_('polive',q*9.9,-6.9,.02,1.35);show_('pfiddle',q*10.2,1.15,.02,1.2)
-show_('polive' if 0 else 'ferns',1.35,-6.95,1.09,.55)
+    show_('pfiddle',q*9.9,-6.9,.02,1.35);show_('ppalm',q*10.1,1.05,.02,1.05)
+show_('pfern',1.3,-6.95,1.09,1);[show_(i_,x_,-D+.215,2.35,k_) for i_,x_,k_ in(('a_harvest',-7.4,1.7),('a_venice',7.4,1.7))];[show_(i_,q*(W-.215),z_,2.3,1.6,-q*pi/2) for i_,q,z_ in(('a_andes',-1,-4.6),('a_iris8',1,-4.6))]
 for z in(.1,-3.5):   # rails with small spotlights over each row
     for q in(-1,1):B('black',8.4,.045,.05,(q*6.05,HT-.32,z));[B('black',.02,.30,.02,(q*(6.05+w),HT-.16,z)) for w in(-3.6,0,3.6)]
     for i in range(4):
