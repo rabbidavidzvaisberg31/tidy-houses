@@ -1,6 +1,6 @@
 """Builds a house shell from a plan and bakes its daylight: lightmaps, light grids, reflections -> site/<out>.bin
 python3 house.py room|beach|vic [--fast]"""
-import numpy as np,json,struct,zlib,sys,make as K,vic,craft,villa,ranch,tiny,church,lodge,school,factory,barca,deco,greek,glas,pomo,shot; from math import pi; from embreex import rtcore_scene as rs; from embreex.mesh_construction import TriangleMesh; import cv2; from scipy.ndimage import gaussian_filter,zoom; from multiprocessing import Pool
+import numpy as np,json,struct,zlib,sys,make as K,vic,craft,villa,ranch,tiny,church,lodge,school,factory,barca,deco,greek,glas,pomo,shot,prair,kyoto; from math import pi; from embreex import rtcore_scene as rs; from embreex.mesh_construction import TriangleMesh; import cv2; from scipy.ndimage import gaussian_filter,zoom; from multiprocessing import Pool
 QF=.12 if '--fast' in sys.argv else 1; NM=['back','left','front','right','ceil','floor']; NN=[(0,0,1),(1,0,0),(0,0,-1),(-1,0,0),(0,-1,0),(0,1,0)]
 WHT=(.76,.74,.70);OAK=(.42,.31,.21);TIL=(.72,.71,.69)
 # rooms: id, name, x0,x1,z0,z1, floor colour, first view direction. windows: room, wall, from, to, sill, top, panes. doors: room, room, from, to, height. sky: room, x0,x1,z0,z1
@@ -15,8 +15,8 @@ HOUSES=dict(
   doors=[(0,1,-4.1,-.7,2.45),(0,2,-1.35,-.4,2.12),(0,8,-2.35,-.65,2.45),(2,3,-7.2,-6.25,2.12),(2,4,-5.1,-4.15,2.12),(8,5,-2.35,-.65,2.45),(4,8,.55,1.4,2.12),(5,6,4.2,5.15,2.12),(1,8,6.6,7.6,2.12),(8,7,6.6,7.6,2.12),(8,6,4.0,4.78,2.12),(6,7,2.2,3.1,2.12),(10,5,4.55,5.5,2.12),(7,11,3.2,4.15,2.12)],
   way=[(0,9,-1.475,1.275,2.4),(2,9,-6.4,-5.2,2.4)],out={9:(2,5),10:(0,3,5)},bare=[(10,3,5.94,8.8)],skin=[(10,8,-2.9,9.14,5.94)],
   sky=[(3,-7.2,-6.3,1.9,3.2),(4,-4.7,-3.7,1.2,2.4),(5,-1.95,-1.05,2.9,4.2),(8,1.0,2.2,.5,1.2),(8,5.0,6.2,.5,1.2)]))
-HOUSES['vic']=vic.PLAN;HOUSES['craft']=craft.PLAN;HOUSES['villa']=villa.PLAN;HOUSES['ranch']=ranch.PLAN;HOUSES['tiny']=tiny.PLAN;HOUSES['church']=church.PLAN;HOUSES["lodge"]=lodge.PLAN;HOUSES["school"]=school.PLAN;HOUSES["factory"]=factory.PLAN;HOUSES["barca"]=barca.PLAN;HOUSES["deco"]=deco.PLAN;HOUSES["greek"]=greek.PLAN;HOUSES["glas"]=glas.PLAN;HOUSES["pomo"]=pomo.PLAN;HOUSES["shot"]=shot.PLAN
-nm=[a for a in sys.argv[1:] if a in HOUSES][0];Hs=HOUSES[nm];H=Hs['H'];TX=Hs['tx']*(2 if QF<1 else 1);RMS=Hs['rooms'];NR=len(RMS);U0=Hs['u0'];T2=.06;OUT=Hs.get('out',{});INR=[R for i,R in enumerate(RMS) if i not in OUT];ST={'vic':vic,'craft':craft,'villa':villa,'ranch':ranch,'tiny':tiny,'church':church,'lodge':lodge,"school":school,"factory":factory,"barca":barca,"deco":deco,"greek":greek,"glas":glas,"pomo":pomo,"shot":shot}.get(Hs.get('style'));VIC=ST is not None;EXT=getattr(ST,'EXT',7);WD=getattr(ST,'WOOD','white');FANCY=getattr(ST,'BLOCKS',ST is vic);Y0=[R[8] if len(R)>8 else 0 for R in RMS];HH=[R[9] if len(R)>9 else H for R in RMS];STR=Hs.get('stairs',[])
+HOUSES['vic']=vic.PLAN;HOUSES['craft']=craft.PLAN;HOUSES['villa']=villa.PLAN;HOUSES['ranch']=ranch.PLAN;HOUSES['tiny']=tiny.PLAN;HOUSES['church']=church.PLAN;HOUSES["lodge"]=lodge.PLAN;HOUSES["school"]=school.PLAN;HOUSES["factory"]=factory.PLAN;HOUSES["barca"]=barca.PLAN;HOUSES["deco"]=deco.PLAN;HOUSES["greek"]=greek.PLAN;HOUSES["glas"]=glas.PLAN;HOUSES["pomo"]=pomo.PLAN;HOUSES["shot"]=shot.PLAN;HOUSES["prair"]=prair.PLAN;HOUSES["kyoto"]=kyoto.PLAN
+nm=[a for a in sys.argv[1:] if a in HOUSES][0];Hs=HOUSES[nm];H=Hs['H'];TX=Hs['tx']*(2 if QF<1 else 1);RMS=Hs['rooms'];NR=len(RMS);U0=Hs['u0'];T2=.06;OUT=Hs.get('out',{});INR=[R for i,R in enumerate(RMS) if i not in OUT];ST={'vic':vic,'craft':craft,'villa':villa,'ranch':ranch,'tiny':tiny,'church':church,'lodge':lodge,"school":school,"factory":factory,"barca":barca,"deco":deco,"greek":greek,"glas":glas,"pomo":pomo,"shot":shot,"prair":prair,"kyoto":kyoto}.get(Hs.get('style'));VIC=ST is not None;EXT=getattr(ST,'EXT',7);WD=getattr(ST,'WOOD','white');FANCY=getattr(ST,'BLOCKS',ST is vic);Y0=[R[8] if len(R)>8 else 0 for R in RMS];HH=[R[9] if len(R)>9 else H for R in RMS];STR=Hs.get('stairs',[])
 SUN=np.array([-np.sin(.13*2*pi)*np.cos(.55),np.sin(.55),-np.cos(.13*2*pi)*np.cos(.55)]);SC=np.array([1.,.90,.76])*15
 hd=cv2.imread(f"hd/{Hs.get('hdri','lakeside')}.hdr",-1)[:,:,::-1].astype(float);hd=np.minimum(hd,np.percentile(hd,99.5));hd=zoom(hd,(.25,.25,1),order=1);sky_e=hd*(5.5/np.mean(hd[:hd.shape[0]//2]))
 def sky(d):
@@ -90,7 +90,7 @@ def trims():
         for s,a in((-1,a0),(1,a1)):P(cs,y1-y0+cs,cth,a+s*cs/2,(y0+y1+cs)/2,cth/2)
         P(W+2*cs,cs,cth+.002,c,y1+cs/2,cth/2+.001)
         if FANCY and y1-y0>.5:
-            P(W+2*cs+.06,.03,.055,c,y1+cs+.012,.026);P(W,.04,.045,c,(y0+y1)/2,-dp+.05)
+            P(W+2*cs+.06,.03,.055,c,y1+cs+.012,.026);Hs.get('midrail',True) and P(W,.04,.045,c,(y0+y1)/2,-dp+.05)
             for a in(a0-cs/2,a1+cs/2):P(cs+.018,cs+.018,cth+.014,a,y1+cs/2,cth/2+.006);P(.055,.055,.012,a,y1+cs/2,cth+.016)
         if y0<.1:cuts.setdefault((r,w),[]).append((a0-cs,a1+cs))
     for d in CUT:

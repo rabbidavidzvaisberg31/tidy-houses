@@ -5,7 +5,7 @@ def load(p):
     b=open(p,'rb').read();b=zlib.decompress(b) if b[:1]==b'x' else b;n=struct.unpack('<I',b[:4])[0];return json.loads(b[4:4+n]),b,4+n
 out={}
 R0,b0,o0=load('site/h_street.bin')
-for h in 'beach vic craft villa ranch tiny church lodge school factory barca deco greek glas pomo shot'.split():
+for h in 'beach vic craft villa ranch tiny church lodge school factory barca deco greek glas pomo shot prair'.split():
     R,b,o=load(f'site/h_{h}.bin');lot=f'site/h_lot_{h}_L.bin';S,sb,so=load(lot) if os.path.exists(lot) else (R0,b0,o0)
     H=[q for q in S['houses'] if q['id']==h][0];T=[]
     for g in S['groups']:

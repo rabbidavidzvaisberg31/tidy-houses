@@ -253,7 +253,7 @@ PRE={}
 MM=dict(htee='cotton',hkid='cotton',hshirt='cotton',hdenj='denim',hknit='knit',hhood='cotton',hcard='knit',hblaz='wool',htrou='wool',hjean='denim',hshor='cotton',hskir='cotton',hsund='cotton',hgown='cotton',hbag='canvas',hgwood='oak',hgset='oak',hgvel='velvet',hgplas='plas',hgsat='cotton',dinc='gingm',dincp='linen',dincr='linen',osofa='linen',osofa3='linen',olounge='linen',ochair='linen',slounge='linen',umbp='linen',umbb='linen',adir='enamel',kgrill='enamel',surfb='enamel',cooler='enamel',cornh='enamel',grandp='enamel',babyg='enamel',piano='enamel',toypi='enamel',fan3='blade',airf='plas',lbask='plas',deterg='plas',sneak='canvas',dumbb='plas',umbst='enamel',printr='plas',spray2='plas',yogam='plas',bento='plas',lunchb='plas')
 PHL={'chan2':(0,2.4),'chan3':(0,2.6),'chanl':(0,2.2),'chanc':(0,2.0),'diya':(0,.6),'indpl':(1,2.2),'indwl':(0,.9),'indws':(0,.9),'pipel':(0,.8),'oill':(0,.35),'brlan':(0,.12),'wolan':(0,.12),'brcan':(0,.12)}
 MM.update({c[0]:'gloss' for c in kitcar.CAR})
-MM.update({i:'leather' for i in 'morrs morrr settl setts misdc misda frcha frcar savon cfots mbars'.split()});MM.update({i:'oak' for i in 'misbk canes'.split()});MM.update(kit2.KM21);MM.update(kit2.KM22);MM.update(kit2.KM23);MM.update(kit2.KM24);MM.update(kit2.KM25);MM.update(kit2.KM26);MM.update(kit2.KM27);MM.update(kit2.KM28);MM.update(kit2.KM29);MM.update(kit2.KM30);MM.update(kit2.KM31);MM.update(kit2.KM32)   # STYLE12: what takes the color
+MM.update({i:'leather' for i in 'morrs morrr settl setts misdc misda frcha frcar savon cfots mbars'.split()});MM.update({i:'oak' for i in 'misbk canes'.split()});MM.update(kit2.KM21);MM.update(kit2.KM22);MM.update(kit2.KM23);MM.update(kit2.KM24);MM.update(kit2.KM25);MM.update(kit2.KM26);MM.update(kit2.KM27);MM.update(kit2.KM28);MM.update(kit2.KM29);MM.update(kit2.KM30);MM.update(kit2.KM31);MM.update(kit2.KM32);MM.update(kit2.KM33);MM.update(kit2.KM34)   # STYLE12: what takes the color
 def build(c):
     id,nm,wd,kind,grp,fn=c[:6];tn=c[6] if len(c)>6 else None;r=fn();parts=[];tex=0
     if isinstance(r,list):src=r;ph=False
@@ -362,14 +362,25 @@ def safe(i):
     try:return build(c)
     except Exception as e:
         import traceback;return None,'ERR '+c[0]+' '+traceback.format_exc()[-300:]
+def mats_of(i):   # the materials named in a model's header
+    import glob,re
+    out=set()
+    for f in [f'raw/{i}.bin',f'site/items/{i}.bin']:
+        if os.path.exists(f):
+            b=open(f,'rb').read()
+            if b[:1]==b'x':
+                import zlib;b=zlib.decompress(b)
+            n=int.from_bytes(b[:4],'little');h=json.loads(b[4:4+n]);out|={'"%s"'%p['m'] for p in h['parts'] if p['m'][0]!='@'};break
+    return out
 if __name__=='__main__':
     if len(sys.argv)>1 and sys.argv[1]=='join':
         old={e['id']:e for e in json.load(open('site/catalog.json'))};old.update({k:v for f in sorted(os.listdir('parts')) for k,v in json.load(open('parts/'+f)).items()});K_=[old[i] for i in _o if i in old]+[old[i] for i in sorted({q[0] for e in old.values() if e['id'] in _o for q in e.get('sp',[])})]
         for e,c in((old[c[0]],c) for c in C if c[0] in old):e.update(n=c[1],w=c[2],g=c[4]);c[0] in MM and e.update(mm=MM[c[0]])
-        import meta;meta.tag(K_);import re;_g=set(re.findall(r"'([^']+)'",''.join(re.findall(r'(?:YG|GR0)=\[(.*?)\]',open('web/index.html').read()))));_b={e['g'] for e in K_}-_g;assert not _b,f'categories the item list does not show: {_b}';json.dump(K_,open('site/catalog.json','w'),separators=(',',':'));print(len(K_),'in catalog; missing',[i for i in _o if i not in old]);sys.exit()
+        import meta,mirrors;meta.tag(K_);mirrors.tag(K_);import re;_g=set(re.findall(r"'([^']+)'",''.join(re.findall(r'(?:YG|GR0)=\[(.*?)\]',open('web/index.html').read()))));_b={e['g'] for e in K_}-_g;assert not _b,f'categories the item list does not show: {_b}';json.dump(K_,open('site/catalog.json','w'),separators=(',',':'));print(len(K_),'in catalog; missing',[i for i in _o if i not in old]);sys.exit()
     L=[i for i,c in enumerate(C) if len(sys.argv)<2 or c[0] in sys.argv[1:]]
     with Pool(4) as p:R=p.map(safe,L,chunksize=1)
     R+=[(k,'') for r in R if r[0] for k in r[0].pop('_ch',[])]
+    _m=json.load(open('site/mats.json'));_x={(r[0]['id'],q[1:-1]) for r in R if r[0] for q in mats_of(r[0]['id'])if q[1:-1] not in _m};assert not _x,f'materials that do not exist: {_x}'
     ids=[r[0]['id'] for r in R if r[0]];import subprocess;subprocess.run(['node','slim.mjs',*ids]) if ids else 0   # raw/ keeps the full models, the game gets the light ones
     print(' '.join(r[1] for r in R if 'ERR' in r[1] or len(R)<30));os.makedirs('parts',exist_ok=True);json.dump({r[0]['id']:r[0] for r in R if r[0]},open(f'parts/{int(__import__("time").time()*1000)}.json','w'))
     if len(sys.argv)>1 and sys.argv[1]=='part':pass
