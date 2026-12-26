@@ -247,6 +247,7 @@ if __name__=='__main__':
             K_=np.c_[(P*2000).round(),(N*100).round(),C//6];_,ix,inv=np.unique(K_,axis=0,return_index=True,return_inverse=True);P,N,C=P[ix],N[ix],C[ix];F=inv.ravel()[F]
         group(*k,'leaf' if X is not None and k[2]!='sign' else 'corner',P,N,F,X,C)
     def pk(id,h,x,z,t,turn=0,y=.05):p=spot(h,x,z);return [id,[p[0],round(y+.03 if y>.05 else y,3),p[2]],round(float(H[h][2]*pi/180+turn),4),t]
+    if not LOT:hd['models']=MODELS
     if LOT:hd['park']=[pk(*q[:5],y=q[5]) for q in PARKED]
     else:hd['park']=[[*pk('car_suv','craft',5.5,11.9,'#33533f',y=.35),round(float(np.arctan2(.7,4.6)),4)],pk('car_classic','vic',-8.75,4.4,'#a3211f'),pk('car_hatch','beach',-10.35,6.2,'#6fa3b5'),pk('car_sedan','villa',-8.85,5.0,'#f3f2ee'),['car_pickup',[2.72,.03,30.5],round(pi,4),'#1f3f73'],['car_minivan',[-2.72,.03,14.5],0,'#8d9196']]
     for h in H:hd['houses'].append(dict(id=h,n=H[h][3],x=H[h][0],z=H[h][1],a=H[h][2]*pi/180,door=DOOR[h],y=GY[h],path=PATH[h],back=BACK.get(h,[]),doors=DRS[h],lab=LAB[h],out=OUTR.get(h,[]),**(dict(lot=LOTI) if LOT else {})))

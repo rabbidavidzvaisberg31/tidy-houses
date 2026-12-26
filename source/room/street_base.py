@@ -50,14 +50,24 @@ for q in(-1,1):
     wpane(3 if q>0 else 1,-3,2,0,HT,q*W,'clearp');wpane(2,min(q*1.0,q*W),max(q*1.0,q*W),0,HT,2,'clearp')
 wpane(2,-1,1,2.65,HT,2,'clearp')
 P=np.array([[-3.6,HT+.65,4.05],[3.6,HT+.65,4.05],[3.6,HT+1.75,4.05],[-3.6,HT+1.75,4.05]]);verts('sign',P,[[0,0,1]]*4,[[0,1,2],[0,2,3]])
-def mini(x,z,c,rc,w=1.3,d=1.0,hh=.7,two=False):   # a little model house on a stand
-    B('white',1.9,.85,1.6,(x,.44,z));B('modgrass',1.7,.03,1.4,(x,.88,z));y=.9;B(c,w,hh,d,(x,y+hh/2,z));r=hh*.6;a=w/2+.08;e=d/2+.08;y1=y+hh
-    for q in(1,-1):n=np.array([0,e,q*r]);verts(rc,np.array([[x-a,y1,z+q*e],[x+a,y1,z+q*e],[x+a,y1+r,z],[x-a,y1+r,z]]),[n/np.linalg.norm(n)]*4,[[0,1,2],[0,2,3]] if q>0 else [[0,2,1],[0,3,2]])
-    for q in(1,-1):verts(c,np.array([[x+q*w/2,y1,z-d/2],[x+q*w/2,y1,z+d/2],[x+q*w/2,y1+r*.86,z]]),[[q,0,0]]*3,[[0,1,2]] if q<0 else [[0,2,1]])
-    B('doorw',.17,.34,.02,(x,y+.17,z+d/2+.01))
-    for q in(-1,1):B('black',.2,.22,.02,(x+q*w*.32,y+hh*.55,z+d/2+.01))
-for x,z,c,r in((-7.6,-2.2,'mred','mslate'),(-3.8,-3.6,'mblue','mslate'),(3.8,-3.6,'mstone','mterra'),(7.6,-2.2,'mgreen','mslate')):mini(x,z,c,r)
-B('cedarc',2.6,1.05,.7,(0,.52,-5.6));B('white',2.8,.06,.85,(0,1.08,-5.6))
+# a scale model of every house for sale, each on its own stand, in two rows with an aisle between them
+SHOPH=['ranch','tiny','church','lodge','school','factory','barca','deco','greek','glas','pomo','shot','prair','kyoto','vien','brown'];STANDS=[(q*(2.5+2.35*i),z) for z in(-.5,-4.3) for i in range(4) for q in(-1,1)]
+MODELS=[]
+def show_(id,x,z,y,s=1,a=0,t=None):p=loc((x,y,z));MODELS.append([id,[round(float(v),3) for v in p],round(float(H['show'][2]*pi/180+a),4),t,0,s])
+for h_,(x,z) in zip(SHOPH,STANDS):
+    hi=.82 if z>-2 else 1.0;B('white',1.30,hi,1.30,(x,.02+hi/2,z));B('black',1.22,.05,1.22,(x,.045,z));B('cedarc',1.36,.035,1.36,(x,.02+hi+.017,z));show_('mod_'+h_,x,z,.02+hi+.035,2.15)
+B('cedarc',3.2,1.02,.7,(0,.53,-6.9));B('white',3.4,.05,.85,(0,1.065,-6.9));B('black',3.1,.08,.6,(0,.06,-6.9))
+rect('cedars',(-4.2,HT-.02,-D+.235),(1,0,0),(0,-1,0),8.4,HT-.04,(0,0,1))
+for q in(-1,1):B('black',.05,HT-.04,.05,(q*4.22,HT/2,-D+.225),div=1)
+for q in(-1,1):
+    show_('polive',q*9.9,-6.9,.02,1.35);show_('pfiddle',q*10.2,1.15,.02,1.2)
+show_('polive' if 0 else 'ferns',1.35,-6.95,1.09,.55)
+for z in(.1,-3.5):   # rails with small spotlights over each row
+    for q in(-1,1):B('black',8.4,.045,.05,(q*6.05,HT-.32,z));[B('black',.02,.30,.02,(q*(6.05+w),HT-.16,z)) for w in(-3.6,0,3.6)]
+    for i in range(4):
+        for q in(-1,1):
+            x=q*(2.5+2.35*i)
+            for w in(-.35,.35):cyl('black',[(x+w,HT-.35,z-.03,.045),(x+w,HT-.53,z-.03,.045)],10);B('lampg',.06,.012,.06,(x+w,HT-.535,z-.03))
 for x in np.linspace(-8,8,5):B('lampg',.9,.05,.9,(x,HT-.06,-2.5))
 # ---------- ground
 cur[:]=['',np.eye(3),np.zeros(3)];C=Point(0,CZ).buffer(RR,64);road=unary_union([box(-RW,CZ,RW,65+SH),box(-27,60.5+SH,70,67.5+SH),C])   # the street, and the road it meets at the far end with the showroom across it
@@ -138,9 +148,8 @@ WK=dict(
   low=[(-2.76,-.34,6.5,6.74,0,3),(1.54,3.96,6.5,6.74,0,3)]+[(x-.17,x+.17,-8.70,-8.36,0,3) for x in np.linspace(-6.47,6.47,6)],path=[(.6,6.2),(.65,3.6)]))
 FLR=[[0,0,0,PIER[0]+.3,PIER[1],PIER[2]-PIER[3],PIER[2]+PIER[3],PIER[4],PIER[4]]];SOL+=[['r',0,0,0,PIER[0],-44.2,PIER[2]+q*(PIER[3]+.05)-.05,PIER[2]+q*(PIER[3]+.05)+.05,-1,1.3] for q in(-1,1)]+[['r',0,0,0,PIER[0],PIER[0]+.3,PIER[2]-1,PIER[2]+1,-1,1.3]]
 BACKS=dict(beach=[(5.6,-9.9),(5.6,-7.6),(-.1,-6.1)],vic=[(0,-12.1),(0,-9.8),(0,-6)],craft=[(.1,-10),(.1,-7.8),(.65,-6)],villa=[(0,-9.9),(0,-7.8),(.65,-6)]);ways()
-for h,rs_ in dict(show=[(-11.1,-1.0,-8.1,2.1),(1.0,11.1,-8.1,2.1),(-11.1,11.1,-8.1,.6)]).items():
-    x,z,a,_=H[h]
-    for r in rs_:SOL.append(['r',x,z,a*pi/180,*r])
+x,z,a,_=H['show'];SOL+=[['r',x,z,a*pi/180,*r] for r in [(-11.1,-1.05,1.9,2.1),(1.05,11.1,1.9,2.1),(-11.2,-10.9,-8.1,2.1),(10.9,11.2,-8.1,2.1),(-11.1,11.1,-8.1,-7.7),(-1.7,1.7,-7.3,-6.5)]+[(x_-.65,x_+.65,z_-.65,z_+.65) for x_,z_ in STANDS]]
+FLR.append([x,z,a*pi/180,-11.4,11.4,-8.,5.55,GY['show'],GY['show']])
 DRS['show']=[];PATH['show']=[spot('show',*FRONT['show'],-GY['show'])]
 # a post on every empty lot: a place for a house
 for i_,z_ in enumerate(LOTZ):

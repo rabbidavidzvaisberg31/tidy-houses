@@ -139,7 +139,7 @@ func build(m, bytes, lk, pos = null, hood = "", more = []):   # more: [{b, z, id
 	for e in grp + ([[null, blades.material_override]] if blades else []): e[1].set_shader_parameter("lp", lamp_all); e[1].set_shader_parameter("ln", lamp_all.size())
 	if pos != null: start_at(pos)
 	else: _home(); tgt = gt; dist = gd; yaw = gy; pitch = gp
-	_cam(); M.emit("streetready", {"h": H, "park": R.get("park", [])})
+	mods = R.get("models", []); _cam(); M.emit("streetready", {"h": H, "park": R.get("park", []), "models": mods})
 func _smat(nm: String, tint):   # a piece's own material, in the daylight of the street
 	var leaf = nm.ends_with("!"); var own = nm.begins_with("@"); var m = ShaderMaterial.new(); var rec = str(tint).begins_with("="); var tc = Color(str(tint).trim_prefix("=")).srgb_to_linear() if tint != null else Color.WHITE; var tv = Vector3(tc.r, tc.g, tc.b); var e = {}
 	if own: var t = M.tex[nm.trim_prefix("@").trim_suffix("!")]; e = {"td": t.d, "tn": t.n, "tex": true, "own": true, "leaf": leaf, "rec": rec, "col": tv * (1.0 if tint == null or rec else 1.15)}
@@ -163,6 +163,7 @@ func _piece(n, id, tint, f, on) -> Array:   # a thing standing outdoors, put tog
 	if a.shw != null:
 		var s = MeshInstance3D.new(); var pm = PlaneMesh.new(); pm.size = Vector2(a.shw[2], a.shw[3]); s.mesh = pm; var m = ShaderMaterial.new(); m.shader = sh("contact"); m.set_shader_parameter("t", a.sh); m.set_shader_parameter("g", 2.0); m.render_priority = 1; s.material_override = m; s.position = Vector3(a.shw[0] + a.shw[2] / 2, a.lo.y + 0.02, a.shw[1] + a.shw[3] / 2); n.add_child(s); s.visibility_range_end = mi.visibility_range_end if mi.visibility_range_end > 0.0 else 90.0
 	return ms
+var mods = []   # the scale models in the showroom, rows as in _things
 var gds = []; var gask = false   # garage doors: [node, shut, open, materials, how far up, going up, opened by itself]
 func _gdoors(dt):
 	for g in gds:
@@ -197,10 +198,11 @@ func _things(L, more_ = false):   # [id, [x, y, z], turn, color] in the street, 
 		if not M.assets.has(q[0]): continue
 		var a = M.assets[q[0]]; var n = Node3D.new(); n.position = M._v(q[1]); n.rotation.y = q[2]; var tilt = hm == null and q.size() > 4
 		if tilt: n.rotation.x = q[4]   # parked on a slope
+		var big = float(q[5]) if hm == null and q.size() > 5 else 1.0; n.scale = Vector3.ONE * big
 		if hm != null: var t = w.e[5]; n.transform = Transform3D(Basis(Vector3.UP, hm.a), Vector3(hm.x, hm.y, hm.z)) * Transform3D(Basis(Quaternion(t[0], t[1], t[2], t[3]).normalized()), n.position)
 		var flat = n.basis.y.y > 0.99
 		if on and M.LAMPS.has(q[0]) and M.LAMPS[q[0]][0] != null: var lq = n.transform * M.LAMPS[q[0]][0]; more.append(Vector4(lq.x, lq.y, lq.z, 0.5))
-		var mi = MeshInstance3D.new(); mi.mesh = a.mesh; n.add_child(mi); mi.visibility_range_end = clampf(a.sp.length() * 24.0, 14.0, 160.0) if a.sp.length() < 6.0 else 0.0; add_child(n); things.append(n); var mn = M._main(a.mats, q[0])
+		var mi = MeshInstance3D.new(); mi.mesh = a.mesh; n.add_child(mi); mi.visibility_range_end = clampf(a.sp.length() * big * 24.0, 14.0, 160.0) if a.sp.length() < 6.0 else 0.0; add_child(n); things.append(n); var mn = M._main(a.mats, q[0])
 		for i in a.mats.size():
 			var nm = a.mats[i]; var own = nm.begins_with("@"); var m = _smat(f[nm][0] if f.has(nm) and not own else nm, f[nm][1] if f.has(nm) else q[3] if nm == mn or (own and not nm.ends_with("!") and mn.begins_with("@")) else null)
 			if M.GLOW.has(nm): m.set_shader_parameter("glow", M.GLOW[nm] * 0.6 if on else 0.0)
@@ -316,6 +318,13 @@ func pick(id):
 	M.emit("picked", {"h": id})
 func _home():   # the whole street, as far as houses stand on it
 	var v = get_viewport().get_visible_rect().size; var up = v.x < v.y * 0.9; var e = maxf(0.0, far_z - 24.0); gt = Vector3(-6, 2, (8 if up else 2) + e * 0.42); gd = (104.0 if up else 82.0) + e * 0.42; gp = (0.70 if up else 0.58) + e * 0.001; gy = 0.0
+func _model(o, d) -> bool:   # a model under the finger: walk up to it
+	var b2 = 0.9; var g = null
+	for q in mods:
+		var p = M._v(q[1]) + Vector3(0, 0.25, 0); var k = (p - o).dot(d); var l = (o + d * k).distance_to(p)
+		if k > 0.0 and l < b2 and str(q[0]).begins_with("mod_"): b2 = l; g = p + Vector3(sin(q[2]), 0, cos(q[2])) * 1.35
+	if g != null: goal = Vector3(g.x, gt.y, g.z); way = _round(gt, goal); goal = way.pop_front() if way.size() else goal; rnd = false; gl = null
+	return g != null
 func h_up(q) -> bool: return q.y > 1.0
 func _to(id):   # up the path, up the steps, to the front door
 	for q in H:
@@ -404,6 +413,9 @@ func _process(dt):
 				var p = h.doors[i].p; var l = Vector2(gt.x - p[0], gt.z - p[2]).length()
 				if l < bd and absf(fy - p[1]) < 0.4: bd = l; nh = h.id; dk = i
 			if nh == "" and Vector2(gt.x - h.door[0], gt.z - h.door[1]).length() < 3.4: nh = h.id; dk = 0
+		var ns = 1.75
+		for q in mods:   # in the showroom: the model you are standing at
+			var l = Vector2(gt.x - q[1][0], gt.z - q[1][2]); if l.length() < ns and str(q[0]).begins_with("mod_") and l.dot(Vector2(sin(gy), cos(gy))) > 0.0: ns = l.length(); nh = q[0]; dk = 0
 		if nh != near or dk != nd: near = nh; nd = dk; M.emit("near", {"h": nh, "d": dk})
 	yaw = lerp_angle(yaw, gy, k); pitch = lerpf(pitch, gp, k); dist = lerpf(dist, gd, k); tgt = tgt.lerp(gt, k); _cam()
 	yd.lamps()
@@ -417,7 +429,7 @@ func _process(dt):
 	if key != lastk:
 		lastk = key; var L = []
 		for h in H:
-			var p = M._v(h.lab); var f = not cam.is_position_behind(p); var q = cam.unproject_position(p) / M.px if f else Vector2(); L.append([h.id, roundf(q.x), roundf(q.y), int(f and cam.position.distance_to(p) < (300.0 if h.id == "show" else 130.0))])
+			var p = M._v(h.lab); var f = not cam.is_position_behind(p); var q = cam.unproject_position(p) / M.px if f else Vector2(); L.append([h.id, roundf(q.x), roundf(q.y), int(f and cam.position.distance_to(p) < (300.0 if h.id == "show" else 210.0))])
 		M.emit("labels", {"l": L})
 		if yd.sel: yd._where()
 		if yd.h != "": yd.clear_view(cam.position)
@@ -465,6 +477,7 @@ func input(ev):
 				var o = cam.project_ray_origin(ev.position); var d = cam.project_ray_normal(ev.position); var p = o + d * ((fy - o.y) / d.y) if d.y < -0.05 else null
 				if walk and fy > 0.1 and p != null and p.distance_to(gt) < 9.0 and absf(_floor(p, fy) - fy) < 0.05 and not _blocked(p, fy): goal = Vector3(p.x, gt.y, p.z); way = []
 				elif walk and g != null and Vector2(g.x - gt.x, g.z - gt.z).length() < 45.0 and h == "": goal = Vector3(g.x, gt.y, g.z); way = []
+				elif walk and h == "show" and fy > 0.1 and _model(o, d): pass
 				elif walk and h != "":
 					_to(h)
 				elif not walk: pick(h)

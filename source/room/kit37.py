@@ -1,0 +1,61 @@
+"""Scale models of the houses themselves (runs in kit2's namespace, after kit36): cut down from each house's own outside, in plain painted colors like an architect's model, on a wooden base with a lawn. The big ones stand in the showroom."""
+import pickle,json as _j,os,cv2
+from meshoptimizer import simplify as _sm
+_S='/tmp/claude-0/s/865137171667/scratchpad/';_R=os.path.dirname(os.path.abspath(__file__))+'/site/'
+TC7=dict(white=(.80,.79,.76),black=(.05,.05,.055),oak=(.50,.33,.18),walnut=(.25,.14,.08),stonef=(.52,.49,.44),brass=(.72,.52,.22),pine=(.56,.40,.24),cactus=(.22,.33,.14),brickt=(.38,.17,.12),clear=(.10,.13,.16),copper=(.6,.35,.2),steel=(.55,.56,.58),cedar=(.45,.28,.16))
+_M7=_j.load(open(_R+'mats.json'))
+def fin7(id,hx):   # the middle color of a finish as it is painted on that house
+    m=_M7.get(id,{});c=np.array(m.get('c',(1,1,1)),float);t=m.get('t');f=next((_R+f'mats/{t}{e}' for e in('_d.jpg','.jpg','_d.webp','.webp','.png') if t and os.path.exists(_R+f'mats/{t}{e}')),None)
+    if f:c=c*(cv2.imread(f)[:,:,2::-1][:,:,::1].reshape(-1,3).astype(float)/255).__pow__(2.2).mean(0)
+    if hx:c=c*(np.array([int(hx[i:i+2],16)/255 for i in(1,3,5)])**2.2)
+    return np.clip(c,.015,.85)
+def cut7(P,N,F,n):   # fewer triangles, same outline
+    if len(F)<=n:return P,N,F
+    ix=F.astype(np.uint32).ravel();d=np.zeros_like(ix);k=_sm(d,ix,P.astype('f4').copy(order='C'),target_index_count=n*3,target_error=.02);k=k[0] if isinstance(k,tuple) else k;f=d[:k].reshape(-1,3);u,v=np.unique(f,return_inverse=True);return P[u],N[u],v.reshape(-1,3)
+def big7(P,F,s):   # only the pieces that still show at this size
+    from scipy.sparse import coo_matrix;from scipy.sparse.csgraph import connected_components
+    q,inv=np.unique((P*500).round(),axis=0,return_inverse=True);inv=inv.ravel();G=inv[F];n=len(q);g=coo_matrix((np.ones(len(F)*2),(np.r_[G[:,0],G[:,1]],np.r_[G[:,1],G[:,2]])),(n,n));_,lb=connected_components(g,False);lo=np.full((lb.max()+1,3),1e9);hi=-lo;np.minimum.at(lo,lb[inv],P);np.maximum.at(hi,lb[inv],P);e=np.sort(hi-lo,1);ok=(e[:,2]>s)&(e[:,1]>s*.28);return F[ok[lb[inv[F[:,0]]]]]
+def beach7():   # the beach house has no shell file of its own: taken from the street, turned back to its own front
+    import zlib,struct
+    z=zlib.decompress(open(_R+'h_street.bin','rb').read());n=struct.unpack('<I',z[:4])[0];j=_j.loads(z[4:4+n]);h=next(q for q in j['houses'] if q['id']=='beach');b0=4+n;c,s=np.cos(-h['a']),np.sin(-h['a']);R=np.array([[c,0,s],[0,1,0],[-s,0,c]]);O=[]
+    g_=lambda g,k,t,w:np.frombuffer(z,t,g['n']*w if k!='I' else g['i'],b0+g[k])
+    for g in j['groups']:
+        if g['h']!='beach':continue
+        P=g_(g,'P','<u2',3).reshape(-1,3)/65535*np.array(g['sp'])+np.array(g['lo']);N=g_(g,'N','i1',3).reshape(-1,3)/127;F=g_(g,'I','<u4',1).reshape(-1,3)[:,::-1];O.append((g['k'],g['m'],(P-[h['x'],h['y'],h['z']])@R.T,N@R.T,F))
+    return O
+def model7(h,L_=.50,n=5200):
+    d=pickle.load(open(_S+f'ext_{h}.pkl','rb'));s=_j.load(open(_R+f'start_{h}.json'))['s'];gy=d['gy'];fc=lambda k:fin7(*(s.get(k) or ['paint','#e9e4da']));m=M();W=[]
+    def add(P,N,F,c):
+        if len(F):W.append((np.asarray(P,float),np.asarray(N,float),np.asarray(F),np.asarray(c,float)))
+    for p in d['planes']:
+        P=np.asarray(p[1],float);nn=np.asarray(p[8] if len(p)>8 else p[7],float);nn=nn/np.linalg.norm(nn);F=np.asarray(p[2]);f=np.cross(P[F[:,1]]-P[F[:,0]],P[F[:,2]]-P[F[:,0]])@nn;F=np.where(f[:,None]<0,F[:,::-1],F);add(P,np.tile(nn,(len(P),1)),F,fc(p[0]))
+    if h=='beach':
+        W.clear();d['trim']=[]
+        for k_,m_,P,N,F in beach7():
+            c=(.055,.075,.095) if m_=='pane' else fc(k_) if k_ else {'stonec':(.52,.50,.46),'cedarc':(.42,.22,.115),'doorw':(.23,.105,.05)}.get(m_,TC7.get(m_,(.5,.45,.4)))
+            if m_!='pane' and not k_:F=big7(P,F,.32)
+            if len(F):P,N,F=(P,N,F) if len(F)<400 else cut7(P,N,F,1600);add(P,N,F,c)
+    for t in d['trim']:
+        mt,P,N,F=t[:4];C=t[4] if len(t)>4 else None;P,N,F=np.asarray(P,float),np.asarray(N,float),np.asarray(F);c=fc({'ext':'ext.4','skin':'ext.0','trenc':'ext.1'}[mt]) if mt in('ext','skin','trenc') else TC7.get(mt,(.5,.45,.4));F=big7(P,F,.32)
+        if not len(F):continue
+        if C is not None:c=np.asarray(C,float)[:,:3]
+        P,N,F=(P,N,F) if C is not None else cut7(P,N,F,max(200,int(len(F)*.55)));add(P,N,F,c)
+    tot=sum(len(w[2]) for w in W);r=min(1,n/max(tot,1))
+    lo=np.min([w[0].min(0) for w in W],0);hi=np.max([w[0].max(0) for w in W],0);k=L_/max(hi[0]-lo[0],hi[2]-lo[2]);o=np.array([(lo[0]+hi[0])/2,gy,(lo[2]+hi[2])/2]);y0=.022
+    for P,N,F,c in W:
+        if r<1 and np.ndim(c)==1 and len(F)>120:P,N,F=cut7(P,N,F,max(60,int(len(F)*r)))
+        Q=(P-o)*k+[0,y0,0];m.add('matte',Q,F,Q[:,:2],c,N) if np.ndim(c)==1 else m.add('matte',Q,F,Q[:,:2],tuple(np.asarray(c).mean(0)),N)
+    def box(mt,a,b,c):   # from corner a to corner b, in the house's own metres
+        a,b=(np.asarray(v,float) for v in(a,b));w=(b-a)*k;q=((a+b)/2-o)*k+[0,y0,0];pbx(m,mt,max(.0012,w[0]),max(.0012,w[1]),max(.0012,w[2]),tuple(q),c)
+    fr=fc('ext.4')
+    for w,a,b,l,u,z in d['xw']:   # frame, glass and one bar, each a little prouder than the last
+        q=1 if w in(2,3) else -1;bars=[((a+b)/2-.035,(a+b)/2+.035,l,u)] if b-a>1.5 else []
+        for t_,mt,c,A,B_,L0,U0 in[(.10,'matte',fr,a-.09,b+.09,l-.11,u+.11),(.15,'gloss',(.055,.075,.095),a+.03,b-.03,l+.02,u-.02),(.20,'matte',fr,a,b,(l+u)/2-.035,(l+u)/2+.035)]+[(.20,'matte',fr,*v) for v in bars]:
+            z0,z1=sorted((z-q*.05,z+q*t_));box(mt,(A,L0,z0) if w in(0,2) else (z0,L0,A),(B_,U0,z1) if w in(0,2) else (z1,U0,B_),c)
+    for w,a,b,lo_,hi_,z in d['xd']:box('matte',(a,lo_,z-.09) if w in(0,2) else (z-.09,lo_,a),(b,hi_,z+.09) if w in(0,2) else (z+.09,hi_,b),(.20,.11,.06))
+    X,Z=(hi[0]-lo[0])*k+.10,(hi[2]-lo[2])*k+.10;B(m,'oak',X+.02,.018,Z+.02,(0,.009,0),(.55,.38,.24),r=.003);pbx(m,'matte',X,.004,Z,(0,.020,0),(.17,.27,.085))
+    for sx,sz,r_ in((-1,1,.030),(1,-1,.036)):x,z=sx*(X/2-.028),sz*(Z/2-.026);cy(m,'matte',.0035,.05,(x,.021,z),(.16,.10,.06),n=6);S(m,'matte',r_,(x,.075,z),(.13,.24,.07),sy=1.15,n=9)
+    return m
+HM7=dict(vic='Victorian house',craft='Craftsman bungalow',villa='Mediterranean villa',beach='Modern beach house',ranch='Desert ranch',tiny='Tiny house',church='Gothic church',lodge='Mountain lodge',school='Old schoolhouse',factory='Factory lofts',barca='Barcelona apartment house',deco='Streamline house',greek='Greek Revival house',glas='Glasgow house',pomo='Postmodern house',shot='New Orleans shotgun house',prair='Prairie house',kyoto='Kyoto townhouse',vien='Vienna apartment house',brown='Brooklyn brownstone')
+for h_,n_ in HM7.items():KIT2.append(('mod_'+h_,'Scale model, '+n_[0].lower()+n_[1:] if n_.split()[0] in('Modern','Old','Tiny','Desert','Factory','Mountain') else 'Scale model, '+n_,'miniature architecture little house shelf desk architect showroom','f','Little things',(lambda h=h_:model7(h)),None))
+KM37={'mod_'+h_:'oak' for h_ in HM7}

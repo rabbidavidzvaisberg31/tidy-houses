@@ -70,8 +70,8 @@ for x in(-.55,.55):a('lf_stl',5.0+x,-2.95,U,D);a('lf_stl',5.0+x,-4.48,U)
 on(t,-.75,.76,0,'lf_bob');on(t,.0,.76,.1,'lf_vis',0,GR);on(t,.7,.76,0,'lf_bo3');a('treadl',7.0,-5.42,U);d=a('lf_dsk',8.30,-3.65,U,E,t=GR);on(d,-.35,.765,0,'lap');on(d,.45,.765,-.12,'lf_tlp',0,RD);a('lf_din',7.62,-3.45,U,W);a('lf_prt',2.35,-1.91,U,D,t=RD);a('lf_ger',2.35,-1.91,U+1.32);s=a('lf_shl',3.60,-1.90,U,D);shelf(s,(('lf_bob','books'),('books','lf_bo3','books2'),('lf_bob','v5'),('books2','books')))
 a('lf_blu',5.6,-1.72,U+1.75,D,wl=2);a('lf_clk',7.2,-1.72,U+1.9,D,wl=2);a('spinw',7.75,-2.35,U,-140);a('lf_trk',1.95,-3.2,U,W,t=OC);a('pfern',5.0,-5.45,U);lamp('lf_big',3.9,-3.7,15);lamp('lf_big',6.2,-3.7,15)
 # loading dock and back landing
-for x in(-3.55,3.55):a('lf_pln',x,6.17,t=CH)
-a('lf_bnc',-3.4,7.35,yaw=D);a('lf_trk',4.72,7.35,yaw=-150,t=GR);a('lf_spo',2.55,7.15);a('dmat',0,6.35);a('dmat',-.80,-6.25);a('lf_pln',.72,-6.90,t=CH)
+for x in(-3.55,3.55):a('lf_pln',x,6.46,t=CH)
+a('lf_bnc',-3.4,7.35,yaw=D);a('lf_trk',4.72,7.35,yaw=-150,t=GR);a('lf_spo',2.55,7.15);a('dmat',0,6.35);a('dmat',-.80,-6.25);a('lf_pln',0.6,-6.75,t=CH)
 LIT={'lf_cei'}
 for r in L:
     if r[1] in LIT:r+=[1]   # lamps on where little daylight comes

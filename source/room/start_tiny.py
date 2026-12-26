@@ -10,7 +10,7 @@ SG='#7f9a86';BL='#6f93a5';CR='#ece7da';RU='#c9775a';YE='#d8b45f';U=2.4
 # living room: a daybed under one window, a table that folds away under the other, a stove in the corner
 s=a('ct_sofa',-1.07,2.56,yaw=W,t=SG);a('pillin',-1.15,1.92,.5,78,RU);a('pillin',-1.13,3.18,.5,100,YE)
 a('ct_stov',-1.28,3.90,yaw=W);a('ct_rug',.12,2.75,yaw=W);a('dmat',.8,3.86)
-t=a('ct_fold',1.24,1.86,yaw=D,t=CR);a('ct_chr',.95,1.33,yaw=N,t=BL);a('ct_chr',.95,2.40,yaw=D,t=BL);on(t,.14,.745,.12,'ct_jarf');on(t,.30,.745,-.14,'ct_matb',90)
+t=a('ct_fold',1.11,1.86,yaw=D,t=CR);a('ct_chr',.95,1.33,yaw=N,t=BL);a('ct_chr',.95,2.40,yaw=D,t=BL);on(t,.14,.745,.12,'ct_jarf');on(t,.30,.745,-.14,'ct_matb',90)
 b=a('ct_bnch',1.28,3.36,yaw=E,t=CR);on(b,-.25,.065,.02,'boots');on(b,.24,.065,.02,'basket')
 a('ct_enam',.75,1.86,3.7,t=BL);a('fan3' if 0 else 'ct_enam',-.45,2.75,3.7,t=BL)
 # kitchen, under the loft: everything along one wall

@@ -34,7 +34,7 @@ a('tub',-3.68,-7.85,yaw=W);a('hitlt',-1.95,-9.10,yaw=N);a('go_wst',-1.78,-7.95,y
 # mechanical room
 a('boilr',-.82,-9.02,yaw=N);a('wheat1',-.01,-9.06,yaw=N);a('epanl',.3,-7.6,1.35,E,wl=3);a('wsoft',-1.15,-7.95,yaw=W);a('smokd',-.55,-7.4,2.5);a('exting',.17,-6.75,yaw=E);a('broom',-1.24,-7.25,yaw=W);a('flush',-.55,-8.2,2.5)
 # study in the old vestry, with a fire
-a('go_fir',.68,-7.80,yaw=W);a('go_can',.66,-7.35,1.56,W);a('booken',.66,-8.3,1.56,W);a('ovmr',.42,-7.80,1.85,W,wl=1) if 0 else a('a_starry' if 0 else 'go_pan',.42,-7.80,2.2,W,wl=1) if 0 else None
+a('go_fir',0.9,-7.8,yaw=W);a('go_can',.66,-7.35,1.56,W);a('booken',.66,-8.3,1.56,W);a('ovmr',.42,-7.80,1.85,W,wl=1) if 0 else a('a_starry' if 0 else 'go_pan',.42,-7.80,2.2,W,wl=1) if 0 else None
 a('rugpb1',2.0,-7.75,yaw=W)
 for z,y in((-7.05,-72),(-8.35,-108)):a('go_arm',2.45,z,yaw=y,t=GR)
 s=a('go_sid',2.55,-7.70);on(s,0,.62,0,'go_tlp');a('go_shl',3.98,-6.98,yaw=E)

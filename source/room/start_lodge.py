@@ -30,7 +30,7 @@ for y,l in((.63,('plates','bowls')),(1.05,('mixbo','plates')),(1.47,('s_jug','mu
     for i,o in enumerate(l):a(o,3.45+(-.28,.28)[i],.65,y)
 t=a('lo_tb2',4.55,2.35);[a('lo_din',4.55+x,2.35+z,yaw=y,t=RD) for x,z,y in((-.28,-.60,N),(.32,-.60,N),(-.0,.60,D))];on(t,0,.757,0,'bowl2');a('lo_lan',4.55,2.35,2.45);a('dmat',4.3,3.15) if 0 else None
 # hall
-a('lo_bnc',2.36,.45,yaw=E);a('lo_hok',2.60,.45,1.72,E,wl=3);a('coakm',2.45,.25,1.6,E,wl=3) if 0 else None;a('boots',2.36,1.30,yaw=E) if 0 else None;a('rugs1',1.6,3.15,yaw=N);a('dmat',1.7,3.92);a('umbst',2.42,3.95);a('lo_la2',1.7,2.9,2.45);a('lo_la2',2.0,-2.6,2.45);a('lo_nig',.56,-3.82,yaw=N);a('ferns',.62,1.12) if 0 else None;a('a_andes',.32,3.75 if 0 else -3.55,1.6,W,wl=1)
+a('lo_bnc',2.36,.45,yaw=E);a('lo_hok',2.60,.45,1.72,E,wl=3);a('coakm',2.45,.25,1.6,E,wl=3) if 0 else None;a('boots',2.36,1.30,yaw=E) if 0 else None;a('rugs1',1.6,3.15,yaw=N);a('dmat',1.7,3.92);a('umbst',2.42,3.95);a('lo_la2',1.7,2.9,2.45);a('lo_la2',2.0,-2.6,2.45);a('lo_nig',.65,-3.82,yaw=N);a('ferns',.62,1.12) if 0 else None;a('a_andes',.32,3.75 if 0 else -3.55,1.6,W,wl=1)
 # mud room: boots, coats, skis and the wash
 a('washer',3.06,-.06,yaw=D);a('dryer',3.70,-.06,yaw=D);a('deterg',3.05,.05,.87);a('towel',3.70,.0,.87);a('lo_bnc',5.05,.05,yaw=D);a('lo_hok',5.05,.28,1.75,D,wl=2);a('boots',4.75,-.32,yaw=D);a('lo_ski',3.35,-1.50,2.12,N,wl=0);a('lo_sld',4.25,-1.23,yaw=W,t=RD);a('rugs2' if 0 else 'dmat',5.98,-.75,yaw=W);a('flush',4.5,-.6,2.45);a('basket',6.05,.02)
 # downstairs bathroom

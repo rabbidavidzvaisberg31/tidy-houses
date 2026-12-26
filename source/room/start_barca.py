@@ -23,7 +23,7 @@ def bed(x,z,y,yaw,t,nt,lt,gap=1.06):   # a bed with its head to the wall, a stan
     r=math.radians(yaw);a('bc_bed',x+1.075*math.sin(r),z+1.075*math.cos(r),y,yaw,t)
     for s in(-1,1):n=a('bc_nig',x+s*gap*math.cos(r)+.23*math.sin(r),z-s*gap*math.sin(r)+.23*math.cos(r),y,yaw,nt);on(n,0,.60,0,'bc_tlp');
 # the lobby
-a('bc_lan',0,4.3,C0);a('bc_lan',-.55,-4.4,C0);a('bc_con',-1.56,.9,yaw=W);a('bc_mir',-1.75,.9,1.72,W,wl=1);a('bc_vas',-1.52,.62,.87);a('bc_bwl',-1.52,1.15,.87);a('bc_umb',-1.50,2.35);a('bc_hok',-1.75,-1.1,1.72,W,wl=1);a('bc_pln',-1.28,-5.25);a('bc_til',1.75,5.0,1.65,E,wl=3);a('dmat',0,5.35);a('rugs1',0,3.5,yaw=W);a('exting',1.45,-5.3,yaw=E);a('bc_scn',-1.75,-3.0,1.9,W,wl=1)
+a('bc_lan',0,4.3,C0);a('bc_lan',-.55,-4.4,C0);a('bc_con',-1.56,.9,yaw=W);a('bc_mir',-1.75,.9,1.72,W,wl=1);a('bc_vas',-1.52,.62,.87);a('bc_bwl',-1.52,1.15,.87);a('bc_umb',-1.50,2.35);a('bc_hok',-1.75,-1.1,1.72,W,wl=1);a('bc_pln',-1.14,-5.1);a('bc_til',1.75,5.0,1.65,E,wl=3);a('dmat',0,5.35);a('rugs1',0,3.5,yaw=W);a('exting',1.45,-5.3,yaw=E);a('bc_scn',-1.75,-3.0,1.9,W,wl=1)
 # garden apartment
 a('rugpb',-7.05,3.95,yaw=W);a('bc_sof',-8.18,3.95,yaw=W,t=GN);t=a('bc_cof',-7.05,3.95,yaw=W);on(t,.25,.43,.02,'booken',12);on(t,-.28,.43,0,'bc_bwl');a('bc_arm',-5.70,4.75,yaw=-115,t=OC);a('bc_arm',-5.70,3.15,yaw=-70,t=OC);a('bc_flo',-8.30,2.55,yaw=-30);a('bc_pla',-8.35,5.35);a('pfern',-8.35,5.35,.93)
 s=a('bc_shl',-5.05,-1.01);shelf(s,(('books','books2','books'),('books2','bc_va2','books'),('booken','bc_vas','books2'),('books2','books','bc_frm')));a('piano',-8.24,.02,yaw=W);a('pstool',-7.45,.02)
@@ -41,7 +41,7 @@ a('bc_arm',-.05,4.95,U,D,t=RD);a('bc_pla',-1.42,5.35,U);a('pfern',-1.42,5.35,U+.
 # the big apartment: salon and dining room
 a('rugpr',-6.65,3.25,U,W);a('bc_sof',-8.18,2.40,U,W,t=RD);t=a('bc_cof',-6.95,2.75,U,W);on(t,.0,.43,0,'bc_vas');on(t,-.32,.43,.05,'booken',8);a('bc_arm',-6.75,1.20,U,8,t=OC);a('bc_arm',-5.55,2.05,U,-78,t=OC);a('bc_flo',-8.30,1.10,U,20);a('grandp',-3.35,4.75,U,D);a('pstool',-3.35,3.62,U);a('bc_pla',-8.35,5.35,U);a('pfern',-8.35,5.35,U+.93)
 s=a('bc_shl',-2.75,-.21,U);shelf(s,(('books','books2','books'),('books2','books','bc_vas'),('booken','bc_va2','books'),('books2','bc_mcl','books')));c=a('bc_con',-7.5,-.20,U);on(c,0,.87,0,'bc_mcl');a('bc_mir',-7.5,-.4,U+1.75,N,wl=0);a('bc_dsk',-2.24,1.45,U,E);a('bc_din',-2.95,1.45,U,W,t=GN);a('bc_scn',-1.87,2.55,U+1.85,E,wl=3);a('bc_cha',-5.27,2.68,C1-PC)
-t=a('bc_tab',-5.27,-3.12,U);chairs(-5.27,-3.12,U,0,(-.58,.58),.72,GN);chairs(-5.27,-3.12,U,90,(0,),1.22,GN);on(t,0,.76,0,'mlemb');[on(t,x,.76,z,'teas3') for x in(-.58,.58) for z in(-.3,.3)];a('bc_cha',-5.27,-3.12,C1-PC);b=a('bc_buf',-3.05,-.79,U,D);on(b,-.55,.95,0,'bc_va2',0,BL);on(b,.5,.95,0,'gobl');on(b,0,.95,0,'teas1');a('bc_vit',-7.55,-.73,U,D);v=len(L)
+t=a('bc_tab',-5.27,-3.12,U);chairs(-5.27,-3.12,U,0,(-.58,.58),.72,GN);chairs(-5.27,-3.12,U,90,(0,),1.22,GN);on(t,0,.76,0,'mlemb');[on(t,x,.76,z,'teas3') for x in(-.58,.58) for z in(-.3,.3)];a('bc_cha',-5.27,-3.12,C1-PC);b=a('bc_buf',-3.05,-.79,U,D);on(b,-.55,.95,0,'bc_va2',0,BL);on(b,.5,.95,0,'gobl');on(b,0,.95,0,'teas1');a('bc_vit',-7.55,-0.92,U,D);v=len(L)
 for x,y,i in((-.2,.64,'plates'),(.2,.64,'bowls'),(-.2,1.04,'teas2'),(.02,1.04,'teas2'),(.22,1.04,'teas1'),(-.15,1.44,'bc_vas'),(.2,1.44,'glass')):on(v,x,y,0,i)
 a('rugpb',-5.27,-3.12,U);a('bc_pla',-2.2,-5.40,U);a('v5',-2.2,-5.40,U+.93)
 # bedroom, dressing room, bathroom
@@ -50,7 +50,7 @@ a('bc_war',2.62,-1.57,U);a('bc_war',3.98,-.15,U,E,t=WM);a('bc_hok',1.87,-.30,U+1
 a('tub',8.22,-.55,U,E);a('bc_van',4.69,-.75,U,W);a('bc_mir',4.42,-.75,U+1.72,W,wl=1);a('toilet',6.20,-1.54,U);a('tp',6.62,-1.72,U);a('bmat',7.45,-.55,U,W);a('shower',4.95,.55,U,W);a('towbar',8.0,1.08,U+1.25,D,wl=2);a('bc_flu',6.4,-.4,C1);a('bc_scn',4.42,-1.45,U+1.8,W,wl=1)
 # the big kitchen
 Z=-5.45;a('fridge',2.35,-5.33,U);[a(i,x,Z,U,0,BL) for i,x in(('bc_bas',3.06),('bc_snk',3.81),('bc_drw',4.51),('bc_drw',5.90),('bc_bas',6.45))];a('krange',5.15,-5.40,U);a('kettle',5.0,-5.40,U+.93);a('hoodk',5.15,-5.76,U+2.05,N,wl=0);a('soapd',4.18,-5.62,U+.92);a('ct_bred',6.45,-5.5,U+.91);a('pherb',5.90,-5.55,U+.91);a('spices',3.06,-5.6,U+.91)
-i=a('bc_isl',4.30,-3.72,U);on(i,-.35,.93,0,'plates');on(i,.35,.93,0,'bc_bwl');[a('bc_stl',4.30+x,-3.05,U) for x in(-.38,.38)];dish(3.3,-2.02,U+1.85,D);t=a('bc_tb4',7.50,-3.70,U);chairs(7.50,-3.70,U,0,(0,),.66,OC);chairs(7.50,-3.70,U,90,(0,),.70,OC);on(t,0,.76,0,'v5');a('bc_vit',6.35,-2.23,U,D);v=len(L)
+i=a('bc_isl',4.30,-3.72,U);on(i,-.35,.93,0,'plates');on(i,.35,.93,0,'bc_bwl');[a('bc_stl',4.30+x,-3.05,U) for x in(-.38,.38)];dish(3.3,-2.02,U+1.85,D);t=a('bc_tb4',7.50,-3.70,U);chairs(7.50,-3.70,U,0,(0,),.66,OC);chairs(7.50,-3.70,U,90,(0,),.70,OC);on(t,0,.76,0,'v5');a('bc_vit',6.35,-2.42,U,D);v=len(L)
 for x,y,i in((-.2,.64,'jarp'),(0,.64,'jarc'),(.2,.64,'jarr'),(-.2,1.04,'bowls'),(.2,1.04,'plates'),(-.15,1.44,'jars'),(.15,1.44,'pasta')):on(v,x,y,0,i)
 a('bc_pen',4.30,-3.72,C1);a('bc_pen',7.50,-3.70,C1);a('bc_clk',1.87,-2.8,U+1.9,W,wl=1);a('bc_flu',2.6,-3.6,C1)
 # second landing

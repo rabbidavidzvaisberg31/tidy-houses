@@ -50,7 +50,7 @@ a('sc_arm',-5.75,4.25,U,140,t=OX);s=a('sc_sid',-6.2,3.25,U,W);on(s,0,.60,0,'sc_o
 for x,z in((-5.0,2.4),(-2.9,2.9)):a('sc_pen',x,z,U+3.1)
 # closets and the laundry
 a('sc_war',-5.90,-2.09,U);a('sc_lkr',-4.40,-2.20,U,t=GN);a('hamper',-4.15,-.62,U);a('sc_hok',-6.5,-1.25,U+1.6,W,wl=1);a('sc_flu',-5.2,-1.3,U+3.1)
-a('washer',-3.42,-2.07,U);a('dryer',-2.78,-2.07,U);a('usink',-2.08,-2.10,U);a('deterg',-3.42,-2.1,U+.86);a('lbask',-2.78,-2.05,U+.86);a('ironb',-3.45,-.75,U,W);a('sc_flu',-2.6,-1.3,U+3.1)
+a('washer',-3.42,-2.07,U);a('dryer',-2.78,-2.07,U);a('usink',-2.08,-2.10,U);a('deterg',-3.42,-2.1,U+.86);a('lbask',-2.78,-2.05,U+.86);a('ironb',-3.45,-0.98,U,W);a('sc_flu',-2.6,-1.3,U+3.1)
 a('sc_cub',2.70,-.68,U);a('sc_flu',2.7,-.25,U+3.1);a('sc_war',4.68,.07,U,D);a('sc_lkr',5.90,.18,U,D,t=RD);a('sc_flu',5.3,-.4,U+3.1)
 # upstairs bathroom
 a('tub',-3.98,-4.52,U);a('sc_wst',-2.40,-4.76,U);a('mirw',-2.40,-5.0,U+1.62,N,wl=0);[a('sc_scn',x,-5.0,U+2.1,N,wl=0) for x in(-3.0,-1.8)];a('shower',-5.98,-3.03,U,W);a('toilet',-3.4,-2.86,U,D);a('tp',-2.95,-2.65,U);a('hamper',-6.15,-4.65,U);a('bmat',-3.98,-3.75,U);a('towbar',-4.6,-2.52,U+1.3,D,wl=2);[a('sc_flu',x,-3.75,U+3.1) for x in(-5.2,-2.7)]
