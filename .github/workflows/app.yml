@@ -3,7 +3,7 @@ on:
   push: {branches: [main], paths: ['room/**', 'ios/**', '.github/workflows/app.yml']}
   workflow_dispatch:
 permissions: {contents: write}
-concurrency: {group: app, cancel-in-progress: true}
+concurrency: {group: app, cancel-in-progress: false}
 jobs:
   check:   # builds it, opens it on a simulated iPhone and iPad, and keeps pictures on the branch app-check
     runs-on: macos-26

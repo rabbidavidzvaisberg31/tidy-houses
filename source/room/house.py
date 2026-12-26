@@ -1,6 +1,6 @@
 """Builds a house shell from a plan and bakes its daylight: lightmaps, light grids, reflections -> site/<out>.bin
 python3 house.py room|beach|vic [--fast]"""
-import numpy as np,json,struct,zlib,sys,make as K,vic,craft,villa,ranch,tiny; from math import pi; from embreex import rtcore_scene as rs; from embreex.mesh_construction import TriangleMesh; import cv2; from scipy.ndimage import gaussian_filter,zoom; from multiprocessing import Pool
+import numpy as np,json,struct,zlib,sys,make as K,vic,craft,villa,ranch,tiny,church; from math import pi; from embreex import rtcore_scene as rs; from embreex.mesh_construction import TriangleMesh; import cv2; from scipy.ndimage import gaussian_filter,zoom; from multiprocessing import Pool
 QF=.12 if '--fast' in sys.argv else 1; NM=['back','left','front','right','ceil','floor']; NN=[(0,0,1),(1,0,0),(0,0,-1),(-1,0,0),(0,-1,0),(0,1,0)]
 WHT=(.76,.74,.70);OAK=(.42,.31,.21);TIL=(.72,.71,.69)
 # rooms: id, name, x0,x1,z0,z1, floor colour, first view direction. windows: room, wall, from, to, sill, top, panes. doors: room, room, from, to, height. sky: room, x0,x1,z0,z1
@@ -15,8 +15,8 @@ HOUSES=dict(
   doors=[(0,1,-4.1,-.7,2.45),(0,2,-1.35,-.4,2.12),(0,8,-2.35,-.65,2.45),(2,3,-7.2,-6.25,2.12),(2,4,-5.1,-4.15,2.12),(8,5,-2.35,-.65,2.45),(4,8,.55,1.4,2.12),(5,6,4.2,5.15,2.12),(1,8,6.6,7.6,2.12),(8,7,6.6,7.6,2.12),(8,6,4.0,4.78,2.12),(6,7,2.2,3.1,2.12),(10,5,4.55,5.5,2.12),(7,11,3.2,4.15,2.12)],
   way=[(0,9,-1.475,1.275,2.4),(2,9,-6.4,-5.2,2.4)],out={9:(2,5),10:(0,3,5)},bare=[(10,3,5.94,8.8)],skin=[(10,8,-2.9,9.14,5.94)],
   sky=[(3,-7.2,-6.3,1.9,3.2),(4,-4.7,-3.7,1.2,2.4),(5,-1.95,-1.05,2.9,4.2),(8,1.0,2.2,.5,1.2),(8,5.0,6.2,.5,1.2)]))
-HOUSES['vic']=vic.PLAN;HOUSES['craft']=craft.PLAN;HOUSES['villa']=villa.PLAN;HOUSES['ranch']=ranch.PLAN;HOUSES['tiny']=tiny.PLAN
-nm=[a for a in sys.argv[1:] if a in HOUSES][0];Hs=HOUSES[nm];H=Hs['H'];TX=Hs['tx']*(2 if QF<1 else 1);RMS=Hs['rooms'];NR=len(RMS);U0=Hs['u0'];T2=.06;OUT=Hs.get('out',{});INR=[R for i,R in enumerate(RMS) if i not in OUT];ST={'vic':vic,'craft':craft,'villa':villa,'ranch':ranch,'tiny':tiny}.get(Hs.get('style'));VIC=ST is not None;EXT=getattr(ST,'EXT',7);WD=getattr(ST,'WOOD','white');FANCY=ST is vic;Y0=[R[8] if len(R)>8 else 0 for R in RMS];HH=[R[9] if len(R)>9 else H for R in RMS];STR=Hs.get('stairs',[])
+HOUSES['vic']=vic.PLAN;HOUSES['craft']=craft.PLAN;HOUSES['villa']=villa.PLAN;HOUSES['ranch']=ranch.PLAN;HOUSES['tiny']=tiny.PLAN;HOUSES['church']=church.PLAN
+nm=[a for a in sys.argv[1:] if a in HOUSES][0];Hs=HOUSES[nm];H=Hs['H'];TX=Hs['tx']*(2 if QF<1 else 1);RMS=Hs['rooms'];NR=len(RMS);U0=Hs['u0'];T2=.06;OUT=Hs.get('out',{});INR=[R for i,R in enumerate(RMS) if i not in OUT];ST={'vic':vic,'craft':craft,'villa':villa,'ranch':ranch,'tiny':tiny,'church':church}.get(Hs.get('style'));VIC=ST is not None;EXT=getattr(ST,'EXT',7);WD=getattr(ST,'WOOD','white');FANCY=ST is vic;Y0=[R[8] if len(R)>8 else 0 for R in RMS];HH=[R[9] if len(R)>9 else H for R in RMS];STR=Hs.get('stairs',[])
 SUN=np.array([-np.sin(.13*2*pi)*np.cos(.55),np.sin(.55),-np.cos(.13*2*pi)*np.cos(.55)]);SC=np.array([1.,.90,.76])*15
 hd=cv2.imread(f"hd/{Hs.get('hdri','lakeside')}.hdr",-1)[:,:,::-1].astype(float);hd=np.minimum(hd,np.percentile(hd,99.5));hd=zoom(hd,(.25,.25,1),order=1);sky_e=hd*(5.5/np.mean(hd[:hd.shape[0]//2]))
 def sky(d):
@@ -101,7 +101,7 @@ def trims():
         for r,w in((d['a'],d['wa']),(d['b'],d['wb'])):
             y=Y0[r];put(r,w,W+2*e,2*e,T2+.004,c,d['hi']+e-y,-T2/2);put(r,w,W+2*e,2*e,T2+.004,c,d['lo']-e+.004-y,-T2/2)
             for s,a in((-1,d['p']),(1,d['q'])):put(r,w,2*e,h,T2+.004,a+s*e,m-y,-T2/2)
-        k=g_((d['a'],4),'oak');z=d['at'];vic.bx(k,'oak',W,.05,.08,(c,d['lo']+.92,z),r=.01,seg=.5);vic.bx(k,'oak',W,.035,.05,(c,d['lo']+.10,z),r=.005,seg=.5)
+        k=g_((d['a'],5),'oak');z=d['at'];vic.bx(k,'oak',W,.05,.08,(c,d['lo']+.92,z),r=.01,seg=.5);vic.bx(k,'oak',W,.035,.05,(c,d['lo']+.10,z),r=.005,seg=.5)
         for x in np.arange(d['p']+.06,d['q']-.02,.115):vic.bx(k,'oak',.024,.80,.024,(x,d['lo']+.50,z),r=.003,seg=.5)
     b=.11;t=.016
     for r in OUT if not VIC else []:
@@ -162,7 +162,9 @@ def quads(p):
     P=np.array(P).reshape(-1,3);k=np.arange(0,len(P),4)[:,None];F=np.concatenate([k+[0,1,2],k+[0,2,3]]);N=np.cross(P[1]-P[0],P[3]-P[0]);return P,(F[:,::-1] if N@np.array(nn)<0 else F)
 T=trims();P=[];F=[];ow=[];o=0;NP=len(PL)
 for i,p in enumerate(PL):a,b=quads(p);P.append(a);F.append(b+o);ow+=[i]*len(b);o+=len(a)
-for (r,w,mt),t in T.items():P.append(t['P']);F.append(t['F']+o);ow+=[NP+r]*len(t['F']);o+=len(t['P'])
+for (r,w,mt),t in T.items():
+    if mt=='stain':continue   # daylight comes through colored glass
+    P.append(t['P']);F.append(t['F']+o);ow+=[NP+r]*len(t['F']);o+=len(t['P'])
 P=np.concatenate(P);F=np.concatenate(F);ow=np.array(ow);FN=np.cross(P[F[:,1]]-P[F[:,0]],P[F[:,2]]-P[F[:,0]]);FN/=np.linalg.norm(FN,axis=1,keepdims=True)+1e-12
 if '--geo' in sys.argv:
     import pickle
@@ -221,7 +223,7 @@ if __name__=='__main__':
         global blob
         return P.astype('<f4').tobytes()+N.astype('<f4').tobytes()+F[:,::-1].astype('<u4').tobytes()
     for p,e in zip(PL,E):a,f=quads(p);parts.append(dict(n='plane',r=p[0],w=p[1],m='plane',v=len(a),i=int(f.size),o=p[2],ua=p[3],va=p[4],sz=[p[5],p[6]],lm=[e.shape[1],e.shape[0]]));blob+=mesh(a,np.tile(np.array(p[7],float),(len(a),1)),f);lm.append(hf(e))
-    for (r,w,mt),t in T.items():parts.append(dict(n='trim',r=r,w=w,m='trim',mat=mt,v=len(t['P']),i=int(t['F'].size)));blob+=mesh(t['P'],t['N'],t['F'])
+    for (r,w,mt),t in T.items():parts.append(dict(n='trim',r=r,w=w,m='trim',mat=mt,v=len(t['P']),i=int(t['F'].size)));blob+=mesh(t['P'],t['N'] if mt!='stain' else np.array(t['C'],float)[:,:3],t['F'])   # colored glass carries its color where its normals would be
     if NR>1:   # tops of the walls, for looking down into the house
         for lv in sorted(set(Y0)):
             I_=[R for R in INR if (R[8] if len(R)>8 else 0)==lv];r0=RMS.index(I_[0]);yt=max(Y0[RMS.index(R)]+HH[RMS.index(R)] for R in I_)

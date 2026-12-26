@@ -13,7 +13,12 @@ LOTS=dict(
   body=[(-1.64,1.64,-4.34,4.34)],flat=[(-1.64,1.64,4.3,6.1)],step=[(.28,1.32,6.1,7.05,-.02,-.62)],
   low=[(-1.64,.28,5.94,6.1,0,1.0),(1.32,1.64,5.94,6.1,0,1.0),(-1.64,-1.44,4.34,6.1,0,1.0),(1.44,1.64,4.34,6.1,0,1.0),(-.2,.2,-5.5,-4.34,-.6,0)],
   path=[(.8,6.4),(.8,5.0)],back=[],wstep=[(.2,1.4,6.1,7.1)],edge=[(-1.64,1.64,-4.34,6.1)],
-  lamps=[(.8,5.1,1.95,.6)],park=[('car_hatch',6.9,1.2,'#d8a23a',pi*0,.0)]))
+  lamps=[(.8,5.1,1.95,.6)],park=[('car_hatch',6.9,1.2,'#d8a23a',pi*0,.0)]),
+ church=dict(n='Converted church',D=22.6,gy=.75,dx=10.0,px=0,front=(0,12.75),drive=(-1.2,1.45),ground='lawn',lab=8.4,letter='white',
+  body=[(-4.4,4.4,-9.54,7.34),(-1.6,1.6,7.34,10.34)],flat=[(-1.57,1.57,10.3,11.6),(4.34,8.0,1.0,6.8)],step=[(-1.2,1.2,11.6,12.6,-.02,-.75),(5.35,6.85,6.8,7.8,-.02,-.75)],
+  low=[(4.36,8.0,1.0,1.24,0,.8),(7.76,8.0,1.24,6.8,0,.8),(4.36,5.3,6.56,6.8,0,.8),(6.9,7.76,6.56,6.8,0,.8),(-1.57,-1.27,10.34,11.6,0,.7),(1.27,1.57,10.34,11.6,0,.7)],
+  path=[(0,12.0),(0,10.9)],back=[(6.1,8.4),(6.1,7.3),(6.1,5.4),(4.9,3.45)],wstep=[(-1.3,1.3,11.6,12.7),(5.25,6.95,6.8,7.9)],edge=[(-4.95,4.95,-10.1,7.9),(-2.1,2.1,7.3,11.6),(4.3,8.0,1.0,6.8)],
+  lamps=[(0,10.95,2.9,.6),(6.0,3.6,2.4,.6)],park=[('car_suv',10.0,1.0,'#3f5a4a',pi*0,.0)]))
 Q=LOTS[LOT];OFF=DRV-Q['dx'];Z0_=SIDE*OFF   # the lot runs along the road; the house's own x runs the same way on the right and the other way on the left
 H=dict({LOT:(SIDE*Q['D'],Z0_,-SIDE*90,Q['n'])});GY[LOT]=Q['gy'];FRONT[LOT]=Q['front'];HALF=13.4;IN,BK=6.83,35.4
 LOTI=dict(yard=[-HALF-OFF+.4,HALF-OFF-.4,Q['D']-BK+.4,Q['D']-IN],fence=[-HALF-OFF+.8,HALF-OFF-.8,Q['D']-BK+.8,Q['D']-IN-.5,Q['px'],Q['dx'],2.0],bb=[min(e_[0] for e_ in Q['edge']),max(e_[1] for e_ in Q['edge']),min(e_[2] for e_ in Q['edge']),max(e_[3] for e_ in Q['edge']),Q['lab']]);at(LOT);d=pickle.load(open(S+f'ext_{LOT}.pkl','rb'))
@@ -159,7 +164,31 @@ def meadow():
     for i in range(4):
         for j in range(9-i):p=loc((1.86,-.62+.075+.125*i,-3.9+.145*j+.07*i));e=loc((2.24,-.62+.075+.125*i,-3.9+.145*j+.07*i));cyl('bark',[(*p,.062),(*e,.062)],7,local=False,h='')
     cur[:]=['',np.eye(3),np.zeros(3)]
-GROUND=dict(desert=desert,meadow=meadow);GROUND[Q['ground']]()
+def churchyard():
+    # a low wall of field stones along the sidewalk, open at the path and the drive
+    gaps=[(min(a,b),max(a,b)) for a,b in((PTHL.coords[-1][1]-1.25,PTHL.coords[-1][1]+1.25),(SIDE*DRV-1.95,SIDE*DRV+1.95))];x=SIDE*(IN+.75);z=-HALF+1.3;row=0
+    while z<HALF-1.3:
+        l=rnd.uniform(.34,.62)
+        if not any(a<z+l and z<b for a,b in gaps):
+            for j in range(3):h=.19;w=l*rnd.uniform(.94,1.0);B('stonec',.40+rnd.uniform(-.03,.05),h-.012,w-.015,(x+rnd.uniform(-.015,.015),h*(j+.5)-.02,z+l/2+(.12 if j==1 else 0)))
+            B('stonec',.50,.07,l-.01,(x,.60,z+l/2))
+        z+=l
+    ends=[-HALF+1.3,*sorted(v for q in gaps for v in q),HALF-1.3]
+    for a,b in zip(ends[::2],ends[1::2]):
+        if b-a>.4:SOL.append(['b',x-.25,x+.25,a,b]) if WALLB else [SOL.append(['c',x,q,.28]) for q in np.arange(a+.2,b,.5)]
+    for q in gaps:
+        for v in q:B('stonec',.56,.95,.50,(x,.455,v+(-.22 if v==q[0] else .22)));B('stonec',.68,.09,.62,(x,.965,v+(-.22 if v==q[0] else .22)));SOL.append(['c',x,v+(-.22 if v==q[0] else .22),.34])
+    for a,z in place(1,2.6,11,17,test=lambda x,z:SIDE*(z-Z0_)<-6):tree(a,z,8.6,'leafA',1.25)
+    for a,z in place(2,2.0,28,33,test=lambda x,z:abs(z)>5):tree(a,z,7.6,'leafA',1.1)
+    for a,z in place(1,1.6,9.5,14):tree(a,z,5.6,'leafP' if 0 else 'leafA',.8)
+    at(LOT);bed(LOT,-4.2,-2.0,7.75) if 0 else None
+    for x0,x1,z in((-4.2,-2.1,8.15),(2.1,4.2,8.15)):bed(LOT,x0,x1,z)
+    cur[:]=['',np.eye(3),np.zeros(3)]
+    for k in range(150):   # daisies in the grass
+        x,z=SIDE*rnd.uniform(IN+1.5,BK-1.2),rnd.uniform(-HALF+1,HALF-1)
+        if sin(x*.7)+sin(z*.6)>.7 and LAND.contains(Point(x,z)) and not clear.contains(Point(x,z)):flower(x,z,rnd.uniform(.08,.14),'flowW',.03)
+WALLB=False
+GROUND=dict(desert=desert,meadow=meadow,lawn=churchyard);GROUND[Q['ground']]()
 # lights, letter box, cars, and what a walker meets
 LAMPS=[];LAMPH={LOT:Q['lamps']};x_,z_=SIDE*(IN-.55),SIDE*(PTH-1.35);B('white',.09,1.05,.09,(x_,.52,z_));B(Q['letter'],.48,.24,.22,(x_,1.16,z_));SOL.append(['c',x_,z_,.2])
 for t in np.linspace(.18,.85,3):   # small lamps along the path
