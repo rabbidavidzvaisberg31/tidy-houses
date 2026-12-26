@@ -58,7 +58,9 @@ for i in range(n):
             for k in range(3):r=q*.040;yy=y0-Z*.19+k*q*.13;D.rectangle([X-r,yy-r,X+r,yy+r],fill=hx(('#34343a','#b8944e','#34343a')[k]))
 save('wvngo','Gold drops and squares','Wallpaper',arr(im)*grain(),gf(0*x,1),.80+0*x,1.10,None,2)
 # ---------- rugs
-im,D=rug('#e4dcc6') if 'rug' in globals() else new(hx('#e4dcc6'))
+def rug(c):
+    im=Image.new('RGB',(2400,1600),hx(c));return im,ImageDraw.Draw(im)
+im,D=rug('#e4dcc6')
 def bx(a,b,c,d,f):D.rectangle([a,b,c,d],fill=hx(f))
 bx(0,0,2399,1599,'#2a2a2f');bx(60,60,2339,1539,'#e4dcc6')
 s_=40

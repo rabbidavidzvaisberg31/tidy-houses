@@ -56,7 +56,7 @@ def stair(g,q,ya,yb,room=None):   # g(room, material) gives the mesh to add to
             for k,l in m.p.items():
                 for P,F,U,C,N in l:N=K.smooth(P,F) if N is None else np.asarray(N);g(r,nm(mt)).p.setdefault(nm(k),[]).append((np.asarray(P)*[-1,1,1]+[c,0,0],np.asarray(F)[:,::-1],U,C,N*[-1,1,1]))
         return
-    CAP=q.get('cap',3.0);n=q['n'];x0,x1,z0,z1=q['x0'],q['x1'],q['z0'],q['z1'];L=z1-z0;ri=(yb-ya)/(n+1);td=L/n;main=(q['b']==9 or bool(q.get('sq'))) and not q.get('rail');wd=x1-x0;xc=(x0+x1)/2
+    CAP=q.get('cap',3.0);n=q['n'];x0,x1,z0,z1=q['x0'],q['x1'],q['z0'],q['z1'];L=z1-z0;ri=(yb-ya)/(n+1);td=L/n;main=(q['b']==9 or bool(q.get('sq')) or bool(q.get('main'))) and not q.get('rail');wd=x1-x0;xc=(x0+x1)/2
     zt=lambda k:z1-td*(k+.5);w=g(q['a'],'white');o=g(q['a'],'walnut' if main else 'oak');fr=q.get('frame','oak');of=g(q['a'],fr) if not main else o   # frame: what the sides and the rails are made of
     for k in range(n):
         y=ya+ri*(k+1);bx(o,'walnut' if main else 'oak',wd-.02,.032,td+.03,(xc,y-.016,zt(k)+.012),r=.007,seg=.4)

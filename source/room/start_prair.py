@@ -62,3 +62,4 @@ for r in('living','dining','study','main','two','landing','hall','sun'):S[r+'.4'
 S['ext.0']=['paint','#dcc79c'];S['ext.1']=['rombr',None];S['ext.2']=['prtil','#8f4a34'];S['ext.3']=['rombr',None];S['ext.4']=['paint','#5a3d2a']
 [r.append(1) for r in L if r[1] in('no_bul','pr_bul')]   # lit where little daylight comes
 json.dump(dict(i=L,s=S,l=dict(t=.3,b=0,w=0,k=1),settle=True),open('site/start_prair.json','w'));C={e['id'] for e in json.load(open('site/catalog.json'))};K_=json.load(open('site/mats.json'));print(len(L),{x[1] for x in L}-C,{v[0] for v in S.values()}-set(K_)-{'paint'})
+# doors: python3 doorset.py prair (run after this script)

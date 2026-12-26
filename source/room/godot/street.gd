@@ -92,6 +92,7 @@ func _groups(R, at, gl, gr, dz, sk, u0, S, taken):
 			elif g.t == "plane": mt.set_shader_parameter("kind", 0); _finish(mt, look.get(g.h, {}).get(g.k, FIXED.get(g.k, ["paint", "#f1efe9"])))
 			else:
 				var c = M._v(COL.get(g.m, [0.7, 0.69, 0.66]))
+				if g.m.begins_with("#"): var hc = Color(g.m).srgb_to_linear(); c = Vector3(hc.r, hc.g, hc.b) * 0.92
 				if g.k != "": var f = look.get(g.h, {}).get(g.k, ["paint", "#f1efe9"]); var tc = Color(f[1] if f[1] != null else "#b08a6a").srgb_to_linear(); c = Vector3(tc.r, tc.g, tc.b) * 0.92
 				mt.set_shader_parameter("kind", 4 if g.h == "show" and g.k == "" else 6 if g.m == "granr" else 1); mt.set_shader_parameter("col", c)
 				if g.m in ["skin", "trenc"]: _finish(mt, look.get(g.h, {}).get(g.k, ["paint", "#f1efe9"]))

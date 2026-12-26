@@ -29,7 +29,7 @@ t=a('gr_rnd',-2.1,-7.75);[a('gr_win',-2.1+.80*math.sin(math.radians(q)),-7.75+.8
 # furnace room, washroom, laundry
 a('boilr',2.9,-9.88);a('wheat1',3.75,-9.95);a('wsoft',4.55,-9.95);a('epanl',2.2,-8.1,1.5,D,wl=2);a('smokd',3.0,-9.0,CK);a('coals',1.4,-8.45,yaw=D);a('gr_lan',4.6,-8.5)
 a('gr_toi',2.36,-7.69);t=a('gr_wst',2.76,-6.05,yaw=E);a('gr_pgl',3.0,-6.05,1.62,E,wl=3);a('towbar',1.02,-7.35,1.25,W,wl=1);a('bmat',2.1,-6.3,yaw=W);a('gr_hal',2.0,-6.6,CK);a('tp',1.3,-7.75)
-a('washer',4.42,-7.62);a('dryer',3.70,-7.62) if 0 else a('dryer',4.55,-5.56,yaw=D);a('gr_irn',4.42,-7.65,.87);a('gr_bas',4.55,-5.56,.87);a('dryrk',3.47,-5.75,yaw=W);a('gr_hal',4.0,-6.6,CK)
+a('washer',4.55,-6.72,yaw=E);a('dryer',3.70,-7.62) if 0 else a('dryer',4.55,-5.56,yaw=D);a('gr_irn',4.55,-6.72,.87);a('gr_bas',4.55,-5.56,.87);a('dryrk',3.47,-5.75,yaw=W);a('gr_hal',4.0,-6.6,CK)
 # upstairs hall
 a('gr_roc',-.55,4.35,U,155,t=BK);a('gr_cdl',.55,4.72,U);on(len(L),0,.70,0,'gr_lan');b=a('gr_blk',-1.24,1.0,U,W,t=SL);on(b,0,.58,0,'ct_quil');a('gr_sam',-1.5,1.0,U+1.6,W,wl=1);a('rughk5',-.45,-.6,U,W);t=a('gr_pie',-.0,-4.80,U) if 0 else a('gr_chs',.85,-4.77,U,N);on(t,0,1.15,0,'gr_lam');a('gr_hal',0,3.6,C1-PC);a('gr_hal',-.55,-3.4,C1);a('rughk1',-.3,3.7,U);a('gr_sco',-1.5,-2.45,U+1.7,W,wl=1)
 # main bedroom
@@ -55,3 +55,4 @@ P('hall','#e3dcc0');P('parlor',['wlaur',None]);P('music','#b9c3a2');P('dining',[
 S['ext.0']=['clap','#f4f2ec'];S['ext.1']=['paint','#24392e'];S['ext.2']=['shakes','#6f6a62'];S['ext.3']=['ashlar',None];S['ext.4']=['paint','#f6f3ea']
 [r.append(1) for r in L if r[1]=='gr_hal' and (round(r[3][0],2),round(r[3][2],2)) in((2.0,-6.6),(2.9,-.06),(2.9,-1.1))]   # lit where no daylight comes
 json.dump(dict(i=L,s=S,l=dict(t=.3,b=0,w=0,k=1),settle=True),open('site/start_greek.json','w'));C={e['id'] for e in json.load(open('site/catalog.json'))};K_=json.load(open('site/mats.json'));print(len(L),{x[1] for x in L}-C,{v[0] for v in S.values()}-set(K_)-{'paint'})
+# doors: python3 doorset.py greek (run after this script)

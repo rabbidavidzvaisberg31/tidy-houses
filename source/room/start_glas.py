@@ -59,3 +59,4 @@ P('hall','#e2dccb');P('drawing',['wrose',None]);P('dining','#6f6a78');S['dining.
 S['ext.0']=['harl','#d6d3ca'];S['ext.1']=['paint','#5a3f58'];S['ext.2']=['rslate','#6b7078'];S['ext.3']=['ashlar',None];S['ext.4']=['paint','#e0dbcf']
 [r.append(1) for r in L if r[1]=='gw_bul']   # lit where no daylight comes
 json.dump(dict(i=L,s=S,l=dict(t=.3,b=0,w=0,k=1),settle=True),open('site/start_glas.json','w'));C={e['id'] for e in json.load(open('site/catalog.json'))};K_=json.load(open('site/mats.json'));print(len(L),{x[1] for x in L}-C,{v[0] for v in S.values()}-set(K_)-{'paint'})
+# doors: python3 doorset.py glas (run after this script)

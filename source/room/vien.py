@@ -2,7 +2,7 @@
 import numpy as np,make as K,vic
 from math import pi
 from ext import *
-OAK=(.46,.33,.20);TIL=(.74,.75,.72);STO=(.52,.50,.46);G=0;EXT=18;BLOCKS=True;WOOD='oak';U=3.6;V=7.2;HA,HC=3.3,2.9;GY=-.45;RY=10.42
+OAK=(.46,.33,.20);TIL=(.74,.75,.72);STO=(.52,.50,.46);G=0;EXT=18;BLOCKS=True;WOOD='white';U=3.6;V=7.2;HA,HC=3.3,2.9;GY=-.45;RY=10.42
 R=lambda i,n,x0,x1,z0,z1,fc,yaw,y=G,h=HA:(i,n,x0,x1,z0,z1,fc,yaw,y,h)
 A,B_,C,D=-7.4,7.4,-5.3,5.3;L_,R_=-1.87,1.87
 AX=[2.85,4.65,6.45];W3=[(-c-.5,-c+.5) for c in AX[::-1]];E3=[(c-.5,c+.5) for c in AX]
@@ -89,7 +89,7 @@ def outside(g,wins,doors,glass):
             bar(w,c,hi+.03,at,.008,W,.06,.03)
             if lo>V:bar(w,c,lo-.045,at,.05,W+.16,.07,.14)
         elif not street:
-            for u in(a-.07,b+.07):bar(w,u,m,at,.012,.14,hi-lo+.28,.04,ST)
+            for u in(a-.07,b+.07):bar(w,u,m+.0675,at,.012,.14,hi-lo+.145,.04,ST)
             bar(w,c,hi+.07,at,.012,W,.14,.04,ST);bar(w,c,lo-.05,at,.045,W+.34,.09,.13,ST);[disc(br,'brass',u,hi+.07,at+.03,.035,.012,14) for u in() ]
     for w,a,b,lo,hi,at in doors:
         c=(a+b)/2;bar(w,c,-.021,at,-.07,b-a+.02,.05,.17)
@@ -97,7 +97,7 @@ def outside(g,wins,doors,glass):
     # iron posts and beam of the ground floor, with bolt heads
     z=ZF
     for x in(-7.32,-2.12,2.12,7.32,-1.16,1.16):
-        W=.30 if abs(x)>1.5 else .22;B(W,3.02,.12,(x,1.49,z+.055));B(W+.08,.22,.17,(x,.09,z+.07));B(W+.07,.12,.17,(x,2.94,z+.07));[B(.022,2.36,.012,(x+q*W*.24,1.55,z+.121)) for q in(-1,1)]
+        W=.30 if abs(x)>1.5 else .22;B(W,2.68,.12,(x,1.54,z+.055));B(W+.08,.22,.17,(x,.09,z+.07));B(W+.07,.12,.17,(x,2.94,z+.07));[B(.022,2.36,.012,(x+q*W*.24,1.55,z+.121)) for q in(-1,1)]
     for q in(-1,1):B(4.6,.46,.05,(q*4.65,.22,z+.02))
     B(2*X+.02,.36,.14,(0,3.18,z+.065));B(2*X+.10,.06,.22,(0,3.02,z+.09));B(2*X+.12,.09,.26,(0,3.40,z+.10));[disc(br,'brass',x,3.19,z+.135,.045,.022,8) for x in np.linspace(-7.3,7.3,27)]
     # one long iron balcony in front of the first floor

@@ -57,3 +57,4 @@ P('landing','#f7e7b8');P('main','#f9dcd2');S['main.0']=['paint','#8fc7c2'];P('mb
 S['ext.0']=['smooth','#f3b9a6'];S['ext.1']=['paint','#2f8f8c'];S['ext.2']=['concr','#c9c4ba'];S['ext.3']=['smooth','#8f86a8'];S['ext.4']=['paint','#f6e3a4']
 [r.append(1) for r in L if r[1]=='pm_bul']   # lit where no daylight comes
 json.dump(dict(i=L,s=S,l=dict(t=.3,b=0,w=0,k=1),settle=True),open('site/start_pomo.json','w'));C={e['id'] for e in json.load(open('site/catalog.json'))};K_=json.load(open('site/mats.json'));print(len(L),{x[1] for x in L}-C,{v[0] for v in S.values()}-set(K_)-{'paint'})
+# doors: python3 doorset.py pomo (run after this script)

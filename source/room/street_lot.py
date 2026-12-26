@@ -84,9 +84,16 @@ Q=LOTS[LOT];OFF=DRV-Q['dx'];Z0_=SIDE*OFF   # the lot runs along the road; the ho
 H=dict({LOT:(SIDE*Q['D'],Z0_,-SIDE*90,Q['n'])});GY[LOT]=Q['gy'];FRONT[LOT]=Q['front'];HALF=13.4;IN,BK=6.83,35.4
 LOTI=dict(yard=[-HALF-OFF+.4,HALF-OFF-.4,Q['D']-BK+.4,Q['D']-IN],fence=[-HALF-OFF+.8,HALF-OFF-.8,Q['D']-BK+.8,Q['D']-IN-.5,Q['px'],Q['dx'],2.0],bb=[min(e_[0] for e_ in Q['edge']),max(e_[1] for e_ in Q['edge']),min(e_[2] for e_ in Q['edge']),max(e_[3] for e_ in Q['edge']),Q['lab']]);at(LOT);d=pickle.load(open(S+f'ext_{LOT}.pkl','rb'))
 for p in d['planes']:plane(*p[:9],step=.07)
-for mt,P,N,F in d['trim']:verts(mt,P,N,F,{'ext':'ext.4','skin':'ext.0','trenc':'ext.1'}.get(mt,''))
+for mt,P,N,F,C_ in d['trim']:
+    if C_ is None:verts(mt,P,N,F,{'ext':'ext.4','skin':'ext.0','trenc':'ext.1'}.get(mt,''));continue
+    P,N,F=map(np.asarray,(P,N,F));c_=np.asarray(C_,float)[:,:3][F].mean(1);k_=min(7,len(np.unique((c_*12).round(),axis=0)));lb,ct=cv2.kmeans(c_.astype('f4'),k_,None,(3,40,1e-4),4,cv2.KMEANS_PP_CENTERS)[1:]   # painted ornament: a few flat colors
+    for j in range(k_):
+        u_,v_=np.unique(F[lb[:,0]==j],return_inverse=True)
+        if len(u_):verts('#%02x%02x%02x'%tuple(int(round(v*255)) for v in np.clip(ct[j],0,1)),P[u_],N[u_],v_.reshape(-1,3))
 for g in d['glass']:wpane(*[int(g[0]),*map(float,g[1:])])
-for w,a,b,lo,hi,z in d['xd']:leaf(w,a,b,lo,hi,z,glass=b-a>1.3)
+_CAT={e['id']:e for e in json.load(open('site/catalog.json'))};_DR=[r for r in json.load(open(f'site/start_{LOT}.json'))['i'] if r[1].startswith('dr')]
+for w,a,b,lo,hi,z in d['xd']:   # each front door in the kind and color of the one that hangs there
+    r_=next((r for r in _DR if abs(r[3][0 if w in(0,2) else 2]-(a+b)/2)<.35 and abs(r[3][2 if w in(0,2) else 0]-z)<.45 and abs(r[3][1]-lo)<.5),None);leaf(w,a,b,lo,hi,z,(r_[2] or _CAT[r_[1]].get('t',['#8a6446'])[0]) if r_ else 'doorw',glass=r_[1][:5] in('drgla','drvnd','drsho') if r_ else b-a>1.3)
 for w,a,b,lo,hi,z in d['xw']:frame(w,a,b,lo,hi,z,.13)
 # ---------- the land
 wob=lambda t,k:.55*sin(t*.55+k)+.35*sin(t*1.27+2.1*k)+.18*sin(t*2.9+k*3.3)

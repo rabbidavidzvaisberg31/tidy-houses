@@ -40,3 +40,4 @@ P('living','#efe0b8');S['living.0']=['wmagn',None];P('bed','#a9c6c0');S['bed.3']
 S['ext.0']=['clap','#e8b95a'];S['ext.1']=['paint','#2f6f73'];S['ext.2']=['tinrf','#b9c1c4'];S['ext.3']=['brick',None];S['ext.4']=['fscale','#c9604a']
 [r.append(1) for r in L if r[1]=='no_bul']   # lit where no daylight comes
 json.dump(dict(i=L,s=S,l=dict(t=.3,b=0,w=0,k=1),settle=True),open('site/start_shot.json','w'));C={e['id'] for e in json.load(open('site/catalog.json'))};K_=json.load(open('site/mats.json'));print(len(L),{x[1] for x in L}-C,{v[0] for v in S.values()}-set(K_)-{'paint'})
+# doors: python3 doorset.py shot (run after this script)

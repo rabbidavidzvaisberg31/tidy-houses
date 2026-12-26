@@ -81,10 +81,14 @@ def frame(w,a,b,lo,hi,at_,dp,mat='ext',key='ext.4'):   # boards lining an openin
     for y in(lo-.012,hi+.012):f((a+b)/2,y,b-a,.034)
 def leaf(w,a,b,lo,hi,at_,mat='doorw',glass=False):   # a front door with panels
     q=1 if w>1 else -1;c=(a+b)/2;W=b-a;pt=lambda s,y,o:(s,y,at_+q*o) if w in(0,2) else (at_+q*o,y,s);bx=lambda s,y,ww,hh,d,o,m=mat:B(m,*((ww,hh,d) if w in(0,2) else (d,hh,ww)),pt(s,y,o),div=.7)
-    bx(c,(lo+hi)/2,W+.03,hi-lo+.02,.05,-.10);frame(w,a,b,lo,hi,at_,.17);bx(c,lo+.012,W+.02,.03,.24,-.055,'stonec' if mat=='doorw' else mat)
+    bx(c,(lo+hi)/2,W+.03,hi-lo+.02,.05,-.10);frame(w,a,b,lo,hi,at_,.17);bx(c,lo+.012,W+.02,.03,.24,-.055,'stonec' if mat!='white' else mat)
+    if W>1.3:bx(c,(lo+hi)/2,.014,hi-lo-.02,.012,-.073,'black')
     for i in(-1,1):
         for y0,y1 in((.12,.40),(.45,.92)):
-            y0=lo+(hi-lo)*y0;y1=lo+(hi-lo)*y1;bx(c+i*W*.22,(y0+y1)/2,W*.32,y1-y0,.02,-.07);bx(c+i*W*.22,(y0+y1)/2,W*.25,y1-y0-.09,.02,-.06)
+            y0=lo+(hi-lo)*y0;y1=lo+(hi-lo)*y1
+            if glass and y0>lo+.8:   # panes with thin bars
+                u=c+i*W*.23;g=W*.36;wpane(w,u-g/2,u+g/2,y0,y1,at_-q*.066);n=1 if g<.36 else 2;[bx(u+g*(k/n-.5) if n>1 else u,(y0+y1)/2,.018,y1-y0,.02,-.062) for k in range(1,max(n,2)) ];[bx(u,y0+(y1-y0)*k/4,g,.018,.02,-.062) for k in(1,2,3)];continue
+            bx(c+i*W*.22,(y0+y1)/2,W*.32,y1-y0,.02,-.07);bx(c+i*W*.22,(y0+y1)/2,W*.25,y1-y0-.09,.02,-.06)
     bx(b-.09,lo+1.0,.03,.16,.05,-.05,'brass')
 def garage(d,w,a,b,lo,hi,z):   # behind a garage door: the room itself, for when it stands open
     frame(w,a,b,lo,hi,z,.14);x0,x1,z0,z1,y,H_=next(q for q in d['rooms'] if q[0]=='garage')[2:8];t=y+H_
