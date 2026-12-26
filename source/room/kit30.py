@@ -214,7 +214,11 @@ def gwcot():   # child's cot
     for b in(-1,1):bx0(m,E,w-.04,.62,.016,0,.26,b*l/2,C);[rose0(m,x,.66+.05*(x==0),b*l/2+.010,.040) for x in(-.13,0,.13)] if b>0 else [ (lambda o:m.merge(o,(x,.66,b*l/2-.010),ry=pi))((lambda o:(rose0(o,0,0,0,.04),o)[1])(M())) for x in(-.13,0,.13)]
     BW(m,'linen',w-.05,.12,l-.05,(0,.36,0),r=.04,seg=.08);cush(m,w-.06,.05,l*.60,(0,.445,l*.16),'cotton',puff=.015);cush(m,w*.6,.08,.24,(0,.46,-l/2+.18),'linen',puff=.03);return m
 # ---------- fire
-def flames0(m,x,y,z,w=.30):[S(m,'glow',.030+.008*(i%2),(x+(i-2)*w/5,y+.045+.022*(i%2),z+.012*((i*7)%3-1)),(1,.50+.10*(i%2),.16),sy=2.0+.5*(i%2),n=12) for i in range(5)];[S(m,'matte',.040,(x+(i-2.5)*w/6,y,z+.03*((i*5)%3-1)),(.10,.07,.06),sy=.8,n=9) for i in range(6)];[S(m,'glow',.018,(x+(i-1.5)*w/5,y+.015,z+.05),(1,.36,.10),n=8) for i in range(4)]
+def flames0(m,x,y,z,w=.30):   # tongues of fire that taper and lean, over dark coals
+    for i,(u,h,l,q) in enumerate(((-.40,.105,.010,1),(-.23,.165,-.018,-1),(-.06,.215,.016,1),(.11,.180,-.012,-1),(.27,.150,.020,1),(.41,.090,-.010,-1),(-.15,.110,.012,-1),(.19,.120,-.014,1))):
+        f=w*1.1;a=x+u*f;b=z+.022*q;r=.30*w/2.9;T_=[(a,y-.01,b),(a-l*.6,y+h*.22,b),(a+l*.5,y+h*.50,b-.004),(a+l*1.5,y+h*.78,b),(a+l*1.1,y+h,b)]
+        limb(m,'glow',T_,[r*1.1,r*1.45,r*1.05,r*.50,.002],None,(1,.40+.10*(i%3),.10+.03*(i%2)),k=4,n=8,sq=2);limb(m,'glow',[(p,y+(v-y)*.62,c+.010*q) for p,v,c in T_],[r*.6,r*.85,r*.6,r*.28,.002],None,(1,.78,.32),k=3,n=7,sq=2)
+    [S(m,'matte',.040,(x+(i-2.5)*w/6,y,z+.03*((i*5)%3-1)),(.10,.07,.06),sy=.8,n=9) for i in range(6)];[S(m,'glow',.018,(x+(i-1.5)*w/5,y+.015,z+.05),(1,.36,.10),n=8) for i in range(4)]
 def gwfir():   # white fireplace: a great plain front, five small squares of colored glass, a wide shelf
     m=M();E='enamel';C=(1,1,1);W,H,D=1.75,1.42,.34;w,h=.62,.66;z=D/2-.02
     [bx0(m,E,(W-w)/2-.12,H-.04,D-.04,s*(W+w+.24)/4,0,-.02,C) for s in(-1,1)];bx0(m,E,w+.25,H-h-.14,D-.04,0,h+.10,-.02,C);[bx0(m,'gloss',.115,h+.10,.03,s*(w/2+.058),0,z-.045,(.36,.36,.42)) for s in(-1,1)];bx0(m,'gloss',w+.23,.10,.03,0,h,z-.045,(.36,.36,.42))

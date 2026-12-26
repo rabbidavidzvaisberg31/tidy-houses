@@ -41,6 +41,11 @@ LOTS=dict(
   low=[(-1.8,-.80,5.95,6.42,-.45,7.),(.80,1.8,5.95,6.42,-.45,7.),(1.87,2.11,-8.45,-6.1,0,.6),(6.76,7.0,-8.45,-6.1,0,.6),(-1.38,-1.26,7.03,7.15,0,2.4),(1.26,1.38,7.03,7.15,0,2.4)],
   path=[(0,8.1),(0,6.9)],back=[(4.2,-9.9),(4.2,-8.4),(4.2,-6.4)],wstep=[(-1.6,1.6,7.7,8.5),(2.9,5.5,-9.4,-8.6)],edge=[(-9.05,9.05,-6.15,6.15),(-1.8,1.8,6.1,7.8),(1.8,7.05,-8.65,-6.1)],
   lamps=[(-1.02,6.7,2.0,.6),(1.02,6.7,2.0,.6),(4.2,-6.5,2.4,.6)],park=[('car_classic',11.1,.6,'#5f7f78',pi*0,.0)],court=(-6.4,6.8,-14.6,-9.9)),
+ shot=dict(n='New Orleans shotgun house',D=19.0,gy=.75,dx=7.2,px=-1.85,front=(-1.85,9.55),drive=(1.2,1.4),ground='lawn',yard='shot',lab=7.2,letter='mterra',
+  body=[(-2.82,2.82,-8.22,6.62)],flat=[(-2.82,2.82,6.5,8.55),(-2.82,2.82,-10.25,-8.1)],step=[(-2.5,-1.2,8.5,9.42,-.02,-.75),(-2.45,-.5,-11.12,-10.2,-.75,-.02)],
+  low=[(-1.12,2.74,8.26,8.46,0,1.),(2.5,2.74,6.6,8.4,0,1.),(-2.74,-2.5,6.6,8.4,0,1.),(-.4,2.66,-10.18,-9.98,0,1.),(2.5,2.74,-10.1,-8.2,0,1.),(-2.74,-2.5,-10.1,-8.2,0,1.),(-2.70,-2.52,8.5,9.6,-.75,.4),(-1.20,-1.04,8.5,9.6,-.75,.4)],
+  path=[(-1.85,8.9),(-1.85,7.2)],back=[(-1.8,-11.8),(-1.8,-10.4),(-1.8,-8.8)],wstep=[(-2.6,-1.1,8.5,9.6),(-2.6,-.4,-11.3,-10.2)],edge=[(-2.86,2.86,-10.3,8.6)],
+  lamps=[(-1.05,6.85,2.1,.6),(-1.8,-8.4,2.3,.5)],park=[('car_classic',7.2,1.6,'#7fa9a4',pi*0,.0)],court=(-9.8,-5.0,-8.6,-3.2)),
  pomo=dict(n='Postmodern house',D=18.5,gy=.45,dx=10.4,px=0,front=(0,6.35),drive=(-1.5,1.4),ground='lawn',yard='pomo',lab=9.6,letter='mterra',
   body=[(-7.42,7.42,-4.82,3.82),(1.82,7.42,-7.22,-4.8)],flat=[(-2.3,2.3,3.7,5.7),(-7.34,1.8,-7.3,-4.7)],step=[(-1.2,1.2,5.65,6.3,-.02,-.45),(-1.8,1.3,-7.95,-7.25,-.45,-.02)],
   low=[(x-.38,x+.38,4.90,5.66,0,3.) for x in(-1.78,1.78)]+[(-7.36,-2.0,-7.32,-7.06,0,.5),(1.3,1.8,-7.32,-6.94,0,.6)],
@@ -494,7 +499,54 @@ def pomoyard():
     cur[:]=['',np.eye(3),np.zeros(3)];x0,x1,z0,z1=Q['court'];nx,nz=8,4;dx,dz=(x1-x0)/nx,(z1-z0)/nz;flat('walk',quad_(x0,x1,z0,z1),.04);at(LOT);[B('trenc' if j%2 else 'ext',dx-.012,.03,dz-.012,(x0+dx*(i+.5),-Q['gy']+.045,z0+dz*(j+.5)),div=.7,key='ext.1' if j%2 else 'ext.4') for i in range(nx) for j in range(nz) if (i+j)%2];cur[:]=['',np.eye(3),np.zeros(3)];CT=quad_(*Q['court']).buffer(.8);tst=lambda f:lambda x,z:f(x,z) and not CT.contains(Point(x,z))
     for a,z in place(2,2.0,28.0,33.5,test=tst(lambda x,z:True)):tree(a,z,7.0,'leafA',1.05)
     for a,z in place(1,2.0,9.2,12.5,test=tst(lambda x,z:SIDE*(z-Z0_)<-7)):tree(a,z,5.6,'leafP',.9)
-GROUND=dict(desert=desert,meadow=meadow,lawn=churchyard,mountain=mountain,school=schoolyard,mill=millyard,barca=patioyard,deco=decoyard,greek=greekyard,glas=glasyard,pomo=pomoyard);GROUND[Q.get('yard',Q['ground'])]()
+def shotyard():
+    # a black iron fence with spear points and a row of rings, crepe myrtles, banana plants against the wall, a brick-edged court under a big oak
+    cur[:]=['',np.eye(3),np.zeros(3)];x=SIDE*(IN+.62);y0=PTHL.intersection(LineString([(x,-HALF),(x,HALF)])).y;gaps=sorted([(y0-1.05,y0+1.05),(SIDE*DRV-1.8,SIDE*DRV+1.8)]);ends=[-HALF+1.0,*[v for q in gaps for v in q],HALF-1.0];P=[];N=[];F=[]
+    def spear(z,h,r=.0085):
+        k=len(P);c=[(-r,-r),(r,-r),(r,r),(-r,r)]
+        for y,q in((.05,1),(h-.10,1),(h-.095,2.3),(h,.05)):
+            for a,b in c:P.append([x+a*q,y,z+b*q]);N.append([np.sign(a),.2,np.sign(b)])
+        for i in range(3):
+            for j in range(4):a_=k+4*i+j;b_=k+4*i+(j+1)%4;F.extend([[a_,b_,b_+4],[a_,b_+4,a_+4]])
+    def loop_(z,y,R,r=.006):
+        k=len(P);n=10
+        for i in range(n):
+            a=2*pi*i/n
+            for u,v in((r,0),(-r,0),(0,r)):P.append([x+u,y+(R+v)*np.sin(a),z+(R+v)*np.cos(a)]);N.append([np.sign(u),np.sin(a)*(v>0),np.cos(a)*(v>0)])
+        for i in range(n):
+            for j in range(3):a_=k+3*i+j;b_=k+3*i+(j+1)%3;c_=k+3*((i+1)%n)+(j+1)%3;d_=k+3*((i+1)%n)+j;F.extend([[a_,b_,c_],[a_,c_,d_]])
+    for a,b in zip(ends[::2],ends[1::2]):
+        if b-a<.7:continue
+        n=max(1,round((b-a)/2.2));l=(b-a)/n
+        for i in range(n+1):
+            z=a+l*i;big=(i==0 and a>-HALF+1.1) or (i==n and b<HALF-1.1);w=.13 if big else .055;h=1.32 if big else 1.08;B('black',w,h,w,(x,h/2-.02,z));SOL.append(['c',float(x),float(z),.18]);cyl('black',[(x,h-.03,z,w*.75),(x,h+.02,z,w*.75),(x,h+.05,z,w*.35),(x,h+.11,z,w*.62),(x,h+.17,z,w*.40),(x,h+.23,z,.004)],10,local=False,h='')
+        for i in range(n):
+            for y in(.16,.72,.90):B('black',.026,.026,l-.04,(x,y,a+l*(i+.5)),div=.7)
+            m=round((l-.1)/.115)
+            for j in range(m):
+                z=a+l*i+.05+(l-.10)*(j+.5)/m;spear(z,1.06)
+                if j<m-1:loop_(z+(l-.10)/m/2,.81,.046)
+            for j in range(4):SOL.append(['c',float(x),float(a+l*(i+(j+.5)/4)),.22])
+    Pn,Nn,Fn=np.array(P,float),np.array(N,float),np.array(F);e=np.cross(Pn[Fn[:,1]]-Pn[Fn[:,0]],Pn[Fn[:,2]]-Pn[Fn[:,0]]);Fn=np.where(((e*Nn[Fn].mean(1)).sum(1)<0)[:,None],Fn[:,::-1],Fn);verts('black',Pn,Nn/np.linalg.norm(Nn,axis=1,keepdims=True),Fn,'',local=False,h='')
+    def banana(lx,lz,k=1.,n=9):   # wide arching leaves from a green stem
+        g_=w2(lx,lz);cyl('cactus',[(g_[0],-.05,g_[1],.10*k),(g_[0],.7*k,g_[1],.075*k),(g_[0],1.35*k,g_[1],.05*k)],8,local=False,h='');SOL.append(['c',float(g_[0]),float(g_[1]),.2]);P=[];N=[];F=[];T_=[]
+        for i in range(n):
+            a=i*2.4+rnd.uniform(-.2,.2);el=1.35-.09*i;L_=(1.25+.35*rnd.uniform())*k;c=np.array([cos(a),0,sin(a)]);s_=np.array([-sin(a),0,cos(a)]);p=np.array([g_[0],(1.32-.05*i)*k,g_[1]]);m=9;b=len(P);d=el
+            for j in range(m):
+                t=j/(m-1);w=.21*k*np.sin(pi*min(1,t*.93+.05))**.55*(t>.10)+.012;up=np.array([0,1.,0])*cos(d)-c*sin(d)
+                for v in(-1,0,1):P.append(p+s_*v*w+up*abs(v)*w*.30);N.append(up-s_*v*.3);T_.append(.62+.25*(v==0)+.1*t)
+                p=p+(c*cos(d)+np.array([0,1,0])*sin(d))*L_/(m-1);d-=.255
+            for j in range(m-1):
+                for q in(0,1):u=b+3*j+q;F+=[[u,u+1,u+4],[u,u+4,u+3]]
+        P,N,F,T_=np.array(P),np.array(N),np.array(F),np.array(T_);N/=np.linalg.norm(N,axis=1,keepdims=True);e=np.cross(P[F[:,1]]-P[F[:,0]],P[F[:,2]]-P[F[:,0]]);F=np.where(((e*N[F[:,0]]).sum(1)<0)[:,None],F[:,::-1],F);tris('cactus',P+N*.002,N,F,T_);tris('cactus',P-N*.002,-N,F[:,::-1],T_*.8)
+    for lx,lz,k in((-4.35,3.4,1.0),(-4.1,2.4,.8),(-4.35,-6.9,1.05),(-4.1,-7.8,.8),(4.35,-6.3,1.),(4.1,-7.2,.8)):banana(lx,lz,k)
+    at(LOT);bed(LOT,-.9,2.7,9.15,kinds=('leafF','leafB','leafF'));cur[:]=['',np.eye(3),np.zeros(3)];q=quad_(*Q['court']);flat('walk',q,.04);x0,x1,z0,z1=Q['court'];at(LOT)
+    for a,b,c,d in((x0,z0,x1,z0),(x0,z1,x1,z1),(x0,z0,x0,z1),(x1,z0,x1,z1)):n=round(np.hypot(c-a,d-b)/.24);[B('brickt',.225 if a!=c else .10,.09,.10 if a!=c else .225,(a+(c-a)*(i+.5)/n,-Q['gy']+.035,b+(d-b)*(i+.5)/n)) for i in range(n)]
+    cur[:]=['',np.eye(3),np.zeros(3)];CT=q.buffer(.8);tst=lambda f:lambda x,z:f(x,z) and not CT.contains(Point(x,z))
+    for a,z in place(2,1.8,9.4,13.5,test=tst(lambda x,z:SIDE*(z-Z0_)<-4.5)):tree(a,z,5.2,'leafP',.85)
+    for a,z in place(1,2.6,28.5,32.5,test=tst(lambda x,z:SIDE*(z-Z0_)<0)):tree(a,z,9.4,'leafA',1.45)
+    for a,z in place(1,2.0,27,33,test=tst(lambda x,z:SIDE*(z-Z0_)>2)):tree(a,z,7.0,'leafA',1.05)
+GROUND=dict(desert=desert,meadow=meadow,lawn=churchyard,mountain=mountain,school=schoolyard,mill=millyard,barca=patioyard,deco=decoyard,greek=greekyard,glas=glasyard,pomo=pomoyard,shot=shotyard);GROUND[Q.get('yard',Q['ground'])]()
 # lights, letter box, cars, and what a walker meets
 LAMPS=[];LAMPH={LOT:Q['lamps']};x_,z_=SIDE*(IN-.55),SIDE*(PTH-1.35);B('white',.09,1.05,.09,(x_,.52,z_));B(Q['letter'],.48,.24,.22,(x_,1.16,z_));SOL.append(['c',x_,z_,.2])
 for t in np.linspace(.18,.85,3):   # small lamps along the path
