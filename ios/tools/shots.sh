@@ -14,4 +14,5 @@ one(){ D=$(pick "$2"); [ -z "$D" ] && { echo "no $2" >> $O/log.txt; return 1; }
     grep "house:\|gamecenter" $O/$1_$h.err | grep -v READY | cut -c1-10,50- | grep -v ' at: ' | sort | uniq -c | sort -rn | head -10 | cut -c1-260 >> $O/log.txt
   done; xcrun simctl shutdown $D; }
 one iphone 'iPhone [0-9]+ Pro \(' 'craft beach street'; one ipad 'iPad (Pro|Air) 1[13]' 'vic villa'   # one at a time: they share one graphics chip
+for f in $(ls -t ~/Library/Logs/DiagnosticReports/*.ips 2>/dev/null | head -4); do head -c 1500 "$f" | tr '\n' ' ' | cut -c1-900 >> $O/crash.txt; echo >> $O/crash.txt; done
 rm -f $O/*.err $O/*.say; cat $O/log.txt; [ ! -f $O/failed ]

@@ -1,0 +1,14 @@
+name: Graphics probe
+on: {workflow_dispatch: {}, push: {branches: [main], paths: ['ios/tools/probe.*', '.github/workflows/probe.yml']}}
+permissions: {contents: write}
+jobs:
+  probe:
+    runs-on: macos-26
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - run: ios/tools/probe.sh out
+      - run: |
+          cd out; git init -q -b app-probe; git add -A
+          git -c user.name=build -c user.email=build@users.noreply.github.com commit -qm "Graphics probe for ${GITHUB_SHA::7}" --allow-empty
+          git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" app-probe
