@@ -12,4 +12,5 @@ for i in range(n):
         cx,l,cy=g.rand(),g.uniform(.12,.35),(i+g.uniform(.25,.75))/n;dx=(x-cx+.5)%1-.5;dy=y-cy-.0025*np.sin(dx*40+k);crack=np.maximum(crack,np.exp(-(dy/.0013)**2)*np.clip(1-(dx/l*2)**2,0,1))
 al=al*(1-.55*crack);al=al*(.42+.58*np.clip(h*1.35,0,1));al=np.where(np.abs(c)>=.93,.52+nz(1.4,.03),al)   # a pale line of chinking between two logs
 save('logs','Round logs','Outside',al,gf(h*4.2-crack*.35+gr*3,.8,mode='wrap'),.72+0*x,1.92,['#a9743f','#8a5a30','#c79a63','#6b4527','#d2b184','#7d6a55','#4c3626','#9a8f80'],5)
+M['pine']=dict(t='oak',rep=1.1,fab=0,c=[.82,.64,.44],r=1,m=0)   # round timbers indoors
 json.dump(M,open('site/mats.json','w'),separators=(',',':'));json.dump(L,open('site/finishes.json','w'),separators=(',',':'));print(len(L))

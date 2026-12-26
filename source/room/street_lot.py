@@ -124,10 +124,13 @@ def ocotillo(x,z,h_=2.6):
         a=i*2*pi/12+rnd.uniform(-.2,.2);l=rnd.uniform(.5,.95);hh=h_*rnd.uniform(.8,1.05);pts=[(x+cos(a)*l*t**1.3,hh*t-.03,z+sin(a)*l*t**1.3,.017*(1-.55*t)) for t in np.linspace(0,1,5)];cyl('ocot',pts,5,local=False,h='');p=pts[-1];leaves('leafC',(p[0],p[1]+.05,p[2]),(.03,.11,.03),7,.05,h='')
         for q in pts[1:4]:leaves('leafA',q[:3],(.05,.24,.05),6,.035,h='')
 def rock(x,z,r,y=0.,sq=.62,m='rock'):   # a boulder
-    n=9;P=[];k=rnd.uniform(0,9,3);a=rnd.uniform(0,pi)
+    n=9 if m!='granr' else 9+int(r*5);P=[];k=rnd.uniform(0,9,3);a=rnd.uniform(0,pi);cut=[]
+    if m=='granr':v_=rnd.normal(size=(11,3));v_/=np.linalg.norm(v_,axis=1,keepdims=True);cut=list(zip(v_,rnd.uniform(.66,.98,11)))
     for i in range(n+1):
         for j in range(2*n):
-            t=pi*i/n;p=2*pi*j/(2*n);q=np.array([sin(t)*cos(p),cos(t),sin(t)*sin(p)]);q=np.sign(q)*np.abs(q)**.82;f_=1+.16*sin(q[0]*3.1+k[0])+.13*sin(q[2]*4.3+k[1])+.10*sin(q[1]*5+k[2]);P.append(q*r*f_*[1.15,sq,.9])
+            t=pi*i/n;p=2*pi*j/(2*n);q=np.array([sin(t)*cos(p),cos(t),sin(t)*sin(p)]);q=np.sign(q)*np.abs(q)**.82;f_=1+.16*sin(q[0]*3.1+k[0])+.13*sin(q[2]*4.3+k[1])+.10*sin(q[1]*5+k[2])
+            if cut:e_=q/np.linalg.norm(q);f_=min([1.12]+[d_/(e_@v_) for v_,d_ in cut if e_@v_>.2])/np.linalg.norm(q)*(1+.025*sin(e_[0]*13+k[0])+.02*sin(e_[1]*17+k[1]))
+            P.append(q*r*f_*[1.15,sq,.9])
     P=np.array(P)@rot(a*180/pi).T+[x,y+r*sq*.45,z];F=[]
     for i in range(n):
         for j in range(2*n):b=i*2*n+j;c=i*2*n+(j+1)%(2*n);F+=[[b,c+2*n,b+2*n],[b,c,c+2*n]]
@@ -219,13 +222,14 @@ def churchyard():
         x,z=SIDE*rnd.uniform(IN+1.5,BK-1.2),rnd.uniform(-HALF+1,HALF-1)
         if sin(x*.7)+sin(z*.6)>.7 and LAND.contains(Point(x,z)) and not clear.contains(Point(x,z)):flower(x,z,rnd.uniform(.08,.14),'flowW',.03)
 def pine(x,z,hh=8.,R=None):   # a tall fir: rings of drooping branches, smaller and smaller
-    R=R or hh*.21;cyl('bark',[(x,-.4,z,.030*hh),(x,hh*.5,z,.016*hh),(x,hh*.99,z,.012)],8,local=False,h='');n=round(hh*1.5);P=[];N=[];F=[];T=[]
+    R=R or hh*.27;cyl('bark',[(x,-.4,z,.030*hh),(x,hh*.5,z,.015*hh),(x,hh*.93,z,.008)],8,local=False,h='');n=round(hh*2.0);P=[];N=[];F=[];T=[]
     for i in range(n):
-        t=i/(n-1);y=hh*(.12+.86*t);r=R*(1-t)**.85+.10;k=max(5,round(15*(1-t)+4));a0=rnd.uniform(0,6)
+        t=i/(n-1);y=hh*(.10+.87*t);r=R*(1-t)**.72+.13;k=max(4,round(11*(1-t)+4));a0=i*2.4
         for j in range(k):
-            a=a0+2*pi*j/k+rnd.uniform(-.15,.15);r_=r*rnd.uniform(.82,1.1);o=np.array([cos(a),0,sin(a)]);sd=np.array([-sin(a),0,cos(a)])*min(.62,r_*.52+.06);dr_=r_*rnd.uniform(.34,.52);c=np.array([x,y,z])
-            for f_,e_ in((0,.62),(.42,1.)):b=len(P);p0=c+o*r_*f_-[0,dr_*f_**1.4,0];p1=c+o*r_*e_-[0,dr_*e_**1.4,0];w=1. if f_ else .8;P+=[p0-sd*w,p0+sd*w,p1+sd*w*.75,p1-sd*w*.75];q_=o*.75+[0,.75,0];N+=[q_-sd*.5,q_+sd*.5,q_+sd*.4+o*.3,q_-sd*.4+o*.3];F+=[[b,b+1,b+2],[b,b+2,b+3]];T+=[rnd.uniform(.05,.55)+.35*f_]*4
-    verts('leafB',P,N,F,'',T,False,'');SOL.append(['c',x,z,.05*hh])
+            a=a0+2*pi*j/k+rnd.uniform(-.2,.2);r_=r*rnd.uniform(.80,1.12);o=np.array([cos(a),0,sin(a)]);w=r_*.36+.07;sd=np.array([-sin(a),0,cos(a)])*w;tl=rnd.uniform(-.25,.25);dr_=r_*(rnd.uniform(.40,.62)+.75*t*t);c=np.array([x,y+rnd.uniform(-.08,.08),z]);b=len(P);p1=c+o*r_-[0,dr_,0];u_=np.array([0,w*tl,0])
+            P+=[c-sd-u_,c+sd+u_,p1+sd+u_,p1-sd-u_];q_=o*.8+[0,.62,0];N+=[q_-sd/w*.4,q_+sd/w*.4,q_+sd/w*.3+o*.3,q_-sd/w*.3+o*.3];F+=[[b,b+1,b+2],[b,b+2,b+3]];v=rnd.uniform(.05,.6);T+=[v*.5,v*.5,v+.35,v+.35]
+    for a in(0,1.57):o=np.array([cos(a),0,sin(a)])*.17;b=len(P);c=np.array([x,hh*.90,z]);P+=[c-o,c+o,c+o+[0,.10*hh,0],c-o+[0,.10*hh,0]];N+=[[0,1,0]]*4;F+=[[b,b+1,b+2],[b,b+2,b+3]];T+=[.6]*4
+    verts('leafN',P,N,F,'',T,False,'');SOL.append(['c',x,z,.05*hh])
 def mountain():
     w=lambda u,v:(SIDE*u,SIDE*v)
     # the land itself, then the road laid over it
@@ -242,7 +246,7 @@ def mountain():
     while s_<L-.1:
         p=PTHL.interpolate(L-s_);s_+=.40
         if road.contains(p):continue
-        y=HY(p.x,p.y);B('stonec',.40,.10,1.15,(p.x+cos(an)*.18,y+.03,p.y+sin(an)*.18),ry=-an);cyl('cedarc',[(p.x-sin(an)*.62*-1,y+.02,p.y+cos(an)*.62*-1,.075),(p.x-sin(an)*.62,y+.02,p.y+cos(an)*.62,.075)],7,local=False,h='')
+        c_,q_=cos(an),sin(an);y=max(HY(p.x+c_*.36,p.y+q_*.36),HY(p.x,p.y))+.03;B('packed',.46,.40,1.14,(p.x+c_*.19,y-.20,p.y+q_*.19),ry=-an);cyl('cedarc',[(p.x+q_*.64,y-.03,p.y-c_*.64,.085),(p.x-q_*.64,y-.03,p.y+c_*.64,.085)],7,local=False,h='')
     # a low rail of logs where the road runs along the drop
     g_=[]
     for i in range(0,len(RD)):
@@ -266,7 +270,7 @@ def mountain():
         y=HY(x,z);rock(x,z,r,y-r*.22,.85 if r>1 else .7,'granr');a=rnd.uniform(0,6);q=(x+cos(a)*r,z+sin(a)*r)
         if not pv.buffer(r*.4).contains(Point(*q)):rock(*q,r*.45,HY(*q)-.05,.7,'granr')
         TK.append((x,z,r))
-    for u,v,h_ in((33.0,-6.2 if 0 else -8.0,8.6),(31.9,1.6,7.4),(34.3,.4,9.4),(33.7,12.1,8.0),(29.0,-11.6,8.4),(22.6,-11.9,7.2),(29.0,12.0,6.6),(9.2,-9.0,6.4),(14.6,8.6 if 0 else -2.2,4.6),(9.0,11.6,7.4),(13.2,11.6,6.4),(16.0,-12.3,6.8),(8.4,-12.0,5.2),(19.2,12.2,5.6),(34.4,-3.6 if 0 else 6.7,6.8)):
+    for u,v,h_ in((33.2,-11.7,8.6),(34.6,3.9,6.4),(34.8,.4,9.0),(33.7,12.1,8.0),(28.6,-12.5,8.0),(22.6,-11.9,7.2),(29.0,12.0,6.6),(9.2,-9.0,6.4),(14.6,8.6 if 0 else -2.2,4.6),(9.0,11.6,7.4),(13.2,11.6,6.4),(16.0,-12.3,6.8),(8.4,-12.0,5.2),(19.2,12.2,5.6),(34.4,-3.6 if 0 else 6.7,6.8)):
         x,z=w(u,v)
         if pv.buffer(1.0).contains(Point(x,z)) or g.buffer(1.1).contains(Point(x,z)):print('no room for a tree',u,v);continue
         on(x,z,pine,h_);TK.append((x,z,1.0))

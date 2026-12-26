@@ -235,6 +235,15 @@ func _room(d):
 		var am = ArrayMesh.new(); var C = PackedColorArray(); C.resize(P.size()); C.fill(Color.WHITE); if p.get("mat", "") == "stain": for j in N.size(): C[j] = Color(N[j].x, N[j].y, N[j].z); N[j] = Vector3.UP
 		var U = PackedVector2Array(); U.resize(P.size())
 		if p.get("mat", "white") in ["walnut", "oak", "brickt"]: for j in P.size(): var q = P[j]; var nn = N[j].abs(); U[j] = Vector2(q.x, q.z) if nn.y > 0.7 else Vector2(q.z, q.y) if nn.x > 0.7 else Vector2(q.x, q.y)
+		if p.get("mat", "") == "pine":   # round timbers: the grain runs along each log
+			for j in range(0, I.size(), 3):
+				var q = [P[I[j]], P[I[j + 1]], P[I[j + 2]]]; var dr = Vector3.ZERO
+				for e in 3:
+					var w = q[(e + 1) % 3] - q[e]
+					if w.length_squared() > dr.length_squared(): dr = w
+				dr = dr.normalized(); if dr.x + dr.y * 1.1 + dr.z * 1.2 < 0.0: dr = -dr
+				var e1 = dr.cross(Vector3.UP if absf(dr.y) < 0.8 else Vector3.RIGHT).normalized(); var e2 = dr.cross(e1)
+				for e in 3: U[I[j + e]] = Vector2(q[e].dot(e1) + q[e].dot(e2) * 0.8, q[e].dot(dr))
 		am.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, _arr(P, N, I, U, C)); raw.append([p, am])
 	var lms = []
 	for p in R.parts:
@@ -1133,7 +1142,7 @@ func _path(a, g, cap = 1500) -> Array:   # a way round the furniture from a to g
 			if _bump(p) > 0: free = false; break
 			o = p
 		if free: return [g]
-	var came = {Vector2i.ZERO: null}; var at = {Vector2i.ZERO: a}; var cost = {Vector2i.ZERO: 0.0}; var open = [[0.0, Vector2i.ZERO]]; var near = Vector2i.ZERO; var nd = 1e9; var seen = 0
+	var came = {Vector3i.ZERO: null}; var at = {Vector3i.ZERO: a}; var cost = {Vector3i.ZERO: 0.0}; var open = [[0.0, Vector3i.ZERO]]; var near = Vector3i.ZERO; var nd = 1e9; var seen = 0
 	while open.size() and seen < cap:
 		var k = open.pop_back()[1]; seen += 1; var p = at[k]
 		if not all:
@@ -1141,8 +1150,8 @@ func _path(a, g, cap = 1500) -> Array:   # a way round the furniture from a to g
 			if d < nd: nd = d; near = k
 			if d < S * 0.75: break
 		for m in [Vector2i(1, 0), Vector2i(-1, 0), Vector2i(0, 1), Vector2i(0, -1), Vector2i(1, 1), Vector2i(1, -1), Vector2i(-1, 1), Vector2i(-1, -1)]:
-			var c = k + m
-			if cost.has(c) and cost[c] <= cost[k] + m.length() * S + 0.001 and not (all and absf(at[c].y - p.y) > 0.5): continue
+			var c = Vector3i(k.x + m.x, k.y + m.y, roundi((p.y - 1.55) / 2.4) if all else 0)   # floors apart, so none hides another
+			if cost.has(c) and cost[c] <= cost[k] + m.length() * S + 0.001: continue
 			var o = Vector3(a.x + c.x * S, p.y, a.z + c.y * S); var f = _foot(o)
 			if f == null: continue
 			o.y = f + 1.55
@@ -1151,7 +1160,7 @@ func _path(a, g, cap = 1500) -> Array:   # a way round the furniture from a to g
 			open.insert(open.bsearch_custom([h, c], func(x, y): return x[0] > y[0]), [h, c])
 	if all: return at.values()
 	var L = []; var k = near
-	while k != null and k != Vector2i.ZERO: L.push_front(at[k]); k = came[k]
+	while k != null and k != Vector3i.ZERO: L.push_front(at[k]); k = came[k]
 	if nd < S and L.size(): L[-1] = g if _bump(Vector3(g.x, L[-1].y, g.z)) == 0 else L[-1]
 	return L
 func _stroll(dt):
@@ -1166,7 +1175,7 @@ func _stroll(dt):
 func _reach(d):   # for the tests: which rooms can be walked to from here
 	var rs = {}; var cl = 0
 	var pts = []
-	for o in _path(gt, null, 9000): rs[_near(o - Vector3(0, 1.0, 0))] = true; cl += 1; pts.append([snappedf(o.x, 0.01), snappedf(o.y - 1.55, 0.01), snappedf(o.z, 0.01)])
+	for o in _path(gt, null, 20000): rs[_near(o - Vector3(0, 1.0, 0))] = true; cl += 1; pts.append([snappedf(o.x, 0.01), snappedf(o.y - 1.55, 0.01), snappedf(o.z, 0.01)])
 	emit("reach", {"drs": R.doors, "rm": RM.map(func(q): return [q.lo.x, q.lo.y, q.lo.z, q.hi.x, q.hi.y, q.hi.z]), "ids": RM.map(func(q): return q.id), "r": rs.keys(), "n": cl, "pts": pts, "at": d.get("at", []).map(func(q): return [q, _foot(Vector3(q[0], q[1] + 1.55, q[2])), items.keys().filter(func(u): var c = _solid(items[u], q[1]); return c != null and not c.is_empty() and _bump_one(items[u], c, Vector3(q[0], q[1] + 1.55, q[2])) > 0).map(func(u): return items[u].id)])})
 func _at(): return {"r": cur, "y": tgt.y, "x": (tgt if vm == "walk" else cam.position).x, "z": (tgt if vm == "walk" else cam.position).z, "yaw": yaw, "m": vm}
 func _cam():

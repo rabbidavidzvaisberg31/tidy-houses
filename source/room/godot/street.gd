@@ -3,8 +3,8 @@ extends Node3D
 var M; var cam: Camera3D; var H = []; var sol = []; var gr = [] ; var grp = []; var sun = Vector3.UP; var look = {}; var b: PackedByteArray; var o0 = 0
 var walk = false; var yaw = 0.0; var pitch = 0.50; var dist = 74.0; var tgt = Vector3(0, 2, -10); var gy = 0.0; var gp = 0.50; var gd = 74.0; var gt = Vector3(0, 2, -10); var goal = null; var near = ""; var picked = ""; var lastk = null
 var touches = {}; var pinch = 0.0; var mid = Vector2(); var moved = false; var start = Vector2(); var many = false; var dome; var blades; var flr = []; var fy = 0.0; var way = []; var nd = 0; var nt = 0.0; var nt2 = 0.0; var lps = []; var glow; var sea; var gb = INF; var gl = null; var gs = 0.0; var rnd = false; var things = []; var tmat = []; var tbox = []; var base = {}; var yd = null; var meshes = []; var gmats = []; var lampk = 1.0; var lamp_all = []
-const COL = {"palmt": [0.30, 0.225, 0.155], "palmf": [0.115, 0.215, 0.050], "duneg": [0.36, 0.38, 0.17], "white": [0.80, 0.79, 0.76], "black": [0.030, 0.031, 0.034], "walnut": [0.20, 0.105, 0.055], "doorw": [0.23, 0.105, 0.050], "brickt": [0.36, 0.17, 0.12], "brass": [0.62, 0.45, 0.20], "bark": [0.16, 0.115, 0.080], "curbc": [0.50, 0.49, 0.46], "stonec": [0.52, 0.50, 0.46], "cedarc": [0.42, 0.22, 0.115], "modgrass": [0.12, 0.24, 0.05], "mred": [0.50, 0.07, 0.05], "mblue": [0.10, 0.22, 0.36], "mstone": [0.68, 0.55, 0.36], "mgreen": [0.12, 0.24, 0.16], "mslate": [0.09, 0.10, 0.12], "mterra": [0.52, 0.19, 0.09], "lampg": [1.6, 1.35, 0.95], "copper": [0.5, 0.25, 0.14], "cactus": [0.150, 0.235, 0.105], "agave": [0.235, 0.330, 0.255], "pearc": [0.210, 0.320, 0.150], "ocot": [0.250, 0.215, 0.145], "rock": [0.480, 0.345, 0.245], "verde": [0.300, 0.340, 0.130], "mgrass": [0.205, 0.290, 0.075], "birch": [0.66, 0.64, 0.58], "steel": [0.42, 0.43, 0.45], "flowW": [0.82, 0.81, 0.74], "flowB": [0.20, 0.20, 0.66], "flowR": [0.70, 0.12, 0.09], "flowY": [0.84, 0.55, 0.06], "soil": [0.075, 0.050, 0.035], "iron": [0.035, 0.035, 0.038]}
-const LEAF = {"leafA": [[0.050, 0.110, 0.018], [0.155, 0.235, 0.045]], "leafB": [[0.026, 0.075, 0.022], [0.080, 0.150, 0.040]], "leafG": [[0.070, 0.130, 0.055], [0.200, 0.270, 0.120]], "leafP": [[0.60, 0.30, 0.36], [0.86, 0.62, 0.66]], "leafY": [[0.200, 0.240, 0.050], [0.640, 0.540, 0.090]], "leafC": [[0.70, 0.10, 0.05], [0.95, 0.42, 0.10]], "leafF": [[0.10, 0.19, 0.04], [0.92, 0.42, 0.50]]}
+const COL = {"palmt": [0.30, 0.225, 0.155], "palmf": [0.115, 0.215, 0.050], "duneg": [0.36, 0.38, 0.17], "white": [0.80, 0.79, 0.76], "black": [0.030, 0.031, 0.034], "walnut": [0.20, 0.105, 0.055], "doorw": [0.23, 0.105, 0.050], "brickt": [0.36, 0.17, 0.12], "brass": [0.62, 0.45, 0.20], "bark": [0.16, 0.115, 0.080], "curbc": [0.50, 0.49, 0.46], "stonec": [0.52, 0.50, 0.46], "cedarc": [0.42, 0.22, 0.115], "modgrass": [0.12, 0.24, 0.05], "mred": [0.50, 0.07, 0.05], "mblue": [0.10, 0.22, 0.36], "mstone": [0.68, 0.55, 0.36], "mgreen": [0.12, 0.24, 0.16], "mslate": [0.09, 0.10, 0.12], "mterra": [0.52, 0.19, 0.09], "lampg": [1.6, 1.35, 0.95], "copper": [0.5, 0.25, 0.14], "cactus": [0.150, 0.235, 0.105], "agave": [0.235, 0.330, 0.255], "pearc": [0.210, 0.320, 0.150], "ocot": [0.250, 0.215, 0.145], "packed": [0.30, 0.255, 0.195], "granr": [0.330, 0.325, 0.310], "cedar": [0.30, 0.165, 0.080], "pine": [0.30, 0.165, 0.080], "rock": [0.480, 0.345, 0.245], "verde": [0.300, 0.340, 0.130], "mgrass": [0.205, 0.290, 0.075], "birch": [0.66, 0.64, 0.58], "steel": [0.42, 0.43, 0.45], "flowW": [0.82, 0.81, 0.74], "flowB": [0.20, 0.20, 0.66], "flowR": [0.70, 0.12, 0.09], "flowY": [0.84, 0.55, 0.06], "soil": [0.075, 0.050, 0.035], "iron": [0.035, 0.035, 0.038]}
+const LEAF = {"leafN": [[0.016, 0.050, 0.022], [0.070, 0.130, 0.050]], "leafA": [[0.050, 0.110, 0.018], [0.155, 0.235, 0.045]], "leafB": [[0.026, 0.075, 0.022], [0.080, 0.150, 0.040]], "leafG": [[0.070, 0.130, 0.055], [0.200, 0.270, 0.120]], "leafP": [[0.60, 0.30, 0.36], [0.86, 0.62, 0.66]], "leafY": [[0.200, 0.240, 0.050], [0.640, 0.540, 0.090]], "leafC": [[0.70, 0.10, 0.05], [0.95, 0.42, 0.10]], "leafF": [[0.10, 0.19, 0.04], [0.92, 0.42, 0.50]]}
 const FIXED = {"white": ["paint", "#f1efe9"], "sfloor": ["polconc", null], "stoneb": ["concr", null], "roofw": ["concr", null], "cedars": ["cedar", null]}
 func _arr(k, n, t): var s = b.slice(o0 + k, o0 + k + n); return s
 func _img(q) -> ImageTexture:
@@ -46,7 +46,7 @@ func front(asp: float) -> float:   # the side to stand on to have the house in f
 func follow(vm):
 	dome.position = OX * M.cam.global_position; var e = vm == "ext"
 	if mine.size() and mine[0][0].visible != e: for q in mine: q[0].visible = e
-var packs = []; var t_ms = 0; var lots = []; var packs_at = {}; var far_z = 24.0
+var packs = []; var t_ms = 0; var lots = []; var hills = []; var packs_at = {}; var far_z = 24.0
 func _read(bytes, dz: float) -> Dictionary:   # one baked piece of the street; a showroom house comes as its own piece and is moved along to its lot
 	var hl = bytes.decode_u32(0); var R = JSON.parse_string(bytes.slice(4, 4 + hl).get_string_from_utf8())
 	if dz != 0.0:
@@ -59,6 +59,7 @@ func _read(bytes, dz: float) -> Dictionary:   # one baked piece of the street; a
 		for l in R.lamps: l[2] += dz
 		for q in R.get("park", []): q[1][2] += dz
 		R.ground[1] += dz; R.ground[3] += dz
+		if R.has("hill"): R.hill[1] += dz
 	return {"R": R, "b": bytes, "o": 4 + hl, "dz": dz}
 func _groups(R, at, gl, gr, dz, sk, u0, S, taken):
 	for g in R.groups:
@@ -81,15 +82,15 @@ func _groups(R, at, gl, gr, dz, sk, u0, S, taken):
 		if g.m in ["pane", "clearp"]: mt.shader = sh("pane" if g.m == "pane" else "clearp"); mt.set_shader_parameter("t", sk); mt.set_shader_parameter("u0", u0)
 		else:
 			mt.shader = S if g.t in ["leaf", "ground"] else sh("streetf"); mt.set_shader_parameter("t", sk); mt.set_shader_parameter("u0", u0); mt.set_shader_parameter("sun", sun); mt.set_shader_parameter("lm", gl if g.t == "ground" else at); mt.set_shader_parameter("gr", Vector4(gr[0], gr[1], gr[2], gr[3]))
-			if g.t == "leaf": mt.set_shader_parameter("kind", 2); mt.set_shader_parameter("col", M._v(LEAF[g.m][0])); mt.set_shader_parameter("col2", M._v(LEAF[g.m][1])); mt.set_shader_parameter("td", M.tex["pic_leaf"].d)
+			if g.t == "leaf": mt.set_shader_parameter("kind", 2); mt.set_shader_parameter("col", M._v(LEAF[g.m][0])); mt.set_shader_parameter("col2", M._v(LEAF[g.m][1])); mt.set_shader_parameter("td", M.tex["pic_fir" if g.m == "leafN" and M.tex.has("pic_fir") else "pic_leaf"].d)
 			elif g.m == "sign": mt.set_shader_parameter("kind", 5); mt.set_shader_parameter("td", M.tex["pic_sign"].d)
 			elif g.t == "ground":
-				mt.set_shader_parameter("kind", 3); var k = {"lawn": ["pic_lawn", 0, 1.0], "sand": ["pic_sand", 3, 1.0], "grav": ["pic_grav", 1, 1.4], "road": ["pic_asph", 1, 4.0], "walk": ["concr", 2, 2.2], "drive": ["concr", 2, 2.2], "curb": ["concr", 1, 2.2], "bed": ["pic_asph", 1, 1.3], "desert": ["pic_grav", 1, 1.9], "meadow": ["pic_lawn", 0, 1.0]}[g.m]; mt.set_shader_parameter("tex", true); mt.set_shader_parameter("td", M.tex[k[0]].d); mt.set_shader_parameter("gk", k[1]); mt.set_shader_parameter("rep", k[2]); mt.set_shader_parameter("col", {"road": Vector3(0.62, 0.63, 0.66), "walk": Vector3(1.05, 1.03, 0.98), "drive": Vector3(0.92, 0.90, 0.86), "curb": Vector3(1.0, 0.98, 0.94), "bed": Vector3(0.62, 0.40, 0.26), "desert": Vector3(1.16, 0.93, 0.70), "meadow": Vector3(1.32, 1.08, 0.74)}.get(g.m, Vector3.ONE))
+				mt.set_shader_parameter("kind", 3); var k = {"lawn": ["pic_lawn", 0, 1.0], "sand": ["pic_sand", 3, 1.0], "grav": ["pic_grav", 1, 1.4], "road": ["pic_asph", 1, 4.0], "walk": ["concr", 2, 2.2], "drive": ["concr", 2, 2.2], "curb": ["concr", 1, 2.2], "bed": ["pic_asph", 1, 1.3], "desert": ["pic_grav", 1, 1.9], "meadow": ["pic_lawn", 0, 1.0], "alpine": ["pic_lawn", 4, 1.0], "gravel": ["pic_grav", 1, 1.4]}[g.m]; mt.set_shader_parameter("tex", true); mt.set_shader_parameter("td", M.tex[k[0]].d); mt.set_shader_parameter("gk", k[1]); mt.set_shader_parameter("rep", k[2]); mt.set_shader_parameter("col", {"road": Vector3(0.62, 0.63, 0.66), "gravel": Vector3(1.0, 0.88, 0.72), "walk": Vector3(1.05, 1.03, 0.98), "drive": Vector3(0.92, 0.90, 0.86), "curb": Vector3(1.0, 0.98, 0.94), "bed": Vector3(0.62, 0.40, 0.26), "desert": Vector3(1.16, 0.93, 0.70), "meadow": Vector3(1.32, 1.08, 0.74)}.get(g.m, Vector3.ONE))
 			elif g.t == "plane": mt.set_shader_parameter("kind", 0); _finish(mt, look.get(g.h, {}).get(g.k, FIXED.get(g.k, ["paint", "#f1efe9"])))
 			else:
 				var c = M._v(COL.get(g.m, [0.7, 0.69, 0.66]))
 				if g.k != "": var f = look.get(g.h, {}).get(g.k, ["paint", "#f1efe9"]); var tc = Color(f[1] if f[1] != null else "#b08a6a").srgb_to_linear(); c = Vector3(tc.r, tc.g, tc.b) * 0.92
-				mt.set_shader_parameter("kind", 4 if g.h == "show" and g.k == "" else 1); mt.set_shader_parameter("col", c)
+				mt.set_shader_parameter("kind", 4 if g.h == "show" and g.k == "" else 6 if g.m == "granr" else 1); mt.set_shader_parameter("col", c)
 				if g.m == "lampg": mt.set_shader_parameter("em", 1.0)
 				if g.m == "brickt": mt.set_shader_parameter("tex", true); mt.set_shader_parameter("td", M.tex["pic_brick"].d); mt.set_shader_parameter("rep", 1.05); mt.set_shader_parameter("col", Vector3(1.15, 1.05, 1.0))
 			if g.k.begins_with("garage."): mt.set_shader_parameter("ex", 0.9)
@@ -97,7 +98,7 @@ func _groups(R, at, gl, gr, dz, sk, u0, S, taken):
 		mi.material_override = mt; mi.layers = 1; add_child(mi); grp.append([g.h, mt]); if own != "" and g.h == own: mine.append([mi, g, mt]); mi.visible = false
 		if holes.size() and g.t == "ground": mt.set_shader_parameter("fn_", holes.size()); mt.set_shader_parameter("fr_", holes)
 		meshes.append([g.h, g.m, me])
-		if g.t == "ground" and g.m in ["lawn", "bed", "drive", "walk", "desert", "meadow"]: gmats.append(mt)
+		if g.t == "ground" and g.m in ["lawn", "bed", "drive", "walk", "desert", "meadow", "alpine", "gravel"]: gmats.append(mt)
 func build(m, bytes, lk, pos = null, hood = "", more = []):   # more: [{b, z, id}] houses standing on the empty lots
 	t_ms = Time.get_ticks_msec(); own = hood
 	M = m; look = lk; cam = M.cam; packs = [_read(bytes, 0.0)]; var R = packs[0].R; H = R.houses; var taken = {}; lots = R.get("lots", [])
@@ -110,6 +111,7 @@ func build(m, bytes, lk, pos = null, hood = "", more = []):   # more: [{b, z, id
 		for h in H: if h.id == own: OX = Transform3D(Basis(Vector3.UP, h.a), Vector3(h.x, h.y, h.z))
 		transform = OX.affine_inverse(); RenderingServer.global_shader_parameter_set("d_w", Projection(OX)); RenderingServer.global_shader_parameter_set("d_iw", Projection(transform))
 		for q in M.RM: if q.lo.y < -0.6 and holes.size() < 8: holes.append(Vector4(q.lo.x, q.lo.z, q.hi.x, q.hi.z))
+	for q in packs: if q.R.has("hill"): hills.append(q.R.hill)
 	sol = R.sol; flr = R.get("floor", []); sun = M._v(R.sun); gr = R.ground
 	var u0 = 0.604 - atan2(sun.x, -sun.z) / TAU; var sk = (M.tex["sky2"] if M.tex.has("sky2") else M.tex["sky"]).d; var S = sh("street")
 	var dm = MeshInstance3D.new(); var sp = SphereMesh.new(); sp.radius = 300; sp.height = 600; dm.mesh = sp; var sm = ShaderMaterial.new(); sm.shader = sh("streetsky"); sm.set_shader_parameter("t", sk); sm.set_shader_parameter("u0", u0); sm.render_priority = -20; dm.material_override = sm; dm.extra_cull_margin = 9999; add_child(dm); dome = dm
@@ -248,13 +250,19 @@ func start_at(f):   # where you came out of the house, or by the front path look
 	var id = f.h if f is Dictionary else f
 	for h in H:
 		if h.id == id:
-			var d = Vector3(sin(h.a), 0, cos(h.a)); gt = Vector3(h.door[0], 1.62, h.door[1]) + d * 1.6; gy = h.a + PI; fy = 0.0
+			var d = Vector3(sin(h.a), 0, cos(h.a)); gt = Vector3(h.door[0], 1.62, h.door[1]) + d * 1.6; gy = h.a + PI; fy = hill(gt); gt.y = fy + 1.62
 			if f is Dictionary and f.has("p"):
 				var p = _wd(h, Vector3(f.p[0], 0, f.p[1])); var y = _floor(p, h.y + 0.05)
 				if not _blocked(p, y): gt = Vector3(p.x, y + 1.62, p.z); fy = y; gy = h.a + f.yaw
 			tgt = gt; yaw = gy; walk = true; gp = 0.0; pitch = 0.0; return
+func hill(p: Vector3) -> float:   # how high the land is where it rises
+	for q in hills:
+		var x = (p.x - q[0]) / q[2]; var z = (p.z - q[1]) / q[2]
+		if x < 0.0 or z < 0.0 or x >= q[3] - 1 or z >= q[4] - 1: continue
+		var i = int(x); var j = int(z); var w = int(q[3]); var k = j * w + i; x -= i; z -= j; return maxf(0.0, lerpf(lerpf(q[5][k], q[5][k + 1], x), lerpf(q[5][k + w], q[5][k + w + 1], x), z) * 0.01 + 0.03)
+	return 0.0
 func _floor(p: Vector3, y: float) -> float:   # what is underfoot, no more than a step up from height y
-	var best = minf(0.0, 0.045 * (p.x + 40.0))   # the sand falls away to the water
+	var best = minf(0.0, 0.045 * (p.x + 40.0)); if hills.size(): best = maxf(best, hill(p))   # the sand falls away to the water
 	for s in flr:
 		var x = p.x - s[0]; var z = p.z - s[1]; var c = cos(s[2]); var q = sin(s[2]); var lx = x * c - z * q; var lz = x * q + z * c
 		if lx > s[3] and lx < s[4] and lz > s[5] and lz < s[6]:
@@ -288,24 +296,26 @@ func _edit(id):   # come close to one house and change what stands round it
 	yd.edit(id)
 	if id == "": gd = 34.0; return
 	walk = false; goal = null
-	for h in H: if h.id == id: gt = Vector3(h.x, 1.2, h.z) + Vector3(sin(h.a), 0, cos(h.a)) * 7.0; gd = 24.0; gp = 0.42; gy = h.a + 0.35
+	for h in H: if h.id == id: gt = Vector3(h.x, 1.2 + (h.y if h.y > 1.0 else 0.0), h.z) + Vector3(sin(h.a), 0, cos(h.a)) * 7.0; gd = 24.0; gp = 0.42; gy = h.a + 0.35
 func pick(id):
 	picked = id
 	for g in grp: g[1].set_shader_parameter("hi", 0.0)
 	for h in H:
-		if h.id == id and not walk: gt = Vector3(h.x, 2.5, h.z); gd = {"show": 27.0, "vic": 39.0}.get(id, 34.0); gp = 0.30; gy = lerp_angle(0.0, h.a, 0.62); gt += Vector3(sin(h.a), 0, cos(h.a)) * 3.0
+		if h.id == id and not walk: gt = Vector3(h.x, 2.5 + (h.y * 0.8 if h.y > 1.0 else 0.0), h.z); gd = {"show": 27.0, "vic": 39.0}.get(id, 34.0); gp = 0.30; gy = lerp_angle(0.0, h.a, 0.62); gt += Vector3(sin(h.a), 0, cos(h.a)) * 3.0
 	if id.begins_with("lot") and not walk:
 		for l in lots: if "lot" + l.id == id: gt = Vector3(l.s * 14.0, 1.5, l.z); gd = 30.0; gp = 0.36; gy = -0.62 * l.s
 	if id == "" and not walk: _home()
 	M.emit("picked", {"h": id})
 func _home():   # the whole street, as far as houses stand on it
 	var v = get_viewport().get_visible_rect().size; var up = v.x < v.y * 0.9; var e = maxf(0.0, far_z - 24.0); gt = Vector3(-6, 2, (8 if up else 2) + e * 0.42); gd = (104.0 if up else 82.0) + e * 0.42; gp = (0.70 if up else 0.58) + e * 0.001; gy = 0.0
+func h_up(q) -> bool: return q.y > 1.0
 func _to(id):   # up the path, up the steps, to the front door
 	for q in H:
 		if q.id == id:
 			var lz = (gt - Vector3(q.x, 0, q.z)).rotated(Vector3.UP, -q.a).z
 			way = (q.back if lz < -4.0 and q.back.size() else q.path).map(func(p): return M._v(p))
 			var k = 0   # from where you stand, skip what is already behind you
+			if h_up(q): for i in way.size(): if Vector2(gt.x - way[i].x, gt.z - way[i].z).length() < Vector2(gt.x - way[k].x, gt.z - way[k].z).length(): k = i
 			if fy > 0.2 and Vector2(gt.x - way[-1].x, gt.z - way[-1].z).length() < 5.0: k = way.size() - 1
 			way = way.slice(k); goal = way.pop_front(); rnd = false; gl = null
 func _round(a: Vector3, g: Vector3) -> Array:   # a way round whatever is standing between a and g, or as near as it gets
@@ -414,7 +424,12 @@ func _cam():
 	dome.position = cam.position
 	if blades: blades.visible = walk
 func _ground(p: Vector2):
-	var o = cam.project_ray_origin(p); var d = cam.project_ray_normal(p); return o + d * (-o.y / d.y) if d.y < -0.01 else null
+	var o = cam.project_ray_origin(p); var d = cam.project_ray_normal(p)
+	if hills.size():   # where the ray meets rising land
+		var t = 0.0
+		while t < 60.0:
+			t += 0.25; var q = o + d * t; if q.y < hill(q) - 0.02: return q
+	return o + d * (-o.y / d.y) if d.y < -0.01 else null
 func _house(p: Vector2) -> String:   # which house is under the finger
 	var o = OX * cam.project_ray_origin(p); var d = OX.basis * cam.project_ray_normal(p); var best = 1e9; var r = ""
 	for h in H:

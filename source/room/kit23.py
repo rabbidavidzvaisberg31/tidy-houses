@@ -40,7 +40,7 @@ def godin():
     for s in(-1,1):bpost(m,s*.20,.19,.43,.04,f=0);bpost(m,s*.20,-.19,1.02,.04,f=.75);BW(m,'oak',.018,.03,.36,(s*.20,.16,0),C)
     BW(m,'oak',.44,.05,.42,(0,.42,0),C,r=.006);cush(m,.42,.05,.40,(0,.465,.005),puff=.014);BW(m,'oak',.38,.035,.022,(0,.56,-.19),C,r=.004);[amould(m,'oak',.17,.44,(q*.092,.57,-.19),.010,C,1.1) for q in(-1,1)];amould(m,'oak',.36,.50,(0,.57,-.19),.012,C,1.0);ring(m,'oak',.040,.008,(0,.955,-.19),C,n=18,rx=pi/2);BW(m,'oak',.38,.018,.02,(0,.16,.0),C);return m
 def gotab(w=2.2,d=.92):
-    m=M();C=DOK;k=5;[BW(m,'oak',w,.045,d/k-.002,(0,.735,(i-(k-1)/2)*d/k),tuple(np.array(C)*(.93+.05*(i%3))),r=.004,uvrot=True) for i in range(k)];BW(m,'oak',.09,.05,d+.01,(w/2-.02,.734,0),C,r=.006) if 0 else None
+    m=M();C=DOK;k=5;[BW(m,'oak',w,.045,d/k-.002,(0,.735,(i-(k-1)/2)*d/k),tuple(np.array(C)*(.93+.05*(i%3))),r=.004,uvrot=True) for i in range(k)];BW(m,'oak',.09,.05,d+.01,(w/2-.02,.734,0),C,r=.006) if 0 else BW(m,'oak',w-.03,.040,d-.03,(0,.7355,0),C,uvrot=True)
     for s in(-1,1):
         x=s*(w/2-.36);BW(m,'oak',.10,.08,d-.10,(x,.04,0),C,r=.012);BW(m,'oak',.09,.07,d-.16,(x,.675,0),C,r=.010);[bpost(m,x,q*.17,.66,.085,f=0) for q in(-1,1)];o=M();amould(o,'oak',.25,.52,(0,0,0),.016,C,1.1);m.merge(o,(x,.10,0),ry=pi/2)
         [BW(m,'oak',.07,.03,.16,(x,.63,q*.30),C,r=.006,rx=q*.5) for q in(-1,1)]

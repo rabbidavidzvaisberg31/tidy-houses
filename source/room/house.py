@@ -32,7 +32,9 @@ for a,b,p,q,h,way in [(*d,0) for d in Hs['doors']]+[(*d,1) for d in Hs.get('way'
     k,l=(2,4) if wa in(1,3) else (4,2);assert abs(A[k+(wa in(2,3))]-B[k+(wb in(2,3))])<.21 and p>=max(A[l],B[l])-.01 and q<=min(A[l+1],B[l+1])+.01,('doorway not on a shared wall',a,b)
     doors.append(dict(a=a,b=b,wa=wa,wb=wb,p=p,q=q,h=h,at=at,way=way))
 CUT=[d for d in doors if not d['way']]
-OVR=[dict(a=a,b=b,wa=0 if RMS[a][4]>RMS[b][5]-.2 else 2,wb=2 if RMS[a][4]>RMS[b][5]-.2 else 0,p=p,q=q,lo=lo,hi=hi,at=(RMS[a][4]+RMS[b][5])/2 if RMS[a][4]>RMS[b][5]-.2 else (RMS[a][5]+RMS[b][4])/2) for a,b,p,q,lo,hi in Hs.get('over',[])]   # openings high in a wall, where a loft looks down
+def ovr(a,b,p,q,lo,hi):
+    A,B=RMS[a],RMS[b];gz,gx=max(A[4]-B[5],B[4]-A[5]),max(A[2]-B[3],B[2]-A[3]);k=0 if gz>gx else 1;c=4 if k==0 else 2;bk=A[c]>B[c+1]-.2;return dict(a=a,b=b,wa=k if bk else k+2,wb=k+2 if bk else k,p=p,q=q,lo=lo,hi=hi,at=(A[c]+B[c+1])/2 if bk else (A[c+1]+B[c])/2)
+OVR=[ovr(*o) for o in Hs.get('over',[])]   # openings high in a wall, where a loft looks down
 def outwin(r,w):   # windows of the house that open onto this side of a room under the sky
     R=RMS[r];at=(R[4],R[2],R[5],R[3])[w];l=[]
     for q,k,a,b,s,t,n in Hs['win']:
@@ -101,8 +103,9 @@ def trims():
         for r,w in((d['a'],d['wa']),(d['b'],d['wb'])):
             y=Y0[r];put(r,w,W+2*e,2*e,T2+.004,c,d['hi']+e-y,-T2/2);put(r,w,W+2*e,2*e,T2+.004,c,d['lo']-e+.004-y,-T2/2)
             for s,a in((-1,d['p']),(1,d['q'])):put(r,w,2*e,h,T2+.004,a+s*e,m-y,-T2/2)
-        k=g_((d['a'],5),'oak');z=d['at'];vic.bx(k,'oak',W,.05,.08,(c,d['lo']+.92,z),r=.01,seg=.5);vic.bx(k,'oak',W,.035,.05,(c,d['lo']+.10,z),r=.005,seg=.5)
-        for x in np.arange(d['p']+.06,d['q']-.02,.115):vic.bx(k,'oak',.024,.80,.024,(x,d['lo']+.50,z),r=.003,seg=.5)
+        z=d['at'];wd=Hs.get('rail','oak');k=g_((d['a'],5),wd);al=d['wa'] in(0,2);bar=lambda l,h_,t,u,y,r,**kw:vic.bx(k,wd,l if al else t,h_,t if al else l,(u,y,z) if al else (z,y,u),r=r,seg=.5)
+        bar(W,.05,.08,c,d['lo']+.92,.01);bar(W,.035,.05,c,d['lo']+.10,.005)
+        for x in np.arange(d['p']+.06,d['q']-.02,.115):bar(.024,.80,.024,x,d['lo']+.50,.003)
     b=.11;t=.016
     for r in OUT if not VIC else []:
         for w in OUT[r]:

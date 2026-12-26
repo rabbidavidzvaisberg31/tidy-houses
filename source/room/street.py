@@ -203,7 +203,7 @@ if __name__=='__main__':
     for k in VT:
         if not k[2].startswith('leaf') and k[2] not in('sign','pane','clearp'):VT[k]=[split(*x) for x in VT[k]]
     keys=list(VT);VV=[];VN=[];VO=[]
-    for k in keys:VO+=[p[0] if k[2].startswith('leaf') else pull(p[0],p[2]) for p in VT[k]]
+    for k in keys:VO+=[p[0] if k[2].startswith('leaf') or k[2]=='granr' else pull(p[0],p[2]) for p in VT[k]]
     for k in keys:VV.append(np.concatenate([p[0] for p in VT[k]]));VN.append(np.concatenate([p[1] for p in VT[k]]))
     nz=[len(v) for v in VV];print('patches',sum(cnt),'atlas',AW,AH,'ground',gw,gh,'corners',sum(nz))
     L=run(np.concatenate(O+[GO]+VO),np.concatenate(N+[GN]+VN));i=0

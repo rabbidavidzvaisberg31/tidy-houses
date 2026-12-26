@@ -126,7 +126,7 @@ func _world():
 	for u in it:
 		var e = it[u]
 		if not M.assets.has(e.id): continue
-		var g = S.loc(e.n.global_transform); var r = hs[e.h]; var y0 = r.y if e.n.position.y > -0.3 and _deck(e.h, e.n.position) else 0.0; var c; var o = g.origin
+		var g = S.loc(e.n.global_transform); var r = hs[e.h]; var y0 = r.y if e.n.position.y > -0.3 and _deck(e.h, e.n.position) else S.hill(g.origin); var c; var o = g.origin
 		if M.defs[e.id].get("yd", "") == "s": sinks.append(u); c = _cells(e.id)
 		elif M.defs[e.id].g == "Rugs": c = null
 		else:
@@ -196,7 +196,7 @@ func edit(id):
 	_select(0); h = id; mode = ""; touches = {}
 	if id == "": return
 	if not tri.has(id): tri[id] = S.meshes.filter(func(q): return q[0] == id).map(func(q): return q[2].generate_triangle_mesh())
-	if gtri.is_empty(): gtri = S.meshes.filter(func(q): return q[0] == "" and q[1] in ["lawn", "sand", "walk", "drive", "bed", "road"]).map(func(q): return q[2].generate_triangle_mesh())
+	if gtri.is_empty(): gtri = S.meshes.filter(func(q): return q[0] == "" and q[1] in ["lawn", "sand", "walk", "drive", "bed", "road", "desert", "meadow", "alpine", "gravel"]).map(func(q): return q[2].generate_triangle_mesh())
 func _hit(o, d, skip = [], what = "ghi", f = null):   # nearest thing along a ray, in the house's own frame
 	var best = 400.0; var res = null; var R = root[h].global_transform; var inv = R.affine_inverse()
 	for part in [["g", gtri], ["h", tri[h]]]:
@@ -255,7 +255,7 @@ func _put(e, q, sk) -> bool:
 		_place(e); var x = ext(e); var nf = Vector3(n.x, 0, n.z).normalized(); var c = x.get_center(); var half = absf(nf.x) * x.size.x / 2 + absf(nf.z) * x.size.z / 2; p = p + nf * (half + 0.03) - Vector3(c.x, 0, c.z); var g = _down(p + Vector3(0, 0.25, 0), sk); p.y = g.y; e.p = g.u
 	if q.w == "g" or p.y < fl() + 0.2:
 		var k = _keep(p)
-		if k.distance_to(p) > 0.01: p = k; var g = _down(p + Vector3(0, 0.6, 0), sk); p.y = g.y; e.p = g.u
+		if k.distance_to(p) > 0.01: p = k; p.y = maxf(p.y, fl() + S.hill(root[h].global_transform * p)); var g = _down(p + Vector3(0, 0.6, 0), sk); p.y = g.y; e.p = g.u
 	_place(e)
 	if df.g == "Fences": p = _snap(e, p, sk)
 	var bot = 0.0 if yd != "" or not M.assets.has(e.id) else ext(e).position.y
@@ -473,7 +473,7 @@ func _add(id, t):   # a tap on the picture: somewhere sensible in view
 		if pas == 0 and e.k != "w" and yd in ["", "s"]:   # the view is full: look further round the yard
 			var q0 = _hit(M.ray(c)[0], M.ray(c)[1], [], "g"); var m = q0.p if q0 != null else Vector3(0, fl(), 11.0)
 			for i in range(1, 200):
-				var p = m + Vector3(cos(i * 2.39996), 0, sin(i * 2.39996)) * sqrt(i) * 1.1; p.y = fl()
+				var p = m + Vector3(cos(i * 2.39996), 0, sin(i * 2.39996)) * sqrt(i) * 1.1; p.y = fl() + S.hill(root[h].global_transform * p)
 				if _keep(p).distance_to(p) > 0.05 or _hit(root[h].global_transform * Vector3(p.x, 30, p.z), Vector3.DOWN, [], "h") != null or (yd == "s" and not _lawn(e, p)): continue
 				p.y = _down(p + Vector3(0, 0.6, 0), [e.u]).y
 				if _put(e, {"p": p, "n": Vector3.UP, "u": 0, "w": "g"}, [e.u]) and _free(e): ok = true; break
@@ -511,5 +511,5 @@ func _fence(id):   # all the way round, with a gate on the path and the drive le
 		if _keep(p).distance_to(p) > 0.05: continue
 		for u in it: if it[u].h == h and M.defs[it[u].id].has("fn") and it[u].n.position.distance_to(p) < 0.6: bad = true
 		if bad: continue
-		var e = _new(q[0], t if q[0] == pid or M.defs[q[0]].has("t") else null, h); e.yaw = q[2]; _place(e); e.n.position = Vector3(p.x, _down(p + Vector3(0, 0.5, 0), [e.u]).y, p.z); cnt += 1
+		var e = _new(q[0], t if q[0] == pid or M.defs[q[0]].has("t") else null, h); e.yaw = q[2]; _place(e); e.n.position = Vector3(p.x, _down(p + Vector3(0, 0.5 + S.hill(w), 0), [e.u]).y, p.z); cnt += 1
 	M.emit("fenced", {"n": cnt}); _changed()
