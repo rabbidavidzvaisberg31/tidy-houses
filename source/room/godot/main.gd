@@ -335,6 +335,15 @@ func _dress(it):
 		var nm = a.mats[i]; var main = nm == _main(a.mats, it.id) or (nm.begins_with("@") and not nm.ends_with("!") and _main(a.mats, it.id).begins_with("@")); mi.set_surface_override_material(i, _mat(it.f[nm][0] if it.f.has(nm) and not nm.begins_with("@") else nm, it.f[nm][1] if it.f.has(nm) else it.t if main or (it.id in ["bed", "bedt", "canop"] and nm in ["linen", "velvet"]) else null, it.on)); lf.append(nm.trim_prefix("@").trim_suffix("!") if nm.ends_with("!") else null)
 		if not (mats.has(nm) and mats[nm].has("glass")): solid = true
 	it.mi = mi
+	it.erase("up")
+	if defs[it.id].has("up"):   # flues, ducts and pipes: a piece of each that _ups() stretches up to the ceiling
+		it.up = []; var top = 0.0
+		for v in a.hull: top = maxf(top, v.y)
+		for q in defs[it.id].up:
+			var c = MeshInstance3D.new(); var me
+			if q[3] > 0.0: me = BoxMesh.new(); me.size = Vector3(q[2] * 2.0, 1, q[3] * 2.0)
+			else: me = CylinderMesh.new(); me.top_radius = q[2]; me.bottom_radius = q[2]; me.height = 1.0; me.radial_segments = 24 if q[2] > 0.03 else 10; me.rings = 1; me.cap_top = false; me.cap_bottom = false
+			c.mesh = me; c.position = Vector3(q[0], 0, q[1]); c.visible = false; c.material_override = _mat(q[5], q[6] if q[6] else null); it.n.add_child(c); it.up.append([c, top - q[4] - 0.004])
 	if _gar(it):   # its own copies, so that it can roll up by itself
 		for i in a.mats.size(): mi.set_surface_override_material(i, mi.get_surface_override_material(i).duplicate())
 		for i in a.mats.size(): mi.get_surface_override_material(i).set_shader_parameter("twos", true)
@@ -353,6 +362,13 @@ func _dress(it):
 		q2.material_override = mcache[bk]; q2.top_level = true; it.n.add_child(q2); it.sh2 = q2
 	if it.has("rl"): _rollmat(it)
 	_place(it); sm_dirty = 2
+func _ups():
+	for it in items.values():
+		if not it.has("up") or it.r >= RM.size(): continue
+		var r = RM[it.r]; var ok = r.out == null and it.tip.is_equal_approx(Basis.IDENTITY)
+		for q in it.up:
+			var h = r.hi.y - it.n.position.y - q[1]; q[0].visible = ok and h > 0.012 and h < 3.2
+			if q[0].visible: q[0].scale.y = h; q[0].position.y = q[1] + h * 0.5
 func _main(ms, id):
 	if defs[id].has("mm") and defs[id].mm in ms: return defs[id].mm
 	for m in ["front", "linen", "velvet", "teddy", "knit", "cotton", "cord", "terry", "denim", "wool", "canvas", "enamel", "card", "ceramic", "white", "shade", "oak"]: if m in ms: return m
@@ -1326,7 +1342,7 @@ func _process(dt):
 	elif got_at > 0.0: got_at -= dt
 	if sm_left > 0 and sm_wait <= 0.0 and jobs.is_empty():   # a thing carried about has its shadow follow at a pace the device can keep; things arriving wait for each other
 		sm_wait = clampf(slow * 3.0, 0.03, 0.12) if drag_uid else 1.0 if got_at > 0.0 else 0.1
-		sm_left = 0 if drag_uid or got_at > 0.0 else sm_left - 1; _casters(drag_uid != 0); jobs = [svp]; lamp_dirty = false; _lamps(true); _blobs(); mir_n = maxi(mir_n, 7)
+		sm_left = 0 if drag_uid or got_at > 0.0 else sm_left - 1; _casters(drag_uid != 0); jobs = [svp]; lamp_dirty = false; _lamps(true); _blobs(); _ups(); mir_n = maxi(mir_n, 7)
 	elif lamp_dirty: lamp_dirty = false; _lamps(false)
 	if jobs.size(): jobs.pop_front().render_target_update_mode = SubViewport.UPDATE_ONCE; wake = maxi(wake, 3)   # one shadow picture at a time
 	if wake > 0: mir_n = maxi(mir_n, 3)

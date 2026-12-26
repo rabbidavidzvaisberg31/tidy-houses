@@ -113,7 +113,7 @@ def gofir(w=1.7,h=1.55):   # carved stone chimneypiece, a fire under a pointed a
     BW(m,'brick' if 0 else 'black',W+.02,1.02,.03,(0,.50,-D/2+.03),(.9,.8,.75));[BW(m,'black',.02,.9,D-.04,(s*(W/2+.0),.45,0),(.9,.8,.75)) for s in(-1,1)];BW(m,'concr',w+.10,.05,D+.42,(0,.025,.20),C,r=.010)
     for q in(-1,1):bar7(m,'black',(q*.24,.10,-.12),(q*.24,.10,.12),.012,IR3);T(m,'black',[(q*.24,.05,.12),(q*.24,.12,.13),(q*.24,.24,.12)],.011,8,IR3);S(m,'brass',.024,(q*.24,.26,.12),n=12)
     [T(m,'matte',[(-.30,.15+y,z),(0,.165+y,z+.01),(.31,.145+y,z-.01)],.045,9,(.24,.15,.10),k=4) for y,z in((0,.06),(0,-.06),(.08,0))]
-    for i in range(11):q=i*.7;L(m,'glow',[(0,0),(.030,.03),(.034,.09),(.014,.20),(0,.29)],(.21*np.cos(q)*(i%3)/2,.23,.05*np.sin(q)),(1.0,.42,.08),n=9,sm=2)
+    from kit30 import flames0;flames0(m,0,.24,.0,.46)
     return m
 def gotap():   # woven hanging: a border, a field of small diamonds and an oak tree
     m=M();w,h=1.1,1.75;F=(.20,.10,.13);BW(m,'wool',w,h,.012,(0,-h/2,.018),F,r=.003,uvrot=True);G_=(.72,.55,.26);[BW(m,'wool',w-2*e,.014,.004,(0,y,.026),G_) for e in(.05,.10) for y in(-e,-h+e)];[BW(m,'wool',.014,h-2*e,.004,(s*(w/2-e),-h/2,.026),G_) for e in(.05,.10) for s in(-1,1)]

@@ -8,22 +8,23 @@ def sun6(m,x,y,z,r=.045,C=GO6,mat='brass',n=12):   # a sunflower cut into the wo
     for i in range(n):
         a=i*2*pi/n;c,s=np.cos(a),np.sin(a);k=len(P);P+=[(r*.42*c+r*.13*s,r*.42*s-r*.13*c,0),(r*.80*c+r*.15*s,r*.80*s-r*.15*c,0),(r*c,r*s,0),(r*.80*c-r*.15*s,r*.80*s+r*.15*c,0),(r*.42*c-r*.13*s,r*.42*s+r*.13*c,0)];F+=[[k,k+1,k+2],[k,k+2,k+3],[k,k+3,k+4]]
     P=np.array(P)+[x,y,z];m.add(mat,P,np.array(F),P[:,:2],C,np.tile((0,0,1.),(len(P),1)));cy(m,mat,r*.32,.002,(x,y,z),C,rx=pi/2,n=16)
-SPN=[(0,0),(.9,0),(.9,.08),(.45,.12),(.45,.20),(1.,.34),(.62,.50),(1.,.66),(.45,.80),(.45,.88),(.9,.92),(.9,1),(0,1)]
+SPN=[(0,0),(.9,0),(.9,.08),(.45,.12),(.45,.20),(1.,.34),(.62,.50),(1.,.66),(.45,.80),(.45,.88),(.9,.92),(.9,1),(0,1)];SPS=[(.9,0),(.9,.08),(.45,.14),(1.,.34),(.62,.50),(1.,.66),(.45,.86),(.9,.92),(.9,1)]
 def spn6(m,x0,x1,y,h,z,n,r=.010,C=WN6,ax='x',mat='walnut'):   # a row of small turned spindles between two bars
-    for i in range(n):u=x0+(x1-x0)*(i+.5)/n;L(m,mat,[(a*r,b*h) for a,b in SPN],(u,y,z) if ax=='x' else (z,y,u),C,n=8)
+    for i in range(n):u=x0+(x1-x0)*(i+.5)/n;L(m,mat,[(a*r,b*h) for a,b in SPS],(u,y,z) if ax=='x' else (z,y,u),C,n=6,fl=False)
 def leg6(m,x,z,h,r=.030,y=0,C=WN6,mat='walnut'):L(m,mat,[(0,0),(r*.55,0),(r*.60,.03*h),(r*.95,.07*h),(r*.62,.12*h),(r*.70,.16*h),(r*1.0,.60*h),(r*.70,.66*h),(r*1.15,.72*h),(r*.80,.78*h),(r*1.1,.82*h),(r*1.1,h),(0,h)],(x,y,z),C,n=12)
 def crs6(m,w,y,z,h=.12,t=.030,C=WN6,mat='walnut',sf=True):   # a crest: stepped sides, a point in the middle, a sunflower
     upr(m,mat,np.array([(-w/2,y),(w/2,y),(w/2,y+h*.30),(w*.36,y+h*.30),(w*.30,y+h*.55),(w*.16,y+h*.60),(w*.10,y+h*.85),(0,y+h),(-w*.10,y+h*.85),(-w*.16,y+h*.60),(-w*.30,y+h*.55),(-w*.36,y+h*.30),(-w/2,y+h*.30)]),z-t/2,t,C,.004)
     if sf:sun6(m,0,y+h*.45,z+t/2+.0012,h*.30);[pbx(m,'brass',w*.20,.004,.0015,(s*w*.27,y+h*.17,z+t/2+.0008),GO6) for s in(-1,1)]
+def fb6(m,mat,w,h,d,x,y,z,C=(1,1,1)):pbx(m,mat,w,h,d,(x,y+h/2,z),C)   # the leanest box, y is the under side
 def pan6(m,w,h,x,y,z,C=WN6,k=0,mat='walnut'):   # a drawer or door: walnut, a burl panel, gilded line, a drop pull; k: handle at the side
-    bx6(m,mat,w-.006,h-.006,.020,x,y+.003,z,C);i=min(.040,w*.14,h*.20);bx6(m,mat,w-2*i,h-2*i,.008,x,y+i,z+.012,BU6 if C==WN6 else C);go6(m,x-w/2+i*.55,x+w/2-i*.55,y+i*.55,y+h-i*.55,z+.0108,.0035)
+    bx6(m,mat,w-.006,h-.006,.020,x,y+.003,z,C);i=min(.040,w*.14,h*.20);fb6(m,mat,w-2*i,h-2*i,.008,x,y+i,z+.012,BU6 if C==WN6 else C);go6(m,x-w/2+i*.55,x+w/2-i*.55,y+i*.55,y+h-i*.55,z+.0108,.0035)
     if k:kx=x+k*(w/2-i*.55);bx6(m,'brass',.018,.055,.006,kx,y+h*.50,z+.014,GO6);S(m,'brass',.010,(kx,y+h*.50+.028,z+.026),GO6,n=10)
     else:
         for q in((0,) if w<.45 else (-.27,.27)):bx6(m,'brass',.050,.016,.004,x+q*w,y+h/2+.004,z+.018,GO6);T(m,'brass',[(x+q*w-.020,y+h/2+.010,z+.022),(x+q*w-.016,y+h/2-.016,z+.030),(x+q*w+.016,y+h/2-.016,z+.030),(x+q*w+.020,y+h/2+.010,z+.022)],.0028,6,GO6,k=3)
 def tuf6(m,w,h,at,rx=0,nx=4,ny=3,d=.09,mat='linen'):   # buttoned plush
     o=M();cush(o,w,h,d,(0,0,0),mat,puff=.022)
     for j in range(ny):
-        for i in range(nx-(j%2)):S(o,mat,.011,(-w/2+w*(i+.5+(j%2)*.5)/nx,-h/2+h*(j+.5)/ny,d/2+.012),(.92,.92,.92),n=8)
+        for i in range(nx-(j%2)):S(o,mat,.011,(-w/2+w*(i+.5+(j%2)*.5)/nx,-h/2+h*(j+.5)/ny,d/2+.012),(.92,.92,.92),n=6)
     m.merge(o,at,rx=rx)
 def top6(m,w,d,y,x=0,z=0,t=.026,C=MR6):bx6(m,'marbt',w,t,d,x,y,z,C,r=.007)
 # ---------- seats
@@ -31,7 +32,7 @@ def bschr(n=1,arm=0,tri=0):   # parlor chairs and sofas: turned front legs, tuft
     w=(.56 if not arm else .68) if n==1 else .60*n+.14;d=.62;m=M();h=.40
     [leg6(m,s*(w/2-.045),d/2-.05,.27,.034) for s in(-1,1)];n>1 and leg6(m,0,d/2-.05,.27,.034);[bx6(m,'walnut',.045,.27,.045,s*(w/2-.05),0,-d/2+.04,WN6) for s in(-1,1)]
     bx6(m,'walnut',w,.075,d,0,.255,0,WN6);go6(m,-w/2+.03,w/2-.03,.275,.310,d/2+.0012,.0035);cush(m,w-.03,.14,d-.04,(0,.375,.01),'linen',puff=.035)
-    o=M();ps=[-w/2+(w)*(i+.5)/n for i in range(n)];bw=w/n
+    o=M();ps=[-w/2+w*(i+.5)/n for i in range(n)];bw=w/n
     for i,x in enumerate(ps):
         H=.62 if not(tri and i==n//2) else .74;q=M();[bx6(q,'walnut',.045,H,.040,s*(bw/2-.030),0,0,WN6) for s in(-1,1)];[S(q,'walnut',.026,(s*(bw/2-.030),H+.012,0),WN6,n=12) for s in(-1,1)];bx6(q,'walnut',bw-.10,.05,.032,0,H-.075,0,WN6);bx6(q,'walnut',bw-.10,.04,.030,0,.06,0,WN6);spn6(q,-bw/2+.07,bw/2-.07,H-.155,.08,0,max(5,round(bw/.07)),.009)
         crs6(q,bw-.08,H-.028,0,.13);bx6(q,'walnut',bw-.10,.026,.030,0,H-.180,0,WN6);tuf6(q,bw-.12,H-.30,(0,.10+(H-.30)/2,.012),nx=4 if bw>.55 else 3,ny=3,d=.075);bx6(q,'linen',bw-.12,H-.30,.012,0,.10,-.022,(1,1,1));o.merge(q,(x,0,0))
@@ -133,8 +134,8 @@ def bsman():   # marble mantel with an arched iron grate, and a gilded mirror ab
     bx6(m,'black',.80,.84,.02,0,0,-.13,IR6);[T(m,'black',[(.375*np.cos(t)*k,.10+.42+.29*np.sin(t)*k,.02) for t in a],.012,7,IR6) for k in(1.,.86)];[bx6(m,'black',.025,.50,.02,s*.37,.02,.02,IR6) for s in(-1,1)]
     for j in range(5):T(m,'black',[(-.27,.17+.042*j,.045),(-.20,.17+.042*j,.085),(.20,.17+.042*j,.085),(.27,.17+.042*j,.045)],.008,7,IR6,k=3)
     bx6(m,'black',.60,.03,.20,0,.13,-.02,IR6);bx6(m,'black',.60,.05,.03,0,.02,.06,IR6);g=rnd(7)
-    for i in range(46):x,z=g.uniform(-.23,.23),g.uniform(-.09,.055);y=.185+.17*g.rand()*(1-abs(x)*2.2);hot=g.rand()<.45;S(m,'fire' if hot else 'matte',.030+.014*g.rand(),(x,y,z),(1,.45+.3*g.rand(),.15) if hot else (.05,.045,.045),n=7)
-    z=-d/2+.04;bx6(m,'gold',1.30,1.22,.04,0,h+.015,z,GO6);bx6(m,'mirror',1.10,1.02,.006,0,h+.115,z+.022,(1,1,1));[bx6(m,'gold',.10,1.24,.06,s*.60,h+.015,z+.012,GO6) for s in(-1,1)];bx6(m,'gold',1.36,.07,.09,0,h+1.23,z+.02,GO6);crs6(m,.92,h+1.30,z+.02,.24,.04,GO6,'gold',False);cy(m,'gold',.055,.02,(0,h+1.41,z+.045),GO6,rx=pi/2,n=20);[S(m,'gold',.035,(s*.62,h+1.33,z+.03),GO6,n=12) for s in(-1,1)];return m
+    for i in range(46):x,z=g.uniform(-.23,.23),g.uniform(-.09,.055);y=.185+.17*g.rand()*(1-abs(x)*2.2);hot=g.rand()<.45;S(m,'glow' if hot else 'matte',.030+.014*g.rand(),(x,y,z),(1,.45+.3*g.rand(),.15) if hot else (.05,.045,.045),n=7)
+    z=-d/2+.04;bx6(m,'brass',1.30,1.22,.04,0,h+.015,z,GO6);bx6(m,'mirror',1.10,1.02,.006,0,h+.115,z+.022,(1,1,1));[bx6(m,'brass',.10,1.24,.06,s*.60,h+.015,z+.012,GO6) for s in(-1,1)];bx6(m,'brass',1.36,.07,.09,0,h+1.23,z+.02,GO6);crs6(m,.92,h+1.30,z+.02,.24,.04,GO6,'brass',False);cy(m,'brass',.055,.02,(0,h+1.41,z+.045),GO6,rx=pi/2,n=20);[S(m,'brass',.035,(s*.62,h+1.33,z+.03),GO6,n=12) for s in(-1,1)];return m
 def bsreg():   # a pierced iron grille for warm air
     m=M();w,h=.42,.34;ln5(m,-w/2+.014,w/2-.014,.014,h-.014,.004,.028,(1,1,1),'black');bx6(m,'black',w-.04,h-.04,.002,0,.02,-.002,(.10,.10,.10))
     for i in range(7):
@@ -147,7 +148,7 @@ def bsgas(n=6,R=.46,H=1.0):   # gasolier: a turned stem, curling arms with small
     m=M();cy(m,'brass',.075,.016,(0,H-.016,0),GO6,n=24);[T(m,'brass',[(.012*a,H-.01,0),(.012*a,.42,0)],.006,7,GO6) for a in(-1,1)] if 0 else T(m,'brass',[(0,H-.01,0),(0,.20,0)],.009,8,GO6);L(m,'brass',[(0,0),(.012,.0),(.030,.03),(.020,.06),(.055,.10),(.070,.145),(.045,.19),(.020,.22),(.034,.26),(.018,.30),(.026,.42),(.012,.50),(0,.50)],(0,.02,0),GO6,n=24);S(m,'brass',.018,(0,.012,0),GO6,n=12);ring(m,'brass',R*.42,.005,(0,.31,0),GO6,n=36)
     for i in range(n):
         a=i*2*pi/n;c,s=np.cos(a),np.sin(a);p=lambda r,y:(r*c,y,r*s);T(m,'brass',[p(.05,.17),p(R*.34,.10),p(R*.72,.08),p(R*.98,.15),p(R,.24)],.0075,8,GO6,k=5);T(m,'brass',[p(.03,.36),p(R*.42,.31),p(R*.58,.20),p(R*.46,.13),p(R*.38,.17)],.0045,7,GO6,k=5);S(m,'brass',.014,p(R*.98,.135),GO6,n=10);L(m,'brass',[(0,0),(.012,0),(.036,.012),(.032,.018),(0,.018)],p(R,.235),GO6,n=16);T(m,'brass',[p(R*.86,.115),p(R*.86,.085)],.004,6,GO6);shd6(m,(R*c,.250,R*s))
-        for k in(0,):[pbx(m,'glass',.007,.030,.007,((R*.42)*np.cos(a+q),.285,(R*.42)*np.sin(a+q)),(1,1,1)) for q in(.0,.52)]
+        for k in(0,):[pbx(m,'clear',.007,.030,.007,((R*.42)*np.cos(a+q),.285,(R*.42)*np.sin(a+q)),(1,1,1)) for q in(.0,.52)]
     return m
 def bshlg():   # hall lantern: a round body of ruby and clear glass in brass
     m=M();H=.86;cy(m,'brass',.055,.012,(0,H-.012,0),GO6,n=20);T(m,'brass',[(0,H,0),(0,.50,0)],.006,7,GO6);L(m,'brass',[(0,.43),(.115,.43),(.12,.45),(.06,.47),(.03,.52),(0,.54)],(0,0,0),GO6,n=24);L(m,'shade',[(.060,.0),(.090,.10),(.105,.24),(.110,.43),(.107,.43),(.102,.24),(.087,.10),(.057,.0)],(0,0,0),(1,.55,.42),n=24,fl=False);[T(m,'brass',[(.111*np.cos(a),.43,.111*np.sin(a)),(.107*np.cos(a),.24,.107*np.sin(a)),(.092*np.cos(a),.10,.092*np.sin(a)),(.062*np.cos(a),0,.062*np.sin(a))],.005,6,GO6) for a in np.arange(6)*pi/3];cy(m,'brass',.066,.014,(0,-.012,0),GO6,n=20);L(m,'brass',[(0,-.06),(.010,-.05),(.022,-.03),(.03,-.012),(0,-.012)],(0,0,0),GO6,n=14);S(m,'glow',.026,(0,.20,0),(1,.80,.45),n=10);m2=M();m2.merge(m,(0,.06,0));return m2
@@ -170,11 +171,11 @@ def bsflo():   # standing piano lamp with a big frilled shade
 # ---------- on the walls
 def bspie():   # a mirror from the floor almost to the ceiling, with a low marble shelf
     m=M();w,h=.92,2.70;z=-.10;bx6(m,'walnut',w,h,.05,0,0,z,WN6);bx6(m,'mirror',w-.22,h-.62,.006,0,.42,z+.028,(1,1,1));go6(m,-w/2+.075,w/2-.075,.385,h-.165,z+.0262,.007);[L(m,'walnut',[(a*.026,b*(h-.62)) for a,b in SPN],(s*(w/2-.035),.42,z+.035),WN6,n=10) for s in(-1,1)];bx6(m,'walnut',w+.02,.34,.20,0,0,z+.08,WN6);[pan6(m,.40,.24,s*.22,.05,z+.182) for s in(-1,1)] if 0 else (bx6(m,'walnut',w-.14,.20,.010,0,.07,z+.182,BU6),sun6(m,0,.17,z+.1885,.075),go6(m,-w/2+.05,w/2-.05,.05,.29,z+.1812,.005));top6(m,w+.08,.27,.34,0,z+.095);bx6(m,'walnut',w+.12,.07,.14,0,h-.13,z+.04,WN6);[bx6(m,'walnut',.035,.04,.05,x,h-.17,z+.06,WN6) for x in np.linspace(-w/2+.04,w/2-.04,11)];crs6(m,w*.84,h-.06,z+.03,.30,.040);return m
-def fr6(m,w,h,C=GO6,mat='gold',t=.06):   # a picture frame with a raised inner line
+def fr6(m,w,h,C=GO6,mat='brass',t=.06):   # a picture frame with a raised inner line
     for y in(0,h-t):bx6(m,mat,w,t,.030,0,y,.015,C,r=.008);[bx6(m,mat,t,h-2*t+.004,.030,s*(w/2-t/2),t-.002,.015,C,r=.008) for s in(-1,1)] if 0 else None
     for s in(-1,1):bx6(m,mat,t,h,.030,s*(w/2-t/2),0,.015,C,r=.008)
     ln5(m,-w/2+t+.004,w/2-t-.004,t+.004,h-t-.004,.024,.010,C,mat);[sun6(m,a*(w/2-t/2),h/2+b*(h/2-t/2),.0312,t*.36,(.55,.36,.12)) for a in(-1,1) for b in(-1,1)]
-def bsovm():m=M();a=np.linspace(0,2*pi,61);T(m,'gold',[(.30*np.cos(t),.40+.38*np.sin(t),.018) for t in a],.026,10,GO6);T(m,'gold',[(.265*np.cos(t),.40+.345*np.sin(t),.022) for t in a],.008,7,GO6);upr(m,'mirror',np.array([(.272*np.cos(t),.40+.352*np.sin(t)) for t in a[:-1]]),.010,.006,(1,1,1),.0);crs6(m,.34,.775,.016,.13,.022,GO6,'gold',False);return m
+def bsovm():m=M();a=np.linspace(0,2*pi,61);T(m,'brass',[(.30*np.cos(t),.40+.38*np.sin(t),.018) for t in a],.026,10,GO6);T(m,'brass',[(.265*np.cos(t),.40+.345*np.sin(t),.022) for t in a],.008,7,GO6);upr(m,'mirror',np.array([(.272*np.cos(t),.40+.352*np.sin(t)) for t in a[:-1]]),.010,.006,(1,1,1),.0);crs6(m,.34,.775,.016,.13,.022,GO6,'brass',False);return m
 def bsbrg():   # an etching of our own: the new bridge, two stone towers with pointed arches, ships below
     m=M();w,h=.98,.66;fr6(m,w,h,WN6,'walnut',.055);z=.0165;IN_=(.22,.17,.13);bx6(m,'paper',w-.10,h-.10,.004,0,.05,.010,(.93,.89,.79));P=lambda a,b,c,d,C=IN_,zz=z:pbx(m,'paper',c,d,.0012,(a,b,zz-.003),C);yr=.27
     for s in(-1,1):
@@ -249,7 +250,7 @@ def bsupr():   # wall cupboard, two glazed doors, a rail of spindles on top
     bx6(m,'walnut',w+.05,.03,d+.05,0,h,.01,WN6,r=.006);spn6(m,-w/2+.03,w/2-.03,h+.03,.075,d/2-.01,13,.008);bx6(m,'walnut',w,.016,.022,0,h+.105,d/2-.01,WN6);return m
 def bsisl():m=M();w,d,h=1.40,.72,.80;bx6(m,'oak',w,.045,d,0,h-.045,0,(.78,.60,.40),r=.008);bx6(m,'walnut',w-.12,.12,d-.12,0,h-.165,0,WN6);[pan6(m,.50,.105,s*.30,h-.160,d/2-.058) for s in(-1,1)];[leg6(m,a*(w/2-.10),b*(d/2-.10),h-.16,.040) for a in(-1,1) for b in(-1,1)];bx6(m,'walnut',w-.18,.020,d-.18,0,.18,0,WN6);return m
 def bsgrd():m=M();bx6(m,'walnut',.17,.13,.17,0,.012,0,WN6);bx6(m,'walnut',.20,.014,.20,0,0,0,WN6);bx6(m,'walnut',.20,.014,.20,0,.14,0,WN6);bx6(m,'walnut',.13,.07,.016,0,.035,.086,BU6);S(m,'brass',.009,(0,.07,.099),GO6,n=10);L(m,'black',[(0,.154),(.035,.154),(.045,.18),(.085,.225),(.080,.228),(.036,.185),(0,.175)],(0,0,0),(.55,.12,.10),n=24,fl=False);T(m,'black',[(0,.18,0),(0,.265,0)],.006,7,IR6);T(m,'black',[(0,.265,0),(.06,.268,.02),(.12,.262,.05)],.006,7,IR6,k=3);L(m,'walnut',[(0,0),(.012,0),(.016,.02),(.010,.036),(0,.038)],(.12,.262,.05),WN6,n=12);return m
-def bsket():m=M();L(m,'copper',[(0,0),(.095,0),(.105,.012),(.098,.06),(.070,.10),(.045,.112),(0,.112)],(0,0,0),CO6,n=32);L(m,'copper',[(0,0),(.044,0),(.030,.014),(.008,.020),(0,.020)],(0,.112,0),CO6,n=22);S(m,'ceramic',.010,(0,.140,0),(.93,.9,.85),n=10);T(m,'copper',[(.090,.045,0),(.135,.075,0),(.155,.125,0),(.178,.130,0)],.014,9,CO6,k=5);T(m,'copper',[(-.055,.10,0),(-.075,.18,0),(0,.215,0),(.075,.18,0),(.055,.10,0)],.0055,7,CO6,k=5);T(m,'walnut',[(-.035,.212,0),(.035,.212,0)],.011,9,WN6);return m
+def bsket():m=M();L(m,'brass',[(0,0),(.095,0),(.105,.012),(.098,.06),(.070,.10),(.045,.112),(0,.112)],(0,0,0),CO6,n=32);L(m,'brass',[(0,0),(.044,0),(.030,.014),(.008,.020),(0,.020)],(0,.112,0),CO6,n=22);S(m,'ceramic',.010,(0,.140,0),(.93,.9,.85),n=10);T(m,'brass',[(.090,.045,0),(.135,.075,0),(.155,.125,0),(.178,.130,0)],.014,9,CO6,k=5);T(m,'brass',[(-.055,.10,0),(-.075,.18,0),(0,.215,0),(.075,.18,0),(.055,.10,0)],.0055,7,CO6,k=5);T(m,'walnut',[(-.035,.212,0),(.035,.212,0)],.011,9,WN6);return m
 # ---------- bath
 def bstbx():   # a copper tub inside a paneled walnut case
     m=M();w,d,h=1.76,.78,.60;bx6(m,'walnut',w,.08,d,0,0,0,WN6)
@@ -258,7 +259,7 @@ def bstbx():   # a copper tub inside a paneled walnut case
     k=len(a);i=np.arange(k);j=(i+1)%k
     def strip(A,ya,B,yb,mat,C,up):
         P=np.r_[np.c_[A[:,0],np.full(k,ya),A[:,1]],np.c_[B[:,0],np.full(k,yb),B[:,1]]];F=np.r_[np.c_[i,j,k+i],np.c_[j,k+j,k+i]];nn=np.cross(P[F[:,1]]-P[F[:,0]],P[F[:,2]]-P[F[:,0]]);good=(nn[:,1].sum()>0) if up else (nn*(-P[F[:,0]]*[1,0,1])).sum()>0;F=F if good else F[:,::-1];m.add(mat,P,F,P[:,[0,2]],C,smooth(P,F) if not up else np.tile((0,1.,0),(2*k,1)))
-    strip(O*1.02,h+.03,I,h+.03,'walnut',WN6,1);strip(O*1.02,h,O*1.02,h+.03,'walnut',WN6,0);strip(I,h+.03,I*[.93,.86],h-.22,'copper',CO6,0);strip(I*[.93,.86],h-.22,I*[.80,.62],h-.40,'copper',CO6,0);P=np.c_[I[:,0]*.80,np.full(k,h-.40),I[:,1]*.62];c=np.array([[0,h-.40,0]]);P=np.r_[P,c];F=np.c_[j,i,np.full(k,k)];m.add('copper',P,F,P[:,[0,2]],CO6,np.tile((0,1.,0),(k+1,1)))
+    strip(O*1.02,h+.03,I,h+.03,'walnut',WN6,1);strip(O*1.02,h,O*1.02,h+.03,'walnut',WN6,0);strip(I,h+.03,I*[.93,.86],h-.22,'brass',CO6,0);strip(I*[.93,.86],h-.22,I*[.80,.62],h-.40,'brass',CO6,0);P=np.c_[I[:,0]*.80,np.full(k,h-.40),I[:,1]*.62];c=np.array([[0,h-.40,0]]);P=np.r_[P,c];F=np.c_[j,i,np.full(k,k)];m.add('brass',P,F,P[:,[0,2]],CO6,np.tile((0,1.,0),(k+1,1)))
     # outside of the rim: the case edge seen from the side
     [bx6(m,'walnut',w+.036,.030,.02,0,h,s*(d/2+.008),WN6) for s in(-1,1)];[bx6(m,'walnut',.02,.030,d+.03,s*(w/2+.008),h,0,WN6) for s in(-1,1)]
     for s in(-1,1):cy(m,'brass',.020,.05,(w/2-.055,h+.03,s*.09),GO6,n=14);[T(m,'brass',[(w/2-.055-.028*np.cos(q),h+.085,s*.09-.028*np.sin(q)),(w/2-.055+.028*np.cos(q),h+.085,s*.09+.028*np.sin(q))],.006,6,GO6) for q in(0,pi/2)]
@@ -291,7 +292,7 @@ def bsvas():   # tall painted vase with gold handles
 def bspea():   # peacock feathers in a tall jar
     m=M();L(m,'ceramic',[(0,0),(.075,0),(.085,.04),(.095,.20),(.075,.34),(.050,.40),(.060,.43),(.056,.43),(.045,.40),(0,.39)],(0,0,0),(1,1,1),n=30);g=rnd(11)
     for i in range(15):
-        a=i*2.4;r=.10+.24*g.rand();h=.78+.34*g.rand();p=curve([(.015*np.cos(a),.40,.015*np.sin(a)),(r*.45*np.cos(a),h*.75,r*.45*np.sin(a)),(r*np.cos(a),h,r*np.sin(a))],7);T(m,'matte',p,.0022,4,(.55,.50,.34));d=p[-1]-p[-2];d/=np.linalg.norm(d);o=M();ell=lambda R,k,z,C,mat='gloss':upr(o,mat,np.array([(R*np.cos(t),R*k*np.sin(t)+R*.25) for t in np.linspace(0,2*pi,19)[:-1]]),z,.001,C,.0)
+        a=i*2.4;r=.10+.24*g.rand();h=.78+.34*g.rand();p=curve([(.015*np.cos(a),.40,.015*np.sin(a)),(r*.45*np.cos(a),h*.75,r*.45*np.sin(a)),(r*np.cos(a),h,r*np.sin(a))],7);T(m,'matte',p[::2],.0022,3,(.55,.50,.34));d=p[-1]-p[-2];d/=np.linalg.norm(d);o=M();ell=lambda R,k,z,C,mat='gloss':upr(o,mat,np.array([(R*np.cos(t),R*k*np.sin(t)+R*.25) for t in np.linspace(0,2*pi,13)[:-1]]),z,.001,C,.0)
         ell(.038,1.35,0,(.22,.40,.16),'matte');ell(.027,1.2,.0012,(.72,.52,.20));ell(.020,1.1,.0022,(.10,.52,.52));ell(.012,1.,.0032,(.10,.12,.44));m.merge(o,tuple(p[-1]),ry=pi/2-a,rx=-.35);q=M();q.merge(o,(0,0,0),ry=pi);m.merge(q,tuple(p[-1]-np.array([0,.0,0])),ry=pi/2-a,rx=-.35)
         for k in range(8,len(p)-1,2) if len(p)>9 else range(2,len(p)-1):[leaf(m,p[k],a+s*1.1,.5,.045,.007,(.24,.40,.16),.3,'oval',2,ns=1) for s in(-1,1)]
     return m
@@ -381,13 +382,13 @@ def bslin():   # washing on a line between two pulleys
 def bsdor(n=0,op=False):
     W=(.92,1.62,2.72)[n];H=2.10;m=M();L_=(1,2,4)[n];w=W/L_;t=.046
     def lf(o,s):
-        c=s*w/2;[bx6(o,'walnut',.105,H,t,c+q*(w/2-.0535),0,0,WN6) for q in(-1,1)];g=w-.21;[bx6(o,'walnut',g,hh,t,c,y,0,WN6) for y,hh in((0,.20),(.74,.13),(H-.13,.13))];bx6(o,'walnut',g,.55,.020,c,.195,0,WN6);bx6(o,'walnut',g,H-1.0,.014,c,.87,0,WN6) if not n==1 else pbx(o,'clear',g,H-1.0,.006,(c,.87+(H-1.0)/2,0),(1,1,1))
+        c=s*w/2;[fb6(o,'walnut',.105,H,t,c+q*(w/2-.0535),0,0,WN6) for q in(-1,1)];g=w-.21;[fb6(o,'walnut',g,hh,t,c,y,0,WN6) for y,hh in((0,.20),(.74,.13),(H-.13,.13))];fb6(o,'walnut',g,.55,.020,c,.195,0,WN6);fb6(o,'walnut',g,H-1.0,.014,c,.87,0,WN6) if not n==1 else pbx(o,'clear',g,H-1.0,.006,(c,.87+(H-1.0)/2,0),(1,1,1))
         for z in(-1,1):
-            q=M();bx6(q,'walnut',g-.08,.44,.012,0,.25,.016,BU6);go6(q,-g/2+.018,g/2-.018,.215,.725,.0112,.005);sun6(q,0,.47,.0235,min(.10,g*.26))
+            q=M();fb6(q,'walnut',g-.012,.53,.012,0,.205,.0135,BU6);go6(q,-g/2+.035,g/2-.035,.245,.695,.0205,.005);sun6(q,0,.47,.0205,min(.10,g*.26))
             if n==1:o1=.0045;ln5(q,-g/2+.035,g/2-.035,.92,H-.18,o1,.006,(.95,.95,.94),'paper');sun6(q,0,1.43,o1,min(.11,g*.30),(.95,.95,.94),'paper');[pbx(q,'paper',.004,.30,.001,(0,y,o1),(.95,.95,.94)) for y in(1.16,1.70)]
-            else:bx6(q,'walnut',g-.08,H-1.0-.17-.08+.05,.012,0,.93,.013,BU6);go6(q,-g/2+.018,g/2-.018,.895,H-.155,.0082,.005)
+            else:fb6(q,'walnut',g-.012,H-1.012,.012,0,.876,.0135,BU6);go6(q,-g/2+.035,g/2-.035,.92,H-.175,.0205,.005)
             o.merge(q,(c,0,0),ry=0 if z>0 else pi)
-        [(bx6(o,'brass',.050,.19,.006,c+s*(w/2-.053),.93,z*(t/2+.003),GO6),S(o,'brass',.028,(c+s*(w/2-.053),1.03,z*(t/2+.045)),GO6,n=16),T(o,'brass',[(c+s*(w/2-.053),1.03,z*t/2),(c+s*(w/2-.053),1.03,z*(t/2+.03))],.010,8,GO6)) for z in(-1,1)]
+        [(fb6(o,'brass',.050,.19,.006,c+s*(w/2-.053),.93,z*(t/2+.003),GO6),S(o,'brass',.028,(c+s*(w/2-.053),1.03,z*(t/2+.045)),GO6,n=10),T(o,'brass',[(c+s*(w/2-.053),1.03,z*t/2),(c+s*(w/2-.053),1.03,z*(t/2+.03))],.010,8,GO6)) for z in(-1,1)]
     for i in range(L_):
         s=1 if i%2==0 else -1;pair=i//2;pw=W/max(1,L_//2);x=-W/2 if L_==1 else -W/2+pair*pw+(0 if s>0 else pw);o=M();lf(o,s);m.merge(o,(x,0,0),ry=(-s*1.50 if op else 0))
     return m

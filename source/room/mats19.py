@@ -1,12 +1,12 @@
 """For the Brooklyn brownstone of 1888, own designs: smooth brownstone, embossed wainscot paper, sunflowers and fans paper, encaustic floor tile, oak with walnut bands; two rugs -> site/mats, finishes.json"""
-src=open('mats4.py').read().split('n=8;f=(y*n)%1')[0].replace("NEW=['clap','fscale','shakes','rslate','rtile','wdamask','wvine','wregal','stucco']","NEW=['brstn','lincr','wsunf','encau','bandp']");exec(src);g=np.random.RandomState(1888)
+src=open('mats4.py').read().split('n=8;f=(y*n)%1')[0].replace("NEW=['clap','fscale','shakes','rslate','rtile','wdamask','wvine','wregal','stucco']","NEW=['brstn','lincr','wsunf','estar','bandp']");exec(src);g=np.random.RandomState(1888)
 from PIL import Image,ImageDraw,ImageFilter
 _m=open('mats12.py').read();exec("pi=np.pi;"+_m.split("pi=np.pi;")[1].split("# ---------- laurel stripes")[0]);exec('def picz'+_m.split('def picz')[1].split('# ---------- rugs')[0]);R=np.random.RandomState(88)
 def wrap(f):
     for ox in(-Z,0,Z):
         for oy in(-Z,0,Z):f(ox,oy)
 # ---------- brownstone: rubbed sandstone, faint beds lying level, fine grain
-b=nz(1.,1.,(4,60))*.5+nz(1.,1.,(14,120))*.5;a=.80+.022*b+nz(26,.018)+nz(.9,.022);C=np.array([.545,.375,.290])[None,None]/.80*np.clip(a,0,1)[...,None]*(1+.03*nz(40)[...,None]*np.array([1,.2,-.6]))
+b=nz(1.,1.,(4,60))*.5+nz(1.,1.,(14,120))*.5;a=.80+.020*b+nz(26,.008)+nz(.9,.026);C=np.array([.545,.375,.290])[None,None]/.80*np.clip(a,0,1)[...,None]*(1+.008*nz(40)[...,None]*np.array([1,.2,-.6]))
 save('brstn','Smooth brownstone','Outside',np.clip(C,0,1),gf(nz(.9,.25)+.2*b,.6,mode='wrap'),.90+nz(3,.02),1.7,['#ffffff','#e8d3c4','#c9b4a6','#d9c9a8','#b9bcc0'],.7,ks=.2)
 # ---------- raised pattern pressed into the lower part of a wall: a medallion of leaves in a lattice
 def med(n,k):   # a flower-and-leaf height field, tiled n times
@@ -34,12 +34,15 @@ def fan(cx,cy_,r,a0):
     ell(cx,cy_,r*.055,'#d8ae55')
 for X,Y,m in((.25,.25,1),(.75,.75,-1)):
     X*=Z;Y*=Z;s=[(X+m*Z*.018*np.sin(t*5),Y+Z*.02+t*Z*.42) for t in np.linspace(0,1,16)];ln(s,'#93a06a',Z*.008)
-    for t,sd in((.30,1),(.48,-1),(.68,1),(.86,-1)):i=int(t*15);leafp(*s[i],pi/2-sd*m*1.15,Z*.150,Z*.060,'#7f8f5a','#4f5f3a')
-    sunp(X,Y,Z*.135);leafp(X-m*Z*.10,Y+Z*.10,pi*.75 if m>0 else pi*.25,Z*.11,Z*.045,'#93a06a','#4f5f3a')
-for X,Y,a in((.75,.28,-pi/2),(.25,.78,-pi/2)):fan(X*Z,Y*Z,Z*.150,a)
+    for t,sd in((.30,1),(.48,-1),(.68,1),(.86,-1)):i=int(t*15);leafp(*s[i],pi/2-sd*m*1.15,Z*.175,Z*.072,'#7f8f5a','#4f5f3a')
+    sunp(X,Y,Z*.150);leafp(X-m*Z*.10,Y+Z*.10,pi*.75 if m>0 else pi*.25,Z*.11,Z*.045,'#93a06a','#4f5f3a')
+for X,Y,a in((.75,.28,-pi/2),(.25,.78,-pi/2)):fan(X*Z,Y*Z,Z*.170,a)
+for X,Y in((0,.02),(.5,.52)):
+    for a in(.5,pi-.5,pi+.6,-.6,pi/2):leafp(X*Z,Y*Z,a,Z*.125,Z*.048,'#6f8a5e','#4f5f3a')
+    sunp(X*Z,Y*Z,Z*.070)
 for i in range(60):
     X,Y=R.rand(2);
-    if min(np.hypot((X-a+.5)%1-.5,(Y-b+.5)%1-.5) for a,b in((.25,.25),(.75,.75),(.75,.20),(.25,.70),(.25,.45),(.75,.95)))<.17:continue
+    if min(np.hypot((X-a+.5)%1-.5,(Y-b+.5)%1-.5) for a,b in((.25,.25),(.75,.75),(.75,.20),(.25,.70),(.25,.45),(.75,.95),(0,0),(.5,.5)))<.17:continue
     for k in range(5):ell(X*Z+Z*.008*np.cos(k*2*pi/5),Y*Z+Z*.008*np.sin(k*2*pi/5),Z*.0055,'#6f8478')
     ell(X*Z,Y*Z,Z*.004,'#d8ae55')
 save('wsunf','Sunflowers and fans','Wallpaper',arr(im)*grain(),gf(0*x,1),.88+0*x,1.05,None,2)
@@ -55,9 +58,9 @@ for i in range(n):
     for j in range(n):
         X,Y=(i+.5)*q,(j+.5)*q;r=q*.205;D.polygon([(X-r,Y),(X,Y-r),(X+r,Y),(X,Y+r)],fill=hx(K[3]));r*=.72;D.polygon([(X-r,Y),(X,Y-r),(X+r,Y),(X,Y+r)],fill=hx(K[2]))
         for a in range(4):t=a*pi/2;c,s=np.cos(t),np.sin(t);D.polygon([(X,Y),(X+c*q*.10-s*q*.032,Y+s*q*.10+c*q*.032),(X+c*q*.125,Y+s*q*.125),(X+c*q*.10+s*q*.032,Y+s*q*.10-c*q*.032)],fill=hx(K[1]))
-A=arr(im);m=6;fx,fy=(x*m)%1,(y*m)%1;e=np.minimum(np.minimum(fx,1-fx),np.minimum(fy,1-fy));jn=e<.011;tn=g.rand(m,m)[(y*m).astype(int)%m,(x*m).astype(int)%m];A=np.where(jn[...,None],.38,A*(1+.09*(tn-.5)[...,None]+nz(8,.018)[...,None]));save('encau','Encaustic star tile','Tile',np.clip(A,0,1),gf(np.where(jn,0,1.),.8,mode='wrap'),.46+.10*tn+.2*jn,.95,None,1.3,ks=.5)
+A=arr(im);m=6;fx,fy=(x*m)%1,(y*m)%1;e=np.minimum(np.minimum(fx,1-fx),np.minimum(fy,1-fy));jn=e<.011;tn=g.rand(m,m)[(y*m).astype(int)%m,(x*m).astype(int)%m];A=np.where(jn[...,None],.38,A*(1+.09*(tn-.5)[...,None]+nz(8,.018)[...,None]));save('estar','Encaustic star tile','Tile',np.clip(A,0,1),gf(np.where(jn,0,1.),.8,mode='wrap'),.46+.10*tn+.2*jn,.95,None,1.3,ks=.5)
 # ---------- narrow oak strips with a pair of walnut bands every so often
-n=16;ix=(x*n).astype(int);fx=(x*n)%1;oy=g.rand(n)[ix];iy=((y+oy)*2).astype(int)%2;fy=((y+oy)*2)%1;t=g.rand(n,2)[ix,iy];gr=nz(1.,1.,(1.2,42));dk=np.isin(ix,(6,9));w2=np.isin(ix,(7,8));ln_=(np.minimum(fx,1-fx)<.022)|((np.minimum(fy,1-fy)<.0035)&~dk)
+n=16;ix=(x*n).astype(int);fx=(x*n)%1;oy=g.rand(n)[ix];iy=((y+oy)*2).astype(int)%2;fy=((y+oy)*2)%1;t=g.rand(n,2)[ix,iy];gr=nz(1.,1.,(42,1.2));dk=np.isin(ix,(6,9));w2=np.isin(ix,(7,8));ln_=(np.minimum(fx,1-fx)<.022)|((np.minimum(fy,1-fy)<.0035)&~dk)
 al=np.where(dk,.36,np.where(w2,.86,.70))+np.where(dk,.02,.10)*(t-.5)+.045*gr;al=np.where(ln_,al*.55,al);C=np.where(dk[...,None],np.array([1.,.64,.44]),np.array([1.,.75,.49]))*al[...,None]*1.08;save('bandp','Oak strips with walnut bands','Wood',np.clip(C,0,1),gf(np.where(ln_,-.5,.10*gr),.6,mode='wrap'),.36+nz(4,.03),1.12,None,.8,ks=.55)
 # ---------- rugs
 def rug(c):

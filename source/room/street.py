@@ -135,15 +135,15 @@ def ways():   # the way up to each house and every door into it
     global SOL,FLR
     for h,k in WK.items():
         X,Z,a,_=H[h];T=[X,Z,a*pi/180];SOL+=[['r',*T,*b] for b in k['body']]+[['r',*T,*b[:4],b[4]+GY[h],b[5]+GY[h]] for b in k['low']]
-        FLR+=[[*T,*b,GY[h],GY[h]] for b in k['flat']]+[[*T,*b[:4],b[4]+GY[h],b[5]+GY[h]] for b in k['step']];BACK[h]=[spot(h,x_,z_) for x_,z_ in BACKS[h]];PATH[h]=[spot(h,*FRONT[h],-GY[h])]+[spot(h,*p) for p in k['path']]
+        FLR+=[[*T,*b,GY[h],GY[h]] for b in k['flat']]+[[*T,*b[:4],b[4]+GY[h],b[5]+GY[h]] for b in k['step']];BACK[h]=[spot(h,*p) for p in BACKS[h]];PATH[h]=[spot(h,*FRONT[h],-GY[h])]+[spot(h,*p) for p in k['path']]
         d=pickle.load(open(S+f'ext_{h}.pkl','rb'));L=[]   # every way in from outside
         for q in d['doors']:
             A_,B_=d['rooms'][q['a']],d['rooms'][q['b']]
             if not B_[-1] or A_[-1]:A_,B_=B_,A_;w=q['wb']
             else:w=q['wa']
-            if not B_[-1] or A_[-1] or abs(B_[6])>.1:continue
+            if not B_[-1] or A_[-1] or min(abs(B_[6]),abs(B_[6]+GY[h]))>.1:continue
             nx,nz=((0,-1),(-1,0),(0,1),(1,0))[w];m=(q['p']+q['q'])/2;at_z=(A_[4],A_[2],A_[5],A_[3])[w];x,z=(m,at_z) if w in(0,2) else (at_z,m);r=a*pi/180
-            L.append(dict(p=spot(h,x+nx*.14,z+nz*.14),n=A_[1],i=[A_[0],round(x-nx*.95,2),round(z-nz*.95,2),round(float(np.arctan2(nx,nz)),3)],f=int(B_[0] in('porch','patio','court') and A_[0] in('hall','living','foyer'))))
+            L.append(dict(p=spot(h,x+nx*.14,z+nz*.14,B_[6] if abs(B_[6])>.1 else 0),n=A_[1],i=[A_[0],round(x-nx*.95,2),round(z-nz*.95,2),round(float(np.arctan2(nx,nz)),3)],f=int(B_[0] in('porch','patio','court') and A_[0] in('hall','living','foyer'))))
         OUTR[h]=[[round(float(v),2) for v in(r[2],r[3],r[4],r[5],r[6])] for r in d['rooms'] if r[-1]];DRS[h]=sorted(L,key=lambda d:-d['f'])
 exec(compile(open('street_lot.py' if LOT else 'street_base.py').read(),'street_lot.py' if LOT else 'street_base.py','exec'))
 if '--check' in sys.argv:
