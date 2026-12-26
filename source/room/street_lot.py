@@ -41,6 +41,11 @@ LOTS=dict(
   low=[(-1.8,-.80,5.95,6.42,-.45,7.),(.80,1.8,5.95,6.42,-.45,7.),(1.87,2.11,-8.45,-6.1,0,.6),(6.76,7.0,-8.45,-6.1,0,.6),(-1.38,-1.26,7.03,7.15,0,2.4),(1.26,1.38,7.03,7.15,0,2.4)],
   path=[(0,8.1),(0,6.9)],back=[(4.2,-9.9),(4.2,-8.4),(4.2,-6.4)],wstep=[(-1.6,1.6,7.7,8.5),(2.9,5.5,-9.4,-8.6)],edge=[(-9.05,9.05,-6.15,6.15),(-1.8,1.8,6.1,7.8),(1.8,7.05,-8.65,-6.1)],
   lamps=[(-1.02,6.7,2.0,.6),(1.02,6.7,2.0,.6),(4.2,-6.5,2.4,.6)],park=[('car_classic',11.1,.6,'#5f7f78',pi*0,.0)],court=(-6.4,6.8,-14.6,-9.9)),
+ greek=dict(n='Greek Revival house',D=19.9,gy=.62,dx=10.3,px=0,front=(0,9.45),drive=(-1.5,1.4),ground='lawn',yard='greek',lab=11.9,letter='mgreen',
+  body=[(-6.64,6.64,-5.2,5.2),(-5.04,5.04,-10.54,-5.2)],flat=[(-6.64,6.64,5.16,8.3),(-4.0,-1.4,-12.3,-10.5)],step=[(-1.55,1.55,8.25,9.2,-.02,-.62),(-3.5,-1.9,-13.2,-12.25,-.62,-.02)],
+  low=[(-2.1,-1.58,8.3,9.45,-.62,.05),(1.58,2.1,8.3,9.45,-.62,.05),(-4.0,-3.82,-12.3,-10.55,0,1.),(-1.58,-1.4,-12.3,-10.55,0,1.),(-4.0,-3.55,-12.3,-12.1,0,1.),(-1.85,-1.4,-12.3,-12.1,0,1.)]+[(x-.36,x+.36,7.54,8.26,0,6.) for x in(-6.22,-3.73,-1.24,1.24,3.73,6.22)],
+  path=[(0,8.9),(0,7.0)],back=[(-2.7,-13.8),(-2.7,-11.9),(-2.7,-10.9)],wstep=[(-1.65,1.65,8.2,9.35),(-3.6,-1.8,-13.35,-12.2)],edge=[(-6.66,6.66,-5.2,8.35),(-5.06,5.06,-10.56,-5.2),(-4.05,-1.35,-12.35,-10.5)],
+  lamps=[(0,6.6,5.5,.9),(-2.7,-10.8,2.4,.6)],park=[('car_wagon',10.3,.6,'#3f5a4a',pi*0,.0)],court=(-.3,6.2,-14.4,-10.9)),
  barca=dict(n='Barcelona apartment house',D=19.8,gy=.45,dx=11.2,px=0,front=(0,8.35),drive=(-1.5,1.4),ground='lawn',yard='barca',lab=12.4,letter='mred',
   body=[(-9.15,9.15,-6.25,6.25)],flat=[(-1.7,1.7,6.2,7.6)],step=[(-1.5,1.5,7.5,8.15,-.02,-.45)],low=[],
   path=[(0,7.9),(0,6.8)],back=[],wstep=[(-1.6,1.6,7.5,8.3)],edge=[(-9.3,9.3,-6.6,6.6),(-1.8,1.8,6.5,7.6)],
@@ -375,6 +380,35 @@ def decoyard():
     cur[:]=['',np.eye(3),np.zeros(3)];q=quad_(*Q['court']);flat('walk',q,.04);CT=q.buffer(.8);tst=lambda f:lambda x,z:f(x,z) and not CT.contains(Point(x,z))
     for a,z in place(1,2.0,9.4,13.5,test=tst(lambda x,z:SIDE*(z-Z0_)<-7)):tree(a,z,6.4,'leafP' if 0 else 'leafA',.95)
     for a,z in place(3,2.0,28.5,33.5,test=tst(lambda x,z:True)):tree(a,z,7.4,'leafA',1.05)
+def greekyard():
+    # a white picket fence with an urn on every gate post, big shade trees, box-edged beds, a gravel court behind
+    cur[:]=['',np.eye(3),np.zeros(3)];x=SIDE*(IN+.62);y0=PTHL.intersection(LineString([(x,-HALF),(x,HALF)])).y;gaps=sorted([(y0-1.3,y0+1.3),(SIDE*DRV-1.8,SIDE*DRV+1.8)]);ends=[-HALF+1.0,*[v for q in gaps for v in q],HALF-1.0];P=[];N=[];F=[]
+    def picket(z,h):   # a pointed board: front, back, the two edges, the two slopes
+        a=.038;t=.011;q=np.array([(-a,.05),(a,.05),(a,h-.05),(0,h),(-a,h-.05)])
+        for s in(-1,1):k=len(P);P.extend([[x+s*t,v,z+u] for u,v in q]);N.extend([[s,0,0]]*5);f=[[k,k+1,k+2],[k,k+2,k+3],[k,k+3,k+4]];F.extend(f if s<0 else [g_[::-1] for g_ in f])
+        for (i,j),n in(((1,2),(0,0,1)),((2,3),(0,.6,.8)),((3,4),(0,.6,-.8)),((4,0),(0,0,-1))):k=len(P);P.extend([[x-t,q[i][1],z+q[i][0]],[x+t,q[i][1],z+q[i][0]],[x+t,q[j][1],z+q[j][0]],[x-t,q[j][1],z+q[j][0]]]);N.extend([n]*4);F.extend([[k,k+2,k+1],[k,k+3,k+2]])
+    for a,b in zip(ends[::2],ends[1::2]):
+        if b-a<.7:continue
+        n=max(1,round((b-a)/2.3));l=(b-a)/n
+        for i in range(n+1):
+            z=a+l*i;big=(i==0 and a>-HALF+1.1) or (i==n and b<HALF-1.1);w=.20 if big else .12;h=1.18 if big else 1.0;B('white',w,h,w,(x,h/2-.02,z));B('white',w+.06,.05,w+.06,(x,h,z));SOL.append(['c',float(x),float(z),.2])
+            if big:cyl('white',[(x,h+.02,z,.05),(x,h+.07,z,.028),(x,h+.13,z,.07),(x,h+.24,z,.095),(x,h+.27,z,.10),(x,h+.33,z,.055),(x,h+.40,z,.018),(x,h+.44,z,.004)],14,local=False,h='')
+        for i in range(n):
+            z0=a+l*i+.10;m=round((l-.20)/.135)
+            for y in(.26,.72):B('white',.035,.07,l-.24,(x+SIDE*.030,y,a+l*(i+.5)),div=.6)
+            for j in range(m):u=(j+.5)/m;picket(z0+(l-.20)*u,.90-.10*np.sin(u*pi))
+            for j in range(4):SOL.append(['c',float(x),float(z0+(l-.2)*(j+.5)/4),.24])
+    P,N,F=np.array(P,float),np.array(N,float),np.array(F);e=np.cross(P[F[:,1]]-P[F[:,0]],P[F[:,2]]-P[F[:,0]]);F=np.where(((e*N[F[:,0]]).sum(1)<0)[:,None],F[:,::-1],F);verts('white',P,N/np.linalg.norm(N,axis=1,keepdims=True),F,'',local=False)
+    at(LOT)
+    for x0,x1 in((-6.5,-2.4),(2.4,6.5)):bed(LOT,x0,x1,8.95)
+    cur[:]=['',np.eye(3),np.zeros(3)];q=quad_(*Q['court']);flat('gravel',q,.04);CT=q.buffer(.8);tst=lambda f:lambda x,z:f(x,z) and not CT.contains(Point(x,z))
+    x0,x1,z0,z1=Q['court']   # low clipped box round the court, open toward the stoop
+    for a,b,c,d in((x0,z0-.35,x1+.35,z0-.35),(x1+.35,z0-.35,x1+.35,z1-.2)):
+        n=int(np.hypot(c-a,d-b)/.40)
+        for i in range(n):t=(i+.5)/n;g_=w2(a+(c-a)*t,b+(d-b)*t);leaves('leafB',np.array([g_[0],.22,g_[1]]),(.24,.24,.24),20,.12,h='');SOL.append(['c',float(g_[0]),float(g_[1]),.24]) if i%2==0 else None
+    for a,z in place(1,2.0,9.4,13.0,test=tst(lambda x,z:SIDE*(z-Z0_)<-7.5)):tree(a,z,8.2,'leafA',1.2)
+    for a,z in place(1,2.0,14,20,test=tst(lambda x,z:SIDE*(z-Z0_)<-9)):tree(a,z,7.6,'leafA',1.1)
+    for a,z in place(2,2.0,29.5,33.5,test=tst(lambda x,z:True)):tree(a,z,8.0,'leafA',1.15)
 def millyard():
     # the old rail siding still runs past the loading dock, with a flat car left on it as a planter
     at(LOT);X0,X1=-HALF-OFF+1.0,HALF-OFF-1.0;zc=11.25;sg=quad_(X0,X1,zc-1.0,zc+1.0);flat('gravel',sg.difference(pv.buffer(.02)),.045);over=lambda x,z:pv.contains(Point(*w2(x,z)));gy=-Q['gy']
@@ -407,7 +441,7 @@ def millyard():
     for a,z in place(2,2.0,15,33.5,test=tst(lambda x,z:SIDE*(z-Z0_)>6.6 or SIDE*(z-Z0_)<-9.4)):tree(a,z,7.6,'leafA',1.05)
     for a,z in place(2,1.6,29,34,test=tst(lambda x,z:True)):tree(a,z,6.4,'leafY',.9)
 SOIL={};WALLB=False
-GROUND=dict(desert=desert,meadow=meadow,lawn=churchyard,mountain=mountain,school=schoolyard,mill=millyard,barca=patioyard,deco=decoyard);GROUND[Q.get('yard',Q['ground'])]()
+GROUND=dict(desert=desert,meadow=meadow,lawn=churchyard,mountain=mountain,school=schoolyard,mill=millyard,barca=patioyard,deco=decoyard,greek=greekyard);GROUND[Q.get('yard',Q['ground'])]()
 # lights, letter box, cars, and what a walker meets
 LAMPS=[];LAMPH={LOT:Q['lamps']};x_,z_=SIDE*(IN-.55),SIDE*(PTH-1.35);B('white',.09,1.05,.09,(x_,.52,z_));B(Q['letter'],.48,.24,.22,(x_,1.16,z_));SOL.append(['c',x_,z_,.2])
 for t in np.linspace(.18,.85,3):   # small lamps along the path

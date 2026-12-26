@@ -28,7 +28,8 @@ vec3 refl(vec3 p, vec3 r, float rough){
 const vec2 KS[8]={vec2(0.2500,0.0000),vec2(-0.3193,0.2925),vec2(0.0489,-0.5569),vec2(0.4024,0.5249),vec2(-0.7385,-0.1306),vec2(0.6996,-0.4450),vec2(-0.2340,0.8705),vec2(-0.4463,-0.8593)};
 const vec2 KL[6]={vec2(0.2887,0.0000),vec2(-0.3687,0.3377),vec2(0.0564,-0.6430),vec2(0.4647,0.6061),vec2(-0.8528,-0.1508),vec2(0.8078,-0.5139)};
 float ign(vec2 p){ return fract(52.9829189*fract(dot(p,vec2(0.06711056,0.00583715)))); }
-float dep(vec2 u){ vec3 c=textureLod(smap,u,0.0).rgb; return dot(c,vec3(1.0,1.0/255.0,1.0/65025.0)); }
+// distances are kept between .3 and 1: the engine's color curve bends smaller numbers by up to a hundredth (see depth.gdshader)
+float dep(vec2 u){ vec3 c=textureLod(smap,u,0.0).rgb; return (dot(c,vec3(1.0,1.0/255.0,1.0/65025.0))-0.3)/0.7; }
 float shadow(vec3 p, vec3 n, vec2 fc){
 	vec3 s=(sunm*vec4(p+n*0.018*bk,1.0)).xyz; if(s.x<0.0||s.y<0.0||s.x>1.0||s.y>1.0) return 1.0; float z=s.z-smk.y*bk; float a=ign(fc)*6.2831853; vec2 e=vec2(cos(a),sin(a))*smk.x; mat2 k=mat2(e,vec2(-e.y,e.x)); float o=0.0;
 	for(int i=0;i<8;i++) o+=step(z,dep(s.xy+k*KS[i]));
@@ -37,7 +38,7 @@ float shadow(vec3 p, vec3 n, vec2 fc){
 vec3 ltap(int i, vec2 u){ if(i==0) return textureLod(ls0,u,0.0).rgb; if(i==1) return textureLod(ls1,u,0.0).rgb; if(i==2) return textureLod(ls2,u,0.0).rgb; return textureLod(ls3,u,0.0).rgb; }
 float lshadow(int i, vec3 p, vec2 fc){ float own=lrm[i]==rm?1.0:0.0;
 	vec3 d=p-lpos[i].xyz; float z=dot(d,ldir[i]); if(z<0.02) return own; vec2 u=vec2(dot(d,lrt[i]),-dot(d,lup[i]))/(z*2.1445)*0.5+0.5; vec2 e=min(u,1.0-u); float k=clamp(min(e.x,e.y)*14.0,0.0,1.0); if(k<=0.0) return own;
-	float w=length(d)/12.0-0.0022; float a=ign(fc)*6.2831853; vec2 c=vec2(cos(a),sin(a))*0.007; mat2 m=mat2(c,vec2(-c.y,c.x)); float o=0.0;
+	float w=0.3+0.7*(length(d)/12.0-0.0022); float a=ign(fc)*6.2831853; vec2 c=vec2(cos(a),sin(a))*0.007; mat2 m=mat2(c,vec2(-c.y,c.x)); float o=0.0;
 	for(int j=0;j<6;j++) o+=step(w,dot(ltap(i,u+m*KL[j]),vec3(1.0,1.0/255.0,1.0/65025.0)));
 	return mix(own,o/6.0,k);
 }

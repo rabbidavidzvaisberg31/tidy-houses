@@ -49,7 +49,13 @@ def step_(b,x0,x1,zc,d,top,nxt,gy):   # one solid step: its face as far down as 
     b(x1-x0-.06,top-nxt,d,((x0+x1)/2,(top+nxt)/2,zc))
     for x in(x0+.015,x1-.015):b(.03,top-gy,d-.004,(x,(top+gy)/2,zc))
 def stair(g,q,ya,yb,room=None):   # g(room, material) gives the mesh to add to
-    n=q['n'];x0,x1,z0,z1=q['x0'],q['x1'],q['z0'],q['z1'];L=z1-z0;ri=(yb-ya)/(n+1);td=L/n;main=q['b']==9 and not q.get('rail');wd=x1-x0;xc=(x0+x1)/2
+    if q.get('flip'):   # the same stair seen in a mirror: its open side is on the left
+        t={};c=q['x0']+q['x1'];stair(lambda r,m:t.setdefault((r,m),K.M()),dict(q,flip=0),ya,yb,room)
+        for (r,mt),m in t.items():
+            for k,l in m.p.items():
+                for P,F,U,C,N in l:N=K.smooth(P,F) if N is None else np.asarray(N);g(r,mt).p.setdefault(k,[]).append((np.asarray(P)*[-1,1,1]+[c,0,0],np.asarray(F)[:,::-1],U,C,N*[-1,1,1]))
+        return
+    CAP=q.get('cap',3.0);n=q['n'];x0,x1,z0,z1=q['x0'],q['x1'],q['z0'],q['z1'];L=z1-z0;ri=(yb-ya)/(n+1);td=L/n;main=q['b']==9 and not q.get('rail');wd=x1-x0;xc=(x0+x1)/2
     zt=lambda k:z1-td*(k+.5);w=g(q['a'],'white');o=g(q['a'],'walnut' if main else 'oak');fr=q.get('frame','oak');of=g(q['a'],fr) if not main else o   # frame: what the sides and the rails are made of
     for k in range(n):
         y=ya+ri*(k+1);bx(o,'walnut' if main else 'oak',wd-.02,.032,td+.03,(xc,y-.016,zt(k)+.012),r=.007,seg=.4)
@@ -61,7 +67,7 @@ def stair(g,q,ya,yb,room=None):   # g(room, material) gives the mesh to add to
     if main:
         bx(w,'white',wd-.03,.03,ln-.1,(xc,(ya+yb)/2-.17,(z0+z1)/2),rx=sl,r=.003,seg=.6)
         P=[];F=[];N=[];e=.13;x=x1+.06;xb=x1-.034   # the wall below the flight, as thick as a wall, open at the back where the cellar steps go down
-        zf=z1-.14;zk=z1-L*.985;top_=lambda z:min(ya+(yb-ya)*(z1-z)/L-e+.06,ya+3.0);zs=np.linspace(zf,zk,13)
+        zf=z1-.14;zk=z1-L*.985;top_=lambda z:min(ya+(yb-ya)*(z1-z)/L-e+.06,ya+CAP);zs=np.linspace(zf,zk,13)
         def quad(p,nn):
             k=len(P);P.extend(p);N.extend([nn]*4);a_,b_,c_=map(np.array,p[:3]);o_=np.dot(np.cross(b_-a_,c_-a_),nn)>0;F.extend([[k,k+1,k+2],[k,k+2,k+3]] if o_ else [[k,k+2,k+1],[k,k+3,k+2]])
         for za_,zb_ in zip(zs,zs[1:]):
@@ -83,11 +89,11 @@ def stair(g,q,ya,yb,room=None):   # g(room, material) gives the mesh to add to
     top=q['well'][3];end=max(top,z0) if main else z0
     for k in range(n):
         z=zt(k);y=ya+ri*(k+1)
-        if main and y+1.0>ya+3.02 and z<top:break
+        if main and y+1.0>ya+CAP+.02 and z<top:break
         if main:
             for d in(-.07,.07):post(w,hr-(d)*(yb-ya)/L,(x,y,z+d))
     if main:
-        k=max(1,sum(1 for i in range(n) if not(ya+ri*(i+1)+1.0>ya+3.02 and zt(i)<top)));za=z1-.05;zb=zt(k-1)-td/2;ya_=ya+ri*.5+hr+.09;yb_=ya_+(za-zb)*(yb-ya)/L;m=(za+zb)/2;bx(o,'walnut',.062,.05,np.hypot(za-zb,yb_-ya_),(x,(ya_+yb_)/2+.01,m),rx=sl,r=.02,seg=.4);newel(w,x,ya,z1+.02,1.22,s=.12)
+        k=max(1,sum(1 for i in range(n) if not(ya+ri*(i+1)+1.0>ya+CAP+.02 and zt(i)<top)));za=z1-.05;zb=zt(k-1)-td/2;ya_=ya+ri*.5+hr+.09;yb_=ya_+(za-zb)*(yb-ya)/L;m=(za+zb)/2;bx(o,'walnut',.062,.05,np.hypot(za-zb,yb_-ya_),(x,(ya_+yb_)/2+.01,m),rx=sl,r=.02,seg=.4);newel(w,x,ya,z1+.02,1.22,s=.12)
         b=g(q['b'],'white');bo=g(q['b'],'walnut');wx0,wx1,wz0,wz1=q['well'];X=wx1+.03;Z=wz1+.04   # around the opening upstairs
         for z in np.arange(wz0+.16,Z-.08,.125):post(b,.86,(X,yb,z))
         for z in np.arange(wx0+.10,X-.08,.125):post(b,.86,(z,yb,Z))

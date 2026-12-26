@@ -253,7 +253,7 @@ PRE={}
 MM=dict(htee='cotton',hkid='cotton',hshirt='cotton',hdenj='denim',hknit='knit',hhood='cotton',hcard='knit',hblaz='wool',htrou='wool',hjean='denim',hshor='cotton',hskir='cotton',hsund='cotton',hgown='cotton',hbag='canvas',hgwood='oak',hgset='oak',hgvel='velvet',hgplas='plas',hgsat='cotton',dinc='gingm',dincp='linen',dincr='linen',osofa='linen',osofa3='linen',olounge='linen',ochair='linen',slounge='linen',umbp='linen',umbb='linen',adir='enamel',kgrill='enamel',surfb='enamel',cooler='enamel',cornh='enamel',grandp='enamel',babyg='enamel',piano='enamel',toypi='enamel',fan3='blade',airf='plas',lbask='plas',deterg='plas',sneak='canvas',dumbb='plas',umbst='enamel',printr='plas',spray2='plas',yogam='plas',bento='plas',lunchb='plas')
 PHL={'chan2':(0,2.4),'chan3':(0,2.6),'chanl':(0,2.2),'chanc':(0,2.0),'diya':(0,.6),'indpl':(1,2.2),'indwl':(0,.9),'indws':(0,.9),'pipel':(0,.8),'oill':(0,.35),'brlan':(0,.12),'wolan':(0,.12),'brcan':(0,.12)}
 MM.update({c[0]:'gloss' for c in kitcar.CAR})
-MM.update({i:'leather' for i in 'morrs morrr settl setts misdc misda frcha frcar savon cfots mbars'.split()});MM.update({i:'oak' for i in 'misbk canes'.split()});MM.update(kit2.KM21);MM.update(kit2.KM22);MM.update(kit2.KM23);MM.update(kit2.KM24);MM.update(kit2.KM25);MM.update(kit2.KM26);MM.update(kit2.KM27);MM.update(kit2.KM28)   # STYLE12: what takes the color
+MM.update({i:'leather' for i in 'morrs morrr settl setts misdc misda frcha frcar savon cfots mbars'.split()});MM.update({i:'oak' for i in 'misbk canes'.split()});MM.update(kit2.KM21);MM.update(kit2.KM22);MM.update(kit2.KM23);MM.update(kit2.KM24);MM.update(kit2.KM25);MM.update(kit2.KM26);MM.update(kit2.KM27);MM.update(kit2.KM28);MM.update(kit2.KM29)   # STYLE12: what takes the color
 def build(c):
     id,nm,wd,kind,grp,fn=c[:6];tn=c[6] if len(c)>6 else None;r=fn();parts=[];tex=0
     if isinstance(r,list):src=r;ph=False
@@ -337,6 +337,7 @@ def build(c):
         q=[p['P'] for p in src if p['mat'] in('glow','neon')];q=np.concatenate(q) if q else None;b=(q.min(0)+q.max(0))/2 if q is not None else np.array([(lo[0]+hi[0])/2,lo[1]+(hi[1]-lo[1])*(.45 if kind!='f' else .5 if lm[1]<.2 else .8),(lo[2]+hi[2])/2])
         if id=='brcan':b[1]=hi[1]+.012
         if id in('brlan','wolan'):b[1]=lo[1]+.4*(hi[1]-lo[1])
+        if id=='gr_hal':b[1]=lo[1]-.012   # below its brass foot, which would shade the whole room
         if lm[0]==1 and q is not None:b[1]=q[:,1].min()-.004
         e['l']=[round(float(x),4) for x in b]+[lm[0],lm[1]]
     if id in kit2.YARD7:e['yd']=kit2.YARD7[id]

@@ -30,7 +30,7 @@ for z in(4.4,1.9,-1.0,-4.1):a('sc_pen',-.35 if z<3 else 0,z,3.6)
 # studio, the old second classroom: the lesson is still on the board
 a('sc_brd',4.28,-.6,1.62,N,wl=0);d=a('sc_tdk',4.28,.85,yaw=D);a('sc_din',4.28,.12);on(d,-.50,.765,0,'globew');on(d,.45,.765,.05,'sc_apl');on(d,.05,.765,.02,'lap',D);t=a('sc_tab',4.05,3.15)
 for x in(-.68,0,.68):a('sc_din',4.05+x,3.90,yaw=D);a('sc_din',4.05+x,2.40)
-on(t,-.35,.76,0,'sc_aba',20);on(t,.40,.76,.05,'pens');on(t,.65,.76,-.1,'books',15);b=a('sc_shl',5.98,-.41);shelf(b,(('books','books2'),('books2','books'),('booken','books'),('books','v5'),('books2','globew')))
+on(t,-.35,.76,0,'sc_aba',20);on(t,.40,.76,.05,'pens');on(t,.65,.76,-.1,'books',15);b=a('sc_shl',5.98,-.19);shelf(b,(('books','books2'),('books2','books'),('booken','books'),('books','booken'),('books2','globew')))
 m=a('sc_map',1.90,1.35,yaw=W);on(m,0,.865,0,'sc_orr');a('sc_lev',1.5,.05,1.80,W,wl=1);a('radc',6.36,2.0,yaw=E)
 for x,z in((2.9,1.2),(5.2,1.2),(2.9,3.4),(5.2,3.4)):a('sc_pen',x,z,3.6)
 # cloakroom
@@ -41,7 +41,7 @@ a('sc_wst',3.86,-3.55,yaw=E);a('mirw',4.1,-3.55,1.62,E,wl=3);[a('sc_scn',4.1,z,2
 a('boilr',5.55,-4.62);a('wheat1',4.62,-4.62);a('epanl',6.5,-1.45,1.45,E,wl=3);a('usink',6.15,-3.3,yaw=E);a('wsoft',4.5,-3.3,yaw=W);a('smokd',5.4,-2.2,3.6);a('exting',4.38,-1.05,yaw=W);a('broom',6.3,-2.2,yaw=E);a('sc_flu',5.36,-2.9,3.6)
 # upstairs hall: chairs in the window, a planet chart
 for x,y in((-.82,150),(.82,-150)):a('sc_arm',x,5.05,U,y,t=NV)
-s=a('sc_sid',0,5.45,U,D);on(s,0,.60,0,'sc_tlp',0,YL);a('sc_sol',-1.38,1.15,U+1.62,W,wl=1);b=a('sc_shl',-1.17,-.33,U,W);shelf(b,(('books2','books'),('books','books2'),('booken','sc_hbl'),('books','books'),('books2','books')))
+s=a('sc_sid',0,5.45,U,D);on(s,0,.60,0,'sc_tlp',0,YL);a('sc_sol',-1.38,1.15,U+1.62,W,wl=1);b=a('sc_shl',-.965,-.33,U,W);shelf(b,(('books2','books'),('books','books2'),('booken','sc_hbl'),('books','books'),('books2','books')))
 a('rugs1',-.55,3.6,U) if 0 else None;a('pfern',-1.05,-3.1,U);a('sc_bnc' if 0 else 'radc',-.0,-4.85,U)
 for z in(4.2,1.0,-2.0,-4.4):a('sc_flu',-.45 if abs(z)<3 else 0,z,U+2.88)
 # main bedroom
@@ -60,7 +60,7 @@ for x,z in((2.9,2.6),(5.2,2.9)):a('sc_pen',x,z,U+3.1)
 # bedroom three
 a('rugpb',3.2,-2.75,U,W);a('sc_bed',2.58,-2.55,U,W,t=GN)
 for z in(-3.66,-1.42):n=a('sc_nig',1.74,z,U,W);on(n,0,.62,0,'sc_tlp',0,YL)
-d=a('sc_tdk',4.35,-4.57,U);a('sc_din',4.35,-3.95,U,D);on(d,-.5,.765,0,'sc_tlp',0,GN);on(d,0,.765,.05,'lap');on(d,.5,.765,0,'pens');b=a('sc_shl',6.28,-1.52,U,E);shelf(b,(('books','books2'),('books2','books'),('books','booken'),('globew','books'),('books','books2')))
+d=a('sc_tdk',4.35,-4.57,U);a('sc_din',4.35,-3.95,U,D);on(d,-.5,.765,0,'sc_tlp',0,GN);on(d,0,.765,.05,'lap');on(d,.5,.765,0,'pens');b=a('sc_shl',6.09,-1.52,U,E);shelf(b,(('books','books2'),('books2','books'),('books','booken'),('globew','books'),('books','books2')))
 d=a('sc_drs',4.05,-1.26,U,D);on(d,-.3,.88,0,'v5');on(d,.35,.88,0,'books2');a('sc_wmp',4.0,-1.0,U+1.95,D,wl=2) if 0 else a('mirg',4.05,-1.0,U+1.45,D,wl=2)
 for x,z in((2.9,-3.0),(5.2,-3.0)):a('sc_pen',x,z,U+3.1)
 # front steps and back terrace
