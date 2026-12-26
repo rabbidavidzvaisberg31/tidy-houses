@@ -79,7 +79,9 @@ func _groups(R, at, gl, gr, dz, sk, u0, S, taken):
 			var c = o0 + int(g.C); var C = PackedColorArray(); C.resize(n)
 			for i in n: C[i] = Color8(b[c], b[c + 1], b[c + 2], b[c + 3]); c += 4
 			a[Mesh.ARRAY_COLOR] = C
-		var me = ArrayMesh.new(); me.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, a); var mi = MeshInstance3D.new(); mi.mesh = me; var mt = ShaderMaterial.new()
+		var far = {}
+		for l in g.get("l", []): far[float(l[0])] = b.slice(o0 + int(l[1]), o0 + int(l[1]) + int(l[2]) * 4).to_int32_array()   # lighter versions for when it is far away
+		var me = ArrayMesh.new(); me.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, a, [], far); var mi = MeshInstance3D.new(); mi.mesh = me; var mt = ShaderMaterial.new()
 		if g.m in ["pane", "clearp"]: mt.shader = sh("pane" if g.m == "pane" else "clearp"); mt.set_shader_parameter("t", sk); mt.set_shader_parameter("u0", u0)
 		else:
 			mt.shader = S if g.t in ["leaf", "ground"] else sh("streetf"); mt.set_shader_parameter("t", sk); mt.set_shader_parameter("u0", u0); mt.set_shader_parameter("sun", sun); mt.set_shader_parameter("lm", gl if g.t == "ground" else at); mt.set_shader_parameter("gr", Vector4(gr[0], gr[1], gr[2], gr[3]))

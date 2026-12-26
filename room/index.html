@@ -128,7 +128,7 @@ const put=a=>{bufs[nb]=a;return nb++};
 const cv=document.createElement('canvas'),cx=cv.getContext('2d',{willReadFrequently:true});
 async function dec(u){const b=await(await get(u)).blob();let im;try{im=await createImageBitmap(b,{colorSpaceConversion:'none',premultiplyAlpha:'none'})}catch(e){im=await createImageBitmap(b)}return im}
 function px(im,w=im.width,h=im.height){if(cv.width!==w||cv.height!==h){cv.width=w;cv.height=h}cx.drawImage(im,0,0,w,h);return cx.getImageData(0,0,w,h)}
-async function get(u){for(let i=0;;i++){try{const r=await fetch(u+'?v=244775c7');if(!r.ok)throw Error(u+' '+r.status);return r}catch(e){if(i>2)throw e;await new Promise(r=>setTimeout(r,500*(i+1)))}}}
+async function get(u){for(let i=0;;i++){try{const r=await fetch(u+'?v=908e08ab');if(!r.ok)throw Error(u+' '+r.status);return r}catch(e){if(i>2)throw e;await new Promise(r=>setTimeout(r,500*(i+1)))}}}
 async function inflate(u){const r=await get(u);return new Uint8Array(await new Response(r.body.pipeThrough(new DecompressionStream('deflate'))).arrayBuffer())}
 let lane=Promise.resolve();const inLane=f=>lane=lane.then(f,f);
 function tex(n,own){if(!has.has(n)){const p=own?'items/':'mats/',flat=!own&&(/^pic_|^sky/.test(n)),got=Promise.all([dec(p+n+(n.startsWith('sky')?'.jpg':'_d.jpg')),flat?0:dec(p+n+'_n.jpg'),own?dec(p+n+'_g.jpg'):0]);got.catch(()=>{});has.set(n,inLane(async()=>{const[a,b,c]=await got;
@@ -333,7 +333,7 @@ addEventListener('webglcontextlost',e=>{if(e.target.id!=='canvas')return;e.preve
  $('load').style.opacity=1;$('load').hidden=false;const again=()=>location.reload();if(L.length>3){store.set('house.lost',[]);$('lm').textContent='The graphics stopped. Close other apps, then tap here to open the house again.';$('load').onclick=again;return}
  $('lm').textContent='Opening the house again';if(document.hidden)document.addEventListener('visibilitychange',again,{once:true});else setTimeout(again,900)},true);
 document.addEventListener('gesturestart',e=>e.preventDefault());btns();
-const files={'engine.wasm':24255802,'game-cb96a61e.pck':236536};
+const files={'engine.wasm':24255802,'game-dad88891.pck':237000};
 (async()=>{try{[cat,mats,start,FIN]=await Promise.all(['catalog.json','mats.json',HO.start,'finishes.json'].map(async u=>(await get(u)).json()))}catch(e){return fail(e)}cat.forEach(c=>{by[c.id]=c;for(const z of c.zs||[])zb[z[1]]=c.id});C2=cat.filter(c=>!c.h);list();
- const s=document.createElement('script');s.src='engine.js';s.onerror=fail;s.onload=()=>{const miss=Engine.getMissingFeatures({threads:false});if(miss.length)return fail(miss);new Engine({canvas:$('canvas'),executable:'engine',mainPack:'game-cb96a61e.pck',canvasResizePolicy:2,focusCanvas:false,args:['--audio-driver','Dummy'],fileSizes:files,onProgress:(a,b)=>{const t=b||files['engine.wasm']+files['game-cb96a61e.pck'];$('lp').style.width=Math.min(100,a/t*100)+'%';$('lm').textContent=a>=t?'Opening the door':`${(a/1e6).toFixed(0)} of ${(t/1e6).toFixed(0)} MB`},onPrintError:(...a)=>console.error(...a)}).startGame().catch(fail)};document.head.append(s)})();
+ const s=document.createElement('script');s.src='engine.js';s.onerror=fail;s.onload=()=>{const miss=Engine.getMissingFeatures({threads:false});if(miss.length)return fail(miss);new Engine({canvas:$('canvas'),executable:'engine',mainPack:'game-dad88891.pck',canvasResizePolicy:2,focusCanvas:false,args:['--audio-driver','Dummy'],fileSizes:files,onProgress:(a,b)=>{const t=b||files['engine.wasm']+files['game-dad88891.pck'];$('lp').style.width=Math.min(100,a/t*100)+'%';$('lm').textContent=a>=t?'Opening the door':`${(a/1e6).toFixed(0)} of ${(t/1e6).toFixed(0)} MB`},onPrintError:(...a)=>console.error(...a)}).startGame().catch(fail)};document.head.append(s)})();
 }</script></body></html>
