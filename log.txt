@@ -1,0 +1,11 @@
+ok   iphone craft READY 36419
+   4 2026-12-26: console graphics lost
+   2 2026-12-26: console InvalidStateError: The object is in an invalid state.
+ok   ipad vic READY 27482
+  12 2026-12-26e: console graphics lost
+   2 2026-12-26e: page was closed by the system
+   2 2026-12-26e: console WARNING: shader failed to compile, unable to bind shader.
+   2 2026-12-26e: console ERROR: SceneShaderGLES3: Vertex shader compilation failed:
+   2 2026-12-26e: console ERROR: Method/function failed.
+   2 2026-12-26e: console (unknown error)
+   1 2026-12-26e: console InvalidStateError: The object is in an invalid state.
