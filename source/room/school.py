@@ -20,7 +20,7 @@ def planes(PL,wins,doors):
     s=Shell(PL,wins,doors,EXT)
     for w,a,b,at in((0,X0,X1,Z0),(1,Z0,Z1,X0),(3,Z0,Z1,X1),(2,X0,-PW,Z1),(2,PW,X1,Z1),(1,Z1,ZP,-PW),(3,Z1,ZP,PW),(2,-PW,PW,ZP)):s.wall(w,3,a,b,GY,-.06,at);s.wall(w,0,a,b,-.06,EV,at)
     s.hip(X0-OV,X1+OV,Z0-OV,Z1+OV,YE,SL)
-    s.gable_z(-PW,PW,2.2,ZP,EV,1.05,.26,.20,walls=(2,),mat=0)
+    s.gable_z(-PW,PW,2.2,ZP,EV,1.05,.26,.20,walls=(2,),mat=0,cut=((1,2,Z1),(-1,2,Z1)))
     # the cupola: a square base on the ridge, open above, a steep little roof
     b0,b1=RY-.75,RY+.75
     for w,at in((0,-CB),(1,-CB),(2,CB),(3,CB)):s.wall(w,1,-CB,CB,b0,b1,at)

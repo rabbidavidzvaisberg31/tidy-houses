@@ -18,18 +18,18 @@ PLAN=dict(H=2.75,tx=.095,u0=.73,hdri='je_gray_park',style='craft',ground=1,gy=-.
  stairs=[dict(a=10,b=3,x0=-1.72,x1=-.72,z0=-4.0,z1=-.4,ax=1,s=-1,n=13,well=[-1.72,-.72,-4.0,-.75],rail=1)])
 X0,X1,Z0,Z1=-6.64,3.74,-5.14,5.14;GX0,GX1,GZ0=3.74,9.74,-1.14;EV=3.0;SL=.40;GD=(4.35,9.05,2.2)
 def planes(PL,wins,doors):
-    s=Shell(PL,wins,doors,EXT);gy=-.75;s.box(X0,X1,Z0,Z1,gy,EV,skip=(3,2,0))
-    s.wall(3,3,Z0,GZ0,gy,-.10,X1);s.wall(3,0,Z0,GZ0,-.10,EV,X1)
+    s=Shell(PL,wins,doors,EXT);gy=-.75;s.box(X0,X1,Z0,Z1,gy,EV-.03,skip=(3,2,0))   # the walls under the eaves stop just below the slates
+    s.wall(3,3,Z0,GZ0,gy,-.10,X1);s.wall(3,0,Z0,GZ0,-.10,EV-.03,X1)
     s.wall(0,3,X0,X1,gy,-.10,Z0);s.wall(0,0,X0,-3.4,-.10,EV,Z0);s.wall(0,0,-3.4,X1,2.75,EV,Z0)
     s.wall(2,3,X0,X1,gy,-.10,Z1);s.wall(2,0,.9,X1,-.10,EV,Z1);s.wall(2,0,X0,.9,2.6,EV,Z1)
-    s.box(GX0,GX1,GZ0,Z1,gy,EV,skip=(1,2));s.wall(2,3,GX0,GX1,gy,-.10,Z1);s.wall(2,0,GX0,4.2,-.10,EV,Z1);s.wall(2,0,9.2,GX1,-.10,EV,Z1);s.wall(2,0,4.2,9.2,2.6,EV,Z1)
+    s.box(GX0,GX1,GZ0,Z1,gy,EV,skip=(1,2,3));s.box(GX0,GX1,GZ0,Z1,gy,EV-.05,skip=(0,1,2));s.wall(2,3,GX0,GX1,gy,-.10,Z1);s.wall(2,0,GX0,4.2,-.10,EV,Z1);s.wall(2,0,9.2,GX1,-.10,EV,Z1);s.wall(2,0,4.2,9.2,2.6,EV,Z1)
     # the driveway: level outside the garage, then down to the street between low walls
     z0,z1,z2,yb,t=Z1,9.6,14.2,-.70,.28;dn=(0,yb,z2-z1);L=np.hypot(yb,z2-z1);up=unit((0,z2-z1,-yb));p=[(0,t-gy),(0,0),(z1-z0,0),(z2-z0,-yb),(z2-z0,t-gy)]
     s.PL.append((EXT,26,(4.2,0,z1),(1,0,0),unit(dn),5.0,L,up,CON,[]))
     for a,b in((4.06,4.2),(9.2,9.34)):
         s.wall(1,3,z0,z2,gy,t,a,p);s.wall(3,3,z0,z2,gy,t,b,p);s.wall(2,3,a,b,gy,t+yb,z2)
         s.PL.append((EXT,23,(a,t,z0),(1,0,0),(0,0,1),b-a,z1-z0,(0,1,0),COL[3],[]));s.PL.append((EXT,23,(a,t,z1),(1,0,0),unit(dn),b-a,L,up,COL[3],[]))
-    s.gable_z(X0,X1,Z0,Z1,EV,SL,.75,.75);s.gable_z(GX0+.0,GX1,GZ0,Z1,EV-.02,SL,.6,.6);s.gable_z(-6.64,.9,5.14,7.6,2.78,.36,.6,.55,walls=(2,))
+    s.gable_z(X0,X1,Z0,Z1,EV,SL,.75,.75,cut=((1,GZ0,Z1),));s.gable_z(GX0+.0,GX1,GZ0,Z1,EV-.02,SL,.6,.6,cut=((-1,GZ0-.6,Z1),));s.gable_z(-6.64,.9,5.69,7.6,2.78,.36,.6,.55,walls=(2,))
 def outside(g,wins,doors,glass):
     t=Trim(g,EXT,-.75);B,bar=t.B,t.bar
     for w,a,b,lo,hi,at in wins:
@@ -45,12 +45,12 @@ def outside(g,wins,doors,glass):
                 for k in(1,2):bar(w,a+W*(i+k/3)/n,(y+hi)/2,at,-.07,.022,.34,.025)
     for w,a,b,at in((0,X0,X1,Z0),(1,Z0,Z1,X0),(3,Z0,GZ0,X1),(3,GZ0,Z1,GX1),(0,GX0,GX1,GZ0),(2,GX0,GX1,Z1),(2,.9,X1,Z1)):
         if (w,at)!=(0,Z0):bar(w,(a+b)/2,-.10,at,.02,b-a+.05,.18,.05)
-        bar(w,(a+b)/2,EV-.10,at,.02,b-a+.04,.20,.045)
-    for x,z in((X0,Z0),(X0,Z1),(X1,Z0),(GX1,GZ0),(GX1,Z1),(X1,Z1)):B(.15,3.1,.15,(x,1.45,z))
+        bar(w,(a+b)/2,EV-.16,at,.02,b-a+.04,.20,.045)
+    for x,z in((X0,Z0),(X0,Z1),(X1,Z0),(GX1,GZ0),(GX1,Z1),(X1,Z1)):B(.15,3.0,.15,(x,1.40,z))
     def gable(cx,hw,ev,sl,ov,zs,big):   # rakes, triangle brackets, rafter tails
         ry=ev+hw*sl;G_=hw+ov
         for z,q in zs:
-            t.rake(cx,G_,ry,sl,z+q*(.75 if big>1 else .6 if big else .55)-q*.03,.24)
+            t.rake(cx,G_,ry,sl,z+q*(.75 if big>1 else .6 if big else .55)-q*.03,.24,gl=hw if big==1 and q<0 else None)
             for e in((-1,-.5,0,.5,1) if big>1 else (-1,0,1)):
                 x=cx+e*hw*.93;y=ry-abs(x-cx)*sl-.30;o=.66 if big>1 else .5;B(.09,.10,o,(x,y,z+q*o/2));B(.09,.55,.08,(x,y-.28,z+q*.05));B(.075,.075,o*1.12,(x,y-.26,z+q*o*.45),rx=q*.72)
     gable((X0+X1)/2,(X1-X0)/2,EV,SL,.75,((Z1,1),(Z0,-1)),2);gable((GX0+GX1)/2,(GX1-GX0)/2,EV-.02,SL,.6,((Z1,1),(GZ0,-1)),1);gable(-2.87,3.77,2.78,.36,.6,((7.6,1),),0)

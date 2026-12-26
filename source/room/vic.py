@@ -55,7 +55,7 @@ def stair(g,q,ya,yb,room=None):   # g(room, material) gives the mesh to add to
             for k,l in m.p.items():
                 for P,F,U,C,N in l:N=K.smooth(P,F) if N is None else np.asarray(N);g(r,mt).p.setdefault(k,[]).append((np.asarray(P)*[-1,1,1]+[c,0,0],np.asarray(F)[:,::-1],U,C,N*[-1,1,1]))
         return
-    CAP=q.get('cap',3.0);n=q['n'];x0,x1,z0,z1=q['x0'],q['x1'],q['z0'],q['z1'];L=z1-z0;ri=(yb-ya)/(n+1);td=L/n;main=q['b']==9 and not q.get('rail');wd=x1-x0;xc=(x0+x1)/2
+    CAP=q.get('cap',3.0);n=q['n'];x0,x1,z0,z1=q['x0'],q['x1'],q['z0'],q['z1'];L=z1-z0;ri=(yb-ya)/(n+1);td=L/n;main=(q['b']==9 or bool(q.get('sq'))) and not q.get('rail');wd=x1-x0;xc=(x0+x1)/2
     zt=lambda k:z1-td*(k+.5);w=g(q['a'],'white');o=g(q['a'],'walnut' if main else 'oak');fr=q.get('frame','oak');of=g(q['a'],fr) if not main else o   # frame: what the sides and the rails are made of
     for k in range(n):
         y=ya+ri*(k+1);bx(o,'walnut' if main else 'oak',wd-.02,.032,td+.03,(xc,y-.016,zt(k)+.012),r=.007,seg=.4)
@@ -83,8 +83,12 @@ def stair(g,q,ya,yb,room=None):   # g(room, material) gives the mesh to add to
             if h>.3:bx(w,'white',.016,min(h,2.5),.46,(x+.004,ya+.14+min(h,2.5)/2,a+.25),r=.007,seg=.4)
     # balusters and rail on the open side
     x=x1-.05;hr=.88;ir=q.get('iron')
+    def nw(m,x,y,z,h=1.12,s=.10):   # the post at the end of a rail
+        if not q.get('sq'):return newel(m,x,y,z,h,s=s)
+        m=g(q['b'] if y>=yb-.01 else q['a'],'walnut');bx(m,'walnut',s,h+.22,s,(x,y+h/2+.11,z));bx(m,'walnut',s+.10,.035,s+.10,(x,y+h+.235,z));[bx(g(q['b'] if y>=yb-.01 else q['a'],'white'),'white',*d,(x,y+h+.10-.075*j,z)) for j in range(4) for d in((.036,.036,s+.006),(s+.006,.036,.036))]
     def post(m,h,at):
         if ir:bx(g(q['b'] if at[1]>=yb-.01 else q['a'],'black'),'black',.016,h,.016,(at[0],at[1]+h/2,at[2]))
+        elif q.get('sq'):bx(g(q['b'] if at[1]>=yb-.01 else q['a'],'walnut'),'walnut',.030,h,.030,(at[0],at[1]+h/2,at[2]))
         else:m.merge(_turn(h,.019),at)
     top=q['well'][3];end=max(top,z0) if main else z0
     for k in range(n):
@@ -93,11 +97,11 @@ def stair(g,q,ya,yb,room=None):   # g(room, material) gives the mesh to add to
         if main:
             for d in(-.07,.07):post(w,hr-(d)*(yb-ya)/L,(x,y,z+d))
     if main:
-        k=max(1,sum(1 for i in range(n) if not(ya+ri*(i+1)+1.0>ya+CAP+.02 and zt(i)<top)));za=z1-.05;zb=zt(k-1)-td/2;ya_=ya+ri*.5+hr+.09;yb_=ya_+(za-zb)*(yb-ya)/L;m=(za+zb)/2;bx(o,'walnut',.062,.05,np.hypot(za-zb,yb_-ya_),(x,(ya_+yb_)/2+.01,m),rx=sl,r=.02,seg=.4);newel(w,x,ya,z1+.02,1.22,s=.12)
+        k=max(1,sum(1 for i in range(n) if not(ya+ri*(i+1)+1.0>ya+CAP+.02 and zt(i)<top)));za=z1-.05;zb=zt(k-1)-td/2;ya_=ya+ri*.5+hr+.09;yb_=ya_+(za-zb)*(yb-ya)/L;m=(za+zb)/2;bx(o,'walnut',.062,.05,np.hypot(za-zb,yb_-ya_),(x,(ya_+yb_)/2+.01,m),rx=sl,r=.02,seg=.4);nw(w,x,ya,z1+.02,1.22,s=.12)
         b=g(q['b'],'white');bo=g(q['b'],'walnut');wx0,wx1,wz0,wz1=q['well'];X=wx1+.03;Z=wz1+.04   # around the opening upstairs
         for z in np.arange(wz0+.16,Z-.08,.125):post(b,.86,(X,yb,z))
         for z in np.arange(wx0+.10,X-.08,.125):post(b,.86,(z,yb,Z))
-        bx(bo,'walnut',.062,.05,Z-wz0,(X,yb+.885,(wz0+Z)/2),r=.02,seg=.4);bx(bo,'walnut',X-wx0,.05,.062,((wx0+X)/2,yb+.885,Z),r=.02,seg=.4);newel(b,X,yb,wz0+.05);newel(b,X,yb,Z)
+        bx(bo,'walnut',.062,.05,Z-wz0,(X,yb+.885,(wz0+Z)/2),r=.02,seg=.4);bx(bo,'walnut',X-wx0,.05,.062,((wx0+X)/2,yb+.885,Z),r=.02,seg=.4);nw(b,X,yb,wz0+.05);nw(b,X,yb,Z)
     else:
         for a,b_ in((x0+.05,0),(x1-.05,1)):bx(of,fr,.045,.045,ln*.92,(a,(ya+yb)/2+.86,(z0+z1)/2),rx=sl,r=.015,seg=.5)
         for z in(z1-.15,(z0+z1)/2):bx(of,fr,.05,.95,.05,(x1-.05,ya+(z1-z)/L*(yb-ya)+.42,z),r=.006,seg=.5)

@@ -17,9 +17,11 @@ class Shell:   # planes to paint: 0 siding, 1 shingles, 2 roof, 3 foundation
             if w in skip:continue
             s.wall(w,3,a,b,gy,base,at);s.wall(w,mat,a,b,base,ev,at)
     def slope(s,o,u,L,down,d,n,poly=None):s.PL.append((s.r,22,tuple(o),u,unit(down),L,d,unit(n),ROOF,[])+((poly,) if poly else ()))
-    def gable_z(s,x0,x1,z0,z1,ev,sl,ov,ovz,walls=(0,2),mat=1):   # ridge runs front to back
+    def gable_z(s,x0,x1,z0,z1,ev,sl,ov,ovz,walls=(0,2),mat=1,cut=()):   # ridge runs front to back; cut: (side, from, to) where the eaves would stand inside the next part of the house
         cx=(x0+x1)/2;hw=(x1-x0)/2;g=hw+ov;ry=ev+hw*sl;ye=ry-g*sl;d=np.hypot(g,g*sl)
-        for q in(1,-1):s.slope((cx,ry,z0-ovz),(0,0,1),z1-z0+2*ovz,(q*g,-g*sl,0),d,(q*sl,1,0))
+        for q in(1,-1):
+            c=[k for k in cut if k[0]==q];s.slope((cx,ry,z0-ovz),(0,0,1),z1-z0+2*ovz,(q*g,-g*sl,0),d if not c else np.hypot(hw,hw*sl),(q*sl,1,0))
+            for _,a,b in c:[s.slope((cx+q*hw,ev,u),(0,0,1),v-u,(q,-sl,0),ov*np.hypot(1,sl),(q*sl,1,0)) for u,v in((z0-ovz,a),(b,z1+ovz)) if v-u>.02]
         for w in walls:s.wall(w,mat,x0,x1,ev,ry,z0 if w==0 else z1,[(0,ry-ev),(2*hw,ry-ev),(hw,0)])
         return cx,ry,g,ye
     def gable_x(s,x0,x1,z0,z1,ev,sl,ov,ovx,walls=(1,3),mat=1):
@@ -55,9 +57,11 @@ class Trim:
         c=(x0+x1)/2;ri=-s.gy/(n+1)
         for i in range(n):y=-ri*(i+1);s.B(x1-x0,.05,.34,(c,y,z+q*(.17+.30*i)),mat);vic.step_(lambda *a:s.B(*a,mat),x0+.02,x1-.02,z+q*(.167+.30*i),.305,y-.02,-ri*(i+2)-(0 if i<n-1 else .02),s.gy-.02)   # solid down to the ground
         s.B(x1-x0-.04,ri,.03,(c,-ri/2-.012,z+q*.005),mat)
-    def rake(s,cx,g,ry,sl,z,w=.22,t=.05,q=1):   # boards along the edge of a gable facing z
-        a=np.arctan(sl);l=g*np.hypot(1,sl)
-        for e in(1,-1):s.B(l+.06,w,t,(cx+e*g/2,ry-g*sl/2-w/2*.8,z),rz=-e*a)
+    def rake(s,cx,g,ry,sl,z,w=.22,t=.05,q=1,gl=None):   # boards along the edge of a gable facing z; gl: another reach for the left one
+        a=np.arctan(sl)
+        for e in(1,-1):
+            if e<0:g=gl or g
+            l=g*np.hypot(1,sl);s.B(l+.06,w,t,(cx+e*g/2,ry-g*sl/2-w/2*.8,z),rz=-e*a)
     def rakex(s,cz,g,ry,sl,x,w=.22,t=.05):
         a=np.arctan(sl);l=g*np.hypot(1,sl)
         for e in(1,-1):s.B(t,w,l+.06,(x,ry-g*sl/2-w/2*.8,cz+e*g/2),rx=e*a)
