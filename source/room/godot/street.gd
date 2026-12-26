@@ -346,8 +346,8 @@ func _to(id):   # up the path, up the steps, to the front door
 			if fy > 0.2 and Vector2(gt.x - way[-1].x, gt.z - way[-1].z).length() < 5.0: k = way.size() - 1
 			way = way.slice(k); goal = way.pop_front(); rnd = false; gl = null
 func _round(a: Vector3, g: Vector3) -> Array:   # a way round whatever is standing between a and g, or as near as it gets
-	const C = 0.15; var lo = Vector2(minf(a.x, g.x), minf(a.z, g.z)) - Vector2.ONE * 4.0; var hi2 = Vector2(maxf(a.x, g.x), maxf(a.z, g.z)) + Vector2.ONE * 4.0; var w = ceili((hi2.x - lo.x) / C); var h = ceili((hi2.y - lo.y) / C)
-	if w * h > 16000: return []
+	const C = 0.15; var lo = Vector2(minf(a.x, g.x), minf(a.z, g.z)) - Vector2.ONE * 5.5; var hi2 = Vector2(maxf(a.x, g.x), maxf(a.z, g.z)) + Vector2.ONE * 5.5; var w = ceili((hi2.x - lo.x) / C); var h = ceili((hi2.y - lo.y) / C)
+	if w * h > 24000: return []
 	var keep = [sol, tbox, yd.boxes]; var c = Vector3((lo.x + hi2.x) / 2, 0, (lo.y + hi2.y) / 2); var rr = (hi2 - lo).length() / 2
 	tbox = tbox.filter(func(q): var o = q[0].affine_inverse().origin; return Vector2(o.x - c.x, o.z - c.z).length() < rr + 3.0)
 	yd.boxes = yd.boxes.filter(func(q): var o = q[0].affine_inverse().origin; return Vector2(o.x - c.x, o.z - c.z).length() < rr + q[2])
