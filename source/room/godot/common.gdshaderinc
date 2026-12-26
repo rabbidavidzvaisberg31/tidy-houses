@@ -1,3 +1,5 @@
+#include "wx.gdshaderinc"
+uniform int wom=0; uniform int wcn=0; uniform vec4 wcb[12]; uniform float wch[12];
 uniform sampler3D grid : filter_linear, repeat_disable;
 uniform sampler2D atlas : filter_linear, repeat_disable;
 uniform sampler2D smap : filter_nearest, repeat_disable;
@@ -58,3 +60,8 @@ vec3 lit(vec3 alb, float metal, float rough, float ao, vec3 n, vec3 ng, vec3 p, 
 		dif+=lcol[i]*k*q*(alb*(1.0-metal)*mix(ao,1.0,0.5)+min(D*0.25/(max(q,nv)*(1.0-al*0.5)+al*0.5),4.0)*F*kspec); }
 	return dif+sp;
 }
+
+bool wout(vec3 p){   // an outdoor spot with nothing over it
+	if(d_wx.x+d_wx.y+d_wx.z<=0.0||((wom>>rm)&1)==0) return false; for(int i=0;i<wcn;i++) if(p.x>wcb[i].x&&p.z>wcb[i].y&&p.x<wcb[i].z&&p.z<wcb[i].w&&p.y<wch[i]) return false; return true; }
+void weather(vec3 p, vec3 ng, bool soft, inout vec3 a, inout float r, inout float m){
+	float tp=smoothstep(0.35,0.7,ng.y); float w=d_wx.y*(0.35+0.65*tp); a*=1.0-0.38*w; if(!soft) r=mix(r,min(r,0.16),max(w,d_wx.z*tp*smoothstep(0.38,0.58,wn_(p.xz*0.7+3.0)*0.65+wn_(p.xz*2.9)*0.35))); float s=wsnow(p,ng.y,1.0); a=mix(a,wwhite(p),s); r=mix(r,0.92,s); m*=1.0-s; }

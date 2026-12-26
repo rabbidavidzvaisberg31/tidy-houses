@@ -11,6 +11,7 @@ void fragment(){
 	vec3 ng=normalize(wn); if(!FRONT_FACING) ng=-ng; vec3 n=ng; vec2 uv=pic||own?UV:UV/rep; vec3 a=col*vc.rgb; float r=rough,m=metal,ao=vc.a;
 	if(tex){ vec4 d=texture(td,uv); vec3 q0=lin(d.rgb); if(rec){ float g0=max(dot(lin(textureLod(td,vec2(0.5),12.0).rgb),vec3(0.3,0.59,0.11)),0.004); a=min(a*pow(clamp(dot(q0,vec3(0.3,0.59,0.11))/g0,0.12,1.6),0.8),vec3(0.96)); } else a*=q0;
 		if(!pic){ vec4 q=texture(tn,uv); n=bump(ng,wp,uv,(q.xy*2.0-1.0)*0.95); r=clamp(q.z*(own?1.0:rough),0.05,1.0); if(own){ ao*=q.w; m=d.a; } } }
+	if(wout(wp)) weather(wp,ng,fab>0.5,a,r,m);
 	vec3 v=normalize(CAMERA_POSITION_WORLD-wp); if(dot(n,v)<0.0) n=normalize(n-1.02*dot(n,v)*v);
 	vec3 irr=amb(wp+ng*0.12,n);
 	vec3 c=lit(a,m,r,ao,n,ng,wp,v,irr,fab,FRAGCOORD.xy,1.0,1.0); if(glow>0.0&&lp.y>gm.x&&lp.y<gm.y&&length(lp.xz)>gm.z) c+=mix(a,vec3(1.0,0.86,0.66)*max(max(a.r,a.g),a.b),0.35)*glow*1.4;

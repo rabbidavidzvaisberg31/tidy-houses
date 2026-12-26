@@ -1,4 +1,5 @@
 extends Node3D
+const WXS = preload("res://weather.gd")
 ## The street that joins the houses: look from above and tap a house, or walk up to its front door.
 var M; var cam: Camera3D; var H = []; var sol = []; var gr = [] ; var grp = []; var sun = Vector3.UP; var look = {}; var b: PackedByteArray; var o0 = 0
 var walk = false; var yaw = 0.0; var pitch = 0.50; var dist = 74.0; var tgt = Vector3(0, 2, -10); var gy = 0.0; var gp = 0.50; var gd = 74.0; var gt = Vector3(0, 2, -10); var goal = null; var near = ""; var picked = ""; var lastk = null
@@ -200,6 +201,7 @@ func _things(L, more_ = false):   # [id, [x, y, z], turn, color] in the street, 
 			var nm = a.mats[i]; var own = nm.begins_with("@"); var m = _smat(f[nm][0] if f.has(nm) and not own else nm, f[nm][1] if f.has(nm) else q[3] if nm == mn or (own and not nm.ends_with("!") and mn.begins_with("@")) else null)
 			if M.GLOW.has(nm): m.set_shader_parameter("glow", M.GLOW[nm] * 0.6 if on else 0.0)
 			mi.set_surface_override_material(i, m); tmat.append(m)
+			if hm != null and WXS.dry(w.h, M._v(w.e[3])): m.set_shader_parameter("cov", 1.0)
 		if a.shw != null and (q[1][1] < 0.1 and flat or tilt):
 			var s = MeshInstance3D.new(); var pm = PlaneMesh.new(); pm.size = Vector2(a.shw[2], a.shw[3]); s.mesh = pm; var m = ShaderMaterial.new(); m.shader = sh("contact"); m.set_shader_parameter("t", a.sh); m.set_shader_parameter("g", 2.0); m.render_priority = 1; s.material_override = m; s.position = Vector3(a.shw[0] + a.shw[2] / 2, a.lo.y + 0.02, a.shw[1] + a.shw[3] / 2); n.add_child(s)
 		if hm != null:   # the same rules as indoors: under a parasol is fine, through a table is not
@@ -216,13 +218,15 @@ func _glows(L):   # soft light round every lamp at night
 	var q = QuadMesh.new(); q.size = Vector2.ONE * 2.6; var mm = MultiMesh.new(); mm.transform_format = MultiMesh.TRANSFORM_3D; mm.mesh = q; L = L.filter(func(e): return e[4] > 0); mm.instance_count = L.size()
 	for i in L.size(): mm.set_instance_transform(i, Transform3D(Basis(), Vector3(L[i][0], L[i][1], L[i][2])))
 	var mt = ShaderMaterial.new(); mt.shader = sh("glow"); glow = MultiMeshInstance3D.new(); glow.multimesh = mm; glow.material_override = mt; glow.visible = false; add_child(glow)
+var day2 = {"t": 0.3, "b": 0.0, "w": 0.0, "k": 1.0}
 const HOURS = [[0.0, Vector3(0.80, 0.58, 0.38), Vector3(0.72, 0.70, 0.74), Vector3(0.92, 0.80, 0.74), Vector3(0.40, 0.22, 0.10)], [0.3, Vector3.ONE, Vector3.ONE, Vector3.ONE, Vector3.ZERO], [0.62, Vector3(0.85, 0.42, 0.18), Vector3(0.62, 0.52, 0.50), Vector3(0.80, 0.55, 0.42), Vector3(0.80, 0.30, 0.08)], [0.8, Vector3(0.10, 0.05, 0.05), Vector3(0.28, 0.28, 0.36), Vector3(0.22, 0.22, 0.34), Vector3(0.25, 0.10, 0.10)], [1.0, Vector3.ZERO, Vector3.ONE * 0.15, Vector3.ONE * 0.1, Vector3.ZERO]]   # when, sun, open sky, what the sky shows, glow along the horizon
 func _light(d):   # the same sliders as indoors: time of day, brightness, warmth, lamps
 	var t = clampf(d.t, 0.0, 1.0); var i = 0
 	while i < HOURS.size() - 2 and t > HOURS[i + 1][0]: i += 1
 	var a = HOURS[i]; var c = HOURS[i + 1]; var f = clampf((t - a[0]) / (c[0] - a[0]), 0.0, 1.0); var nm = ["", "d_sun", "d_amb", "d_sky", "d_hz"]; var w = float(d.w)
 	for k in range(1, 5): RenderingServer.global_shader_parameter_set(nm[k], a[k].lerp(c[k], f))
-	RenderingServer.global_shader_parameter_set("d_out", Vector3(1.0 + 0.16 * w, 1.0 + 0.01 * w, 1.0 - 0.26 * w) * pow(2.0, float(d.b) * 1.3)); lampk = 0.0 if d.get("off") else float(d.k); RenderingServer.global_shader_parameter_set("d_lit", minf(lampk, 1.3)); nt2 = smoothstep(0.62, 0.94, t); nt = nt2; _night(nt); yd.lamps(true)
+	if M.WX: for q in [["d_sun", 1, Vector3.ONE * M.WX.sun()], ["d_amb", 2, M.WX.open_sky()], ["d_hz", 4, Vector3.ONE * (1.0 - M.WX.cl)]]: RenderingServer.global_shader_parameter_set(q[0], a[q[1]].lerp(c[q[1]], f) * q[2])
+	RenderingServer.global_shader_parameter_set("d_out", Vector3(1.0 + 0.16 * w, 1.0 + 0.01 * w, 1.0 - 0.26 * w) * pow(2.0, float(d.b) * 1.3)); day2 = d; lampk = 0.0 if d.get("off") else float(d.k); RenderingServer.global_shader_parameter_set("d_lit", minf(lampk, 1.3)); nt2 = smoothstep(0.62, 0.94, t); nt = nt2; _night(nt); yd.lamps(true)
 func _night(v):
 	nt = v; var m = [dome.material_override, glow.material_override] + ([blades.material_override] if blades else []) + grp.map(func(e): return e[1]) + tmat
 	for e in m: e.set_shader_parameter("nt", v)
@@ -402,7 +406,7 @@ func _process(dt):
 	if walk: yd.walk_gates(gt)
 	_gdoors(dt)
 	if absf(angle_difference(yaw, gy)) + absf(pitch - gp) + absf(dist - gd) * 0.05 + tgt.distance_to(gt) > 0.002: M.wake = 20
-	M.wake -= 1; Engine.max_fps = 0 if M.wake > 0 else 30 if sin(yaw) > -0.3 else 12   # the sea keeps moving when it is in view
+	M.wake -= 1; var wf = M.WX and M.WX.follow(M.cam.global_position, true); Engine.max_fps = 0 if M.wake > 0 else 30 if wf or sin(yaw) > -0.3 else 12   # the sea keeps moving when it is in view
 	if M.wake > 0: M.tune(dt)
 	else: M.fpsn = 0; M.fpst = 0.0
 	var key = [cam.global_transform, get_viewport().get_visible_rect().size]

@@ -12,3 +12,5 @@ Paintings: The Metropolitan Museum of Art, Open Access, CC0, public domain.
 Paintings by Jules Vaisberg: (c) Jules Vaisberg, used with the artist's permission. Please do not copy them from here.
 Scans of sculptures and artifacts: Smithsonian Open Access, CC0, public domain.
 Houses, street, all other objects, patterns and sounds: made for this game.
+Weather reports: data from MET Norway (met.no), Creative Commons Attribution 4.0, https://creativecommons.org/licenses/by/4.0/ . The game turns them into clouds, rain and snow.
+Names and places of towns: Natural Earth, public domain. Time zones: the IANA time zone database, public domain.

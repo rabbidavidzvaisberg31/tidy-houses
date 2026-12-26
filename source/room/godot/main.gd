@@ -24,7 +24,7 @@ var low = 0.0
 var pen = null; var pp = {}; var pb = {}; var dab = {}; var stroke = null   # brushwork: strokes for each surface, and the pictures they make
 var tap1 = false   # things move only once they have been tapped
 var lock = []   # rooms that may not be changed
-var hood = null   # the street again, standing round the house you are in
+var WX = null; var HN = ""; var hood = null   # the street again, standing round the house you are in
 var strt = null   # the street, when that is what is shown
 func _lk(i) -> bool:
 	if not RM[int(i)].id in lock: return false
@@ -102,6 +102,11 @@ func _js(args):
 			if d.has("b"): hood = Node3D.new(); hood.set_script(load("res://street.gd")); add_child(hood); hood.build(self, buf(d.b), d.look, null, d.h, _lots(d))
 			elif hood: hood.cmd(d)
 		"st": if strt: strt.cmd(d)
+		"weather":
+			if not WX: WX = Node3D.new(); WX.set_script(load("res://weather.gd")); add_child(WX); WX.setup(self)
+			WX.set_to(d); if strt: strt._light(strt.day2)
+			elif RM.size(): _push(WX.covers({})); _light()
+			wake = 30
 		"tex": _tex(d)
 		"asset": _asset(d)
 		"down": _spawn_drag(d.id, Vector2(d.x, d.y) * px, d.get("t"))
@@ -215,6 +220,7 @@ func _asset(d):
 	_sel_box(); sm_dirty = 2
 func _v(a) -> Vector3: return Vector3(a[0], a[1], a[2])
 func _room(d):
+	HN = str(d.get("h", ""))
 	var b = buf(d.b); var hl = b.decode_u32(0); R = JSON.parse_string(b.slice(4, 4 + hl).get_string_from_utf8()); var o = 4 + hl; var raw = []
 	for q in R.rooms: RM.append({"id": q.id, "lo": _v(q.lo), "hi": _v(q.hi), "yaw": q.yaw, "dr": [], "wn": [], "wells": [], "out": q.get("out")}); st.append(1); HB = AABB(_v(q.lo), _v(q.hi) - _v(q.lo)) if RM.size() == 1 else HB.merge(AABB(_v(q.lo), _v(q.hi) - _v(q.lo)))
 	for q in R.doors: RM[int(q.a)].dr.append([int(q.wa), q.p, q.q, q.h + RM[int(q.a)].lo.y, int(q.b), int(q.get("way", 0))]); RM[int(q.b)].dr.append([int(q.wb), q.p, q.q, q.h + RM[int(q.a)].lo.y, int(q.a), int(q.get("way", 0))])
@@ -275,6 +281,7 @@ func _room(d):
 	sky = MeshInstance3D.new(); var sp = SphereMesh.new(); sp.radius = 60; sp.height = 120; sky.mesh = sp; var km = ShaderMaterial.new(); km.shader = load("res://sky.gdshader"); km.set_shader_parameter("u0", R.u0); km.set_shader_parameter("gk", int(R.get("ground", 0))); var gr = R.get("lot", [0.5, 3.0, 9.6, 8.0]); km.set_shader_parameter("lot", Vector4(gr[0], gr[1], gr[2], gr[3])); km.set_shader_parameter("gy", R.get("gy", -0.45)); var pt = R.get("path", [0, -1, 9]); km.set_shader_parameter("path", Vector3(pt[0], pt[1], pt[2])); var dv = R.get("drive", [0, -1, 9]); km.set_shader_parameter("drive", Vector3(dv[0], dv[1], dv[2])); var ft = R.get("foot", [0, 0, 6, 6]); km.set_shader_parameter("foot", Vector4(ft[0], ft[1], ft[2], ft[3]))
 	if tex.has("sky"): km.set_shader_parameter("t", tex.sky.d)
 	sky.material_override = km; add_child(sky); _light()
+	if WX: _push(WX.covers({}))
 	_frame(0); yaw = gy; pitch = gp; dist = gd; tgt = gt; _cam(); emit("roomready", {"rooms": R.rooms, "doors": R.doors, "stairs": stairs})
 func _half(b, w, h, img = false):
 	var im = Image.create_from_data(int(w), int(h), false, Image.FORMAT_RGBH, b); im.convert(Image.FORMAT_RGBAH); return im if img else ImageTexture.create_from_image(im)
@@ -1321,7 +1328,7 @@ func _process(dt):
 	if jobs.size(): jobs.pop_front().render_target_update_mode = SubViewport.UPDATE_ONCE; wake = maxi(wake, 3)   # one shadow picture at a time
 	if wake > 0: mir_n = maxi(mir_n, 3)
 	if mir_n > 0: mir_n -= 1; var mc = _mirrors(); if wake > 0 and mc > 1: mir_n = 2 * mc
-	wake -= 1; Engine.max_fps = 0 if wake > 0 else 12
+	wake -= 1; var wf = WX and WX.follow(cam.global_position, view_out or RM[cur].out != null or vm == "ext"); Engine.max_fps = 0 if wake > 0 else 30 if wf else 12
 	if wake > 0:
 		tune(dt)
 	else: fpsn = 0; fpst = 0.0
@@ -1372,7 +1379,7 @@ func _light():
 		ssz = ex2 * 2.0
 	scam.size = ssz; scam.far = far; var fit = Transform3D(Basis(Vector3(1.0 / ssz, 0, 0), Vector3(0, -1.0 / ssz, 0), Vector3(0, 0, -1.0 / far)), Vector3(0.5, 0.5, 0))
 	var sm = Projection(fit * scam.global_transform.affine_inverse()); var ex = pow(2.0, day.b * 1.3)
-	_push({"sunm": sm, "sund": sd, "smk": Vector3(0.0024 * 9.4 / ssz, 0.022 / far * (1.0 if one else 1.3), 0), "sunc": Vector3(R.sunc[0], R.sunc[1], R.sunc[2]) * v[2], "dayc": v[1], "expo": 0.43 * v[7] * ex, "wb": Vector3(1.0 + 0.16 * day.w, 1.0 + 0.01 * day.w, 1.0 - 0.26 * day.w)})
+	_push({"sunm": sm, "sund": sd, "smk": Vector3(0.0024 * 9.4 / ssz, 0.022 / far * (1.0 if one else 1.3), 0), "sunc": Vector3(R.sunc[0], R.sunc[1], R.sunc[2]) * v[2] * (WX.sun() if WX else 1.0), "dayc": v[1] * (WX.shade() if WX else Vector3.ONE), "expo": 0.43 * v[7] * ex, "wb": Vector3(1.0 + 0.16 * day.w, 1.0 + 0.01 * day.w, 1.0 - 0.26 * day.w)})
 	for m in sunmats: m.set_shader_parameter("sunm", sm)
 	if hood and hood.up: hood._light(day); RenderingServer.global_shader_parameter_set("d_bg", Vector3(0.914, 0.902, 0.882) * pow(clampf(v[1].x, 0.12, 1.0), 0.6))
 	var g = clampf(v[1].x, 0.12, 1.0); var km = sky.material_override; km.set_shader_parameter("skc", v[3] * pow(ex, 0.6)); km.set_shader_parameter("hzc", v[4]); km.set_shader_parameter("bgc", Vector3(0.914, 0.902, 0.882) * pow(g, 0.6)); env.background_color = Color(0.914, 0.902, 0.882) * pow(g, 0.6)

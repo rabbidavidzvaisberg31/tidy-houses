@@ -1,0 +1,47 @@
+extends Node3D
+## Weather: how cloudy it is, what lies on the ground and what is falling. Every outdoor surface reads the same few numbers.
+const COV = preload("res://cover.gd")
+var M; var cl = 0.0; var fall = 0; var amt = 0.0; var wet = 0.0; var snow = 0.0; var ice = 0.0; var mist = 0.0; var dark = 0.0; var wind = 0.0
+var drops = null; var mt: ShaderMaterial; var near = null
+func setup(m): M = m
+func set_to(d):
+	cl = float(d.get("cl", 0)); fall = int(d.get("fall", 0)); amt = float(d.get("amt", 0)); wet = float(d.get("wet", 0)); snow = float(d.get("snow", 0)); ice = float(d.get("ice", 0)); mist = float(d.get("mist", 0)); dark = float(d.get("dark", 0)); wind = float(d.get("wind", 0.2))
+	RenderingServer.global_shader_parameter_set("d_wx", Vector4(snow, wet, ice, mist)); RenderingServer.global_shader_parameter_set("d_cl", cl)
+	if fall and not drops: _make()
+	if drops: mt.set_shader_parameter("snow", fall == 2); mt.set_shader_parameter("amt", amt); mt.set_shader_parameter("wind", Vector3(wind, 0, wind * 0.6) * (0.5 if fall == 2 else 1.6)); drops.visible = fall > 0
+func sun() -> float: return 1.0 - 0.98 * smoothstep(0.25, 1.0, cl)
+func shade() -> Vector3: return Vector3.ONE.lerp(Vector3(0.70, 0.76, 0.86) * (1.0 - 0.45 * dark) * (1.0 + 0.18 * snow), cl)   # daylight that finds its way indoors
+func open_sky() -> Vector3: return Vector3.ONE.lerp(Vector3(1.85, 1.52, 1.22) * (1.0 - 0.45 * dark), cl)
+func _make():
+	var n = 600 if M.lite else 1700; var P = PackedVector3Array(); var U = PackedVector2Array(); var V = PackedVector2Array(); var I = PackedInt32Array(); var r = RandomNumberGenerator.new(); r.seed = 3
+	for i in n:
+		var p = Vector3(r.randf(), r.randf(), r.randf()); var k = Vector2(float(i) / n, r.randf())
+		for c in [Vector2(0, 0), Vector2(1, 0), Vector2(1, 1), Vector2(0, 1)]: P.append(p); U.append(c); V.append(k)
+		var b = i * 4; I.append_array([b, b + 1, b + 2, b, b + 2, b + 3])
+	var a = []; a.resize(Mesh.ARRAY_MAX); a[Mesh.ARRAY_VERTEX] = P; a[Mesh.ARRAY_TEX_UV] = U; a[Mesh.ARRAY_TEX_UV2] = V; a[Mesh.ARRAY_INDEX] = I
+	var me = ArrayMesh.new(); me.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, a); mt = ShaderMaterial.new(); mt.shader = load("res://fall.gdshader"); mt.render_priority = 9
+	drops = MeshInstance3D.new(); drops.mesh = me; drops.material_override = mt; drops.extra_cull_margin = 9999; drops.layers = 1; add_child(drops); near = null
+func _boxes(id):
+	var A = PackedVector4Array(); var B = PackedVector2Array()
+	for q in COV.C.get(id, []): A.append(Vector4(q[0], q[1], q[2], q[3])); B.append(Vector2(q[4], q[5]))
+	mt.set_shader_parameter("bn", A.size()); A.resize(24); B.resize(24); mt.set_shader_parameter("bx", A); mt.set_shader_parameter("by", B)
+func follow(p: Vector3, seen: bool) -> bool:   # once a frame; says whether something is falling in sight
+	if not drops: return false
+	drops.visible = fall > 0 and seen
+	if not drops.visible: return false
+	if M.strt:   # the house you stand closest to keeps you dry on its porch
+		var h = null; var bd = 26.0
+		for q in M.strt.H: var d = Vector2(q.x - p.x, q.z - p.z).length(); if d < bd: bd = d; h = q
+		var k = h.id if h else ""
+		if k != near: near = k; _boxes(k); if h: mt.set_shader_parameter("hw", Projection(Transform3D(Basis(Vector3.UP, h.a), Vector3(h.x, h.y, h.z)).affine_inverse())); mt.set_shader_parameter("gy", 0.0)
+	elif near == null: near = M.HN; _boxes(near); mt.set_shader_parameter("gy", float(M.R.get("gy", -0.45)))
+	return true
+static func dry(id, p: Vector3) -> bool:   # is this spot, in the house's own frame, under a roof
+	for q in COV.C.get(id, []): if p.x > q[0] and p.x < q[2] and p.z > q[1] and p.z < q[3] and p.y > q[4] - 0.2 and p.y < q[5]: return true
+	return false
+func covers(m):   # for the house's own porches and decks
+	var A = PackedVector4Array(); var B = PackedFloat32Array()
+	for q in COV.C.get(M.HN, []): if q[6] == 1 and A.size() < 12: A.append(Vector4(q[0], q[1], q[2], q[3])); B.append(q[5])
+	m.wcn = A.size(); A.resize(12); B.resize(12); m.wcb = A; m.wch = B; var b = 1 << M.RM.size()
+	for i in M.RM.size(): if M.RM[i].out != null: b |= 1 << i
+	m.wom = b; return m

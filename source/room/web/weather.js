@@ -1,0 +1,52 @@
+// The weather outside. By itself it follows the real weather near the player's town; the town is guessed from the device's time zone, never from its location.
+(() => {
+  const FIX = {   // cl clouds, fall 1 rain 2 snow, amt how much, wet/snow/ice on the ground, mist, dark, wind
+    clear: { n: 'Clear' }, some: { n: 'Some clouds', cl: .42 }, grey: { n: 'Cloudy', cl: 1 }, fog: { n: 'Fog', cl: 1, mist: 1.1, wet: .25, wind: 0 },
+    rain: { n: 'Rain', cl: 1, fall: 1, amt: .55, wet: 1, mist: .16, dark: .2 }, storm: { n: 'Heavy rain', cl: 1, fall: 1, amt: 1, wet: 1, mist: .3, dark: .6, wind: 1 },
+    snow: { n: 'Snowing', cl: 1, fall: 2, amt: .8, snow: 1, mist: .22, wind: .3 }, white: { n: 'Snow on the ground', cl: .1, snow: 1 }, ice: { n: 'Ice', cl: .5, ice: 1, snow: .32 }
+  };
+  let send, store, now = {}, got = null, tell = () => {}, towns = null, zones = null, timer, last = 0;
+  const lines = async f => (await (await fetch(f)).text()).split('\n').map(l => l.split('|'));
+  const pick = () => store.get('house.wx', 'auto'), town = () => store.get('house.town', null);
+  async function place() {   // the town that was chosen, or the middle of the time zone
+    const t = town(); if (t) return t;
+    zones = zones || await lines('zones.txt'); let z = ''; try { z = Intl.DateTimeFormat().resolvedOptions().timeZone } catch (e) {}
+    const q = zones.find(x => x[0] === z); return q ? { n: z.split('/').pop().replace(/_/g, ' '), la: +q[2], lo: +q[3], c: q[1], guess: 1 } : null;
+  }
+  function read(j, at) {   // from a forecast to what the street looks like
+    const L = j.properties.timeseries, k = Math.max(0, L.findIndex(x => Date.parse(x.time) > at) - 1), d = L[k].data, i = d.instant.details, h = d.next_1_hours || d.next_6_hours || { summary: {}, details: {} };
+    const s = h.summary.symbol_code || '', mm = (h.details || {}).precipitation_amount || 0, T = i.air_temperature, w = { cl: Math.min(1, (i.cloud_area_fraction || 0) / 100) ** 1.2, wind: Math.min(1.2, (i.wind_speed || 0) / 9), t: T };
+    if (/snow/.test(s)) Object.assign(w, { fall: 2, amt: Math.min(1, .35 + mm * .4), mist: .2, cl: Math.max(w.cl, .9) });
+    else if (/rain|sleet/.test(s)) Object.assign(w, { fall: 1, amt: Math.min(1, .3 + mm * .22), mist: .12 + Math.min(.2, mm * .04), cl: Math.max(w.cl, .8), dark: Math.min(.6, mm * .1) + (/thunder/.test(s) ? .2 : 0) });
+    if (/fog/.test(s)) Object.assign(w, { mist: 1.1, cl: 1, wet: .25 });
+    // what has gathered on the ground since the last look
+    const o = store.get('house.ground', null), hr = o ? Math.min(240, (at - o.at) / 36e5) : 0; let sn = o ? o.sn : T <= -5 ? .6 : 0, we = o ? o.we : 0;
+    sn = Math.max(0, sn - hr * Math.max(0, T) * .03); we = Math.max(0, we - hr * .5);
+    if (w.fall === 2 && T < 2) sn = Math.min(1, Math.max(sn, .55) + hr * .2 + mm * .2); if (w.fall === 1) { we = 1; if (T > 0) sn = Math.max(0, sn - .15) }
+    store.set('house.ground', { sn, we, at }); w.snow = sn; if (T <= 0 && we > .2) { w.ice = we; w.wet = 0 } else w.wet = Math.max(w.wet || 0, we); return w;
+  }
+  const NAME = w => w.fall === 2 ? 'snowing' : w.fall === 1 ? (w.amt > .8 ? 'heavy rain' : 'rain') : w.mist > .6 ? 'fog' : w.snow > .4 ? 'snow on the ground' : w.ice > .4 ? 'icy' : w.cl > .85 ? 'cloudy' : w.cl > .4 ? 'some clouds' : 'clear';
+  async function real(force) {
+    // one report serves three hours, as the weather service asks
+    const p = await place(); if (!p) return null; const c = store.get('house.wxnow', null), at = Date.now(), key = p.la.toFixed(1) + ',' + p.lo.toFixed(1); let j = c && c.key === key && at - c.at < 108e5 && !force ? c.j : null;
+    if (!j) {
+      const r = await fetch(`https://api.met.no/weatherapi/locationforecast/2.0/compact?lat=${p.la.toFixed(1)}&lon=${p.lo.toFixed(1)}`); if (!r.ok) throw Error('weather ' + r.status);
+      const f = await r.json(); j = { properties: { timeseries: f.properties.timeseries.slice(0, 18) } }; if (c && c.key !== key) store.set('house.ground', null); store.set('house.wxnow', { key, at, j });
+    }
+    return { ...read(j, at), at: p };
+  }
+  function put(w) { now = w; send('weather', { cl: 0, fall: 0, amt: 0, wet: 0, snow: 0, ice: 0, mist: 0, dark: 0, wind: .25, ...w }); if (window.Sound && Sound.rain) Sound.rain(w.fall === 1 ? w.amt : 0, w.wind || .2) }
+  async function run(force) {
+    const k = pick(); clearTimeout(timer); last = Date.now();
+    if (k !== 'auto') { got = null; put(FIX[k] || {}); return tell() }
+    try { got = await real(force); put(got || {}) } catch (e) { got = null; if (!now.n) put({}) } tell(); timer = setTimeout(run, 36e5);
+  }
+  window.Weather = {
+    FIX, start(s, st, cb) { send = s; store = st; tell = cb || tell; return run() }, now: () => now,
+    pick, set(k) { store.set('house.wx', k); return run() }, async town(t) { store.set('house.town', t); store.set('house.wx', 'auto'); return run() },
+    async label() { if (pick() !== 'auto') return ''; const p = await place(); return p ? (got ? `${p.n}: ${NAME(got)}, ${Math.round(got.t * (/^(US|LR|MM)$/.test(p.c || '') || p.f ? 1.8 : 1) + (/^(US|LR|MM)$/.test(p.c || '') || p.f ? 32 : 0))}°. Change town` : `${p.n}: can’t reach the weather right now. Change town`) : 'Choose your town' },
+    async find(q) { towns = towns || await lines('towns.txt'); const f = s => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase(); q = f(q.trim()); if (q.length < 2) return []; const a = towns.filter(t => f(t[0]).startsWith(q)); return [...a, ...towns.filter(t => !a.includes(t) && f(t[0]).includes(q))].slice(0, 8).map(t => ({ n: t[0], la: +t[1], lo: +t[2] })) },
+    async country() { zones = zones || await lines('zones.txt'); let z = ''; try { z = Intl.DateTimeFormat().resolvedOptions().timeZone } catch (e) {} const q = zones.find(x => x[0] === z); return q ? q[1] : '' }
+  };
+  addEventListener('visibilitychange', () => { if (!document.hidden && send && pick() === 'auto' && Date.now() - last > 18e5) run() });
+})();

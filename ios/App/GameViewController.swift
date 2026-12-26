@@ -17,6 +17,7 @@ final class GameViewController: UIViewController, WKScriptMessageHandler, WKNavi
         let cfg = WKWebViewConfiguration()
         cfg.setURLSchemeHandler(GameFiles(), forURLScheme: "house")
         cfg.allowsInlineMediaPlayback = true
+        cfg.applicationNameForUserAgent = "TidyHouses/1.0 (com.tidyhouses.app)"   // the weather service asks apps to say who they are
         cfg.mediaTypesRequiringUserActionForPlayback = []
         cfg.userContentController.add(Weak(self), name: "app")
         // The game keeps its saves in localStorage. Bring back anything missing, and copy every change out to the app.

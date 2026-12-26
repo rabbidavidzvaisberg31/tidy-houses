@@ -329,7 +329,10 @@ func _drop(cancel = false):
 	if e == null: return
 	e.erase("new"); drag = 0
 	if cancel: _erase(e.u); _select(0); _world(); return
-	_note(e); M.emit("drop", {"n": 1}); _select(e.u); _changed()
+	_wx(e); _note(e); M.emit("drop", {"n": 1}); _select(e.u); _changed()
+func _wx(e):   # nothing falls on what stands under a roof
+	var c = 1.0 if S.WXS.dry(e.h, e.n.position) else 0.0
+	for m in e.ms: m.set_shader_parameter("cov", c)
 func _note(e): if M.defs[e.id].has("fn"): lastf = e.yaw
 
 # ---------- buttons

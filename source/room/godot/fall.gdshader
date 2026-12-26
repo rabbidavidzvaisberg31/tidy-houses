@@ -1,0 +1,14 @@
+shader_type spatial; render_mode unshaded, blend_mix, depth_draw_never, cull_disabled, world_vertex_coords, ambient_light_disabled;
+global uniform vec3 d_amb; global uniform vec3 d_out; global uniform vec4 d_wx;
+// rain and snow: a box of drops that travels with the camera; none under a roof
+uniform bool snow=false; uniform float amt=0.5; uniform vec3 wind=vec3(0.2,0.0,0.1); uniform int bn=0; uniform vec4 bx[24]; uniform vec2 by[24]; uniform mat4 hw=mat4(1.0); uniform float gy=0.0; uniform float nt=0.0;
+const vec3 BOX=vec3(15.0,9.0,15.0); varying float k; varying float al;
+void vertex(){
+	vec3 cam=CAMERA_POSITION_WORLD; vec3 f=-INV_VIEW_MATRIX[2].xyz; vec3 c=cam+vec3(f.x,0.0,f.z)*4.5+vec3(0.0,1.0,0.0); float r=UV2.y; float sp=snow?0.75+0.5*r:7.5+1.5*r; float T=TIME; vec3 v=vec3(wind.x,-sp,wind.z);
+	vec3 p=VERTEX*BOX+mod(v*T,BOX); if(snow) p.xz+=vec2(sin(T*(0.7+r)+r*40.0),cos(T*(0.6+r)+r*70.0))*0.18; p=c+mod(p-c,BOX)-BOX*0.5;
+	float on=UV2.x<amt&&p.y>gy?1.0:0.0; vec3 h=(hw*vec4(p,1.0)).xyz; for(int i=0;i<bn;i++) if(h.x>bx[i].x&&h.z>bx[i].y&&h.x<bx[i].z&&h.z<bx[i].w&&h.y<by[i].y) on=0.0;
+	vec3 q=p-cam; float d=length(q); q/=max(d,0.001); al=smoothstep(0.35,1.2,d)*(1.0-smoothstep(BOX.x*0.42,BOX.x*0.80,d)); vec2 u=UV-0.5; k=u.y;
+	if(snow){ float s=(0.026+0.024*r)*max(1.0,d*0.22); p+=(INV_VIEW_MATRIX[0].xyz*u.x+INV_VIEW_MATRIX[1].xyz*u.y)*s*on; } else { vec3 a=normalize(v); vec3 b=cross(a,q); p+=(normalize(b+vec3(1e-5))*u.x*(0.0050+0.0018*d)+a*u.y*(0.26+0.20*r))*on; }
+	VERTEX=p;
+}
+void fragment(){ vec2 u=UV*2.0-1.0; float a=snow?smoothstep(1.0,0.25,length(u))*0.95:(1.0-abs(u.x))*(1.0-u.y*u.y)*0.55; vec3 c=(snow?vec3(0.78,0.84,0.92):vec3(0.62,0.70,0.78))*max(d_amb,vec3(0.16))*0.62; ALBEDO=pow(clamp(c*d_out/(1.0+c*d_out*0.45)*1.15,0.0,1.0),vec3(0.4545)); ALPHA=a*al; }
