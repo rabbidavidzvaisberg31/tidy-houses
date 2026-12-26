@@ -212,6 +212,15 @@ gr_bel='Each bell hung on a wire from a different room. The coiled spring kept i
 gr_tcl='The long case is there to hide the weights and a pendulum about a meter long, which swings once each second. People began saying grandfather clock only after a song of 1876.',
 gr_tub='Before houses had running water, a bath like this was carried to the bedroom and filled from a kettle. The high back kept off drafts.',
 gr_hit='Horses were tied to the ring, and the stone block was the step down from a carriage. Some old streets still have them.',
+ky_stp='In narrow town houses the space under the stairs was too good to waste, so the steps themselves became drawers and cupboards.',
+ky_fut='In the morning the bedding is folded and put away in a closet. The same room can then be used for sitting, eating or guests.',
+ky_jiz='The wooden fish is the brake: tilt it and the hook slides up or down. A fish stands for water, a wish to keep the house safe from fire.',
+ky_kot='People in Japan have warmed their legs under a quilt and a low table for hundreds of years. At first the heat came from charcoal.',
+ky_byo='Folding screens were made to stop drafts. Gold leaf also caught what little daylight reached the back of a deep, dark room.',
+ky_dol='Dolls like these come from hot-spring villages in northern Japan. Woodturners made them for visitors to take home.',
+ky_zit='It has thirteen strings, and each one rests on its own small bridge. The player tunes it by sliding the bridges.',
+ky_bel='People say that the sound of a wind bell makes a hot summer room feel cooler.',
+drsho='Paper lets in a soft, even light. It was usually changed once a year, at the end of December, so the house was fresh for the New Year.',
 bc_con='In this style nothing was meant to look like straight sawn wood. Legs were carved to seem as if they had grown that way.',
 )
 def build(met):

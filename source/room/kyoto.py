@@ -17,7 +17,7 @@ PLAN=dict(H=H1,tx=.085,u0=.73,hdri='je_gray_park',style='kyoto',rail='walnut',mi
  doors=[(0,1,3.4,5.2,2.08),(0,3,2.1,3.1,2.08),(1,2,-3.2,.6,2.08),(2,3,.2,1.6,2.08),(3,5,2.2,3.1,2.08),(4,5,-6.4,-4.8,2.08),(5,6,1.0,1.9,2.08),(4,6,-1.4,-.5,2.08),(6,7,-2.7,-1.9,2.08),(6,8,-1.1,-.4,2.08),(6,9,.5,1.3,2.08),(6,10,2.5,3.4,2.08),
   (11,12,1.6,2.5,2.0),(11,13,3.05,3.95,2.0),(11,15,2.15,2.95,2.0),(12,14,-4.05,-3.15,2.0),
   (0,18,2.3,3.8,2.12),(2,16,-2.5,.9,2.08),(4,16,-2.4,-.4,2.08),(2,17,-.2,2.4,2.08)],
- out={16:(5,),17:(5,),18:(5,)},bare=[],sky=[],stairs=[dict(a=3,b=11,x0=3.24,x1=4.2,z0=-1.30,z1=2.66,ax=1,s=-1,n=17,well=[3.24,4.2,-1.30,2.30],flip=1,sq=1)])
+ out={16:(5,),17:(5,),18:(5,)},bare=[],sky=[],stairs=[dict(a=3,b=11,x0=3.24,x1=4.2,z0=-1.50,z1=1.80,ax=1,s=-1,n=16,well=[3.24,4.2,-1.50,1.44],flip=1,sq=2)])
 X=4.34;WX=1.76;ZF,ZM,ZW,ZC,ZB=6.54,-.74,-3.76,-3.6,-11.04;EV=5.52;SL=.42;ZR=2.9;RY=EV+(ZF-ZR)*SL;OV,OG=.85,.55;E2=2.78;R2=E2+X*SL;OB=.62
 def planes(PL,wins,doors):
     s=Shell(PL,wins,doors,EXT);W=s.wall
@@ -105,12 +105,13 @@ def outside(g,wins,doors,glass):
     t.rake(0,X+OB,R2,SL,ZB-OB+.03,w=.17,q=-1)
     # the veranda: round posts on stones, a beam, boards on edge along the garden
     zs=(-.62,1.70,4.05,6.42)
-    for z in zs:t.lathe([(0,0),(.062,0),(.055,2.36),(0,2.36)],(OX+.12,0,z),12);t.lathe([(0,GY),(.17,GY),(.15,-.10),(0,-.10)],(OX+.12,0,z),10,mat='trenc')
+    for z in zs:t.lathe([(0,0),(.062,0),(.055,2.36),(0,2.36)],(OX+.12,0,z),12);t.lathe([(0,GY),(.17,GY),(.15,-.10),(0,-.10)],(OX+.12,0,z),10,mat='stonef')
     B(.12,.15,ZF-ZM+.35,(OX+.12,2.40,(ZF+ZM)/2+.05));B(.05,.13,ZF-ZM,(OX+.03,-.065,(ZF+ZM)/2))
     for z in np.arange(ZM-.3,ZF+.85,.42):B(1.92*np.hypot(1,.36),.06,.045,(-X-.95,3.05-.95*.36-.09,z),rz=np.arctan(.36))
     for x in(OX+.35,-X-.35):B(.10,-GY-.13,.10,(x,(GY-.13)/2,ZF-.1))
+    B(2.56,.31,.92,((WX+X)/2,-.02-.155,ZF+.48),'stonef')   # the solid front step
     # a long stepping stone up to the veranda, another at the door
-    B(.42,.17,1.30,(OX-.24,GY+.085,1.1),'trenc');B(1.70,.17,.36,(3.05,GY+.085,ZS+.20),'trenc')
+    B(.42,.17,1.30,(OX-.24,GY+.085,1.1),'stonef');B(1.70,.17,.36,(3.05,GY+.085,ZS+.20),'stonef')
     # the court wall: tiles along its top, seen from both sides
     for q in(1,-1):B(.30,.035,ZM-ZC,(-X+.07+q*.13,1.97,(ZC+ZM)/2),'black',rz=-q*.42)
     B(.11,.08,ZM-ZC,(-X+.07,2.05,(ZC+ZM)/2),'black');B(.028,1.98,ZM-ZC-.01,(-X+.15,.95,(ZC+ZM)/2),SK)

@@ -86,7 +86,7 @@ def stair(g,q,ya,yb,room=None):   # g(room, material) gives the mesh to add to
     x=x1-.05;hr=.88;ir=q.get('iron')
     def nw(m,x,y,z,h=1.12,s=.10):   # the post at the end of a rail
         if not q.get('sq'):return newel(m,x,y,z,h,s=s)
-        m=g(q['b'] if y>=yb-.01 else q['a'],'walnut');bx(m,'walnut',s,h+.22,s,(x,y+h/2+.11,z));bx(m,'walnut',s+.10,.035,s+.10,(x,y+h+.235,z));[bx(g(q['b'] if y>=yb-.01 else q['a'],'white'),'white',*d,(x,y+h+.10-.075*j,z)) for j in range(4) for d in((.036,.036,s+.006),(s+.006,.036,.036))]
+        m=g(q['b'] if y>=yb-.01 else q['a'],'walnut');k_=.22 if q['sq']==1 else .02;bx(m,'walnut',s,h+k_,s,(x,y+(h+k_)/2,z));bx(m,'walnut',s+(.10 if k_>.1 else .02),.035,s+(.10 if k_>.1 else .02),(x,y+h+k_+.015,z));[bx(g(q['b'] if y>=yb-.01 else q['a'],'white'),'white',*d,(x,y+h+.10-.075*j,z)) for j in range(4 if q['sq']==1 else 0) for d in((.036,.036,s+.006),(s+.006,.036,.036))]
     def post(m,h,at):
         if ir:bx(g(q['b'] if at[1]>=yb-.01 else q['a'],'black'),'black',.016,h,.016,(at[0],at[1]+h/2,at[2]))
         elif q.get('sq'):bx(g(q['b'] if at[1]>=yb-.01 else q['a'],'walnut'),'walnut',.030,h,.030,(at[0],at[1]+h/2,at[2]))

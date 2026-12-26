@@ -93,8 +93,8 @@ def kybed():   # low platform bed
 def kyfol():m=M();[cush(m,1.00,.15,.66,(0,.075+.15*i,.01*(i%2)),'cotton' if i%2 else 'linen',puff=.030) for i in range(3)];cush(m,.96,.10,.60,(0,.50,0),'linen',puff=.03);[cush(m,.44,.10,.26,(s*.24,.60,0),'cotton',puff=.03) for s in(-1,1)];return m
 # ---------- warmth
 def ash4(m,r,y,sq=0):
-    if sq:bx4(m,'matte',2*r,.012,2*r,0,y,0,(.56,.55,.53))
-    else:cy(m,'matte',r,.012,(0,y,0),(.56,.55,.53),n=36)
+    if sq:bx4(m,'matte',2*r,.012,2*r,0,y,0,(.30,.29,.28))
+    else:cy(m,'matte',r,.012,(0,y,0),(.30,.29,.28),n=36)
     R=rnd(4);[BW(m,'glow' if i%3==0 else 'matte',.035,.030,.10,(.05*np.cos(i*2.1),y+.024,.05*np.sin(i*2.1)),(1,.30,.06) if i%3==0 else (.10,.09,.09),r=.006,ry=i*1.3+R.rand()) for i in range(7)]
 def kettle4(m,x,y,z,r=.095):   # iron kettle with rows of small bumps
     L(m,'black',[(0,0),(r*.62,0),(r*.95,r*.30),(r*1.02,r*.72),(r*.86,r*1.22),(r*.42,r*1.44),(0,r*1.46)],(x,y,z),IR4,n=36);cy(m,'black',r*.34,.010,(x,y+r*1.46,z),IR4,n=24);S(m,'black',.014,(x,y+r*1.46+.018,z),IR4)
@@ -112,10 +112,10 @@ def kykam():   # cook stove of plaster and small tiles, two pots with wooden lid
         for j in range(2):pbx(m,'gloss',.078,.078,.006,(-w/2+.105+.0775*i,.44+.082*j,d/2+.003),(.40,.54,.52) if (i+j)%2 else (.74,.76,.70))
     for s in(-1,1):
         x=s*.32;bx4(m,'black',.26,.22,.016,x,.10,d/2,IR4,r=.01);bx4(m,'black',.20,.16,.014,x,.13,d/2+.010,(.14,.14,.15),r=.006);cy(m,'brass',.012,.016,(x+.07,.21,d/2+.018),rx=pi/2,n=14);L(m,'black',[(0,0),(.12,.0),(.19,.08),(.20,.16),(.225,.165),(.225,.18),(.19,.18),(0,.18)],(x,h-.06,0),IR4,n=44);cy(m,'oak',.185,.030,(x,h+.12,0),CY4,n=40);bx4(m,'oak',.26,.035,.035,x,h+.15,0,CY4)
-    cy(m,'black',.065,.95,(0,h,-d/2+.13),IR4,n=24);return m
+    cy(m,'black',.065,2.6-h,(0,h,-d/2+.13),IR4,n=24);return m
 # ---------- light through paper
-def kyand():m=M();w,h=.27,.62;[bx4(m,'black',.018,h,.018,a*(w/2),0,b*(w/2),LB4) for a in(-1,1) for b in(-1,1)];bx4(m,'black',w+.03,.018,w+.03,0,.10,0,LB4);[ (pbx(m,'shade',w-.01,h-.16,.003,(0,.12+(h-.16)/2,s*(w/2-.004)),(1,.93,.78)),pbx(m,'shade',.003,h-.16,w-.01,(s*(w/2-.004),.12+(h-.16)/2,0),(1,.93,.78))) for s in(-1,1)]
-def paperbox(m,w,h,d,x,y,z,nx,ny,C=LB4,mat='black',nz=None,Cp=(1,.93,.78)):   # a lit box of paper with a wooden grid; y is the under side
+def kyand():m=M();w,h=.27,.62;[bx4(m,'black',.018,h,.018,a*(w/2),0,b*(w/2),LB4) for a in(-1,1) for b in(-1,1)];bx4(m,'black',w+.03,.018,w+.03,0,.10,0,LB4);[ (pbx(m,'shade',w-.01,h-.16,.003,(0,.12+(h-.16)/2,s*(w/2-.004)),(1,.98,.92)),pbx(m,'shade',.003,h-.16,w-.01,(s*(w/2-.004),.12+(h-.16)/2,0),(1,.98,.92))) for s in(-1,1)]
+def paperbox(m,w,h,d,x,y,z,nx,ny,C=LB4,mat='black',nz=None,Cp=(1,.98,.92)):   # a lit box of paper with a wooden grid; y is the under side
     t=.010
     for s in(-1,1):
         pbx(m,'shade',w-.01,h-.01,.002,(x,y+h/2,z+s*(d/2-.005)),Cp);pbx(m,'shade',.002,h-.01,d-.01,(x+s*(w/2-.005),y+h/2,z),Cp)
@@ -254,7 +254,7 @@ def kydor(size=0,o=False,st='sho'):
         h=H_-.042;y=.011+h/2
         if st=='sho':q=M();b=.34;lat4(q,lw,h-b,(0,y+b/2,0),3 if lw<1 else 4,6,both=True);bx4(q,'oak',lw,b,.018,0,.011,0,CY4);m.merge(q,(c,0,z))
         else:
-            for s in(-1,1):quad(m,'pic_kyplm',lw-.05,h-.05,(c,y,z+s*.0105),uv=1,ry=0 if s>0 else pi)
+            u,v,F=grid(1,1);[m.merge(M().add('pic_kyplm',np.stack([(u-.5)*(lw-.05),(.5-v)*(h-.05),0*u],1),F[:,::-1],np.stack([u if (k<n/2)==(s>0) else 1-u,v],1),(1,1,1)),(c,y,z+s*.0105),ry=0 if s>0 else pi) for s in(-1,1)]
             bx4(m,'black',lw,h,.020,c,.011,z,LB4);e=1 if (k<n/2) else -1;[cy(m,'black',.030,.004,(c+e*(lw/2-.09),.92,z+s*.0105-(.004 if s<0 else 0)),IR4,rx=pi/2,n=24) for s in(-1,1)]
     return m
 # ---------- the list

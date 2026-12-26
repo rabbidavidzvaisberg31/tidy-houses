@@ -240,7 +240,7 @@ func _room(d):
 		var v = int(p.v) * 12; var P = b.slice(o, o + v).to_vector3_array(); var N = b.slice(o + v, o + 2 * v).to_vector3_array(); var I = b.slice(o + 2 * v, o + 2 * v + int(p.i) * 4).to_int32_array(); o += 2 * v + int(p.i) * 4
 		var am = ArrayMesh.new(); var C = PackedColorArray(); C.resize(P.size()); C.fill(Color.WHITE); if p.get("mat", "") == "stain": for j in N.size(): C[j] = Color(N[j].x, N[j].y, N[j].z); N[j] = Vector3.UP
 		var U = PackedVector2Array(); U.resize(P.size())
-		if p.get("mat", "white") in ["walnut", "oak", "brickt"]: for j in P.size(): var q = P[j]; var nn = N[j].abs(); U[j] = Vector2(q.x, q.z) if nn.y > 0.7 else Vector2(q.z, q.y) if nn.x > 0.7 else Vector2(q.x, q.y)
+		if p.get("mat", "white") in ["walnut", "oak", "brickt", "stonef"]: for j in P.size(): var q = P[j]; var nn = N[j].abs(); U[j] = Vector2(q.x, q.z) if nn.y > 0.7 else Vector2(q.z, q.y) if nn.x > 0.7 else Vector2(q.x, q.y)
 		if p.get("mat", "") == "pine":   # round timbers: the grain runs along each log
 			for j in range(0, I.size(), 3):
 				var q = [P[I[j]], P[I[j + 1]], P[I[j + 2]]]; var dr = Vector3.ZERO

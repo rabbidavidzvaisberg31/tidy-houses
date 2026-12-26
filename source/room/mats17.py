@@ -7,7 +7,7 @@ bump=lambda d,w:np.exp(-(d/w)**2)
 P=np.zeros((S,S));al=np.zeros((S,S));ht=np.zeros((S,S));cl=np.zeros((S,S));wv=.5+.5*np.sin(y*256*2*pi);wh=.5+.5*np.sin(x*256*2*pi)
 tone=[.0,.05,-.04,.03]
 for k,(X0,Y0,h_) in enumerate(((0,0,1),(0,.25,1))) if 0 else enumerate(((0,0,1),(.0,.5,1),(.5,0,0),(.75,0,0),(.5,.5,0),(.75,.5,0)) if 0 else ((0,0,1),(0,.25,1),(.5,0,0),(.75,0,0),(.5,.5,1),(.5,.75,1),(0,.5,0),(.25,.5,0))):
-    w,h=(.5,.25) if h_ else (.25,.5);u=(x-X0);v=(y-Y0);q=(u>=0)&(u<w)&(v>=0)&(v<h);e=np.minimum(v,h-v) if h_ else np.minimum(u,w-u);b=e<.0085;en=np.minimum(u,w-u) if h_ else np.minimum(v,h-v)
+    w,h=(.5,.25) if h_ else (.25,.5);u=(x-X0);v=(y-Y0);q=(u>=0)&(u<w)&(v>=0)&(v<h);e=np.minimum(v,h-v) if h_ else np.minimum(u,w-u);b=e<.0062;en=np.minimum(u,w-u) if h_ else np.minimum(v,h-v)
     s_=wv if not h_ else wh;s_=s_ if 1 else 0;rib=(wh if h_ else wv);t=[.03,-.03,.0,.045,-.02,.02,.035,-.04][k];ln=np.sin((x if h_ else y)*64*2*pi)
     al=np.where(q,.80+t+.055*(rib-.5)+.018*ln-.25*(en<.0012),al);ht=np.where(q,rib*.5+.12*ln,ht);cl=np.where(q&b,1,cl);ht=np.where(q&b,.9,ht)
 n_=nz(1.2,.03)+nz(18,.022)+nz(2.5,.03,(1,8));A=(al+n_)[...,None]*np.array([.86,.80,.55]);A=A*(1+nz(40,.03)[...,None]*np.array([-.4,.2,1.2]));A=np.where(cl[...,None]>0,np.array([.13,.15,.13])*(1+.35*(.5+.5*np.sin(x*180*2*pi)*np.sin(y*180*2*pi)))[...,None],A)
@@ -18,7 +18,7 @@ for _ in range(900):
     a=R.uniform(0,pi);cx,cy_=R.uniform(0,S,2);l=R.uniform(4,15)
     for ox in(-S,0,S):
         for oy in(-S,0,S):D.line([cx+ox,cy_+oy,cx+ox+l*np.cos(a),cy_+oy+l*np.sin(a)],fill=int(R.uniform(90,220)),width=1)
-fb=np.asarray(im)/255.;al=.80+.030*sp+nz(30,.018)+nz(5,.012)+.10*fb;save('sandp','Sand plaster with straw','Walls',np.clip(al,0,1),gf(sp,.7,mode='wrap')*.5+fb*.4+nz(6,.10),.93+0*x,1.6,['#d8b98c','#b98f5e','#c9a37a','#8a9478','#a35f45','#e0d6be','#6f7f86','#5f4a3a','#c7b08a'],7)
+fb=np.asarray(im)/255.;al=.80+.030*sp+nz(30,.018)+nz(5,.012)+.10*fb;save('sandp','Sand plaster with straw','Walls',np.clip(al,0,1),gf(sp,.7,mode='wrap')*.16+fb*.25+nz(6,.05),.93+0*x,1.6,['#d8b98c','#b98f5e','#c9a37a','#8a9478','#a35f45','#e0d6be','#6f7f86','#5f4a3a','#c7b08a'],7)
 # ---------- charred boards
 n=9;row=np.floor(x*n).astype(int);f=(x*n)%1;tone=g.rand(n)[row];gr=nz(1.0,1.,(26,1));cr=np.clip(np.abs(np.sin((y*46+nz(5,.8)+tone*9)*pi))*1.4-.15,0,1)*np.clip(np.abs(nz(3,1.,(5,.8)))*1.8,.35,1);gap=np.minimum(f,1-f)<.018
 al=np.clip(.62+.10*tone+.05*gr+.20*cr+nz(14,.04),0,1);save('charb','Charred boards','Outside',np.where(gap,.10,al),gf(np.where(gap,-.6,.4*cr+.10*gr),.7,mode='wrap')*1.3,.70-.12*cr+nz(3,.03),1.3,['#4a4541','#3a3431','#5d5650','#6a4e3a','#7d7468'],3)
@@ -33,6 +33,8 @@ def bar_(cx,cy_,l,h,c):
 for cx,cy_,s_ in((.25,.20,1.),(.75,.70,1.),(.72,.24,.62),(.22,.74,.62)):
     for dx,dy,l,c in((0,0,.34,'#dccfb0'),(.09,-.026,.22,'#dccfb0'),(-.07,.026,.26,'#dccfb0'),(.12,.052,.16,'#dccfb0'),(.02,.0,.20,'#c9ced0'),(-.05,.026,.13,'#c9ced0'),(.10,-.026,.10,'#c9ced0')):bar_(cx+dx*s_,cy_+dy*s_,l*s_,(.026 if c=='#dccfb0' else .010)*s_,c)
 save('wkumo','Drifting clouds paper','Wallpaper',arr(im)*grain(),gf(0*x,1),.88+0*x,1.5,None,3)
+def pics(k,im,w,h):   # painted paper: only a little grain
+    a=np.asarray(im.resize((w,h),Image.LANCZOS)).astype(float)/255;a=np.clip(a*(1+.018*R.normal(0,1,(h,w)))[...,None],0,1);Image.fromarray((a*255).astype('u1')).save(f'site/mats/pic_{k}_d.jpg',quality=87);M['pic_'+k]=dict(t='pic_'+k,rep=0,fab=0,c=[1,1,1],r=.85,m=0,pic=1)
 # ---------- painted panels. ink strokes with soft edges
 def stroke(D,p,w0,w1,c):
     p=np.array(p,float);k=len(p);d=np.gradient(p,axis=0);d/=np.linalg.norm(d,axis=1,keepdims=True)+1e-9;nn=np.c_[-d[:,1],d[:,0]];w=np.linspace(w0,w1,k)[:,None]/2;D.polygon([tuple(q) for q in np.r_[p+nn*w,(p-nn*w)[::-1]]],fill=c)
@@ -51,7 +53,7 @@ for i,b in enumerate(br):
     q=crv(b,60);q[:,0]+=.008*np.sin(np.arange(60)*.9);q=q*[W,H];stroke(D,q,(95,40,36,28,20)[i],8,hx('#4a3a33'));stroke(D,q+[(-.22*(95,40,36,28,20)[i]),0],(95,40,36,28,20)[i]*.22,2,hx('#7a6656'))
     for j in R.choice(np.arange(12 if i==0 else 10,60),(17,9,10,7,5)[i],replace=False):bl.append(q[j]+R.normal(0,34,2))
 for q in bl:(blossom(D,*q,R.uniform(34,52)) if R.rand()<.72 else D.ellipse([q[0]-15,q[1]-15,q[0]+15,q[1]+15],fill=hx('#c9727a')))
-picz('kyplm',im,512,1152,8)
+pics('kyplm',im,512,1152)
 # folding screen: an old pine over gold clouds and a blue inlet
 W,H=2760,1590;im=paper(W,H,'#cfa650',.035);D=ImageDraw.Draw(im)
 for i in range(1,14):D.line([i*W/14,0,i*W/14,H],fill=hx('#c69a45'),width=3)
@@ -68,7 +70,7 @@ for b in B2:stroke(D,crv(b,40)*[W,H],44,14,hx('#4d392c'))
 stroke(D,tr,120,20,hx('#4d392c'));stroke(D,tr+[-26,0],24,5,hx('#8a6a4c'))
 for j in range(4,80,4):D.arc([tr[j][0]-22,tr[j][1]-16,tr[j][0]+22,tr[j][1]+16],20,200,fill=hx('#2f221a'),width=4)
 for cx,cy_,l in((.05,.54,230),(.12,.57,190),(.16,.33,250),(.26,.36,200),(.37,.42,200),(.62,.19,260),(.53,.25,190),(.50,.35,210),(.66,.39,220),(.76,.34,220),(.88,.47,230),(.81,.53,240),(.52,.64,200),(.44,.61,170),(.72,.46,170)):pad(cx*W,cy_*H,l)
-picz('kypin',im,1024,592,8)
+pics('kypin',im,1024,592)
 # scroll: bamboo in ink
 W,H=1000,2000;im=paper(W,H,'#eee6d2',.02);la=Image.new('RGB',(W,H),hx('#eee6d2'));D=ImageDraw.Draw(la);ink=lambda t:tuple(int(238*t+38*(1-t)-k*4*t) for k in range(3))
 for x0,x1,w,t in((.70,.60,70,.62),(.30,.44,86,.25),(.46,.30,40,.48)):
@@ -77,7 +79,7 @@ for x0,x1,w,t in((.70,.60,70,.62),(.30,.44,86,.25),(.46,.30,40,.48)):
 for cx,cy_,t,n in((.40,.20,.15,9),(.62,.34,.30,8),(.24,.42,.42,7),(.70,.55,.18,8),(.36,.62,.50,6),(.78,.18,.52,6),(.20,.24,.35,6)):
     for i in range(n):
         a=R.uniform(.25,2.9);l=R.uniform(170,330);e=(cx*W+l*np.cos(a),cy_*H+l*np.sin(a)*.95);m_=((cx*W+e[0])/2+R.uniform(-20,20),(cy_*H+e[1])/2-18);q=crv([(cx*W,cy_*H),m_,e],20);d=np.gradient(q,axis=0);d/=np.linalg.norm(d,axis=1,keepdims=True);nn=np.c_[-d[:,1],d[:,0]];w=(np.sin(np.linspace(0,pi,20)**.9)*R.uniform(20,32)/2)[:,None];w=np.clip(w,0,None);D.polygon([tuple(v) for v in np.r_[q+nn*w,(q-nn*w)[::-1]]],fill=ink(np.clip(t+R.uniform(-.10,.12),0,.8)))
-la=la.filter(ImageFilter.GaussianBlur(1.6));im=Image.fromarray(np.minimum(np.asarray(im),np.asarray(la)));D=ImageDraw.Draw(im);D.rectangle([.80*W,.90*H,.86*W,.93*H],fill=hx('#a83a2c'));D.rectangle([.815*W,.908*H,.845*W,.922*H],outline=hx('#eee6d2'),width=5);picz('kybam',im,448,896,8)
+la=la.filter(ImageFilter.GaussianBlur(1.6));im=Image.fromarray(np.minimum(np.asarray(im),np.asarray(la)));D=ImageDraw.Draw(im);D.rectangle([.80*W,.90*H,.86*W,.93*H],fill=hx('#a83a2c'));D.rectangle([.815*W,.908*H,.845*W,.922*H],outline=hx('#eee6d2'),width=5);pics('kybam',im,448,896)
 # scroll: hills in mist, layer behind layer
 yy=np.linspace(0,1,H)[:,None];A=np.array(paper(W,H,'#ebe2cc',.02)).astype(float);xx=np.linspace(0,1,W)[None]
 def ridge_(b,a,s):q=gf(R.randn(W+400),s)[200:200+W];return b+a*q/np.abs(q).max()
@@ -86,7 +88,7 @@ for b,a,s,t,v in((.34,.10,60,.72,.10),(.46,.09,46,.58,.12),(.58,.08,38,.42,.13),
 im=Image.fromarray(np.clip(A,0,255).astype('u1'));D=ImageDraw.Draw(im);D.ellipse([.66*W,.10*H,.80*W,.17*H],fill=hx('#d8894f'))
 for k in range(26):
     x_=R.uniform(.02,.98)*W;y_=R.uniform(.80,.93)*H;h=R.uniform(70,170);c=ink(R.uniform(.05,.35));D.line([x_,y_,x_,y_-h],fill=c,width=6);[D.line([x_-(h*.26)*(j+1)/6,y_-h+h*.15*(j+1),x_,y_-h+h*.13*j],fill=c,width=7) or D.line([x_+(h*.26)*(j+1)/6,y_-h+h*.15*(j+1),x_,y_-h+h*.13*j],fill=c,width=7) for j in range(5)]
-D.rectangle([.10*W,.93*H,.155*W,.957*H],fill=hx('#a83a2c'));picz('kymtn',im,448,896,8)
+D.rectangle([.10*W,.93*H,.155*W,.957*H],fill=hx('#a83a2c'));pics('kymtn',im,448,896)
 # ---------- rugs
 def rug(bg):im=Image.new('RGB',(2400,1600),hx(bg));return im,ImageDraw.Draw(im)
 im,D=rug('#c9b67c')   # rush mat, plaited in squares, indigo cloth edge
