@@ -50,7 +50,7 @@ def step_(b,x0,x1,zc,d,top,nxt,gy):   # one solid step: its face as far down as 
     for x in(x0+.015,x1-.015):b(.03,top-gy,d-.004,(x,(top+gy)/2,zc))
 def stair(g,q,ya,yb,room=None):   # g(room, material) gives the mesh to add to
     if q.get('flip'):   # the same stair seen in a mirror: its open side is on the left
-        nm=lambda k:q.get('mt') if q.get('mt') and k=='walnut' else k   # mt: the treads and rails in another material
+        nm=lambda k:{'walnut':q.get('mt'),'white':q.get('wh')}.get(k) or k   # mt: the treads and rails in another material, wh: the painted parts
         t={};c=q['x0']+q['x1'];stair(lambda r,m:t.setdefault((r,m),K.M()),dict(q,flip=0),ya,yb,room)
         for (r,mt),m in t.items():
             for k,l in m.p.items():

@@ -4,10 +4,10 @@ from math import pi
 from ext import *
 from church import fill
 from glas import frus
-OAK=(.40,.28,.18);TIL=(.60,.56,.50);STO=(.46,.44,.40);G=0;EXT=15;WOOD='white';U=3.0;H1,H2=2.75,2.5;GY=-.45
+OAK=(.40,.28,.18);TIL=(.60,.56,.50);STO=(.46,.44,.40);G=0;EXT=15;WOOD='darkw';U=3.0;H1,H2=2.75,2.5;GY=-.45
 R=lambda i,n,x0,x1,z0,z1,fc,yaw,y=G,h=H1:(i,n,x0,x1,z0,z1,fc,yaw,y,h)
 A,B_,C,D=-7.0,7.0,-4.0,3.4
-PLAN=dict(H=H1,tx=.09,u0=.73,hdri='je_gray_park',style='tudor',rail='walnut',ground=1,gy=GY,lot=[0,-.7,10.4,10],path=[.02,0,8.6],foot=[0,-.9,8.6,7.6],rooms=[
+PLAN=dict(H=H1,tx=.09,u0=.73,hdri='je_gray_park',style='tudor',rail='darkw',ground=1,gy=GY,lot=[0,-.7,10.4,10],path=[.02,0,8.6],foot=[0,-.9,8.6,7.6],rooms=[
  R('entry','Front entry',-1.30,1.34,3.52,4.90,STO,0,G,2.25),R('hall','Stair hall',-1.3,1.5,C,D,OAK,0),R('living','Living room',A,-1.42,C,D,OAK,2.6),R('dining','Dining room',1.62,B_,.90,5.26,OAK,-.5),R('kitchen','Kitchen',1.62,B_,C,.78,TIL,-.5),R('wash','Laundry and washroom',1.62,4.08,-6.6,-4.12,TIL,.4,G,2.6),R('mech','Furnace room',4.20,B_,-6.6,-4.12,STO,-.4,G,2.6),
  R('landing','Upstairs hall',-1.3,1.5,C,D,OAK,0,U,H2),R('main','Main bedroom',A,-1.42,-.6,D,OAK,.6,U,H2),R('mbath','Main bathroom',A,-4.1,C,-.72,TIL,.5,U,H2),R('dress','Dressing room',-3.98,-1.42,C,-.72,OAK,.4,U,H2),
  R('two','Bedroom under the front gable',1.62,B_,1.2,5.26,OAK,-.6,U,H2),R('closet2','Closet',1.62,3.0,-.78,1.08,OAK,-.3,U,H2),R('bathu','Shared bathroom',3.12,B_,-.78,1.08,TIL,-.4,U,H2),R('three','Back bedroom',1.62,B_,C,-.90,OAK,-.6,U,H2),
@@ -16,7 +16,7 @@ PLAN=dict(H=H1,tx=.09,u0=.73,hdri='je_gray_park',style='tudor',rail='walnut',gro
   (7,0,-.75,.95,.85,2.1,3),(8,2,-6.0,-4.3,.80,2.1,3),(8,2,-1.95,-1.62,1.0,2.0,1) if 0 else (8,1,1.0,2.4,.80,2.1,2),(9,1,-2.9,-1.8,1.05,2.1,2),(9,0,-6.1,-5.1,1.05,2.1,2),(10,0,-3.2,-2.2,.95,2.1,2),(11,2,3.1,5.5,.75,2.1,4),(11,3,2.6,3.9,.80,2.1,2),(13,3,-.35,.65,1.05,2.1,2),(14,0,3.4,5.2,1.0,2.1,3),(14,3,-3.2,-1.9,.80,2.1,2)],
  doors=[(0,1,-.85,.35,2.12),(1,2,.1,1.7,2.25),(1,3,2.05,3.15,2.2),(1,4,-3.75,-2.85,2.1),(3,4,3.2,4.1,2.1),(4,5,2.2,3.05,2.1),(4,6,5.3,6.15,2.1),(2,16,-6.1,-4.4,2.2),(1,16,-1.05,-.15,2.1),(0,15,-.48,.52,2.12),
   (7,8,.9,1.75,2.1),(7,10,-3.4,-2.6,2.1),(8,10,-3.0,-2.2,2.1),(9,10,-2.8,-2.0,2.1),(7,11,2.2,3.05,2.1),(7,14,-3.7,-2.85,2.1),(11,12,1.9,2.7,2.1),(11,13,5.6,6.4,2.1),(13,14,5.6,6.4,2.1)],
- out={15:(5,),16:(5,)},bare=[],sky=[],stairs=[dict(a=1,b=7,x0=.45,x1=1.5,z0=-2.45,z1=1.75,ax=1,s=-1,n=17,well=[.45,1.5,-2.45,1.35],flip=1,sq=1)])
+ out={15:(5,),16:(5,)},bare=[],sky=[],stairs=[dict(a=1,b=7,x0=.45,x1=1.5,z0=-2.45,z1=1.75,ax=1,s=-1,n=17,well=[.45,1.5,-2.45,1.35],flip=1,sq=1,mt='darkw',wh='darkw')])
 XL,XR=-7.14,7.14;ZB,ZF=-4.14,3.54;X0,ZP=1.48,5.40;ZE,EX=5.04,-1.44;ZK=-6.74;EV=5.64;SL,SR=1.05,1.32;FL=2.80   # outer faces; the front wing; the entry; the lean-to behind; eaves; the two slopes; where plaster takes over from brick
 CZ,HM=(ZB+ZF)/2,(ZF-ZB)/2;RY=EV+HM*SL;CX,HW=(X0+XR)/2,(XR-X0)/2;RW=EV+HW*SR;EC,EP,ES=.20,4.50,1.30
 def planes(PL,wins,doors):
@@ -40,7 +40,7 @@ def planes(PL,wins,doors):
     # the lean-to behind the kitchen
     m=(3.62-2.72)/(ZB-ZK);k=np.hypot(1,m);s.slope((X0-.16,3.62,ZB),(1,0,0),XR-X0+.42,(0,-m,-1),(ZB-ZK+.28)*k,(0,1,-m))
     for w,at in((1,X0),(3,XR)):s.wall(w,0,ZK,ZB,2.72,3.62,at,[(0,.9),(ZB-ZK,.9),(ZB-ZK,0)])
-    for w,a,b,at in((2,EX,X0,6.3),(1,ZE,6.3,EX),(3,ZE,6.3,X0),(0,XL,X0,-7.2),(1,-7.2,ZB,XL)):W(w,3,a,b,GY,-.02,at)
+    for w,a,b,at in((2,EX,X0,6.3),(1,ZE,6.3,EX),(3,ZE,6.3,X0),(0,XL,X0,-7.2),(3,-7.2,ZK,X0),(1,-7.2,ZB,XL)):W(w,3,a,b,GY,-.02,at)
 def outside(g,wins,doors,glass):
     t=Trim(g,EXT,GY);B,bar=t.B,t.bar;H_=g(EXT,'skin');ST='stonef';rs=np.random.default_rng(27)
     def poly(m,mat,w,at,o0,o1,q):   # a flat timber of any shape against a wall, from depth o0 to o1
@@ -157,7 +157,7 @@ def outside(g,wins,doors,glass):
     # steps, a low wall round the terrace, and an oak frame for vines over half of it
     t.steps(EX+.22,X0-.10,6.3,1,2,mat=ST)
     def low(x0,x1,z0,z1,h=.50):W=max(x1-x0,.30);d=max(z1-z0,.30);B(W,h,d,((x0+x1)/2,h/2-.02,(z0+z1)/2),'skin');B(W+.08,.07,d+.08,((x0+x1)/2,h+.015,(z0+z1)/2),ST)
-    low(XL+.15,-1.85,-7.05,-7.05);low(XL+.15,XL+.15,-7.2,ZB);low(-.05,X0-.15,-7.05,-7.05);[low(x,x,-7.2,-6.9,.72) for x in(-1.75,-.15)];t.steps(-1.6,-.3,-7.2,-1,2,mat=ST)
+    low(XL+.15,-1.85,-7.05,-7.05);low(XL+.15,XL+.15,-7.2,ZB);low(-.05,X0-.15,-7.05,-7.05);low(X0-.15,X0-.15,-7.2,ZK);[low(x,x,-7.2,-6.9,.72) for x in(-1.75,-.15)];t.steps(-1.6,-.3,-7.2,-1,2,mat=ST)
     for x in(-6.75,-4.95,-3.15):
         B(.17,2.42,.17,(x,1.21,-6.72));B(.24,.10,.24,(x,.05,-6.72),ST);B(.13,.19,2.98,(x,2.50,-5.50));[strut(1 if e<0 else 3,x+(.0 if e<0 else 0),(-6.70,1.85),(-6.22,2.42),.10,.05,-.06) for e in(-1,1)]
     B(4.2,.18,.13,(-4.95,2.42,-6.72)) if 0 else None
@@ -166,7 +166,7 @@ RAIL=[(0,.0),(.022,.0),(.034,.010),(.042,.024),(.036,.040),(0,.044)]
 def inside(put,g,RMS,OUT,Y0,HH,cuts):
     for r,q in enumerate(RMS):
         if r in OUT or q[0]=='mech':continue
-        x0,x1,z0,z1=q[2:6];y,h=Y0[r],HH[r];n=q[0];oak=n in('entry','hall','living','dining','landing','main');wn='walnut' if oak else 'white';ph={'hall':1.62,'dining':1.12,'entry':0,'living':0}.get(n,0)
+        x0,x1,z0,z1=q[2:6];y,h=Y0[r],HH[r];n=q[0];oak=n not in('kitchen','wash','mbath','bathu');wn='darkw' if oak else 'white';ph={'hall':1.62,'dining':1.12,'entry':0,'living':0}.get(n,0)
         op=[(k,a-.06,b+.06,lo,hi) for q0,k,a,b,lo,hi,_ in PLAN['win'] if q0==r]
         for w in range(4):
             al=w in(0,2);b=(z0,x0,z1,x1)[w];s=1 if w<2 else -1;lo,hi=(x0,x1) if al else (z0,z1);pt=lambda c,yy,o:(c,y+yy,b+s*o) if al else (b+s*o,y+yy,c);ry=0 if al else pi/2;m=g((r,w),wn);x=lo;bb=lambda W,H,D_,c,yy,o:vic.bx(m,wn,W,H,D_,pt(c,yy,o),ry=ry)
@@ -190,7 +190,7 @@ def inside(put,g,RMS,OUT,Y0,HH,cuts):
                 x=k
             if not oak:bb(hi-lo,.055,.040,(lo+hi)/2,h-.028,.020)
             elif n!='living':bb(hi-lo,.10,.05,(lo+hi)/2,h-.05,.025)
-        c4=g((r,4),'walnut');bm=lambda W,H,D_,x,yy,z:vic.bx(c4,'walnut',W,H,D_,(x,y+yy,z))
+        c4=g((r,4),'darkw');bm=lambda W,H,D_,x,yy,z:vic.bx(c4,'darkw',W,H,D_,(x,y+yy,z))
         if n=='living':   # two great beams and the joists that rest on them
             for z in(-1.55,.95):bm(x1-x0,.20,.24,(x0+x1)/2,h-.10,z)
             for x in np.arange(x0+.35,x1-.1,.70):[bm(.10,.10,b_-a_,x,h-.05,(a_+b_)/2) for a_,b_ in((z0,-1.67),(-1.43,.83),(1.07,z1))]
@@ -200,4 +200,4 @@ def inside(put,g,RMS,OUT,Y0,HH,cuts):
         if n=='main':bm(x1-x0,.16,.18,(x0+x1)/2,h-.08,(z0+z1)/2)
     # flat Tudor arches in the three open doorways of the hall
     for a_,b_,w_,(p,q_),hh in((0,1,2,(-.85,.35),2.12),(1,2,1,(.1,1.7),2.25),(1,3,3,(2.05,3.15),2.2)):
-        al=w_==2;zc=3.46 if al else (-1.36 if w_==1 else 1.56);c=(p+q_)/2;r_=(q_-p)/2;f=lambda u:hh-.30*(.40*abs(u-c)/r_+.60*(abs(u-c)/r_)**3);fill(g((a_,w_),'walnut'),'walnut',al,zc+.085,zc-.085,p,q_,hh+.01,f,11)
+        al=w_==2;zc=3.46 if al else (-1.36 if w_==1 else 1.56);c=(p+q_)/2;r_=(q_-p)/2;f=lambda u:hh-.30*(.40*abs(u-c)/r_+.60*(abs(u-c)/r_)**3);fill(g((a_,w_),'darkw'),'darkw',al,zc+.085,zc-.085,p,q_,hh+.01,f,11)

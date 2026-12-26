@@ -51,18 +51,18 @@ for q in(-1,1):
 wpane(2,-1,1,2.65,HT,2,'clearp')
 P=np.array([[-3.6,HT+.65,4.05],[3.6,HT+.65,4.05],[3.6,HT+1.75,4.05],[-3.6,HT+1.75,4.05]]);verts('sign',P,[[0,0,1]]*4,[[0,1,2],[0,2,3]])
 # a scale model of every house for sale, each on its own stand, in two rows with an aisle between them
-SHOPH=['ranch','tiny','church','lodge','school','factory','barca','deco','greek','glas','pomo','shot','prair','kyoto','vien','brown','riad','cargo'];STANDS=[(q*(2.5+2.35*i),z) for z in(-.5,-4.3) for i in range(4) for q in(-1,1)]+[(0,-4.3),(0,-1.55)]
+SHOPH=['ranch','tiny','church','lodge','school','factory','barca','deco','greek','glas','pomo','shot','prair','kyoto','vien','brown','riad','cargo','tudor'];STANDS=[(q*(2.5+2.35*i),z) for z in(.25,-2.6,-5.45) for i in range(4) for q in(-1,1)]   # room for 24
 MODELS=[]
 def show_(id,x,z,y,s=1,a=0,t=None):p=loc((x,y,z));MODELS.append([id,[round(float(v),3) for v in p],round(float(H['show'][2]*pi/180+a),4),t,0,s])
 for h_,(x,z) in zip(SHOPH,STANDS):
-    hi=.82 if z>-2 else 1.0;B('white',1.30,hi,1.30,(x,.02+hi/2,z));B('black',1.22,.05,1.22,(x,.045,z));B('cedarc',1.36,.035,1.36,(x,.02+hi+.017,z));show_('mod_'+h_,x,z,.02+hi+.035,2.15)
+    hi=.78 if z>-1 else .94 if z>-4 else 1.10;B('white',1.30,hi,1.30,(x,.02+hi/2,z));B('black',1.22,.05,1.22,(x,.045,z));B('cedarc',1.36,.035,1.36,(x,.02+hi+.017,z));show_('mod_'+h_,x,z,.02+hi+.035,2.15)
 B('cedarc',3.2,1.02,.7,(0,.53,-6.9));B('white',3.4,.05,.85,(0,1.065,-6.9));B('black',3.1,.08,.6,(0,.06,-6.9))
 rect('cedars',(-4.2,HT-.02,-D+.235),(1,0,0),(0,-1,0),8.4,HT-.04,(0,0,1))
 for q in(-1,1):B('black',.05,HT-.04,.05,(q*4.22,HT/2,-D+.225),div=1)
 for q in(-1,1):
     show_('pfiddle',q*9.9,-6.9,.02,1.35);show_('ppalm',q*10.1,1.05,.02,1.05)
 show_('pfern',1.3,-6.95,1.09,1);[show_(i_,x_,-D+.215,2.35,k_) for i_,x_,k_ in(('a_harvest',-7.4,1.7),('a_venice',7.4,1.7))];[show_(i_,q*(W-.215),z_,2.3,1.6,-q*pi/2) for i_,q,z_ in(('a_andes',-1,-4.6),('a_iris8',1,-4.6))]
-for z in(.1,-3.5):   # rails with small spotlights over each row
+for z in(.85,-1.95,-4.75):   # rails with small spotlights over each row
     for q in(-1,1):B('black',8.4,.045,.05,(q*6.05,HT-.32,z));[B('black',.02,.30,.02,(q*(6.05+w),HT-.16,z)) for w in(-3.6,0,3.6)]
     for i in range(4):
         for q in(-1,1):

@@ -45,7 +45,7 @@ def rail0(m,w,d,h,C=OKU,x=0,z=0,s=.045,t=.05):   # stretchers low between four l
 def top0(m,w,d,y,t=.034,C=OKU,x=0,z=0,n=0):bxu(m,'walnut',w,t,d,x,y,z,C,r=.008);n and [pbx(m,'walnut',w-.01,.0006,.003,(x,y+t+.0002,z-d/2+d*i/n),OD0) for i in range(1,n)]
 # ---------- seats
 def tusof(n=3,TS=False):   # a sofa with high straight sides, tied at the corners with cord
-    w=.70*n+.18;d=.88;m=M();bxu(m,'walnut',w-.04,.05,d-.05,0,.06,0,OKU);[L(m,'walnut',[(0,0),(.028,0),(.042,.018),(.036,.05),(.02,.06),(0,.06)],(a*(w/2-.07),0,b*(d/2-.07)),OKU,n=12) for a in(-1,1) for b in(-1,1)];cush(m,w-.12,.22,d-.10,(0,.22,.03),puff=.01)
+    w=.70*n+.18;d=.88;m=M();bxu(m,'walnut',w-.04,.05,d-.05,0,.06,0,OKU);[L(m,'walnut',[(0,0),(.028,0),(.042,.018),(.036,.05),(.02,.06),(0,.06)],(a*(w/2-.07),0,b*(d/2-.07)),OKU,n=12) for a in(-1,1) for b in(-1,1)];cush(m,w-.12,.22,d-.10,(0,.22,.03),'velvet',puff=.01)
     BW(m,'velvet',w,.86,.13,(0,.54,-d/2+.075),r=.03,seg=.12);[BW(m,'velvet',.10,.78,d-.10,(s*(w/2-.05),.50,.03),r=.03,seg=.12) for s in(-1,1)]
     for i in range(n):x=-w/2+.09+.70*(i+.5);cush(m,.685,.17,d-.20,(x,.42,.055),'velvet',puff=.035);cush(m,.66,.40,.18,(x,.70,-d/2+.215),'velvet',puff=.06,rx=-.14)
     for s in(-1,1):
@@ -179,7 +179,7 @@ def tufir():   # limestone fireplace with a flat pointed arch, oak above it, log
     y=H+.07;z=-d/2+.05;bxu(m,'walnut',W-.02,.92,.06,0,y,z-.01,tuple(c*.8 for c in OKU));[pn0(m,(W-.08)/4,.46,(i-1.5)*(W-.08)/4,y+.03,z+.026,k=None) for i in range(4)];[pn0(m,(W-.08)/4,.32,(i-1.5)*(W-.08)/4,y+.52,z+.026,k=None,fold=False) for i in range(4)];[ro0(m,(i-1.5)*(W-.08)/4,y+.68,z+.0385,.085,OL0,OD0) for i in range(4)];bxu(m,'walnut',W+.08,.06,.16,0,y+.90,z+.05,OKU);bxu(m,'walnut',W+.02,.05,.11,0,y+.855,z+.03,OKU);[tw0(m,x,z+.045,y,y+.86,.022,OKU,s) for x,s in((-W/2+.02,1),(W/2-.02,-1))]
     for s in(-1,1):T(m,'black',[(s*.30,.10,-.06),(s*.30,.10,.09),(s*.30,.13,.12)],.012,7,IRU,k=4);T(m,'black',[(s*.30,.05,.12),(s*.30,.30,.12)],.012,8,IRU);S(m,'brass',.028,(s*.30,.33,.12),GD0,n=12);T(m,'black',[(s*.37,.0,.13),(s*.33,.07,.125),(s*.30,.09,.12),(s*.27,.07,.125),(s*.23,.0,.13)],.010,7,IRU,k=4)
     for x0,y0,z0,x1,y1,z1,r in((-.36,.155,.05,.35,.15,.06,.050),(-.33,.15,-.06,.36,.155,-.05,.055),(-.22,.245,.0,.27,.25,.01,.048)):T(m,'walnut',[(x0,y0,z0),((x0+x1)/2,y0+.012,z0),(x1,y1,z1)],r,10,(.17,.11,.08))
-    for x,z_,hh in((-.18,.03,.20),(-.05,-.01,.29),(.08,.03,.24),(.20,.0,.17)):L(m,'glow',[(0,0),(.034,.05),(.040,.10),(.020,hh*.7),(0,hh)],(x,.21,z_),(1.,.50,.13),n=10,sm=1)
+    flames0(m,0,.205,.01,.62)
     return m
 def tutoo():   # hearth tools in a stand
     m=M();cy(m,'black',.13,.022,(0,0,0),IRU,n=24);tw0(m,0,0,.02,.72,.011,IRU,mat='black',tn=9);ring(m,'black',.030,.006,(0,.755,0),IRU,n=18,q=6,rx=pi/2);[T(m,'black',[(0,.64,0),(.05*np.cos(a),.655,.05*np.sin(a)),(.085*np.cos(a),.64,.085*np.sin(a)),(.10*np.cos(a),.66,.10*np.sin(a))],.0055,6,IRU) for a in np.arange(3)*2*pi/3+.5]
@@ -218,10 +218,10 @@ def tusco():   # two candles on an iron arm with a pierced plate
     for s in(-1,1):T(m,'black',[(0,.10,.006),(s*.04,.06,.05),(s*.10,.075,.075),(s*.11,.115,.08)],.0065,7,IRU,k=5);L(m,'black',[(0,0),(.014,0),(.038,.012),(.039,.018),(0,.010)],(s*.11,.115,.08),IRU,n=14);fl0(m,s*.11,.123,.08)
     return m
 def tutbl():   # table lamp: twisted oak and a shade of amber mica in iron ribs
-    m=M();h=.40;bxu(m,'walnut',.17,.03,.17,0,0,0,OKU);bxu(m,'walnut',.12,.025,.12,0,.03,0,OKU);tw0(m,0,0,.055,.34,.026,OKU,tn=2.6);cy(m,'black',.020,.03,(0,.34,0),IRU,n=12);T(m,'black',[(0,.36,0),(0,.56,0)],.005,6,IRU);S(m,'glow',.028,(0,.43,0),(1,.76,.40),sy=1.3,n=10);n=8;a=np.arange(n)*2*pi/n+pi/n;L(m,'shade',[(.205,.36),(.115,.565),(.111,.565),(.201,.36),(.205,.36)],(0,0,0),(1,.76,.42),n=8);t0=0
+    m=M();h=.40;bxu(m,'walnut',.17,.03,.17,0,0,0,OKU);bxu(m,'walnut',.12,.025,.12,0,.03,0,OKU);tw0(m,0,0,.055,.34,.026,OKU,tn=2.6);cy(m,'black',.020,.03,(0,.34,0),IRU,n=12);T(m,'black',[(0,.36,0),(0,.56,0)],.005,6,IRU);S(m,'glow',.028,(0,.43,0),(1,.76,.40),sy=1.3,n=10);n=8;a=np.arange(n)*2*pi/n+pi/n;L(m,'shade',[(.205,.36),(.115,.565),(.111,.565),(.201,.36),(.205,.36)],(0,0,0),(1,.88,.66),n=8);t0=0
     [T(m,'black',[(.2065*np.cos(i*2*pi/n),.36,.2065*np.sin(i*2*pi/n)),(.1165*np.cos(i*2*pi/n),.565,.1165*np.sin(i*2*pi/n))],.0040,5,IRU) for i in range(n)];[ring(m,'black',r,.0042,(0,y,0),IRU,n=8,q=5) for r,y in((.2065,.36),(.1165,.565))];S(m,'black',.012,(0,.575,0),IRU,n=8);return m
 def tuflo():   # iron floor lamp with scrolled feet
-    m=M();tw0(m,0,0,.20,1.36,.0125,IRU,mat='black',tn=12);[T(m,'black',[(0,.30,0),(.07*np.cos(a),.16,.07*np.sin(a)),(.16*np.cos(a),.03,.16*np.sin(a)),(.215*np.cos(a),.012,.215*np.sin(a)),(.225*np.cos(a),.045,.225*np.sin(a)),(.200*np.cos(a),.050,.200*np.sin(a))],.0085,7,IRU,k=5) for a in np.arange(3)*2*pi/3+.5];S(m,'black',.022,(0,.30,0),IRU,n=10);cy(m,'black',.024,.03,(0,1.36,0),IRU,n=12);S(m,'glow',.032,(0,1.45,0),(1,.76,.40),sy=1.3,n=10);T(m,'black',[(0,1.38,0),(0,1.64,0)],.005,6,IRU);n=8;L(m,'shade',[(.235,1.38),(.125,1.63),(.121,1.63),(.231,1.38),(.235,1.38)],(0,0,0),(1,.76,.42),n=8)
+    m=M();tw0(m,0,0,.20,1.36,.0125,IRU,mat='black',tn=12);[T(m,'black',[(0,.30,0),(.07*np.cos(a),.16,.07*np.sin(a)),(.16*np.cos(a),.03,.16*np.sin(a)),(.215*np.cos(a),.012,.215*np.sin(a)),(.225*np.cos(a),.045,.225*np.sin(a)),(.200*np.cos(a),.050,.200*np.sin(a))],.0085,7,IRU,k=5) for a in np.arange(3)*2*pi/3+.5];S(m,'black',.022,(0,.30,0),IRU,n=10);cy(m,'black',.024,.03,(0,1.36,0),IRU,n=12);S(m,'glow',.032,(0,1.45,0),(1,.76,.40),sy=1.3,n=10);T(m,'black',[(0,1.38,0),(0,1.64,0)],.005,6,IRU);n=8;L(m,'shade',[(.235,1.38),(.125,1.63),(.121,1.63),(.231,1.38),(.235,1.38)],(0,0,0),(1,.88,.66),n=8)
     [T(m,'black',[(.2365*np.cos(i*2*pi/n),1.38,.2365*np.sin(i*2*pi/n)),(.1265*np.cos(i*2*pi/n),1.63,.1265*np.sin(i*2*pi/n))],.0045,5,IRU) for i in range(n)];[ring(m,'black',r,.0048,(0,y,0),IRU,n=8,q=5) for r,y in((.2365,1.38),(.1265,1.63))];S(m,'black',.014,(0,1.65,0),IRU,n=8);return m
 # ---------- walls
 def tutap(k=0):   # woven hanging: an orange tree, two hares and hundreds of flowers
@@ -444,6 +444,17 @@ def tudor_(n=0,op=False):
         if n==2 and op:s=1 if i<2 else -1;x=s*(-W/2+(.0,.066)[i%2])   # each pair folds back against its own side
         lf(o,s);m.merge(o,(x,0,0),ry=(-s*1.50 if op else 0))
     return m
+def tugls(n=0,op=False):   # oak and leaded glass: for a garden door
+    W=(.92,1.62,2.72)[n];H=2.10;m=M();L_=(1,2,4)[n];w=W/L_;t=.046
+    def lf(o,s):
+        c=s*w/2;g=w-.005;f=.085;[pbx(o,'walnut',f,H,t,(c+e*(g/2-f/2),H/2,0),OKU) for e in(-1,1)];[pbx(o,'walnut',g-2*f,h_,t-.001,(c,y,0),OKU) for y,h_ in((.07,.14),(.62,.10),(H-.055,.11))];pbx(o,'walnut',g-2*f,.44,.016,(c,.355,0),tuple(q*.8 for q in OKU))
+        for z in(1,-1):q=M();fo0(q,g-2*f-.03,.40,0,.155,.009);S(q,'black',.017,((-s*z*-1)*(g/2-.042),1.03,t/2+.030),IRU,n=9);cy(q,'black',.022,.004,((-s*z*-1)*(g/2-.042),1.03,t/2-.001),IRU,rx=pi/2,n=12);[pbx(q,'black',.016,.10,.006,(-(-s*z*-1)*(g/2-.006),y,t/2),IRU) for y in(.25,1.05,1.85)];o.merge(q,(c,0,0),ry=0 if z>0 else pi)
+        ld0(o,g-2*f,H-.78,c,.67,0,3 if g>.6 else 2,7)
+    for i in range(L_):
+        s=1 if i%2==0 else -1;pair=i//2;pw=W/max(1,L_//2);x=-W/2 if L_==1 else -W/2+pair*pw+(0 if s>0 else pw);o=M()
+        if n==2 and op:s=1 if i<2 else -1;x=s*(-W/2+(.0,.060)[i%2])
+        lf(o,s);m.merge(o,(x,0,0),ry=(-s*1.50 if op else 0))
+    return m
 KM40={};DN='Tudor'
 add12(DN,'Seating',[('tu_sof','High-sided sofa tied with cord','couch velvet tudor cottage english',tusof,TX0),('tu_lov','High-sided loveseat tied with cord','couch velvet small tudor cottage english',lambda:tusof(2),TX0),('tu_wng','Leather wing chair with brass nails','armchair reading fireside tudor cottage library',tuwng,LE0),('tu_arm','Carved oak armchair','paneled back flower tudor cottage',tuarm,LE0),('tu_cha','Dining chair with twisted posts','leather nails tudor cottage',tucha,LE0),('tu_stl','High-backed settle with a chest seat','bench storage entry folded linen tudor cottage',tustl,TX0),('tu_stu','Joint stool','small oak seat side table tudor cottage',tustu,WC0),('tu_bnc','Long oak bench','dining trestle tudor cottage',lambda:tustu(1),WC0),('tu_fst','Big leather footstool','ottoman coffee table tufted nails tudor cottage',tufst,LE0)])
 add12(DN,'Tables',[('tu_ref','Long table on melon legs','dining refectory oak carved tudor cottage',turef,WC0),('tu_gat','Oval table with folding gates','gateleg drop leaf twisted breakfast tudor cottage',tugat,WC0),('tu_cof','Low table with twisted legs','coffee oak shelf tudor cottage',tucof,WC0),('tu_sid','Eight-sided lamp table','side end twisted tudor cottage',tusid,WC0),('tu_dsk','Slant-front writing desk','secretary bureau letters quill tudor cottage',tudsk,WC0)])
@@ -455,7 +466,7 @@ add12(DN,'Lamps',[('tu_chd','Iron wheel of eight candles','chandelier ceiling ri
 add12(DN,'Lamps',[('tu_sco','Iron wall bracket with two candles','sconce tudor cottage',tusco)],'w')
 add12(DN,'Lamps',[('tu_tbl','Twisted oak lamp with an amber shade','table bedside mica tudor cottage',tutbl,WC0),('tu_flo','Iron floor lamp with an amber shade','reading mica scroll feet tudor cottage',tuflo)])
 add12(DN,'Wall art',[('tu_tap','Tapestry of an orange tree and hares','hanging woven flowers tudor cottage',tutap),('tu_tp2','Small red tapestry with an orange tree','hanging woven flowers hares tudor cottage',lambda:tutap(1)),('tu_mir','Mirror between twisted columns','looking glass carved oak tudor cottage',tumir,WC0),('tu_plt','Three pewter plates','wall display tudor cottage',tuplt),('tu_hrn','Coiled brass horn','coaching instrument cord tudor cottage',tuhrn)],'w')
-add12(DN,'Clocks',[('tu_clk','Tall clock with a brass face','grandfather longcase oak twisted tudor cottage',tuclk,WC0)])
+add12(DN,'Little things',[('tu_clk','Tall clock with a brass face','grandfather longcase oak twisted tudor cottage',tuclk,WC0)])
 add12(DN,'Kitchen',[('tu_eng','Enameled range with a side oven','stove cooker gas legs 1920s tudor cottage',tueng,EN0),('tu_frg','Early electric refrigerator','fridge legs round top 1920s tudor cottage',tufrg,EN0),('tu_bas','Plank cabinet with iron hinges','base cupboard kitchen counter tudor cottage',tubas,EN0),('tu_bs2','Cabinet with three deep drawers','base kitchen counter tudor cottage',lambda:tubas(1),EN0),('tu_snk','Enamel sink with a drainboard','kitchen legs 1920s tudor cottage',tusnk,EN0),('tu_isl','Work table on melon legs','kitchen island bowls tudor cottage',tuisl,WC0)])
 add12(DN,'Kitchen',[('tu_upr','Wall cupboard with leaded doors','upper cabinet dishes kitchen tudor cottage',tuupr,EN0),('tu_hod','Copper hood under an oak beam','range vent kitchen tudor cottage',tuhod)],'w')
 add12(DN,'Dishes',[('tu_tea','Cottage teapot and two cups','house shaped tea set tudor cottage',tutea),('tu_pew','Pewter jug and two mugs','pitcher tankard tudor cottage',tupew)])
@@ -468,7 +479,9 @@ add12(DN,'Garden',[('tu_gbn','Oak garden bench with a waving back','seat yard tu
 add12(DN,'Fences',[('tu_fen','Split oak fence','pales pickets yard tudor cottage',tufen)])
 for j_,x_ in enumerate(('','w','q')):
     for o_ in(0,1):KIT2.append(('drtud'+x_+('_o' if o_ else ''),'Oak plank door with iron hinges' if not(j_ or o_) else '','tudor cottage leaded window doorway door' if not(j_ or o_) else '','d','Doors',OO(tudor_,j_,bool(o_)),WC0))
+for j_,x_ in enumerate(('','w','q')):
+    for o_ in(0,1):KIT2.append(('drtug'+x_+('_o' if o_ else ''),'Oak door with leaded glass' if not(j_ or o_) else '','tudor cottage garden french doorway door' if not(j_ or o_) else '','d','Doors',OO(tugls,j_,bool(o_)),WC0))
 _h=[('velvet','sof lov stl bed bd2'),('leather','wng arm cha fst scr trk umb'),('walnut','stu bnc ref gat cof sid dsk che crt bks war drs nst wel hal tbl mir clk isl tub van toi mdc rad grm'),('gloss','eng frg bas bs2 snk upr')]
 for _m,_l in _h:KM40.update({'tu_'+i:_m for i in _l.split()})
-KM40.update({'drtud'+x_+o_:'walnut' for x_ in('','w','q') for o_ in('','_o')})
+KM40.update({d_+x_+o_:'walnut' for d_ in('drtud','drtug') for x_ in('','w','q') for o_ in('','_o')})
 LAMP.update(tu_chd=(0,2.0),tu_ch2=(0,1.5),tu_lan=(0,1.6),tu_cei=(0,1.5),tu_sco=(0,.8),tu_tbl=(0,.8),tu_flo=(0,1.0),tu_can=(0,.4),tu_fir=(0,.8),tu_lmp=(0,.6))
