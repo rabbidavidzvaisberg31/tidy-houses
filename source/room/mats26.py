@@ -8,16 +8,16 @@ def rosy(D,X,Y,r,c=('#b5445a','#d0707f','#e59aa2'),lf=None,a0=0):   # a full ros
         for i in range(n):a=a0+q*3+i*2*pi/n;X1,Y1=X+r*q*.55*np.cos(a),Y+r*q*.55*np.sin(a);s=r*q*.62;D.ellipse([X1-s,Y1-s,X1+s,Y1+s],fill=hx(cc),outline=hx(c[0]),width=max(1,int(r*.05)))
     D.ellipse([X-r*.16,Y-r*.16,X+r*.16,Y+r*.16],fill=hx(c[0]))
 # ---------- silk: a great leaf and pomegranate in two tones
-new('#5f1f2b');T2='#7d2f3c';T3='#8f4450'
+new('#e6dfcf');T2='#cbbfa6';T3='#bbad90'
 def pome(X,Y,s):
     for q in(-1,1):
         stroke(D,sm([(X,Y+330*s),(X+q*170*s,Y+190*s),(X+q*210*s,Y-10*s),(X+q*120*s,Y-190*s),(X,Y-330*s)]),[10*s,22*s,30*s,20*s,6*s],T2)
         for t,(u,v) in zip((-.6,-.1,.5,1.0),((185,150),(212,20),(178,-110),(96,-220))):[lv(D,X+q*u*s,Y+v*s,(-pi/2+t*q*.2)+k*q,120*s,T2,.30) for k in(.9,-1.1)]
     [lv(D,X,Y+150*s,-pi/2+k*.42,300*s,T2 if k%2 else T3,.24) for k in(-3,3,-2,2,-1,1,0)]
-    D.ellipse([X-74*s,Y-60*s,X+74*s,Y+110*s],fill=hx(T3));[D.line([(X-70*s+k*28*s,Y-20*s),(X-70*s+k*28*s+34*s,Y+70*s)],fill=hx('#5f1f2b'),width=max(2,int(5*s))) for k in range(5)];[lv(D,X,Y-50*s,-pi/2+k*.35,100*s,T3,.25) for k in(-1,0,1)]
+    D.ellipse([X-74*s,Y-60*s,X+74*s,Y+110*s],fill=hx(T3));[D.line([(X-70*s+k*28*s,Y-20*s),(X-70*s+k*28*s+34*s,Y+70*s)],fill=hx('#e6dfcf'),width=max(2,int(5*s))) for k in range(5)];[lv(D,X,Y-50*s,-pi/2+k*.35,100*s,T3,.25) for k in(-1,0,1)]
 for X,Y in((400,800),(1200,0),(1200,1600)):al(lambda ox,oy:pome(X+ox,Y+oy,1.22)) if Y<1600 else None
 for X,Y in((400,0),(1200,800)):al(lambda ox,oy:[lv(D,X+ox,Y+oy,a,150,T2,.32) for a in np.arange(6)*pi/3+pi/6]+[D.ellipse([X+ox-34,Y+oy-34,X+ox+34,Y+oy+34],fill=hx(T3))])
-A=pic(im);th=(np.add.outer(np.arange(Zq),np.arange(Zq)*0)//2%2*2-1)*.012;ton=np.clip((A[...,0]-.36)*3,0,1);save('silkp','Silk with great leaves','Wallpaper',np.clip(A*(1+th)[...,None],0,1),flatn,.58-.16*ton+nz(3,.02),1.25,['#ffffff','#a8d8b0','#9fbcf0','#ffd890'],.4,ks=.4)
+A=pic(im);th=(np.add.outer(np.arange(Zq),np.arange(Zq)*0)//2%2*2-1)*.012;ton=np.clip((.88-A[...,0])*5,0,1);save('silkp','Silk with great leaves','Wallpaper',np.clip(A*(1+th)[...,None],0,1),flatn,.58-.16*ton+nz(3,.02),1.25,['#8f2f40','#3f7a5c','#4c679c','#c99a3c','#ffffff'],.4,ks=.4)
 # ---------- satin stripes with small roses
 new('#e9e2d0')
 for k in range(4):D.rectangle([k*400+200,0,k*400+399,Z],fill=hx('#cdd6c6'));[D.rectangle([k*400+q,0,k*400+q+7,Z],fill=hx('#b99a57')) for q in(186,206,388,8)]
@@ -50,7 +50,7 @@ for i in range(n+1):
         else:[D.polygon([(X+r*np.cos(a),Y+r*np.sin(a)) for a in np.arange(4)*pi/2],fill=hx(q)) for r,q in((150,P2),(112,'#d9d0bc'),(72,P1))]
 fx=(x*n)%1;fy=(y*n)%1;gt=np.minimum(np.minimum(fx,1-fx),np.minimum(fy,1-fy))<.007;A=pic(im)*(1+.045*nz(1.,1.,(26,26)))[...,None];A=np.where(gt[...,None],np.array([.52,.49,.44]),A);save('ciment','Flowered cement tiles','Tile',np.clip(A,0,1),gf(np.where(gt,-1.2,0.),.9,mode='wrap'),np.where(gt,.85,.55)+.03*nz(1.,1.,(30,30)),.85,['#ffffff','#e8c8b8','#c8d8e4','#d4dcc0'],1.4,ks=.35)
 # ---------- cream building stone in even courses
-m_=6;yy=(y*m_)%1;r=np.floor(y*m_);u=(x*2+np.where(r%2==0,0,.5))%2;fx=u%1;dy_=np.minimum(yy,1-yy)/m_;dx_=np.minimum(fx,1-fx)/2;j=np.minimum(dx_,dy_);id_=(r*7+np.floor(u)*3).astype(int)%11;tn=np.array([1,.97,1.02,.95,1.03,.985,1.01,.96,1.0,1.025,.975])[id_];b1=nz(1.,1.,(8,8));b2=nz(1.,1.,(40,40));q=np.clip((j-.0022)/.0040,0,1);st=(tn*(1+.013*b1+.022*b2))[...,None]*np.array([.80,.745,.640]);A=st*q[...,None]+np.array([.60,.55,.46])*(1-q)[...,None];pt_=np.clip(nz(1.,1.,(70,70))-1.7,0,1);A=A*(1-.16*pt_)[...,None]
+m_=6;yy=(y*m_)%1;r=np.floor(y*m_);u=(x*2+np.where(r%2==0,0,.5))%2;fx=u%1;dy_=np.minimum(yy,1-yy)/m_;dx_=np.minimum(fx,1-fx)/2;j=np.minimum(dx_,dy_);id_=(r*7+np.floor(u)*3).astype(int)%11;tn=np.array([1,.97,1.02,.95,1.03,.985,1.01,.96,1.0,1.025,.975])[id_];b1=nz(1.,1.,(8,8));b2=nz(1.,1.,(40,40));q=np.clip((j-.0022)/.0040,0,1);st=(tn*(1+.013*b1+.022*b2))[...,None]*np.array([.80,.745,.640]);A=st*q[...,None]+np.array([.60,.55,.46])*(1-q)[...,None];pt_=np.clip(nz(1.,1.,(70,70))-1.7,0,1);A=A*(1-.03*pt_)[...,None]
 save('parst','Cream building stone','Outside',np.clip(A,0,1),gf(q*1.4+b2*.05-pt_*.3,.8,mode='wrap'),.90+.02*b1,2.3,['#ffffff','#ece4d8','#dcdad4','#f0dcc0'],1.6,ks=.2)
 # ---------- pictures
 def oil(im,s=7,b=1.6):   # soft brush marks
