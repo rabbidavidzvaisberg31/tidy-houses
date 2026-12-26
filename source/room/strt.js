@@ -4,7 +4,7 @@ await p.addInitScript(()=>localStorage.setItem('house.street','1'));await p.goto
 const info=()=>p.evaluate(()=>new Promise(r=>{const o=G.on;G.on=(n,s)=>{if(n==='streetinfo'){G.on=o;r(JSON.parse(s))}else o(n,s)};G.call('st',{info:1})}));const shot=async n=>{await p.waitForTimeout(1500);await p.screenshot({path:S+'st_'+n+'.png'})};
 if(m==='pics'){await shot('top');console.log(JSON.stringify(await info()));for(const h of(process.argv[6]||'beach,vic,craft,villa,show').split(',')){await p.evaluate(h=>G.call('st',{pick:h}),h);await p.waitForTimeout(1500);await shot(h)}await p.evaluate(()=>G.call('st',{walk:true}));await shot('walk')}
 
-if(m==='flow'){const ok=(n,c,x='')=>console.log(c?'ok  ':'FAIL',n,c?'':JSON.stringify(x));const W=t=>p.waitForTimeout(t);const until=async(f,t=15000)=>{const a=Date.now();while(Date.now()-a<t){if(await f())return true;await W(250)}return false};
+if(m==='flow'){const ok=(n,c,x='')=>(c||(process.exitCode=1),console.log(c?'ok  ':'FAIL',n,c?'':JSON.stringify(x)));const W=t=>p.waitForTimeout(t);const until=async(f,t=15000)=>{const a=Date.now();while(Date.now()-a<t){if(await f())return true;await W(250)}return false};
  ok('labels',await p.evaluate(()=>[...document.querySelectorAll('#lab button')].filter(e=>!e.hidden).length)>=4);
  await p.click('#walk');await W(800);let i=await info();ok('walking',i.walk&&await p.isVisible('#joy'),i);
  for(const h of['beach','vic','craft','villa','show']){await p.evaluate(()=>G.call('st',{at:[0,1.62,-2],yaw:0}));await p.evaluate(h=>G.call('st',{go:h}),h);const r=await until(async()=>(await info()).near===h,60000);i=await info();ok('walk to '+h,r&&await p.textContent('#scn')!=='',i)}

@@ -12,7 +12,7 @@ def plk1(m,w,h,d,c,C=PL1,n=5,ax='x',mat='oak',g=.004):   # a board made of plank
     for i in range(n):
         s=(i-(n-1)/2)/n;C_=tuple(q*(1+.07*((i*5)%3-1)) for q in C);b=(w/n-g,h,d) if ax=='x' else (w,h/n-g,d) if ax=='y' else (w,h,d/n-g);o=(c[0]+(s*w if ax=='x' else 0),c[1]+(s*h if ax=='y' else 0),c[2]+(s*d if ax=='z' else 0));BW(m,mat,*b,o,C_,r=.003,uvrot=(ax=='x' and h>max(w/n,d)))
 LP1=[(0,-.5),(.16,-.38),(.27,-.16),(.27,.08),(.17,.30),(0,.52),(-.17,.30),(-.27,.08),(-.27,-.16),(-.16,-.38)]
-def cut1(m,x,y,z,s,C=(.05,.04,.03),rz=0):o=M();fan8(o,'oak',(0,0,0),[(a*s,b*s) for a,b in LP1],C);pbx(o,'oak',.006,s*.8,.001,(0,0,.001),tuple(q*3 for q in C));m.merge(o,(x,y,z),rz=rz)   # a leaf cut through a board
+def cut1(m,x,y,z,s,C=(.05,.04,.03),rz=0):o=M();fan8(o,'oak',(0,0,0),[(q[0]*s,q[1]*s) for q in curve([(p,v,0) for p,v in LP1+[LP1[0]]],3)[:-1]],C);pbx(o,'oak',.006,s*.8,.001,(0,0,.001),tuple(q*3 for q in C));m.merge(o,(x,y,z),rz=rz)   # a leaf cut through a board
 def mush1(m,x,z,h,R,C=(.72,.17,.12),y=0,dots=True,mat='gloss',st=(.93,.88,.76)):
     L(m,'ceramic' if mat!='velvet' else 'linen',[(0,0),(R*.42,0),(R*.50,h*.06),(R*.36,h*.30),(R*.30,h*.66),(R*.34,h*.74),(0,h*.74)],(x,y,z),st,n=16,sm=3);L(m,mat,[(0,h*.70),(R*.80,h*.68),(R,h*.72),(R*.97,h*.80),(R*.74,h*.93),(R*.36,h*.99),(0,h)],(x,y,z),C,n=24,sm=3)
     if dots:

@@ -6,11 +6,11 @@ PIN=(.56,.40,.25);TIL=(.56,.60,.56);PLY=(.60,.46,.30);G=0;EXT=12;WOOD='pine';U=2
 R=lambda i,n,x0,x1,z0,z1,fc,yaw,y=G,h=H1:(i,n,x0,x1,z0,z1,fc,yaw,y,h)
 A,B_,C,D=-4.6,5.2,-3.2,3.2;CX0,CX1,CZ0,CZ1=-2.6,1.4,-14.6,-10.4
 PLAN=dict(H=H1,tx=.08,u0=.73,hdri='je_gray_park',style='treeh',rail='pine',midrail=False,ground=1,gy=GY,lot=[0,-4,11,14],path=[.1,0,9.8],foot=[0,-4.5,7,11],rooms=[
- R('great','Living room',A,1.5,C,D,PIN,.7),R('kitchen','Kitchen',1.62,B_,-.90,D,PLY,-.6),R('bath','Bathroom',1.62,3.7,C,-1.02,TIL,.4),R('mech','Furnace room',3.82,B_,C,-1.02,PLY,-.4),
+ R('living','Living room',A,1.5,C,D,PIN,.7),R('kitchen','Kitchen',1.62,B_,-.90,D,PLY,-.6),R('bath','Bathroom',1.62,3.7,C,-1.02,TIL,.4),R('mech','Furnace room',3.82,B_,C,-1.02,PLY,-.4),
  R('land','Upstairs hall',-1.3,1.5,C,D,PIN,0,U,H2),R('main','Bedroom in the branches',A,-1.42,-1.70,D,PIN,.6,U,H2),R('closet2','Closet',A,-1.42,C,-1.82,PIN,.4,U,H2),
  R('bunk','Bunk room',1.62,B_,-.90,D,PIN,-.6,U,H2),R('bathu','Upstairs bathroom',1.62,3.7,C,-1.02,TIL,.4,U,H2),R('closet','Dress-up closet',3.82,B_,C,-1.02,PIN,-.3,U,H2),
  R('club','Clubhouse',CX0,CX1,CZ0,CZ1,PLY,.5,G,2.5),R('look','Star lookout',CX0,CX1,CZ0,CZ1,PIN,.5,U2,2.3),
- R('deck','Deck',A,B_,3.34,5.6,PIN,pi,G,2.7),R('bridge','Rope bridge',-1.0,.2,CZ1+.14,C-.14,PIN,0,G,2.7)],
+ R('porch','Deck',A,B_,3.34,5.6,PIN,pi,G,2.7),R('bridge','Rope bridge',-1.0,.2,CZ1+.14,C-.14,PIN,0,G,2.7)],
  win=[(0,2,-4.0,-2.2,.55,2.15,3),(0,1,.55,2.35,.70,2.15,3),(0,1,-2.5,-1.0,.70,2.15,2),(0,0,-4.0,-2.6,.85,2.15,2),(1,2,2.5,4.3,1.10,2.15,3),(1,3,.3,1.9,1.10,2.15,2),(2,0,2.3,3.0,1.35,2.10,1),(3,3,-2.5,-1.8,1.35,2.10,1),
   (4,2,-.65,.85,.55,1.95,2),(4,0,-.95,.0,.80,1.95,1),(5,1,-.2,1.9,.65,1.95,3),(5,2,-3.9,-2.3,.75,1.95,2),(7,2,2.5,4.3,.85,1.95,3),(7,3,.5,1.7,.75,1.95,2),(8,0,2.3,3.0,1.10,1.95,1),
   (10,1,-13.6,-11.9,.75,2.05,3),(10,0,-1.9,-.5,.85,2.05,2),(11,1,-14.1,-10.9,.72,1.98,5),(11,2,-2.1,.9,.72,1.98,5),(11,0,-2.1,.9,.72,1.98,5),(11,3,-13.6,-11.4,1.0,1.98,3)],
@@ -44,7 +44,7 @@ def outside(g,wins,doors,glass):
     def stilts(xs,zs,y1=-.52,r=.15,br=.95):
         for x in xs:
             for z in zs:
-                pole((x,GY-.15,z),(x,y1,z),r,10);B(.62,.16,.62,(x,GY+.06,z),'stonef')
+                pole((x,GY-.15,z),(x,y1,z),r,10);B(.62,.16,.62,(x,GY+.06,z),'footg')
                 for sx in(-1,1):
                     if min(xs)-.1<=x+sx*br<=max(xs)+.1:pole((x+sx*.08,y1-br,z),(x+sx*br,y1+.05,z),.065,6)
         for z in zs:pole((min(xs)-.35,y1+.10,z),(max(xs)+.35,y1+.10,z),.13,9)
@@ -59,7 +59,7 @@ def outside(g,wins,doors,glass):
         for i in range(n+1):a=p+(q-p)*i/n;pole(a-(0,.12,0),a+(0,h+.09,0),.055,8)
         for y in(.20,.42,.64,.84):
             for i in range(n):
-                a,b=p+(q-p)*i/n,p+(q-p)*(i+1)/n;m=(a+b)/2-(0,.035,0);[pole(u+(0,y,0),v+(0,y,0),.013,5,'cord') for u,v in((a,m),(m,b))]
+                a,b=p+(q-p)*i/n,p+(q-p)*(i+1)/n;m=(a+b)/2-(0,.035,0);[pole(u+(0,y,0),v+(0,y,0),.013,5,'ropeb') for u,v in((a,m),(m,b))]
     SX0,SX1=-.62,.62;z=ZD-.06
     rail((X0+.06,0,ZF+.12),(X0+.06,0,z));rail((X0+.06,0,z),(SX0-.06,0,z));rail((SX1+.06,0,z),(X1-.06,0,z));rail((X1-.06,0,z),(X1-.06,0,ZF+.12))
     # the long stair down to the garden
@@ -69,17 +69,17 @@ def outside(g,wins,doors,glass):
     for x in(SX0,SX1):
         B(.06,.26,L,(x,(a[1]+b[1])/2-.06,(a[2]+b[2])/2),'pine',rx=-an);s_=1 if x>0 else -1;pole((x+s_*.06,1.02,ZD-.06),(x+s_*.06,GY+1.05,zf-.10),.045,8)
         for i in range(5):f=i/4;y0=a[1]+(b[1]-a[1])*f;zz=ZD+(zf-.12-ZD)*f;pole((x+s_*.06,y0-.05 if i<4 else GY,zz),(x+s_*.06,1.05+(GY+.02)*f+.06,zz),.05,8)
-        for y in(.30,.62):[pole((x+s_*.06,y+(GY)*f0,ZD+(zf-.12-ZD)*f0),(x+s_*.06,y+(GY)*f1,ZD+(zf-.12-ZD)*f1),.013,5,'cord') for f0,f1 in((0,.25),(.25,.5),(.5,.75),(.75,1))]
-    B(1.7,.07,.8,(0,GY+.035,zf+.32),'stonef')
+        for y in(.30,.62):[pole((x+s_*.06,y+(GY)*f0,ZD+(zf-.12-ZD)*f0),(x+s_*.06,y+(GY)*f1,ZD+(zf-.12-ZD)*f1),.013,5,'ropeb') for f0,f1 in((0,.25),(.25,.5),(.5,.75),(.75,1))]
+    B(1.7,.07,.8,(0,GY+.035,zf+.32),'footg')
     for z_ in(ZD+td*n*.5,):[pole((x,GY-.1,z_),(x,GY+3.0*(1-.5)-.35,z_),.09,8) for x in(SX0,SX1)];pole((SX0-.1,GY+1.2,z_),(SX1+.1,GY+1.2,z_),.07,7)
     # the bridge: planks on two cables, ropes to hold on to
     z0,z1=KF,ZB;L=z1-z0;m=int(L/.21)
     for i in range(m):B(1.18+.05*(i%3-1),.045,L/m-.022,(-.40+.012*((i*7)%5-2),-.024,z0+L*(i+.5)/m),'pine',ry=.012*((i*3)%5-2))
-    for x in(-.86,.06):pole((x,-.085,z0),(x,-.085,z1),.035,6,'cord')
+    for x in(-.86,.06):pole((x,-.085,z0),(x,-.085,z1),.035,6,'ropeb')
     for x in(-1.0,.20):
-        k=10;yy=lambda f:.98-.10*(1-(2*f-1)**2);[pole((x,yy(i/k),z0+L*i/k),(x,yy((i+1)/k),z0+L*(i+1)/k),.026,6,'cord') for i in range(k)];[pole((x,yy(i/k)*.52,z0+L*i/k),(x,yy((i+1)/k)*.52,z0+L*(i+1)/k),.014,5,'cord') for i in range(k)]
+        k=10;yy=lambda f:.98-.10*(1-(2*f-1)**2);[pole((x,yy(i/k),z0+L*i/k),(x,yy((i+1)/k),z0+L*(i+1)/k),.026,6,'ropeb') for i in range(k)];[pole((x,yy(i/k)*.52,z0+L*i/k),(x,yy((i+1)/k)*.52,z0+L*(i+1)/k),.014,5,'ropeb') for i in range(k)]
         q=20
-        for i in range(q):f0,f1=(i+.0)/q,(i+1)/q;a_,b_=((x,-.06,z0+L*f0),(x,yy(f1),z0+L*f1)) if i%2==0 else ((x,yy(f0),z0+L*f0),(x,-.06,z0+L*f1));pole(a_,b_,.010,5,'cord')
+        for i in range(q):f0,f1=(i+.0)/q,(i+1)/q;a_,b_=((x,-.06,z0+L*f0),(x,yy(f1),z0+L*f1)) if i%2==0 else ((x,yy(f0),z0+L*f0),(x,-.06,z0+L*f1));pole(a_,b_,.010,5,'ropeb')
         for z in(z0+.07,(z0+z1)/2,z1-.07):pole((x,-.4,z),(x,1.12,z),.06,8)
     # windows in painted frames; the big ones on the ground floor of the trees have shutters with a leaf cut in them
     for w,a,b,lo,hi,at in wins:
@@ -132,7 +132,7 @@ def outside(g,wins,doors,glass):
     pole((kx,top-.35,kz),(kx,top+1.5,kz),.035,7);B(.62,.36,.012,(kx+.35,top+1.28,kz),'ext');B(.62,.10,.014,(kx+.35,top+1.28,kz),'white')
     # a pulley arm with a bucket beside the deck, for hauling things up
     pole((X0+.30,0,ZD-.35),(X0+.30,2.5,ZD-.35),.07,8);pole((X0+.30,2.38,ZD-.5),(X0+.30,2.38,ZD+.75),.055,8);pole((X0+.30,1.75,ZD-.35),(X0+.30,2.36,ZD+.20),.04,7)
-    t.lathe([(0,2.13),(.07,2.13),(.05,2.16),(.05,2.19),(.07,2.22),(0,2.22)],(X0+.30,0,ZD+.62),10,'black');pole((X0+.30,2.14,ZD+.68),(X0+.30,-1.35,ZD+.68),.011,5,'cord');t.lathe([(0,0),(.11,0),(.15,.28),(.135,.28),(.10,.02),(0,.02)],(X0+.30,-1.78,ZD+.68),12,'walnut')
+    t.lathe([(0,2.13),(.07,2.13),(.05,2.16),(.05,2.19),(.07,2.22),(0,2.22)],(X0+.30,0,ZD+.62),10,'black');pole((X0+.30,2.14,ZD+.68),(X0+.30,-1.35,ZD+.68),.011,5,'ropeb');t.lathe([(0,0),(.11,0),(.15,.28),(.135,.28),(.10,.02),(0,.02)],(X0+.30,-1.78,ZD+.68),12,'walnut')
     # a lantern beside each door
     for x,z,s_,y in((.42,ZF,1,1.75),(.42,ZB,-1,1.75),(-1.25,KF,1,1.75)):
         B(.05,.12,.05,(x,y+.10,z+s_*.03),'black');B(.03,.03,.16,(x,y+.15,z+s_*.09),'black');t.lathe([(0,y-.16),(.055,y-.16),(.065,y-.14),(.065,y+.06),(.02,y+.12),(0,y+.12)],(x,0,z+s_*.16),6,'black');t.lathe([(0,y-.13),(.068,y-.13),(.068,y+.045),(0,y+.045)],(x,0,z+s_*.16),6,'brass')
@@ -147,10 +147,10 @@ def inside(put,g,RMS,OUT,Y0,HH,cuts):
                 x=k
             if n!='mech':vic.bx(m,'pine',hi-lo,.09,.035,pt((lo+hi)/2,h-.045,.0175),ry=ry)
         c4=g((r,4),'pine')
-        if n in('great','main','bunk','club','look','kitchen'):   # round beams under the ceiling
-            along=n in('great','kitchen','club','look');L=x1-x0;k=max(2,round((z1-z0)/1.25))
+        if n in('living','main','bunk','club','look','kitchen'):   # round beams under the ceiling
+            along=n in('living','kitchen','club','look');L=x1-x0;k=max(2,round((z1-z0)/1.25))
             for i in range(k):
-                z=z0+(z1-z0)*(i+.5)/k;xe=x1 if n not in('great','club') else (x1-1.10)
+                z=z0+(z1-z0)*(i+.5)/k;xe=x1 if n not in('living','club') else (x1-1.10)
                 vic.bx(c4,'pine',xe-x0,.11,.12,((x0+xe)/2,y+h-.055,z))
         if not wet and n not in('mech','closet','closet2'):   # a post in each corner
             for x,sx in((x0,1),(x1,-1)):
