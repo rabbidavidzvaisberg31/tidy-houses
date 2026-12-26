@@ -353,12 +353,14 @@ def ridor(n=0,op=False):
     def lf(o,s):
         c=s*w/2;fb6(o,'walnut',w-.004,H,t-.006,c,0,0,CD8)
         for z in(-1,1):
-            q=M();g=w-.004;[fb6(q,'walnut',.075,H,.008,e*(g/2-.0375),0,t/2,CD8) for e in(-1,1)];[fb6(q,'walnut',g-.15,hh,.008,0,y,t/2,CD8) for y,hh in((0,.12),(.62,.09),(H-.10,.10))];ar8(q,'gloss',g-.17,H-.88,0,.735,t/2+.0015,TE8,.004);al8(q,'gloss',g-.17,H-.88,0,.735,t/2+.004,SA8,.0045,5);R=min(.15,g*.24);ro8(q,0,1.36,t/2+.0045,R,IN8,RU8);[ro8(q,0,y,t/2+.0045,R*.50,RU8,SA8) for y in(1.36-R*1.75,1.36+R*1.75)];pbx(q,'gloss',g-.18,.44,.003,(0,.37,t/2),IN8);ro8(q,0,.37,t/2+.0024,min(.15,g*.26),SA8,TE8)
+            q=M();g=w-.004;[fb6(q,'walnut',.075,H,.008,e*(g/2-.0375),0,t/2,CD8) for e in(-1,1)];[fb6(q,'walnut',g-.15,hh,.008,0,y,t/2,CD8) for y,hh in((0,.12),(.62,.09),(H-.10,.10))];ar8(q,'gloss',g-.17,H-.88,0,.735,t/2+.0086,TE8,.004);al8(q,'gloss',g-.17,H-.88,0,.735,t/2+.0092,SA8,.0045,5);R=min(.15,g*.24);ro8(q,0,1.36,t/2+.0100,R,IN8,RU8);[ro8(q,0,y,t/2+.0100,R*.50,RU8,SA8) for y in(1.36-R*1.75,1.36+R*1.75)];pbx(q,'gloss',g-.18,.44,.003,(0,.37,t/2),IN8);ro8(q,0,.37,t/2+.0024,min(.15,g*.26),SA8,TE8)
             for y in(.06,.665,H-.05):[S(q,'brass',.0105,(-g/2+.045+(g-.09)*i/max(2,round(g/.12)),y,t/2+.005),BG8,n=8) for i in range(max(2,round(g/.12))+1)]
             o.merge(q,(c,0,0),ry=0 if z>0 else pi)
         [(cy(o,'brass',.030,.006,(c+s*(w/2-.0535),1.03,z*(t/2+.004)),BG8,rx=z*pi/2,n=18),ring(o,'brass',.034,.0048,(c+s*(w/2-.0535),.998,z*(t/2+.014)),BG8,n=22,rx=pi/2,q=6)) for z in(-1,1)]
     for i in range(L_):
-        s=1 if i%2==0 else -1;pair=i//2;pw=W/max(1,L_//2);x=-W/2 if L_==1 else -W/2+pair*pw+(0 if s>0 else pw);o=M();lf(o,s);m.merge(o,(x,0,0),ry=(-s*1.50 if op else 0))
+        s=1 if i%2==0 else -1;pair=i//2;pw=W/max(1,L_//2);x=-W/2 if L_==1 else -W/2+pair*pw+(0 if s>0 else pw);o=M()
+        if n==2 and op:s=1 if i<2 else -1;x=s*(-W/2+(.0,.062)[i%2])   # each pair folds back against its own side
+        lf(o,s);m.merge(o,(x,0,0),ry=(-s*1.50 if op else 0))
     return m
 KM38={};DN='Moroccan'
 add12(DN,'Seating',[('ri_ban','Long banquette with cushions','sofa couch low salon star cedar riad courtyard',riban,TX8),('ri_bn2','Short banquette with cushions','loveseat sofa low salon cedar riad courtyard',lambda:riban(2),TX8),('ri_cor','Corner for two banquettes','sofa sectional low salon riad courtyard',ricor,TX8),('ri_arm','Carved armchair with a grille back','easy chair arch cedar riad courtyard',riarm,TX8),('ri_cha','Cedar chair with a painted star','dining chair grille riad courtyard',richa,TX8),('ri_puf','Stitched leather pouf','ottoman footstool round star riad courtyard',ripuf,LE8),('ri_pf2','Small leather pouf','ottoman footstool round star riad courtyard',lambda:ripuf(1),LE8),('ri_stl','Eight-sided stool with inlay','small side table arches shell riad courtyard',ristl,WC8),('ri_pil','Floor cushion with tassels','big pillow star riad courtyard',ripil,TX8),('ri_pl2','Small star pillow','cushion tassels riad courtyard',lambda:ripil(1),TX8)])

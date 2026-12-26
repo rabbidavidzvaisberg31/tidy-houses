@@ -30,9 +30,9 @@ def cell(fx,fy):
     r=np.hypot(fx,fy);t=np.arctan2(fy,fx);h=np.exp(-((r-.055)/.018)**2)+np.clip(1-r/.035,0,1)+1.0*np.clip(1-np.abs(r-.150)/.075,0,1)**.7*np.clip(np.cos(4*t)*1.8-.55,0,1)+.8*np.clip(1-np.abs(r-.235)/.065,0,1)**.7*np.clip(-np.cos(4*t)*1.8-.55,0,1);return h
 h=cell(fx,fy);q2=np.hypot(np.abs(fx)-.5,np.abs(fy)-.5);h=h+cell((x*n+.5)%1-.5,(y*n+.5)%1-.5)
 def lob(a,b):r=np.hypot(a,b);t=np.arctan2(b,a);return r-(.335+.035*np.abs(np.cos(4*t))-.02)
-d1=lob(fx,fy);bd=np.exp(-((d1)/.020)**2)+.55*np.exp(-((np.abs(d1)-.040)/.008)**2);h=np.where(np.abs(d1)<.062,bd*1.15,h*.85);h=gf(np.clip(h,0,1.2),1.0,mode='wrap');al=.70+.22*np.clip(h,0,1)+nz(14,.012)+nz(1.,.012);save('carvp','Carved plaster','Wallpaper',np.clip(al,0,1),h*2.6+nz(1.5,.05),.86-.05*h,.90,['#f1eadb','#e3d2b8','#d9c4c0','#c9d3cc','#fbf8f1','#c98f6a'],3.2,ks=.25)
+d1=lob(fx,fy);bd=np.exp(-((d1)/.020)**2)+.55*np.exp(-((np.abs(d1)-.040)/.008)**2);h=np.where(np.abs(d1)<.062,bd*1.15,h*.85);h=gf(np.clip(h,0,1.2),1.0,mode='wrap');al=.79+.18*np.clip(h,0,1)+nz(14,.012)+nz(1.,.012);save('carvp','Carved plaster','Wallpaper',np.clip(al,0,1),h*2.6+nz(1.5,.05),.86-.05*h,.90,['#f1eadb','#e3d2b8','#d9c4c0','#c9d3cc','#fbf8f1','#c98f6a'],3.2,ks=.25)
 # ---------- lime plaster rubbed smooth with a stone and soap
-b=nz(1.,1.,(60,60))*.45+nz(1.,1.,(24,30))*.35+nz(1.,1.,(8,10))*.2;al=.82+.050*b+nz(1.5,.006);save('tadel','Polished lime plaster','Stone' if any(f.get('g')=='Stone' for f in L) else 'Wallpaper',np.clip(al,0,1),gf(b*.35,3,mode='wrap'),.34+.05*nz(20),1.6,['#d9a083','#c2714b','#e8dcc6','#a9b8a4','#7fa0a6','#8a4a3a','#e6c28a','#55605c','#d8c3cf'],1.2,ks=.5)
+b=nz(1.,1.,(60,60))*.45+nz(1.,1.,(24,30))*.35+nz(1.,1.,(8,10))*.2;al=.905+.045*b+nz(1.5,.006);save('tadel','Polished lime plaster','Stone' if any(f.get('g')=='Stone' for f in L) else 'Wallpaper',np.clip(al,0,1),gf(b*.35,3,mode='wrap'),.34+.05*nz(20),1.6,['#d9a083','#c2714b','#e8dcc6','#a9b8a4','#7fa0a6','#8a4a3a','#e6c28a','#55605c','#d8c3cf'],1.2,ks=.5)
 # ---------- narrow clay floor tile laid in squares, two ways by turns, a glazed green or white square at the corners
 n=4;m=4;cx,cy_=np.floor(x*n).astype(int),np.floor(y*n).astype(int);fx,fy=(x*n)%1,(y*n)%1;k=.115;K=(cx+cy_)%2;s=np.where(K==0,fx,fy);l=np.where(K==0,fy,fx);i_=np.floor(s*m).astype(int);fs=(s*m)%1;tn=g.rand(n,n,m)[cy_,cx,np.clip(i_,0,m-1)];jn=(np.minimum(fs,1-fs)<.040)|(np.minimum(l,1-l)<.010)
 base=np.array([.72,.43,.29])[None,None];A=base*(1+.42*(tn-.5)[...,None]*np.array([1,1.05,1.1])+nz(7,.05)[...,None]+nz(1.2,.03)[...,None]);dx,dy=np.minimum(fx,1-fx),np.minimum(fy,1-fy);co=dx+dy;ce=((np.round(x*n)+np.round(y*n)).astype(int)%2)
@@ -70,5 +70,5 @@ while x_<2400:
     elif w_==46:
         for k in range(81):Y=k*20;D.polygon([(x_+4,Y-9),(x_+w_-4,Y),(x_+4,Y+9)],fill=hx(('#7a2f3f','#3c5a5c')[k%2]))
     x_+=w_;i+=1
-picz('rugrs',im,1152,768)
+picz('rugsw',im,1152,768)
 json.dump(M,open('site/mats.json','w'),separators=(',',':'));json.dump(L,open('site/finishes.json','w'),separators=(',',':'));print(len(L))

@@ -3,7 +3,7 @@ import numpy as np,make as K,vic
 from math import pi
 from ext import *
 from church import fill
-TER=(.55,.36,.25);TIL=(.62,.60,.52);STO=(.55,.48,.40);G=0;EXT=20;BLOCKS=True;WOOD='oak';U=3.7;H1,H2=3.3,2.9;GY=-.30
+TER=(.55,.36,.25);TIL=(.62,.60,.52);STO=(.55,.48,.40);G=0;EXT=19;BLOCKS=True;WOOD='oak';U=3.7;H1,H2=3.3,2.9;GY=-.30
 R=lambda i,n,x0,x1,z0,z1,fc,yaw,y=G,h=H1:(i,n,x0,x1,z0,z1,fc,yaw,y,h)
 A,B_,ZB_,ZF_=-7.0,7.0,-8.3,7.4;C1,C0=3.02,-3.02
 PLAN=dict(H=H1,tx=.085,u0=.73,hdri='je_gray_park',style='riad',rail='oak',midrail=False,ground=1,gy=GY,lot=[0,0,12,11.5],path=[0,0,10.4],foot=[0,-.5,7.6,8.6],rooms=[
@@ -50,10 +50,10 @@ def feet(bx_,a,b,y1):   # the small ledges an arch stands on
     r=(b-a)/2;return y1-.06-r*1.08
 def outside(g,wins,doors,glass):
     t=Trim(g,EXT,GY);B,bar=t.B,t.bar;STAR=[(.10,.30,.27),(.84,.80,.70),(.62,.24,.13),(.12,.20,.36),(.78,.56,.20)]
-    def spand(w,a,b,y1,at,mat,o0=-.13,o1=.0):
+    def spand(w,a,b,y1,at,mat,o0=-.13,o1=.0,ft=1):
         f=horse(a,b,y1);al=w in(0,2);s=1 if w>1 else -1;r=(b-a)/2;q0,q1=at+s*o1,at+s*o0;m=g(EXT,mat);ys=y1-.06-1.08*r
         fill(m,mat,al,q0,q1,a,b,y1,f,11)
-        for e in(a,b):B(*((.10,.07,abs(o1-o0)+.03) if al else (abs(o1-o0)+.03,.07,.10)),((e+(.05 if e==a else -.05),ys-.03,(q0+q1)/2) if al else ((q0+q1)/2,ys-.03,e+(.05 if e==a else -.05))),mat)
+        for e in(a,b)[:2*ft]:B(*((.10,.07,abs(o1-o0)+.03) if al else (abs(o1-o0)+.03,.07,.10)),((e+(.05 if e==a else -.05),ys-.03,(q0+q1)/2) if al else ((q0+q1)/2,ys-.03,e+(.05 if e==a else -.05))),mat)
     def grille(w,a,b,lo,hi,at,o=.035):   # wooden screen of small turned bars before a street window
         n=max(4,round((b-a)/.115));k=max(5,round((hi-lo)/.115))
         for i in range(n+1):bar(w,a+(b-a)*i/n,(lo+hi)/2,at,o,.022,hi-lo,.022,'walnut')
@@ -67,7 +67,7 @@ def outside(g,wins,doors,glass):
         for y in(lo+.02,hi-.02):bar(w,c,y,at,-.07,b-a,.045,.035,'oak')
         bar(w,c,(lo+hi)/2,at,-.07,.045,hi-lo,.035,'oak')
         if cr:
-            spand(w,a,b,hi,at,'trenc',-.10,.0);W=b-a
+            spand(w,a,b,hi,at,'trenc',-.10,.0,0);W=b-a
             for u in(a-.05,b+.05):bar(w,u,(lo+hi)/2+.03,at,.010,.10,hi-lo+.16,.032,'trenc')
             bar(w,c,hi+.06,at,.014,W+.20,.12,.040,'trenc');bar(w,c,lo-.03,at,.02,W+.24,.06,.08,'trenc')
             if lo>U or lo<1.0:   # turned rail across the foot of the window
