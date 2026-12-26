@@ -420,5 +420,5 @@ exec(open(__file__.replace('kit2.py','kit8.py')).read());KIT2+=KIT8
 exec(open(__file__.replace('kit2.py','kit9.py')).read());KIT2+=KIT9
 exec(open(__file__.replace('kit2.py','kit10.py')).read());KIT2+=KIT10
 exec(open(__file__.replace('kit2.py','kit11.py')).read());KIT2+=KIT11
-for _k in('kit12.py','kit13.py','kit14.py','kit18.py','kit19.py','kit20.py','kit21.py','kit22.py','kit23.py','kit24.py','kit25.py','kit26.py','kit27.py','kit28.py','kit29.py','kit30.py','kit31.py','kit32.py','kit33.py','kit34.py','kit35.py','kit36.py','kit37.py','kit38.py','kit39.py','kit40.py','kit41.py'):exec(open(__file__.replace('kit2.py',_k)).read())
+for _k in('kit12.py','kit13.py','kit14.py','kit18.py','kit19.py','kit20.py','kit21.py','kit22.py','kit23.py','kit24.py','kit25.py','kit26.py','kit27.py','kit28.py','kit29.py','kit30.py','kit31.py','kit32.py','kit33.py','kit34.py','kit35.py','kit36.py','kit37.py','kit38.py','kit39.py','kit40.py','kit41.py','kit42.py'):exec(open(__file__.replace('kit2.py',_k)).read())
 KIT2+=KIT12

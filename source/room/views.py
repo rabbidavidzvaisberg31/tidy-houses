@@ -4,7 +4,7 @@ import json,math,zlib,struct,sys,glob,os
 C={e['id']:e for e in json.load(open('site/catalog.json'))}
 V=json.load(open('views.json'))
 only=[a for a in sys.argv[1:] if a[0]!='-'];n=bad=0
-H=[h for h in 'beach vic craft villa ranch tiny church lodge school factory barca deco greek glas pomo shot prair kyoto vien brown riad cargo tudor treeh'.split() if not only or h in only]
+H=[h for h in 'beach vic craft villa ranch tiny church lodge school factory barca deco greek glas pomo shot prair kyoto vien brown riad cargo tudor treeh seven'.split() if not only or h in only]
 for h in H:
     b=open(f'site/{h}.bin','rb').read();b=zlib.decompress(b) if b[0]==0x78 else b;hl=struct.unpack('<I',b[:4])[0];R=json.loads(b[4:4+hl]);rooms=R['rooms']
     for q in rooms:q['yaw']=V.get(h,{}).get(q['id'],q['yaw'])

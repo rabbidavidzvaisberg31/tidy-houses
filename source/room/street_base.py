@@ -51,7 +51,7 @@ for q in(-1,1):
 wpane(2,-1,1,2.65,HT,2,'clearp')
 P=np.array([[-3.6,HT+.65,4.05],[3.6,HT+.65,4.05],[3.6,HT+1.75,4.05],[-3.6,HT+1.75,4.05]]);verts('sign',P,[[0,0,1]]*4,[[0,1,2],[0,2,3]])
 # a scale model of every house for sale, each on its own stand, in two rows with an aisle between them
-SHOPH=['ranch','tiny','church','lodge','school','factory','barca','deco','greek','glas','pomo','shot','prair','kyoto','vien','brown','riad','cargo','tudor','treeh'];STANDS=[(q*(2.5+2.35*i),z) for z in(.25,-2.6,-5.45) for i in range(4) for q in(-1,1)]   # room for 24
+SHOPH=['ranch','tiny','church','lodge','school','factory','barca','deco','greek','glas','pomo','shot','prair','kyoto','vien','brown','riad','cargo','tudor','treeh','seven'];STANDS=[(q*(2.5+2.35*i),z) for z in(.25,-2.6,-5.45) for i in range(4) for q in(-1,1)]   # room for 24
 MODELS=[]
 def show_(id,x,z,y,s=1,a=0,t=None):p=loc((x,y,z));MODELS.append([id,[round(float(v),3) for v in p],round(float(H['show'][2]*pi/180+a),4),t,0,s])
 for h_,(x,z) in zip(SHOPH,STANDS):

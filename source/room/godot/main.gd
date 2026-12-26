@@ -1107,7 +1107,7 @@ func _foot(p) -> Variant:   # the floor to stand on here, no more than a step up
 	return b
 const CELL = 0.08
 func _solid(it, fy) -> Variant:   # where a piece is in the way of someone walking on a floor at this height, as cells in its own frame; null when they can walk over it, step across it or pass under it
-	if it.k == "d" or it.has("wait") or it.has("settle") or not assets.has(it.id) or it.id in ["curt", "curtv"]: return null
+	if it.k == "d" or it.has("wait") or it.has("settle") or not assets.has(it.id) or it.id in ["curt", "curtv", "sv_bed"]: return null
 	var y = it.n.position.y - fy; var e = ext(it); var b0 = y + e.position.y; var b1 = y + e.end.y
 	if b1 < 0.13 or b0 > 1.62: return null   # rugs and mats; lamps and shelves overhead
 	if b1 < 0.36 and maxf(e.size.x, e.size.z) < 0.55: return null   # shoes, balls, books: step over
