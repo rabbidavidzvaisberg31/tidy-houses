@@ -1,0 +1,28 @@
+HELP
+
+Where is my house saved?
+Everything saves by itself on the device you play on. A house you build on a phone does not appear on a tablet. Taking the game off the device deletes its houses.
+
+I moved something by accident
+Tap the curved arrow at the top left to undo. To stop it from happening again, tap More, then turn on "Tap before moving", or lock a piece, a room's furniture or the whole room.
+
+I can't find a piece
+Open the list, tap See all, and type what you want in the search box. Sort shows pieces by room, style, period or color.
+
+It feels slow
+Close other apps and open the game again. Indoors is lighter work than the street. The game also draws less by itself when a device gets warm or busy.
+
+The street is full
+Go to the showroom, or tap a house on the street, and put one house away. Everything in it is kept, and you can bring it back any time.
+
+The weather is wrong
+The game guesses a town from your time zone. Tap Light, then Weather, to choose your own town, or to choose the weather yourself.
+
+I want to start a house over
+Go to the house, tap More, then "Start again, furnished" or "Take everything out". Undo brings it back if you change your mind right away.
+
+All the controls
+In the game, tap the question mark at the top for the full list of what your fingers can do.
+
+Something else
+Write to us here: https://github.com/rabbidavidzvaisberg31/tidy-houses/issues . Please don't put your name, age, address or other private details in a message there, because anyone can read it.

@@ -35,9 +35,9 @@ b=a('dbedd',-8.5,-3.02,yaw=W,t=CO)
 for z in(-4.18,-1.70):n=a('dnigh',-9.36,z,yaw=W);on(n,0,.545,0,'dtlam',t=TQ)
 a('rugr4',-7.6,-3.0,t='#e9e0cc');a('ddres',-6.55,-1.36,yaw=D);e=len(L);on(e,-.4,.8,0,'photof');on(e,.35,.8,.02,'jewel');a('mirr',-6.55,-1.1,1.55,D,wl=2);a('dbuck',-5.95,-3.85,yaw=-35,t=MU);a('dplc',-5.65,-1.55,t=TQ) if 0 else None;a('fan3',-7.45,-2.75,2.6);a('dplp',-9.25,-4.1,t=TQ) if 0 else None;a('throw',-7.55,-3.02,.55,90,TQ)
 # closets
-c=a('closet',-4.45,-4.13,yaw=N,t='#f4f2ec')
+c=a('closet',-3.98,-3.46,yaw=E,t='#f4f2ec')
 for x,i,t in((-.78,'hsund',MU),(-.67,'hgown',TQ),(-.56,'hskir',CO),(-.45,'hblaz','#a98d6c'),(-.34,'hshirt','#f4f2ec'),(.45,'hjean','#6f8fb3'),(.56,'hdenj','#8fa9c4'),(.67,'hknit',OL)):hung(c,x,i,t,1.71)
-on(c,-.1,.43,0,'tees');on(c,0,.77,0,'sweat',t=CO);on(c,0,1.11,0,'jeans');on(c,-.55,1.85,0,'cbinl');on(c,.55,.09,0,'suitcase');on(c,-.6,.09,0,'boots');a('flush',-4.45,-3.3,2.6);a('hamper',-5.0,-2.85) if 0 else None
+on(c,-.1,.43,0,'tees');on(c,0,.77,0,'sweat',t=CO);on(c,0,1.11,0,'jeans');on(c,-.55,1.85,0,'cbinl');on(c,.55,.09,0,'suitcase');on(c,-.6,.09,0,'boots');a('flush',-4.60,-3.46,2.6);a('hamper',-5.0,-2.85) if 0 else None
 a('rail',-3.98,3.05,yaw=E);a('steelsh',-4.45,3.4,yaw=D) if 0 else None;a('sneak',-3.98,2.85,yaw=E);a('flush',-4.45,3.05,2.6)
 # main bathroom, hall bathroom
 v=a('vanity',-8.55,.68,yaw=D,t='#7f4f33');a('mirw',-8.55,1.0,1.55,D,wl=2);on(v,-.42,.86,0,'pump',t=TQ);on(v,.42,.86,0,'towelr',t=CO);a('shower',-9.06,-.44,yaw=W) if 0 else a('shower',-8.02,.46,yaw=E) if 0 else None;a('toilet',-9.25,-.05,yaw=W);a('tp',-9.52,-.62,.7,W) if 0 else None;a('dplp',-7.85,-.70,t=TQ) if 0 else a('pcact',-7.75,.72);a('towbar',-7.5,.1,1.25,E,wl=3);a('flush',-8.55,0,2.6);a('rugr1',-8.5,.02,t=CO)

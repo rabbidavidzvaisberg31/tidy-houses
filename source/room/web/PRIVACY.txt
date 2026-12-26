@@ -1,0 +1,22 @@
+PRIVACY
+Last changed December 26, 2026
+
+The short version: the game has no accounts, no ads and no tracking, and we collect nothing about you.
+
+What stays on your device
+Your houses, your street, your settings and the notes you type under "Give feedback" are kept only on your phone, tablet or computer. We cannot see them. Taking the game off your device, or clearing the browser's data for this site, deletes them. If you back up your phone or tablet, the backup may include them. A feedback note goes to someone only if you copy it and send it yourself.
+
+Weather outside
+The game can show real weather outside the houses. It does not use your device's location. It guesses a large town from your time zone, or uses the town you choose, and asks the Norwegian Meteorological Institute (MET Norway) for the weather there. That request holds the town's position. As with any request on the internet, their service can also see your internet address. To send no such requests, open Light, then Weather, and choose a weather yourself. MET Norway's own policy: https://www.met.no/en/About-us/privacy
+
+Game Center
+The iPhone and iPad app connects to Apple's Game Center if you are signed in to it. Apple runs Game Center and Apple's privacy policy covers it: https://www.apple.com/legal/privacy/ . You can play without it.
+
+The web version
+The web version is hosted on GitHub Pages. GitHub records visitors' internet addresses for security: https://docs.github.com/en/pages/getting-started-with-github-pages/what-is-github-pages . The app carries the whole game inside it and does not use that website.
+
+Children
+The game asks for no name, age, email address, photo or contacts, and has no chat and no way for strangers to reach a player.
+
+Changes
+If this ever changes, this page changes first, with a new date at the top.

@@ -14,7 +14,7 @@ for x,y in((-4.45,18),(-2.75,-14)):a('lo_arm',x,-1.75,yaw=y,t=BR)
 e=a('lo_sid',-1.5,1.42);on(e,0,.5,0,'lo_tlp');e=a('lo_sid',-1.5,-1.62);on(e,0,.5,0,'lo_tlp');a('firwd',-5.98,-1.98 if 0 else 1.78,yaw=W);a('cfirt',-4.95,-1.02,yaw=W) if 0 else None
 t=a('lo_tab',-3.45,3.12);[a('lo_din',-3.45+x,3.12+z,yaw=y,t=GN) for x in(-.62,0,.62) for z,y in((-.62,N),(.62,D))];on(t,0,.757,0,'fltul');[on(t,x,.757,z,'plates') for x,z in((-.7,.0),(.7,.0))]
 a('lo_chn',-3.45,3.12,4.3) if 0 else None
-a('lo_shl',-5.55,-3.90,yaw=N);a('lo_flo',-4.72,-3.75);a('lo_bea',-.35,-3.70,yaw=-25);a('lo_sno',-1.12,-4.16,2.25,N,wl=0);a('lo_rck',-.55,-2.35,yaw=-60,t=OA);a('ferns',-5.95,3.75);a('lo_oar',-3.1,-4.16,4.2,N,wl=0) if 0 else None
+a('lo_shl',-5.55,-3.90,yaw=N);a('lo_flo',-4.72,-3.75);a('lo_bea',-.35,-3.70,yaw=-25);a('lo_sno',-1.12,-4.16,2.25,N,wl=0);a('lo_rck',-.55,-2.35,yaw=-60,t=OA);a('ferns',-5.81,3.61);a('lo_oar',-3.1,-4.16,4.2,N,wl=0) if 0 else None
 for y,l in((.63,('books','books2')),(1.05,('globew','books')),(1.47,('books2','basket')),(1.89,('candle','booken'))):
     for i,o in enumerate(l):a(o,-5.55+(-.28,.28)[i],-3.90,y)
 a('lo_ant',-3.08,.6,4.93)
@@ -23,7 +23,7 @@ a('a_rocky',.2,-1.0,1.75,E,wl=3)
 # kitchen: a run of cabinets under the windows, a small table in the middle
 Z=3.84
 for id,x in(('lo_drw',3.00),('lo_bas',3.55),('lo_bas',5.05)):a(id,x,Z,yaw=D,t=GN)
-k=a('lo_snk',4.30,Z,yaw=D,t=GN);a('vstove',5.90,Z-.05,yaw=D);a('ct_bred',3.55,Z,.91,D);a('standm',3.0,Z+.05,.91,D);a('soapd',4.72,Z+.18,.91,D);a('caniset',5.02,Z+.08,.91,D)
+k=a('lo_snk',4.30,Z,yaw=D,t=GN);a('vstove',5.82,Z-.13,yaw=D);a('ct_bred',3.55,Z,.91,D);a('standm',3.0,Z+.05,.91,D);a('soapd',4.72,Z+.18,.91,D);a('caniset',5.02,Z+.08,.91,D)
 a('fridge',5.88,.81,yaw=N,t='#d8c8a4');a('lo_shl',3.45,.65,yaw=N);a('lo_shf',4.72,.40,1.75,N,wl=0);a('lo_drw',4.45,.72,yaw=N,t=GN);a('lo_drw',4.95,.72,yaw=N,t=GN);a('coffm',4.45,.70,.91);a('toast',4.95,.70,.91)
 for x,o in((-.35,'mug'),(0,'teapo'),(.35,'v5')):a(o,4.72+x,.54,1.74)
 for y,l in((.63,('plates','bowls')),(1.05,('mixbo','plates')),(1.47,('s_jug','mug')),(1.89,('basket','booken'))):
@@ -38,15 +38,15 @@ a('lo_wst',4.24,-2.30,yaw=E);a('mirg',4.60,-2.30,1.32,E,wl=3);a('lo_scn',4.60,-2
 # furnace room
 a('furn',5.82,-3.76,yaw=N);a('wheat1',5.04,-3.85);a('epanl',6.36,-2.3,1.4,E,wl=3);a('exting',6.25,-1.85,yaw=E);a('broom',4.85,-2.9,yaw=W);a('smokd',5.3,-2.2,2.45);a('flush',5.4,-2.8,2.45)
 # landing with a reading corner over the great room
-a('lo_rck',.82,-3.45,U,35,t=GN);e=a('lo_sid',1.45,-3.82,U);on(e,0,.5,0,'lo_tlp');a('lo_shl',2.36,-1.95,U,E);a('rugs1',1.9,2.9,U,W);a('lo_bnc',1.45,3.92,U,D);a('lo_la2',2.0,-1.5,4.55);a('lo_la2',2.0,2.4,4.55)
+a('lo_rck',.90,-3.42,U,35,t=GN);e=a('lo_sid',1.45,-3.82,U);on(e,0,.5,0,'lo_tlp');a('lo_shl',2.36,-1.95,U,E);a('rugs1',1.9,2.9,U,W);a('lo_bnc',1.45,3.92,U,D);a('lo_la2',2.0,-1.5,4.55);a('lo_la2',2.0,2.4,4.55)
 for y,l in((.63,('books','books2')),(1.05,('books','globe')),(1.47,('books2','books')),(1.89,('booken','teddy' if 0 else 'basket'))):
     for i,o in enumerate(l):a(o,2.36,-1.95+(-.28,.28)[i],U+y,E)
 # main bedroom
 b=a('lo_bed',5.18,3.02,U,E,t=RD)
 for z in(1.69,):n=a('lo_nig',6.08,z,U,E);on(n,0,.64,0,'lo_tlp')
-d=a('lo_drs',3.06,3.38,U,W);on(d,-.35,.96,0,'jewel');on(d,.38,.96,0,'candle');a('mirg',2.72,3.38,U+1.5,W,wl=1);a('rugr4',4.5,2.7,U,t=OA);a('lo_arm',3.24,.93,U,45,t=GN);a('lo_ant',4.4,2.35,U+2.05) if 0 else a('lo_la2',4.4,2.6,U+2.0);a('radc',4.4 if 0 else 4.55,.52,U)
+d=a('lo_drs',3.06,3.38,U,W);on(d,-.35,.96,0,'jewel');on(d,.38,.96,0,'candle');a('mirg',2.72,3.38,U+1.5,W,wl=1);a('rugr4',4.5,2.7,U,t=OA);a('lo_arm',3.41,1.10,U,45,t=GN);a('lo_ant',4.4,2.35,U+2.05) if 0 else a('lo_la2',4.4,2.6,U+2.0);a('radc',4.4 if 0 else 4.55,.52,U)
 # bunk room
-a('lo_bnk',4.05,-1.98,U,W,t=NV);a('lo_bnk',5.65,-2.98,U,D,t=RD);a('lo_drs',3.62,-3.82,U);on(len(L),-.4,.96,0,'globe');on(len(L)-1,.35,.96,0,'books');a('rugr1' if 0 else 'rugs1',4.3,-3.1,U);a('lo_la2',4.3,-2.95,U+1.95)
+a('lo_bnk',5.60,-2.97,U,D,t=RD);t_=a('lo_tb2',3.80,-1.80,U);on(t_,0,.765,0,'chess');[a('lo_stl',x,-2.52,U) for x in(3.45,4.15)];a('lo_sld',4.62,-2.05,U);a('lo_drs',3.62,-3.82,U);on(len(L),-.4,.96,0,'globe');on(len(L)-1,.35,.96,0,'books');a('rugr1' if 0 else 'rugs1',4.3,-3.1,U);a('lo_la2',4.3,-2.95,U+1.95)
 a('lo_sno',2.72,-2.35,U+1.65,W,wl=1)
 # upstairs bathroom and closet
 a('tub',4.10,-.20,U,D);a('lo_wst',3.62,-.86,U,N);a('mirg',3.62,-1.18,U+1.32,N,wl=0);a('lo_scn',4.22,-1.18,U+1.65,N,wl=0);a('toilet',4.62,-.85,U,E) if 0 else None;a('toilet',4.55,-.84,U,N);a('bmat',3.25,-.45,U) if 0 else None;a('flush',3.6,-.4,U+2.0)

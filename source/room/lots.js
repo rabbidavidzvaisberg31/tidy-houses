@@ -1,0 +1,10 @@
+// each showroom house on a left and a right lot: walk from the road to its front door, and in: node lots.js <url> h1,h2
+const {chromium}=require('playwright');(async()=>{const[,,url,hs]=process.argv;const b=await chromium.launch({args:['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader']});
+const ok=(h,n,c,x)=>{if(!c)process.exitCode=1;console.log(c?'ok  ':'FAIL',h,n,c?'':JSON.stringify(x))};
+for(const h of hs.split(','))for(const side of['L2','R2']){const p=await b.newPage({viewport:{width:390,height:700},hasTouch:true});const W=t=>p.waitForTimeout(t);p.on('pageerror',e=>ok(h,'script',0,e.message));
+await p.addInitScript(([h,s])=>{if(!sessionStorage.z){sessionStorage.z=1;localStorage.setItem('house.lots',JSON.stringify({[s]:h}));localStorage.setItem('house.mine',JSON.stringify([h]));localStorage.setItem('house.seen','1');localStorage.setItem('house.street','1');localStorage.setItem('house.wx','clear')}},[h,side]);
+const ready=async()=>{const t=Date.now();while(!await p.evaluate(()=>window.READY).catch(()=>0)){await W(250);if(Date.now()-t>70000)throw Error(h+' did not open')}};await p.goto(url+'?house=street');await ready();
+const info=()=>p.evaluate(()=>new Promise(r=>{const o=G.on;G.on=(n,s)=>{if(n==='streetinfo'){G.on=o;r(JSON.parse(s))}else o(n,s)};G.call('st',{info:1})}));const until=async(f,t)=>{const a=Date.now();while(Date.now()-a<t){if(await f())return true;await W(300)}return false};let i;
+await p.click('#walk');await W(1500);await p.evaluate(()=>G.call('st',{at:[0,1.62,67],yaw:0}));await p.evaluate(h=>G.call('st',{go:h}),h);ok(h+' '+side,'walks to the front door',await until(async()=>{i=await info();return i.near===h&&i.door===0},45000),[i.near,i.door,i.fy,i.at]);
+if(side==='R2'&&i.near===h){await W(1500);await p.evaluate(()=>{window.READY=0});await p.click('#scg');await W(1500);await ready();await W(1000);ok(h+' '+side,'goes in',(await p.evaluate(()=>location.search+(localStorage['house.cur']||''))).includes(h),await p.textContent('#where'))}
+await p.close()}await b.close()})().catch(e=>{console.log('FAIL',e.message.slice(0,300));process.exit(1)});

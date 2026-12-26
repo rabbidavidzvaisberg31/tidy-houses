@@ -11,8 +11,8 @@ RED,TEA,YEL,BLU,GRN,CRM,CHR='#c8472a','#1f7f86','#e0a52c','#3a5f94','#6f8f48','#
 # ---- stair hall
 a('cg_lk1',-.70,-.10,yaw=W,t=YEL);a('rugrg5',-.32,.95,yaw=W);c('cg_cei',-.35,-1.2,H1);c('cg_jr3',-.30,1.35,H1);a('cg_hub',-.94,-1.95,1.6,W,wl=1);a('backpk',-.72,.24,yaw=W)
 # ---- living room
-s=a('cg_lov',-5.50,1.18,yaw=W,t='#2f4a6d');a('rugdn',-4.05,1.20);t=a('cg_twr',-4.40,1.18);on(t,.12,.43,.08,'cg_lem');on(t,-.18,.43,-.10,'booken');a('cg_arm',-2.52,1.52,yaw=230,t=RED);b=a('cg_cr4',-1.70,2.12,yaw=D);on(b,.15,.765,0,'turnt');on(b,-.36,.765,0,'cg_rob',t=TEA);[on(b,x,y,0,k) for x,y,k in((-.26,.02,'books2'),(.26,.40,'booken'),(.26,.02,'books2'))]
-a('cg_tri',-5.60,.44,yaw=50,t=YEL);a('cg_rec',-1.75,.42,yaw=E) if 0 else a('cg_rec',-5.55,2.08,yaw=W);c('cg_whl',-3.9,1.2,H1);a('cg_sun',-2.28 if 0 else -5.42,2.30,1.62,D,wl=2)
+s=a('cg_lov',-5.50,1.25,yaw=W,t='#2f4a6d');a('rugdn',-4.05,1.20);t=a('cg_twr',-4.40,1.18);on(t,.12,.43,.08,'cg_lem');on(t,-.18,.43,-.10,'booken');a('cg_arm',-2.52,1.52,yaw=230,t=RED);b=a('cg_cr4',-1.70,2.12,yaw=D);on(b,.15,.765,0,'turnt');on(b,-.36,.765,0,'cg_rob',t=TEA);[on(b,x,y,0,k) for x,y,k in((-.26,.02,'books2'),(.26,.40,'booken'),(.26,.02,'books2'))]
+a('cg_tri',-5.63,.33,yaw=0,t=YEL);a('cg_rec',-1.75,.42,yaw=E) if 0 else a('cg_rec',-5.55,2.08,yaw=W);c('cg_whl',-3.9,1.2,H1);a('cg_sun',-2.28 if 0 else -5.42,2.30,1.62,D,wl=2)
 # ---- kitchen
 a('cg_fri',-5.57,-1.96,t=TEA);a('broom',-5.05,-2.18);b=a('cg_bs2',-4.46,-1.99,t=YEL);on(b,-.12,.91,0,'cg_pou');on(b,.22,.91,.05,'cg_mug',t=RED);b=a('cg_bas',-3.65,-1.99,t=TEA);on(b,-.15,.91,-.05,'toast');on(b,.2,.91,.05,'knifeb') if 0 else None;a('cg_snk',-2.74,-1.99);a('cg_rng',-1.86,-1.97,t=RED);a('cg_hod',-1.86,-2.30,2.10,N,wl=0,t=RED);a('trash',-1.28,-2.08) if 0 else a('binre',-1.27,-2.0) if 0 else None
 t=a('cg_din',-3.55,-.47,t='#8fb3b5');[a('cg_cha',-3.55+q*.58,-1.09,yaw=N) for q in(-1,1)];[a('cg_dst',-3.55+q*.62,.30,yaw=D,t=(YEL,RED,GRN)[q+1]) for q in(-1,0,1)];on(t,-.55,.765,.05,'cg_avo');on(t,.12,.765,-.08,'cg_smo');on(t,.58,.765,.06,'cg_tac');c('cg_jar',-3.55,-.47,H1);c('cg_cei',-1.9,-1.1,H1);a('cg_rcd',-5.96,-.30,1.55,W,wl=1) if 0 else None
