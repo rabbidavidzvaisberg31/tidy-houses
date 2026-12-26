@@ -10,6 +10,6 @@ jobs:
     steps:
       - run: |
           # a job that never got a machine has no steps; a real fault has them and is left alone
-          n=$(gh api "repos/$R/actions/runs/$ID/jobs" -q '[.jobs[]|select(.conclusion=="failure" and (.steps|length)==0)]|length')
+          n=$(gh api "repos/$R/actions/runs/$ID/jobs" -q '[.jobs[]|select((.conclusion=="failure" or .conclusion=="cancelled") and (.steps|length)==0)]|length')
           newer=$(gh api "repos/$R/actions/workflows/app.yml/runs?per_page=1" -q '.workflow_runs[0].id')
-          echo "without a machine: $n"; if [ "$n" -gt 0 ] && [ "$newer" = "$ID" ]; then gh run rerun "$ID" --failed -R "$R"; fi
+          echo "without a machine: $n"; if [ "$n" -gt 0 ] && [ "$newer" = "$ID" ]; then gh run rerun "$ID" -R "$R"; fi
