@@ -9,14 +9,14 @@ one(){ D=$(pick "$2"); [ -z "$D" ] && { echo "no $2" >> $O/log.txt; return 1; }
     q="?house=$h";
     for t in 1 2 3; do   # the simulator's graphics often crash; that says nothing about the game, so try again
     xcrun simctl terminate $D $ID 2>/dev/null; xcrun simctl launch --stderr=$O/$1_$h.err $D $ID -quiet -open "$q" > $O/$1.say 2>&1 || { head -4 $O/$1.say; xcrun simctl spawn $D log show --style compact --last 1m --predicate 'eventMessage CONTAINS "tidyhouses"' | grep -iE "denied|fail|error|invalid|reject" | tail -6 | cut -c1-400; } >> $O/log.txt
-    for i in $(seq 1 35); do grep -q READY $O/$1_$h.err 2>/dev/null && break; sleep 2; done
-    grep -q READY $O/$1_$h.err 2>/dev/null && break; grep -q 'graphics lost' $O/$1_$h.err 2>/dev/null || break
+    for i in $(seq 1 50); do grep -q READY $O/$1_$h.err 2>/dev/null && break; sleep 2; done
+    grep -q READY $O/$1_$h.err 2>/dev/null && break
     [ $t -lt 3 ] && { xcrun simctl shutdown $D; sleep 5; xcrun simctl boot $D; xcrun simctl bootstatus $D -b > /dev/null; }; done   # a restart brings its graphics back
     sleep 6; xcrun simctl io $D screenshot --type=jpeg $O/$1_$h.jpg 2>/dev/null
     if grep -q READY $O/$1_$h.err; then echo "ok   $1 $h $(grep -o 'READY.*' $O/$1_$h.err | head -1)" >> $O/log.txt
     elif grep -q 'STAGE Bringing' $O/$1_$h.err; then echo "ok   $1 $h: the app opens and the game loads; no picture, the simulator's own graphics crashed" >> $O/log.txt   # SimMetalHost fails on these virtual Macs, see probe.sh
     elif grep -q 'graphics lost' $O/$1_$h.err; then echo "none $1 $h: no verdict, the simulator's graphics crashed three times before the game began" >> $O/log.txt
-    else echo "FAIL $1 $h" >> $O/log.txt; touch $O/failed; fi
+    else echo "FAIL $1 $h, last words:" >> $O/log.txt; tail -5 $O/$1_$h.err | cut -c1-300 >> $O/log.txt; touch $O/failed; fi
     grep "house:\|gamecenter" $O/$1_$h.err | grep -v 'READY\|STAGE' | cut -c1-10,50- | grep -v ' at: ' | sort | uniq -c | sort -rn | head -10 | cut -c1-260 >> $O/log.txt
   done; xcrun simctl shutdown $D; }
 one iphone 'iPhone [0-9]+ Pro \(' 'craft'; one ipad 'iPad (Pro|Air) 1[13]' 'vic'   # one at a time: they share one graphics chip

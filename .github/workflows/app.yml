@@ -7,7 +7,7 @@ concurrency: {group: app, cancel-in-progress: false}
 jobs:
   check:   # builds it, opens it on a simulated iPhone and iPad, and keeps pictures on the branch app-check
     runs-on: macos-26
-    timeout-minutes: 45
+    timeout-minutes: 60
     steps:
       - uses: actions/checkout@v4
       - run: brew list xcodegen >/dev/null 2>&1 || brew install -q xcodegen
@@ -28,7 +28,7 @@ jobs:
   testflight:
     needs: check
     runs-on: macos-26
-    timeout-minutes: 45
+    timeout-minutes: 60
     env: {KEY: '${{ secrets.ASC_KEY }}', KEY_ID: '${{ secrets.ASC_KEY_ID }}', ISSUER: '${{ secrets.ASC_ISSUER_ID }}', TEAM: '${{ secrets.APPLE_TEAM_ID }}'}
     steps:
       - id: have

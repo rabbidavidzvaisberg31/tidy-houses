@@ -50,10 +50,11 @@ def step_(b,x0,x1,zc,d,top,nxt,gy):   # one solid step: its face as far down as 
     for x in(x0+.015,x1-.015):b(.03,top-gy,d-.004,(x,(top+gy)/2,zc))
 def stair(g,q,ya,yb,room=None):   # g(room, material) gives the mesh to add to
     if q.get('flip'):   # the same stair seen in a mirror: its open side is on the left
+        nm=lambda k:q.get('mt') if q.get('mt') and k=='walnut' else k   # mt: the treads and rails in another material
         t={};c=q['x0']+q['x1'];stair(lambda r,m:t.setdefault((r,m),K.M()),dict(q,flip=0),ya,yb,room)
         for (r,mt),m in t.items():
             for k,l in m.p.items():
-                for P,F,U,C,N in l:N=K.smooth(P,F) if N is None else np.asarray(N);g(r,mt).p.setdefault(k,[]).append((np.asarray(P)*[-1,1,1]+[c,0,0],np.asarray(F)[:,::-1],U,C,N*[-1,1,1]))
+                for P,F,U,C,N in l:N=K.smooth(P,F) if N is None else np.asarray(N);g(r,nm(mt)).p.setdefault(nm(k),[]).append((np.asarray(P)*[-1,1,1]+[c,0,0],np.asarray(F)[:,::-1],U,C,N*[-1,1,1]))
         return
     CAP=q.get('cap',3.0);n=q['n'];x0,x1,z0,z1=q['x0'],q['x1'],q['z0'],q['z1'];L=z1-z0;ri=(yb-ya)/(n+1);td=L/n;main=(q['b']==9 or bool(q.get('sq'))) and not q.get('rail');wd=x1-x0;xc=(x0+x1)/2
     zt=lambda k:z1-td*(k+.5);w=g(q['a'],'white');o=g(q['a'],'walnut' if main else 'oak');fr=q.get('frame','oak');of=g(q['a'],fr) if not main else o   # frame: what the sides and the rails are made of

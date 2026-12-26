@@ -1,6 +1,8 @@
 """Furniture true to a house's architecture: Craftsman, Victorian, Mediterranean, modern beach. Same conventions as kit2.py; run through its namespace."""
 KIT12=[];STYLE12={}
+GMAP={'Sofas & chairs':'Seating','Art and sculpture':'Art','Sports':'Outdoor sports'}   # only names that the item list knows
 def add12(st,g,rows,kind='f'):
+    g=GMAP.get(g,g)
     for r in rows:i,n,w,f=r[:4];STYLE12[i]=st;KIT12.append((i,n,w+' '+st.lower(),kind,g,f,r[4] if len(r)>4 else None))
 FUM=(.60,.40,.24);ROSE=(.42,.20,.13);SPAN=(.40,.25,.16);TEAK=(1.02,.80,.58);COP=(.62,.33,.16);IRN=(.055,.05,.05)
 SAD=['#6e3b22','#2f2a27','#7d2f2a','#33473a','#8a6a45'];VLV=['#7a2436','#2f5d56','#2f3f6b','#a77a35','#5d3a63','#c79a96','#3b3a3a'];WHL=['#efe9dc','#d9c9ae','#8f9a8b','#6d7f92','#b9674a','#3c4757'];OILC=['#ffffff','#d8c7ae','#8a6f55']
