@@ -322,6 +322,12 @@ func pick(id):
 	M.emit("picked", {"h": id})
 func _home():   # the whole street, as far as houses stand on it
 	var v = get_viewport().get_visible_rect().size; var up = v.x < v.y * 0.9; var e = maxf(0.0, far_z - 24.0); gt = Vector3(-6, 2, (8 if up else 2) + e * 0.42); gd = (104.0 if up else 82.0) + e * 0.42; gp = (0.70 if up else 0.58) + e * 0.001; gy = 0.0
+	if far_z > 60.0:   # with houses all the way down, the showroom belongs in the picture too: step back until both ends fit
+		var nr = clampf((1.1 - v.x / v.y) / 0.6, 0.0, 1.0); var t = tan(deg_to_rad(lerpf(42.0, 62.0, nr)) * 0.5); var tl = 1.0 + 0.32 * nr; var hi = func(z, d, c): var o = Vector2(c + cos(gp) * d * tl - z, 2.0 + sin(gp) * d * tl); return tan(gp - atan2(o.y, o.x)) / t
+		for k in 40:
+			if hi.call(140.0, gd, gt.z) > -0.94 and hi.call(-34.0, gd, gt.z) < 0.74: break
+			if hi.call(140.0, gd, gt.z) <= -0.94: gt.z += 3.0
+			if hi.call(-34.0, gd, gt.z) >= 0.74: gd = minf(gd + 5.0, 175.0)
 func _model(o, d) -> bool:   # a model under the finger: walk up to it
 	var b2 = 0.9; var g = null; face = null
 	for q in mods:
@@ -436,7 +442,7 @@ func _process(dt):
 	if key != lastk:
 		lastk = key; var L = []
 		for h in H:
-			var p = M._v(h.lab); var f = not cam.is_position_behind(p); var q = cam.unproject_position(p) / M.px if f else Vector2(); L.append([h.id, roundf(q.x), roundf(q.y), int(f and cam.position.distance_to(p) < (300.0 if h.id == "show" else 210.0))])
+			var p = M._v(h.lab); var f = not cam.is_position_behind(p); var q = cam.unproject_position(p) / M.px if f else Vector2(); L.append([h.id, roundf(q.x), roundf(q.y), int(f and cam.position.distance_to(p) < (400.0 if pitch > 0.6 else 300.0 if h.id == "show" else 210.0))])
 		M.emit("labels", {"l": L})
 		if yd.sel: yd._where()
 		if yd.h != "": yd.clear_view(cam.position)
@@ -471,7 +477,7 @@ func _house(p: Vector2) -> String:   # which house is under the finger
 func input(ev):
 	M.wake = 30
 	if yd.h != "": yd.input(ev); return
-	if ev is InputEventMouseButton and ev.pressed and ev.button_index in [MOUSE_BUTTON_WHEEL_UP, MOUSE_BUTTON_WHEEL_DOWN] and not walk: gd = clampf(gd * (0.92 if ev.button_index == MOUSE_BUTTON_WHEEL_UP else 1.087), 16.0, 130.0)
+	if ev is InputEventMouseButton and ev.pressed and ev.button_index in [MOUSE_BUTTON_WHEEL_UP, MOUSE_BUTTON_WHEEL_DOWN] and not walk: gd = clampf(gd * (0.92 if ev.button_index == MOUSE_BUTTON_WHEEL_UP else 1.087), 16.0, 175.0)
 	elif ev is InputEventScreenTouch:
 		if ev.pressed:
 			touches[ev.index] = ev.position
@@ -493,7 +499,7 @@ func input(ev):
 		if touches.size() == 2:
 			var v = touches.values(); var l = v[0].distance_to(v[1]); var m = (v[0] + v[1]) * 0.5
 			if not walk:
-				gd = clampf(gd * pinch / maxf(l, 1.0), 16.0, 130.0); var s = gd * 0.9 / get_viewport().get_visible_rect().size.y; var f = cam.global_basis.z; f.y = 0; f = f.normalized(); gt += (-cam.global_basis.x * (m.x - mid.x) - f * (m.y - mid.y) * 1.3) * s; gt = Vector3(clampf(gt.x, -30, 30), 2, clampf(gt.z, -45, 132))
+				gd = clampf(gd * pinch / maxf(l, 1.0), 16.0, 175.0); var s = gd * 0.9 / get_viewport().get_visible_rect().size.y; var f = cam.global_basis.z; f.y = 0; f = f.normalized(); gt += (-cam.global_basis.x * (m.x - mid.x) - f * (m.y - mid.y) * 1.3) * s; gt = Vector3(clampf(gt.x, -30, 30), 2, clampf(gt.z, -45, 132))
 			pinch = l; mid = m
 		elif touches.size() == 1:
 			if ev.position.distance_to(start) > 7.0 * M.px: moved = true
