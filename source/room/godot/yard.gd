@@ -2,7 +2,7 @@ extends Node3D
 ## Everything the player stands outside: yards, driveways, walls and roofs. Rows are kept in each house's own frame, like the rows indoors.
 var S; var M; var root = {}; var hs = {}; var it = {}; var uid = 1; var h = ""; var sel = 0; var want = {}; var tri = {}; var gtri = []; var boxes = []; var sinks = []; var smask = {}
 var touches = {}; var mode = ""; var start = Vector2(); var moved = false; var hu = 0; var grab = Vector2(); var drag = 0; var pinch = 0.0; var mid = Vector2(); var rot = {}; var lastf = 0.0; var kidsT = {}; var gates = []; var lkey = Vector3(1e6, 0, 0); var atlas = {}; var ring; var fresh = false; var cc = {}
-const LOT = {"beach": [-13.5, 14.0, -23.0, 20.0], "vic": [-13.5, 12.5, -20.5, 20.0], "craft": [-12.5, 13.0, -19.0, 20.0], "villa": [-13.0, 12.5, -16.0, 20.0]}
+var LOT = {"beach": [-13.5, 14.0, -23.0, 20.0], "vic": [-13.5, 12.5, -20.5, 20.0], "craft": [-12.5, 13.0, -19.0, 20.0], "villa": [-13.0, 12.5, -16.0, 20.0]}
 const HOLDG = ["Seating", "Tables", "Storage", "Beds", "Kitchen", "Bathroom", "Organizers", "Rugs"]
 const HOLDI = ["pavst", "pavsl", "pavbr", "pavwd", "steps", "stepl", "mulch", "gazeb", "fston", "fbrik", "fstuc", "plybx", "pingp", "wagon", "barro", "puttg", "gchss", "urnpl", "sandb", "carpt", "playh", "firwd", "track7", "greeh"]
 const WALLY = ["shedw", "shedb", "sheds", "greeh", "playh", "fpriv", "fhori", "fvinl", "fbrik", "fston", "fstuc", "chimb", "chims", "dormr", "dorms", "coop", "dogho"]
@@ -10,6 +10,7 @@ func setup(s):
 	S = s; M = s.M
 	for q in S.H:
 		var n = Node3D.new(); n.transform = Transform3D(Basis(Vector3.UP, q.a), Vector3(q.x, q.y, q.z)); add_child(n); root[q.id] = n; hs[q.id] = q
+		if q.has("lot"): LOT[q.id] = q.lot.yard; FY[q.id] = q.lot.fence
 	ring = MeshInstance3D.new(); var p = PlaneMesh.new(); p.size = Vector2.ONE; ring.mesh = p; var m = ShaderMaterial.new(); m.shader = load("res://sel.gdshader"); m.render_priority = 20; ring.material_override = m; ring.visible = false; add_child(ring)
 func fl() -> float: return -hs[h].y   # the lawn, seen from the house
 
@@ -493,12 +494,12 @@ func _lawn(e, p) -> bool:   # room for the whole pool, clear of the house and th
 			if _hit(w, Vector3.DOWN, [], "h") != null or w.x < -36.5: return false
 			for s in S.sol: if s[0] == "c" and Vector2(w.x - s[1], w.z - s[2]).length() < s[3] + 0.4: return false
 	return true
-const FY = {"beach": [-13.0, 13.4, -19.5, 13.2, 5.6, -10.35], "vic": [-13.0, 11.8, -17.0, 11.6, 0.1, -8.75], "craft": [-9.5, 12.4, -15.5, 11.0, -1.4, 6.7], "villa": [-12.0, 10.5, -14.5, 9.6, 0.6, -8.85]}   # left, right, back, front, middle of the path, middle of the drive
+var FY = {"beach": [-13.0, 13.4, -19.5, 13.2, 5.6, -10.35], "vic": [-13.0, 11.8, -17.0, 11.6, 0.1, -8.75], "craft": [-9.5, 12.4, -15.5, 11.0, -1.4, 6.7], "villa": [-12.0, 10.5, -14.5, 9.6, 0.6, -8.85]}   # left, right, back, front, middle of the path, middle of the drive
 func _fence(id):   # all the way round, with a gate on the path and the drive left open
 	var gid = id if id.ends_with("g") and M.defs.has(id + "_o") else (id + "g" if M.defs.has(id + "g") else ""); var pid = id.trim_suffix("g") if gid == id else id; var F = FY[h]; var fn = float(M.defs[pid].fn); var t = it[sel].t if it.has(sel) else null; var L = []
 	var run = func(a: Vector2, d: Vector2, l: float, yaw):   # whole panels only, so that every post is shared
 		for n in floori(l / fn + 0.02): L.append([pid, a + d * fn * (n + 0.5), yaw])
-	var g2 = (float(M.defs[gid].fn) if gid != "" else 1.4) / 2.0; var s = -signf(F[5] - F[4]); var X = Vector2(s, 0); var Z = Vector2(0, -1); var z = F[3]; var gap = 1.8 if h != "craft" else 2.6
+	var g2 = (float(M.defs[gid].fn) if gid != "" else 1.4) / 2.0; var s = -signf(F[5] - F[4]); var X = Vector2(s, 0); var Z = Vector2(0, -1); var z = F[3]; var gap = 2.6 if h == "craft" else F[6] if F.size() > 6 else 1.8
 	var c1 = F[4] + s * (g2 + floorf((absf((F[1] if s > 0 else F[0]) - F[4]) - g2) / fn) * fn); var wd = floorf(absf(c1 - (F[0] if s > 0 else F[1])) / fn) * fn; var c2 = c1 - s * wd; var dp = floorf((F[3] - F[2]) / fn) * fn
 	run.call(Vector2(F[4] + s * g2, z), X, absf(c1 - F[4]) - g2, 0.0); run.call(Vector2(F[4] - s * g2, z), -X, absf(F[5] - F[4]) - gap - g2, 0.0); run.call(Vector2(c2, z), X, absf(F[5] - c2) - gap, 0.0); run.call(Vector2(c1, z), Z, dp, PI / 2); run.call(Vector2(c2, z), Z, dp, PI / 2); run.call(Vector2(c2, z - dp), X, wd, 0.0)
 	if gid != "": L.append([gid, Vector2(F[4], z), 0.0])

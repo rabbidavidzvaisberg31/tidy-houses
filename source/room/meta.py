@@ -36,7 +36,9 @@ Mediterranean='gcom gbed gchair hpear rugm rugpr lantn wolan olive v5 gold4 terr
 Beach='')
 for _s in FIT:ST[_s]=(ST.get(_s,'')+' '+FIT[_s]+' '+' '.join(ARCH.get(_s,[]))).strip()
 ST['Modern']+=' '+' '.join(ARCH.get('Beach',[]))
-for _p,_s in(('Antique','Victorian'),('Early 1900s','Craftsman')):PE[_p]+=' '+' '.join(ARCH.get(_s,[]))
+ST['Cottage']=' '.join(ARCH.get('Cottage',[]))+' daybed strings lantn firwd basket kettle rugrb quilt laddr mladd wallpot potcl pothg pbell pan mug jarl candle throw thrpl booken books2'
+ST['Desert modern']=' '.join(ARCH.get('Desert modern',[]))+' sputnik arc swamp flush cluster globefl tripod wphone turnt recds oldtv pcact psucc paloe psnake foch bistro lava olive ptree wspk'
+for _p,_s in(('Antique','Victorian'),('Early 1900s','Craftsman'),('Mid-century','Desert modern')):PE[_p]+=' '+' '.join(ARCH.get(_s,[]))
 for _k,_v in dict(Classic='s_danc s_garf s_teddy s_chr1 s_chr2 s_chr3 radc radcs radcl kfan',Industrial='wstov pbell ductr boilr radc bxfan epanl',Modern='tankl radp radpt towlw prtac purif hoodc hoodu acout spout humid sphtr',Farmhouse='wstov pbell s_jug hoodk hoodp usink a_harvest a_emmav a_merien',Asian='s_budd s_guan a_wave a_iris8',Victorian='radc radcs radcl regvi kfan dfanb pbell s_teddy s_garf s_chr1 s_chr2 s_chr3 a_madx a_dance a_vgself a_gpiano a_bubble a_moon a_horses a_andes a_rocky a_delaw a_sculls epanl',Craftsman='radc radcs wstov regvi kfan dfanb s_jug s_mors s_wrig a_gulf a_wave a_iris8 a_rocky a_sculls a_jatte epanl hoodk',Mediterranean='kachl hoodp hoodk s_kylx a_toledo a_merien a_venice a_marco a_wheat a_apples a_harvest a_pitcher a_boating',Beach='a_boating a_gulf a_lilies a_irises spout winac',Boho='a_lion a_iris8 a_mada a_fbat').items():ST[_k]=(ST.get(_k,'')+' '+_v).strip()
 PE['Antique']+=' s_kylx s_guan s_budd s_jug s_colo s_chr1 s_chr2 s_chr3 s_mask s_garf kachl pbell regvi '+' '.join('a_'+x for x in'wave pitcher remb harvest horses delaw andes rocky venice moon toledo iris8 fbat pupils emmav bubble merien marco'.split())
 PE['Early 1900s']+=' radc radcs radcl kfan dfanb s_teddy s_danc s_wrig boilr a_mada a_lion'

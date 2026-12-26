@@ -97,7 +97,7 @@ def stair(g,q,ya,yb,room=None):   # g(room, material) gives the mesh to add to
         for z in(z1-.15,(z0+z1)/2):bx(o,'oak',.05,.95,.05,(x1-.05,ya+(z1-z)/L*(yb-ya)+.42,z),r=.006,seg=.5)
         if q.get('rail'):   # square posts and slats round the opening above, on the sides that are not walls
             b=g(q['b'],'oak');wx0,wx1,wz0,wz1=q['well'];e=.045
-            run=[(wx0-e,wz0,wx0-e,wz1+e)]+([(wx1+e,wz0,wx1+e,wz1+e)] if room[2]-wx1>.3 else [])+[(wx0-e,wz1+e,min(wx1+e,room[2]-.03),wz1+e)]
+            run=([] if q.get('sides') else [(wx0-e,wz0,wx0-e,wz1+e)])+([(wx1+e,wz0,wx1+e,wz1+e)] if room[2]-wx1>.3 else [])+[(max(wx0-e,room[1]+.03),wz1+e,min(wx1+e,room[2]-.03),wz1+e)]
             for ax_,az,bx_,bz in run:
                 d=np.array([bx_-ax_,bz-az]);l_=np.hypot(*d);al=abs(d[0])>abs(d[1]);S=lambda w,h,t,u,y:bx(b,'oak',*((w,h,t) if al else (t,h,w)),(ax_+d[0]*u,yb+y,az+d[1]*u))
                 S(l_,.045,.075,.5,.93);S(l_,.03,.05,.5,.84);S(l_,.035,.05,.5,.09);n_=max(2,int(l_/.115))

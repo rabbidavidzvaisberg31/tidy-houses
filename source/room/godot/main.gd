@@ -97,9 +97,9 @@ func _js(args):
 					PEGS[c.id] = [q, -9.0]; RAILS.append(c.id)
 				if c.has("mi"): MIRRORS[c.id] = Vector3(c.mi[0], c.mi[1], c.mi[2])
 		"room": _room(d)
-		"street": strt = Node3D.new(); strt.set_script(load("res://street.gd")); add_child(strt); strt.build(self, buf(d.b), d.look, d.get("from"))
+		"street": strt = Node3D.new(); strt.set_script(load("res://street.gd")); add_child(strt); strt.build(self, buf(d.b), d.look, d.get("from"), "", _lots(d))
 		"hood":
-			if d.has("b"): hood = Node3D.new(); hood.set_script(load("res://street.gd")); add_child(hood); hood.build(self, buf(d.b), d.look, null, d.h)
+			if d.has("b"): hood = Node3D.new(); hood.set_script(load("res://street.gd")); add_child(hood); hood.build(self, buf(d.b), d.look, null, d.h, _lots(d))
 			elif hood: hood.cmd(d)
 		"st": if strt: strt.cmd(d)
 		"tex": _tex(d)
@@ -218,6 +218,7 @@ func _room(d):
 	var b = buf(d.b); var hl = b.decode_u32(0); R = JSON.parse_string(b.slice(4, 4 + hl).get_string_from_utf8()); var o = 4 + hl; var raw = []
 	for q in R.rooms: RM.append({"id": q.id, "lo": _v(q.lo), "hi": _v(q.hi), "yaw": q.yaw, "dr": [], "wn": [], "wells": [], "out": q.get("out")}); st.append(1); HB = AABB(_v(q.lo), _v(q.hi) - _v(q.lo)) if RM.size() == 1 else HB.merge(AABB(_v(q.lo), _v(q.hi) - _v(q.lo)))
 	for q in R.doors: RM[int(q.a)].dr.append([int(q.wa), q.p, q.q, q.h + RM[int(q.a)].lo.y, int(q.b), int(q.get("way", 0))]); RM[int(q.b)].dr.append([int(q.wb), q.p, q.q, q.h + RM[int(q.a)].lo.y, int(q.a), int(q.get("way", 0))])
+	for q in R.get("over", []): RM[int(q.a)].dr.append([int(q.wa), q.p, q.q, q.hi, int(q.b), 0, q.at, q.lo]); RM[int(q.b)].dr.append([int(q.wb), q.p, q.q, q.hi, int(q.a), 0, q.at, q.lo])   # high in the wall, where a loft looks down
 	for q in R.get("win", []): winr[int(q[0])] = true
 	for i in RM.size(): if RM[i].out != null: winr[i] = true
 	tall = HB.position.y < -0.6 or RM.any(func(q): return q.lo.y > 0.6)
@@ -451,7 +452,7 @@ func _near(p: Vector3) -> int:   # the room a spot belongs to
 	return b
 func _hole(i, w, p) -> bool:   # doorways and skylights
 	for q in RM[i].dr:
-		if q[0] == w: var a = p.x if w in [0, 2] else p.z; if a > q[1] and a < q[2] and p.y < q[3]: return true
+		if q[0] == w: var a = p.x if w in [0, 2] else p.z; if a > q[1] and a < q[2] and p.y < q[3] and (q.size() < 8 or p.y > q[7]): return true
 	for q in R.get("bare", []): if int(q[0]) == i and int(q[1]) == w: var a = p.x if w in [0, 2] else p.z; if a > q[2] and a < q[3]: return true
 	if w > 3: for q in RM[i].wells: if absf(p.y - q[4]) < 0.1 and p.x > q[0] and p.x < q[1] and p.z > q[2] and p.z < q[3]: return true
 	if w == 4: for q in R.sky: if int(q[0]) == i and p.x > q[1] and p.x < q[2] and p.z > q[3] and p.z < q[4]: return true
@@ -525,7 +526,7 @@ func _aim_in(it, sp, o, d, skip):
 		if it.k == "h": p.y -= ext(it).end.y - 0.02
 		for q in RM[it.r].dr:   # nothing hangs in an open doorway: beside it instead
 			var al = w.w in [0, 2]; var m = p.x if al else p.z
-			if q[0] == w.w and not q[5] and m > q[1] and m < q[2] and p.y < q[3]:
+			if q[0] == w.w and not q[5] and m > q[1] and m < q[2] and p.y < q[3] and (q.size() < 8 or p.y > q[7]):
 				var hs = (ext(it).size.x if al else ext(it).size.z) * 0.5 + 0.08; m = q[1] - hs if m < (q[1] + q[2]) * 0.5 else q[2] + hs
 				if al: p.x = m
 				else: p.z = m
@@ -1029,6 +1030,7 @@ func _outside(on):   # the whole house from the street, roof and all
 		yaw = gy; pitch = gp; dist = gd; tgt = gt
 	else: vm = "orbit"; _frame(cur); yaw = gy; pitch = gp; dist = gd; tgt = gt
 	seen_key = null; sm_dirty = 3; wake = 30; emit("mode", {"m": vm})
+func _lots(d): return d.get("lots", []).map(func(l): return {"id": l.id, "z": l.z, "b": buf(l.b)})
 func hood_up():   # the painted backdrop makes way for the real street
 	sky.visible = false; cam.far = 400; seen_key = null; _shell_look(); _light()
 func _paint_ext(ry):
@@ -1179,8 +1181,8 @@ func _thru(i, rect, path, out):   # rooms you can see through the open doorways
 	out[i] = 1; var shut = thr_shut; var T = thr_T
 	for q in RM[i].dr + RM[i].wn:
 		if q[4] in path or q[5]: continue
-		var al = q[0] in [0, 2]; var at = q[6] if q.size() > 6 else [RM[i].lo.z, RM[i].lo.x, RM[i].hi.z, RM[i].hi.x][q[0]]; var lo = Vector2(9, 9); var hi = -lo; var behind = 0
-		for c in [[q[1], RM[i].lo.y], [q[2], RM[i].lo.y], [q[1], q[3]], [q[2], q[3]]]:
+		var al = q[0] in [0, 2]; var at = q[6] if q.size() > 6 else [RM[i].lo.z, RM[i].lo.x, RM[i].hi.z, RM[i].hi.x][q[0]]; var lo = Vector2(9, 9); var hi = -lo; var behind = 0; var by = q[7] if q.size() > 7 else RM[i].lo.y
+		for c in [[q[1], by], [q[2], by], [q[1], q[3]], [q[2], q[3]]]:
 			var v = T * (Vector4(c[0], c[1], at, 1) if al else Vector4(at, c[1], c[0], 1))
 			if v.w < 0.02: behind += 1; continue
 			var p = Vector2(v.x, v.y) / v.w; lo = lo.min(p); hi = hi.max(p)
@@ -1234,7 +1236,7 @@ func _see():
 			for k in 8: ps.append(b0.get_endpoint(k))
 			for i in n:
 				if i == cur: continue
-				if absf(RM[i].lo.y - q0.lo.y) > 0.6: now[i] = int(q0.wells.any(func(q): return q[5] == i) and (c.y < q0.hi.y if RM[i].lo.y > q0.lo.y else true)); continue   # other floors, unless the stairs lead there
+				if absf(RM[i].lo.y - q0.lo.y) > 0.6: now[i] = int((q0.wells.any(func(q): return q[5] == i) or q0.dr.any(func(q): return q.size() > 7 and q[4] == i)) and (c.y < q0.hi.y if RM[i].lo.y > q0.lo.y else true)); continue   # other floors, unless the stairs lead there
 				if RM[i].out != null and not (RM[cur].dr + RM[cur].wn).any(func(q): return q[4] == i): now[i] = 0; continue   # a deck you could not see from here anyway
 				var bx = AABB(RM[i].lo, RM[i].hi - RM[i].lo).grow(0.06)
 				for p in ps: if bx.has_point(c) or bx.intersects_segment(c, p): now[i] = 0; break

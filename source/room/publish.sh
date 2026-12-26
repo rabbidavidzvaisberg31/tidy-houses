@@ -2,10 +2,10 @@
 # copies the finished page and its sources into the repository
 set -e; A=/home/user/realroom; R=/home/user/tidy-houses; cd $A
 P=$(grep -o 'game-[0-9a-f]*\.pck' site/index.html | head -1)
-for f in index.html sound.js catalog.json mats.json finishes.json start.json start_beach.json start_vic.json start_craft.json start_villa.json yards.json stories.json LICENSES.txt h_street.bin h_beach.bin h_vic.bin h_craft.bin h_villa.bin $P; do
+for f in index.html sound.js catalog.json mats.json finishes.json start.json start_beach.json start_vic.json start_craft.json start_villa.json start_ranch.json yards.json stories.json LICENSES.txt h_street.bin h_beach.bin h_vic.bin h_craft.bin h_villa.bin h_ranch.bin h_lot_ranch_L.bin h_lot_ranch_R.bin $P; do
   n=${f#start_}; n=${n#h_}; n=${n%.*}   # a house goes out only once the page lists it
   case $n in craft|villa) grep -q "$n:{n:" site/index.html || continue;; esac; cp site/$f $R/room/; done
-cp -r site/mats site/fin site/fonts $R/room/; mkdir -p $R/room/items $R/room/thumbs
+cp -r site/mats site/fin site/fonts site/shop $R/room/; mkdir -p $R/room/items $R/room/thumbs
 python3 - "$R" <<'PY'
 import json,shutil,sys,os,filecmp
 ids={e['id'] for e in json.load(open('site/catalog.json'))}
@@ -22,6 +22,6 @@ for f in os.listdir(f'{sys.argv[1]}/room/mats'):
     if not os.path.exists('site/mats/'+f):os.remove(f'{sys.argv[1]}/room/mats/'+f);print('gone mats',f)
 PY
 cd $R/room; for f in $(ls -t game-*.pck | grep -v "^$P\$" | tail -n +3); do rm -- "$f"; echo gone $f; done; rm -f -- h_room.bin room.bin game.pck; cd $A
-cp *.py *.sh house.js play.js tests2.js phone.js phone2.js zoom.js serve.js thumbs.js tour.js reach.js strt.js porch.js people.js eye.js yd.js lt.js lamps.js hd.js desk.js ease.js fast.js rooms.js nbr2.js gar.js gar.sh sea.js all.js all2.js icon.js cred.js plantt.js players.sh lost.js perf.js prof.js sd.js pair.py slim.mjs slimhouse.mjs $R/source/room/ ; rm -f $R/source/room/edit?.py $R/source/room/e?.py $R/source/room/e1h.py $R/source/room/e1?.py
+cp *.py *.sh house.js play.js tests2.js phone.js phone2.js zoom.js serve.js thumbs.js tour.js reach.js strt.js porch.js people.js eye.js yd.js lt.js lamps.js hd.js desk.js ease.js fast.js rooms.js nbr2.js gar.js gar.sh sea.js all.js all2.js icon.js cred.js plantt.js players.sh lost.js perf.js prof.js sd.js look.js shopflow.js shopshot.js pair.py slim.mjs slimhouse.mjs $R/source/room/ ; rm -f $R/source/room/edit?.py $R/source/room/e?.py $R/source/room/e1h.py $R/source/room/e1?.py
 mkdir -p $R/source/room/godot $R/source/room/web; cp godot/*.gd godot/*.gdshader godot/*.gdshaderinc godot/project.godot godot/*.tscn godot/*.cfg $R/source/room/godot/ 2>/dev/null || true; cp web/* $R/source/room/web/
 echo $P

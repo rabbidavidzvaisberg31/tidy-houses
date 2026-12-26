@@ -420,5 +420,5 @@ exec(open(__file__.replace('kit2.py','kit8.py')).read());KIT2+=KIT8
 exec(open(__file__.replace('kit2.py','kit9.py')).read());KIT2+=KIT9
 exec(open(__file__.replace('kit2.py','kit10.py')).read());KIT2+=KIT10
 exec(open(__file__.replace('kit2.py','kit11.py')).read());KIT2+=KIT11
-for _k in('kit12.py','kit13.py','kit14.py','kit18.py','kit19.py','kit20.py'):exec(open(__file__.replace('kit2.py',_k)).read())
+for _k in('kit12.py','kit13.py','kit14.py','kit18.py','kit19.py','kit20.py','kit21.py','kit22.py'):exec(open(__file__.replace('kit2.py',_k)).read())
 KIT2+=KIT12
