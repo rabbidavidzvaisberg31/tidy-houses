@@ -120,6 +120,23 @@ def blue():   # a made-up gear drive, drawn the way workshops drew them
     d.text((560,180),'36 teeth',font=F(54),fill=w,anchor='mm');d.text((1090,365),'18 teeth',font=F(54),fill=w,anchor='mm');d.text((1220,930),'12',font=F(54),fill=w,anchor='mm')
     d.rectangle((40,40,W-40,H-40),outline=w,width=6);d.line([(40,1160),(W-40,1160)],fill=w,width=4);[d.line([(x,1160),(x,H-40)],fill=w,width=4) for x in(1180,1640)]
     d.text((90,1250),'GEAR DRIVE FOR LOOM NO. 7',font=F(84),fill=w,anchor='lm');d.text((1410,1250),'Sheet 3 of 12',font=F(58),fill=w,anchor='mm');d.text((1824,1250),'1896',font=F(84),fill=w,anchor='mm');save(im,'blue',(1024,690))
+def reeds():   # reeds and yellow flags in still water, a low sun behind (our own drawing)
+    W,H=1240,1840;y,x=np.mgrid[0:H,0:W].astype(float);t=np.clip(y/(H*.52),0,1)[...,None];A=np.array([232,196,128.])*(1-t)+np.array([222,140,92.])*t;A=np.where(((x-W*.62)**2+(y-H*.36)**2<150**2)[...,None],[246,222,150],A);w=y>H*.52;q=((y-H*.52)/(H*.48))[...,None];rip=(.5+.5*np.sin((y-H*.52)/(9+q[...,0]*26)*1.9+1.6*np.sin(x/170+y/90)))[...,None]
+    A=np.where(w[...,None],(np.array([92,136,132.])*(1-q)+np.array([38,82,92.])*q)*(.86+.2*rip)+np.array([70,44,16.])*((np.abs(x-W*.62)<120+70*np.sin(y/21))[...,None]*(rip>.62)*(1-q)),A);im=Image.fromarray(np.clip(A,0,255).astype('u1'));d=ImageDraw.Draw(im);g=np.random.RandomState(8);ink=(44,52,44)
+    d.polygon([(0,H*.52)]+[(i*W/40,H*.52-34-26*sin(i*.5)-14*sin(i*1.3)) for i in range(41)]+[(W,H*.52)],fill=(120,116,110));d.line([(0,H*.52),(W,H*.52)],fill=ink,width=5)
+    def blade(x0,y0,l,b,wd,c):
+        L=[];R=[]
+        for i in range(31):s=i/30;px=x0+b*s**2.2;py=y0-l*s*(1-.10*s);hw=wd*(sin(pi*min(s*.92+.12,1))**.7);L.append((px-hw,py));R.append((px+hw,py))
+        d.polygon(L+R[::-1],fill=c);d.line(L+R[::-1]+[L[0]],fill=ink,width=5,joint='curve')
+    G=[(84,122,88),(110,140,86),(58,98,86),(134,150,92)]
+    for i in range(26):x0=g.choice([g.uniform(-20,W*.42),g.uniform(W*.74,W+20)]);blade(x0,H*(.86+.12*g.rand()),g.uniform(700,1380),g.uniform(-190,190),g.uniform(12,24),G[g.randint(4)])
+    for x0,l,b in((250,1180,70),(1010,1010,-90),(90,960,60)):
+        px,py=x0+b,H*.92-l;d.line([(x0+b*(s/20)**2,H*.92-l*s/20) for s in range(21)],fill=(70,106,72),width=17)
+        for a,r,c in((-2.5,120,(232,180,58)),(-.64,120,(232,180,58)),(-1.57,140,(244,204,92)),(2.45,130,(216,150,40)),(.69,130,(216,150,40)),(1.57,150,(236,186,70))):
+            P=[(px+r*(.5+.5*cos(k))*cos(a)-r*.30*sin(k)*sin(a)*(1.2-.5*cos(k)),py+r*(.5+.5*cos(k))*sin(a)+r*.30*sin(k)*cos(a)*(1.2-.5*cos(k))) for k in np.linspace(0,2*pi,33)];d.polygon(P,fill=c);d.line(P,fill=ink,width=5)
+        d.ellipse((px-20,py-20,px+20,py+20),fill=(150,84,34),outline=ink,width=4)
+    for cx,cy,r in((560,1600,120),(760,1700,150),(480,1760,110),(690,1510,80)):d.pieslice((cx-r,cy-r*.36,cx+r,cy+r*.36),20,335,fill=(104,142,92),outline=ink,width=5)
+    save(im,'reeds',(690,1024))
 if __name__=='__main__':
     import sys
-    for k in sys.argv[1:] or 'wmap solar leaves chalk blue'.split():globals()[k]()
+    for k in sys.argv[1:] or 'wmap solar leaves chalk blue reeds'.split():globals()[k]()

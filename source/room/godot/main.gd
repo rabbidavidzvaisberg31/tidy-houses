@@ -4,7 +4,7 @@ var LAMPS = {   # bulb position, kind of shade (0 bare, 1 solid, 2 fabric), stre
 	"flamp": [Vector3(0, 1.37, 0), 2.0, 1.5], "arc": [null, 1.0, 2.6], "tlamp": [Vector3(0, 0.34, 0), 2.0, 0.8], "pend": [null, 1.0, 2.6], "globe": [Vector3(0, -0.8, 0), 0.0, 2.0],
 	"chand": [Vector3(0, -0.45, 0), 0.0, 2.6], "dlamp": [Vector3(0.013, 0.75, -0.2), 1.0, 1.1, Vector3(0, -0.94, -0.34)], "candle": [Vector3(0, 0.1, 0), 0.0, 0.09], "candst": [Vector3(0, 0.236, 0), 0.0, 0.09]}
 const GLOW = {"shade": 0.85, "glow": 3.0, "@globe0": 0.9, "@globe2": 3.0, "@chand1": 3.0, "@chand0": 0.7, "@dlamp1": 3.0, "neon": 0.8}
-var MIRRORS = {"mirr": Vector3(0, 0, 1), "mirg": Vector3(0, 0, 1), "mirf": Vector3(0, 0.0998334, 0.9950042), "mirw": Vector3(0, 0, 1)}
+var MIRRORS = {"mirr": Vector3(0, 0, 1), "mirg": Vector3(0, 0, 1), "mirf": Vector3(0, 0.0998334, 0.9950042), "mirw": Vector3(0, 0, 1), "bc_mir": Vector3(0, 0, 1), "bc_war": Vector3(0, 0, 1)}
 const BOX = {"kdraw": [[0.0], 0.24, 0.3, [0.133, 0.463, 0.713]], "kdraw2": [[0.0], 0.39, 0.3, [0.133, 0.463, 0.713]], "vanity": [[-0.4, 0.4], 0.155, 0.26, [0.32, 0.59]], "fridge": [[0.0], 0.37, 0.36, [0.205]]}   # open drawers: middles, half width, cabinet front, floors
 const PULL = {"kdraw": [[0.1, 0.43, 0.42, 0.0], [0.43, 0.68, 0.30, 0.0], [0.68, 0.86, 0.18, 0.0]], "kdraw2": [[0.1, 0.43, 0.42, 0.0], [0.43, 0.68, 0.30, 0.0], [0.68, 0.86, 0.18, 0.0]], "vanity": [[0.29, 0.56, 0.28, 0.2], [0.56, 0.82, 0.16, 0.2]], "fridge": [[0.1, 0.64, 0.36, 0.0]]}   # drawers: from, to, how far they slide, only beyond this x
 # time of day: when, daylight, sun, sky, glow at the horizon, sun height and direction (degrees), how far your eyes adapt
@@ -277,7 +277,7 @@ func _room(d):
 		elif p.m == "cap": var m = ShaderMaterial.new(); m.shader = load("res://cap.gdshader"); allm.append(m); mi.material_override = m
 		elif p.m == "pane":
 			var m = ShaderMaterial.new(); m.shader = load("res://pane.gdshader"); m.set_shader_parameter("u0", R.u0); m.set_shader_parameter("t", tex.sky.d); allm.append(m); mi.material_override = m
-		else: var tmt = _mat({"ext": "white", "brickt": "brick"}.get(p.get("mat", "white"), p.get("mat", "white")), null).duplicate(); tmt.set_shader_parameter("bk", 0.3); tmt.set_shader_parameter("rfix", int(p.r)); allm.append(tmt); mi.material_override = tmt
+		else: var tmt = _mat({"ext": "white", "brickt": "brick", "skin": "white", "trenc": "white"}.get(p.get("mat", "white"), p.get("mat", "white")), null).duplicate(); tmt.set_shader_parameter("bk", 0.3); tmt.set_shader_parameter("box", SKIN.has(p.get("mat", ""))); tmt.set_shader_parameter("rfix", int(p.r)); allm.append(tmt); mi.material_override = tmt
 	sky = MeshInstance3D.new(); var sp = SphereMesh.new(); sp.radius = 60; sp.height = 120; sky.mesh = sp; var km = ShaderMaterial.new(); km.shader = load("res://sky.gdshader"); km.set_shader_parameter("u0", R.u0); km.set_shader_parameter("gk", int(R.get("ground", 0))); var gr = R.get("lot", [0.5, 3.0, 9.6, 8.0]); km.set_shader_parameter("lot", Vector4(gr[0], gr[1], gr[2], gr[3])); km.set_shader_parameter("gy", R.get("gy", -0.45)); var pt = R.get("path", [0, -1, 9]); km.set_shader_parameter("path", Vector3(pt[0], pt[1], pt[2])); var dv = R.get("drive", [0, -1, 9]); km.set_shader_parameter("drive", Vector3(dv[0], dv[1], dv[2])); var ft = R.get("foot", [0, 0, 6, 6]); km.set_shader_parameter("foot", Vector4(ft[0], ft[1], ft[2], ft[3]))
 	if tex.has("sky"): km.set_shader_parameter("t", tex.sky.d)
 	sky.material_override = km; add_child(sky); _light()
@@ -298,14 +298,16 @@ func _key(r, w) -> String:
 	if w >= 20: return "ext.%d" % (w - 20)
 	if R.get("ext", false) and RM[r].out != null and w < 4: return "ext.0"
 	return "%s.%d" % [RM[r].id, w]
+const SKIN = {"skin": "ext.0", "trenc": "ext.1"}   # curved walls and mosaics that take a finish the way the flat outside walls do
 func _shell_look():   # put the chosen finish on every wall, floor and ceiling
 	for e in SH:
 		if e.mat == "ext": var tc = Color(surf.get("ext.4", ["paint", "#f4f3f0"])[1]).srgb_to_linear(); e.n.material_override.set_shader_parameter("col", Vector3(tc.r, tc.g, tc.b) * 0.95); continue
-		if e.m != "plane": continue
-		var f = surf.get(_key(e.r, 0 if e.w == 8 else e.w), ["paint", "#f4f3f0"])
+		if e.m != "plane" and not SKIN.has(e.mat): continue
+		var f = surf.get(SKIN.get(e.mat, _key(e.r, 0 if e.w == 8 else e.w)), ["paint", "#f4f3f0"])
 		if not mats.has(f[0]) or not tex.has(mats[f[0]].t): f = ["paint", f[1]]
 		var d = mats[f[0]]; var m = e.n.material_override; var c = Color(f[1]).srgb_to_linear() if f[1] != null else Color.WHITE; var fl = e.w == 5
 		m.set_shader_parameter("td", tex[d.t].d); m.set_shader_parameter("tn", tex[d.t].n); m.set_shader_parameter("rep", d.rep); m.set_shader_parameter("col", Vector3(c.r * d.c[0], c.g * d.c[1], c.b * d.c[2])); m.set_shader_parameter("wood", fl)
+		if e.m != "plane": m.set_shader_parameter("tex", true); m.set_shader_parameter("rough", d.r); continue
 		m.set_shader_parameter("rk", d.r); m.set_shader_parameter("nk", 0.35 if d.t == "wall" else 0.8); m.set_shader_parameter("kspec", d.get("ks", 0.35)); m.set_shader_parameter("fuzz", d.fab * 0.6)
 	if hood and hood.up:
 		var o = {}
@@ -1059,7 +1061,8 @@ func _paint_ext(ry):
 		var h = e.tri.intersect_ray(ry[0], ry[1])
 		if not h.is_empty() and ry[0].distance_to(h.position) < best: best = ry[0].distance_to(h.position); pick = e
 	if pick == null: return
-	if pick.m == "trim": surf["ext.4"] = ["paint", brush.get("c") if brush.get("c") != null else brush.a]
+	if SKIN.has(pick.mat): surf[SKIN[pick.mat]] = [brush.f, brush.get("c")]
+	elif pick.m == "trim": surf["ext.4"] = ["paint", brush.get("c") if brush.get("c") != null else brush.a]
 	else: surf[_key(pick.r, pick.w)] = [brush.f, brush.get("c")]
 	_shell_look(); emit("painted", {}); sm_dirty = 2; _changed()
 func _walk(on):

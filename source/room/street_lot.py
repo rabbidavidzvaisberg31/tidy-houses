@@ -35,12 +35,16 @@ LOTS=dict(
   body=[(-8.8,8.8,-5.9,5.9)],flat=[(-5.2,5.2,5.86,7.9),(-1.55,1.55,-7.3,-5.86)],step=[(-1.2,1.2,7.9,9.4,-.02,-.9),(-1.25,-.05,-8.8,-7.3,-.9,-.02)],
   low=[(-5.2,-1.35,7.78,7.9,0,1.),(1.35,5.2,7.78,7.9,0,1.),(-5.2,-5.08,5.9,7.9,0,1.),(5.08,5.2,5.9,7.9,0,1.),(.10,1.55,-7.3,-7.18,0,1.),(-1.55,-1.43,-7.3,-5.9,0,1.),(1.43,1.55,-7.3,-5.9,0,1.),(4.1,5.9,-7.95,-5.9,-.9,12.)],
   path=[(0,8.9),(0,7.2)],back=[(-.65,-9.7),(-.65,-7.9),(-.8,-6.4)],wstep=[(-1.3,1.3,7.9,9.5),(-1.35,.05,-8.9,-7.3)],edge=[(-8.8,8.8,-5.9,5.9),(-5.2,5.2,5.9,7.9),(-1.55,1.55,-7.3,-5.9),(4.1,5.9,-7.95,-5.9)],
-  lamps=[(-1.75,6.3,2.6,.6),(1.75,6.3,2.6,.6),(-.8,-6.2,2.3,.6)],park=[('car_hatch',10.6,1.0,'#4d5a55',pi*0,.0)],court=(-7.6,3.6,-15.2,-9.7)))
+  lamps=[(-1.75,6.3,2.6,.6),(1.75,6.3,2.6,.6),(-.8,-6.2,2.3,.6)],park=[('car_hatch',10.6,1.0,'#4d5a55',pi*0,.0)],court=(-7.6,3.6,-15.2,-9.7)),
+ barca=dict(n='Barcelona apartment house',D=19.8,gy=.45,dx=11.2,px=0,front=(0,8.35),drive=(-1.5,1.4),ground='lawn',yard='barca',lab=12.4,letter='mred',
+  body=[(-9.15,9.15,-6.25,6.25)],flat=[(-1.7,1.7,6.2,7.6)],step=[(-1.5,1.5,7.5,8.15,-.02,-.45)],low=[],
+  path=[(0,7.9),(0,6.8)],back=[],wstep=[(-1.6,1.6,7.5,8.3)],edge=[(-9.3,9.3,-6.6,6.6),(-1.8,1.8,6.5,7.6)],
+  lamps=[(-1.62,6.6,2.0,.6),(1.62,6.6,2.0,.6)],park=[('car_sedan',11.2,.6,'#8a3f3a',pi*0,.0)],court=(-6.4,6.4,-13.6,-8.4)))
 Q=LOTS[LOT];OFF=DRV-Q['dx'];Z0_=SIDE*OFF   # the lot runs along the road; the house's own x runs the same way on the right and the other way on the left
 H=dict({LOT:(SIDE*Q['D'],Z0_,-SIDE*90,Q['n'])});GY[LOT]=Q['gy'];FRONT[LOT]=Q['front'];HALF=13.4;IN,BK=6.83,35.4
 LOTI=dict(yard=[-HALF-OFF+.4,HALF-OFF-.4,Q['D']-BK+.4,Q['D']-IN],fence=[-HALF-OFF+.8,HALF-OFF-.8,Q['D']-BK+.8,Q['D']-IN-.5,Q['px'],Q['dx'],2.0],bb=[min(e_[0] for e_ in Q['edge']),max(e_[1] for e_ in Q['edge']),min(e_[2] for e_ in Q['edge']),max(e_[3] for e_ in Q['edge']),Q['lab']]);at(LOT);d=pickle.load(open(S+f'ext_{LOT}.pkl','rb'))
 for p in d['planes']:plane(*p[:9],step=.07)
-for mt,P,N,F in d['trim']:verts(mt,P,N,F,'ext.4' if mt=='ext' else '')
+for mt,P,N,F in d['trim']:verts(mt,P,N,F,{'ext':'ext.4','skin':'ext.0','trenc':'ext.1'}.get(mt,''))
 for g in d['glass']:wpane(*[int(g[0]),*map(float,g[1:])])
 for w,a,b,lo,hi,z in d['xd']:leaf(w,a,b,lo,hi,z,glass=b-a>1.3)
 for w,a,b,lo,hi,z in d['xw']:frame(w,a,b,lo,hi,z,.13)
@@ -325,6 +329,26 @@ def mountain():
         else:
             m=('flowB','flowW','flowY','flowR')[int(sin(x*.4)*1.5+cos(z*.5)*1.5+3+rnd.uniform(-.8,.8))%4]
             for _ in range(int(rnd.integers(1,4))):x_,z_=x+rnd.normal()*.2,z+rnd.normal()*.2;on(x_,z_,flower,rnd.uniform(.18,.36),m,rnd.uniform(.035,.055))
+def patioyard():
+    # a low wall of the same stone along the sidewalk, rising and falling, with mosaic buds on the gate posts
+    at(LOT);y0=PTHL.coords[-1][1];gaps=sorted([(y0-1.35,y0+1.35),(SIDE*DRV-1.95,SIDE*DRV+1.95)]);x=SIDE*(IN+.80);ends=[-HALF+1.2,*[v for q in gaps for v in q],HALF-1.2];sm_=lambda a,b,v:(lambda t:t*t*(3-2*t))(np.clip((v-a)/(b-a),0,1))
+    for a,b in zip(ends[::2],ends[1::2]):
+        if b-a<.6:continue
+        n=max(8,round((b-a)/.22));t=np.linspace(a,b,n+1);h=.62+.13*np.sin(t*1.5+.8)+.22*(sm_(a+1.1,a,t)+sm_(b-1.1,b,t));w=.15+.03*np.sin(t*2.3);cx=x+.10*np.sin(t*.9);th=np.linspace(0,pi,9);P=[];
+        for i in range(n+1):
+            q=[(1.25,-.04),(1.,.12)]+[(np.cos(k),1-.20*(1-np.sin(k)**.8)) for k in th]+[(-1.,.12),(-1.25,-.04)];P+=[[cx[i]+u*w[i],v if v<.2 else v*h[i],t[i]] for u,v in q]
+        P=np.array(P);m=len(P)//(n+1);i=np.arange(len(P)).reshape(n+1,m);A,B_,Q_,D_=i[:-1,:-1].ravel(),i[:-1,1:].ravel(),i[1:,1:].ravel(),i[1:,:-1].ravel();F=np.concatenate([np.c_[A,B_,Q_],np.c_[A,Q_,D_]]);nn=np.cross(P[F[:,1]]-P[F[:,0]],P[F[:,2]]-P[F[:,0]]);o=P[F].mean(1)-np.c_[np.interp(P[F].mean(1)[:,2],t,cx),np.full(len(F),.25),P[F].mean(1)[:,2]]
+        if (nn*o).sum()<0:F=F[:,::-1];nn=-nn
+        N=np.zeros_like(P);[np.add.at(N,F[:,k],nn) for k in range(3)];N/=np.linalg.norm(N,axis=1,keepdims=True)+1e-9;verts('skin',P,N,F,'ext.0',local=False)
+        for j in range(int((b-a)/.8)+1):SOL.append(['c',float(x),float(min(a+.3+.8*j,b-.2)),.30])
+        for e in(a,b):
+            k=np.linspace(0,2*pi,21);pr=[(.24,-.04),(.21,.3),(.19,.8),(.21,1.02),(.24,1.08)];bud=[(.20,1.08),(.27,1.20),(.25,1.36),(.13,1.52),(.02,1.60)]
+            for mt,key,R_ in(('skin','ext.0',pr),('trenc','ext.1',bud)):
+                P=np.array([[x+.03*np.sin(e*.9)+r*np.cos(c),y,e+r*np.sin(c)] for r,y in R_ for c in k]);i=np.arange(len(P)).reshape(len(R_),21);A,B_,Q_,D_=i[:-1,:-1].ravel(),i[:-1,1:].ravel(),i[1:,1:].ravel(),i[1:,:-1].ravel();F=np.concatenate([np.c_[A,Q_,B_],np.c_[A,D_,Q_]]);nn=np.cross(P[F[:,1]]-P[F[:,0]],P[F[:,2]]-P[F[:,0]]);o=P[F].mean(1)-[x,0,e];o[:,1]=0
+                if (nn*o).sum()<0:F=F[:,::-1];nn=-nn
+                N=np.zeros_like(P);[np.add.at(N,F[:,q],nn) for q in range(3)];N/=np.linalg.norm(N,axis=1,keepdims=True)+1e-9;verts(mt,P,N,F,key,local=False)
+    for x0,x1 in((-8.8,-2.6),(2.6,8.8)):bed(LOT,x0,x1,7.0)
+    cur[:]=['',np.eye(3),np.zeros(3)];q=quad_(*Q['court']);flat('walk',q,.04)
 def millyard():
     # the old rail siding still runs past the loading dock, with a flat car left on it as a planter
     at(LOT);X0,X1=-HALF-OFF+1.0,HALF-OFF-1.0;zc=11.25;sg=quad_(X0,X1,zc-1.0,zc+1.0);flat('gravel',sg.difference(pv.buffer(.02)),.045);over=lambda x,z:pv.contains(Point(*w2(x,z)));gy=-Q['gy']
@@ -357,7 +381,7 @@ def millyard():
     for a,z in place(2,2.0,15,33.5,test=tst(lambda x,z:SIDE*(z-Z0_)>6.6 or SIDE*(z-Z0_)<-9.4)):tree(a,z,7.6,'leafA',1.05)
     for a,z in place(2,1.6,29,34,test=tst(lambda x,z:True)):tree(a,z,6.4,'leafY',.9)
 SOIL={};WALLB=False
-GROUND=dict(desert=desert,meadow=meadow,lawn=churchyard,mountain=mountain,school=schoolyard,mill=millyard);GROUND[Q.get('yard',Q['ground'])]()
+GROUND=dict(desert=desert,meadow=meadow,lawn=churchyard,mountain=mountain,school=schoolyard,mill=millyard,barca=patioyard);GROUND[Q.get('yard',Q['ground'])]()
 # lights, letter box, cars, and what a walker meets
 LAMPS=[];LAMPH={LOT:Q['lamps']};x_,z_=SIDE*(IN-.55),SIDE*(PTH-1.35);B('white',.09,1.05,.09,(x_,.52,z_));B(Q['letter'],.48,.24,.22,(x_,1.16,z_));SOL.append(['c',x_,z_,.2])
 for t in np.linspace(.18,.85,3):   # small lamps along the path

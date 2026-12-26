@@ -33,7 +33,7 @@ func relook(l):   # the house you are in has new colors outside
 	for q in mine:
 		var g = q[1]
 		if g.k == "": continue
-		if g.t == "plane": _finish(q[2], look[own].get(g.k, FIXED.get(g.k, ["paint", "#f1efe9"])))
+		if g.t == "plane" or g.m in ["skin", "trenc"]: _finish(q[2], look[own].get(g.k, FIXED.get(g.k, ["paint", "#f1efe9"])))
 		else: var f = look[own].get(g.k, ["paint", "#f1efe9"]); var tc = Color(f[1] if f[1] != null else "#b08a6a").srgb_to_linear(); q[2].set_shader_parameter("col", Vector3(tc.r, tc.g, tc.b) * 0.92)
 func front(asp: float) -> float:   # the side to stand on to have the house in front of you and the neighbors behind it
 	var best = 0.42; var bs = -1.0
@@ -92,6 +92,7 @@ func _groups(R, at, gl, gr, dz, sk, u0, S, taken):
 				var c = M._v(COL.get(g.m, [0.7, 0.69, 0.66]))
 				if g.k != "": var f = look.get(g.h, {}).get(g.k, ["paint", "#f1efe9"]); var tc = Color(f[1] if f[1] != null else "#b08a6a").srgb_to_linear(); c = Vector3(tc.r, tc.g, tc.b) * 0.92
 				mt.set_shader_parameter("kind", 4 if g.h == "show" and g.k == "" else 6 if g.m == "granr" else 1); mt.set_shader_parameter("col", c)
+				if g.m in ["skin", "trenc"]: _finish(mt, look.get(g.h, {}).get(g.k, ["paint", "#f1efe9"]))
 				if g.m == "lampg": mt.set_shader_parameter("em", 1.0)
 				if g.m == "brickt": mt.set_shader_parameter("tex", true); mt.set_shader_parameter("td", M.tex["pic_brick"].d); mt.set_shader_parameter("rep", 1.05); mt.set_shader_parameter("col", Vector3(1.15, 1.05, 1.0))
 			if g.k.begins_with("garage."): mt.set_shader_parameter("ex", 0.9)

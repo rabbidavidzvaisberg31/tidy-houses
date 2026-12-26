@@ -158,6 +158,13 @@ sc_dsk='The small cap in the corner covers an inkwell. Pupils dipped a pen into 
 sc_wmp='No flat map of a round world can be exactly right. This kind keeps the shapes looking natural, but the lands near the poles come out too big.',
 sc_sol='If the sun were as tall as a front door, the Earth would be about the size of a nickel.',
 sc_lev='Fossil ginkgo leaves from the time of the dinosaurs look almost the same as the ones on the trees today.',
+bc_bnc='Covering things with broken tile is called trencadís, from the Catalan word for breaking. Builders in Barcelona used up cracked tiles and dishes this way, and flat pieces could follow a curve.',
+bc_fnt='Covering things with broken tile is called trencadís, from the Catalan word for breaking. Builders in Barcelona used up cracked tiles and dishes this way.',
+bc_sof='This style is called Art Nouveau, French for new art, after a shop that opened in Paris in 1895. In Barcelona people called their own version Modernisme.',
+bc_mir='Long curves that snap back on themselves are called whiplash lines. The name comes from an embroidery of a flower stem made in the 1890s by Hermann Obrist.',
+bc_vas='The rainbow shimmer comes from metal salts on the glass. Makers around 1900 loved the look of ancient Roman glass, which shimmers after centuries in the ground.',
+bc_prg='The bright petals of a bougainvillea are really leaves. The true flower is the tiny pale tube in the middle.',
+bc_con='In this style nothing was meant to look like straight sawn wood. Legs were carved to seem as if they had grown that way.',
 )
 def build(met):
     M={x['Object ID']:x for x in json.load(open(met))};R={}

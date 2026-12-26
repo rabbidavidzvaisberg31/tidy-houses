@@ -173,10 +173,10 @@ def split(P,N,F,t,m=.8):   # cut long faces so the light can change along them
         if k not in mid:mid[k]=len(P);P.append((P[a]+P[b])/2);n=N[a]+N[b];N.append(n/max(1e-9,np.linalg.norm(n)));t.append((t[a]+t[b])/2)
         F+=[(a,mid[k],c),(mid[k],b,c)]
     return np.array(P),np.array(N),np.array(out),np.array(t)
-def pull(P,F):   # where to measure the light of a corner: a little in from the edge, clear of whatever it touches
+def pull(P,F,N):   # where to measure the light of a corner: a little in from the edge, clear of whatever it touches
     c=P[F].mean(1);q=np.zeros_like(P);n=np.zeros(len(P))
     for i in range(3):np.add.at(q,F[:,i],c);np.add.at(n,F[:,i],1)
-    d=q/np.maximum(n,1)[:,None]-P;l=np.linalg.norm(d,axis=1,keepdims=True);return P+d*np.minimum(.45,.11/np.maximum(l,1e-6))
+    d=q/np.maximum(n,1)[:,None]-P;d-=N*np.minimum(0,(d*N).sum(1))[:,None];l=np.linalg.norm(d,axis=1,keepdims=True);return P+d*np.minimum(.45,.11/np.maximum(l,1e-6))
 def light(a):   # sun, open sky and light off nearby things, at spots O facing N
     O,N=a;n=len(O);r=np.random.default_rng(3);out=np.zeros((n,3));O=O+N*.012;nl=np.maximum(0,N@SUN);K=4
     for k in range(K):d=SUN+r.normal(size=(n,3))*.012;out[:,0]+=(SC.run(O.astype('f4'),d.astype('f4'),query='DISTANCE')>90)*nl/K
@@ -203,7 +203,7 @@ if __name__=='__main__':
     for k in VT:
         if not k[2].startswith('leaf') and k[2] not in('sign','pane','clearp'):VT[k]=[split(*x) for x in VT[k]]
     keys=list(VT);VV=[];VN=[];VO=[]
-    for k in keys:VO+=[p[0] if k[2].startswith('leaf') or k[2]=='granr' else pull(p[0],p[2]) for p in VT[k]]
+    for k in keys:VO+=[p[0] if k[2].startswith('leaf') or k[2]=='granr' else pull(p[0],p[2],p[1]) for p in VT[k]]
     for k in keys:VV.append(np.concatenate([p[0] for p in VT[k]]));VN.append(np.concatenate([p[1] for p in VT[k]]))
     nz=[len(v) for v in VV];print('patches',sum(cnt),'atlas',AW,AH,'ground',gw,gh,'corners',sum(nz))
     L=run(np.concatenate(O+[GO]+VO),np.concatenate(N+[GN]+VN));i=0
