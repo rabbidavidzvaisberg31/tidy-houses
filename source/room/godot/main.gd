@@ -13,6 +13,7 @@ const DAY = [[0.0, Vector3(0.62, 0.57, 0.57), Vector3(0.72, 0.46, 0.25), Vector3
 var js_g = null; var cb = null
 var cam: Camera3D; var svp: SubViewport; var scam: Camera3D; var looking = false; var aura; var ghm: ShaderMaterial; var ghosts = {}; var gh_k = 0; var cen_q: MeshInstance3D; var env: Environment
 var com = {}                 # shader values every surface shares
+var pose = preload("res://pose.gd").new().setup(self)   # sitting, crouching, jumping while walking
 var mats = {}; var tex = {}; var assets = {}; var defs = {}; var mcache = {}; var need = {}
 var stairs = []; var tall = false; var R = {}; var RM = []; var HB = AABB(); var SH = []; var cur = 0; var st = []; var inside = false; var surf = {}; var brush = null; var pin = -1; var auto = []; var vm = "orbit"; var stick = Vector2(); var goal = null; var stuck = 0.0; var ssz = 9.4; var seen_key = null; var sm_wait = 0.0; var sky: MeshInstance3D
 var items = {}; var uid = 1; var sel = 0
@@ -158,6 +159,8 @@ func _js(args):
 		"lock": lock = d.k; _select(0)
 		"scheme": _scheme(d)
 		"walk": _walk(d.on)
+		"pose": pose.act(d)
+		"sit": _sit(d)
 		"stick": stick = Vector2(d.x, d.y); goal = null
 		"over": _over(d.on)
 		"outside": _outside(d.on)
@@ -1154,6 +1157,7 @@ func _frame(i):   # stand back and look at one room
 	if RM.size() == 1: gy = -0.46; gp = 0.17; gd = 6.0 if tall else 5.6; gt = Vector3(1.0 if tall else 0.45, 0.9, -0.35); return
 	gy = q.yaw; gp = 0.24; gt = (q.lo + q.hi) * 0.5; gt.y = q.lo.y + 0.95; var wide = clampf(vz.x / vz.y - 1.5, 0.0, 0.6) / 0.6; gd = clampf(maxf(s.x, s.z) * (0.98 if tall else 0.9 - 0.26 * wide) + 0.4, 3.6 - 0.6 * wide, 6.4 - 1.9 * wide); gp -= 0.05 * wide   # a phone held sideways sees far to both sides: closer, so the edge of the floor stays out of the picture
 func _hop(i):
+	pose.reset()
 	_select(0); goal = null; stick = Vector2()
 	if vm in ["over", "ext"]: vm = "orbit"
 	if vm == "walk":
@@ -1167,11 +1171,13 @@ func _story() -> AABB:   # the floor you are on
 	for q in RM: if absf(q.lo.y - RM[cur].lo.y) < 0.6: b = b.merge(AABB(q.lo, q.hi - q.lo))
 	return b
 func _over(on):   # the whole house from above, roof off
+	pose.reset()
 	_select(0); goal = null
 	if on: vm = "over"; var HB = _story(); gt = HB.get_center(); gt.y = HB.position.y + 0.5; gy = 0.0; gp = 1.02; var vz = get_viewport().get_visible_rect().size; var asp = maxf(vz.x / vz.y, 0.1); var tv = tan(deg_to_rad(clampf(rad_to_deg(2.0 * atan(tan(deg_to_rad(33.0)) / maxf(asp, 0.62))), 42.0, 74.0) * 0.5)); gd = clampf(maxf(HB.size.x * 0.6 / (tv * asp), HB.size.z * 0.6 / (tv * (1.0 - low * 0.7))), 14.0, 34.0); over_d = gd
 	else: vm = "orbit"; _frame(cur)
 	emit("mode", {"m": vm})
 func _outside(on):   # the whole house from the street, roof and all
+	pose.reset()
 	_select(0); goal = null
 	if on:
 		vm = "ext"; gt = Vector3(0, 4.4, 0.5); gy = 0.42; gp = 0.24 if hood and hood.up else 0.13; var vz = get_viewport().get_visible_rect().size; gd = clampf(22.0 / minf(vz.x / vz.y / 1.3, 1.0) ** 0.8, 22.0, 42.0)
@@ -1195,6 +1201,7 @@ func _paint_ext(ry):
 	else: surf[_key(pick.r, pick.w)] = [brush.f, brush.get("c")]
 	_shell_look(); emit("painted", {}); sm_dirty = 2; _changed()
 func _walk(on):
+	pose.reset()
 	_select(0); goal = null; stick = Vector2()
 	if on:
 		var c = RM[cur]; var p = Vector3(clampf(cam.position.x, c.lo.x + 0.4, c.hi.x - 0.4), c.lo.y + 1.55, clampf(cam.position.z, c.lo.z + 0.4, c.hi.z - 0.4)); vm = "walk"; gt = _clear(p); gd = 0.02; gp = 0.05; tgt = cam.position; dist = 0.02; pitch = clampf(pitch, -1.0, 1.0)
@@ -1312,9 +1319,19 @@ func _path(a, g, cap = 1500) -> Array:   # a way round the furniture from a to g
 	while k != null and k != Vector3i.ZERO: L.push_front(at[k]); k = came[k]
 	if nd < S and L.size(): L[-1] = g if _bump(Vector3(g.x, L[-1].y, g.z)) == 0 else L[-1]
 	return L
+func _sit(d):   # on the thing with this number, or up again
+	if strt: strt.sit(d); return
+	if vm != "walk" or not items.has(int(d.get("u", 0))): return
+	var it = items[int(d.u)]; _select(0); goal = null; stick = Vector2(); gy = yaw + wrapf(pose.sit(it.n, it.id, gt, gy) - yaw, -PI, PI); gp = 0.05 if pose.seat == null or pose.seat.k != 2 else -0.12; pose.seat = pose.seat if pose.seat == null else pose.seat.merged({"t": it.n.global_transform})
 func _stroll(dt):
+	if pose.step(dt): wake = 30
+	pose.look(func(): return items.keys().map(func(u): return [items[u].n, items[u].id, u]), gt, yaw, gt.y - 1.55, dt)
+	if pose.seat != null:
+		goal = null; stick = Vector2()
+		if not is_instance_valid(pose.seat.n) or not pose.seat.n.is_inside_tree() or not pose.seat.n.global_transform.is_equal_approx(pose.seat.t): pose.act({"up": 1})
+		return
 	var v = Vector3.ZERO; var q = stick
-	if q.length() > 0.05: goal = null; v = (Vector3(cos(yaw), 0, -sin(yaw)) * q.x + Vector3(sin(yaw), 0, cos(yaw)) * q.y).limit_length(1.0) * 2.4 * dt
+	if q.length() > 0.05: goal = null; v = (Vector3(cos(yaw), 0, -sin(yaw)) * q.x + Vector3(sin(yaw), 0, cos(yaw)) * q.y).limit_length(1.0) * (1.3 if pose.low else 2.4) * dt
 	elif goal != null:
 		var left = 2.6 * dt
 		while goal.size() and Vector2(goal[0].x - gt.x, goal[0].z - gt.z).length() < 0.06: goal.pop_front()
@@ -1329,7 +1346,7 @@ func _reach(d):   # for the tests: which rooms can be walked to from here
 func _at(): return {"r": cur, "y": tgt.y, "x": (tgt if vm == "walk" else cam.position).x, "z": (tgt if vm == "walk" else cam.position).z, "yaw": yaw, "m": vm}
 func _cam():
 	var vs = get_viewport().get_visible_rect().size; var asp = vs.x / maxf(vs.y, 1.0); cam.fov = clampf(rad_to_deg(2.0 * atan(tan(deg_to_rad(33.0)) / maxf(asp, 0.62))), 42.0, 74.0)
-	var dir = Vector3(sin(yaw) * cos(pitch), sin(pitch), cos(yaw) * cos(pitch)); cam.position = tgt + dir * dist; cam.position.y = clampf(cam.position.y, (RM[cur].lo.y if vm != "ext" else -0.3) + 0.12, 6.5 if RM.size() == 1 else RM[cur].lo.y + 32.0); cam.look_at(cam.position - dir if vm == "walk" else tgt); var kk = tan(deg_to_rad(cam.fov * 0.5)); cam.set_frustum(2.0 * kk * cam.near, Vector2(0, -kk * cam.near * low * 0.9), cam.near, cam.far)
+	var dir = Vector3(sin(yaw) * cos(pitch), sin(pitch), cos(yaw) * cos(pitch)); cam.position = tgt + dir * dist; cam.position.y = clampf(cam.position.y, (RM[cur].lo.y if vm != "ext" else -0.3) + 0.12, 6.5 if RM.size() == 1 else RM[cur].lo.y + 32.0); cam.position = pose.at(cam.position) if vm == "walk" else cam.position; cam.look_at(cam.position - dir if vm == "walk" else tgt); var kk = tan(deg_to_rad(cam.fov * 0.5)); cam.set_frustum(2.0 * kk * cam.near, Vector2(0, -kk * cam.near * low * 0.9), cam.near, cam.far)
 	if RM.size() > 1:
 		var n = -1
 		for i in RM.size(): if (not tall or (tgt.y > RM[i].lo.y - 0.1 and tgt.y < RM[i].hi.y + 0.1)) and tgt.x > RM[i].lo.x and tgt.x < RM[i].hi.x and tgt.z > RM[i].lo.z and tgt.z < RM[i].hi.z: n = i
@@ -1535,7 +1552,7 @@ func _cost():   # for the tests: what weighs most
 func _debug():
 	var o = []
 	for u in items: var p = cam.unproject_position(items[u].n.position + ext(items[u]).get_center()) / px; o.append({"u": u, "id": items[u].id, "r": items[u].r, "x": p.x, "y": p.y, "pos": [items[u].n.position.x, items[u].n.position.y, items[u].n.position.z], "p": items[u].p, "wl": items[u].wl, "lo": items[u].get("lo", false), "yaw": items[u].yaw, "up": [items[u].n.basis.y.x, items[u].n.basis.y.y, items[u].n.basis.y.z], "low": items[u].n.position.y + ext(items[u]).position.y})
-	return {"items": o, "sel": sel, "fps": Engine.get_frames_per_second(), "scale": scale3, "need": need.size(), "lit": lit_n, "st": st, "cur": cur, "mode": vm, "in": inside, "view": [yaw, pitch, dist, tgt.x, tgt.y, tgt.z]}
+	return {"items": o, "sel": sel, "fps": Engine.get_frames_per_second(), "scale": scale3, "need": need.size(), "lit": lit_n, "st": st, "cur": cur, "mode": vm, "eye": [cam.position.x, cam.position.y, cam.position.z], "in": inside, "view": [yaw, pitch, dist, tgt.x, tgt.y, tgt.z]}
 
 # ---------- light: time of day, lamps
 func _light():

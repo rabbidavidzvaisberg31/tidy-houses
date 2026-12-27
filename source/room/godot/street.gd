@@ -223,10 +223,16 @@ func _garage(w, hm):
 	var a = Node3D.new(); var b2 = Node3D.new(); n.add_child(a); n.add_child(b2); var f = w.e[9] if w.e.size() > 9 and w.e[9] != null else {}; var ms = _piece(a, id, w.e[2], f, false); var up = str(w.e[1]).ends_with("_o"); tmat.append_array(ms + _piece(b2, id + "_o", w.e[2], f, false)); a.visible = not up; b2.visible = up
 	var rm = []; for i in ms.size(): if not M.assets[id].mats[i] in ["steel", "alu"]: rm.append(ms[i])
 	gds.append([n, a, b2, rm, M.ROLL if up else 0.0, up, false])
+var seats = []
+func if_seat(n, id): if M.pose.kind(id): seats.append([n, id, seats.size() + 1])
+func sit(d):
+	var u = int(d.get("u", 0))
+	if not walk or u < 1 or u > seats.size() or (cart and cart.on): return
+	goal = null; way = []; gy = M.pose.sit(seats[u - 1][0], seats[u - 1][1], Vector3(gt.x, fy, gt.z), gy); gp = 0.05
 func _things(L, more_ = false):   # [id, [x, y, z], turn, color] in the street, or {h: house, e: a saved row of that house}: whatever stands outside
 	if not more_:
 		for q in things: q.queue_free()
-		things = []; tmat = []; tbox = []; gds = []
+		things = []; seats = []; tmat = []; tbox = []; gds = []
 		if cart: cart.keep()
 	var more = []
 	for w in L:
@@ -239,7 +245,7 @@ func _things(L, more_ = false):   # [id, [x, y, z], turn, color] in the street, 
 		if not M.assets.has(q[0]): continue
 		var a = M.assets[q[0]]; var n = Node3D.new(); n.position = M._v(q[1]); n.rotation.y = q[2]; var tilt = hm == null and q.size() > 4
 		if tilt: n.rotation.x = q[4]   # parked on a slope
-		var big = float(q[5]) if hm == null and q.size() > 5 else 1.0; n.scale = Vector3.ONE * big
+		var big = float(q[5]) if hm == null and q.size() > 5 else 1.0; n.scale = Vector3.ONE * big; if_seat(n, q[0])
 		if hm != null: var t = w.e[5]; n.transform = Transform3D(Basis(Vector3.UP, hm.a), Vector3(hm.x, hm.y, hm.z)) * Transform3D(Basis(Quaternion(t[0], t[1], t[2], t[3]).normalized()), n.position)
 		var flat = n.basis.y.y > 0.99
 		if on and M.LAMPS.has(q[0]) and M.LAMPS[q[0]][0] != null: var lq = n.transform * M.LAMPS[q[0]][0]; more.append(Vector4(lq.x, lq.y, lq.z, 0.5))
@@ -353,7 +359,7 @@ func start_at(f):   # where you came out of the house, or by the front path look
 			if f is Dictionary and f.has("p"):
 				var p = _wd(h, Vector3(f.p[0], 0, f.p[1])); var y = _floor(p, h.y + 0.05)
 				if not _blocked(p, y): gt = Vector3(p.x, y + 1.62, p.z); fy = y; gy = h.a + f.yaw
-			tgt = gt; yaw = gy; walk = true; gp = 0.0; pitch = 0.0; return
+			tgt = gt; yaw = gy; walk = true; M.pose.reset(); gp = 0.0; pitch = 0.0; return
 func hill(p: Vector3) -> float:   # how high the land is where it rises
 	for q in hills:
 		var x = (p.x - q[0]) / q[2]; var z = (p.z - q[1]) / q[2]
@@ -405,12 +411,12 @@ func cmd(d):
 		if cart: cart.put(Vector3(d.cart.at[0], 0, d.cart.at[1]), d.cart.yaw)
 		else: cart = Node3D.new(); cart.set_script(load("res://cart.gd")); add_child(cart); cart.start(self, d.cart)
 	if d.has("drive") and cart:
-		if d.drive and walk and not cart.on: cart.get_in()
+		if d.drive and walk and not cart.on: M.pose.reset(); cart.get_in()
 		elif not d.drive and cart.on: cart.get_out()
 	if d.has("walk") and cart and cart.on: cart.get_out()
 	if d.has("walk"):
 		if yd.h != "": yd.edit("")
-		walk = d.walk; goal = null; near = ""
+		walk = d.walk; M.pose.reset(); goal = null; near = ""
 		if walk: fy = 0.0; gt = Vector3(0, 1.62, 24); tgt = gt; gy = 0.0; yaw = 0.0; gp = 0.0; pitch = 0.0
 		else: _home(); tgt = gt; dist = gd; yaw = gy; pitch = gp
 	if d.has("pick"): pick(d.pick)
@@ -433,7 +439,7 @@ func _edit(id):   # come close to one house and change what stands round it
 	for g in grp: g[1].set_shader_parameter("hi", 0.0)
 	yd.edit(id)
 	if id == "": gd = 34.0; return
-	walk = false; goal = null
+	walk = false; M.pose.reset(); goal = null
 	for h in H: if h.id == id: gt = Vector3(h.x, 1.2 + (h.y if h.y > 1.0 else 0.0), h.z) + Vector3(sin(h.a), 0, cos(h.a)) * 7.0; gd = 24.0; gp = 0.42; gy = h.a + 0.35
 func _step(n):   # on to the next house along the street, or back to the one before; from the air or on foot
 	var L = H.filter(func(h): return not str(h.id).begins_with("mod_")); L.sort_custom(func(a, b): return a.id != "show" and (b.id == "show" or (a.x < 0.0 and b.x >= 0.0) if absf(a.z - b.z) < 9.0 else a.z < b.z))
@@ -544,7 +550,7 @@ func _round(a: Vector3, g: Vector3) -> Array:   # a way round whatever is standi
 	return out
 func _blocked(p: Vector3, y: float) -> bool:
 	if cart and not cart.on and cart.inside(p): return true
-	if p.x > 57.5 or p.x < (-98.5 if y > 0.2 else -48.4) or p.z < -63.5 or p.z > ze - 2.0: return true
+	if p.x > 57.5 or p.x < (-98.5 if y > 0.2 else -48.4) or p.z < -63.5 or p.z > (ze + 22.0 if absf(p.x) < 19.5 and p.z > zt + 19.0 else ze - 2.0): return true
 	for s in solb.get(floori(p.z / 12.0), []):
 		if s[0] == "c":
 			if Vector2(p.x - s[1], p.z - s[2]).length() < s[3] + 0.3: return true
@@ -583,7 +589,10 @@ func _process(dt):
 	if cart: cart.step(dt)
 	if walk:
 		var v = Vector3()
+		if M.pose.step(dt): M.wake = 30
+		if not (cart and cart.on): M.pose.look(func(): return seats, gt, yaw, fy, dt)
 		if cart and cart.on: pass
+		elif M.pose.seat != null: goal = null; way = []
 		elif M.stick.length() > 0.05: gy -= M.stick.x * dt * 1.5; v = Vector3(-sin(gy), 0, -cos(gy)) * -M.stick.y * dt * 3.6; goal = null; way = []
 		elif goal != null:
 			var d = goal - gt; d.y = 0
@@ -630,7 +639,7 @@ func _process(dt):
 func _cam():
 	var vs = get_viewport().get_visible_rect().size; var asp = vs.x / maxf(vs.y, 1.0); var tall = 1.0 + 0.32 * clampf((1.1 - asp) / 0.6, 0.0, 1.0) * smoothstep(40.0, 70.0, dist); cam.fov = 60.0 if walk else lerpf(42.0, 62.0, clampf((1.1 - asp) / 0.6, 0.0, 1.0)); var dir = Vector3(sin(yaw) * cos(pitch), sin(pitch), cos(yaw) * cos(pitch))
 	cam.set_perspective(cam.fov, 0.2, 400.0)
-	if walk: cam.position = tgt; cam.look_at(tgt - dir)
+	if walk: cam.position = M.pose.at(tgt); cam.look_at(cam.position - dir)
 	else:
 		cam.position = tgt + dir * dist * tall; cam.look_at(tgt)
 		if yd and yd.h != "":   # keep clear of the menu, and above the ground
@@ -647,7 +656,7 @@ func _ground(p: Vector2):
 func _house(p: Vector2) -> String:   # which house is under the finger
 	var o = OX * cam.project_ray_origin(p); var d = OX.basis * cam.project_ray_normal(p); var best = 1e9; var r = ""
 	for h in H:
-		var c = Vector3(h.x, 0, h.z); var q = (o - c).rotated(Vector3.UP, -h.a); var e = d.rotated(Vector3.UP, -h.a); var bx = AABB(Vector3(-9, 0, -9.5), Vector3(18, 9.5 if h.id == "vic" else 7.0, 18)); if h.id == "show": bx = AABB(Vector3(-20.7, 0, -25), Vector3(41.4, 7, 29.2))
+		var c = Vector3(h.x, 0, h.z); var q = (o - c).rotated(Vector3.UP, -h.a); var e = d.rotated(Vector3.UP, -h.a); var bx = AABB(Vector3(-9, 0, -9.5), Vector3(18, 9.5 if h.id == "vic" else 7.0, 18)); if h.id == "show": bx = AABB(Vector3(-20.7, 0, -38), Vector3(41.4, 7, 42.2))
 		elif h.has("lot"): var q4 = h.lot.bb; bx = AABB(Vector3(q4[0], 0, q4[2]), Vector3(q4[1] - q4[0], q4[4], q4[3] - q4[2]))
 		var t = bx.intersects_ray(q, e); if t != null and t.distance_to(q) < best: best = t.distance_to(q); r = h.id
 	if r == "" and not walk:

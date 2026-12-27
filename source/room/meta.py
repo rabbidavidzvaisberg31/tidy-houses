@@ -58,6 +58,18 @@ ST['Longhouse']='gr_bas lo_sno canoe firwd lo_stl pl_wol'
 ST['Houseboat']='lh_ott lh_cof lh_che lh_war lh_bks lh_oar lh_sng lh_bnk lh_lan lh_chd lh_sco lh_shp lh_rng lh_whl lh_clk lh_por lh_knt lh_bel lh_bas lh_frg lh_tub lh_toi lh_shi lh_bot lh_rop lh_dor lh_anc lh_fen kayak canoe supbd cooler'
 ST['Fifties']=ST.get('Fifties','')+' car_classic drgas '+' '.join(x for x in 'sl_tub sl_van sl_dry sl_din sl_trs sl_crd sl_chr sl_sof sl_bar sl_bas sl_bs2 sl_snk sl_ckt sl_ovn sl_upr sl_hod sl_tv sl_prj sl_scn sl_tlm sl_trn sl_pld sl_bwl sl_rec dsofa dsof2 dlnch dstoo dlawn dcoff dside dtabl ddesk dnigh dcred ddres dtall dbedd dcone dtlam dpend dbull dclok drays dfrid drang dhifi dcofw recds'.split())
 ST['Yacht']='bo_eng bo_hel bo_chr bo_sof bo_bar bo_bed bo_sun bo_map bo_fnd bo_tnd bo_jet bo_vst sofa cofm odine ochair osofa osofa3 ocoff slounge hottub platf lh_rng lh_whl lh_clk lh_map kayak supbd'
+SEAT_G=' pswin mtben go_ben lo_adi bc_bnc bc_gch de_dck gr_icb gw_gbn pm_gbn no_bnc pr_gbn vn_gbn vn_arb bs_gbn ri_bch cg_lou tu_gbn sv_lwn ps_bch lh_ych hammk cp_hmk pk_ben swngs swng3 pr_hal sb_bch kchair lg_bnk pk_sp1 pk_sp2 pk_saw '
+def seat_(e):   # what a walker can do with it: 1 sit facing its front, 2 lie down, 3 sit facing its middle, 4 sit facing any way, 5 sit in it like a bath
+    i,n,g=e['id'],e['n'].lower(),e['g']
+    if i.endswith('_o') or i in('crib','gr_cra','bs_cra','ky_fol'):return 0
+    if i in('picnic','cp_din','sl_crd','pk_chs','th_cfr'):return 3
+    if i in('pbench','pstool','cches','st_stl'):return 4
+    if f' {i} ' in SEAT_G:return 1
+    if g=='Beds':return 2
+    if g=='Seating':return 4 if re.search(r'stool|pouf|ottoman|floor pillow',n) or i in('bench','dbench','lo_bnc','ubench','lf_bnc','tu_bnc','ky_bnc','mcuru','pm_ben') else 1
+    if i in('hottub','sv_htb') or g=='Bathroom' and re.search(r'\b(bathtub|bath|tub)$|^(tub|bath|bathtub)\b|tub (in|on|with)|bath (in|on|with)',n) and not re.search('mat|stool|stand|bathing',n):return 5
+    if g=='Bathroom' and re.search('toilet',n) and 'paper' not in n:return 1
+    return 0
 ST['Park']='picnic obench birdb bfeed lantp dmat'
 ST['Community garden']='raisedb plntb plntb2 potcl barro wcan rakel raked shovl hosrl beehv coop greeh pherb mherb'
 ST['Camping']='ct_camp lantn cooler th_tnt th_cfr th_mug kayak canoe picnic th_fen lo_cht pmat fsto'
@@ -117,6 +129,9 @@ def tag(K):
         if e['id'] in _MG:e['g']=_MG[e['id']]
         e['v']=made_of(e,_D) if e['id'][:3]!='mk_' else 'a' if e['mm']=='white' else 'w'
         if e['id'] in T0:e['t0']='='+T0[e['id']]
+        q=seat_(e)
+        if q:e['q']=q
+        else:e.pop('q',None)
         if 'refrigerator' in e['w'] and 'fridge' not in e['w']:e['w']+=' fridge'
         if e['g']=='Food' and 'food' not in e['w']:e['w']+=' food'
         if e.get('zs') and e['g']=='Rugs' and 'runner' not in e['w']:e['w']+=' rug carpet'+(' runner' if len(e['zs'])==5 else '')
