@@ -39,7 +39,7 @@ def planes(PL,wins,doors):
             else:W(w,m,a,b,lo,hi,at)
     for w,a,b,at in((2,2.84,X,ZF),(3,PZ,ZF,X)):W(w,3,a,b,GY,-.02,at)
 def outside(g,wins,doors,glass):
-    from church import fill
+    from arches import fill
     t=Trim(g,EXT,GY);B,bar=t.B,t.bar;SK='skin';ST_=g(EXT,'stain')
     GRN=(.22,.42,.20);GLD=(.85,.58,.16);AMB=(.80,.32,.10);CRM=(.92,.86,.68)
     def pane(w,a,b,lo,hi,at,k):   # one tall casement: a wooden sash, lead lines like tall grass, small squares of colored glass

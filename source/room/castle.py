@@ -2,7 +2,7 @@
 import numpy as np,make as K,vic
 from math import pi
 from ext import *
-from church import arcy,fill,hood,lancet,rod
+from arches import arcy,fill,hood,lancet,rod
 OAK=(.40,.28,.18);TIL=(.50,.36,.26);STO=(.55,.52,.46);G=0;EXT=16;WOOD='walnut';U=2.9;H0=5.6;H2=2.7;GY=-.45
 R=lambda i,n,x0,x1,z0,z1,fc,yaw,y=G,h=2.7:(i,n,x0,x1,z0,z1,fc,yaw,y,h)
 PLAN=dict(H=H0,tx=.085,u0=.73,hdri='je_gray_park',style='castle',ground=1,gy=GY,lot=[.1,-.8,11.4,10.6],path=[0,0,9.2],foot=[.15,-.9,8.9,7.6],rooms=[

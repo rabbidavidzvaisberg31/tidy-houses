@@ -2,7 +2,7 @@
 import numpy as np,make as K,vic
 from math import pi
 from ext import *
-from church import fill
+from arches import fill
 from glas import frus
 OAK=(.40,.28,.18);TIL=(.60,.56,.50);STO=(.46,.44,.40);G=0;EXT=15;WOOD='darkw';U=3.0;H1,H2=2.75,2.5;GY=-.45
 R=lambda i,n,x0,x1,z0,z1,fc,yaw,y=G,h=H1:(i,n,x0,x1,z0,z1,fc,yaw,y,h)

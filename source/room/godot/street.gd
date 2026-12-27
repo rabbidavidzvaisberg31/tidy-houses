@@ -633,7 +633,7 @@ func _process(dt):
 	if key != lastk:
 		lastk = key; var L = []
 		for h in H:
-			var p = M._v(h.lab); var f = not cam.is_position_behind(p); var q = cam.unproject_position(p) / M.px if f else Vector2(); L.append([h.id, roundf(q.x), roundf(q.y), int(f and not (grow and grow.on) and cam.position.distance_to(p) < (400.0 if pitch > 0.6 else 300.0 if h.id == "show" else 210.0))])
+			var p = M._v(h.lab); var f = not cam.is_position_behind(p); var sh = h.id == "show"; var q = cam.unproject_position(p) / M.px if f else Vector2(signf((cam.global_transform.affine_inverse() * p).x) * 9999.0, 300.0); L.append([h.id, roundf(q.x), roundf(q.y), int(f and not (grow and grow.on) and cam.position.distance_to(p) < (9999.0 if sh else 400.0 if pitch > 0.6 else 210.0))])
 		M.emit("labels", {"l": L})
 		if yd.sel: yd._where()
 		if yd.h != "": yd.clear_view(cam.position)

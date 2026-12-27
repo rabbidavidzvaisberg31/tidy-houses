@@ -1,4 +1,4 @@
-"""Made for the converted church (runs in kit2's namespace, after kit22): Gothic Revival oak, pointed arches, iron rings of candles, carved stone"""
+"""Gothic Revival (runs in kit2's namespace, after kit22): Gothic Revival oak, pointed arches, iron rings of candles, carved stone"""
 DOK=(.36,.22,.13);LST=(1.45,1.38,1.24);IR3=(.07,.068,.07);GFA=['#7a2436','#2f4468','#2f5d46','#8a6a2f','#4a3560','#6b6f75','#d9cfba'];GWD=['#ffffff','#c9a27a','#6b5140','#3a3230'];GPT=['#4a5a52','#33475c','#6b2f33','#e6dfcf','#3b3a3a','#7d7a5c']
 def gon(m,mat,pts,y0,y1,C=(1,1,1)):   # a flat shape with thickness, closed on both faces, the grain running true
     p=np.array(pts,float);n=len(p);a2=np.sum(p[:,0]*np.roll(p[:,1],-1)-np.roll(p[:,0],-1)*p[:,1]);p=p if a2<0 else p[::-1];c=p.mean(0);P=[];N=[];F=[];Q=[]
@@ -176,7 +176,7 @@ def gopin():   # a stone pinnacle for the garden
     for y in(.98,1.16,1.34):r=.13*(1.62-y)/.82;[S(m,'concr',.030,(a*r,y,b*r),C,n=9) for a in(-1,1) for b in(-1,1)]
     S(m,'concr',.045,(0,1.63,0),C,n=14);[S(m,'concr',.032,(.055*np.cos(a),1.60,.055*np.sin(a)),C,n=10) for a in np.arange(4)*pi/2];return m
 DG='Gothic'
-add12(DG,'Seating',[('go_pew','Oak pew','bench church long seat entry dining',gopew,GFA),('go_sof','Triple-arch settee','sofa couch carved revival living',gosof,GFA),('go_sof2','Double-arch settee','sofa loveseat couch carved revival living',O(gosof,w=1.25,n=2),GFA),('go_arm','Tall arch armchair','chair carved throne revival living',goarm,GFA),('go_din','Tracery dining chair','chair carved revival',godin,GFA)])
+add12(DG,'Seating',[('go_pew','Oak pew','bench long seat entry dining',gopew,GFA),('go_sof','Triple-arch settee','sofa couch carved revival living',gosof,GFA),('go_sof2','Double-arch settee','sofa loveseat couch carved revival living',O(gosof,w=1.25,n=2),GFA),('go_arm','Tall arch armchair','chair carved throne revival living',goarm,GFA),('go_din','Tracery dining chair','chair carved revival',godin,GFA)])
 add12(DG,'Tables',[('go_tab','Refectory table','dining long trestle oak revival',gotab,GWD),('go_cof','Carved chest table','coffee table oak revival living',gocof,GWD),('go_sid','Eight-sided side table','end table oak revival',goside,GWD),('go_nig','Arched night table','nightstand bedside oak revival bedroom',gonig,GWD),('go_lec','Reading stand with a book','lectern podium oak office study revival',golec,GWD)])
 add12(DG,'Storage',[('go_shl','Pointed-arch bookcase','shelves library oak revival study',goshl,GWD),('go_sbd','Carved sideboard','buffet cabinet oak revival dining living',gosid,GWD),('go_war','Carved wardrobe','armoire closet oak revival bedroom',gowar,GWD)])
 add12(DG,'Beds',[('go_bed','Arched oak bed','queen bedroom sleep tall headboard carved revival',gobed,GFA)])

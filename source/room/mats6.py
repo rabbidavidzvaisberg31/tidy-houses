@@ -1,4 +1,4 @@
-"""Cut stone in courses, for churches, schools and mills -> site/mats, mats.json, finishes.json, fin"""
+"""Cut stone in courses, for schools and mills -> site/mats, mats.json, finishes.json, fin"""
 import re
 src=open('mats4.py').read().split('n=8;f=(y*n)%1')[0].replace("NEW=['clap','fscale','shakes','rslate','rtile','wdamask','wvine','wregal','stucco']","NEW=['ashlar']");exec(src);g=np.random.RandomState(11)
 rows=[.0,.135,.25,.385,.50,.635,.75,.885,1.0];d=np.full((S,S),9.);tone=np.zeros((S,S));tilt=np.zeros((S,S))

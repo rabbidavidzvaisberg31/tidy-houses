@@ -2,7 +2,7 @@
 import numpy as np,make as K,vic
 from math import pi
 from ext import *
-from church import fill
+from arches import fill
 SLB=(.60,.53,.44);TIL=(.60,.52,.44);STO=(.60,.54,.45);G=0;EXT=18;U=3.8;H1,H2=3.4,3.2;GY=-.30
 R=lambda i,n,x0,x1,z0,z1,fc,yaw,y=G,h=H1:(i,n,x0,x1,z0,z1,fc,yaw,y,h)
 A,B_,ZB_,ZF_=-6.3,6.3,-7.6,7.0;CL,CR,CB,CF=-2.9,2.9,-2.7,3.46;GAL=-1.4;SX0,SX1,SZ1,NT=1.86,2.86,3.2,19
@@ -140,7 +140,7 @@ def outside(g,wins,doors,glass):
     y=U+.42
     for w,at,a,b in((2,ZF,XU+.1,X-.1),(3,X,CB+.2,ZF-.2),(1,CR,GAL+.3,CF-.2),(0,ZF_,XU+.2,B_-.1),(1,B_,CB+.2,ZF_-.2),(3,XU,GAL+.2,CF-.1)):pipes(w,at,a,b,y)
     # low domes over the vaults
-    def dome(x,z_,rx,rz,h=.55,y=RY):
+    def dome(x,z_,rx,rz,h=.88,y=RY):
         n=20;P=[];k=7
         for i in range(k+1):
             a=pi/2*i/k;P+=[(x+rx*np.cos(a)*np.cos(q),y+h*np.sin(a),z_+rz*np.cos(a)*np.sin(q)) for q in np.arange(n)*2*pi/n]
@@ -203,7 +203,7 @@ def inside(put,g,RMS,OUT,Y0,HH,cuts):
                         F+=[[k,k+1,k+2],[k,k+2,k+3]] if (u<n/2)==(v<n/2) else [[k,k+1,k+3],[k+1,k+2,k+3]]
                 V=np.array(V);F=np.array(F);T=V[F].reshape(-1,3);N=np.cross(T[1::3]-T[0::3],T[2::3]-T[0::3]);fl=N[:,1]>0;I=np.arange(len(T)).reshape(-1,3);I[fl]=I[fl][:,::-1];N[fl]*=-1;N/=np.linalg.norm(N,axis=1,keepdims=True)+1e-9
                 N=smooth(T,np.repeat(N,3,0));m.add('plast',T,I,np.zeros((len(T),2)),(1,1,1),N)
-        rb=g((r,4),'limest')
+        rb=lambda w,r=r:g((r,w),'limest')   # the feet of a band belong to the wall they stand on, and go when it does
         for i in range(1,nx):rib(rb,True,x0+(x1-x0)*i/nx,z0,z1,y,sp,cr)
         for j in range(1,nz):rib(rb,False,z0+(z1-z0)*j/nz,x0,x1,y,sp,cr)
     for a_,b_,p,q_,hh in PLAN['doors']:   # round heads in the openings that have no door
@@ -217,10 +217,19 @@ def smooth(T,N,lim=.80):   # one normal for the corners that share a spot, unles
 def rib(m,al,at,a,b,y,sp,cr,E=2.3):   # a flat stone band under the vault between two bays
     c=(a+b)/2;r=(b-a)/2;n=16;t=np.sin(np.linspace(-pi/2,pi/2,n+1));f=lambda u:y+sp+(cr-sp)*(1-abs(u)**E)**(1/E)
     p=[(c+r*u,f(u)-.03) for u in t]
+    M_=m;W_=(0,2) if al else (1,3)
     for (u,v),(u2,v2) in zip(p,p[1:]):
+        k=((u+u2)/2-c)/r;m=M_(W_[int(k>0)] if abs(k)>.55 else 4)
         L=np.hypot(u2-u,v2-v);an=np.arctan2(v2-v,u2-u);o=((u+u2)/2,(v+v2)/2)
         if al:vic.bx(m,'limest',.26,.05,L+.02,(at,o[1],o[0]),rx=-an)
         else:vic.bx(m,'limest',L+.02,.05,.26,(o[0],o[1],at),rz=an)
     for u in(a,b):   # a small stone the band rests on
-        e=.05 if u==a else -.05;vic.bx(m,'limest',*((.32,.14,.10) if al else (.10,.14,.32)),((at,y+sp-.05,u+e) if al else (u+e,y+sp-.05,at)))
-REG=dict(n='Jerusalem stone courtyard house',model='Small model of a Jerusalem stone house',style='Jerusalem courtyard',look='riad',after='riad')
+        e=.05 if u==a else -.05;vic.bx(M_(W_[int(u!=a)]),'limest',*((.32,.14,.10) if al else (.10,.14,.32)),((at,y+sp-.05,u+e) if al else (u+e,y+sp-.05,at)))
+REG=dict(n='Jerusalem courtyard house',model='Small model of a Jerusalem stone house',style='Jerusalem courtyard',look=10,after='riad',heat='rad()',tp="[('bt_wood',None)]",ent=['entry',0,6.1,0],
+ note='Old stone houses in Jerusalem gather their rooms round a small open court. Long roof beams were hard to come by, so masons covered each room with a vault of stone, and the tops of the vaults show on the flat roof as low domes. Rain from the roof ran down to a cistern under the court, and a bucket brought it up again.',
+ hs=dict(sky='sky2',yr=1870,sz='Large',d='A family house in the manner of the Old City of Jerusalem: thick walls of golden limestone, a vault over every room, a quiet court with a cistern, an outside stair up to a gallery, a screened window box over the street and a roof terrace.'),
+ lot="""n='Jerusalem courtyard house',D=18.8,gy=.30,dx=9.4,px=0,front=(0,8.75),drive=(-1.5,1.4),ground='desert',yard='jer',lab=10.6,letter='mblue',
+  body=[(-6.44,6.44,-7.74,7.14)],flat=[(-1.5,1.5,7.1,8.13)],step=[(-1.15,1.15,8.1,8.45,-.02,-.30)],low=[],
+  path=[(0,8.4),(0,7.6)],back=[],wstep=[(-1.55,1.55,7.1,8.55)],edge=[(-6.46,6.46,-7.76,7.16),(-1.55,1.55,7.1,8.2)],
+  lamps=[(-1.62,7.45,2.3,.6),(1.62,7.45,2.3,.6)],park=[],court=(-6.2,6.4,-13.4,-8.7)""",
+ yard="('binga',7.0,-5.4,P/2),('binre',7.0,-4.6,P/2),('binco',7.0,-3.8,P/2),('gmetr',6.7,-1.0,P/2),('acout',7.05,-7.1,P/2)")

@@ -62,7 +62,7 @@ for q in(-1,1):
 wpane(2,-1.05,1.05,2.65,HT,2,'clearp')
 P=np.array([[-3.6,HT+.65,4.05],[3.6,HT+.65,4.05],[3.6,HT+1.75,4.05],[-3.6,HT+1.75,4.05]]);verts('sign',P,[[0,0,1]]*4,[[0,1,2],[0,2,3]])
 # a scale model of every house, each on its own low stand, as wide as a person is tall: walk round them, look over the roofs
-SHOPH=['beach','vic','craft','villa','spanish','swah','finca','palaf','castle','paris','tudor','lhouse','kyoto','barca','lodge','chalet','prair','greek','glas','ranch','riad','school','vien','treeh','brown','factory','deco','bauh','sovi','bunkr','prk','grdn','tent','camper','van','hbot','yach','pomo','eigh','splt','shot','seven','cargo','tiny','longh','mobil']
+SHOPH=['beach','vic','craft','villa','spanish','swah','finca','palaf','castle','paris','tudor','lhouse','kyoto','barca','lodge','chalet','prair','greek','glas','ranch','riad','jer','school','vien','treeh','brown','factory','deco','bauh','sovi','bunkr','prk','grdn','tent','camper','van','hbot','yach','pomo','eigh','splt','shot','seven','cargo','tiny','mobil']
 STANDS=[(q*(3.7+4.4*i),z) for z in[-1.7-4.3*k for k in range(8)] for i in range(4) for q in(-1,1)];MSC=3.6   # room for 64
 MODELS=[]
 def show_(id,x,z,y,s=1,a=0,t=None):p=loc((x,y,z));MODELS.append([id,[round(float(v),3) for v in p],round(float(H['show'][2]*pi/180+a),4),t,0,s])

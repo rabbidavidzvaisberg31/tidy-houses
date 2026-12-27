@@ -350,9 +350,9 @@ add12(DN,'Kitchen',[('no_sin','Iron sink with a skirt','kitchen basin faucet dra
 add12(DN,'Kitchen',[('no_upr','Glass-door wall cabinet','upper dishes',noupr,PT2)],'w')
 add12(DN,'Bathroom',[('no_cft','Claw-foot tub with a curtain rail','bath bathtub shower brass',notubb,PT2)])
 add12(DN,'Food',[('no_gum','Pot of gumbo','soup stew okra shrimp sausage dinner',nogum,PT2),('no_beg','Sugared fritters and coffee','beignets donut breakfast cafe',nobeg),('no_kng','Ring cake with colored sugar','king cake mardi gras party dessert',nokng),('no_crw','Basket of crawfish and corn','seafood boil dinner',nocrw)])
-add12(DN,'Little things',[('no_mag','Magnolias in a jar','flowers vase bouquet white',nomag),('no_par','Parade umbrella','parasol fringe second line stand',nopar)])
+add12(DN,'Little things',[('no_mag','Magnolias in a jar','flowers vase bouquet white',nomag)])
 add12(DN,'Plants',[('no_frn','Fern in a hanging basket','porch plant green',nofrn)],'c')
-add12(DN,'Garden',[('no_btl','Bottle tree','yard art glass blue folk',nobtl),('no_bnc','Iron lace bench','garden porch seat scroll',nobnc,['#3a3a3a','#f2efe6','#5f9a98','#3f5a4a'])])
+add12(DN,'Garden',[('no_bnc','Iron lace bench','garden porch seat scroll',nobnc,['#3a3a3a','#f2efe6','#5f9a98','#3f5a4a'])])
 add12(DN,'Outdoor lights',[('no_lmp','Gas lamp post','street lantern copper walk',nolmp)])
 _h=[('linen','set arm'),('oak','nst pie wdr drs bks ibx hok'),('enamel','acc drm rok ktb cof trk med fir htr shl bs1 bs2 upr cft gum bnc'),('gloss','bed bd2'),('ceramic','tbl'),('cotton','sin')]
 for _m,_l in _h:KM32.update({'no_'+i:_m for i in _l.split()})

@@ -183,7 +183,7 @@ _k='swahili lamu zanzibar kenya tanzania africa coast'
 _s='Swahili coast'
 add12(_s,'Storage',[('sw_nic','Wall of plaster niches','shelves display lime alcoves '+_k,sw_nic,['#ffffff','#e8d8c0','#cfdcd8']),('sw_chs','Chest with brass studs','trunk teak coffer drawers '+_k,sw_chs)])
 add12(_s,'Beds',[('sw_bed','Tall carved bed with a cotton canopy','queen four poster turned '+_k,sw_bed),('sw_bd2','Low bed of plaited cord','twin single daybed rope turned legs '+_k,sw_bd2)])
-add12(_s,'Seating',[('sw_chr','Chair of honor with a footrest','armchair throne ebony cord inlay '+_k,sw_chr),('sw_bar','White stone porch bench','plaster veranda seat '+_k,sw_bar)])
+add12(_s,'Seating',[('sw_bar','White stone porch bench','plaster veranda seat '+_k,sw_bar)])
 add12(_s,'Kitchen',[('sw_cof','Brass coffee pot over coals, with cups','serving hospitality '+_k,sw_cof),('sw_gra','Folding stool for grating coconut','grater tool '+_k,sw_gra),('sw_jar','Clay water jar on a stand','pot dipper cool '+_k,sw_jar)])
 add12(_s,'Food',[('sw_spi','Tray of spices','cloves cinnamon turmeric cardamom '+_k,sw_spi)])
 add12(_s,'Little things',[('sw_dho','Model of a sailing dhow','boat ship lateen sail '+_k,sw_dho),('sw_bao','Bao board with seeds','mancala board game strategy '+_k,sw_bao),('sw_kan','Printed cotton cloths on a rail','fabric textile stand '+_k,sw_kan)])

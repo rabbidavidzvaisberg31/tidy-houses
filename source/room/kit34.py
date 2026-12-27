@@ -274,12 +274,12 @@ add12(DN,'Storage',[('ky_byo','Gold folding screen with a pine','room divider si
 add12(DN,'Bathroom',[('ky_tub','Deep cypress soaking tub','bath bathtub wood ofuro japanese',kytub),('ky_wst','Cedar washstand with a green bowl','sink vanity basin',kywst),('ky_stb','Bath stool and bucket','wash wood cypress japanese',kystb)])
 add12(DN,'Kitchen',[('ky_sin','Stone trough sink','kitchen basin cedar faucet',kysin),('ky_bs1','Cedar base cabinet with slatted doors','lower counter stone',kybas),('ky_bs2','Cedar base cabinet with drawers','lower counter stone',lambda:kybas(1)),('ky_isl','Cedar work table','island kitchen',kyisl,WD4)])
 add12(DN,'Kitchen',[('ky_upr','Wall cabinet with lattice doors','upper dishes cedar',kyupr)],'w')
-add12(DN,'Little things',[('ky_tea','Tea tray with an iron pot','teapot cups lacquer japanese',kytea),('ky_ket','Iron kettle','tetsubin tea water japanese',kyket),('ky_vas','Plum branch in a bamboo vase','flowers blossom ikebana',kyvas),('ky_dol','Two turned wooden dolls','kokeshi toy japanese',kydol),('ky_umb','Open paper umbrella','parasol wagasa japanese',kyumb,FB4),('ky_san','Wooden sandals','geta shoes japanese',kysan),('ky_box','Stacked lacquer boxes','food picnic jubako japanese',kybox)])
+add12(DN,'Little things',[('ky_tea','Tea tray with an iron pot','teapot cups lacquer japanese',kytea),('ky_ket','Iron kettle','tetsubin tea water japanese',kyket),('ky_vas','Plum branch in a bamboo vase','flowers blossom ikebana',kyvas),('ky_umb','Open paper umbrella','parasol wagasa japanese',kyumb,FB4),('ky_san','Wooden sandals','geta shoes japanese',kysan),('ky_box','Stacked lacquer boxes','food picnic jubako japanese',kybox)])
 add12(DN,'Music',[('ky_zit','Long zither','koto strings instrument japanese',kykot2)])
 add12(DN,'Plants',[('ky_bon','Little trained pine in a tray','bonsai tree pot japanese',kybon)])
 add12(DN,'Garden',[('ky_wat','Stone basin with a bamboo spout','water fountain garden tsukubai',kywat),('ky_bri','Small arched bridge','red garden pond',kybri),('ky_fen','Bamboo screen fence panel','garden privacy tied',kyfen),('ky_bmb','Bamboo in a stone trough','plant tall privacy screen',kybmb)])
 add12(DN,'Garden',[('ky_bel','Glass wind bell','chime summer furin japanese hanging',kybel)],'c')
-add12(DN,'Outdoor lights',[('ky_lan','Stone lantern','garden light toro japanese',kylan)])
+pass
 for s_,n_,w_ in(('sho','Sliding paper door','shoji lattice japanese'),('plm','Sliding door with a plum branch','fusuma painted paper japanese')):
     for j_,x_ in enumerate(('','w','q')):
         for o_ in(0,1):KIT2.append(('dr'+s_+x_+('_o' if o_ else ''),n_ if not(j_ or o_) else '',w_+' doorway door' if not(j_ or o_) else '','d','Doors',OO(kydor,j_,bool(o_),s_),None))

@@ -121,7 +121,7 @@ def sb_dom():   # climbing dome of bent pipes in many colors
     for i in range(8):a=i*pi/4;T(m,'gloss',[(R_*np.cos(a)*np.cos(t),R_*np.sin(t),R_*np.sin(a)*np.cos(t)) for t in np.linspace(0,pi/2,9)],.020,8,C[i%4],k=1)
     for k,t in enumerate((.30,.62,.96,1.27)):r=R_*np.cos(t);T(m,'gloss',[(r*np.cos(a),R_*np.sin(t),r*np.sin(a)) for a in np.linspace(0,2*pi,17)],.018,8,C[(k+1)%4],k=1)
     return m
-_k='soviet russian 1960s 1970s retro small apartment';_s='Soviet panel house'
+_k='soviet russian 1960s 1970s retro small apartment';_s='Panel apartment'
 add12(_s,'Storage',[('sb_wal','Glossy wall unit with crystal glasses','cabinet bookcase stenka living '+_k,sb_wal)])
 add12(_s,'Wall art',[('sb_crp','Carpet to hang on the wall','rug tapestry warm '+_k,sb_crp)],'w')
 add12(_s,'Rugs',[('sb_run','Red carpet with a medallion','rug ornament '+_k,sb_run)])

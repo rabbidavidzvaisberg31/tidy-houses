@@ -83,7 +83,7 @@ def inside(put,g,RMS,OUT,Y0,HH,cuts):
             for p,k in sorted(cuts.get((r,w),[]))+[(hi,hi)]:
                 if p-x>.02:put(r,w,p-x,.055,.014,(x+p)/2,.0275,.007)
                 x=k
-REG=dict(n='Panel apartment house',model='Soviet panel apartment house',style='Soviet panel house',look=2,after='bauh',heat='rad()',tp="[('bt_hold',None)]",ent=['stair',-.55,3.9,0],
+REG=dict(n='Panel apartment house',model='Soviet panel apartment house',style='Panel apartment',look=2,after='bauh',heat='rad()',tp="[('bt_hold',None)]",ent=['stair',-.55,3.9,0],
  note='From the late 1950s, factories in the Soviet Union cast whole walls of concrete, and cranes stacked them into five-story houses with no elevator. The apartments were small and plain, but for millions of families they were the first home of their own after years in shared ones.',
  hs=dict(sky='sky2',yr=1962,sz='Large',d='One entrance of a panel house, three floors high instead of the usual five. Each floor shows another decade: a one-room apartment of the 1960s, two neighbors in the 1970s, and a bigger family home of the 1980s. Tiny kitchens, a glass-front wall unit, a carpet on the wall and jars of pickles on the balcony.'),
  lot="""n='Panel apartment house',D=17.6,gy=.45,dx=9.4,px=0.0,front=(0.0,7.0),drive=(-.5,1.5),ground='lawn',yard='sovi',lab=11.4,letter='mblue',

@@ -43,11 +43,8 @@ s_danc=('Believed to be from the Sèvres factory, France, about 1900 · Porcelai
 s_garf=('Attributed to John Quincy Adams Ward, about 1883 to 1887 · Bronze','','James Garfield was the 20th president of the United States. He was shot after only four months in office and died that September, in 1881. This small bronze goes with the full-size statue by the Capitol in Washington.',SI),
 s_mask=('Clark Mills, 1865; this cast about 1917 · Plaster','','This is Abraham Lincoln’s real face. The sculptor covered it in wet plaster on February 11, 1865, two months before Lincoln was killed. You can see how much the war had aged him.',SI),
 s_teddy=('Sally James Farnham, 1906 · Bronze','','Theodore Roosevelt, the 26th president. The artist had no art training. She started modeling clay to pass the time in a hospital bed, and became one of the best-known sculptors in America.',SI),
-s_budd=('China, about 1,450 years old · Limestone','','Look at his robe: it is covered in tiny carved scenes of the Buddhist universe, from the heavens at the top to the hells at the bottom. The carving is so shallow that scholars used this 3D scan to read it.','Freer Gallery of Art, Smithsonian'),
-s_guan=('China, about 3,000 years old · Bronze','','A pitcher for pouring wine at ceremonies. The whole thing is made of animals: see how many you can find.','Freer Gallery of Art, Smithsonian'),
 s_kylx=('Greece, about 800 BCE · Painted clay','','A drinking cup about 2,800 years old. The neat rings and zigzags are the style Greek potters used before they began to paint people and gods on their pots.',SI),
 s_jug=('Thomas Commeraw, New York, about 1797 to 1819 · Stoneware','','For two hundred years people assumed Commeraw was white. Then a researcher found he was a free Black businessman with his own pottery in Manhattan. He stamped his name on his jars, and they are prized today.',SI),
-s_colo=('Maker unknown, Cooper River, South Carolina, 1700s · Clay','','Pots like this were shaped by hand and fired in open fires, many by enslaved African people who cooked and ate from them. The makers’ names were not written down. The pots are one of the ways we know about their lives.',SI),
 s_mamm=('A model of the real skeleton','','Mammoths lived at the same time as people, who hunted them and painted them on cave walls. The last few survived on an Arctic island until about 4,000 years ago, after the great pyramids were built.',SI),
 s_mamb=('The real skeleton, full size','','Mammoths lived at the same time as people, who hunted them and painted them on cave walls. The last few survived on an Arctic island until about 4,000 years ago, after the great pyramids were built.',SI),
 s_tric=('A model of the real skeleton','','Triceratops lived about 66 million years ago, at the very end of the age of dinosaurs. The Smithsonian was the first museum in the world to put a whole one on display, in 1905.',SI),
@@ -106,7 +103,7 @@ O={'grcl':CLK,'vcloc':CLK,'mclok':CLK,'piano':PIA,'grandp':PIA,'babyg':PIA,'parl
 'gothb':'','ferns':'Victorians were so crazy about ferns that there is a word for it: pteridomania, or fern fever. People went on fern hunts, and put ferns on everything from teacups to gravestones.',
 'vsett':'Rosewood does not come from rose bushes. It is a dark tropical wood that smells like roses when it is cut.',
 'gasol':'Before electric light, pipes in the walls carried gas to lamps like this one. Someone went round every evening with a flame to light them.',
-'frcha':'Chairs like this, with a leather seat and brass nails, were made for Spanish monasteries, and the style came to the Americas with the missions.',
+'frcha':'Chairs like this, with a leather seat and brass nails, were made for Spanish monasteries.',
 'oljar':'In ancient times jars like this carried olive oil and wine all around the Mediterranean. In Rome there is a hill about 115 feet high made entirely of broken ones.',
 'surfb':'Surfing comes from Polynesia and was a favorite sport of Hawaiian chiefs. Their boards were carved from one piece of wood, and some were over 15 feet long.',
 'hammk':'Hammocks were invented in the Americas, and Columbus’s crew saw them in 1492. Sailors loved the idea and slept in them for the next 400 years.',
@@ -188,7 +185,6 @@ no_tru='Early jazz grew up in New Orleans around 1900, out of brass bands that p
 no_wsh='In zydeco music from Louisiana the washboard became an instrument. Players wear a metal one like a vest and scrape it with spoons or bottle openers.',
 no_pie='Before refrigerators, pies and bread were kept in a safe like this. The holes punched in the tin let air in and kept flies out.',
 no_ibx='An icebox had no motor. A block of ice sat in one compartment, and the iceman brought a new one every few days.',
-no_btl='Bottle trees are an old folk tradition of the American South, often traced to Africa. The story goes that blue glass catches bad spirits before they reach the house.',
 no_kng='King cake is eaten in New Orleans from January 6 until Mardi Gras. Purple, green and gold are the colors of the season.',
 no_beg='Square fritters called beignets came to Louisiana with French cooks. The coffee is often mixed with roasted chicory root and hot milk.',
 no_bed='The net kept mosquitoes away on hot nights with the windows open. Before 1900 nobody knew for certain that mosquitoes carried yellow fever.',
@@ -219,7 +215,6 @@ ky_fut='In the morning the bedding is folded and put away in a closet. The same 
 ky_jiz='The wooden fish is the brake: tilt it and the hook slides up or down. A fish stands for water, a wish to keep the house safe from fire.',
 ky_kot='People in Japan have warmed their legs under a quilt and a low table for hundreds of years. At first the heat came from charcoal.',
 ky_byo='Folding screens were made to stop drafts. Gold leaf also caught what little daylight reached the back of a deep, dark room.',
-ky_dol='Dolls like these come from hot-spring villages in northern Japan. Woodturners made them for visitors to take home.',
 ky_zit='It has thirteen strings, and each one rests on its own small bridge. The player tunes it by sliding the bridges.',
 ky_bel='People say that the sound of a wind bell makes a hot summer room feel cooler.',
 vn_caf='Beech rods were softened in steam and bent around iron molds. A chair came in a few parts and a handful of screws, so three dozen of them could travel in one crate.',
@@ -242,13 +237,12 @@ mod_villa='Thick walls, small windows and clay roof tiles keep a house by the Me
 mod_beach='Once steel and concrete could carry the weight of a roof, walls no longer had to. That is why modern houses can be mostly glass.',
 mod_ranch='After 1945 the long, low ranch became one of the most popular kinds of new house in America.',
 mod_tiny='Many tiny houses are built on a trailer, so that they can be moved and often count as a vehicle instead of a building.',
-mod_church='A pointed arch sends weight down more steeply than a round one. That let Gothic builders make thinner walls and taller windows.',
 mod_lodge='The corners of a log house need no nails. Notches cut in the logs lock them together.',
 mod_school='The bell on the roof told the whole neighborhood that school was about to begin.',
 mod_factory='Old factories have rows of tall windows because daylight cost nothing and lamps were dim. That same light is why people like to live in them now.',
 mod_barca='Around 1906, builders in Barcelona began hanging stone fronts on a hidden frame, so that walls could curve like waves.',
 mod_deco='In the 1930s designers borrowed the round corners and speed stripes of ships and fast trains for houses that would never move.',
-mod_greek='In the 1830s Americans admired ancient Athens, where democracy began, and built houses that look like temples. The great columns are often hollow wood.',
+mod_greek='In the 1830s Americans admired ancient Athens and built houses that look like temples. The great columns are often hollow wood.',
 mod_glas='The stair-like edges of the gables are called crow steps. Scottish builders have used them for hundreds of years.',
 mod_pomo='In the 1980s architects brought back arches and columns, but as a joke: too big, too flat, and in candy colors.',
 mod_shot='The rooms stand in a row with no hall, so a breeze can blow straight from the front door to the back.',
@@ -263,7 +257,6 @@ mod_swah='Towns such as Lamu, on the coast of Kenya, are built of coral cut from
 mod_bauh='The Bauhaus was an art school in Germany from 1919 to 1933. Its teachers wanted plain, useful, well-made things that factories could turn out for everyone. Many homes, schools and chairs still follow its ideas.',
 mod_eigh='In the 1980s builders put the garage in front, because a family needed room for two cars and narrow lots cost less. Some people called the result a snout house.',
 mod_mobil='A mobile home is built in a factory and towed to its lot. Around 1970 about one in every three new single homes in the United States was one, and many families have added porches and rooms to theirs ever since.',
-mod_longh='The Haudenosaunee, a confederacy of nations around the lower Great Lakes, take their name from this building: it is often translated as People of the Longhouse. Related families, joined through their mothers, lived along the two sides and shared the fires down the middle.',
 mod_sovi='From the late 1950s, factories in the Soviet Union cast whole walls of concrete, and cranes stacked them into five-story houses with no elevator. The apartments were small and plain, but for millions of families they were the first home of their own after years in shared ones.',
 mod_bunkr='A few meters down, the earth keeps almost the same temperature all year, cool in summer and mild in winter. People have used that for thousands of years, in cave homes from Cappadocia to southern Tunisia.',
 mod_hbot='People have lived on boats for thousands of years, on the rivers of China, the canals of Amsterdam and the lakes of Kashmir. In the 1960s and 70s builders in California and Seattle put whole wooden houses on old barges.',
@@ -274,6 +267,7 @@ mod_van='In 1951 a German company began fitting vans with a bed, a table and cup
 mod_splt='A split-level fits a big house on a small lot by stacking the bedrooms over the garage. The price is stairs: in this house you are always half a flight away from where you want to be.',
 mod_prk='In 1847 the people of Birkenhead, England, opened a large park laid out with public money and free to everyone. A visitor from America, Frederick Law Olmsted, saw it in 1850 and was amazed that the poorest had the same right to it as anyone else. Eight years later he and Calvert Vaux won the contest to design Central Park.',
 mod_grdn='In the 1970s much of New York’s Lower East Side was rubble. In 1973 Liz Christy and her neighbors cleared an empty lot, brought in good soil and planted sixty raised beds. The city rented it to them for a dollar a month. It is still there, and it helped start hundreds of community gardens.',
+mod_jer='Old stone houses in Jerusalem gather their rooms round a small open court. Long roof beams were hard to come by, so masons covered each room with a vault of stone, and the tops of the vaults show on the flat roof as low domes. Rain from the roof ran down to a cistern under the court, and a bucket brought it up again.',
 mod_lhouse='Families lived at lighthouses for years at a time. The keeper lit the lamp every evening, climbed up at night to trim the wicks and wind the clockwork, and polished the glass each morning. In thick weather someone had to ring a bell by hand.',
 lh_len='A lens like this is really hundreds of glass prisms, each bending the light the same way. The first one was lit in France in 1823. With it, a lamp no brighter than a few candles’ worth of flame could be seen many miles out at sea.',
 lh_log='Keepers had to write in the logbook every day: the weather, the ships that passed, the oil they burned and anything that broke.',
@@ -402,7 +396,7 @@ def build(met):
     M={x['Object ID']:x for x in json.load(open(met))};R={}
     for a in ART:
         if a[1][:2]=='jv':continue
-        d=M.get(a[1],{});w=', '.join(x for x in(ACC.get(a[3],a[3]),(d.get('Object Date') or '')) if x);m=(d.get('Medium') or '').split(';')[0]
+        d=M.get(a[1],{});w=', '.join(x for x in(ACC.get(a[3],a[3]),(d.get('Object Date') or '')) if x);m=(d.get('Medium') or '').split(';')[0].replace('canvasPainting','canvas')
         R['a_'+a[0]]=[w+(' · '+m if m else ''),P[a[0]],MET,a[1]]
     for k,(b,t) in JV.items():R[k]=[b,t,'Used with the artist’s permission']
     for k,(b,_,t,src) in S.items():R[k]=[b,t,src]

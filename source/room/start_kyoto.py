@@ -9,14 +9,14 @@ def on(h,lx,ly,lz,id,yaw=0,t=None):
 N,W,D,E=0,90,180,-90
 C0=kyoto.H1;C1=U+kyoto.H2;IN='#35466b';RD='#8a3b36';OL='#6f7a4c';OC='#c2a15a';PL='#5a4a63';CR='#d8cdb4'
 # entry
-g=a('ky_get',4.0,4.55,yaw=E);on(g,-.25,.92,0,'ky_vas');on(g,.28,.92,0,'ky_dol');a('ky_hok',4.2,5.80,1.45,E,wl=3);a('ky_san',3.75,5.75,yaw=E);a('sneak',2.35,3.20,yaw=30) if 0 else None;a('ky_umb',2.56,5.75,yaw=60,t=RD);a('ky_stl',2.35,5.52) if 0 else None;a('ky_bul',3.05,4.7,C0);a('ky_san',2.55,3.32,yaw=8) if 0 else None
+g=a('ky_get',4.0,4.55,yaw=E);on(g,-.25,.92,0,'ky_vas');on(g,.28,.92,0,'books2');a('ky_hok',4.2,5.80,1.45,E,wl=3);a('ky_san',3.75,5.75,yaw=E);a('sneak',2.35,3.20,yaw=30) if 0 else None;a('ky_umb',2.56,5.75,yaw=60,t=RD);a('ky_stl',2.35,5.52) if 0 else None;a('ky_bul',3.05,4.7,C0);a('ky_san',2.55,3.32,yaw=8) if 0 else None
 # front room: tea and music
 t=a('ky_low',-1.35,4.55);on(t,-.12,.33,0,'ky_tea');on(t,.40,.33,.12,'ky_box') if 0 else None;[a('ky_zab',-1.35+x,4.55+z,yaw=r,t=IN) for x,z,r in((-.32,-.72,0),(.32,-.72,0),(-.32,.72,180),(.32,.72,180))];a('ky_zit',-2.35,6.02);a('ky_zab',-2.35,5.62,yaw=D,t=RD) if 0 else None
 a('ky_dis',1.60,5.80,yaw=E);k=len(L);on(k,-.25,.44,0,'ky_ket');on(k,.28,.68,0,'ky_box');on(k,0,1.10,0,'ky_bon');a('ky_scr',1.22,2.92,.55,wl=0);a('ky_vas',1.22,3.12);a('ky_hib',-3.72,3.38,t='#5f7a5c');a('ky_rnd',-1.35,4.55,C0);a('ky_and',.95,3.25) if 0 else a('ky_and',-3.85,6.05)
 # mat room by the garden: the heated table
-k=a('ky_kot',-1.45,1.25,t=RD);on(k,.10,.37,.05,'teas1');on(k,-.18,.37,-.10,'booken');[a('ky_zai',-1.45+x,1.25+z,yaw=r,t=IN) for x,z,r in((0,-.98,0),(.98,0,E),(0,.98,180))];n=a('ky_tan',1.18,2.56,yaw=D);on(n,-.22,1.06,0,'ky_vas') if 0 else on(n,-.22,1.06,0,'ky_tbl');on(n,.20,1.06,0,'ky_dol');a('ky_clk',.05,2.8,1.45,D,wl=2) if 0 else a('ky_clk',1.78,-.22,1.45,E,wl=3);a('ky_pen',-1.45,1.25,C0);b=a('ky_boo',-3.98,-.10,yaw=W) if 0 else None;a('ky_flo',-3.90,2.52);a('ky_bon',1.5,-.35) if 0 else None
+k=a('ky_kot',-1.45,1.25,t=RD);on(k,.10,.37,.05,'teas1');on(k,-.18,.37,-.10,'booken');[a('ky_zai',-1.45+x,1.25+z,yaw=r,t=IN) for x,z,r in((0,-.98,0),(.98,0,E),(0,.98,180))];n=a('ky_tan',1.18,2.56,yaw=D);on(n,-.22,1.06,0,'ky_vas') if 0 else on(n,-.22,1.06,0,'ky_tbl');on(n,.20,1.06,0,'books2');a('ky_clk',.05,2.8,1.45,D,wl=2) if 0 else a('ky_clk',1.78,-.22,1.45,E,wl=3);a('ky_pen',-1.45,1.25,C0);b=a('ky_boo',-3.98,-.10,yaw=W) if 0 else None;a('ky_flo',-3.90,2.52);a('ky_bon',1.5,-.35) if 0 else None
 # hall along the court
-s=a('ky_stp',3.98,-2.52,yaw=E);on(s,-.68,.33,0,'ky_ket') if 0 else on(s,-.34,.66,0,'ky_dol');on(s,0,.98,0,'ky_vas') if 0 else None;a('ky_bul',2.6,-2.3,C0);a('ky_bul',2.55,1.0,C0);a('ky_cur',2.65,-3.62,1.50,wl=0,t=IN) if 0 else a('ky_cur',2.65,-3.74,1.50,D,wl=2,t=IN);a('rugwv5',2.55,-1.0,yaw=W)
+s=a('ky_stp',3.98,-2.52,yaw=E);on(s,-.68,.33,0,'ky_ket') if 0 else on(s,-.34,.66,0,'books2');on(s,0,.98,0,'ky_vas') if 0 else None;a('ky_bul',2.6,-2.3,C0);a('ky_bul',2.55,1.0,C0);a('ky_cur',2.65,-3.62,1.50,wl=0,t=IN) if 0 else a('ky_cur',2.65,-3.74,1.50,D,wl=2,t=IN);a('rugwv5',2.55,-1.0,yaw=W)
 # hearth room
 a('ky_iro',-2.05,-5.45);a('ky_jiz',-2.05,-5.45,C0);[a('ky_zab',-2.05+x,-5.45+z,yaw=r,t=OC) for x,z,r in((0,-.90,0),(-.90,0,W),(.90,0,E),(0,.90,180))];m=a('ky_miz',-3.32,-6.96);on(m,0,1.63,0,'basket');a('ky_sc2',-2.05,-7.2,.55,wl=0);a('ky_bon',-2.05,-7.0) if 0 else a('ky_hib',-.32,-4.10,t='#8a4a34') if 0 else None;a('ky_and',-.20,-4.05);a('ky_sco',-.15,-7.2,1.45,wl=0) if 0 else a('ky_sco',-3.96+.0,-3.74,1.45,D,wl=2) if 0 else None
 # kitchen
@@ -39,12 +39,12 @@ a('ky_byo',-.75,2.60,yaw=D);a('ky_fut',-.75,1.34,yaw=D,t=IN);[a('ky_and',-.75+q*
 # bedding closet
 [a('ky_fol',-3.82,z,yaw=W,t=t_) for z,t_ in((5.86,IN),(3.42 if 0 else 4.80,OL))];a('ky_bul',-3.55,4.6,C1);a('ky_hok',-2.9,5.0,1.5,E,wl=3)
 # second bedroom
-[a('ky_fu1',-1.72,z,yaw=W,t=t_) for z,t_ in((3.62,OL),(4.86,RD))];a('ky_wdr',1.44,5.30,yaw=E);k=a('ky_dsk',-1.0,6.12);on(k,.25,.36,0,'ky_tbl');on(k,-.15,.36,0,'pens') if 0 else on(k,-.15,.36,0,'booken');a('ky_zab',-1.0,5.72,yaw=N,t=OC);a('teddy',.55,3.20,yaw=-30) if 0 else a('bear',.35,3.20,yaw=-30);a('ky_dol',-2.55,5.75);a('ky_rnd',-.3,4.6,C1);a('ky_sc2',.70,2.92,.55,wl=0) if 0 else a('a_wave',.55,2.92,1.35,wl=0)
+[a('ky_fu1',-1.72,z,yaw=W,t=t_) for z,t_ in((3.62,OL),(4.86,RD))];a('ky_wdr',1.44,5.30,yaw=E);k=a('ky_dsk',-1.0,6.12);on(k,.25,.36,0,'ky_tbl');on(k,-.15,.36,0,'pens') if 0 else on(k,-.15,.36,0,'booken');a('ky_zab',-1.0,5.72,yaw=N,t=OC);a('teddy',.55,3.20,yaw=-30) if 0 else a('bear',.35,3.20,yaw=-30);a('books2',-2.55,5.75);a('ky_rnd',-.3,4.6,C1);a('ky_sc2',.70,2.92,.55,wl=0) if 0 else a('a_wave',.55,2.92,1.35,wl=0)
 # upstairs washroom
 a('ky_wst',3.94,4.86,yaw=E);a('ky_mir',4.2,4.86,1.15,E,wl=3);a('toilet',3.84,5.98,yaw=E);a('tp',3.98,5.52) if 0 else a('tp',3.98,6.27);a('shower',2.38,5.92);a('ky_bul',3.1,5.3,C1)
 UP.clear()
 # the court garden, the veranda, the front step
-a('ky_lan',-3.45,-3.05);a('ky_wat',-3.25,-1.55);a('ky_bmb',1.42,-3.30) if 0 else a('ky_bmb',-1.1,-3.32) if 0 else None;a('ky_bon',.85,-3.05) if 0 else a('ferns',1.18,-3.02);a('ky_bnc',.62,-2.0,yaw=W) if 0 else None
+a('ky_wat',-3.25,-1.55);a('ky_bmb',1.42,-3.30) if 0 else a('ky_bmb',-1.1,-3.32) if 0 else None;a('ky_bon',.85,-3.05) if 0 else a('ferns',1.18,-3.02);a('ky_bnc',.62,-2.0,yaw=W) if 0 else None
 a('ky_bnc',-4.62,4.80,yaw=W) if 0 else a('ky_arm',-4.85,5.55,yaw=E,t=IN);a('ky_stl',-4.85,4.82);on(len(L),0,.37,0,'ky_ket');[a('ky_zab',-5.25,z,yaw=E,t=CR) for z in(.55,1.55)];a('ky_bel',-5.4,2.85,2.40);a('ky_bnc',-4.62,3.0,yaw=W) if 0 else None
 a('ky_cur',3.05,6.54,1.62,wl=0,t=IN) if 0 else None;a('ky_rnd',2.05,7.05,2.50) if 0 else a('ky_and',4.08,6.78);a('ferns',2.02,6.86) if 0 else None
 H9={0:0,1:90,2:180,3:-90};Rm=[q[2:6] for q in kyoto.PLAN['rooms']];KD={(0,1):'drshow_o',(1,2):'drplmq_o',(2,3):'drshow_o',(2,16):'drshoq_o',(4,16):'drshow_o',(2,17):'drshoq_o',(0,18):'drglaw',(6,7):'drsho',(6,8):'drsho',(6,9):'drsho',(6,10):'drsho_o',(11,12):'drplm_o',(11,13):'drplm',(11,15):'drsho',(12,14):'drplm'}
