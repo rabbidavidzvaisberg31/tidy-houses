@@ -8,7 +8,7 @@ def on(h,lx,ly,lz,id,yaw=0,t=None):
 N,W,D,E=0,90,180,-90   # facing away from the back wall, the left wall, the front wall, the right wall
 WI='#7a2436';NA='#2f4468';GR='#2f5d46';OC='#8a6a2f';CR='#d9cfba';SL='#33475c';U=2.95
 # great room: seats around a chest table, looking up at the rose window; the piano by the front
-a('rugpr5',0,3.75,yaw=N);a('go_sof',0,5.35,yaw=D,t=WI);t=a('go_cof',0,3.85);on(t,-.32,.44,.06,'booken',14);on(t,.30,.44,-.02,'go_can')
+a('rpsa5',0,3.75,yaw=N);a('go_sof',0,5.35,yaw=D,t=WI);t=a('go_cof',0,3.85);on(t,-.32,.44,.06,'booken',14);on(t,.30,.44,-.02,'go_can')
 for x,y in((-.62,8),(.62,-8)):a('go_arm',x,2.45,yaw=y,t=NA)
 a('go_sof2',-2.25,3.85,yaw=W,t=GR);s=a('go_sid',-2.3,5.0);on(s,0,.62,0,'go_tlp');s=a('go_sid',1.45,5.4);on(s,0,.62,0,'globew')
 a('go_fla',-2.45,2.65,yaw=W);a('grandp',2.75,5.95,yaw=-140);a('pbench',2.12,5.12,yaw=-140) if 0 else None
@@ -35,14 +35,14 @@ a('tub',-3.68,-7.85,yaw=W);a('hitlt',-1.95,-9.10,yaw=N);a('go_wst',-1.78,-7.95,y
 a('boilr',-.82,-9.02,yaw=N);a('wheat1',-.01,-9.06,yaw=N);a('epanl',.3,-7.6,1.35,E,wl=3);a('wsoft',-1.15,-7.95,yaw=W);a('smokd',-.55,-7.4,2.5);a('exting',.17,-6.75,yaw=E);a('broom',-1.24,-7.25,yaw=W);a('flush',-.55,-8.2,2.5)
 # study in the old vestry, with a fire
 a('go_fir',0.9,-7.8,yaw=W);a('go_can',.66,-7.35,1.56,W);a('booken',.66,-8.3,1.56,W);a('ovmr',.42,-7.80,1.85,W,wl=1) if 0 else a('a_starry' if 0 else 'go_pan',.42,-7.80,2.2,W,wl=1) if 0 else None
-a('rugpb1',2.0,-7.75,yaw=W)
+a('rpmd1',2.0,-7.75,yaw=W)
 for z,y in((-7.05,-72),(-8.35,-108)):a('go_arm',2.45,z,yaw=y,t=GR)
 s=a('go_sid',2.55,-7.70);on(s,0,.62,0,'go_tlp');a('go_shl',3.98,-6.98,yaw=E)
 for y,l in((.60,('books','books2')),(.955,('books2','globew')),(1.305,('books','booken')),(1.655,('books2','books'))):
     for i,o in enumerate(l):a(o,4.0,-6.98+(-.28,.28)[i],y,E)
 d=a('desk',3.30,-9.05,yaw=N,t='#6b4a30');on(d,.42,.75,0,'pipel');on(d,-.1,.75,.04,'lap');a('go_din',3.30,-8.52,yaw=D,t=OC);a('flush',2.2,-7.8,2.5)
 # loft bedroom under the rose window
-b=a('go_bed',-.22,-3.75,U,W,t=NA);a('rugpc1',1.0,-3.7,U,W);c=a('go_cof',1.30,-5.86,U);on(c,-.3,.44,0,'throw',t=WI);on(c,.32,.44,0,'candle')
+b=a('go_bed',-.22,-3.75,U,W,t=NA);a('rpmb1',1.0,-3.7,U,W);c=a('go_cof',1.30,-5.86,U);on(c,-.3,.44,0,'throw',t=WI);on(c,.32,.44,0,'candle')
 s=a('go_nig',-1.13,-1.62,U,W);on(s,0,.64,0,'go_tlp');a('go_arm',1.95,-1.75,U,-145,t=OC);s=a('go_sid',2.6,-1.62,U);on(s,0,.62,0,'booken',30);a('go_lan',.6,-3.7,5.6) if 0 else a('go_fla',.05,-5.80,U)
 # loft bathroom
 a('shower',-3.68,-5.65,U,W);a('toilet',-2.35,-4.10,U,D);a('go_wst',-2.45,-5.92,U,N);a('mirg',-2.45,-6.2,U+1.28,N,wl=0);a('go_scn',-1.82,-6.2,U+1.55,N,wl=0);a('hamper',-3.85,-4.05,U);a('flush',-2.7,-4.9,5.6);a('bmat',-2.45,-5.32,U)

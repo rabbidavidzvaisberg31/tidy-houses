@@ -1,9 +1,18 @@
 """Turns every catalogue piece into items/<id>.bin (+ textures) and writes catalog.json"""
+RCW=dict(a=('#7c1f27','#c99a45'),b=('#e9e0cd','#8fa088'),c=('#1f4d3c','#cfa048'),d=('#1d2b44','#b87446'),e=('#d9b1a6','#6d6a72'),f=('#c98a2e','#8e3f26'))
 import sys,json,struct,zlib,os,numpy as np,meshoptimizer as mo,make as K; from make import pi
 from gl import load,Image; from embreex import rtcore_scene as rs; from embreex.mesh_construction import TriangleMesh; from multiprocessing import Pool
 PF=lambda n,**k:lambda:('ph',n,k)
 FAB=['#d9d2c5','#8f9a8b','#6d7f92','#3c4757','#b98b7a','#a9a39b','#57524e','#c9a66b','#7d4a45','#efece6']
 WOODW=['#ffffff','#2b2c2e','#8d9a8c','#46566b','#d8cfc0']
+MK=[dict(id=i,n=n,w=w+' custom built-in made to measure wall to wall floor to ceiling shelf shelves',k=k,g='Storage',s=s,mm=m,t=t) for i,n,w,k,s,m,t in(
+('mk_bk','Made-to-measure bookcase','bookshelf library','f',[1.8,2.4,.318],'white',WOODW),
+('mk_sh','Made-to-measure open shelves','shelving pantry garage','f',[1.8,2.2,.36],'oak',WOODW),
+('mk_pp','Made-to-measure pipe shelves','shelving industrial','f',[1.8,2.2,.34],'walnut',WOODW),
+('mk_cb','Made-to-measure cube wall','cubbies','f',[1.9,1.9,.36],'white',WOODW),
+('mk_cl','Made-to-measure closet','wardrobe clothes rod hanging drawers','f',[2.4,2.4,.55],'white',WOODW),
+('mk_cp','Made-to-measure cupboards','cabinet doors pantry linen','f',[1.8,2.4,.472],'white',WOODW),
+('mk_fl','Made-to-measure wall shelf','floating ledge','w',[1.2,.04,.24],'oak',WOODW))]
 C=[ # id, name, words, kind(f floor/surface, w wall, c ceiling), group, maker, tints, scale, turn
 ('sofa','Linen sofa','couch loveseat seat sofa','f','Seating',lambda:K.sofa(),FAB),
 ('sofa2','Loveseat','couch sofa small seat','f','Seating',lambda:K.sofa(1.6,2),FAB),
@@ -332,6 +341,7 @@ def build(c):
     if tn:e['t']=tn
     if id.endswith('_o') or not nm:e['h']=1
     if id in kit2.ZS:e['zs']=kit2.ZS[id]
+    if id[:2]=='rp' and len(id)==4:e['cw']=[[*w,n_,id[:3]+k] for (k,w),n_ in zip(RCW.items(),('Ruby and gold','Ivory and sage','Emerald and gold','Midnight and copper','Rose and gray','Saffron and terracotta'))]   # the other colours of the same rug
     lm=kit2.LAMP.get(id) or PHL.get(id)
     if lm:
         q=[p['P'] for p in src if p['mat'] in('glow','neon')];q=np.concatenate(q) if q else None;b=(q.min(0)+q.max(0))/2 if q is not None else np.array([(lo[0]+hi[0])/2,lo[1]+(hi[1]-lo[1])*(.45 if kind!='f' else .5 if lm[1]<.2 else .8),(lo[2]+hi[2])/2])
@@ -376,7 +386,7 @@ if __name__=='__main__':
     if len(sys.argv)>1 and sys.argv[1]=='join':
         old={e['id']:e for e in json.load(open('site/catalog.json'))};old.update({k:v for f in sorted(os.listdir('parts')) for k,v in json.load(open('parts/'+f)).items()});K_=[old[i] for i in _o if i in old]+[old[i] for i in sorted({q[0] for e in old.values() if e['id'] in _o for q in e.get('sp',[])})]
         for e,c in((old[c[0]],c) for c in C if c[0] in old):e.update(n=c[1],w=c[2],g=c[4]);c[0] in MM and e.update(mm=MM[c[0]])
-        import meta,mirrors;meta.tag(K_);mirrors.tag(K_);import re;_g=set(re.findall(r"'([^']+)'",''.join(re.findall(r'(?:YG|GR0)=\[(.*?)\]',open('web/index.html').read()))));_b={e['g'] for e in K_}-_g;assert not _b,f'categories the item list does not show: {_b}';json.dump(K_,open('site/catalog.json','w'),separators=(',',':'));print(len(K_),'in catalog; missing',[i for i in _o if i not in old]);sys.exit()
+        K_=[e for e in K_ if e['id'][:3]!='mk_'];_i=[e['id'] for e in K_].index('booktall');K_[_i:_i]=[dict(e) for e in MK];import meta,mirrors;meta.tag(K_);mirrors.tag([e for e in K_ if e['id'][:3]!='mk_']);import re;_g=set(re.findall(r"'([^']+)'",''.join(re.findall(r'(?:YG|GR0)=\[(.*?)\]',open('web/index.html').read()))));_b={e['g'] for e in K_}-_g;assert not _b,f'categories the item list does not show: {_b}';json.dump(K_,open('site/catalog.json','w'),separators=(',',':'));print(len(K_),'in catalog; missing',[i for i in _o if i not in old]);sys.exit()
     L=[i for i,c in enumerate(C) if len(sys.argv)<2 or c[0] in sys.argv[1:]]
     with Pool(4) as p:R=p.map(safe,L,chunksize=1)
     R+=[(k,'') for r in R if r[0] for k in r[0].pop('_ch',[])]

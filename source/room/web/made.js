@@ -76,9 +76,18 @@ const MADE=(()=>{
   let sh=null,shw=null;if(k.k!=='w'){const pad=.35;shw=[-W/2-pad,-D/2-pad,W+2*pad,D+2*pad];sh=new Uint8Array(48*48);for(let j=0;j<48;j++)for(let i=0;i<48;i++){const x=Math.abs(shw[0]+(i+.5)/48*shw[2])-W/2,z=Math.abs(shw[1]+(j+.5)/48*shw[3])-D/2,d=Math.hypot(Math.max(x,0),Math.max(z,0)),o=x<0&&z<0?.12:1-.62*Math.exp(-d/.10)*Math.min(1,Math.max(0,(pad-d)/pad)*1.6);sh[j*48+i]=Math.round(255*Math.min(1,o))}}
   lv.sort((p,r)=>p.y-r.y);return{parts,levels:lv,lo:mn,sp:mxx.map((v,i)=>v-mn[i]),shw,sh,shr:48,pg:pg.length?pg:null}}
  // an ordinary piece made taller or shorter: only the part between its foot and its top gives
- function stretch(h,raw,H){const y0=h.lo[1],h0=h.sp[1],e=Math.min(.16*h0,.20),mid=h0-2*e,k=Math.max((H-2*e)/mid,.2),f=y=>{y-=y0;return y0+(y<e?y:y<h0-e?e+(y-e)*k:H-(h0-y))};
+ function stretch(h,raw,H,mask){const y0=h.lo[1],h0=h.sp[1],e=Math.min(.16*h0,.20),mid=h0-2*e,k=Math.max((H-2*e)/mid,.2),f=y=>{y-=y0;return y0+(y<e?y:y<h0-e?e+(y-e)*k:H-(h0-y))};
   for(const p of raw){for(let i=1;i<p.P.length;i+=3)p.P[i]=f(p.P[i])}
-  for(const l of h.levels){const t=f(l.y+l.h);l.y=f(l.y);l.h=Math.max(.02,Math.min(3,t-l.y))}h.sp=[h.sp[0],H,h.sp[2]]}
+  const real=h.levels.map(l=>l.h<2);for(const l of h.levels){const t=f(l.y+l.h);l.y=f(l.y);l.h=Math.max(.02,Math.min(3,t-l.y))}h.sp=[h.sp[0],H,h.sp[2]];
+  // a bookcase grown much taller gets more shelves, each like the one below it
+  const m=(h.parts.filter(p=>/^(white|oak|walnut|black|enamel|gloss|darkpl|cherry|ebony|greywash|bamboo)$/.test(p.m)).sort((p,q)=>q.i-p.i)[0]||{}).m,L=h.levels.filter((l,i)=>real[i]&&l.h>.62&&l.h<2.9),t=.02,out={P:[],N:[],U:[],C:[],I:[]};if(!m||h.levels.length<4)return null;
+  for(const l of L){const c=mask(l),runs=[];let z0=9e9,z1=-1;const col=[];for(let i=0;i<l.nx;i++){let k=0;for(let j=0;j<l.nz;j++)if(c[j*l.nx+i]<8){k++;z0=Math.min(z0,j);z1=Math.max(z1,j)}col.push(k>l.nz*.5)}
+   for(let i=0;i<l.nx;i++)if(col[i]&&!col[i-1]){let j=i;while(col[j+1])j++;if((j-i)*l.s>.15)runs.push([l.x+i*l.s-.006,l.x+(j+1)*l.s+.006])}
+   if(!runs.length)continue;const n=Math.round(l.h/.38),g=l.h/n,za=l.z+z0*l.s,zb=Math.min(l.z+(z1+1)*l.s,h.lo[2]+h.sp[2]-.004);
+   for(let i=1;i<n;i++){const y=l.y+i*g;for(const[a,b]of runs)plank(out,a,y-t,za,b,y,zb);h.levels.push({...l,y,h:g-t,c:c.slice()})}l.h=g-t}
+  h.levels.sort((p,q)=>p.y-q.y);return out.I.length?{m,P:new Float32Array(out.P),N:new Float32Array(out.N),U:new Float32Array(out.U),C:new Float32Array(out.C),I:new Uint32Array(out.I)}:null}
+ function plank(p,x0,y0,z0,x1,y1,z1){const f=(o,u,v,n,cs)=>{const s=p.P.length/3,lu=Math.hypot(...u),lv=Math.hypot(...v);[[0,0],[1,0],[1,1],[0,1]].forEach(([a,b],i)=>{p.P.push(o[0]+u[0]*a+v[0]*b,o[1]+u[1]*a+v[1]*b,o[2]+u[2]*a+v[2]*b);p.N.push(...n);p.U.push(a*lu+y0,b*lv+y0*3);p.C.push(1,1,1,cs[i])});p.I.push(s,s+2,s+1,s,s+3,s+2)};const X=x1-x0,Y=y1-y0,Z=z1-z0;
+  f([x0,y1,z1],[X,0,0],[0,0,-Z],[0,1,0],[.85,.85,.5,.5]);f([x0,y0,z0],[X,0,0],[0,0,Z],[0,-1,0],[.4,.4,.6,.6]);f([x0,y0,z1],[X,0,0],[0,Y,0],[0,0,1],[.94,.94,.94,.94])}
  const can=c=>c&&c.k==='f'&&(c.g==='Storage'||c.g==='Organizers')&&c.s[1]>=.9&&!c.l&&!c.hs&&!c.pg&&!['firepl','rail','wardr','closet','trcan'].includes(c.id);
  function def(t,id){const b=base(id),q=var_(id),c=t[b];if(!c||!q)return;const s=K[b]?(d=>[d.w/100,d.h/100,d.d/100])(dims(id)):[c.s[0],+q.slice(1)/100,c.s[2]];return{...c,id,s,h:1,zs:undefined}}
  return{K,LIM,base,dims,name,rows,build,stretch,can,def,of:id=>!!K[base(id)]}})();

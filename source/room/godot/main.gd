@@ -146,6 +146,7 @@ func _js(args):
 		"reach": _reach(d)
 		"tapfirst": tap1 = d.on
 		"size": _resize(d.id)
+		"fit": _span_fit(d)
 		"send": _send(int(d.r))
 		"doors": _all_doors()
 		"tie": _tie(d)
@@ -219,6 +220,10 @@ func _asset(d):
 	var L = []
 	for l in d.levels: l.c = buf(l.c); L.append(l)
 	var a = {"mesh": am, "mats": ms, "fc": fc, "lo": Vector3(d.lo[0], d.lo[1], d.lo[2]), "sp": Vector3(d.sp[0], d.sp[1], d.sp[2]), "levels": L, "shw": d.shw, "hull": buf(d.hull).to_vector3_array()}
+	if d.get("pg") != null:   # rods to hang clothes on
+		var pq = []
+		for j in range(0, d.pg.size(), 3): pq.append(Vector3(d.pg[j], d.pg[j + 1], d.pg[j + 2]))
+		PEGS[d.id] = [pq, -9.0]; if not d.id in RAILS: RAILS.append(d.id)
 	if d.shw != null: a.sh = _img(d.sh, d.shr, d.shr, Image.FORMAT_R8, false)
 	assets[d.id] = a
 	if strt and strt.yd: strt.yd.got(d.id)
@@ -385,7 +390,7 @@ func _ups():
 		if not it.has("up") or it.r >= RM.size(): continue
 		var r = RM[it.r]; var ok = r.out == null and it.tip.is_equal_approx(Basis.IDENTITY)
 		for q in it.up:
-			var h = r.hi.y - it.n.position.y - q[1]; q[0].visible = ok and h > 0.012 and h < 3.2
+			var h = r.hi.y - it.n.position.y - q[1]; q[0].visible = ok and h > 0.012 and h < 12.0
 			if q[0].visible: q[0].scale.y = h; q[0].position.y = q[1] + h * 0.5
 func _main(ms, id):
 	if defs[id].has("mm") and defs[id].mm in ms: return defs[id].mm
@@ -904,7 +909,7 @@ func _load(d):
 	for k in day: day[k] = float(dl.get(k, day[k]))
 	_light()
 	for e in d.i:
-		if not defs.has(e[1]): continue
+		if not _known(e[1]): continue
 		var it = _new(e[1], e[2], int(e[0])); it.yaw = e[4]; it.wl = int(e[7]); it.p = int(e[6]); it.on = LAMPS.has(e[1]) and e.size() > 8 and int(e[8]) == 1; var q = Quaternion(e[5][0], e[5][1], e[5][2], e[5][3]).normalized(); it.tip = Basis(Vector3.UP, it.yaw).inverse() * Basis(q)
 		if it.tip.get_rotation_quaternion().angle_to(Quaternion.IDENTITY) < 0.003: it.tip = Basis.IDENTITY
 		it.n.position = Vector3(e[3][0], e[3][1], e[3][2]); it.r = _near(it.n.position)
@@ -1793,6 +1798,42 @@ func _open():
 	emit("opened", {"o": not was}); _select(it.u); _changed()
 
 # ---------- rugs in other sizes, and dressing a room in one set of colors
+func _known(id) -> bool:   # a piece from the menu, or one made to measure: its size is written in its name (see made.js)
+	if defs.has(id): return true
+	var q = str(id).split("~"); if q.size() != 2 or not defs.has(q[0]): return false
+	var d = defs[q[0]].duplicate(true); d.id = id; d.erase("zs"); d.h = 1
+	if q[1].begins_with("h"): d.s[1] = float(q[1].substr(1)) / 100.0
+	else:
+		var v = q[1].split("x"); if v.size() < 3: return false
+		d.s = [float(v[0]) / 100.0, float(v[1]) / 100.0, float(v[2]) / 100.0]
+	if d.s[0] < 0.1 or d.s[1] < 0.02 or d.s[2] < 0.1 or d.s[0] > 12.1 or d.s[1] > 9.1 or d.s[2] > 1.6: return false
+	defs[id] = d; return true
+func _span_fit(d):   # wall to wall, or floor to ceiling: how much room there is, and stand in the middle of it
+	var it = items.get(sel); if it == null or RM[it.r].out != null and d.has("h"): return
+	var r = RM[it.r]; var p = it.n.position; var e = ext(it)
+	if d.has("h"): emit("fit", {"h": r.hi.y - p.y - 0.004}); return
+	var ax = 0 if absf(cos(it.yaw)) > 0.7 else 2; var o = 2 - ax
+	if it.k == "f" and _side(it.r, (0 if cos(it.yaw) > 0 else 2) if ax == 0 else (1 if sin(it.yaw) > 0 else 3)):   # with its back to the wall
+		var bk = (cos(it.yaw) if ax == 0 else sin(it.yaw)) > 0; p[o] = r.lo[o] - e.position[o] + 0.002 if bk else r.hi[o] - e.end[o] - 0.002
+	var c = p[ax] + e.get_center()[ax]; var a = r.lo[ax] + (0.004 if _side(it.r, 1 if ax == 0 else 0) else 0.18); var b = r.hi[ax] - (0.004 if _side(it.r, 3 if ax == 0 else 2) else 0.18)
+	var o0 = p[o] + e.position[o]; var o1 = p[o] + e.end[o]; var y0 = p.y + e.position.y; var y1 = p.y + e.end.y; var S = []
+	for q in r.dr:   # leave the doorways free: those in the wall behind it, and those in the walls it would run into
+		if q.size() > 7 and q[7] > y1: continue
+		var al = q[0] in [0, 2]
+		if al == (ax == 0):
+			if (o0 - r.lo[o] < 0.2 and q[0] in [0, 1]) or (r.hi[o] - o1 < 0.2 and q[0] in [2, 3]): S.append([q[1] - 0.09, q[2] + 0.09])
+		elif q[1] < o1 and q[2] > o0: S.append([r.lo[ax], r.lo[ax] + 0.85] if q[0] in [0, 1] else [r.hi[ax] - 0.85, r.hi[ax]])
+	for w in r.wells: if w[4] < r.lo.y + 0.1 and it.k == "f" and w[0 if o == 0 else 2] < o1 and w[1 if o == 0 else 3] > o0: S.append([w[0 if ax == 0 else 2], w[1 if ax == 0 else 3]])
+	var skip = [it.u] + kids(it.u)
+	for u in items:
+		var i = items[u]; if i.r != it.r or u in skip or i.k == "c" or i.k == "d" or i.p in skip or not assets.has(i.id): continue
+		var z = ext(i); var q = i.n.position; if z.size.y < 0.25 or q.y + z.position.y > y1 - 0.02 or q.y + z.end.y < y0 + 0.05 or q[o] + z.position[o] > o1 - 0.03 or q[o] + z.end[o] < o0 + 0.03: continue
+		S.append([q[ax] + z.position[ax], q[ax] + z.end[ax]])
+	for s in S:
+		if (s[0] + s[1]) * 0.5 < c: a = maxf(a, s[1])
+		else: b = minf(b, s[0])
+	if b - a < 0.3: emit("nofit", {}); return
+	var g = _grip(it); p[ax] = (a + b) * 0.5 - e.get_center()[ax]; it.n.position = p; _carry(it, g); emit("fit", {"w": minf(b - a - 0.006, 12.0)})
 func _swap_to(it, nx):
 	it.id = nx; it.erase("eb")
 	if assets.has(nx): _dress(it)
@@ -1801,8 +1842,9 @@ func _swap_to(it, nx):
 		need[nx].append(it.u)
 func _resize(id):
 	var it = items.get(sel)
-	if it == null or not defs.has(id) or it.id == id: return
+	if it == null or not _known(id) or it.id == id: return
 	_swap_to(it, id)
+	if "~" in id: for k in kids(it.u): items[k].settle = true   # what stood on it finds its shelf again
 	if assets.has(id): _place(it)
 	if PEGS.has(id): for k in kids(it.u): if items.has(k) and items[k].p == it.u and _peg_of(items[k]) == null: _fall(k)   # past the end of a shorter rod
 	it.n.position = _clamp(it, it.n.position); _sel_box()

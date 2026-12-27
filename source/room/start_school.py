@@ -11,7 +11,7 @@ def shelf(h,rows):   # books and things on the four boards of a library case
     for y,l in zip((.12,.495,.86,1.225,1.59),rows):
         for i,o in enumerate(l):on(h,(-.24,.22)[i],y,.0,o)
 # living room, the old first classroom
-a('rugw4' if 0 else 'rugpb',-4.15,2.1,yaw=W);a('sc_sof',-5.80,2.0,yaw=W,t=OX);a('sc_sf2',-4.05,4.42,yaw=D,t=OX);t=a('sc_cof',-4.15,2.05,yaw=W,t=OL);on(t,-.32,.46,.02,'booken',10);on(t,.30,.46,0,'sc_hbl')
+a('rugw4' if 0 else 'rpmc',-4.15,2.1,yaw=W);a('sc_sof',-5.80,2.0,yaw=W,t=OX);a('sc_sf2',-4.05,4.42,yaw=D,t=OX);t=a('sc_cof',-4.15,2.05,yaw=W,t=OL);on(t,-.32,.46,.02,'booken',10);on(t,.30,.46,0,'sc_hbl')
 a('sc_arm',-3.55,-.25,yaw=22,t=OL) if 0 else a('sc_arm',-5.85,-.50,yaw=50,t=OL);s=a('sc_sid',-5.95,3.52,yaw=W);on(s,0,.60,0,'sc_tlp',0,GN);a('sc_flo',-2.35,4.45,yaw=-150,t='#4a4c4e')
 p=a('piano',-1.83,.55,yaw=E);a('pbench',-2.55,.55,yaw=E);on(p,-.45,1.195,0,'sc_apl');on(p,.50,1.195,0,'candle');a('sc_wmp',-1.5,.55,2.02,E,wl=3);a('pfiddle',-6.1,4.55)
 for x,z in((-5.2,1.2),(-2.8,1.2),(-5.2,3.4),(-2.8,3.4)):a('sc_pen',x,z,3.6)
@@ -45,7 +45,7 @@ s=a('sc_sid',0,5.45,U,D);on(s,0,.60,0,'sc_tlp',0,YL);a('sc_sol',-1.38,1.15,U+1.6
 a('rugs1',-.55,3.6,U) if 0 else None;a('pfern',-1.05,-3.1,U);a('sc_bnc' if 0 else 'radc',-.0,-4.85,U)
 for z in(4.2,1.0,-2.0,-4.4):a('sc_flu',-.45 if abs(z)<3 else 0,z,U+2.88)
 # main bedroom
-a('rugpb',-2.95,1.7,U);b=a('sc_bed',-2.95,.88,U,t='#4a4c4e');n=a('sc_nig',-4.12,.02,U);on(n,0,.62,0,'sc_tlp',0,GN);n=a('sc_nig',-1.76,.02,U);on(n,0,.62,0,'sc_tlp',0,GN);a('sc_cof',-2.95,2.22,U,t=OX);d=a('sc_drs',-1.77,4.28,U,E);on(d,-.4,.88,0,'booken');on(d,.35,.88,0,'fltul');a('mirg',-1.5,4.28,U+1.45,E,wl=3)
+a('rpmc',-2.95,1.7,U);b=a('sc_bed',-2.95,.88,U,t='#4a4c4e');n=a('sc_nig',-4.12,.02,U);on(n,0,.62,0,'sc_tlp',0,GN);n=a('sc_nig',-1.76,.02,U);on(n,0,.62,0,'sc_tlp',0,GN);a('sc_cof',-2.95,2.22,U,t=OX);d=a('sc_drs',-1.77,4.28,U,E);on(d,-.4,.88,0,'booken');on(d,.35,.88,0,'fltul');a('mirg',-1.5,4.28,U+1.45,E,wl=3)
 a('sc_arm',-5.75,4.25,U,140,t=OX);s=a('sc_sid',-6.2,3.25,U,W);on(s,0,.60,0,'sc_orr' if 0 else 'books');a('sc_dsk',-5.75,1.1,U,W) if 0 else a('pfiddle',-6.1,.25,U);a('sc_lev',-2.95,-.2,U+1.95,N,wl=0) if 0 else None
 for x,z in((-5.0,2.4),(-2.9,2.9)):a('sc_pen',x,z,U+3.1)
 # closets and the laundry
@@ -58,7 +58,7 @@ a('tub',-3.98,-4.52,U);a('sc_wst',-2.40,-4.76,U);a('mirw',-2.40,-5.0,U+1.62,N,wl
 a('rugrm',3.6,3.1,U);a('sc_bed',4.72,1.56,U,t=RD);n=a('sc_nig',3.62,.72,U);on(n,0,.62,0,'sc_tlp',0,RD);d=a('sc_dsk',5.75,4.15,U,D);n=a('sc_nig',5.80,.72,U);on(n,0,.62,0,'sc_aba');a('sc_lkr',1.71,1.45,U,W,t=YL);a('easel',2.15,4.40,U,140);a('hoopw',1.5,4.35,U+1.9,W,wl=1) if 0 else None;a('teddy' if 0 else 'backpk',5.9,3.35,U,-60);a('sc_sol' if 0 else 'sc_br2',4.72,.5,U+1.85,N,wl=0) if 0 else None
 for x,z in((2.9,2.6),(5.2,2.9)):a('sc_pen',x,z,U+3.1)
 # bedroom three
-a('rugpb',3.2,-2.75,U,W);a('sc_bed',2.58,-2.55,U,W,t=GN)
+a('rpmc',3.2,-2.75,U,W);a('sc_bed',2.58,-2.55,U,W,t=GN)
 for z in(-3.66,-1.42):n=a('sc_nig',1.74,z,U,W);on(n,0,.62,0,'sc_tlp',0,YL)
 d=a('sc_tdk',4.35,-4.57,U);a('sc_din',4.35,-3.95,U,D);on(d,-.5,.765,0,'sc_tlp',0,GN);on(d,0,.765,.05,'lap');on(d,.5,.765,0,'pens');b=a('sc_shl',6.09,-1.52,U,E);shelf(b,(('books','books2'),('books2','books'),('books','booken'),('globew','books'),('books','books2')))
 d=a('sc_drs',4.05,-1.26,U,D);on(d,-.3,.88,0,'v5');on(d,.35,.88,0,'books2');a('sc_wmp',4.0,-1.0,U+1.95,D,wl=2) if 0 else a('mirg',4.05,-1.0,U+1.45,D,wl=2)

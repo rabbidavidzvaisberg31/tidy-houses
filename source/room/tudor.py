@@ -17,6 +17,10 @@ PLAN=dict(H=H1,tx=.09,u0=.73,hdri='je_gray_park',style='tudor',rail='darkw',grou
  doors=[(0,1,-.85,.35,2.12),(1,2,.1,1.7,2.25),(1,3,2.05,3.15,2.2),(1,4,-3.75,-2.85,2.1),(3,4,3.2,4.1,2.1),(4,5,2.2,3.05,2.1),(4,6,5.3,6.15,2.1),(2,16,-6.1,-4.4,2.2),(1,16,-1.05,-.15,2.1),(0,15,-.48,.52,2.12),
   (7,8,.9,1.75,2.1),(7,10,-3.4,-2.6,2.1),(8,10,-3.0,-2.2,2.1),(9,10,-2.8,-2.0,2.1),(7,11,2.2,3.05,2.1),(7,14,-3.7,-2.85,2.1),(11,12,1.9,2.7,2.1),(11,13,5.6,6.4,2.1),(13,14,5.6,6.4,2.1)],
  out={15:(5,),16:(5,)},bare=[],sky=[],stairs=[dict(a=1,b=7,x0=.45,x1=1.5,z0=-2.45,z1=1.75,ax=1,s=-1,n=17,well=[.45,1.5,-2.45,1.35],flip=1,sq=1,mt='darkw',wh='darkw')])
+# a cellar and a games room below, their stair under the one going up
+PLAN['rooms']+=[R('cellar','Cellar',-1.3,7.0,-4.0,2.4,(.45,.43,.40),-.5,-2.7,2.35),R('games','Games room',-7.0,-1.42,-4.0,3.4,(.40,.28,.18),.5,-2.7,2.35)]
+PLAN['doors'].append((17,18,-.6,.4,2.05))
+PLAN['stairs'].append(dict(a=17,b=1,x0=.45,x1=1.5,z0=-2.45,z1=1.2,ax=1,s=-1,n=13,well=[.45,1.5,-2.45,.65]))
 XL,XR=-7.14,7.14;ZB,ZF=-4.14,3.54;X0,ZP=1.48,5.40;ZE,EX=5.04,-1.44;ZK=-6.74;EV=5.64;SL,SR=1.05,1.32;FL=2.80   # outer faces; the front wing; the entry; the lean-to behind; eaves; the two slopes; where plaster takes over from brick
 CZ,HM=(ZB+ZF)/2,(ZF-ZB)/2;RY=EV+HM*SL;CX,HW=(X0+XR)/2,(XR-X0)/2;RW=EV+HW*SR;EC,EP,ES=.20,4.50,1.30
 def planes(PL,wins,doors):

@@ -18,7 +18,7 @@ F='#f4f2ec';B='#7f927f'
 
 W0,W1,W2,W3=0,90,180,-90   # facing away from each wall
 # parlor
-a('rugpr',-3.6,3.1,yaw=0);a('csofa',-3.9,2.0);a('carm',-5.15,3.75,yaw=110);a('wingc',-1.95,-1.8,yaw=-60,t='#7d3f4a');a('coffo',-3.75,3.3);a('teas2',-3.55,3.25,.53);a('teapo',-3.9,3.35,.53);a('books',-4.2,3.15,.53,20)
+a('rpma',-3.6,3.1,yaw=0);a('csofa',-3.9,2.0);a('carm',-5.15,3.75,yaw=110);a('wingc',-1.95,-1.8,yaw=-60,t='#7d3f4a');a('coffo',-3.75,3.3);a('teas2',-3.55,3.25,.53);a('teapo',-3.9,3.35,.53);a('books',-4.2,3.15,.53,20)
 a('parlor',-1.72,1.85,yaw=W3);a('pstool',-2.4,1.85) if 0 else None;f=a('firepl',-5.72,2.92,yaw=W1);on(f,-.45,1.15,.0,'brcan');on(f,.45,1.15,.0,'brcan');on(f,0,1.15,0,'mantc');a('mirg',-6,2.92,2.0,W1,wl=1)
 a('sidet',-5.55,1.35);a('tiff',-5.55,1.35,.53);a('grcl',-1.65,2.78,yaw=W3);a('chan3',-3.66,2.95,3.05);a('panth',-5.6,4.6);a('curtv',-6,2.0,1.3,W1,'#7d3f4a',1) if 0 else None;a('paint1',-1.9,.9,1.75,W0,wl=0);a('pillin',-4.4,2.03,.5,8,'#7d3f4a');a('pillin',-3.4,2.03,.5,-8,'#c9962e')
 # bay window
@@ -27,18 +27,18 @@ a('chaise',-3.9,6.1,yaw=0) if 0 else a('smtab',-3.9,6.25);a('pfern',-3.9,6.25,.5
 a('booktall',-4.95,-2.8);a('booktall',-4.0,-2.8);a('booktall',-3.05,-2.8);a('booktall',-2.1,-2.8)
 for i,x in enumerate((-4.95,-4.0,-3.05,-2.1)):
     for j,y in enumerate((.10,.48,.86,1.24,1.62)):a(['bookr','ency','bookr2','bookr'][(i+j)%4],x-.2,-2.8,y+.03);((i+j)%3 and a(['globew','v1','horse','bust','photof','eleph','gold1'][(2*i+j)%7],x+.24,-2.78,y+.03))
-d=a('metald' if 0 else 'desk',-2.05,-.5,yaw=W3);on(d,-.35,.75,.0,'banker');on(d,.1,.75,.05,'noteb');on(d,.42,.75,0,'cup');a('officec' if 0 else 'armch',-2.75,-.5,yaw=W1);a('rugpb',-3.75,-1.0,yaw=0);a('ottoman',-4.55,-.55,yaw=30);a('wingc',-5.25,-.75,yaw=70,t='#2f4a43');a('sidet',-5.55,-1.55);a('oill',-5.55,-1.55,.53);a('globew',-2.35,-.1,.76) if 0 else None;a('chan2',-3.66,-1.1,3.05);a('paint2',-6,-1.1,1.75,W1,wl=1);a('grcl',-1.62,.42,yaw=W3) if 0 else a('gcom',-1.65,-2.25,yaw=W3) if 0 else None
+d=a('metald' if 0 else 'desk',-2.05,-.5,yaw=W3);on(d,-.35,.75,.0,'banker');on(d,.1,.75,.05,'noteb');on(d,.42,.75,0,'cup');a('officec' if 0 else 'armch',-2.75,-.5,yaw=W1);a('rpvd',-3.75,-1.0,yaw=0);a('ottoman',-4.55,-.55,yaw=30);a('wingc',-5.25,-.75,yaw=70,t='#2f4a43');a('sidet',-5.55,-1.55);a('oill',-5.55,-1.55,.53);a('globew',-2.35,-.1,.76) if 0 else None;a('chan2',-3.66,-1.1,3.05);a('paint2',-6,-1.1,1.75,W1,wl=1);a('grcl',-1.62,.42,yaw=W3) if 0 else a('gcom',-1.65,-2.25,yaw=W3) if 0 else None
 # downstairs bathroom
 a('tub',-5.05,-4.45);a('vanity',-3.8,-3.42,yaw=W2,t='#2f4a43');a('mirw',-3.8,-3.12,1.55,W2,wl=2);a('toilet',-2.75,-4.62);a('tp',-2.3,-4.85);a('hamper',-1.7,-4.75) if 0 else a('pfern',-1.7,-4.7);a('towbar',-2.6,-3.12,1.25,W2,wl=2);a('flush',-3.66,-4.0,3.05);a('bmat',-4.6,-3.85);a('towelr',-3.45,-3.4,.86,t='#efece6');a('pump',-4.2,-3.42,.86)
 # front hall
-h_=a('conso',.86,1.55,yaw=W3);on(h_,-.45,.95,0,'tiff');on(h_,.4,.95,0,'flrose');on(h_,0,.95,.05,'ringd');a('ovmir',1.2,1.55,1.85,W3,wl=3);a('halltr',.95,-.3,yaw=W3);a('hat',.95,-.55,1.62) if 0 else None;a('umbst',.95,-1.15);a('rugj5',.55,1.2,yaw=90) if 0 else a('rugpc',.52,3.6,yaw=90) if 0 else a('dmat',0,4.55);a('chanl',.55,3.9,3.05);a('flush',.5,-.9,3.05);a('gallc',.85,.55,yaw=W3);a('polive',.85,-4.55);a('paint1',1.2,-1.9,1.7,W3,wl=3)
+h_=a('conso',.86,1.55,yaw=W3);on(h_,-.45,.95,0,'tiff');on(h_,.4,.95,0,'flrose');on(h_,0,.95,.05,'ringd');a('ovmir',1.2,1.55,1.85,W3,wl=3);a('halltr',.95,-.3,yaw=W3);a('hat',.95,-.55,1.62) if 0 else None;a('umbst',.95,-1.15);a('rugj5',.55,1.2,yaw=90) if 0 else a('rpgb',.52,3.6,yaw=90) if 0 else a('dmat',0,4.55);a('chanl',.55,3.9,3.05);a('flush',.5,-.9,3.05);a('gallc',.85,.55,yaw=W3);a('polive',.85,-4.55);a('paint1',1.2,-1.9,1.7,W3,wl=3)
 # dining room
 t=a('dtable',3.66,2.75,yaw=0)
 for x in(3.1,4.25):a('dchair' if 0 else 'cstool' if 0 else 'dinch',x,2.0,yaw=0);a('dinch',x,3.5,yaw=W2)
 a('dinch',2.3,2.75,yaw=W1);a('dinch',5.02,2.75,yaw=W3);on(t,0,.75,0,'flrose')
 for x in(-.55,.6):[on(t,x,.75,z,'placeset',yaw=0 if z>0 else 180) for z in(.27,-.27)]
 for x in(-.28,.3):on(t,x,.75,0,'candst')
-a('hutch',5.6,.85,yaw=0) if 0 else a('hutch',4.55,.78);a('buffet',1.62,.95+.1,yaw=W1,t='#6b3f26') if 0 else a('sideb',5.66,2.7,yaw=W3);a('brcan',5.7,2.35,.84);a('gold3',5.7,3.0,.84);a('chan3',3.66,2.75,3.05);a('rugpr',3.66,2.75);a('paint2',1.32,1.3,1.7,W1,wl=1);a('panth',5.6,4.6);a('gold1',4.1,.75,.95) if 0 else None
+a('hutch',5.6,.85,yaw=0) if 0 else a('hutch',4.55,.78);a('buffet',1.62,.95+.1,yaw=W1,t='#6b3f26') if 0 else a('sideb',5.66,2.7,yaw=W3);a('brcan',5.7,2.35,.84);a('gold3',5.7,3.0,.84);a('chan3',3.66,2.75,3.05);a('rpma',3.66,2.75);a('paint2',1.32,1.3,1.7,W1,wl=1);a('panth',5.6,4.6);a('gold1',4.1,.75,.95) if 0 else None
 # kitchen
 r=a('estove',2.6,-4.62);k1=a('kbase2',3.4,-4.67,t='#8fa08d');k2=a('ksink',4.3,-4.67,t='#8fa08d');k3=a('kdraw2',5.2,-4.67,t='#8fa08d');a('fridge',5.6,.0-.12,yaw=W2);a('hutch',4.25,-.08,yaw=W2) if 0 else a('pncab2',4.6,-.1,yaw=W2);i=a('farmt',3.75,-2.3,yaw=90,t='#efece6');[a('wstool',x,z) for x in(3.0,4.5) for z in(-2.8,-1.8)]
 on(i,0,.76,0,'bowl');on(i,.02,.82,.03,'apple');on(i,-.05,.82,-.04,'apple');on(i,-.7,.76,0,'bread');on(i,.6,.76,.1,'mixbo');a('kettle',2.5,-4.6,.88);a('caniset',3.3,-4.7,.92);a('teapo',3.65,-4.7,.92);a('standm',5.3,-4.7,.92);a('herb' if 0 else 'pherb',4.9,-4.75,.92);a('cage',3.75,-2.9,3.05);a('cage',3.75,-1.7,3.05);a('hpoth',5.5,-4.4,3.05);a('shelfo',1.32,-4.3,1.5,W1,wl=1);a('kbase2',1.7,-1.4,yaw=W1,t='#8fa08d');a('coffm',1.65,-1.6,.92);a('toast',1.65,-1.2,.92);a('kup2',1.32,-1.4,1.85,W1,'#8fa08d',1);a('trashp',1.6,-.45,yaw=W1);a('broom',1.6,-.02) if 0 else None
@@ -50,7 +50,7 @@ a('firep' if 0 else 'fotab',2.6,-7.2);[a('foch',2.6+.72*math.sin(q),-7.2+.72*mat
 Y=3.4
 a('hcons',.98,1.1,yaw=W3);a('v5',.98,.8,.82);a('tlamp',.98,1.4,.82,t='#efece6');a('gallw',1.2,-.6,1.6,W3,wl=3);a('flush',.5,-.4,2.75);a('flush',0,3.8,2.75);a('wingc',-.6,4.4,yaw=140,t='#6d7f92');a('panth',.8,4.5);a('pbench',.0,-4.55) if 0 else a('trech',0,-4.6)
 # main bedroom
-a('canop',-3.66,2.1,t='#efe3d3');a('nightc',-5.0,1.2);a('nightc',-2.32,1.2);a('tiff',-5.0,1.2,.71);a('tlamp',-2.32,1.2,.71,t='#efece6');a('rugpc',-3.66,2.9);a('gcom',-5.68,2.95,yaw=W1);a('jewel',-5.7,2.7,1.22);a('perfum',-5.7,3.1,1.22);a('mirg',-6,2.95,1.95,W1,wl=1) if 0 else None;a('vanityt',-1.6,2.1,yaw=W3);a('vstool',-2.15,2.1,yaw=W1);a('stott',-3.66,3.6,t='#c79a96') if 0 else a('ubench',-3.66,3.55,t='#c79a96') if 0 else a('ubench',-3.66,3.55);a('chan3',-3.66,2.95,2.75);a('mirf',-1.6,4.6,yaw=-140);a('pfern',-5.6,4.6)
+a('canop',-3.66,2.1,t='#efe3d3');a('nightc',-5.0,1.2);a('nightc',-2.32,1.2);a('tiff',-5.0,1.2,.71);a('tlamp',-2.32,1.2,.71,t='#efece6');a('rpgb',-3.66,2.9);a('gcom',-5.68,2.95,yaw=W1);a('jewel',-5.7,2.7,1.22);a('perfum',-5.7,3.1,1.22);a('mirg',-6,2.95,1.95,W1,wl=1) if 0 else None;a('vanityt',-1.6,2.1,yaw=W3);a('vstool',-2.15,2.1,yaw=W1);a('stott',-3.66,3.6,t='#c79a96') if 0 else a('ubench',-3.66,3.55,t='#c79a96') if 0 else a('ubench',-3.66,3.55);a('chan3',-3.66,2.95,2.75);a('mirf',-1.6,4.6,yaw=-140);a('pfern',-5.6,4.6)
 a('chaise',-3.9,6.15,yaw=0);a('sidet',-2.95,5.95);a('books',-2.95,5.95,.53);a('flush',-3.9,6.0,2.75)
 # sewing room
 s_=a('lgtab' if 0 else 'wtab2',-5.6,-1.1,yaw=W1);a('spinw',-2.0,-1.9,yaw=-40);a('daybed',-3.6,.3,yaw=W2);a('pillin',-4.2,.3,.6,175,'#c79a96');a('rugr',-3.9,-1.2,t='#eee6d8');a('dresser',-4.4,-2.72);a('clock' if 0 else 'fltul',-4.7,-2.75,.87);a('gbox',-4.1,-2.75,.87);a('carm',-4.7,-1.3,yaw=-80) if 0 else a('pnch1',-5.0,-1.1,yaw=W3);a('tees',-5.6,-.8,.81);a('sewbx' if 0 else 'jars',-5.6,-1.4,.81);a('cluster' if 0 else 'drump',-3.66,-1.1,2.75);a('ladsh',-2.9,-2.75);a('jars',-2.9,-2.72,1.2);a('gbox',-2.9,-2.7,.8);a('towel',-2.9,-2.7,.4)
