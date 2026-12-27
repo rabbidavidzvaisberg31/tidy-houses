@@ -13,6 +13,7 @@ const DAY = [[0.0, Vector3(0.62, 0.57, 0.57), Vector3(0.72, 0.46, 0.25), Vector3
 var js_g = null; var cb = null
 var cam: Camera3D; var svp: SubViewport; var scam: Camera3D; var looking = false; var aura; var ghm: ShaderMaterial; var ghosts = {}; var gh_k = 0; var cen_q: MeshInstance3D; var env: Environment
 var com = {}                 # shader values every surface shares
+var roam = preload("res://roam.gd").new().setup(self)   # out of the door and onto the street
 var pose = preload("res://pose.gd").new().setup(self)   # sitting, crouching, jumping while walking
 var mats = {}; var tex = {}; var assets = {}; var defs = {}; var mcache = {}; var need = {}
 var stairs = []; var tall = false; var R = {}; var RM = []; var HB = AABB(); var SH = []; var cur = 0; var st = []; var inside = false; var surf = {}; var brush = null; var pin = -1; var auto = []; var vm = "orbit"; var stick = Vector2(); var goal = null; var stuck = 0.0; var ssz = 9.4; var seen_key = null; var sm_wait = 0.0; var sky: MeshInstance3D
@@ -95,6 +96,9 @@ func tune(dt):   # when the pictures come too slowly, ease off a step at a time:
 func vdraws(v): return [RenderingServer.viewport_get_render_info(v.get_viewport_rid(), RenderingServer.VIEWPORT_RENDER_INFO_TYPE_VISIBLE, RenderingServer.VIEWPORT_RENDER_INFO_DRAW_CALLS_IN_FRAME), RenderingServer.viewport_get_render_info(v.get_viewport_rid(), RenderingServer.VIEWPORT_RENDER_INFO_TYPE_VISIBLE, RenderingServer.VIEWPORT_RENDER_INFO_PRIMITIVES_IN_FRAME)] if v else null
 func _stale(v): see_all = true; sm_left = maxi(sm_left, v)   # something moved: look over what is in sight, and draw the shadows again (v times, for what is still settling)
 func _left(): return sm_left
+func still() -> String:   # what is on the screen now, small
+	var im = get_viewport().get_texture().get_image(); if im == null or im.is_empty(): return ""
+	var k = minf(1.0, 720.0 / maxf(im.get_width(), im.get_height())); im.convert(Image.FORMAT_RGBA8); im.resize(int(im.get_width() * k), int(im.get_height() * k), Image.INTERPOLATE_BILINEAR); return "%d,%s" % [im.get_width(), Marshalls.raw_to_base64(im.get_data())]   # the page makes a jpeg of it
 func emit(n, d): if js_g: js_g.on(n, JSON.stringify(d))
 func buf(k) -> PackedByteArray: return JavaScriptBridge.js_buffer_to_packed_byte_array(js_g.take(int(k)))
 func _js(args):
@@ -118,7 +122,10 @@ func _js(args):
 		"hood":
 			if d.has("b"): hood = Node3D.new(); hood.set_script(load("res://street.gd")); add_child(hood); hood.build(self, buf(d.b), d.look, null, d.h, _lots(d), int(d.get("n", 3)))
 			elif hood: hood.cmd(d)
-		"st": if strt: strt.cmd(d)
+		"st":
+			if strt: strt.cmd(d)
+			elif hood and d.has("lot"): d.lot.b = buf(d.lot.b); hood.queue.append(d.lot)
+			elif hood and d.has("peek"): hood._peek(d.peek); wake = 20
 		"weather":
 			if not WX: WX = Node3D.new(); WX.set_script(load("res://weather.gd")); add_child(WX); WX.setup(self)
 			WX.set_to(d); if strt: strt._light(strt.day2)
@@ -149,6 +156,7 @@ func _js(args):
 		"center": _center()
 		"pin": _pin(d)
 		"reach": _reach(d)
+		"survey": roam.survey()
 		"tapfirst": tap1 = d.on
 		"size": _resize(d.id)
 		"fit": _span_fit(d)
@@ -1249,6 +1257,7 @@ func _tap(sp):
 	if vm == "over": _hop(w.r if not w.has("miss") else cur); return
 	if pen != null: return
 	if brush != null: _paint(sp); return
+	if vm == "walk" and (roam.on or not hu and not sel) and roam.tap(sp): return
 	if lift and not hu and not sel and lift.hit(ry[0], ry[1]) < (60.0 if w.has("miss") else w.t): lift.ask(); return
 	if vm == "walk" and not hu and not sel and w.w == 5 and not w.has("miss") and _win_at(ry[0], ry[1], w.t) < 0: goal = _path(gt, w.p); stuck = 0.0; emit("goal", {}); return
 	if not hu and not sel:
@@ -1284,7 +1293,7 @@ func _frame(i):   # stand back and look at one room
 	if RM.size() == 1: gy = -0.46; gp = 0.17; gd = 6.0 if tall else 5.6; gt = Vector3(1.0 if tall else 0.45, 0.9, -0.35); return
 	gy = q.yaw; gp = 0.24; gt = (q.lo + q.hi) * 0.5; gt.y = q.lo.y + 0.95; var wide = clampf(vz.x / vz.y - 1.5, 0.0, 0.6) / 0.6; gd = clampf(maxf(s.x, s.z) * (0.98 if tall else 0.9 - 0.26 * wide) + 0.4, 3.6 - 0.6 * wide, 6.4 - 1.9 * wide); gp -= 0.05 * wide   # a phone held sideways sees far to both sides: closer, so the edge of the floor stays out of the picture
 func _hop(i):
-	pose.reset()
+	pose.reset(); roam.off()
 	_select(0); goal = null; stick = Vector2()
 	if vm in ["over", "ext"]: vm = "orbit"
 	if vm == "walk":
@@ -1308,7 +1317,7 @@ func _over(on):   # the whole house from above, roof off
 	emit("mode", {"m": vm})
 func _outside(on):   # the whole house from the street, roof and all
 	pose.reset()
-	_select(0); goal = null
+	_select(0); goal = null; roam.off()
 	if on:
 		vm = "ext"; gt = Vector3(0, 4.4, 0.5); gy = 0.42; gp = 0.24 if hood and hood.up else 0.13; var vz = get_viewport().get_visible_rect().size; gd = clampf(22.0 / minf(vz.x / vz.y / 1.3, 1.0) ** 0.8, 22.0, 42.0)
 		if hood and hood.up: gy = hood.front(vz.x / vz.y); gd = 36.0 if vz.x > vz.y else 46.0
@@ -1331,7 +1340,7 @@ func _paint_ext(ry):
 	else: surf[_key(pick.r, pick.w)] = [brush.f, brush.get("c")]
 	_shell_look(); emit("painted", {}); sm_dirty = 2; _changed()
 func _walk(on):
-	pose.reset()
+	pose.reset(); roam.off()
 	_select(0); goal = null; stick = Vector2()
 	if on:
 		var c = RM[cur]; var p = Vector3(clampf(cam.position.x, c.lo.x + 0.4, c.hi.x - 0.4), c.lo.y + 1.55, clampf(cam.position.z, c.lo.z + 0.4, c.hi.z - 0.4)); vm = "walk"; gt = _clear(p); gd = 0.02; gp = 0.05; tgt = cam.position; dist = 0.02; pitch = clampf(pitch, -1.0, 1.0)
@@ -1467,13 +1476,13 @@ func _stroll(dt):
 		if not is_instance_valid(pose.seat.n) or not pose.seat.n.is_inside_tree() or not pose.seat.n.global_transform.is_equal_approx(pose.seat.t): pose.act({"up": 1})
 		return
 	var v = Vector3.ZERO; var q = stick
-	if q.length() > 0.05: goal = null; v = (Vector3(cos(yaw), 0, -sin(yaw)) * q.x + Vector3(sin(yaw), 0, cos(yaw)) * q.y).limit_length(1.0) * (1.3 if pose.low else 2.4) * dt
+	if q.length() > 0.05: goal = null; v = (Vector3(cos(yaw), 0, -sin(yaw)) * q.x + Vector3(sin(yaw), 0, cos(yaw)) * q.y).limit_length(1.0) * (1.3 if pose.low else 3.4 if roam.on else 2.4) * dt
 	elif goal != null:
-		var left = 2.6 * dt
+		var left = (3.8 if roam.on else 2.6) * dt
 		while goal.size() and Vector2(goal[0].x - gt.x, goal[0].z - gt.z).length() < 0.06: goal.pop_front()
 		if goal.is_empty() or stuck > 0.35: goal = null; emit("goal", {"done": 1})
 		else: var g = goal[0] - gt; g.y = 0; v = g.normalized() * minf(left, g.length())
-	if v.length() > 0.0: var p = _step(gt, v); stuck = 0.0 if p.distance_to(gt) > v.length() * 0.2 else stuck + dt; gt = p; wake = 30; stroll = 0.5; _walk_doors()   # shadows are drawn again when you stop: doing it in mid-step is what made the picture hitch
+	if v.length() > 0.0: var p = roam.step(gt, v); var mv = p.distance_to(gt) > v.length() * 0.2; stuck = 0.0 if mv else stuck + dt; gt = p; roam.tick(dt, v, mv); wake = 30; stroll = 0.5; _walk_doors()   # shadows are drawn again when you stop: doing it in mid-step is what made the picture hitch
 func _reach(d):   # for the tests: which rooms can be walked to from here
 	var rs = {}; var cl = 0
 	var pts = []
@@ -1482,13 +1491,13 @@ func _reach(d):   # for the tests: which rooms can be walked to from here
 func _at(): return {"r": cur, "y": tgt.y, "x": (tgt if vm == "walk" else cam.position).x, "z": (tgt if vm == "walk" else cam.position).z, "yaw": yaw, "m": vm}
 func _cam():
 	var vs = get_viewport().get_visible_rect().size; var asp = vs.x / maxf(vs.y, 1.0); cam.fov = clampf(rad_to_deg(2.0 * atan(tan(deg_to_rad(33.0)) / maxf(asp, 0.62))), 42.0, 74.0)
-	var dir = Vector3(sin(yaw) * cos(pitch), sin(pitch), cos(yaw) * cos(pitch)); cam.position = tgt + dir * dist; cam.position.y = clampf(cam.position.y, (RM[cur].lo.y if vm != "ext" else -0.3) + 0.12, 6.5 if RM.size() == 1 else RM[cur].lo.y + 32.0); cam.position = pose.at(cam.position) if vm == "walk" else cam.position; cam.look_at(cam.position - dir if vm == "walk" else tgt); var kk = tan(deg_to_rad(cam.fov * 0.5)); cam.set_frustum(2.0 * kk * cam.near, Vector2(0, -kk * cam.near * low * 0.9), cam.near, cam.far)
+	var dir = Vector3(sin(yaw) * cos(pitch), sin(pitch), cos(yaw) * cos(pitch)); cam.position = tgt + dir * dist; cam.position.y = cam.position.y if roam.on else clampf(cam.position.y, (RM[cur].lo.y if vm != "ext" else -0.3) + 0.12, 6.5 if RM.size() == 1 else RM[cur].lo.y + 32.0); cam.position = pose.at(cam.position) if vm == "walk" else cam.position; cam.look_at(cam.position - dir if vm == "walk" else tgt); var kk = tan(deg_to_rad(cam.fov * 0.5)); cam.set_frustum(2.0 * kk * cam.near, Vector2(0, -kk * cam.near * low * 0.9), cam.near, cam.far)
 	if RM.size() > 1:
 		var n = -1
 		for i in RM.size(): if (not tall or (tgt.y > RM[i].lo.y - 0.1 and tgt.y < RM[i].hi.y + 0.1)) and tgt.x > RM[i].lo.x and tgt.x < RM[i].hi.x and tgt.z > RM[i].lo.z and tgt.z < RM[i].hi.z and (RM[i].rd == null or RM[i].rd.hole == null or RM[i].rd.depth(Vector2(tgt.x, tgt.z)) > 0.0): n = i
-		if n >= 0 and n != cur and not vm in ["over", "ext"]: cur = n; emit("room", {"r": cur})
+		if n >= 0 and n != cur and not roam.on and not vm in ["over", "ext"]: cur = n; emit("room", {"r": cur})
 	_see()
-	if hood and hood.up: hood.follow(vm); hood.visible = view_out and not (plan and plan.on) and (not lite or vm in ["ext", "over"] or RM[cur].out != null); sky.visible = not hood.visible and not (plan and plan.on); cam.near = 0.2 if vm in ["ext", "over"] else 0.05
+	if hood and hood.up: hood.follow("ext" if roam.lk else vm); hood.visible = (view_out or roam.on) and not (plan and plan.on) and (not lite or roam.lk or vm in ["ext", "over"] or RM[cur].out != null); sky.visible = not hood.visible and not (plan and plan.on); cam.near = 0.2 if vm in ["ext", "over"] else 0.1 if roam.on else 0.05
 	var a = Vector2(sky.position.x, sky.position.z); if a.distance_to(Vector2(cam.position.x, cam.position.z)) > 0.001: sky.position = Vector3(cam.position.x, 0, cam.position.z) * 0.85
 func _thru(i, rect, path, out):   # rooms you can see through the open doorways
 	out[i] = 1; var shut = thr_shut; var T = thr_T
@@ -1541,10 +1550,10 @@ func _once(m, k, v):   # tell a surface something only when it is news
 	if m == null: RenderingServer.global_shader_parameter_set(k, v)
 	else: m.set_shader_parameter(k, v)
 func _see():
-	var k0 = hash([vm, cur, items.size(), need.size(), sel != 0, seen_key == null]); see_n += 1
+	var k0 = hash([vm, roam.on, cur, items.size(), need.size(), sel != 0, seen_key == null]); see_n += 1
 	if k0 == see_k and not see_all and seen_key != null and see_n % 3: return   # while only the view turns, every third picture is plenty
 	see_k = k0; edge = {}
-	var c = cam.position; var q0 = RM[cur]; inside = not vm in ["over", "ext"] and c.x > q0.lo.x and c.x < q0.hi.x and c.z > q0.lo.z and c.z < q0.hi.z and c.y < q0.hi.y and c.y > q0.lo.y and (q0.rd == null or q0.rd.depth(Vector2(c.x, c.z)) > 0.0); var n = RM.size(); var now = []; now.resize(n); now.fill(1)
+	var c = cam.position; var q0 = RM[cur]; inside = not roam.on and not vm in ["over", "ext"] and c.x > q0.lo.x and c.x < q0.hi.x and c.z > q0.lo.z and c.z < q0.hi.z and c.y < q0.hi.y and c.y > q0.lo.y and (q0.rd == null or q0.rd.depth(Vector2(c.x, c.z)) > 0.0); var n = RM.size(); var now = []; now.resize(n); now.fill(1)
 	if tall and vm == "over": for i in n: now[i] = int(absf(RM[i].lo.y - q0.lo.y) < 0.6)
 	if n > 1 and not vm in ["over", "ext"]:
 		if inside or vm == "walk":
@@ -1570,6 +1579,8 @@ func _see():
 					for z in RM[q[4]].dr: if now[z[4]] == 0: now[z[4]] = 2
 	if vm == "ext": for i in n: now[i] = int(RM[i].out != null)
 	if plan and plan.on: now.fill(0); now[plan.r] = 1; edge = {}
+	roam.lk = roam.on or (vm == "walk" and roam.ready() and not (plan and plan.on) and range(n).any(func(i): return now[i] == 1 and RM[i].out != null and (not lite or AABB(RM[i].lo, RM[i].hi - RM[i].lo).grow(3.0).has_point(c))))   # on foot the porches look as they do from the street
+	roam.cut(c)
 	var hides = [] ; var outs = []; var cuts = {}
 	for i in n: if RM[i].rd != null and RM[i].rd.hole == null and now[i] == 1 and not inside and not vm in ["walk", "ext"]: cuts[i] = RM[i].rd.behind(Vector2(c.x, c.z))
 	for i in n:
@@ -1580,11 +1591,11 @@ func _see():
 		o[8] = vm == "over" or not (inside or vm == "walk" or (i == cur and RM[i].out != null and not o[int(RM[i].out[0])] and c.y < h.y - 0.1))
 		outs.append(o); hides.append(now[i])
 	var bsl = slants.map(func(e): return vm != "walk" and e.sl.distance_to(c) < 0.06)   # looking from above a slanting ceiling: it steps aside
-	var key = hash([vm, bsl, hides, edge.keys(), outs, cuts, items.size(), need.size(), inside, cur, sel != 0])
+	var key = hash([vm, roam.on, roam.lk, bsl, hides, edge.keys(), outs, cuts, items.size(), need.size(), inside, cur, sel != 0])
 	var km = sky.material_override; var ins = inside or vm in ["walk", "ext"] or (q0.out != null and vm != "over"); _once(km, "ins", ins); _once(km, "blo", q0.lo); _once(km, "bhi", q0.hi)
 	if hood and hood.up:
 		_once(null, "d_ins", 1.0 if ins or (vm == "over" and absf(q0.lo.y) < 0.6) else 0.0); _once(null, "d_blo", q0.lo); _once(null, "d_bhi", q0.hi)
-		view_out = vm in ["over", "ext"] or range(n).any(func(i): return now[i] > 0 and winr.has(i))
+		view_out = roam.on or vm in ["over", "ext"] or range(n).any(func(i): return now[i] > 0 and winr.has(i))
 	if peeping or (key == seen_key and not see_all): return
 	see_all = false
 	if now != st: st = now; lamp_dirty = true; mir_n = 3
@@ -1592,6 +1603,8 @@ func _see():
 	if lift: lift.see(now, vm != "ext")
 	for e in SH:
 		var v = 1 if edge.has(e.r) else now[e.r]   # (also when a mirror wants that room for itself)
+		if roam.lk and (e.x or RM[e.r].out != null or e.m == "cap"): e.n.layers = 16; if e.m in ["cap", "pane"]: e.n.visible = false
+		if roam.lk and (e.x or RM[e.r].out != null or e.m == "cap"): continue
 		if e.x or vm == "ext":
 			e.n.layers = 1 if (e.x and (vm == "ext" or (e.m != "pane" and xon))) or (not e.x and vm == "ext" and RM[e.r].out != null and e.m != "cap") else 16
 			if e.m in ["cap", "pane"]: e.n.visible = vm == "ext" and e.m == "pane" and not (hood and hood.up)

@@ -20,11 +20,12 @@ func sh(n) -> Shader:   # round a house, the same surfaces are drawn in the hous
 	if n in ["streetf", "yardf"]: n = n.trim_suffix("f")
 	if shc.has(n): return shc[n]
 	var c = load("res://" + n + ".gdshader").code; var i = c.find(";", c.find("shader_type spatial;") + 20) + 1
-	c = c.substr(0, i) + "\nglobal uniform mat4 d_w; global uniform mat4 d_iw; global uniform vec3 d_blo; global uniform vec3 d_bhi; global uniform vec3 d_bg; global uniform float d_ins; " + ("uniform int fn_=0; uniform vec4 fr_[8]; " if n == "street" else "uniform int dn_=0; uniform vec4 db_[16]; " if n == "sea" else "") + c.substr(i)
+	c = c.substr(0, i) + "\nglobal uniform mat4 d_w; global uniform mat4 d_iw; global uniform vec3 d_blo; global uniform vec3 d_bhi; global uniform vec3 d_bg; global uniform float d_ins; " + ("uniform int fn_=0; uniform vec4 fr_[8]; " if n == "street" else "uniform int dn_=0; uniform vec4 db_[16]; " if n == "sea" else "") + ("uniform int kn_=0; uniform vec3 ka_[24]; uniform vec3 kb_[24]; " if n in ["street", "pane", "clearp"] else "") + c.substr(i)   # ka_, kb_: doorways of the house you are in, where its own doors hang
 	c = c.replace("CAMERA_POSITION_WORLD", "((d_w*vec4(CAMERA_POSITION_WORLD,1.0)).xyz)")
 	if n == "cast": c = c.replace("(MODEL_MATRIX*", "(d_w*MODEL_MATRIX*").replace("VIEW_MATRIX*vec4(w", "VIEW_MATRIX*d_iw*vec4(w").replace("void vertex(){", "varying vec3 cw_; void vertex(){").replace("POSITION=", "cw_=(d_iw*vec4(w,1.0)).xyz; POSITION=")
 	elif n != "glow": c = c.replace("MODEL_MATRIX", "(d_w*MODEL_MATRIX)")
 	var j = c.find("void fragment(){") + 16; var k = c.rfind("}"); var ex = "if(kind==3) for(int i=0;i<fn_;i++) if(hp_.x>fr_[i].x&&hp_.x<fr_[i].z&&hp_.z>fr_[i].y&&hp_.z<fr_[i].w) hc_=true; " if n == "street" else "for(int i=0;i<dn_;i++) if(hp_.x>db_[i].x&&hp_.x<db_[i].z&&hp_.z>db_[i].y&&hp_.z<db_[i].w) hc_=true; " if n == "sea" else ""
+	if n in ["street", "pane", "clearp"]: ex += "for(int i=0;i<kn_;i++) if(all(greaterThan(hp_,ka_[i]))&&all(lessThan(hp_,kb_[i]))) hc_=true; "
 	c = c.substr(0, j) + (CLIP if n != "cast" else CLIP.replace("(INV_VIEW_MATRIX*vec4(VERTEX,1.0)).xyz", "cw_")) + (ex + "if(hc_) discard; " + c.substr(j) if n != "streetsky" else c.substr(j, k - j) + " if(hc_) ALBEDO=d_bg; }")
 	var s = Shader.new(); s.code = c; shc[n] = s; return s
 func shcut() -> Shader:   # for building: only what is done so far shows, with bare studs above it and bare earth where nothing grows yet
@@ -127,7 +128,7 @@ func _groups(R, at, gl, gr, dz, sk, u0, S, taken, bay = 0, into = null):
 		var mi = MeshInstance3D.new(); mi.mesh = me; var mt = ShaderMaterial.new()
 		if g.m in ["pane", "clearp"]:
 			mt.shader = sh("pane" if g.m == "pane" else "clearp"); mt.set_shader_parameter("t", sk); mt.set_shader_parameter("u0", u0)
-			if g.m == "pane" and own == "": pmat[g.h] = pmat.get(g.h, []) + [mt]; _peep(g.h)
+			if g.m == "pane": pmat[g.h] = pmat.get(g.h, []) + [mt]; _peep(g.h)
 			if g.m == "pane": omat[g.h] = omat.get(g.h, []) + [mt]; _opens(g.h)
 		else:
 			mt.shader = S if g.t in ["leaf", "ground"] else sh("streetf"); mt.set_shader_parameter("t", sk); mt.set_shader_parameter("u0", u0); mt.set_shader_parameter("sun", sun); mt.set_shader_parameter("lm", gl if g.t == "ground" else at); mt.set_shader_parameter("gr", Vector4(gr[0], gr[1], gr[2], gr[3]))
@@ -315,7 +316,7 @@ func _night(v):
 var swt = 0.0
 func _stream(dt):   # the houses near you in full, the others as seen from down the street
 	swt += dt
-	if swt < 0.35 or own != "": return
+	if swt < 0.35 or (own != "" and not walk): return
 	swt = 0.0; var L = lotn.keys().filter(func(k): return lotn[k].far)
 	if L.is_empty() or (grow and grow.on): return
 	var z = {}; for k in L: z[k] = Vector2(tgt.x + 72.0, tgt.z - 5.0).length()   # the boats at the pier
@@ -407,6 +408,7 @@ func _floor(p: Vector3, y: float) -> float:   # what is underfoot, no more than 
 			if h <= y + 0.36: best = maxf(best, h)
 			elif h < y + 1.7: return 99.0   # the side of a porch: no way through
 	return best
+var push = 0.0
 var pmat = {}; var peeps = {}
 func _peep(id):   # the rooms of one house, put behind its windows
 	if not peeps.has(id) or not pmat.has(id): return
@@ -651,6 +653,14 @@ func _process(dt):
 		for q in mods:   # in the showroom: the model you are standing at
 			var l = Vector2(gt.x - q[1][0], gt.z - q[1][2]); if l.length() < ns and l.length() < (float(q[6]) + 1.1 if q.size() > 6 else 0.31 * q[5] + 1.6) and str(q[0]).begins_with("mod_") and l.dot(Vector2(sin(gy), cos(gy))) > 0.0: ns = l.length(); nh = q[0]; dk = 0
 		if cart and cart.on and absf(cart.v) > 0.4: nh = ""; dk = 0
+		if nh != "" and nh != "show" and not nh.begins_with("mod_") and not (cart and cart.on) and M.stick.y < -0.25:   # walking into a door goes through it
+			for h in H:
+				if h.id == nh and dk < h.doors.size():
+					var dp = h.doors[dk].p; var l = Vector2(dp[0] - gt.x, dp[2] - gt.z)
+					if l.length() < 1.1 and absf(fy - dp[1]) < 0.4 and l.normalized().dot(Vector2(-sin(gy), -cos(gy))) > 0.6: push += dt
+					else: push = 0.0
+			if push > 0.18: push = -1e9; M.emit("enter", {"h": nh, "d": dk, "j": M.still()})
+		else: push = 0.0
 		if nh != near or dk != nd: near = nh; nd = dk; M.emit("near", {"h": nh, "d": dk})
 	yaw = lerp_angle(yaw, gy, k); pitch = lerpf(pitch, gp, k); dist = lerpf(dist, gd, k); tgt = tgt.lerp(gt, k); _cam()
 	yd.lamps(); if sail >= 0.0: _sail(minf(dt, 0.05))

@@ -373,7 +373,7 @@ for x in(-7.4,7.4):setd('lamp',_x+x,_z-9.9);LAMPS.append([_x+x,round(LEVEL+3.56,
 for l in lots:
     if l['t']=='X':zs=5.4
     else:zs=l['s']*2.07
-    c_,s_=cos(l['a']),sin(l['a']);X=l['s']*8.6;x,z=l['x']+X*c_+zs*s_,l['z']-X*s_+zs*c_;setd('sign',x,z,l['a']-l['s']*pi/2,1.,'lot'+l['id'],l['y'])
+    c_,s_=cos(l['a']),sin(l['a']);X=l['s']*8.6;x,z=l['x']+X*c_+zs*s_,l['z']-X*s_+zs*c_;setd('sign',x,z,l['a']-l['s']*pi/2,1.,('row' if l['t']=='R' else 'lot')+l['id'],l['y'])
 for a,b,p,d in EDGES:
     for w,q in((a,-1),(b,1)):   # it stands just inside the piece that is there, seen from it
         d_=np.array(d)/np.linalg.norm(d);c=np.array(p)+d_*q*.5;setd('barr',c[0],c[1],float(np.arctan2(d_[0]*q,d_[1]*q)),1.,f'{a}|{b}|{w}')

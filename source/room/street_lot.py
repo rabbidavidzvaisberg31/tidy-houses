@@ -211,9 +211,37 @@ LOTS=dict(
   body=[(-9.15,9.15,-6.25,6.25)],flat=[(-1.7,1.7,6.2,7.6)],step=[(-1.5,1.5,7.5,8.15,-.02,-.45)],low=[],
   path=[(0,7.9),(0,6.8)],back=[],wstep=[(-1.6,1.6,7.5,8.3)],edge=[(-9.3,9.3,-6.6,6.6),(-1.8,1.8,6.5,7.6)],
   lamps=[(-1.62,6.6,2.0,.6),(1.62,6.6,2.0,.6)],park=[('car_sedan',11.2,.6,'#8a3f3a',pi*0,.0)],court=(-6.4,6.4,-13.6,-8.4)))
-Q=LOTS[LOT];OFF=DRV-Q['dx'];Z0_=SIDE*OFF   # the lot runs along the road; the house's own x runs the same way on the right and the other way on the left
-H=dict({LOT:(*Q['dock'],Q['n']) if 'dock' in Q else (SIDE*Q['D'],Z0_,-SIDE*90,Q['n'])});GY[LOT]=Q['gy'];FRONT[LOT]=Q['front'];HALF=13.32;IN,BK=6.83,35.4
-LOTI=dict(yard=[-HALF-OFF+.4,HALF-OFF-.4,Q['D']-BK+.4,Q['D']-IN],fence=[-HALF-OFF+.8,HALF-OFF-.8,Q['D']-BK+.8,Q['D']-IN-.5,Q['px'],Q['dx'],2.0],bb=[*Q['bb'],Q['lab']] if 'bb' in Q else [min(e_[0] for e_ in Q['edge']),max(e_[1] for e_ in Q['edge']),min(e_[2] for e_ in Q['edge']),max(e_[3] for e_ in Q['edge']),Q['lab']]);at(LOT);d=pickle.load(open(S+f'ext_{LOT}.pkl','rb'))
+# the first four homes, once built round the turning circle, now on lots like all the others
+_C=lambda t,xs,zs:[(x-t,x+t,z-t,z+t) for x,z in zip(xs,zs)]
+LOTS.update(
+ beach=dict(n='Modern beach house',D=20.6,gy=.45,dx=10.35,px=-5.42,front=(-5.42,8.9),drive=(6.75,1.6),ground='lawn',yard='home',lab=5.6,letter='black',
+  body=[(-8.14,9.14,-5.34,4.34),(-2.9,9.14,4.3,5.94),(9.1,11.34,1.58,5.94)],flat=[(-8.1,-2.9,4.3,8.82),(-8.1,9.1,-8.62,-5.3)],step=[(-6.32,-4.52,8.8,9.5,0,-.45),(4.6,6.6,-9.3,-8.6,-.45,0)],
+  low=[(-8.1,4.6,-8.6,-8.48,0,1.05),(6.6,9.1,-8.6,-8.48,0,1.05),(-8.1,-7.98,-8.6,-5.3,0,1.05),(8.98,9.1,-8.6,-5.3,0,1.05),(-8.1,-7.94,4.3,8.8,0,.47),(-8.1,-6.2,8.64,8.8,0,.47),(-4.65,-2.9,8.64,8.8,0,.47),(-3.06,-2.9,5.98,8.8,0,.47),(.1,5.1,6.1,6.6,-.45,.05),(9.34,9.46,6.94,7.06,-.45,3)],
+  path=[(-5.42,8.3),(-3.75,5.02)],back=[(5.6,-9.9),(5.6,-7.6),(-.1,-6.1)],wstep=[(-6.32,-4.52,8.8,9.5),(4.6,6.6,-9.3,-8.6)],edge=[(-8.14,9.14,-8.6,4.4),(-2.9,9.14,4.3,6.0),(9.0,11.4,1.5,6.0),(-8.1,-2.9,4.3,8.8)],
+  lamps=[(-4.6,6.6,2.7,.8),(0,-6.4,2.7,.8)],park=[('car_hatch',10.35,9.6,'#6fa3b5',0,.0)]),
+ vic=dict(n='Victorian house',D=19.6,gy=.75,dx=8.75,px=.1,front=(.1,8.5),drive=(-1.5,1.6),ground='lawn',yard='home',lab=13.6,letter='mred',
+  body=[(-6.14,6.14,-5.14,5.14),(-5.34,-2.46,5.1,7.04)],flat=[(-2.46,6.2,5.1,7.42),(-6.6,6.6,-10.62,-5.1)],step=[(-.75,.95,7.40,8.32,0,-.75),(-.95,.95,-11.52,-10.6,-.75,0)],
+  low=[(-2.46,-.80,7.18,7.32,0,2.8),(1.0,6.14,7.18,7.32,0,2.8),(5.92,6.06,5.1,7.32,0,2.8),(-6.6,-.82,-10.6,-10.36,0,.5),(.82,6.6,-10.6,-10.36,0,.5),(-6.6,-6.36,-10.6,-5.1,0,.5),(6.36,6.6,-10.6,-5.1,0,.5),(-1.2,-.98,-11.6,-10.6,-.75,-.08),(.98,1.2,-11.6,-10.6,-.75,-.08)],
+  path=[(.1,7.0),(.02,6.3)],back=[(0,-12.1),(0,-9.8),(0,-6)],wstep=[(-1.0,1.2,7.4,8.4),(-1.3,1.3,-11.6,-10.6)],edge=[(-6.2,6.2,-5.2,7.45),(-6.65,6.65,-10.7,-5.1)],
+  lamps=[(1.2,6.2,2.5,.75),(0,-6.0,2.6,.7)],park=[('car_classic',8.75,4.4,'#a3211f',0,.0)]),
+ craft=dict(n='Craftsman bungalow',D=22.8,gy=.75,dx=6.7,px=-1.4,front=(-1.4,8.6),drive=(14.15,2.5),taper=1.6,ground='lawn',yard='home',lab=7.6,letter='mgreen',
+  body=[(-6.64,3.74,-5.14,5.14),(3.7,9.74,-1.14,5.14)],flat=[(-6.64,.9,5.1,7.64),(-3.42,3.76,-8.52,-5.1),(4.2,9.2,5.0,9.62)],step=[(-2.15,-.65,7.62,8.54,0,-.75),(-.8,1.0,-9.44,-8.5,-.75,0),(4.2,9.2,9.6,14.2,0,-.70)],
+  low=[(4.06,4.2,5.1,14.2,-.75,.28),(9.2,9.34,5.1,14.2,-.75,.28),(-6.7,-2.19,7.14,7.7,0,2.6),(-.61,.96,7.14,7.7,0,2.6),(-6.6,-6.44,5.1,7.7,0,2.6),(.70,.88,5.1,7.7,0,2.6),(-2.46,-2.16,7.6,8.65,-.75,-.2),(-.64,-.34,7.6,8.65,-.75,-.2),(-3.4,-.8,-8.48,-8.36,0,1.05),(1.0,3.74,-8.48,-8.36,0,1.05),(-3.4,-3.26,-8.5,-5.1,0,1.05),(3.6,3.74,-8.5,-5.1,0,1.05),(-7.2,-6.5,1.9,3.5,-.75,9)],
+  path=[(-1.4,7.2),(-1.42,6.2)],back=[(.1,-10),(.1,-7.8),(.65,-6)],wstep=[(-2.5,-.3,7.6,8.6),(-.8,1.0,-9.44,-8.5)],edge=[(-6.7,3.8,-5.2,5.2),(-6.7,.95,5.1,7.7),(3.7,9.8,-1.2,5.2),(4.06,9.34,5.1,14.2),(-3.5,3.85,-8.6,-5.1)],
+  lamps=[(-1.4,6.4,2.4,.75),(-.6,-6.0,2.5,.7)],park=[('car_suv',5.5,11.9,'#33533f',0,.35)]),
+ villa=dict(n='Mediterranean villa',D=19.2,gy=.45,dx=8.85,px=.6,front=(.6,7.8),drive=(-1.0,1.6),ground='lawn',yard='home',lab=9.6,letter='mterra',
+  body=[(-6.64,6.64,-5.14,2.34),(-6.64,-2.76,2.3,6.34),(3.96,6.64,2.3,7.34)],flat=[(-2.76,3.96,2.3,6.74),(-6.66,6.66,-8.74,-5.1)],step=[(-.34,1.54,6.7,7.34,0,-.45),(-1.2,1.2,-9.34,-8.7,-.45,0)],
+  low=[(-2.76,-.34,6.5,6.74,0,3),(1.54,3.96,6.5,6.74,0,3)]+[(x-.17,x+.17,-8.70,-8.36,0,3) for x in np.linspace(-6.47,6.47,6)],
+  path=[(.6,6.2),(.65,3.6)],back=[(0,-9.9),(0,-7.8),(.65,-6)],wstep=[(-.4,1.6,6.7,7.3),(-1.2,1.2,-9.3,-8.7)],edge=[(-6.7,6.7,-8.75,6.7),(3.9,6.7,6.6,7.4)],
+  lamps=[(.7,4.6,2.8,.8),(0,-7.0,2.6,.8)],park=[('car_sedan',8.85,5.0,'#f3f2ee',0,.0)]))
+Q=dict(LOTS[LOT]);HALF=13.32;IN,BK=6.83,35.4;TP=sys.argv[sys.argv.index('--type')+1] if '--type' in sys.argv else ''   # '' a lot of medium width (it does for a large one too), s a small one, r a place in a row of houses that stand wall to wall
+_e=Q['edge'] or [(-5,5,-5,5)];_x0,_x1=min(e_[0] for e_ in _e),max(e_[1] for e_ in _e);_z0=min(e_[2] for e_ in _e)
+if TP=='s':HALF,BK,DRV=8.87,27.,5.9;Q['D']=min(Q['D'],round(BK-1.+_z0,2))
+if TP=='r':HALF,BK,DRV=round((_x1-_x0)/2,3),38.,-(_x0+_x1)/2;Q.update(dx=0.,D=round(IN+.9+Q['front'][1],2),yard='row',ground='lawn')
+OFF=DRV-Q['dx'];Z0_=SIDE*OFF   # the lot runs along the road; the house's own x runs the same way on the right and the other way on the left
+H=dict({LOT:(*Q['dock'],Q['n']) if 'dock' in Q else (SIDE*Q['D'],Z0_,-SIDE*90,Q['n'])});GY[LOT]=Q['gy'];FRONT[LOT]=Q['front']
+LOTI=dict(yard=[-HALF-OFF+(.1 if TP=='r' else .4),HALF-OFF-(.1 if TP=='r' else .4),Q['D']-BK+.4,Q['D']-IN],fence=[-HALF-OFF+.8,HALF-OFF-.8,Q['D']-BK+.8,Q['D']-IN-.5,Q['px'],Q['dx'],2.0] if TP!='r' else [-HALF-OFF+.12,HALF-OFF-.12,Q['D']-BK+.3,Q['D']-IN-.25,Q['px'],Q['px']+1.,0.],bb=[*Q['bb'],Q['lab']] if 'bb' in Q else [min(e_[0] for e_ in Q['edge']),max(e_[1] for e_ in Q['edge']),min(e_[2] for e_ in Q['edge']),max(e_[3] for e_ in Q['edge']),Q['lab']]);at(LOT);d=pickle.load(open(S+f'ext_{LOT}.pkl','rb'))
+if LOT=='beach':t_=open('street_base.py').read();exec(compile(t_[t_.index("at('beach');T=3.35"):t_.index('# ---------- the showroom\n')],'street_base.py','exec'));d.update(planes=[],trim=[],glass=[],xd=[],xw=[]);cur[:]=[LOT,*cur[1:]]
 for p in d['planes']:plane(*p[:9],step=.07,crv=p[9] if len(p)>9 else None)
 moves(d)
 for i_,(mt,P,N,F,C_) in enumerate(d['trim']):
@@ -247,7 +275,7 @@ for w,a,b,lo,hi,z in d['xw']:frame(w,a,b,lo,hi,z,.13)
 wob=lambda t,k:.55*sin(t*.55+k)+.35*sin(t*1.27+2.1*k)+.18*sin(t*2.9+k*3.3)
 ts=np.linspace(0,1,60);xs=IN+.15+(BK-IN-.9)*ts;zs=np.linspace(-HALF+.9,HALF-.9,60)
 ring=[(SIDE*x,-HALF+.95+wob(x,1.)) for x in xs]+[(SIDE*(BK-.9+.8*wob(z,2.)),z) for z in zs]+[(SIDE*x,HALF-.95+wob(x,3.)) for x in xs[::-1]]+[(SIDE*IN,z) for z in(HALF-1.2,-HALF+1.2)]
-LAND=Polygon(ring).buffer(0);GR=(min(SIDE*(IN-.4),SIDE*(BK+.6)),-HALF-.4,max(SIDE*(IN-.4),SIDE*(BK+.6)),HALF+.4)
+LAND=Polygon(ring).buffer(0) if TP!='r' else box(min(SIDE*IN,SIDE*BK),-HALF,max(SIDE*IN,SIDE*BK),HALF);GR=(min(SIDE*(IN-.4),SIDE*(BK+.6)),-HALF-.4,max(SIDE*(IN-.4),SIDE*(BK+.6)),HALF+.4)
 R_=rot(H[LOT][2]);w2=lambda x,z:(R_@[x,0,z])[[0,2]]+[H[LOT][0],H[LOT][1]]
 quad_=lambda x0,x1,z0,z1:Polygon([w2(a,b) for a,b in((x0,z0),(x1,z0),(x1,z1),(x0,z1))])
 f=w2(*Q['front']);e=np.array([SIDE*IN,f[1]]);PTHL=LineString([f+(f-e)/np.linalg.norm(f-e)*.25,(f[0]*.45+e[0]*.55,f[1]*.5+e[1]*.5),e]) if abs(f[1]-e[1])>.8 else LineString([f+(f-e)/np.linalg.norm(f-e)*.25,e])
@@ -276,11 +304,14 @@ def on(x,z,fn,*a,**k):   # whatever fn makes at ground level goes up to where th
 pads=[PTHL.buffer(.8,cap_style=2,join_style=1)];st0=[q for q in Q['step'] if q[0]-.1<Q['front'][0]<q[1]+.1 and abs(q[3]-Q['front'][1])<.8]
 if st0 and 'road' not in Q:a,b,_,c=st0[0][:4];pads.append(quad_(a-.12,b+.12,c-.25,max(c+1.0,Q['front'][1]+.55)))   # a landing as wide as the steps
 dz,dw=Q['drive'];a=w2(Q['dx'],dz-.12);drives=[LineString([a,(SIDE*IN,SIDE*DRV)]).buffer(dw,cap_style=2)]
+if TP=='r':drives=[]
+elif 'taper' in Q:e_=SIDE*(IN+Q['taper']);drives=[LineString([a,(e_,SIDE*DRV)]).buffer(dw,cap_style=2).union(Polygon([(e_,SIDE*DRV-dw),(e_,SIDE*DRV+dw),(SIDE*IN,SIDE*DRV+1.7),(SIDE*IN,SIDE*DRV-1.7)]))]
 if HILL:a,b,c,d_=Q['apron'];drives=[LineString([(SIDE*u,SIDE*v) for u,v in RD]).buffer(dw,cap_style=2),Polygon([(SIDE*u,SIDE*v) for u,v in((a,c),(b,c),(b,d_),(a,d_))])]
 DOOR[LOT]=[float(f[0]),float(f[1])];c=loc((0,0,0));LAB[LOT]=[float(c[0]),Q['lab']+GY[LOT],float(c[2])]
 WK_STEP={LOT:Q['wstep']};g=unary_union([quad_(*r) for r in Q['edge']]);EDGE={LOT:(g,g.buffer(.42,join_style=2).difference(unary_union([g.buffer(-.3)]+[quad_(*q[:4]) for q in Q['step'] if q[4]==q[5]])))}
-pv=unary_union([*pads,*drives]);edge=EDGE[LOT][1].difference(pv);NOG=unary_union([LAND,pv,edge]) if Q['ground']!='meadow' else unary_union([pv,edge,g])
+pv=unary_union([*pads,*drives]);edge=EDGE[LOT][1].difference(pv);edge=edge.intersection(box(-99,-HALF,99,HALF)) if TP=='r' else edge;NOG=unary_union([LAND,pv,edge]) if Q['ground']!='meadow' else unary_union([pv,edge,g])
 cur[:]=['',np.eye(3),np.zeros(3)]
+REST=box(min(SIDE*IN,SIDE*BK),-HALF,max(SIDE*IN,SIDE*BK),HALF).difference(LAND);flat('lawn',REST.union(LAND.exterior.buffer(.8).intersection(LAND)) if HILL else REST,.0)   # plain lawn from the ragged edge out to the end of the lot
 if not HILL:flat(Q['ground'],LAND.difference(g.buffer(-.4)),.022);flat('bed',edge,.04) if Q['ground']!='desert' else None;flat('walk',unary_union(pads),.055);flat('drive',unary_union(drives),.05)
 clear=unary_union([pv.buffer(.5),g.buffer(.55)]+[quad_(s[0]-.35,s[1]+.35,s[2]-.8,s[3]+.8) for s in Q['wstep']])
 free=lambda x,z,r:LAND.contains(Point(x,z).buffer(r*.6)) and not clear.intersects(Point(x,z).buffer(r))
@@ -1511,7 +1542,70 @@ def grdnyard():
     for cx_ in(.9,3.3):
         flat('bed',quad_(cx_-.45,cx_+.45,8.0,12.1),.045)
         for i in range(26):p=w2(cx_+rnd.uniform(-.38,.38),rnd.uniform(8.1,12.0));flower(p[0],p[1],rnd.uniform(.28,.62),('leafP','white','leafP','flowB' if 0 else 'white')[i%4])
-GROUND=dict(jer=jeryard,prk=prkyard,grdn=grdnyard,splt=spltyard,van=vanyard,camper=camperyard,tent=tentyard,bunkr=bunkryard,sovi=soviyard,mobil=mobilyard,desert=desert,meadow=meadow,lawn=wallyard,mountain=mountain,school=schoolyard,mill=millyard,barca=patioyard,deco=decoyard,greek=greekyard,glas=glasyard,pomo=pomoyard,shot=shotyard,prair=prairyard,kyoto=kyotoyard,vien=vienyard,brown=brownyard,riad=riadyard,cargo=cargoyard,tudor=tudoryard,treeh=treeyard,seven=sevenyard,castle=castleyard,paris=parisyard,lhouse=lightyard,chalet=alpyard,spanish=missionyard,finca=coffeeyard,palaf=tideyard,swah=swahyard,bauh=bauhyard,eigh=eighyard);GROUND[Q.get('yard',Q['ground'])]()
+def homeyard():
+    # low plants all round the house, a few shrubs and flowers by the way in, some trees near the edges; the rest is left free for the player
+    cur[:]=['',np.eye(3),np.zeros(3)];e0=EDGE[LOT][0].buffer(.12,join_style=2).exterior;keep=unary_union([pv.buffer(.25)]+[quad_(s[0]-.35,s[1]+.35,s[2]-.6,s[3]+.6) for s in Q['wstep']])
+    for t in np.arange(.3,e0.length,.62):
+        p=e0.interpolate(t+rnd.uniform(-.12,.12))
+        if keep.contains(p) or rnd.random()<.12:continue
+        r=rnd.uniform(.17,.30);leaves(('leafB','leafB','leafG','leafF')[int(rnd.integers(4))],(p.x,r*.75,p.y),(r,r*.85,r),18,.12,h='')
+    for x0,x1,z_ in dict(beach=[(5.4,8.2,7.0)],vic=[(-6.3,-3.2,8.2),(2.2,6.4,8.2)],craft=[(-7.0,-3.2,9.0)],villa=[(-6.6,-3.6,7.4),(3.9,6.7,8.3)])[LOT]:
+        flat('bed',quad_(x0-.45,x1+.45,z_-.55,z_+.55),.045)
+        for i,x in enumerate(np.arange(x0,x1+.01,.62)):
+            p=w2(x,z_);r=.30+.06*(i%2);leaves(('leafB','leafG','leafB')[i%3],(p[0],r*.9,p[1]),(r,r,r),34,.13,h='');SOL.append(['c',float(p[0]),float(p[1]),.26])
+            if i%2:leaves(('leafF','leafP')[LOT in('vic','villa')],(p[0],r*1.65,p[1]),(r*.8,r*.35,r*.8),18,.10,h='')
+    T=dict(beach=[],vic=[(-9.6,9.6,6.8,'leafP',.95),(-9.6,-12.6,8.2,'leafA',1.25),(8.6,-13.0,7.4,'leafA',1.2)],craft=[(-10.6,9.8,6.4,'leafP',.9),(-10.8,-9.4,8.4,'leafB',1.3),(7.4,-9.6,6.8,'leafA',1.15)],villa=[(-9.6,-13.0,7.6,'leafA',1.2),(-9.2,8.4,5.2,'leafA',.95)])[LOT]
+    for x,z,hh,l,k in T:p=w2(x,z);tree(p[0],p[1],hh,l,k)
+    if LOT=='beach':
+        for x,z,hh,l in((-9.6,11.6,6.4,(.8,.4)),(-10.1,-12.6,7.2,(-1.1,.3)),(9.8,-13.0,6.4,(.9,-.4)),(3.0,12.0,5.6,(.5,.5))):p=w2(x,z);palm(p[0],p[1],hh,l)
+        for x,z in((-9.7,6.5),(-9.9,3.0),(-9.8,-3.0),(4.2,10.6),(1.6,9.8),(-9.2,9.6),(7.6,-11.6)):
+            p=w2(x,z)
+            for i in range(5):a=i*1.9;tuft(p[0]+.42*cos(a),p[1]+.42*sin(a),rnd.uniform(.5,.85),11)
+    if LOT=='villa':   # slim cypresses at the back and by the way in
+        for x,z,hh in((-10.2,-6.0,6.6),(-10.4,-2.6,6.0),(9.0,-12.6,6.8),(11.0,-14.2,6.2),(4.9,-14.6,6.4)):
+            p=w2(x,z);cyl('bark',[(p[0],-.1,p[1],.11),(p[0],hh*.3,p[1],.08)],7,local=False,h='');[leaves('leafB',(p[0],hh*(.16+.15*i),p[1]),(r_,hh*.12,r_),70,.16,h='') for i,r_ in enumerate((.50,.60,.58,.50,.38,.22))];SOL.append(['c',float(p[0]),float(p[1]),.5])
+def rowyard():
+    # a house in a row: a low iron rail and box hedge in front, behind it a long garden between board fences, a tree at the end
+    cur[:]=['',np.eye(3),np.zeros(3)];y0=PTHL.coords[-1][1];xf=SIDE*(IN+.28);fz=Q['D']-max(e_[3] for e_ in Q['edge'] if e_[1]-e_[0]>(_x1-_x0)*.5) if Q['edge'] else IN+2   # where the front wall stands
+    for a,b in((-HALF+.06,y0-.75),(y0+.75,HALF-.06)):
+        if b-a<.4:continue
+        for y in(.12,.86):B('black',.035,.03,b-a,(xf,y,(a+b)/2))
+        n=max(2,round((b-a)/.13))
+        for i in range(n+1):z=a+(b-a)*i/n;e_=i in(0,n);B('black',.05 if e_ else .016,1.04 if e_ else .92,.05 if e_ else .016,(xf,(.52 if e_ else .47),z))
+        SOL.append(['r',float(xf),(a+b)/2,0,-.06,.06,-(b-a)/2,(b-a)/2])
+        if fz-IN>1.6:
+            for i in range(max(1,int((b-a-.3)/.42))):z=a+.35+i*.42;p=Point(xf+SIDE*.55,z);(not clear.contains(p)) and leaves('leafB',(p.x,.30,p.y),(.24,.30,.24),24,.11,h='')
+    bk=BK-.18;z1=Q['D']-min(e_[2] for e_ in Q['edge'])+.15   # from the back of the house to the end of the garden
+    for q in(-1,1):   # half of the fence between two gardens belongs to each house
+        n=round((bk-z1)/.145);z=q*(HALF-.045)
+        for i in range(n):x=z1+(bk-z1)*(i+.5)/n;B('cedarc',.135,1.72,.022,(SIDE*x,.90,z-q*.012))
+        for y in(.35,1.45):B('cedarc',bk-z1,.07,.03,(SIDE*(z1+bk)/2,y,z-q*.038))
+        SOL.append(['r',float(SIDE*(z1+bk)/2),float(z),0,-(bk-z1)/2,(bk-z1)/2,-.06,.06])
+    n=round(2*HALF/.145)
+    for i in range(n):z=-HALF+2*HALF*(i+.5)/n;B('cedarc',.022,1.72,.135,(SIDE*bk,.90,z))
+    SOL.append(['r',float(SIDE*bk),0.,0,-.06,.06,-HALF,HALF])
+    for i,z in enumerate(np.arange(-HALF+.7,HALF-.5,.95)):
+        if (i*7)%5!=2:p=(SIDE*(bk-.65),z);leaves(('leafB','leafN')[i%2],(p[0],.42,p[1]),(.42,.42,.42),30,.14,h='');leaves(('leafP','leafF','leafY')[i%3],(p[0],.76,p[1]),(.36,.16,.36),16,.11,h='')
+    if bk-z1>6:tree(SIDE*(bk-2.2),(-1 if LOT in('brown','jer') else 1)*(HALF-1.9)*.7,min(6.6,3.6+HALF*.35),'leafA' if LOT!='jer' else 'leafB',.75)
+GROUND=dict(row=rowyard,home=homeyard,jer=jeryard,prk=prkyard,grdn=grdnyard,splt=spltyard,van=vanyard,camper=camperyard,tent=tentyard,bunkr=bunkryard,sovi=soviyard,mobil=mobilyard,desert=desert,meadow=meadow,lawn=wallyard,mountain=mountain,school=schoolyard,mill=millyard,barca=patioyard,deco=decoyard,greek=greekyard,glas=glasyard,pomo=pomoyard,shot=shotyard,prair=prairyard,kyoto=kyotoyard,vien=vienyard,brown=brownyard,riad=riadyard,cargo=cargoyard,tudor=tudoryard,treeh=treeyard,seven=sevenyard,castle=castleyard,paris=parisyard,lhouse=lightyard,chalet=alpyard,spanish=missionyard,finca=coffeeyard,palaf=tideyard,swah=swahyard,bauh=bauhyard,eigh=eighyard);
+_n0={k:len(v) for k,v in VT.items()};_s0=len(SOL);_fl=flat
+if TP=='s':
+    _LR=box(min(SIDE*IN,SIDE*BK),-HALF,max(SIDE*IN,SIDE*BK),HALF).buffer(-.02,join_style=2)
+    def flat(mat,g_,y,sides=None):
+        g_=g_.intersection(_LR)
+        if not g_.is_empty and g_.area>.01:_fl(mat,g_,y,sides)
+GROUND[Q.get('yard',Q['ground'])]()
+if TP=='s':
+    flat=_fl;_ok=lambda x0,x1,z0,z1,t:min(SIDE*x0,SIDE*x1)>IN-t and max(SIDE*x0,SIDE*x1)<BK+t and z0>-HALF-t and z1<HALF+t
+    for k in list(VT):
+        L_=VT[k];n_=_n0.get(k,0);new_=[];pl_=[]
+        for i_,q_ in enumerate(L_[n_:]):
+            P_=np.asarray(q_[0],float);c_=(P_.min(0)+P_.max(0))/2;lf_=str(k[2]).startswith('leaf')
+            if _ok(c_[0],c_[0],c_[2],c_[2],-.5 if lf_ else .05) and (lf_ or _ok(P_[:,0].min(),P_[:,0].max(),P_[:,2].min(),P_[:,2].max(),.45)):new_.append(q_);pl_.append(PV[k][n_+i_])
+        VT[k]=L_[:n_]+new_
+        PV[k]=PV[k][:n_]+pl_
+        if not VT[k]:del VT[k];PV.pop(k,None)
+    SOL[_s0:]=[q_ for q_ in SOL[_s0:] if abs(q_[1 if q_[0]=='c' else 1])<BK and abs(q_[2])<HALF]
 # lights, letter box, cars, and what a walker meets
 LAMPS=[];LAMPH={LOT:Q['lamps']};x_,z_=SIDE*(IN-.55),PTHL.coords[-1][1]-SIDE*1.35;B('white',.09,1.05,.09,(x_,.52,z_));B(Q['letter'],.48,.24,.22,(x_,1.16,z_));SOL.append(['c',x_,z_,.2])
 for t in np.linspace(.30,.88,3) if PTHL.length>5 else (.35,.85):   # small lamps along the path
@@ -1519,4 +1613,5 @@ for t in np.linspace(.30,.88,3) if PTHL.length>5 else (.35,.85):   # small lamps
     if HILL and pv.difference(PTHL.buffer(.9)).buffer(.9).contains(p):continue
     y=HY(p.x+0,p.y+SIDE*1.02);cyl('black',[(p.x,y-.1,p.y+SIDE*1.02,.025),(p.x,y+.42,p.y+SIDE*1.02,.025)],6,local=False,h='');B('lampg',.10,.09,.10,(p.x,y+.46,p.y+SIDE*1.02));B('black',.17,.03,.17,(p.x,y+.52,p.y+SIDE*1.02))
 WK={LOT:{k:Q[k] for k in('body','flat','step','low','path')}};BACKS={LOT:Q['back']};FLR=[];ways()
-PARKED=[(c[0],LOT,c[1],c[2],c[3],c[5]) for c in Q['park']]
+if TP=='r':Q['park']=[(c[0],(-OFF) if _x1-_x0>5.2 else 0,Q['D']-2.72,c[3],pi/2,.03) for c in Q['park'][:1]]   # at the curb in front of the house
+PARKED=[(c[0],LOT,c[1],c[2],c[3],c[5],c[4] if TP=='r' else 0) for c in Q['park']]
