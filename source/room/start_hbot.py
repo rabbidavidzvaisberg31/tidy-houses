@@ -19,7 +19,7 @@ a('bo_eng',4.56,-2.33,yaw=90);a('furn',5.13,-1.14,yaw=D);w(4,2,3.92,1.5,'epanl')
 H.y=U
 w(5,3,-.62,1.5,'lh_map');c(5,2.95,.95,'lh_cei');c(5,2.95,-1.9,'lh_cei');a('psnake',3.24,-2.48);w(5,0,2.1,1.5,'lh_knt')
 # main bedroom
-a('rugrr2',-.5,-.95);a('lh_bed',-.5,-1.62);[on(a('lh_nst',x,-2.52),0,.60,0,i) for x,i in((-1.66,'lh_tbl'),(.64,'booken'))];a('lh_war',1.16,-1.92,yaw=E);q=a('lh_drw',1.22,-.66,yaw=E);on(q,-.25,.92,0,'lh_shi');a('lh_che',-.5,-.24);a('bo_map',-.5,1.14,yaw=D);a('lh_cap',-.5,.46);w(6,1,.75,1.5,'lh_shp');w(6,1,-1.95,1.45,'lh_wpr');c(6,-.5,-.2,'lh_cei');a('paloe',-2.16,1.3)
+a('rugrr2',-.5,-.95);a('lh_bed',-.5,-1.62);[on(a('lh_nst',x,-2.52),0,.60,0,i) for x,i in((-1.66,'lh_tbl'),(.64,'booken'))];a('lh_war',1.16,-1.92,yaw=E);q=a('lh_drw',1.22,-.66,yaw=E);on(q,-.25,.92,0,'lh_shi');a('bo_map',-.5,1.14,yaw=D);a('lh_cap',-.5,.46);w(6,1,.75,1.5,'lh_shp');w(6,1,-1.95,1.45,'lh_wpr');c(6,-.5,-.2,'lh_cei');a('paloe',-2.16,1.3)
 # bunk room
 a('lh_bnk',5.02,.40,yaw=E);q=a('lh_che',3.92,-.40,yaw=W);on(q,.2,.46,0,'globew');on(q,-.25,.46,0,'books');w(7,0,4.25,1.5,'lh_whl');a('rugrb1',4.22,.7);c(7,4.15,.3,'lh_cei')
 # closet, with the washer and dryer

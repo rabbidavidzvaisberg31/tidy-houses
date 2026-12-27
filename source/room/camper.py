@@ -36,9 +36,9 @@ def planes(PL,wins,doors):
     for w,at in((1,XL),(3,XR)):W(w,0,ZB,ZF,EV,top,at,poly[:-1])
 def wheel(B,t,x,z,q,r=.42):   # tire and hub, as short round disks lying on their side
     n=24
-    for rr,d,m,o in((r,.30,'black',0),(.25,.31,'alu',0),(.10,.36,'steel',0)):
+    for rr,d,m,o in((r,.30,'black',0),(.25,.31,'alu',.010),(.10,.36,'steel',.026)):
         P,F,U=K.lathe([(0,0),(rr*.94,0),(rr,.04),(rr,d-.04),(rr*.94,d),(0,d)],n);P=np.array(P);P=np.stack([P[:,0],-P[:,2],P[:,1]],1)*(1,1,q)   # stand it up: its axis along z
-        F=np.array(F);F=F if q>0 else F[:,::-1];t.g(t.r,m).add(m,P+np.array((x,GY+r,z-q*d),float),F,U)
+        F=np.array(F);F=F if q>0 else F[:,::-1];t.g(t.r,m).add(m,P+np.array((x,GY+r,z+q*(o-d)),float),F,U)
 def outside(g,wins,doors,glass):
     t=Trim(g,EXT,GY);B,bar=t.B,t.bar
     for w,a,b,lo,hi,at in wins:
@@ -79,7 +79,7 @@ def outside(g,wins,doors,glass):
     # wheels, a dark underside, jacks
     B(XR-XL-.5,.34,1.7,((XL+XR)/2,BOT-.17,0),'black')
     for x in(-5.0,4.0,5.05):
-        for z,q in((ZB+.02,-1),(ZF-.02,1)):wheel(B,t,x,z,q)
+        for z,q in((ZB-.03,-1),(ZF+.03,1)):wheel(B,t,x,z,q)
         for z,q in((ZB,-1),(ZF,1)):
             for i in range(9):a=pi*i/8;B(.20,.05,.05,(x+.48*np.cos(a),GY+.42+.455*np.sin(a),z+q*.014),'black',rz=a+pi/2) if GY+.42+.455*np.sin(a)>BOT else None
     for x in(-3.4,2.6):
@@ -110,7 +110,7 @@ def inside(put,g,RMS,OUT,Y0,HH,cuts):
                 if p-x>.02:put(r,w,p-x,.08,.014,(x+p)/2,.04,.006)
                 x=k
             put(r,w,hi-(x0 if al else z0),.05,.03,((x0+x1)/2 if al else (z0+z1)/2),hi_-.025,.015,.004)
-REG=dict(n='Motorhome',model='Motorhome with slide-outs',style='Camping',look=1,after='tent',heat='rad()',tp="[('bt_hold',None)]",ent=['porch',-3.0,3.9,0],
+REG=dict(n='Motorhome',model='Motorhome with slide-outs',style='Camping',look=1,after='tent',heat="one(('regis',None))",tp="[('bt_hold',None)]",ent=['porch',-3.0,3.9,0],
  note='The first motorhomes were built around 1910 on the frames of early automobiles, some with bunks and even a sink. The rooms that slide out of the sides became common in the 1990s. They close up for the road and double the living room when parked.',
  hs=dict(sky='sky2',yr=2020,sz='Medium',d='A house that could drive away tomorrow. The living room and the bedroom slide out of the back wall, a striped awning covers the deck, and there is a real kitchen, a bathroom with a shower, a washer and a walk-in closet. The driver’s seats turn around to join the party.'),
  lot="""n='Motorhome',D=15.8,gy=.95,dx=4.8,px=-3.0,front=(-3.0,5.9),drive=(5.8,2.3),ground='lawn',yard='camper',lab=7.4,letter='black',

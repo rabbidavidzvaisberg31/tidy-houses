@@ -18,6 +18,9 @@ The first visit to a house has the most to load. After that its files stay on yo
 The street is full
 Choose another house anyway. The road is built on to make room for it, and nothing is ever put away.
 
+Where are the trails?
+On the street, tap the name at the top and choose Woods trail, Field trail or Beach path. You can also start from the end of the turning circle on foot or in the golf cart. All the paths join up, so you can go all the way around.
+
 The weather is wrong
 The game guesses a town from your time zone. Tap Light, then Weather, to choose your own town, or to choose the weather yourself.
 

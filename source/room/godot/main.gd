@@ -274,7 +274,10 @@ func _room(d):
 	tall = HB.position.y < -0.6 or RM.any(func(q): return q.lo.y > 0.6)
 	stairs = R.get("stairs", [])   # a below, b above; ax 0 along x, 1 along z; s the way up
 	for q in stairs:
-		q.a = int(q.a); q.b = int(q.b); q.y0 = RM[q.a].lo.y; q.y1 = RM[q.b].lo.y; q.n = int(q.n); var w = q.well; RM[q.a].wells.append([w[0], w[1], w[2], w[3], RM[q.a].hi.y, q.b]); RM[q.b].wells.append([w[0], w[1], w[2], w[3], RM[q.b].lo.y, q.a])
+		q.a = int(q.a); q.b = int(q.b); q.y0 = RM[q.a].lo.y; q.y1 = RM[q.b].lo.y; q.n = int(q.n)
+		if q.has("ys"): q.y0 = q.ys[0]; q.y1 = q.ys[1]   # half a flight, inside a stairwell that is a room of its own
+		if not q.has("well"): continue
+		var w = q.well; RM[q.a].wells.append([w[0], w[1], w[2], w[3], RM[q.a].hi.y, q.b]); RM[q.b].wells.append([w[0], w[1], w[2], w[3], RM[q.b].lo.y, q.a])
 	for q in R.get("win", []):   # windows that look out on a deck or patio, seen from both sides
 		var a = int(q[0]); var w = int(q[1]); var ax = [2, 0, 2, 0][w]; var at = RM[a].lo[ax] if w < 2 else RM[a].hi[ax]
 		for i in RM.size():
@@ -1212,6 +1215,10 @@ func _foot(p) -> Variant:   # the floor to stand on here, no more than a step up
 	for q in R.doors:
 		var al = p.x if int(q.wa) in [0, 2] else p.z; var ac = p.z if int(q.wa) in [0, 2] else p.x
 		if al > q.p + 0.2 and al < q.q - 0.2 and absf(ac - q.at) < 0.4: c.append(RM[int(q.a)].lo.y)
+	for q in R.get("over", []):   # where half a flight begins or ends
+		if not q.get("way"): continue
+		var al = p.x if int(q.wa) in [0, 2] else p.z; var ac = p.z if int(q.wa) in [0, 2] else p.x
+		if al > q.p + 0.2 and al < q.q - 0.2 and absf(ac - q.at) < (0.4 if on.is_empty() else 0.12): c.append(q.lo)
 	var b = null
 	for v in c: if absf(v - y) < 0.42 and (b == null or absf(v - y) < absf(b - y)): b = v
 	return b

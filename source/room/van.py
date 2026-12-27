@@ -64,7 +64,7 @@ def outside(g,wins,doors,glass):
     for i in range(7):B(.026,.026,.30,(XR+.09,.24+.30*i,.86),'alu')
     B(XR-XN-.5,.20,1.6,((XN+XR)/2,BOT-.10,0),'black')
     for x in(-3.75,3.7):
-        for z,q in((ZB+.02,-1),(ZF-.02,1)):camper.wheel(B,t,x,z,q,.37)
+        for z,q in((ZB-.03,-1),(ZF+.03,1)):camper.wheel(B,t,x,z,q,.37)
         for z,q in((ZB,-1),(ZF,1)):
             for i in range(9):a=pi*i/8;y=GY+.37+.40*np.sin(a);y>BOT and B(.19,.05,.05,(x+.42*np.cos(a),y,z+q*.012),'black',rz=a+pi/2)
     # on the roof: a rack with a deck, sun panels, a fan, a board
@@ -93,7 +93,7 @@ def inside(put,g,RMS,OUT,Y0,HH,cuts):
             for p,k in sorted(cuts.get((r,w),[]))+[(hi,hi)]:
                 if p-x>.02:put(r,w,p-x,.06,.012,(x+p)/2,.03,.005)
                 x=k
-REG=dict(n='Camper van',model='Camper van with a deck',style='Camping',look=1,after='camper',heat='rad()',tp="[('bt_hold',None)]",ent=['porch',-1.2,3.4,0],
+REG=dict(n='Camper van',model='Camper van with a deck',style='Camping',look=1,after='camper',heat="one(('regis',None))",tp="[('bt_hold',None)]",ent=['porch',-1.2,3.4,0],
  note='In 1951 a German company began fitting vans with a bed, a table and cupboards, and people have been living on the road in them ever since. No hollow is wasted: the bed sits on drawers, the driver’s seats turn into armchairs, and the sun on the roof runs the lights.',
  hs=dict(sky='sky2',yr=2020,sz='Small',d='A whole apartment in a van: a kitchen with two burners, a bench that becomes a bed, a real shower, and a bedroom at the back with drawers beneath. Sun panels on the roof make the electricity. The deck and its striped awning double the space.'),
  lot="""n='Camper van',D=14.8,gy=.80,dx=6.4,px=-1.2,front=(-1.2,5.15),drive=(2.6,1.5),ground='lawn',yard='van',lab=6.4,letter='black',

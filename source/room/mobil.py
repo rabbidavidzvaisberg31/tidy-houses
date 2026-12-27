@@ -95,7 +95,7 @@ def inside(put,g,RMS,OUT,Y0,HH,cuts):
             for p,k in sorted(cuts.get((r,w),[]))+[(hi,hi)]:
                 if p-x>.02:put(r,w,p-x,.06,.012,(x+p)/2,.03,.006)
                 x=k
-REG=dict(n='Mobile home',model='Mobile home of 1972',style='Mobile home',look=2,after='tiny',heat='rad()',tp="[('bt_hold',None)]",ent=['living',-3.95,1.2,0],
+REG=dict(n='Mobile home',model='Mobile home of 1972',style='Mobile home',look=2,after='tiny',heat="one(('regis',None))",tp="[('bt_hold',None)]",ent=['living',-3.95,1.2,0],
  note='A mobile home is built in a factory and towed to its lot. Around 1970 about one in every three new single homes in the United States was one, and many families have added porches and rooms to theirs ever since.',
  hs=dict(sky='sky2',yr=1972,sz='Small',d='One long box that arrived on wheels and never left. Striped metal sides, a tin awning over the porch, a carport, and a sunroom and extra bedroom that somebody’s uncle built on behind. Inside: paneled walls, orange and gold, and a place for everything.'),
  lot="""n='Mobile home',D=15.4,gy=.75,dx=8.15,px=-4.0,front=(-4.0,5.6),drive=(2.9,1.5),ground='lawn',yard='mobil',lab=7.0,letter='white',

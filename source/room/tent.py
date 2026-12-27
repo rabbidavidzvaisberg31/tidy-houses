@@ -11,7 +11,7 @@ PLAN=dict(H=2.25,tx=.07,u0=.73,hdri='je_gray_park',style='tent',rail='oak',groun
  R('porch','Front deck',-3.7,3.7,ZF_+.14,7.2,PLK,0),R('side','Side deck',B_+.14,5.56,-1.6,ZF_+.0,PLK,.4),R('nook','Corner deck',3.7,8.2,ZF_+.0,7.2,PLK,.3)],
  win=[(0,1,.7,3.4,.75,1.70,3),(1,1,-4.3,-1.5,.75,1.70,3),(1,3,-4.3,-1.5,.95,1.70,3),(2,1,-6.7,-5.8,1.20,1.75,1),(4,3,-6.7,-5.8,1.20,1.75,1),(5,2,6.3,8.4,.75,1.70,2),(5,3,-.8,1.1,.75,1.70,2)],
  doors=[(0,1,-.75,.75,2.15),(1,2,-2.5,-1.7,2.05),(1,3,-.1,.7,2.05),(1,4,1.9,2.7,2.05),(0,6,-.95,.95,2.12),(0,7,1.0,1.9,2.02),(5,7,.1,1.0,2.02),(4,9,1.7,2.6,2.02)],
- out={6:(5,),7:(5,),8:(5,)},bare=[],sky=[],stairs=[],arch=(3.62,2.02,2.18,1))
+ out={6:(5,),7:(5,),8:(5,)},way=[(6,8,ZF_+.2,7.1,2.2),(7,8,B_+.2,5.5,2.2)],bare=[],sky=[],stairs=[],arch=(3.62,2.02,2.18,1))
 PLAN['doors'][-1]=(4,9,1.7,2.6,2.02);PLAN['rooms'].append(R('back','Back step',1.3,3.0,ZK-1.3,ZK-.14,PLK,pi));PLAN['out'][9]=(5,);EXT=9
 XW=3.64;ZR=7.45;YS=2.08;TOP=4.62;SL=(TOP-YS)/XW
 def planes(PL,wins,doors):
@@ -100,12 +100,12 @@ def inside(put,g,RMS,OUT,Y0,HH,cuts):
             for p,k in sorted(cuts.get((r,w),[]))+[(hi,hi)]:
                 if p-x>.02:put(r,w,p-x,.09,.014,(x+p)/2,.045,.007)
                 x=k
-REG=dict(n='Tent house',model='Tent house on a platform',style='Camping',look=2,after='bunkr',heat='rad()',tp="[('bt_hold',None)]",ent=['porch',0,6.6,0],
+REG=dict(n='Tent house',model='Tent house on a platform',style='Camping',look=2,after='bunkr',heat="one(('regis',None))",tp="[('bt_hold',None)]",ent=['porch',0,6.6,0],
  note='People have lived in large tents for thousands of years, from the black goat-hair tents of the Middle East to the felt yurts of Central Asia. The tent with two layers of canvas over a wooden frame became the standard for travelers in East Africa about a century ago: the air between the layers keeps the inside cool.',
  hs=dict(sky='sky2',yr=1930,sz='Medium',d='Camping for people who like a real bed. Two layers of canvas on a frame of poles, a wooden floor, a proper bathroom behind, a small tent for guests, and decks with rope and pole rails. Outside: a fire ring, hammocks and trees.'),
- lot="""n='Tent house',D=17.6,gy=.45,dx=-8.2,px=0,front=(0,8.3),drive=(2.0,1.5),ground='lawn',yard='tent',lab=8.6,letter='bark',
+ lot="""n='Tent house',D=17.6,gy=.45,dx=10.9,px=0,front=(0,8.3),drive=(2.0,1.5),ground='lawn',yard='tent',lab=8.6,letter='bark',
   body=[(-3.64,3.64,-7.54,4.44),(5.56,9.14,-1.74,2.04)],flat=[(-3.7,8.2,4.3,7.2),(3.64,5.56,-1.6,4.3),(1.3,3.0,-8.7,-7.5)],step=[(-.86,.86,7.2,7.9,-.02,-.45),(1.42,2.88,-9.4,-8.7,-.45,-.02)],
   low=[(-3.7,-.95,7.06,7.2,0,1.05),(.95,8.2,7.06,7.2,0,1.05),(-3.7,-3.56,4.5,7.1,0,1.05),(8.06,8.2,4.3,7.1,0,1.05),(5.6,8.1,4.3,4.42,0,1.05),(3.7,5.5,-1.6,-1.48,0,1.05),(5.44,5.56,2.1,4.3,0,1.05),(1.3,1.42,-8.7,-7.6,0,1.05),(2.88,3.0,-8.7,-7.6,0,1.05)],
   path=[(0,9.0),(0,7.0)],back=[(2.15,-10.6),(2.15,-9.0),(2.15,-7.9)],wstep=[(-1.0,1.0,7.2,8.0),(1.3,3.0,-9.5,-8.7)],edge=[(-3.66,3.66,-7.56,4.46),(5.54,9.16,-1.76,2.06),(-3.75,8.25,4.3,7.25),(3.6,5.6,-1.65,4.3),(1.25,3.05,-8.75,-7.5)],
-  lamps=[(-1.3,1.9,4.7,.6),(1.3,1.9,4.7,.6)],park=[('car_wagon',-8.2,-1.0,'#7d8a6a',0,.0)]""",
+  lamps=[(-1.3,1.9,4.7,.6),(1.3,1.9,4.7,.6)],park=[('car_wagon',10.9,-.6,'#7d8a6a',0,.0)]""",
  yard="('gmetr',3.64,-6.9,P/2)")

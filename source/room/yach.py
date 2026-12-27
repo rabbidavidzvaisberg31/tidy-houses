@@ -10,14 +10,14 @@ PLAN=dict(H=H0,tx=.07,u0=.73,hdri='je_gray_park',style='yach',rail='steel',groun
  R('below','Lower hall',Q0,Q1,-ZL,ZL,WAL,0,V,HL),R('two','Guest cabin',-10.6,-6.32,.06,ZL,WAL,-pi/2,V,HL),R('bath2','Guest bathroom',-12.8,-10.72,.06,2.9,MAR,-pi/2,V,HL),R('three','Bunk cabin',-10.6,-6.32,-ZL,-.06,WAL,-pi/2,V,HL),R('bath3','Small bathroom',-12.8,-10.72,-2.9,-.06,MAR,-pi/2,V,HL),
  R('gym','Gym and spa',-2.6,2.0,-ZL,ZL,TEK,pi/2,V,HL),R('mech','Engine room',2.12,9.2,-ZL,ZL,STL,pi/2,V,HL),
  R('landing','Upper hall',Q0,Q1,-2.3,2.3,WAL,0,U,HU),R('bridge','Bridge',-10.2,-6.32,-2.3,2.3,WAL,pi/2,U,HU),R('sky','Sky lounge',-2.6,4.2,-2.3,2.3,WAL,pi/2,U,HU),
- R('walk','Side deck',-13.54,9.74,2.64,3.62,TEK,pi/2),R('walk2','Far side deck',-13.54,9.74,-3.62,-2.64,TEK,pi/2),R('fore','Bow deck',-16.6,-13.54,-2.35,2.35,TEK,pi/2),R('aft','Back deck',9.74,15.4,-3.62,3.62,TEK,-pi/2),R('sun','Sun deck',4.34,10.9,-3.5,3.5,TEK,-pi/2,U,HU)],
+ R('walk','Side deck',-14.6,9.74,2.64,3.62,TEK,pi/2),R('walk2','Far side deck',-14.6,9.74,-3.62,-2.64,TEK,pi/2),R('fore','Bow deck',-16.6,-13.54,-2.52,2.52,TEK,pi/2),R('aft','Back deck',9.74,15.4,-3.62,3.62,TEK,-pi/2),R('sun','Sun deck',4.34,10.9,-3.5,3.5,TEK,-pi/2,U,HU)],
  win=[(1,0,1.6,4.0,.55,2.0,3),(1,0,4.6,7.0,.55,2.0,3),(1,0,7.6,9.2,.55,2.0,2),(1,2,1.6,4.0,.55,2.0,3),(1,2,4.6,7.0,.55,2.0,3),(1,2,7.6,9.2,.55,2.0,2),(2,0,-1.9,.3,1.12,1.95,2),(2,2,-1.9,.3,1.0,2.0,2),(0,0,-5.0,-3.9,.9,2.0,1),
   (3,0,-10.4,-7.2,.75,1.9,3),(3,2,-10.4,-7.2,.75,1.9,3),(4,2,-12.6,-11.9,1.3,1.85,1),
   (7,2,-9.9,-9.1,1.0,1.5,1),(7,2,-8.3,-7.5,1.0,1.5,1),(9,0,-9.9,-9.1,1.0,1.5,1),(9,0,-8.3,-7.5,1.0,1.5,1),(6,2,-5.0,-4.2,1.0,1.5,1),(11,2,-1.6,-.8,1.0,1.5,1),(11,2,.3,1.1,1.0,1.5,1),(11,0,-1.6,-.8,1.0,1.5,1),(11,0,.3,1.1,1.0,1.5,1),(12,2,4.0,4.8,1.2,1.6,1),(12,0,4.0,4.8,1.2,1.6,1),
   (14,1,-2.0,2.0,.95,1.9,4),(14,0,-9.7,-7.4,.95,1.9,2),(14,2,-9.7,-7.4,.95,1.9,2),(13,2,-4.9,-3.4,.9,1.9,1),(15,0,-2.0,3.4,.7,1.9,5),(15,2,-2.0,3.4,.7,1.9,5)],
  doors=[(0,3,1.64,2.40,2.08),(0,2,1.64,2.40,2.08),(2,1,-1.1,1.1,2.12),(3,4,.70,1.45,2.05),(3,5,-1.45,-.70,2.05),(6,7,2.0,2.76,2.05),(6,9,-2.76,-2.0,2.05),(7,8,1.0,1.75,2.05),(9,10,-1.75,-1.0,2.05),(6,11,2.0,2.76,2.05),(11,12,-.45,.45,2.05),
   (13,14,1.40,2.14,2.05),(13,15,1.40,2.14,2.05),(0,16,-4.95,-3.85,2.08),(1,19,-1.7,1.7,2.12),(15,20,-1.7,1.7,2.08)],
- out={16:(5,),17:(5,),18:(5,),19:(5,),20:(5,)},bare=[],sky=[],
+ out={16:(5,),17:(5,),18:(5,),19:(5,),20:(5,)},way=[(16,19,2.66,3.6,2.2),(17,19,-3.6,-2.66,2.2),(16,18,-14.58,-13.56,2.2),(17,18,-14.58,-13.56,2.2)],bare=[],sky=[],
  stairs=[dict(a=0,b=13,x0=Q0,x1=-5.30,z0=-1.55,z1=1.60,ax=1,s=-1,n=13,well=[Q0,-5.30,-1.55,1.22],rail=1,flip=0,mt='oak',frame='oak'),dict(a=6,b=0,x0=-3.62,x1=Q1,z0=-1.55,z1=1.60,ax=1,s=-1,n=13,well=[-3.62,Q1,-1.55,1.22],rail=1,flip=1,mt='oak',frame='oak')])
 HW=3.70;BOT=-3.85;WL=-2.62;XB,XS,XT=-13.6,15.6,-19.6   # half width; keel; waterline; where the bow begins; stern; tip
 N_=7
@@ -139,7 +139,7 @@ def inside(put,g,RMS,OUT,Y0,HH,cuts):
                 if p-x>.02:put(r,w,p-x,.11,.016,(x+p)/2,.055,.006)
                 x=k
             put(r,w,hi-(x0 if al else z0),.06,.045,((x0+x1)/2 if al else (z0+z1)/2),HH[r]-.03,.022,.006)
-REG=dict(n='Luxury yacht',model='Motor yacht',style='Yacht',look=2,after='hbot',heat='rad()',tp="[('bt_porc','#e8e8e4')]",ent=['hall',-4.4,1.9,0],
+REG=dict(n='Luxury yacht',model='Motor yacht',style='Yacht',look=2,after='hbot',heat="one(('regis',None))",tp="[('bt_porc','#e8e8e4')]",ent=['hall',-4.4,1.9,0],
  note='The word yacht comes from the Dutch jacht, from hunting: in the 1600s jachts were light, fast sailing ships. When King Charles the Second returned to England in 1660, the city of Amsterdam gave him one, and sailing for pleasure became the fashion.',
  hs=dict(sky='sky2',yr=2020,sz='Extra large',dock='D2',d='Thirty-five meters of white decks and dark blue hull, moored at the pier. A saloon with a bar, a galley, an owner’s cabin with a dressing room, two guest cabins, a gym with a spa, an engine room, a bridge, a sky lounge and a sun deck with a tub.'),
  lot="""n='Luxury yacht',D=24.0,gy=2.35,dx=0,px=-4.4,front=(-4.4,6.1),drive=(-1.5,1.5),ground='lawn',yard='yach',ropes=[(-12.4,3.5,-82.4),(7.6,3.5,-58.4),(14.6,3.4,-51.2)],lab=9.6,letter='white',dock=(-67.6,-1.70,0),

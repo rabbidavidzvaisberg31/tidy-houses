@@ -96,7 +96,7 @@ def inside(put,g,RMS,OUT,Y0,HH,cuts):
                 x=k
         if q[0]=='living':   # oak beams that hold up nothing
             for z in(.75,2.0,3.25):vic.bx(g((r,4),'oak'),'oak',x1-x0,.20,.16,((x0+x1)/2,h-.10,z))
-REG=dict(n='House of 1986',model='House of 1986',style='Eighties',look=2,after='pomo',heat='rad()',tp="[('bt_hold',None)]",ent=['entry',-.45,3.3,0],
+REG=dict(n='House of 1986',model='House of 1986',style='Eighties',look=2,after='pomo',heat="one(('regis',None))",tp="[('bt_hold',None)]",ent=['entry',-.45,3.3,0],
  note='In the 1980s builders put the garage in front, because a family needed room for two cars and narrow lots cost less. Some people called the result a snout house.',
  hs=dict(sky='sky',yr=1986,sz='Large',d='Two car garage in front, roofs leaning every which way, a half-round window, glass block by the door and a great room two stories high. Inside: carpet, mirrors, neon, a computer room and a place to do aerobics. Good taste optional.'),
  lot="""n='House of 1986',D=18.6,gy=.30,dx=4.9,px=-.4,front=(-.4,6.3),drive=(9.5,2.55),ground='lawn',yard='eigh',lab=9.6,letter='white',

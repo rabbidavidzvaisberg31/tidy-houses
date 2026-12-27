@@ -1,6 +1,6 @@
 """Builds a house shell from a plan and bakes its daylight: lightmaps, light grids, reflections -> site/<out>.bin
 python3 house.py room|beach|vic [--fast]"""
-import numpy as np,json,struct,zlib,sys,make as K,vic,craft,villa,ranch,tiny,church,lodge,school,factory,barca,deco,greek,glas,pomo,shot,prair,kyoto,vien,brown,riad,cargo,tudor,treeh,seven,castle,paris,lhouse,yach,van,camper,tent,hbot,bunkr,sovi,longh,mobil,eigh,bauh,swah,palaf,finca,spanish,chalet; from math import pi; from embreex import rtcore_scene as rs; from embreex.mesh_construction import TriangleMesh; import cv2; from scipy.ndimage import gaussian_filter,zoom; from multiprocessing import Pool
+import numpy as np,json,struct,zlib,sys,make as K,vic,craft,villa,ranch,tiny,church,lodge,school,factory,barca,deco,greek,glas,pomo,shot,prair,kyoto,vien,brown,riad,cargo,tudor,treeh,seven,castle,paris,lhouse,grdn,prk,splt,yach,van,camper,tent,hbot,bunkr,sovi,longh,mobil,eigh,bauh,swah,palaf,finca,spanish,chalet; from math import pi; from embreex import rtcore_scene as rs; from embreex.mesh_construction import TriangleMesh; import cv2; from scipy.ndimage import gaussian_filter,zoom; from multiprocessing import Pool
 QF=.12 if '--fast' in sys.argv else 1; NM=['back','left','front','right','ceil','floor']; NN=[(0,0,1),(1,0,0),(0,0,-1),(-1,0,0),(0,-1,0),(0,1,0)]
 WHT=(.76,.74,.70);OAK=(.42,.31,.21);TIL=(.72,.71,.69)
 # rooms: id, name, x0,x1,z0,z1, floor colour, first view direction. windows: room, wall, from, to, sill, top, panes. doors: room, room, from, to, height. sky: room, x0,x1,z0,z1
@@ -15,8 +15,8 @@ HOUSES=dict(
   doors=[(0,1,-4.1,-.7,2.45),(0,2,-1.35,-.4,2.12),(0,8,-2.35,-.65,2.45),(2,3,-7.2,-6.25,2.12),(2,4,-5.1,-4.15,2.12),(8,5,-2.35,-.65,2.45),(4,8,.55,1.4,2.12),(5,6,4.2,5.15,2.12),(1,8,6.6,7.6,2.12),(8,7,6.6,7.6,2.12),(8,6,4.0,4.78,2.12),(6,7,2.2,3.1,2.12),(10,5,4.55,5.5,2.12),(7,11,3.2,4.15,2.12)],
   way=[(0,9,-1.475,1.275,2.4),(2,9,-6.4,-5.2,2.4)],out={9:(2,5),10:(0,3,5)},bare=[(10,3,5.94,8.8)],skin=[(10,8,-2.9,9.14,5.94)],
   sky=[(3,-7.2,-6.3,1.9,3.2),(4,-4.7,-3.7,1.2,2.4),(5,-1.95,-1.05,2.9,4.2),(8,1.0,2.2,.5,1.2),(8,5.0,6.2,.5,1.2)]))
-HOUSES['vic']=vic.PLAN;HOUSES['craft']=craft.PLAN;HOUSES['villa']=villa.PLAN;HOUSES['ranch']=ranch.PLAN;HOUSES['tiny']=tiny.PLAN;HOUSES['church']=church.PLAN;HOUSES["lodge"]=lodge.PLAN;HOUSES["school"]=school.PLAN;HOUSES["factory"]=factory.PLAN;HOUSES["barca"]=barca.PLAN;HOUSES["deco"]=deco.PLAN;HOUSES["greek"]=greek.PLAN;HOUSES["glas"]=glas.PLAN;HOUSES["pomo"]=pomo.PLAN;HOUSES["shot"]=shot.PLAN;HOUSES["prair"]=prair.PLAN;HOUSES["kyoto"]=kyoto.PLAN;HOUSES["vien"]=vien.PLAN;HOUSES["brown"]=brown.PLAN;HOUSES["riad"]=riad.PLAN;HOUSES["cargo"]=cargo.PLAN;HOUSES["tudor"]=tudor.PLAN;HOUSES["treeh"]=treeh.PLAN;HOUSES["seven"]=seven.PLAN;HOUSES["castle"]=castle.PLAN;HOUSES["paris"]=paris.PLAN;HOUSES["chalet"]=chalet.PLAN;HOUSES["spanish"]=spanish.PLAN;HOUSES["finca"]=finca.PLAN;HOUSES["palaf"]=palaf.PLAN;HOUSES["swah"]=swah.PLAN;HOUSES["bauh"]=bauh.PLAN;HOUSES["eigh"]=eigh.PLAN;HOUSES["mobil"]=mobil.PLAN;HOUSES["longh"]=longh.PLAN;HOUSES["sovi"]=sovi.PLAN;HOUSES["bunkr"]=bunkr.PLAN;HOUSES["hbot"]=hbot.PLAN;HOUSES["tent"]=tent.PLAN;HOUSES["camper"]=camper.PLAN;HOUSES["van"]=van.PLAN;HOUSES["yach"]=yach.PLAN;HOUSES["lhouse"]=lhouse.PLAN
-nm=[a for a in sys.argv[1:] if a in HOUSES][0];Hs=HOUSES[nm];H=Hs['H'];TX=Hs['tx']*(2 if QF<1 else 1);RMS=Hs['rooms'];NR=len(RMS);U0=Hs['u0'];T2=.06;OUT=Hs.get('out',{});INR=[R for i,R in enumerate(RMS) if i not in OUT];ST={'vic':vic,'craft':craft,'villa':villa,'ranch':ranch,'tiny':tiny,'church':church,'lodge':lodge,"school":school,"factory":factory,"barca":barca,"deco":deco,"greek":greek,"glas":glas,"pomo":pomo,"shot":shot,"prair":prair,"kyoto":kyoto,"vien":vien,"brown":brown,"riad":riad,"cargo":cargo,"tudor":tudor,"treeh":treeh,"seven":seven,"castle":castle,"paris":paris,"lhouse":lhouse,"yach":yach,"van":van,"camper":camper,"tent":tent,"hbot":hbot,"bunkr":bunkr,"sovi":sovi,"longh":longh,"mobil":mobil,"eigh":eigh,"bauh":bauh,"swah":swah,"palaf":palaf,"finca":finca,"spanish":spanish,"chalet":chalet}.get(Hs.get('style'));VIC=ST is not None;EXT=getattr(ST,'EXT',7);WD=getattr(ST,'WOOD','white');FANCY=getattr(ST,'BLOCKS',ST is vic);Y0=[R[8] if len(R)>8 else 0 for R in RMS];HH=[R[9] if len(R)>9 else H for R in RMS];STR=Hs.get('stairs',[])
+HOUSES['vic']=vic.PLAN;HOUSES['craft']=craft.PLAN;HOUSES['villa']=villa.PLAN;HOUSES['ranch']=ranch.PLAN;HOUSES['tiny']=tiny.PLAN;HOUSES['church']=church.PLAN;HOUSES["lodge"]=lodge.PLAN;HOUSES["school"]=school.PLAN;HOUSES["factory"]=factory.PLAN;HOUSES["barca"]=barca.PLAN;HOUSES["deco"]=deco.PLAN;HOUSES["greek"]=greek.PLAN;HOUSES["glas"]=glas.PLAN;HOUSES["pomo"]=pomo.PLAN;HOUSES["shot"]=shot.PLAN;HOUSES["prair"]=prair.PLAN;HOUSES["kyoto"]=kyoto.PLAN;HOUSES["vien"]=vien.PLAN;HOUSES["brown"]=brown.PLAN;HOUSES["riad"]=riad.PLAN;HOUSES["cargo"]=cargo.PLAN;HOUSES["tudor"]=tudor.PLAN;HOUSES["treeh"]=treeh.PLAN;HOUSES["seven"]=seven.PLAN;HOUSES["castle"]=castle.PLAN;HOUSES["paris"]=paris.PLAN;HOUSES["chalet"]=chalet.PLAN;HOUSES["spanish"]=spanish.PLAN;HOUSES["finca"]=finca.PLAN;HOUSES["palaf"]=palaf.PLAN;HOUSES["swah"]=swah.PLAN;HOUSES["bauh"]=bauh.PLAN;HOUSES["eigh"]=eigh.PLAN;HOUSES["mobil"]=mobil.PLAN;HOUSES["longh"]=longh.PLAN;HOUSES["sovi"]=sovi.PLAN;HOUSES["bunkr"]=bunkr.PLAN;HOUSES["hbot"]=hbot.PLAN;HOUSES["tent"]=tent.PLAN;HOUSES["camper"]=camper.PLAN;HOUSES["van"]=van.PLAN;HOUSES["yach"]=yach.PLAN;HOUSES["splt"]=splt.PLAN;HOUSES["prk"]=prk.PLAN;HOUSES["grdn"]=grdn.PLAN;HOUSES["lhouse"]=lhouse.PLAN
+nm=[a for a in sys.argv[1:] if a in HOUSES][0];Hs=HOUSES[nm];H=Hs['H'];TX=Hs['tx']*(2 if QF<1 else 1);RMS=Hs['rooms'];NR=len(RMS);U0=Hs['u0'];T2=.06;OUT=Hs.get('out',{});INR=[R for i,R in enumerate(RMS) if i not in OUT];ST={'vic':vic,'craft':craft,'villa':villa,'ranch':ranch,'tiny':tiny,'church':church,'lodge':lodge,"school":school,"factory":factory,"barca":barca,"deco":deco,"greek":greek,"glas":glas,"pomo":pomo,"shot":shot,"prair":prair,"kyoto":kyoto,"vien":vien,"brown":brown,"riad":riad,"cargo":cargo,"tudor":tudor,"treeh":treeh,"seven":seven,"castle":castle,"paris":paris,"lhouse":lhouse,"grdn":grdn,"prk":prk,"splt":splt,"yach":yach,"van":van,"camper":camper,"tent":tent,"hbot":hbot,"bunkr":bunkr,"sovi":sovi,"longh":longh,"mobil":mobil,"eigh":eigh,"bauh":bauh,"swah":swah,"palaf":palaf,"finca":finca,"spanish":spanish,"chalet":chalet}.get(Hs.get('style'));VIC=ST is not None;EXT=getattr(ST,'EXT',7);WD=getattr(ST,'WOOD','white');FANCY=getattr(ST,'BLOCKS',ST is vic);Y0=[R[8] if len(R)>8 else 0 for R in RMS];HH=[R[9] if len(R)>9 else H for R in RMS];STR=Hs.get('stairs',[])
 STEPR=dict(vic=[(-.75,.95,7.40,8.32,-.75,'white'),(-.95,.95,-10.6,-11.52,-.75,'black')],craft=[(-2.15,-.65,7.62,8.54,-.75,'white'),(-.8,1.0,-8.5,-9.44,-.75,'white')],church=[(-1.2,1.2,11.6,12.6,-.75,'black'),(5.35,6.85,6.8,7.8,-.75,'black')],school=[(-.9,1.1,-7.7,-9.2,-.9,'black')],factory=[(-1.25,-.05,-7.3,-8.8,-.9,'black')],
  greek=[(-1.55,1.55,8.25,9.2,-.62,'black'),(-3.5,-1.9,-12.25,-13.2,-.62,'black')],shot=[(-2.45,-.5,-10.2,-11.12,-.75,'white')],lhouse=[(1.0,2.2,-6.4,-7.36,-.6,'white')],tiny=[(.28,1.32,6.1,7.05,-.62,'white')])
 EDGER=dict(greek=[(1,7.90,-5.70,-4.29,'white'),(1,7.90,-3.19,-2.24,'white'),(1,7.90,2.26,3.16,'white'),(1,7.90,4.26,5.66,'white'),(0,-6.10,5.24,7.55,'white'),(0,6.10,5.24,7.55,'white')],lhouse=[(0,2.94,4.70,5.56,'white')])   # ax 1: along x at z=at
@@ -35,8 +35,8 @@ for a,b,p,q,h,way in [(*d,0) for d in Hs['doors']]+[(*d,1) for d in Hs.get('way'
     k,l=(2,4) if wa in(1,3) else (4,2);assert abs(A[k+(wa in(2,3))]-B[k+(wb in(2,3))])<.21 and p>=max(A[l],B[l])-.01 and q<=min(A[l+1],B[l+1])+.01,('doorway not on a shared wall',a,b)
     doors.append(dict(a=a,b=b,wa=wa,wb=wb,p=p,q=q,h=h,at=at,way=way))
 CUT=[d for d in doors if not d['way']]
-def ovr(a,b,p,q,lo,hi):
-    A,B=RMS[a],RMS[b];gz,gx=max(A[4]-B[5],B[4]-A[5]),max(A[2]-B[3],B[2]-A[3]);k=0 if gz>gx else 1;c=4 if k==0 else 2;bk=A[c]>B[c+1]-.2;return dict(a=a,b=b,wa=k if bk else k+2,wb=k+2 if bk else k,p=p,q=q,lo=lo,hi=hi,at=(A[c]+B[c+1])/2 if bk else (A[c+1]+B[c])/2)
+def ovr(a,b,p,q,lo,hi,way=0):
+    A,B=RMS[a],RMS[b];gz,gx=max(A[4]-B[5],B[4]-A[5]),max(A[2]-B[3],B[2]-A[3]);k=0 if gz>gx else 1;c=4 if k==0 else 2;bk=A[c]>B[c+1]-.2;return dict(**(dict(way=1) if way else {}),a=a,b=b,wa=k if bk else k+2,wb=k+2 if bk else k,p=p,q=q,lo=lo,hi=hi,at=(A[c]+B[c+1])/2 if bk else (A[c+1]+B[c])/2)
 OVR=[ovr(*o) for o in Hs.get('over',[])]   # openings high in a wall, where a loft looks down
 def outwin(r,w):   # windows of the house that open onto this side of a room under the sky
     R=RMS[r];at=(R[4],R[2],R[5],R[3])[w];l=[]
@@ -49,7 +49,7 @@ for r,R in enumerate(RMS):
     x0,x1,z0,z1,fc=R[2:7];y0,H_=Y0[r],HH[r]
     for w in range(6):
         if r in OUT and w not in OUT[r]:continue
-        if w>3:o=(x0,y0+H_ if w==4 else y0,z0);ua,va,sw,sh=(1,0,0),(0,0,1),x1-x0,z1-z0;hs=[(a-x0,b-x0,c-z0,d-z0) for q,a,b,c,d in Hs['sky'] if q==r and w==4]+[(q['well'][0]-x0,q['well'][1]-x0,q['well'][2]-z0,q['well'][3]-z0) for q in STR if (q['a'],4)==(r,w) or (q['b'],5)==(r,w)];col=(.84,.84,.83) if w==4 else fc
+        if w>3:o=(x0,y0+H_ if w==4 else y0,z0);ua,va,sw,sh=(1,0,0),(0,0,1),x1-x0,z1-z0;hs=[(a-x0,b-x0,c-z0,d-z0) for q,a,b,c,d in Hs['sky'] if q==r and w==4]+[(q['well'][0]-x0,q['well'][1]-x0,q['well'][2]-z0,q['well'][3]-z0) for q in STR if 'well' in q and ((q['a'],4)==(r,w) or (q['b'],5)==(r,w))];col=(.84,.84,.83) if w==4 else fc
         else:
             al=w in(0,2);s0=x0 if al else z0;o=((x0,y0+H_,(z0,0,z1)[w]) if al else ((0,x0,0,x1)[w],y0+H_,z0));ua,va,sw,sh=((1,0,0) if al else (0,0,1)),(0,-1,0),(x1-x0 if al else z1-z0),H_;col=WHT
             hs=[(a-s0,b-s0,H_-t,H_-s) for q,k,a,b,s,t,n in Hs['win'] if q==r and k==w]+[(d['p']-s0,d['q']-s0,H_-d['h'],H_) for d in CUT if (d['a'],d['wa'])==(r,w) or (d['b'],d['wb'])==(r,w)]+[(d['p']-s0,d['q']-s0,H_-d['hi']+y0,H_-d['lo']+y0) for d in OVR if (d['a'],d['wa'])==(r,w) or (d['b'],d['wb'])==(r,w)]
@@ -57,7 +57,7 @@ for r,R in enumerate(RMS):
         PL.append((r,w,o,ua,va,sw,sh,NN[w],col,hs))
 for r,w,a,b,z in Hs.get('skin',[]):PL.append((r,w,(a,H,z),(1,0,0),(0,-1,0),b-a,H,(0,0,1),(.80,.79,.76),[(p-a,q-a,H-t,H-s_) for q0,k,p,q,s_,t,n in Hs['win'] if k==2 and abs(RMS[q0][5]+.14-z)<.02]))
 if VIC:   # windows and doors as the outside walls see them: side, from, to, bottom, top, where
-    AT=lambda r,w:(RMS[r][4]-.14,RMS[r][2]-.14,RMS[r][5]+.14,RMS[r][3]+.14)[w];XW=[(w,a,b,Y0[r]+s_,Y0[r]+t,AT(r,w)) for r,w,a,b,s_,t,n in Hs['win']];XD=[(d['wa'],d['p'],d['q'],Y0[d['a']],Y0[d['a']]+d['h'],AT(d['a'],d['wa'])) for d in doors if d['b'] in OUT];ST.planes(PL,XW,XD)
+    AT=lambda r,w:(RMS[r][4]-.14,RMS[r][2]-.14,RMS[r][5]+.14,RMS[r][3]+.14)[w];XW=[(w,a,b,Y0[r]+s_,Y0[r]+t,AT(r,w)) for r,w,a,b,s_,t,n in Hs['win']];XD=[(d['wa'],d['p'],d['q'],Y0[d['a']],Y0[d['a']]+d['h'],AT(d['a'],d['wa'])) for d in doors if d['b'] in OUT and not(d['way'] and d['a'] in OUT)];ST.planes(PL,XW,XD)
 GLASS=[]
 def slab(m,p,t=.05):   # the underside and the edges of a roof face
     o,u,v,n=(np.array(p[i],float) for i in(2,3,4,7));uv=p[10] if len(p)>10 else [(0,0),(p[5],0),(p[5],p[6]),(0,p[6])];C=np.array([o+u*a+v*b for a,b in uv]);D=C-n*t;k=len(C)
@@ -107,6 +107,7 @@ def trims():
             y=Y0[r];put(r,w,W+2*e,2*e,T2+.004,c,d['hi']+e-y,-T2/2);put(r,w,W+2*e,2*e,T2+.004,c,d['lo']-e+.004-y,-T2/2)
             for s,a in((-1,d['p']),(1,d['q'])):put(r,w,2*e,h,T2+.004,a+s*e,m-y,-T2/2)
         z=d['at'];wd=Hs.get('rail','oak');k=g_((d['a'],5),wd);al=d['wa'] in(0,2);bar=lambda l,h_,t,u,y,r,**kw:vic.bx(k,wd,l if al else t,h_,t if al else l,(u,y,z) if al else (z,y,u),r=r,seg=.5)
+        if d.get('way'):bar(W,.05,.17,c,d['lo']-.016,.006);continue   # a way through at the head or the foot of half a flight
         bar(W,.05,.08,c,d['lo']+.92,.01);bar(W,.035,.05,c,d['lo']+.10,.005)
         for x in np.arange(d['p']+.06,d['q']-.02,.115):bar(.024,.80,.024,x,d['lo']+.50,.003)
     b=.11;t=.016
@@ -131,7 +132,9 @@ def trims():
             m=g_((EXT,27),mt);l=b_-a;n=max(2,round(l/.115));q=lambda w,h,t,u,y:vic.bx(m,mt,*((w,h,t) if ax else (t,h,w)),(*((u,y,at) if ax else (at,y,u)),),r=.004,seg=.6)
             for h,t,y in((.05,.08,.90),(.035,.05,.12)):q(l,h,t,(a+b_)/2,y)
             for i in range(1,n):q(.03,.76,.03,a+l*i/n,.51)
-        for q in STR:vic.stair(g_,dict(q,ra=RMS[q['a']][1:6]),Y0[q['a']],Y0[q['b']],RMS[q['b']][1:6]);vic.shaft(g_,q,Y0[q['a']]+HH[q['a']],Y0[q['b']],0)
+        for q in STR:
+            if q['ax']==0:vic.stairx(g_,q,*q['ys']);continue
+            vic.stair(g_,dict(q,ra=RMS[q['a']][1:6]),Y0[q['a']],Y0[q['b']],RMS[q['b']][1:6]);vic.shaft(g_,q,Y0[q['a']]+HH[q['a']],Y0[q['b']],0)
     elif OUT:outside(G)
     for r,R in enumerate(RMS):
         if r in OUT or VIC:continue
@@ -233,7 +236,7 @@ if __name__=='__main__':
     rad=[s*np.array(p[8]) for s,p in zip(sun,PL)];tmp=f'/tmp/claude-0/s/865137171667/scratchpad/bake_{nm}.npz';flat=lambda l:np.concatenate([a.reshape(-1,3) for a in l]);TR=TRIM.copy()
     with Pool(4) as pool:
         for it in range(5):
-            np.savez(tmp,r=flat(rad),t=TR);n=max(8,int((64,64,80,110,420 if NR==1 else 300)[it]*QF));E=pool.map(job,[(i,tmp,n,it*7+i) for i in np.argsort(-SH.prod(1))],chunksize=1);E=dict(zip(np.argsort(-SH.prod(1)),E));E=[np.stack([gaussian_filter(E[i][:,:,c],1.0 if it==4 else 1.5,mode='nearest') for c in range(3)],2) for i in range(NP)];rad=[(s+e)*np.array(p[8]) for s,e,p in zip(sun,E,PL)]
+            np.savez(tmp,r=flat(rad),t=TR);n=max(8,int((64,64,80,110,420 if NR==1 else 300)[it]*QF));E=pool.map(job,[(i,tmp,n,it*7+i) for i in np.argsort(-SH.prod(1))],chunksize=1);E=dict(zip(np.argsort(-SH.prod(1)),E));E=[np.stack([gaussian_filter(E[i][:,:,c],(5. if PL[i][0] not in OUT and Y0[PL[i][0]]<-1.5 else 4. if PL[i][0] not in OUT and all(w_[0]!=PL[i][0] for w_ in Hs['win']) else 1.0) if it==4 else 1.5,mode='nearest') for c in range(3)],2) for i in range(NP)];rad=[(s+e)*np.array(p[8]) for s,e,p in zip(sun,E,PL)]
             TR=np.array([np.mean([E[i].mean((0,1)) for i,p in enumerate(PL) if p[0]==r and p[1]<4 or p[0]==r and r in OUT and p[1]<20],0)*.8 for r in range(NR)]);print(it,TR.mean(1).round(2),flush=True)
         np.savez(tmp,r=flat(rad),t=TR);g0=(14,6,12) if NR==1 else (12,6,10);gx,gy,gz=g0;gr=np.stack(np.meshgrid(np.arange(gx),np.arange(gy),np.arange(gz),indexing='ij'),-1).reshape(-1,3);O=np.concatenate([np.array([R[2],Y0[i],R[4]])+(gr+.5)/g0*[R[3]-R[2],HH[i],R[5]-R[4]] for i,R in enumerate(RMS)]);A=pool.map(job2,[(O,n,tmp,max(20,int(500*QF)),k) for k,n in enumerate([(1,0,0),(-1,0,0),(0,1,0),(0,-1,0),(0,0,1),(0,0,-1)])])
     RAD,TRIM=flat(rad),TR
@@ -245,7 +248,7 @@ if __name__=='__main__':
         c0=np.array([(R[2]+R[3])/2+(.5*(-1 if ST is craft else 1) if VIC and R[0] in('hall','landing','foyer','gallery') else 0),Y0[i]+1.25,(R[4]+R[5])/2+(.2 if NR==1 else 0)]);C0.append(c0.tolist());pano=np.minimum(radiance(np.tile(c0,(len(d),1)),d).reshape(256,512,3),24);s2=pano.reshape(64,4,128,4,3).mean((1,3)).reshape(-1,3);at=np.zeros((320,512,3));at[:256]=pano;x=0
         for w_,h_,k in KS:at[256:256+h_,x:x+w_]=(k@s2).reshape(h_,w_,3);x+=w_+2
         AT.append(at)
-    G=np.stack(A,1).reshape(NR,gx,gy,gz,6,3);lvl=np.array([np.mean([E[i].mean() for i,p in enumerate(PL) if p[0]==r and p[1]<6-2*(r not in OUT)]) for r in range(NR)]);GA=np.clip((1.28/lvl)**.55,.75,2.4)*np.array([9 if R[0] in('cellar','boiler') or R[0]=='mech' and Y0[RMS.index(R)]<-1 else 10 if R[0]=='shop' else 5.5 if Y0[RMS.index(R)]<-1 else 1 for R in RMS])**(.12 if nm=='brown' else 1) if NR>1 else np.ones(1);GA=np.array([(3.0/lvl[i] if i in(8,9) and not VIC else 2.4/lvl[i]) if i in OUT else g for i,g in enumerate(GA)]);print('level',lvl.round(2),'gain',GA.round(2))   # eyes adjust to darker rooms
+    G=np.stack(A,1).reshape(NR,gx,gy,gz,6,3);lvl=np.array([np.mean([E[i].mean() for i,p in enumerate(PL) if p[0]==r and p[1]<6-2*(r not in OUT)]) for r in range(NR)]);GA=np.clip((1.28/lvl)**.55,.75,2.4)*np.array([9 if R[0] in('cellar','boiler') or R[0]=='mech' and Y0[RMS.index(R)]<-1.5 else 10 if R[0]=='shop' else 5.5 if Y0[RMS.index(R)]<-1.5 else 1 for R in RMS])**(.12 if nm=='brown' else 1) if NR>1 else np.ones(1);GA=np.array([(3.0/lvl[i] if i in(8,9) and not VIC else 2.4/lvl[i]) if i in OUT else g for i,g in enumerate(GA)]);print('level',lvl.round(2),'gain',GA.round(2))   # eyes adjust to darker rooms
     XG=2.0/np.mean([e.mean() for e,p in zip(E,PL) if p[1]>=20]) if VIC else 1;E=[e*(XG if p[1]>=20 else GA[p[0]]) for e,p in zip(E,PL)];G=G*GA[:,None,None,None,None,None]
     if VIC:   # daylight under a clear sky is very blue: the eye takes most of that out
         ds_=lambda e:e*.45+(e@[.3,.59,.11])[...,None]*np.array([1.03,1,.955])*.55

@@ -62,7 +62,7 @@ for q in(-1,1):
 wpane(2,-1.05,1.05,2.65,HT,2,'clearp')
 P=np.array([[-3.6,HT+.65,4.05],[3.6,HT+.65,4.05],[3.6,HT+1.75,4.05],[-3.6,HT+1.75,4.05]]);verts('sign',P,[[0,0,1]]*4,[[0,1,2],[0,2,3]])
 # a scale model of every house, each on its own low stand, as wide as a person is tall: walk round them, look over the roofs
-SHOPH=['beach','vic','craft','villa','spanish','swah','finca','palaf','castle','paris','tudor','lhouse','kyoto','barca','lodge','chalet','prair','greek','glas','ranch','riad','school','vien','treeh','brown','factory','deco','bauh','sovi','bunkr','pomo','eigh','shot','seven','cargo','tiny','longh','mobil']
+SHOPH=['beach','vic','craft','villa','spanish','swah','finca','palaf','castle','paris','tudor','lhouse','kyoto','barca','lodge','chalet','prair','greek','glas','ranch','riad','school','vien','treeh','brown','factory','deco','bauh','sovi','bunkr','tent','camper','van','hbot','yach','pomo','eigh','splt','shot','seven','cargo','tiny','longh','mobil']
 STANDS=[(q*(3.7+4.4*i),z) for z in(-1.7,-6.0,-10.3,-14.6,-18.9) for i in range(4) for q in(-1,1)];MSC=3.6   # room for 40
 MODELS=[]
 def show_(id,x,z,y,s=1,a=0,t=None):p=loc((x,y,z));MODELS.append([id,[round(float(v),3) for v in p],round(float(H['show'][2]*pi/180+a),4),t,0,s])
@@ -117,13 +117,14 @@ EDGE={}   # a gravel strip where each house meets the lawn
 for h,rs_ in dict(beach=[(-8.14,9.14,-8.6,4.4),(-2.9,9.14,4.3,6.0),(9.0,11.4,1.5,6.0),(-8.1,-2.9,4.3,8.8)],vic=[(-6.2,6.2,-5.2,7.45),(-6.65,6.65,-10.7,-5.1)],craft=[(-6.7,3.8,-5.2,7.7),(3.7,9.8,-1.2,5.2),(4.06,9.34,5.1,14.2),(-3.5,3.85,-8.6,-5.1)],villa=[(-6.7,6.7,-8.75,6.7),(3.9,6.7,6.6,7.4)],show=[(-W,W,-D,2.2)]).items():
     x,z,a,_=H[h];R=rot(a);g=unary_union([Polygon([(R@[p,0,q])[[0,2]]+[x,z] for p,q in((x0,z0),(x1,z0),(x1,z1),(x0,z1))]) for x0,x1,z0,z1 in rs_]);EDGE[h]=(g,g.buffer(.42,join_style=2).difference(g.buffer(-.3)))
 pv=unary_union([road.buffer(3.0),*pads,*drives]);edge=unary_union([e[1] for e in EDGE.values()]).difference(pv);NOG=unary_union([road.buffer(.25),walkp,*pads,*drives,edge,*[e[0] for e in EDGE.values()]])
-flat('bed',edge,.035,.035);LAWN=Polygon([(gx(z),z) for z in np.linspace(GR[1],GR[3],160)]+[(GR[2],GR[3]),(GR[2],GR[1])]);NOG=unary_union([NOG,box(GR[0],GR[1],GR[2],GR[3]).difference(LAWN)]);flat('lawn',LAWN,0);sand();flat('road',road,.03);flat('curb',curb,.12,.12);flat('walk',walkp.difference(unary_union(drives)),.06);flat('walk',unary_union(pads).difference(road.buffer(3.0)),.055)
+exec(compile(open('trail.py').read(),'trail.py','exec'))
+flat('bed',edge,.035,.035);LAWN=Polygon([(gx(z),z) for z in np.linspace(GR[1],GR[3],160)]+[(GR[2],GR[3]),(GR[2],GR[1])]);NOG=unary_union([NOG,box(GR[0],GR[1],GR[2],GR[3]).difference(LAWN)]);flat('lawn',LAWN,0);sand();trail_ground();flat('road',road,.03);flat('curb',curb,.12,.12);flat('walk',walkp.difference(unary_union(drives)),.06);flat('walk',unary_union(pads).difference(road.buffer(3.0)),.055)
 flat('drive',unary_union(drives),.05);flat('curb',island.difference(island.buffer(-.25)),.14,.14);flat('bed',island.buffer(-.25),.10)
 # ---------- trees and planting
 tree(0,CZ,9.5,'leafA',1.35);SOL[-1][3]=3.2
 [leaves('leafF',(cos(a)*2.1,.28,CZ+sin(a)*2.1),(.42,.26,.42),30,.13,h='') for a in np.arange(0,2*pi,.44)]
 yard=[(-8.4,-1.5,6.6,'leafP'),(9.2,-1.6,6.8,'leafP'),*[(q*9.4,z,7.2,k) for z,k in((ZB+.4,'leafP'),(ZB+PIT+.4,'leafA'),(ZB+2*PIT+.4,'leafP'),(ZT+.4,'leafA')) for q in(-1,1)],(-3.5,-47,8.2,'leafA'),(6,-50,8.6,'leafB'),(-14.5,-39,7.4,'leafA'),(14.5,-39,7.2,'leafA'),(-18,-52,9,'leafA'),(18,-53,9.4,'leafA')]
-for x,z,hh,l in((-37.6,27,6.2,(-.9,.3)),(-38.6,18.5,7.2,(-1.3,-.2)),(-37.2,-3.2,6.6,(-1.0,.5)),(-39.4,-9.5,7.6,(-1.5,.4)),(-39.0,-37,7.0,(-1.2,-.4)),(-37.4,40,6.8,(-1.0,.2)),(-38.8,52,7.4,(-1.4,-.2)),(-37.6,63,6.4,(-1.0,.4)),(-39.6,77,7.2,(-1.5,.2)),(-38.0,88,6.6,(-1.1,-.3)),(-38.6,101,7.5,(-1.3,.3)),(-37.8,118,6.6,(-1.0,0)),(-39.2,131,7.2,(-1.5,.2)),(-41.0,-44,6.4,(-1.4,.3)),(-33.0,1.2,5.6,(.5,-.4)),(-40.6,33.5,6.6,(-1.6,0))):palm(x,z,hh,l,gz(x))
+for x,z,hh,l in((-37.6,27,6.2,(-.9,.3)),(-38.6,18.5,7.2,(-1.3,-.2)),(-37.2,-6.4,6.6,(-1.0,.5)),(-39.4,-9.5,7.6,(-1.5,.4)),(-39.0,-37,7.0,(-1.2,-.4)),(-37.4,40,6.8,(-1.0,.2)),(-38.8,52,7.4,(-1.4,-.2)),(-37.6,63,6.4,(-1.0,.4)),(-39.6,77,7.2,(-1.5,.2)),(-38.0,88,6.6,(-1.1,-.3)),(-38.6,101,7.5,(-1.3,.3)),(-38.2,123,6.6,(-1.0,0)),(-39.2,131,7.2,(-1.5,.2)),(-41.0,-44,6.4,(-1.4,.3)),(-33.0,1.2,5.6,(.5,-.4)),(-40.6,33.5,6.6,(-1.6,0))):x=clear_(x,z,2.5,.3);palm(x,z,hh,l,gz(x))
 for z in np.arange(-62,ZE,1.15):
     x=gx(z)-rnd.uniform(-.2,2.2)
     if rnd.random()<.62 and not(3.6<z<7.2):tuft(x,z,gz(x),rnd.uniform(.7,1.25))
@@ -137,14 +138,16 @@ BERTH=dict(D1=(1,-75.30,-73.90),D2=(-1,-72.70,-71.30));GATES={}   # the two bert
 for q in(-1,1):
     g_=next((a,b) for s_,a,b in BERTH.values() if s_==q);k_=next(k for k in BERTH if BERTH[k][0]==q);z_=PIER[2]+q*(PIER[3]+.05)
     for a,b,h_ in((PIER[0]+.2,g_[0],''),(g_[1],-44.,''),(*g_,'lot'+k_)):
-        for y in(.50,.90):B('cedarc',b-a-(.06 if h_ else 0),.07,.045,((a+b)/2,PIER[4]+y,z_),h=h_)
-        if h_:[B('cedarc',.07,.62,.05,(x,PIER[4]+.62,z_),h=h_) for x in(a+.09,b-.09)];B('black',.10,.05,.08,(b-.02,PIER[4]+.72,z_),h=h_);GATES[k_]=[['r',0,0,0,a,b,z_-.05,z_+.05,-1,1.3]]
+        cur[0]=h_
+        for y in(.50,.90):B('cedarc',b-a-(.06 if h_ else 0),.07,.045,((a+b)/2,PIER[4]+y,z_))
+        if h_:[B('cedarc',.07,.62,.05,(x,PIER[4]+.62,z_)) for x in(a+.09,b-.09)];B('black',.10,.05,.08,(b-.02,PIER[4]+.72,z_));GATES[k_]=[['r',0,0,0,a,b,z_-.05,z_+.05,-1,1.3]]
         else:SOLP.append(['r',0,0,0,a,b,z_-.05,z_+.05,-1,1.3])
+    cur[0]=''
     for x in g_:cyl('palmt',[(x,-3,z_,.10),(x,PIER[4]+.95,z_,.10)],9,local=False,h='')
 B('cedarc',.045,.07,PIER[3]*2,(PIER[0]+.2,PIER[4]+.9,PIER[2]));B('cedarc',.045,.07,PIER[3]*2,(PIER[0]+.2,PIER[4]+.5,PIER[2]))
 back=[(-17,163,9),(16,164,9.5),(-6,165,10),(6,166,10),(-28,77+SH,8.4),(30,78+SH,9.6),(43,74+SH,9),(-27,152,9.4),(27,153,10),(41,45,9.8),(-28,-50,10),(28,-52,10.5),(42,-43,9.5),(47,-25,10),(43,-6,9),(42,10,10),(41,27,9.6),(-6,-60,9.5),(7,-61,10),(40.5,58,9),(43.5,70,10),(40.8,81,9.2),(43,93,9.8),(40.6,105,9.4),(28,111.5,8.6),(-26,111.5,8.2),(17,111.8,7.8),(47,52,10),(48,84,10),(46.5,112,9.6)]
-for x,z,hh,k in yard:tree(x,z,hh,k)
-for x,z,hh in back:tree(x+rnd.uniform(-1,1),z+rnd.uniform(-1,1),hh,'leafA' if rnd.random()<.7 else 'leafB',1.2)
+for x,z,hh,k in yard:tree(clear_(x,z),z,hh,k)
+for x,z,hh in back:tree(clear_(x,z,2.4)+rnd.uniform(-1,1),z+rnd.uniform(-1,1),hh,'leafA' if rnd.random()<.7 else 'leafB',1.2)
 for h in('beach','vic','craft','villa'):   # low plants all round, clear of steps, paths and doors
     g=EDGE[h][0].buffer(.12,join_style=2).exterior;clear=unary_union([pv.buffer(.25)]+[Polygon([np.array(spot(h,x_,z_))[[0,2]] for x_,z_ in((s[0]-.35,s[2]-.6),(s[1]+.35,s[2]-.6),(s[1]+.35,s[3]+.6),(s[0]-.35,s[3]+.6))]) for s in WK_STEP[h]])
     for i,t in enumerate(np.arange(.3,g.length,.62)):
@@ -176,6 +179,7 @@ BACKS=dict(beach=[(5.6,-9.9),(5.6,-7.6),(-.1,-6.1)],vic=[(0,-12.1),(0,-9.8),(0,-
 x,z,a,_=H['show'];SOL+=[['r',x,z,a*pi/180,*r] for r in [(-W-.1,-1.05,1.9,2.1),(1.05,W+.1,1.9,2.1),(-W-.2,-W+.1,-D-.1,2.1),(W-.1,W+.2,-D-.1,2.1),(-W-.1,W+.1,-D-.1,-D+.3),(-2.4,2.4,-22.45,-21.6)]+[(x_-1.18,x_+1.18,z_-1.18,z_+1.18) for x_,z_ in STANDS]+[(q*4.1-.5,q*4.1+.5,-20.3,-18.1) for q in(-1,1)]]
 FLR.append([x,z,a*pi/180,-W-.4,W+.4,-D,5.55,GY['show'],GY['show']])
 DRS['show']=[];PATH['show']=[spot('show',*FRONT['show'],-GY['show'])]
+trail_things()
 # a post on every empty lot: a place for a house
 for i_,z_ in enumerate(LOTZ):
     for s_ in(-1,1):

@@ -10,7 +10,7 @@ def rad(t=None):return dict(big=[(i,t) for i in RAD],mid=[('radc',t),('radcs',t)
 def one(*i):return dict(big=list(i),mid=list(i),small=list(i))
 IV,DK,SV,BZ='#f2efe6','#2b2c2e','#8d9a8c','#b58a4a'
 AC=dict(big=[('minis',None),('baseb',None)],mid=[('minis',None),('baseb',None),('regis',None)],small=[('minis',None),('regvi',None),('regis',None)])
-KIND=dict(barca=rad(),castle=rad(DK),church=rad(),deco=rad(),factory=rad(DK),glas=rad(),greek=rad(),lhouse=rad(),yach=rad(),van=rad(),camper=rad(),tent=rad(),hbot=rad(),bunkr=rad(),sovi=rad(),longh=rad(),mobil=rad(),eigh=rad(),bauh=rad(),swah=AC,palaf=rad(),finca=AC,spanish=rad(BZ),chalet=rad(),paris=rad(),school=rad(),vic=rad(BZ),villa=rad(),
+KIND=dict(barca=rad(),castle=rad(DK),church=rad(),deco=rad(),factory=rad(DK),glas=rad(),greek=rad(),lhouse=rad(),grdn=one(('regis',None)),prk=one(('regis',None)),splt=one(('regis',None)),yach=one(('regis',None)),van=one(('regis',None)),camper=one(('regis',None)),tent=one(('regis',None)),hbot=rad(),bunkr=rad(),sovi=rad(),longh=one(('baseb',None),('regis',None)),mobil=one(('regis',None)),eigh=one(('regis',None)),bauh=rad(),swah=AC,palaf=rad(),finca=AC,spanish=rad(BZ),chalet=rad(),paris=rad(),school=rad(),vic=rad(BZ),villa=rad(),
  beach=one(('regis',None)),craft=one(('regvi',None),('regis',None)),brown=one(('bs_reg',None)),kyoto=one(('regis',None)),lodge=one(('regvi',None)),pomo=one(('regis',None)),prair=one(('pr_rad',None),('radcs',DK),('regvi',None)),
  ranch=dict(big=[('basel',None),('baseb',None),('regis',None)],mid=[('baseb',None),('regis',None)],small=[('regis',None)]),seven=dict(big=[('basel',None),('baseb',None),('regis',None)],mid=[('baseb',None),('regis',None)],small=[('regis',None)]),
  riad=AC,cargo=AC,shot=dict(big=[('no_htr',None)],mid=[('no_htr',None)],small=[('regvi',None)]),tiny=AC,treeh=one(('baseb',None),('regis',None)),tudor=one(('regvi',None)),vien=one(('regvi',None)))
@@ -35,7 +35,7 @@ def run(h,write):
                 zone.append((p0,lo[2]-1,p1,lo[2]+.7) if wl==0 else (lo[0]-1,p0,lo[0]+.7,p1) if wl==1 else (p0,hi[2]-.7,p1,hi[2]+1) if wl==2 else (hi[0]-.7,p0,hi[0]+1,p1))
         for s in H.get('stairs') or []:
             if s['a']==k:zone.append((s['x0']-.05,s['z0']-.3,s['x1']+.05,s['z1']+.3))
-            if s['b']==k:q=s['well'];zone.append((q[0]-.1,q[2]-.1,q[1]+.1,q[3]+.1))
+            if s['b']==k:q=s.get('well') or [s['x0'],s['x1'],s['z0'],s['z1']];zone.append((q[0]-.1,q[2]-.1,q[1]+.1,q[3]+.1))
         for _ in range(n):
             best=None
             for rank,(i,t) in enumerate(([('towlw',None)] if KIND[h] is AC and ('bath' in r['id'] or r['id']=='shower') else [])+KIND[h][size]+([('towlw',None)] if 'bath' in r['id'] else [])):

@@ -48,6 +48,14 @@ def _turn(h,r,mat='white',n=8):   # a turned post
 def step_(b,x0,x1,zc,d,top,nxt,gy):   # one solid step: its face as far down as the next tread, its cheeks down to the ground. b(w,h,d,centre) draws a box
     b(x1-x0-.06,top-nxt,d,((x0+x1)/2,(top+nxt)/2,zc))
     for x in(x0+.015,x1-.015):b(.03,top-gy,d-.004,(x,(top+gy)/2,zc))
+def stairx(g,q,ya,yb):   # a flight that climbs along x: built along z, then turned
+    t={};x0,x1=q['x0'],q['x1'];stair(lambda r,m:t.setdefault((r,m),K.M()),dict(q,ax=1,s=-1,x0=q['z0'],x1=q['z1'],z0=x0,z1=x1,ra=None,well=[q["z0"],q["z1"],x0,x1]),ya,yb)
+    up=q['s']>0;o=[0,0,0] if not up else [x0+x1,0,0];sg=-1 if up else 1
+    for (r,mt),m in t.items():
+        for k,l in m.p.items():
+            for P,F,U,C,N in l:
+                N=K.smooth(P,F) if N is None else np.asarray(N);w=lambda V,q_:np.stack([sg*V[:,2]+q_[0],V[:,1]+q_[1],V[:,0]+q_[2]],1)
+                g(r,mt).p.setdefault(k,[]).append((w(np.asarray(P),o),np.asarray(F) if up else np.asarray(F)[:,::-1],U,C,w(N,[0,0,0])))
 def stair(g,q,ya,yb,room=None):   # g(room, material) gives the mesh to add to
     if q.get('flip'):   # the same stair seen in a mirror: its open side is on the left
         nm=lambda k:{'walnut':q.get('mt'),'white':q.get('wh')}.get(k) or k   # mt: the treads and rails in another material, wh: the painted parts

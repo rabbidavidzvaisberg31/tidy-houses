@@ -7,6 +7,7 @@ for h in sys.argv[1:]:
     P=importlib.import_module(h).PLAN;it=pickle.load(open(S+f'geo_{h}.pkl','rb'))['items'];sc=rs.EmbreeScene()
     for n,_,p,F in it:TriangleMesh(sc,np.asarray(p)[F].astype('f4'))
     for q in P.get('stairs',[]):
+        if 'well' not in q:continue
         a,b,c,d=q['well'];r=P['rooms'][q['b']];Y=r[8]
         for nm,(p0,p1,n) in dict(left=((a,c),(a,d),(-1,0)),right=((b,c),(b,d),(1,0)),foot=((a,d),(b,d),(0,1)),head=((a,c),(b,c),(0,-1))).items():
             if nm=='head' or nm=='foot' and q.get('under'):continue   # under: the flight above closes that end

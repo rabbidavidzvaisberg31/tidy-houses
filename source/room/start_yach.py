@@ -13,7 +13,7 @@ c(1,4.0,0,'flush');c(1,7.8,0,'flush');c(1,2.0,1.3,'flush');a('prubber',1.40,2.05
 f=a('fridge',-2.12,-2.08);x=-1.35;ids=('kdraw','kdish','ksink','kdraw')
 b=a('kbase',-1.37,-2.18);d=a('kdish',-.78,-2.16);s=a('ksink',-.04,-2.18);r=a('krange',.56,2.12,yaw=D);k=a('kdraw2',-.30,2.18,yaw=D);on(k,0,.92,0,'coffm');on(b,0,.92,0,'toast');h=a('dtable',-.85,0,yaw=90);[a('dchair',-.85+q*.72,z,yaw=W if q<0 else E) for q in(-1,1) for z in(-.5,.5)];on(h,0,.76,0,'mlemb');c(2,-.85,0,'flush');c(2,-.1,1.5,'flush');on(k,.3,.92,0,'spices')
 # the owner's cabin
-b=a('bo_bed',-9.75,0,yaw=W);[on(a('ntable',-10.72,z,yaw=W,t=WHT),0,.50,0,i) for z,i in((-1.42,'books'),(1.42,'candle'))];a('rugw2',-7.9,.0,yaw=90);a('teddy',-6.95,-1.95,yaw=-60);a('ubench',-8.0,0,yaw=90,t=NAVY);w(3,3,-.6,1.45,'lh_shp');c(3,-8.6,0,'flush')
+b=a('bo_bed',-8.75,-1.40);[on(a('ntable',x,-2.27,t=WHT),0,.50,0,i) for x,i in((-10.15,'books'),(-7.35,'candle'))];a('rugw2',-8.75,-.7);a('teddy',-10.35,1.95,yaw=130);a('ubench',-8.75,.02,t=NAVY);a('dresser',-8.3,2.20,yaw=D,t=WHT);w(3,3,-.6,1.45,'lh_shp');c(3,-8.6,0,'flush')
 a('tub',-12.9,1.08,yaw=W);a('toilet',-12.05,1.74,yaw=D);v=a('psink',-11.75,.35);w(4,0,-11.75,1.55,'mirr');c(4,-12.2,1.0,'flush')
 a('rackd',-13.12,-1.08,yaw=W);a('shoer',-11.75,-.24,yaw=D);a('mirf',-12.0,-1.98);c(5,-12.2,-1.0,'flush')
 # below: hall, cabins, gym, engine room
@@ -21,7 +21,7 @@ H.y=V
 c(6,-4.45,2.2,'flush');c(6,-4.45,-1.2,'flush');a('washer',-3.05,-3.22);a('dryer',-3.70,-3.22);w(6,0,-5.2,1.5,'lh_map');a('bench',-4.2,3.32,yaw=D)
 b=a('bo_bed',-8.35,2.42,yaw=D);[a('ntable',x,3.30,yaw=D,t=WHT) for x in(-9.72,-6.98)];w(7,1,.6,1.4,'art1');c(7,-8.2,1.2,'flush');a('rugw1',-8.3,.75)
 a('shower',-12.28,.58);a('toilet',-12.42,2.45,yaw=W);a('psink',-11.4,2.62,yaw=D);w(8,2,-11.4,1.55,'mirr');c(8,-11.7,1.5,'flush')
-a('bunk',-9.92,-2.38,yaw=0);a('desk',-7.2,-.40,yaw=D,t=WHT);a('officec',-7.2,-1.0);a('rugr1',-8.4,-2.2);c(9,-8.2,-1.8,'flush');w(9,3,-1.2,1.4,'art0');a('beanb',-7.1,-2.9,t=NAVY)
+a('bunk',-9.42,-2.93,yaw=90);a('desk',-7.2,-.40,yaw=D,t=WHT);a('officec',-7.2,-1.0);a('rugr1',-8.0,-1.7);c(9,-8.2,-1.8,'flush');w(9,3,-1.2,1.4,'art0');a('beanb',-9.9,-.60,t=NAVY)
 a('shower',-12.28,-2.38);a('toilet',-12.42,-.62,yaw=W);a('psink',-11.4,-.30,yaw=D);w(10,2,-11.4,1.55,'mirr');c(10,-11.7,-1.4,'flush')
 a('gm_tmil',-1.5,-2.35);a('gym_ell',.15,-2.5);a('gym_sna',1.12,2.72,yaw=D);a('dumbb',1.6,-1.2);c(11,-.4,-1.6,'flush');c(11,-.4,1.6,'flush');a('prubber',-2.2,-.6)
 for z in(-1.55,1.55):a('bo_eng',4.6,z,yaw=90,ab=False)
@@ -30,11 +30,11 @@ a('furn',8.68,-2.95);a('boilr',7.4,-3.15);a('wheat2',6.4,-3.18);w(12,3,1.0,1.45,
 H.y=U
 c(13,-4.4,-1.6,'flush');c(13,-3.7,.9,'flush');w(13,0,-4.4,1.45,'lh_whl');a('pfern',-3.15,-1.85)
 a('bo_hel',-9.72,0,yaw=W);[a('bo_chr',-8.55,z,yaw=E) for z in(-.55,.55)];a('bo_map',-8.6,-1.88);a('sofa2',-8.3,1.76,yaw=D,t=NAVY);w(14,3,.2,1.5,'lh_clk');c(14,-8.2,0,'flush')
-a('bo_sof',-.75,-1.38);a('sofa2',2.2,1.76,yaw=D,t=CRM);t=a('coffee',2.2,.55);a('teddy',3.3,-1.7,yaw=-30);c(15,-.7,0,'flush');c(15,2.4,0,'flush');a('prubber',1.6,-1.9)
+a('bo_sof',-.75,-1.38);a('sofa2',2.2,1.76,yaw=D,t=CRM);t=a('coffee',2.2,.55);a('teddy',2.7,-1.75,yaw=-30);c(15,-.7,0,'flush');c(15,2.4,0,'flush');a('prubber',1.6,-1.9)
 a('hottub',9.65,-2.25);a('bo_sun',9.6,2.15);t=a('odine',6.6,0,yaw=90);[a('ochair',6.6+q*.85,z,yaw=W if q<0 else E) for q in(-1,1) for z in(-.55,.55)];a('grill',5.05,-3.0);a('mlemt',5.0,2.95)
 # main deck, outside
 H.y=0
-a('osofa3',12.4,-3.0);a('osofa',14.75,-1.2,yaw=E);t=a('ocoff',12.9,-1.45);a('bo_tnd',12.9,2.3,yaw=90);w(19,1,2.2,1.45,'bo_vst')
+a('osofa3',12.4,-3.0);a('osofa',14.75,-1.2,yaw=E);t=a('ocoff',12.9,-1.45);a('bo_tnd',12.9,2.3,yaw=90);w(19,1,2.48,1.45,'bo_vst')
 a('bo_sun',-15.1,0,yaw=W);w(16,0,-5.85,1.40,'lh_rng');a('lh_rop',-14.1,-1.95)
 H.doors(('drgla',WHT),('drgla',WHT),('drwsix','#a8764c'))
 W1='w_walnut'

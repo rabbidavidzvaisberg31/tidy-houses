@@ -5,7 +5,7 @@ OLV,TAN,RED,CRM='#7c7c54','#c9ab7c','#a4442f','#efe6d0'
 # living tent: sofa and chairs round a trunk, a kitchen along the right
 a('rugj',-1.55,1.55,yaw=90);s=a('lh_sof',-2.95,2.05,yaw=W,t='#d8c9a4');on(s,-.6,.52,.05,'pillin',t=RED);t=a('lh_che',-1.65,2.05,yaw=W);on(t,.2,.46,0,'lantn');on(t,-.25,.46,0,'books2')
 a('ct_camp',-1.75,.62,yaw=20);a('ct_camp',-1.75,3.55,yaw=160);a('wstov',-2.95,.10);H.L[-1][3][2]=-.20
-k=a('cp_gal',3.20,.55,yaw=E);on(k,.68,.89,-.1,'pherb');f=a('cooler',3.22,-.32,yaw=E)
+k=a('cp_gal',3.17,.12,yaw=E);on(k,.68,.89,-.1,'pherb');f=a('cooler',2.55,-.36)
 t=a('lh_rnd',1.85,3.0);[a('ct_camp',1.85+x,3.0+z,yaw=y) for x,z,y in((-.85,0,W),(.95,0,E))];on(t,0,.74,0,'lantn');on(t,.3,.74,.2,'cg_mug')
 
 # bedroom
@@ -15,7 +15,7 @@ a('lh_tub',-2.62,-6.98);a('lh_toi',-1.05,-7.05);a('cp_wsh',-3.18,-5.42,yaw=0);a(
 a('rackd',.36,-7.12);a('shoer',1.02,-6.2,yaw=E);c(3,.36,-6.3,'cg_cei')
 a('furn',3.02,-5.55,yaw=0);a('washer',3.18,-7.05,yaw=E);w(4,1,-6.0,1.5,'epanl');w(4,1,-6.6,1.3,'tankl');c(4,2.4,-6.4,'cg_cei')
 # small tent
-a('cp_cot',6.35,-.55);a('cp_cot',8.30,-.55);q=a('lh_che',7.33,-1.28);on(q,0,.46,0,'lantn');a('rugj1',7.35,.5,yaw=90);c(5,7.35,.3,'cg_cei')
+a('cp_cot',6.40,-.60);a('cp_cot',8.30,-.55);q=a('lh_che',7.33,-1.28);on(q,0,.46,0,'lantn');a('rugj1',7.35,.5,yaw=90);c(5,7.35,.3,'cg_cei')
 # decks
 a('lh_rok',-2.4,5.5,yaw=20);t=a('cg_drt',-1.5,5.0);on(t,0,.53,0,'mug');a('lo_adi',2.1,5.55,yaw=-15);a('dmat',0,5.0)
 t=a('picnic',6.6,5.8);a('cp_jug',4.25,-.9);a('pfern',4.0,3.85)

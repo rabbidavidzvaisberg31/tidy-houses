@@ -419,6 +419,15 @@ func cmd(d):
 	if d.has("labels"): lastk = null
 	if d.has("front"): _front(d.front, bool(d.get("back", false)))
 	if d.has("at"): goal = null; gt = M._v(d.at); fy = _floor(gt, gt.y - 1.55); tgt = gt; way = []; gy = d.get("yaw", gy); yaw = gy; gp = -d.get("pitch", 0.0); pitch = gp
+	if d.has("trail"):   # for the tests: can this line be walked and driven all along?
+		var y = 0.0; var bad = []; var L = d.trail
+		for i in range(1, L.size()):
+			var p = Vector3(L[i][0], 0, L[i][1]); var t = atan2(p.x - L[i - 1][0], p.z - L[i - 1][1]); var q = Vector3(L[i - 1][0], 0, L[i - 1][1])
+			for k in 8:
+				var o = q.lerp(p, (k + 1) / 8.0); var f = _floor(o, y); if f > 90.0 or absf(f - y) > 0.34: bad.append(["floor", o.x, o.z, f, y]); break
+				y = f; if _blocked(o, f): bad.append(["walk", o.x, o.z]); break
+				if cart and not cart.free_at(o, t, f): bad.append(["cart", o.x, o.z, f]); break
+		M.emit("trail", {"bad": bad, "n": L.size()})
 	if d.has("info"): M.emit("streetinfo", {"things": things.size(), "yard": yd.it.size(), "sel": yd.sel, "edit": yd.h, "want": yd.want.size(), "dist": dist, "rows": yd.rows(yd.h) if yd.h != "" else [], "at": [tgt.x, tgt.y, tgt.z], "yaw": yaw, "walk": walk, "near": near, "cart": [cart.position.x, cart.position.z, cart.a, cart.on, cart.v, cart.near] if cart else null, "full": lotn.keys().filter(func(k): return not k.is_valid_int() and k != "" and (not lotn[k].far or lotn[k].hi.size())), "len": nb, "door": nd, "fy": fy, "pick": picked, "fps": Engine.get_frames_per_second(), "draws": RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_DRAW_CALLS_IN_FRAME)})
 func _edit(id):   # come close to one house and change what stands round it
 	for g in grp: g[1].set_shader_parameter("hi", 0.0)
@@ -497,7 +506,21 @@ func _to(id):   # up the path, up the steps, to the front door
 			var k = 0   # from where you stand, skip what is already behind you
 			if h_up(q): for i in way.size(): if Vector2(gt.x - way[i].x, gt.z - way[i].z).length() < Vector2(gt.x - way[k].x, gt.z - way[k].z).length(): k = i
 			if fy > 0.2 and Vector2(gt.x - way[-1].x, gt.z - way[-1].z).length() < 5.0: k = way.size() - 1
-			way = way.slice(k); goal = way.pop_front(); rnd = false; gl = null
+			way = way.slice(k); way = _shore(q) + way; goal = way.pop_front(); rnd = false; gl = null
+func _shore(q) -> Array:   # the boats are reached along the boardwalk, and so is everything else from there
+	var a = gt.x < -35.0 and fy > 0.15; var b = q.x < -60.0; var r = []
+	if a:
+		if b and signf(q.z - 5.4) == signf(gt.z - 5.4) and absf(gt.z - 5.4) > 1.2 and absf(gt.x - q.x) < 20.0: return []   # aboard already
+		for o in H:
+			if o.x < -60.0 and signf(o.z - 5.4) == signf(gt.z - 5.4) and absf(gt.z - 5.4) > 1.2:
+				r = o.path.map(func(p): return M._v(p)); r.reverse(); r.append(Vector3(r[-1].x, 0, 5.4))
+		if not b: r.append_array([Vector3(-41, 0, 5.4), Vector3(-41, 0, -1.5), Vector3(-26, 0, -3.9), Vector3(-12, 0, -8)])
+	elif b:
+		if gt.z > 24.0: r.append(Vector3(0, 0, 20))
+		if gt.x > -28.0: r.append_array([Vector3(-12, 0, -8), Vector3(-26, 0, -3.9)])
+		r.append_array([Vector3(-41, 0, -1.5), Vector3(-41, 0, 5.4)])
+	if b: r.append(Vector3(q.path[0][0], 0, 5.4))
+	return r
 func _round(a: Vector3, g: Vector3) -> Array:   # a way round whatever is standing between a and g, or as near as it gets
 	const C = 0.15; var lo = Vector2(minf(a.x, g.x), minf(a.z, g.z)) - Vector2.ONE * 5.5; var hi2 = Vector2(maxf(a.x, g.x), maxf(a.z, g.z)) + Vector2.ONE * 5.5; var w = ceili((hi2.x - lo.x) / C); var h = ceili((hi2.y - lo.y) / C)
 	if w * h > 24000: return []
@@ -521,7 +544,7 @@ func _round(a: Vector3, g: Vector3) -> Array:   # a way round whatever is standi
 	return out
 func _blocked(p: Vector3, y: float) -> bool:
 	if cart and not cart.on and cart.inside(p): return true
-	if p.x > 44 or p.x < (-98.5 if y > 0.2 else -48.4) or p.z < -56 or p.z > ze - 2.0: return true
+	if p.x > 57.5 or p.x < (-98.5 if y > 0.2 else -48.4) or p.z < -63.5 or p.z > ze - 2.0: return true
 	for s in solb.get(floori(p.z / 12.0), []):
 		if s[0] == "c":
 			if Vector2(p.x - s[1], p.z - s[2]).length() < s[3] + 0.3: return true
