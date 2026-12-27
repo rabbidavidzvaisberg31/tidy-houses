@@ -11,7 +11,7 @@ func setup(s):
 	for q in S.H:
 		var n = Node3D.new(); n.transform = Transform3D(Basis(Vector3.UP, q.a), Vector3(q.x, q.y, q.z)); add_child(n); root[q.id] = n; hs[q.id] = q
 		if q.has("lot"): LOT[q.id] = q.lot.yard; FY[q.id] = q.lot.fence
-	ring = MeshInstance3D.new(); var p = PlaneMesh.new(); p.size = Vector2.ONE; ring.mesh = p; var m = ShaderMaterial.new(); m.shader = load("res://sel.gdshader"); m.render_priority = 20; ring.material_override = m; ring.visible = false; add_child(ring)
+	ring = load("res://aura.gd").new(); add_child(ring)
 func fl() -> float: return -hs[h].y   # the lawn, seen from the house
 
 # ---------- pieces
@@ -389,14 +389,11 @@ func _where():
 		if not M.cam.is_position_behind(p): var y = M.cam.unproject_position(p).y; hi = maxf(hi, y); lo = minf(lo, y)
 	M.emit("where", {"y": hi / M.px, "t": lo / M.px})
 func _ring():
-	var e = it.get(sel); ring.visible = e != null and h != ""
-	if e == null or h == "": return
-	var x = ext(e); var m = ring.material_override; var c = x.get_center(); var b
-	if e.wl >= 0 and e.wl < 9: var nf = Vector3(sin(e.yaw), 0, cos(e.yaw)); var s = Vector2(maxf(absf(nf.z) * x.size.x, absf(nf.x) * x.size.z) + 0.16, x.size.y + 0.16); b = Basis(Vector3.UP, e.yaw) * Basis(Vector3.RIGHT, PI / 2) * Basis.from_scale(Vector3(s.x, 1, s.y)); m.set_shader_parameter("sz", s); ring.global_transform = root[h].global_transform * Transform3D(b, e.n.position + c)
-	else:   # lies along with the piece
-		var a = M.assets.get(e.id); var df = M.defs[e.id].s; var sl = e.sl * Basis(Vector3.UP, e.yaw); var s = Vector2(a.sp.x if a else df[0], a.sp.z if a else df[2]) + Vector2.ONE * 0.2; var o = Vector3(a.lo.x + a.sp.x / 2, 0, a.lo.z + a.sp.z / 2) if a else Vector3.ZERO
-		if not e.tip.is_equal_approx(Basis.IDENTITY): sl = Basis.IDENTITY; s = Vector2(x.size.x, x.size.z) + Vector2.ONE * 0.2; o = Vector3(c.x, x.position.y, c.z)
-		m.set_shader_parameter("sz", s); ring.global_transform = root[h].global_transform * Transform3D(sl * Basis.from_scale(Vector3(s.x, 1, s.y)), e.n.position + sl * o + sl.y * 0.07)
+	var e = it.get(sel); var m = null
+	if e != null and h != "" and e.n.is_inside_tree():
+		for c in e.n.find_children("*", "MeshInstance3D", true, false): if c.is_visible_in_tree(): m = c; break
+	if m == null: ring.put(null, Transform3D.IDENTITY, 1.0)
+	else: ring.put(m.mesh, m.global_transform, M.px * M.scale3)
 func _turn(a):
 	var e = it.get(sel)
 	if e == null: return

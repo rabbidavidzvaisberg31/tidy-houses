@@ -11,7 +11,7 @@ const PULL = {"kdraw": [[0.1, 0.43, 0.42, 0.0], [0.43, 0.68, 0.30, 0.0], [0.68, 
 const DAY = [[0.0, Vector3(0.62, 0.57, 0.57), Vector3(0.72, 0.46, 0.25), Vector3(0.92, 0.78, 0.70), Vector3(0.45, 0.25, 0.12), 13.0, 60.0, 1.08], [0.3, Vector3.ONE, Vector3.ONE, Vector3.ONE, Vector3.ZERO, 31.51, 46.8, 1.0],
 	[0.62, Vector3(0.56, 0.43, 0.37), Vector3(0.72, 0.32, 0.12), Vector3(0.80, 0.52, 0.38), Vector3(0.95, 0.36, 0.10), 10.0, 32.0, 1.15], [0.8, Vector3(0.11, 0.13, 0.22), Vector3.ZERO, Vector3(0.13, 0.17, 0.33), Vector3(0.22, 0.09, 0.09), 5.0, 28.0, 1.5], [1.0, Vector3(0.02, 0.027, 0.052), Vector3.ZERO, Vector3(0.010, 0.016, 0.042), Vector3.ZERO, 5.0, 28.0, 1.7]]
 var js_g = null; var cb = null
-var cam: Camera3D; var svp: SubViewport; var scam: Camera3D; var sel_q: MeshInstance3D; var cen_q: MeshInstance3D; var env: Environment
+var cam: Camera3D; var svp: SubViewport; var scam: Camera3D; var aura; var ghm: ShaderMaterial; var ghosts = {}; var gh_k = 0; var cen_q: MeshInstance3D; var env: Environment
 var com = {}                 # shader values every surface shares
 var mats = {}; var tex = {}; var assets = {}; var defs = {}; var mcache = {}; var need = {}
 var stairs = []; var tall = false; var R = {}; var RM = []; var HB = AABB(); var SH = []; var cur = 0; var st = []; var inside = false; var surf = {}; var brush = null; var pin = -1; var auto = []; var vm = "orbit"; var stick = Vector2(); var goal = null; var stuck = 0.0; var ssz = 9.4; var seen_key = null; var sm_wait = 0.0; var sky: MeshInstance3D
@@ -37,16 +37,17 @@ func _ready():
 	cam = Camera3D.new(); cam.near = 0.05; cam.far = 80; cam.cull_mask = 5; add_child(cam)
 	var we = WorldEnvironment.new(); env = Environment.new(); env.background_mode = Environment.BG_COLOR; env.background_color = Color("#e9e6e1"); env.tonemap_mode = Environment.TONE_MAPPER_LINEAR; we.environment = env; add_child(we)
 	cen_q = MeshInstance3D.new(); var cq = PlaneMesh.new(); cq.size = Vector2.ONE * 0.72; cen_q.mesh = cq; var cm = ShaderMaterial.new(); cm.shader = load("res://center.gdshader"); cm.render_priority = 6; cen_q.material_override = cm; cen_q.visible = false; add_child(cen_q)
-	sel_q = MeshInstance3D.new(); var q = PlaneMesh.new(); q.size = Vector2.ONE; sel_q.mesh = q; var sm = ShaderMaterial.new(); sm.shader = load("res://sel.gdshader"); sm.render_priority = 20; sel_q.material_override = sm; sel_q.visible = false; sel_q.layers = 4; add_child(sel_q)
+	aura = load("res://aura.gd").new(); aura.set_layer(4); add_child(aura); ghm = ShaderMaterial.new(); ghm.shader = load("res://ghost.gdshader"); ghm.render_priority = 90
 	var g = Gradient.new(); g.set_color(0, Color(0.35, 0.35, 0.35)); g.set_color(1, Color.WHITE); g.add_point(0.45, Color(0.6, 0.6, 0.6)); var gt2 = GradientTexture2D.new(); gt2.gradient = g; gt2.width = 64; gt2.height = 64; gt2.fill = GradientTexture2D.FILL_RADIAL; gt2.fill_from = Vector2(0.5, 0.5); gt2.fill_to = Vector2(1.0, 0.5); blob = gt2
 	if OS.has_feature("web"):
 		js_g = JavaScriptBridge.get_interface("G"); cb = JavaScriptBridge.create_callback(_js); js_g.setGodot(cb); px = float(js_g.dpr)
-		hq = bool(js_g.hq); desk = bool(js_g.desk); scale3 = clampf(2.0 / px, 0.5, 1.0)
+		hq = bool(js_g.hq); desk = bool(js_g.desk); scale3 = clampf(2.0 / px, 0.5, 1.0); fine = scale3; var last = float(js_g.sc)
+		if not desk: scale3 = clampf(last * 1.05 if last > 0.2 else sqrt((1.6e6 if _pix() > 3.4e6 else 1.15e6) / _pix()), 0.8 / px, fine)   # an iPad has four times the dots of a phone
 		if desk: scale3 = clampf(sqrt(2.4e6 / _pix()), 0.4, scale3); var was = float(js_g.sc); if was > 0.2: scale3 = clampf(was * 1.12, 0.35, scale3)   # a big window on a computer is a great deal more to draw than a phone; and what ran well last time
 		get_viewport().scaling_3d_scale = scale3; get_viewport().mesh_lod_threshold = 0.8
 		if px > 1.5 and not desk: get_viewport().msaa_3d = Viewport.MSAA_2X   # so fine a screen needs no more
 		var low = int(js_g.low)   # this device ran out of graphics memory lately: 1 lighter, 2 lightest
-		if low > 0: scale3 = minf(scale3, 1.25 / px if low == 1 else 1.0 / px); get_viewport().scaling_3d_scale = scale3; get_viewport().msaa_3d = Viewport.MSAA_DISABLED; lite = low > 1
+		if low > 0: fine = 0.0; scale3 = minf(scale3, 1.25 / px if low == 1 else 1.0 / px); get_viewport().scaling_3d_scale = scale3; get_viewport().msaa_3d = Viewport.MSAA_DISABLED; lite = low > 1
 		emit("ready", {})
 
 var slow = 0.0; var jobs = []; var got_at = 0.0; var few = false; var lamp_dirty = false; var lamp_key = null; var lamp_at = [null, null, null, null]   # which lamps light the rooms in sight
@@ -56,6 +57,12 @@ func _casters(f: bool):   # while something is being carried, only the rooms in 
 	few = f
 	for u in items: var it = items[u]; if it.has("z"): it.z.layers = 0 if f and not it.get("see", true) else 2 if LAMPS.has(it.id) else 10
 func _pix() -> float: var s = get_viewport().get_visible_rect().size; return maxf(s.x * s.y, 1.0)
+var fine = 0.0; var crisp = false; var calm = 0.0   # the sharpness for a view that stands still
+func _calm(dt, still: bool):
+	if fine < scale3 * 1.12 or hq or desk or lite: return
+	calm = calm + dt if still and touches.is_empty() and need.is_empty() and jobs.is_empty() and sm_left == 0 else 0.0
+	if crisp != (calm > 0.3): crisp = calm > 0.3; get_viewport().scaling_3d_scale = fine if crisp else scale3; fpsn = 0; fpst = 0.0; wake = maxi(wake, 3 if crisp else 1); if crisp: mir_n = 2
+var up_n = 0; var up_was = 0.0
 var eased = []; var cap_at = -99999   # what was eased, and when easing last turned out to be no help
 func tune(dt):   # when the pictures come too slowly, ease off a step at a time: sharpness, smooth edges, then the street beyond the windows
 	var tn = Time.get_ticks_msec(); var fr = Engine.get_process_frames(); var gone = fr != tf + 1; tf = fr; dt = (tn - tl) / 1000.0; tl = tn   # by the clock: the engine never owns up to more than an eighth of a second
@@ -63,12 +70,17 @@ func tune(dt):   # when the pictures come too slowly, ease off a step at a time:
 	fpsn += 1; fpst += dt
 	if fpst < 1.2 or fpsn < 4: return
 	var f = fpsn / fpst; fpsn = 0; fpst = 0.0; var v = get_viewport()
-	if hq or not need.is_empty() and f > 14.0: eased = []; return   # things still arriving make small hitches of their own
+	if hq or crisp or not need.is_empty() and f > 14.0: eased = []; return   # things still arriving make small hitches of their own
 	if eased.size():   # did the last step help? A phone saving its battery shows 30 a second whatever is drawn, and may as well be sharp
 		if f < eased[0] * 1.07 and f > 22.0: scale3 = eased[1]; v.scaling_3d_scale = scale3; v.msaa_3d = eased[2]; cap_at = tn; eased = []; emit("eased", {"s": scale3}); return
 		eased = []
+	if f > 55.0 and not desk and scale3 < fine * 0.97 and up_n < 9:   # room to spare: a little sharper, unless that turns out too much
+		up_n += 1
+		if up_n % 3 == 0: up_was = scale3; scale3 = minf(scale3 * 1.14, fine); v.scaling_3d_scale = scale3; emit("eased", {"s": scale3})
+		return
+	if f < 50.0 and up_was > 0.0: scale3 = up_was; up_was = 0.0; up_n = 9; v.scaling_3d_scale = scale3; emit("eased", {"s": scale3}); return
 	if f > 50.0 or f > 22.0 and tn - cap_at < 60000: return
-	var lo = clampf(sqrt((7.0e5 if f < 29.0 else 1.1e6) / _pix()), 0.35, 1.0) if desk else (1.0 if f < 29.0 else 1.4) / px
+	var lo = clampf(sqrt((7.0e5 if f < 29.0 else 1.1e6) / _pix()), 0.35, 1.0) if desk else clampf(sqrt((5.0e5 if f < 29.0 else 8.0e5) / _pix()), 0.7 / px, 1.4 / px)
 	eased = [f, scale3, v.msaa_3d]
 	if scale3 > lo * 1.04: scale3 = maxf(scale3 * (0.72 if f < 15.0 else 0.85), lo); v.scaling_3d_scale = scale3; emit("eased", {"s": scale3})
 	elif v.msaa_3d == Viewport.MSAA_4X: v.msaa_3d = Viewport.MSAA_2X
@@ -156,6 +168,7 @@ func _js(args):
 		"snapview": yaw = gy; pitch = gp; dist = gd; tgt = gt; _cam()
 		"thumb": _thumb(d)
 		"debug": emit("debug", _debug())
+		"pick": emit("pick", {"u": _pick(Vector2(d.x, d.y) * px), "g": ghosts.keys()})
 		"cost": emit("cost", _cost())
 		"perf": var ri = RenderingServer; emit("perf", {"draws": ri.get_rendering_info(ri.RENDERING_INFO_TOTAL_DRAW_CALLS_IN_FRAME), "tris": ri.get_rendering_info(ri.RENDERING_INFO_TOTAL_PRIMITIVES_IN_FRAME), "objs": ri.get_rendering_info(ri.RENDERING_INFO_TOTAL_OBJECTS_IN_FRAME), "tex": ri.get_rendering_info(ri.RENDERING_INFO_TEXTURE_MEM_USED) / 1048576.0, "buf": ri.get_rendering_info(ri.RENDERING_INFO_BUFFER_MEM_USED) / 1048576.0, "proc": Performance.get_monitor(Performance.TIME_PROCESS) * 1000.0, "nodes": Performance.get_monitor(Performance.OBJECT_NODE_COUNT), "ram": OS.get_static_memory_usage() / 1048576.0, "size": [get_viewport().get_visible_rect().size.x, get_viewport().get_visible_rect().size.y], "scale": scale3, "frames": Engine.get_process_frames(), "sd": sm_left, "sun": vdraws(svp), "main": vdraws(get_viewport()), "lamps": lsv.map(func(q): return vdraws(q[0])), "mir": items.values().filter(func(i): return i.has("mv")).map(func(i): return vdraws(i.mv))})
 		"spot": var q = cam.unproject_position(Vector3(d.p[0], d.p[1], d.p[2])) / px; emit("spot", {"x": q.x, "y": q.y})
@@ -251,6 +264,11 @@ func _room(d):
 				var e1 = dr.cross(Vector3.UP if absf(dr.y) < 0.8 else Vector3.RIGHT).normalized(); var e2 = dr.cross(e1)
 				for e in 3: U[I[j + e]] = Vector2(q[e].dot(e1) + q[e].dot(e2) * 0.8, q[e].dot(dr))
 		am.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, _arr(P, N, I, U, C)); raw.append([p, am])
+		if p.m == "trim" and int(p.w) < 4 and am.get_aabb().size.y > 0.8 and minf(am.get_aabb().size.x, am.get_aabb().size.z) > 0.8:   # a slanting ceiling: where its underside lies
+			var ba = 0.15
+			for t in range(0, I.size(), 3):
+				var x = (P[I[t + 1]] - P[I[t]]).cross(P[I[t + 2]] - P[I[t]]).length() * 0.5; var nn = N[I[t]]
+				if x > ba and nn.y < -0.25 and nn.y > -0.95: ba = x; p.sl = Plane(nn.normalized(), P[I[t]])
 	var lms = []
 	for p in R.parts:
 		if p.m != "plane": lms.append(null); continue
@@ -260,7 +278,7 @@ func _room(d):
 	var t3 = ImageTexture3D.new(); t3.create(Image.FORMAT_RGBAH, int(g[0]) * rn, int(g[1]), ims.size(), false, ims)
 	var at = _half(b.slice(o, o + int(R.atlas[0] * R.atlas[1]) * 6), R.atlas[0], R.atlas[1])
 	var ms = 2048 if rn == 1 or (px > 1.5 and not desk) else 2816
-	svp = SubViewport.new(); svp.size = Vector2i(ms, ms); svp.msaa_3d = Viewport.MSAA_DISABLED; svp.mesh_lod_threshold = 1.5; svp.render_target_update_mode = SubViewport.UPDATE_ONCE; add_child(svp)
+	svp = SubViewport.new(); svp.size = Vector2i(ms, ms); svp.msaa_3d = Viewport.MSAA_DISABLED; svp.mesh_lod_threshold = 3.0; svp.render_target_update_mode = SubViewport.UPDATE_ONCE; add_child(svp)
 	scam = Camera3D.new(); scam.projection = Camera3D.PROJECTION_ORTHOGONAL; scam.near = 0.1; scam.cull_mask = 2; var e2 = Environment.new(); e2.background_mode = Environment.BG_COLOR; e2.background_color = Color.WHITE; scam.environment = e2; svp.add_child(scam)
 	white_env = e2
 	get_viewport().disable_3d = not OS.has_feature("editor")
@@ -269,7 +287,7 @@ func _room(d):
 	for i in rn: lo[i] = RM[i].lo; sz[i] = RM[i].hi - RM[i].lo; c0[i] = _v(R.rooms[i].c0)
 	com = {"grid": t3, "atlas": at, "smap": svp.get_texture(), "rn": rn, "rlo": lo, "rsz": sz, "rc0": c0, "rla": la, "gdim": Vector3(g[0], g[1], g[2]), "acol": int(R.atlas[0]) / 512}
 	for k in raw.size():
-		var p = raw[k][0]; var mi = MeshInstance3D.new(); mi.mesh = raw[k][1]; add_child(mi); var e = {"r": int(p.r), "w": int(p.w), "m": p.m, "n": mi, "top": p.get("top", HB.end.y), "x": int(p.w) >= 20, "mat": p.get("mat", "")}; SH.append(e)
+		var p = raw[k][0]; var mi = MeshInstance3D.new(); mi.mesh = raw[k][1]; add_child(mi); var e = {"r": int(p.r), "w": int(p.w), "m": p.m, "n": mi, "top": p.get("top", HB.end.y), "x": int(p.w) >= 20, "mat": p.get("mat", ""), "sl": p.get("sl")}; SH.append(e); if p.has("sl"): slants.append(e)
 		if p.get("mat", "") == "stain": var gm = ShaderMaterial.new(); gm.shader = load("res://stain.gdshader"); gm.render_priority = 4; mi.material_override = gm; allm.append(gm); continue
 		if not p.m in ["cap", "pane"]: _depth(mi, null)
 		if p.m == "plane":
@@ -412,6 +430,10 @@ func _shed(u):   # leave behind what is not coming along
 	for k in items: if items[k].p in mv and items[k].get("lo", false): L.append(k)
 	L.sort_custom(func(a, b): return items[a].n.position.y < items[b].n.position.y)
 	for k in L: _fall(k, mv)
+func _early(u):   # picked up before everything has arrived: it and what stands on it find their places first
+	if need.is_empty() or not items[u].has("settle"): return
+	var b = AABB(items[u].n.position + ext(items[u]).position, ext(items[u]).size); var q = items.values().filter(func(i): return i.has("settle") and assets.has(i.id) and (i.u == u or b.grow(0.03).has_point(i.n.position + Vector3(0, ext(i).position.y, 0)))); q.sort_custom(func(m, n): return m.n.position.y < n.n.position.y)
+	for i in q: _settle(i)
 func _resettle(u):   # after a turn: heaped things find their feet again
 	for k in kids(u): if items.has(k) and items[k].get("lo", false) and items[k].wl < 0: _fall(k)
 func _tie(d):   # tick or untick what comes along; no "u" means all of it
@@ -452,7 +474,7 @@ func _hit(o, d, skip = [], far = 60.0, eye = true):   # nearest thing along a ra
 	for u in items:
 		if u in skip: continue
 		var it = items[u]
-		if it.has("wait") or (eye and not (it.n.visible and it.get("see", true))) or not assets.has(it.id) or it.has("settle"): continue
+		if it.has("wait") or (eye and not (it.n.visible and it.get("see", true) and (it.get("ly", 1) != 16 or u == sel))) or not assets.has(it.id) or (it.has("settle") and not eye): continue
 		var a = assets[it.id]; var inv = it.n.global_transform.affine_inverse(); var lo = inv * o; var ld = inv.basis * d
 		if not AABB(a.lo, a.sp).grow(0.01).has_point(lo) and AABB(a.lo, a.sp).grow(0.01).intersects_ray(lo, ld) == null: continue
 		var h = tri(a).intersect_ray(lo, ld)
@@ -816,14 +838,59 @@ func _where():   # lets the page keep its buttons off the selected piece
 		if not cam.is_position_behind(p): var y = cam.unproject_position(p).y; hi = maxf(hi, y); lo = minf(lo, y)
 	emit("where", {"y": hi / px, "t": lo / px})
 func _sel_box():
-	var it = items.get(sel); sel_q.visible = it != null; cen_q.visible = it != null and it.k == "c" and _side(it.r, 4) and vm != "over"
+	var it = items.get(sel); cen_q.visible = it != null and it.k == "c" and _side(it.r, 4) and vm != "over"; _aura()
 	if it == null: return
 	if cen_q.visible: var c = _mid(it.r); var o = it.n.position + ext(it).get_center(); cen_q.position = Vector3(c.x, RM[it.r].hi.y - 0.012, c.y); cen_q.material_override.set_shader_parameter("hit", 1.0 if Vector2(o.x, o.z).distance_to(c) < 0.01 else 0.0)
-	var e = ext(it); var m = sel_q.material_override
-	if it.wl >= 0 or it.k == "w":
-		var ax = 0 if it.wl in [0, 2] else 2; var s = Vector2(e.size[ax] + 0.12, e.size.y + 0.12); sel_q.basis = Basis(Vector3.UP, WY[maxi(it.wl, 0)]) * Basis(Vector3.RIGHT, PI / 2) * Basis.from_scale(Vector3(s.x, 1, s.y)); m.set_shader_parameter("sz", s); sel_q.position = it.n.position + e.get_center()
-	else:
-		var s = Vector2(e.size.x + 0.14, e.size.z + 0.14); sel_q.basis = Basis.from_scale(Vector3(s.x, 1, s.y)); m.set_shader_parameter("sz", s); sel_q.position = it.n.position + Vector3(e.get_center().x, (e.position.y if it.k != "c" else e.end.y) + 0.01, e.get_center().z)
+func _aura():   # the glow follows the thing you have picked
+	var it = items.get(sel)
+	if it == null or not it.has("mi") or not is_instance_valid(it.mi): aura.put(null, Transform3D.IDENTITY, 1.0); return
+	aura.put(it.mi.mesh, it.mi.global_transform, px * scale3)
+func _ghosts():   # whatever stands between you and the thing you have picked turns to glass
+	var it = items.get(sel); var c = cam.position; var now = {}
+	if it != null and it.has("mi") and vm in ["orbit", "walk"]:
+		var k = hash([sel, c.snapped(Vector3.ONE * 0.06), it.n.position.snapped(Vector3.ONE * 0.06)])
+		if k == gh_k: return
+		gh_k = k; var e = ext(it); var m = it.n.position + e.get_center(); var h = e.size * 0.3; var sk = [sel] + kids(sel); var x = cam.global_basis.x * maxf(h.x, h.z)
+		for p in [m, m + x, m - x, m + Vector3(0, h.y, 0), m - Vector3(0, h.y, 0)]:
+			var d = p - c; var l = d.length(); var skip = sk.duplicate()
+			for n in 3:
+				var q = _hit(c, d / l, skip, l - 0.05)
+				if q == null: break
+				skip.append(q.u); now[q.u] = now.get(q.u, 0) + 1
+	elif ghosts.is_empty(): return
+	else: gh_k = 0
+	for u in ghosts: if items.has(u) and not now.get(u, 0) > 1 and items[u].has("mi") and is_instance_valid(items[u].mi): items[u].mi.material_override = null
+	ghosts = {}
+	for u in now: if now[u] > 1 and items[u].has("mi"): items[u].mi.material_override = ghm; ghosts[u] = true
+func _arm(o, d) -> float:   # how far a finger reaches: to the far side of this room, and on through an open doorway
+	var l = RM[cur].lo; var h = RM[cur].hi; var a = 0.0; var b = 1e9; var w = -1
+	for k in 3:
+		if absf(d[k]) < 1e-6:
+			if o[k] < l[k] or o[k] > h[k]: a = 1e9
+			continue
+		var t0 = (l[k] - o[k]) / d[k]; var t1 = (h[k] - o[k]) / d[k]; a = maxf(a, minf(t0, t1)); if maxf(t0, t1) < b: b = maxf(t0, t1); w = [[1, 3], [5, 4], [0, 2]][k][int(d[k] > 0.0)]
+	if a < b and RM[cur].out == null and not _hole(cur, w, o + d * b): return b + 0.3
+	return _walls(o, d).get("t", 60.0) + 0.3
+func _pick(sp) -> int:   # what the finger means: the thing under it, or a small thing close by
+	var no = []
+	for u in items: if not _mine(u): no.append(u)
+	var r = ray(sp); var h = _hit(r[0], r[1], no, _arm(r[0], r[1])); var u0 = h.u if h != null else 0
+	if u0 and (u0 == sel or _span(u0) < 44.0 * px): return u0
+	var best = 1e9; var res = u0; var rr = 9.0 if desk else 21.0
+	for k in 16:
+		var o = Vector2.from_angle(k * PI / 4 + (0.39 if k > 7 else 0.0)) * (rr if k > 7 else rr * 0.5) * px; r = ray(sp + o); h = _hit(r[0], r[1], no, _arm(r[0], r[1]))
+		if h == null or h.u == u0 or items[h.u].k == "d": continue
+		if h.u == sel and not (u0 and items[u0].p == sel): return sel   # the picked thing wins, so it is easy to take hold of
+		var s = _span(h.u); if u0 and s > 60.0 * px: continue   # over something big, only a little thing beside the finger counts
+		var d = o.length() + s * 0.05; if d < best: best = d; res = h.u
+	if not res: r = ray(sp); h = _hit(r[0], r[1], [], _walls(r[0], r[1]).get("t", 60.0) + 0.3); res = h.u if h != null else 0
+	return res
+func _span(u) -> float:   # how wide a thing looks on the screen, its narrow way
+	var it = items[u]; var e = ext(it); var lo = Vector2(1e9, 1e9); var hi = -lo
+	for i in 8:
+		var p = it.n.position + e.get_endpoint(i); if cam.is_position_behind(p): return 1e9
+		var v = cam.unproject_position(p); lo = lo.min(v); hi = hi.max(v)
+	return minf(hi.x - lo.x, hi.y - lo.y)
 func state():
 	var o = []
 	for u in items: var i = items[u]; var q = i.n.global_basis.get_rotation_quaternion(); var p = i.n.position; o.append([u, i.id, i.t, [snappedf(p.x, 0.001), snappedf(p.y, 0.001), snappedf(p.z, 0.001)], snappedf(i.yaw, 0.0001), [snappedf(q.x, 0.0001), snappedf(q.y, 0.0001), snappedf(q.z, 0.0001), snappedf(q.w, 0.0001)], i.p, i.wl, 1 if i.on else 0, i.f if i.f.size() else null] + ([1 if i.get("lo", false) else 0] if i.get("lo", false) or i.get("pk", false) else []) + ([1] if i.get("pk", false) else []))
@@ -860,7 +927,7 @@ func _unhandled_input(ev):
 			touches[ev.index] = ev.position
 			if touches.size() == 1:
 				start_p = ev.position; moved = false; mode = "tap"; var r = ray(ev.position); if pen != null and not pen.has("look") and _pen_down(ev.position): mode = "pen"; return
-				var w = _walls(r[0], r[1]); var h = _hit(r[0], r[1], [], w.get("t", 60.0) + 0.3); drag_uid = 0; goal = null; var hu = h.u if h != null else 0; set_meta("far", hu if hu and not _mine(hu) else 0)
+				drag_uid = 0; goal = null; var hu = _pick(ev.position); set_meta("far", hu if hu and not _mine(hu) else 0)
 				if hu and not _mine(hu): hu = 0
 				set_meta("hu", hu)
 			elif touches.size() == 2: 
@@ -887,7 +954,7 @@ func _unhandled_input(ev):
 			if not moved and ev.position.distance_to(start_p) > 7.0 * px:
 				moved = true; var hu = get_meta("hu")
 				if hu and items.has(hu) and not RM[items[hu].r].id in lock and brush == null and pen == null and not vm in ["over", "ext"] and (vm != "walk" or hu == sel) and not items[hu].get("pk", false) and (not tap1 or hu == sel):
-					mode = "move"; emit("dragging", {"on": 1}); drag_uid = hu; last_wall = items[hu].wl; _select(hu); _shed(hu); items[hu].erase("lo"); var it = items[hu]; var e = ext(it); var q = it.n.position + (Vector3(0, e.position.y, 0) if it.wl < 0 and it.k != "w" else Vector3.ZERO)
+					mode = "move"; _early(hu); emit("dragging", {"on": 1}); drag_uid = hu; last_wall = items[hu].wl; _select(hu); _shed(hu); items[hu].erase("lo"); var it = items[hu]; var e = ext(it); var q = it.n.position + (Vector3(0, e.position.y, 0) if it.wl < 0 and it.k != "w" else Vector3.ZERO)
 					if it.wl >= 0 and it.k == "h": q.y += e.end.y
 					elif it.wl >= 0 and it.k == "f": q += e.get_center()
 					grab = cam.unproject_position(q) - start_p
@@ -1197,7 +1264,7 @@ func _stroll(dt):
 		while goal.size() and Vector2(goal[0].x - gt.x, goal[0].z - gt.z).length() < 0.06: goal.pop_front()
 		if goal.is_empty() or stuck > 0.35: goal = null; emit("goal", {"done": 1})
 		else: var g = goal[0] - gt; g.y = 0; v = g.normalized() * minf(left, g.length())
-	if v.length() > 0.0: var p = _step(gt, v); stuck = 0.0 if p.distance_to(gt) > v.length() * 0.2 else stuck + dt; gt = p; wake = 30; _walk_doors()
+	if v.length() > 0.0: var p = _step(gt, v); stuck = 0.0 if p.distance_to(gt) > v.length() * 0.2 else stuck + dt; gt = p; wake = 30; stroll = 0.5; _walk_doors()   # shadows are drawn again when you stop: doing it in mid-step is what made the picture hitch
 func _reach(d):   # for the tests: which rooms can be walked to from here
 	var rs = {}; var cl = 0
 	var pts = []
@@ -1295,7 +1362,8 @@ func _see():
 			if vm == "over" or not (h.y < RM[cur].lo.y + 0.2 and c.y > h.y or l.y > RM[cur].hi.y - 0.2 and c.y < l.y): o[0] = c.z < l.z; o[1] = c.x < l.x; o[2] = c.z > h.z; o[3] = c.x > h.x   # another floor, seen through the stairwell, keeps its walls
 		o[8] = vm == "over" or not (inside or vm == "walk" or (i == cur and RM[i].out != null and not o[int(RM[i].out[0])] and c.y < h.y - 0.1))
 		outs.append(o); hides.append(now[i])
-	var key = hash([vm, hides, edge.keys(), outs, items.size(), need.size(), inside, cur, sel != 0])
+	var bsl = slants.map(func(e): return vm != "walk" and e.sl.distance_to(c) < 0.06)   # looking from above a slanting ceiling: it steps aside
+	var key = hash([vm, bsl, hides, edge.keys(), outs, items.size(), need.size(), inside, cur, sel != 0])
 	var km = sky.material_override; var ins = inside or vm in ["walk", "ext"] or (q0.out != null and vm != "over"); _once(km, "ins", ins); _once(km, "blo", q0.lo); _once(km, "bhi", q0.hi)
 	if hood and hood.up:
 		_once(null, "d_ins", 1.0 if ins or (vm == "over" and absf(q0.lo.y) < 0.6) else 0.0); _once(null, "d_blo", q0.lo); _once(null, "d_bhi", q0.hi)
@@ -1312,7 +1380,7 @@ func _see():
 			if vm == "ext" and hood and hood.up: e.n.layers = 16
 			continue
 		if e.m == "cap": e.n.visible = vm == "over" and c.y > e.top and absf(RM[e.r].lo.y - q0.lo.y) < 0.6; continue
-		e.n.layers = 16 if v == 2 or (v == 1 and (((e.m == "trim" or e.w == 8) and outs[e.r][e.w]) or (e.m == "trim" and e.w == 4 and not inside and vm != "walk"))) else v
+		e.n.layers = 16 if v == 2 or (v == 1 and (((e.m == "trim" or e.w == 8) and outs[e.r][e.w]) or (e.sl != null and bsl[slants.find(e)]) or (e.m == "trim" and e.w == 4 and not inside and vm != "walk" and (c.y > RM[e.r].hi.y - 0.35 or (e.r != cur and c.y > RM[e.r].lo.y and c.x > RM[e.r].lo.x and c.x < RM[e.r].hi.x and c.z > RM[e.r].lo.z and c.z < RM[e.r].hi.z))))) else v
 	var gop = {}   # a garage standing open, seen from the street
 	if vm == "ext": for u in items: if _gar(items[u]) and not _shut(items[u]): gop[items[u].r] = true
 	for u in items:
@@ -1339,23 +1407,31 @@ func _process(dt):
 	if vm == "walk": _stroll(dt)
 	_rolls(dt)
 	tgt = tgt.lerp(gt, k); _cam()
-	if absf(yaw - gy) + absf(pitch - gp) + absf(dist - gd) + tgt.distance_to(gt) > 0.001: wake = 20
+	if sel or ghosts.size(): _aura(); if wake > 0 and Engine.get_process_frames() % 6 == 0: _ghosts()
+	if absf(yaw - gy) + absf(pitch - gp) + absf(dist - gd) + tgt.distance_to(gt) > 0.001: wake = 20; if not drag_uid and touches.size(): stroll = maxf(stroll, 0.25)
 	sm_wait -= dt; slow = lerpf(slow, minf(dt, 0.2), 0.1)
 	if not need.is_empty(): got_at = 0.8
 	elif got_at > 0.0: got_at -= dt
-	if sm_left > 0 and sm_wait <= 0.0 and jobs.is_empty():   # a thing carried about has its shadow follow at a pace the device can keep; things arriving wait for each other
+	if stroll > 0.0:
+		stroll -= dt; held += dt
+		if held > 5.0: stroll = 0.0   # though not for ever, while the house is still filling up
+	else: held = 0.0
+	if sm_left > 0 and sm_wait <= 0.0 and jobs.is_empty() and stroll <= 0.0:   # (never in mid-step)
+		held = 0.0   # a thing carried about has its shadow follow at a pace the device can keep; things arriving wait for each other
 		sm_wait = clampf(slow * 3.0, 0.03, 0.12) if drag_uid else 1.0 if got_at > 0.0 else 0.1
 		sm_left = 0 if drag_uid or got_at > 0.0 else sm_left - 1; _casters(drag_uid != 0); jobs = [svp]; lamp_dirty = false; _lamps(true); _blobs(); _ups(); mir_n = maxi(mir_n, 7)
 	elif lamp_dirty: lamp_dirty = false; _lamps(false)
-	if jobs.size(): jobs.pop_front().render_target_update_mode = SubViewport.UPDATE_ONCE; wake = maxi(wake, 3)   # one shadow picture at a time
+	if jobs.size():
+		var j = jobs.pop_front(); j.render_target_update_mode = SubViewport.UPDATE_ONCE; wake = maxi(wake, 3)
+		if late.has(j): lcols[late[j][0]] = late[j][1]; lamp_at[late[j][0]] = late[j][2]; late.erase(j); _push({"lcol": lcols})   # one shadow picture at a time
 	if wake > 0: mir_n = maxi(mir_n, 3)
-	if mir_n > 0: mir_n -= 1; var mc = _mirrors(); if wake > 0 and mc > 1: mir_n = 2 * mc
-	wake -= 1; var wf = WX and WX.follow(cam.global_position, view_out or RM[cur].out != null or vm == "ext"); Engine.max_fps = 0 if wake > 0 else 30 if wf else 12
+	if mir_n > 0: mir_n -= 1; if desk or mir_n < 2 or Engine.get_process_frames() % 2: var mc = _mirrors(); if wake > 0 and mc > 1: mir_n = 2 * mc
+	_calm(dt, wake <= 0); wake -= 1; var wf = WX and WX.follow(cam.global_position, view_out or RM[cur].out != null or vm == "ext"); Engine.max_fps = 0 if wake > 0 else 30 if wf else 12
 	if wake > 0:
 		tune(dt)
 	else: fpsn = 0; fpst = 0.0
 func _thumb(d):
-	thumb = true; cam.cull_mask = 1; get_viewport().disable_3d = false; cam.projection = Camera3D.PROJECTION_PERSPECTIVE; sel_q.visible = false; env.background_color = Color("#a79f94") if defs[d.id].g == "Lamps" else Color("#f3f1ed"); sky.visible = false
+	thumb = true; cam.cull_mask = 1; get_viewport().disable_3d = false; cam.projection = Camera3D.PROJECTION_PERSPECTIVE; aura.put(null, Transform3D.IDENTITY, 1.0); env.background_color = Color("#a79f94") if defs[d.id].g == "Lamps" else Color("#f3f1ed"); sky.visible = false
 	for e in SH: e.n.visible = false
 	for u in items: items[u].n.queue_free()
 	items = {}; var it = _new(d.id, null); await get_tree().process_frame
@@ -1419,15 +1495,21 @@ func _around(P) -> AABB:
 	var b = AABB(P[0], Vector3.ZERO)
 	for v in P: b = b.expand(v)
 	return b
+var slants = []; var stroll = 0.0; var held = 0.0; var late = {}; var lcols = PackedVector3Array()
 func _lamps(moved: bool):
 	var L = []
 	for u in items: if items[u].on and items[u].has("mi") and not items[u].has("wait"): L.append(items[u])
 	if L.is_empty() and lit_n == 0: return
 	var all = L.duplicate(); var pr = func(a): return LAMPS[a.id][2] + (20.0 if a.r == cur else 10.0 if st[a.r] == 1 else 0.0)
 	L.sort_custom(func(a, b): return pr.call(a) > pr.call(b) or (pr.call(a) == pr.call(b) and a.u < b.u)); L = L.slice(0, 8); lit_n = L.size()
+	var hd = L.slice(0, 4); var o4 = []; o4.resize(hd.size())   # a lamp that already has its shadows keeps its place
+	for i in hd.size(): if lamp_at[i] != null: for a in hd: if a.u == lamp_at[i][0]: o4[i] = a
+	for a in hd: if not a in o4: o4[o4.find(null)] = a
+	L = o4 + L.slice(4)
 	var lk = L.map(func(a): return a.u)
 	if not moved and lk == lamp_key: return   # the same lamps, and nothing has moved
-	lamp_key = lk
+	lamp_key = lk; for j in late: jobs.erase(j)
+	late = {}; var first = true
 	var pos = PackedVector4Array(); var col = PackedVector3Array(); var dir = PackedVector3Array(); var rt = PackedVector3Array(); var up = PackedVector3Array(); pos.resize(8); col.resize(8); dir.resize(8); rt.resize(4); up.resize(4); var amb = PackedVector3Array(); amb.resize(20); var rms = PackedInt32Array(); rms.resize(8); var o = {"ln": lit_n}
 	for it in all:   # soft light that fills the room, with a little for the rooms next door
 		var c = (Vector3(1.0, 0.52, 0.2) if LAMPS[it.id][2] < 0.3 else Vector3(1.0, 0.78, 0.56)) * LAMPS[it.id][2] * day.k * (0.07 if it in L else 0.2); amb[it.r] += c
@@ -1439,12 +1521,14 @@ func _lamps(moved: bool):
 		if i > 3: continue
 		if small: o["ls%d" % i] = null; continue
 		if lsv.size() <= i:
-			var vp = SubViewport.new(); vp.size = Vector2i(768, 768); vp.mesh_lod_threshold = 1.5; vp.render_target_update_mode = SubViewport.UPDATE_DISABLED; add_child(vp); var lc = Camera3D.new(); lc.fov = 130; lc.near = 0.02; lc.far = 12.0; lc.cull_mask = 8; lc.environment = white_env; vp.add_child(lc); lsv.append([vp, lc])
+			var vp = SubViewport.new(); vp.size = Vector2i(768, 768); vp.mesh_lod_threshold = 3.0; vp.render_target_update_mode = SubViewport.UPDATE_DISABLED; add_child(vp); var lc = Camera3D.new(); lc.fov = 130; lc.near = 0.02; lc.far = 8.0; lc.cull_mask = 8; lc.environment = white_env; vp.add_child(lc); lsv.append([vp, lc])
 		var q = lsv[i]; q[1].look_at_from_position(p, p + dd, Vector3.FORWARD if absf(dd.y) > 0.9 else Vector3.UP); rt[i] = q[1].global_basis.x; up[i] = q[1].global_basis.y; var at = [it.u, p, dd]
 		if moved and lamp_at[i] == at: jobs.append(q[0])   # the same lamp in the same place can wait its turn
-		else: q[0].render_target_update_mode = SubViewport.UPDATE_ONCE
+		elif lamp_at[i] == at: pass   # nothing about it has changed
+		elif first or (lamp_at[i] != null and lamp_at[i][0] == it.u): q[0].render_target_update_mode = SubViewport.UPDATE_ONCE; first = false
+		else: jobs.append(q[0]); late[q[0]] = [i, col[i], at]; col[i] = Vector3.ZERO; at = null   # lamps of a room just entered come one a picture
 		lamp_at[i] = at; o["ls%d" % i] = q[0].get_texture()
-	o.merge({"lpos": pos, "lcol": col, "ldir": dir, "lrt": rt, "lup": up, "rla": amb, "lrm": rms}); _push(o)
+	lcols = col; o.merge({"lpos": pos, "lcol": col, "ldir": dir, "lrt": rt, "lup": up, "rla": amb, "lrm": rms}); _push(o)
 func _lamp(d):   # one switch, or all of them
 	for u in items:
 		var it = items[u]
@@ -1485,7 +1569,7 @@ func _mirrors() -> int:   # one looking glass a picture, in turn: each is a seco
 	mir_at = (mir_at + 1) % L.size()
 	for z in [L[mir_at]]:
 		var it = z[0]; var a = z[1]; var c = z[2]; var n = z[3]; var up = z[4]; var r = z[5]; var d = z[6]
-		var far = maxf((eye - c).length() - 0.3 * a.ms.length(), 0.15); var want = maxf(a.ms.x, a.ms.y) / far / (2.0 * tan(deg_to_rad(cam.fov * 0.5))) * vs.y * scale3; var px2 = 1536
+		var far = maxf((eye - c).length() - 0.3 * a.ms.length(), 0.15); var want = maxf(a.ms.x, a.ms.y) / far / (2.0 * tan(deg_to_rad(cam.fov * 0.5))) * vs.y * (fine if crisp else scale3); var px2 = 1536
 		for q in [256, 384, 512, 768, 1024]: if want <= q: px2 = q; break
 		var k = px2 / maxf(a.ms.x, a.ms.y); var sz = Vector2i(maxi(int(a.ms.x * k), 8), maxi(int(a.ms.y * k), 8))
 		if it.mv.size != sz: it.mv.size = sz

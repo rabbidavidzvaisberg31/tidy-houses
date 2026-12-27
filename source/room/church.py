@@ -146,9 +146,12 @@ def inside(put,g,RMS,OUT,Y0,HH,cuts):
     r,w,a,b,y0,y1,_=ROSE;at,s,al=side(r,w);y=Y0[r];c=(a+b)/2;cy=y+(y0+y1)/2;q=(b-a)/2;[fill(g((r,w),'white'),'white',al,at-s*.015,at-s*.085,a,b,yy,lambda x,e=e:cy+e*np.sqrt(max(q*q-(x-c)**2,0)),14,e>0) for e,yy in((1,y+y1),(-1,y+y0))];rose(g((r,w),'white'),g((r,w),'black'),g((r,w),'stain'),al,at-s*.075,c,cy,q)
     # the slanting sides of the ceiling, so the tall rooms feel like the inside of a roof
     ya,xb,yb=4.0,2.5,H0
-    def slant(m,s,z0,z1):l=np.hypot(4.2-xb,yb-ya);vic.bx(m,'white',l+.06,.03,z1-z0,(s*(4.2+xb)/2+s*.012,(ya+yb)/2+.015,(z0+z1)/2),rz=-s*np.arctan2(yb-ya,4.2-xb),r=.002,seg=.7)
-    for s in(-1,1):slant(g((0,4),'white'),s,-1.0,7.2);vic.bx(g((0,4),'walnut'),'walnut',.12,.14,8.2,(s*4.14,ya-.03,3.1),r=.01,seg=.7)
-    slant(g((6,4),'white'),1,-6.2,-1.12);slant(g((7,4),'white'),-1,-6.2,-3.72);slant(g((8,4),'white'),-1,-3.6,-1.12)
+    def slant(m,s,z0,z1,gap=None):   # gap: a dormer, where a window stands higher than the slant begins
+        l=np.hypot(4.2-xb,yb-ya)
+        for a,b in((z0,z1),) if not gap else ((z0,gap[0]),(gap[1],z1)):vic.bx(m,'white',l+.06,.03,b-a,(s*(4.2+xb)/2+s*.012,(ya+yb)/2+.015,(a+b)/2),rz=-s*np.arctan2(yb-ya,4.2-xb),r=.002,seg=.7)
+        for z in gap or ():P=np.array([(s*4.2,ya,z),(s*4.2,yb,z),(s*xb,yb,z)]*2);m.add('white',P,np.array([[0,1,2],[3,5,4]]),np.zeros((6,2)),N=np.array([(0,0,np.sign(np.cross(P[1]-P[0],P[2]-P[0])[2]))]*3+[(0,0,-np.sign(np.cross(P[1]-P[0],P[2]-P[0])[2]))]*3))
+    for s in(-1,1):slant(g((0,2+s),'white'),s,-1.0,7.2);vic.bx(g((0,4),'walnut'),'walnut',.12,.14,8.2,(s*4.14,ya-.03,3.1),r=.01,seg=.7)
+    slant(g((6,3),'white'),1,-6.2,-1.12,(-4.62,-3.28));slant(g((7,1),'white'),-1,-6.2,-3.72,(-5.48,-4.47));slant(g((8,1),'white'),-1,-3.6,-1.12)
     # trusses: a curved brace on each side that springs from a stone corbel
     m=g((0,4),'walnut')
     def truss(m,z,sides=(-1,1),y_=2.75,full=True):
