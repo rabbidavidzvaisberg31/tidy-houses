@@ -28,4 +28,7 @@ import glob   # and nothing may be made of a material the game does not know: it
 for f in sorted(glob.glob('site/h_*.bin')):
     b=zlib.decompress(open(f,'rb').read());n=struct.unpack('<I',b[:4])[0];x={p['mat'] for p in json.loads(b[4:4+n]).get('parts',[]) if 'mat' in p}-set(K)-{'ext','brickt','skin','trenc','stain'} if '_lot_' not in f and 'bay' not in f else set()
     if x:bad+=1;print(f,'unknown materials',x)
+L=open('street_lot.py').read();GR=set(re.findall(r'"(\w+)": \[',open('godot/street.gd').read()))
+for h,g in re.findall(r"(?m)^ (\w+)=dict\(n=.*?ground='(\w+)'",L):   # a lawn of an unknown kind would come out white
+    if g not in GR|{'desert','meadow','mountain','alpine','sand'}:bad+=1;print(h,'no such ground',g)
 sys.exit(1 if bad and '--write' not in sys.argv else 0)

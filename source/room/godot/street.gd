@@ -149,6 +149,7 @@ func build(m, bytes, lk, pos = null, hood = "", more = [], n = 3):   # more: [{b
 		transform = OX.affine_inverse(); RenderingServer.global_shader_parameter_set("d_w", Projection(OX)); RenderingServer.global_shader_parameter_set("d_iw", Projection(transform))
 		for q in M.RM: if q.lo.y < -0.6 and holes.size() < 8: holes.append(Vector4(q.lo.x, q.lo.z, q.hi.x, q.hi.z))
 	for q in packs: if q.R.has("hill"): hills.append(q.R.hill)
+	for k in R.get("gate", {}): if not taken.has("lot" + k): R.sol.append_array(R.gate[k])   # an empty berth keeps its gate shut
 	sol = R.sol; flr = R.get("floor", []); _bin(); sun = M._v(R.sun); gr = R.ground
 	var u0 = 0.604 - atan2(sun.x, -sun.z) / TAU; var sk = (M.tex["sky2"] if M.tex.has("sky2") else M.tex["sky"]).d; var S = sh("street")
 	var dm = MeshInstance3D.new(); var sp = SphereMesh.new(); sp.radius = 300; sp.height = 600; dm.mesh = sp; var sm = ShaderMaterial.new(); sm.shader = sh("streetsky"); sm.set_shader_parameter("t", sk); sm.set_shader_parameter("u0", u0); sm.render_priority = -20; dm.material_override = sm; dm.extra_cull_margin = 9999; add_child(dm); dome = dm
@@ -287,7 +288,8 @@ func _stream(dt):   # the houses near you in full, the others as seen from down 
 	if swt < 0.35 or own != "": return
 	swt = 0.0; var L = lotn.keys().filter(func(k): return lotn[k].far)
 	if L.is_empty() or (grow and grow.on): return
-	var z = {}; for l in lots: z[l.id] = absf(l.z - tgt.z) - (7.0 if lotn.has(l.id) and lotn[l.id].hi.size() else 0.0)
+	var z = {}; for k in L: z[k] = Vector2(tgt.x + 72.0, tgt.z - 5.0).length()   # the boats at the pier
+	for l in lots: z[l.id] = absf(l.z - tgt.z) - (7.0 if lotn.has(l.id) and lotn[l.id].hi.size() else 0.0)
 	L.sort_custom(func(p, q): return z[p] < z[q]); var most = full if dist < 90.0 or walk else 0
 	for i in L.size():
 		var e = lotn[L[i]]; var w = i < most and z[L[i]] < 75.0
@@ -302,6 +304,16 @@ func _hi(l):
 	for n in e.n: n.visible = false
 	for n in N: n.visible = true
 	var h = packs_at[l.id]; meshes = meshes.filter(func(k): return k[0] != h or k in e.m); yd.renew(h); M.wake = 20
+var sail = -1.0; var sails = []
+func _sail(dt):   # a new boat comes in from the sea to its berth
+	sail = minf(sail + dt / 9.0, 1.0); var k = 1.0 - sail; k = k * k * k
+	for n in things: if n.position.x < -60.0 and not n in sails: sails.append(n)   # and what stands on its decks
+	for n in sails:
+		if not is_instance_valid(n): continue
+		if not n.has_meta("s0"): n.set_meta("s0", n.position)
+		n.position = n.get_meta("s0") + Vector3(-70.0 * k, 0.03 * sin(sail * 40.0) * k, 0)
+	M.wake = 20
+	if sail >= 1.0: sail = -1.0; M.emit("sailed", {})
 func _swap(id, _on):   # far enough away again: the light version comes back and the memory with it
 	var e = lotn[id]
 	for n in e.hi: n.queue_free()
@@ -377,7 +389,8 @@ func cmd(d):
 	if d.has("things"): _things(d.things)
 	if d.has("gar"): _things(d.gar, true)
 	if d.has("yards"): for h in d.yards: yd.load_rows(h, d.yards[h])
-	if d.has("grow"): grow = Node3D.new(); grow.set_script(load("res://grow.gd")); add_child(grow); grow.start(self, d.grow)
+	if d.has("grow") and str(d.grow.id)[0] == "D": sail = 0.0; sails = lotn.get(d.grow.id, {}).get("n", []); _sail(0.0)
+	elif d.has("grow"): grow = Node3D.new(); grow.set_script(load("res://grow.gd")); add_child(grow); grow.start(self, d.grow)
 	if d.has("skip") and grow: grow.t = grow.end
 	if d.has("lot"): d.lot.b = M.buf(d.lot.b); queue.append(d.lot)
 	if d.has("full"): full = int(d.full)
@@ -445,6 +458,7 @@ func pick(id):
 	for g in grp: g[1].set_shader_parameter("hi", 0.0)
 	for h in H:
 		if h.id == id and not walk: gt = Vector3(h.x, 2.5 + (h.y * 0.8 if h.y > 1.0 else 0.0), h.z); gd = {"show": 52.0, "vic": 39.0}.get(id, 34.0); gp = 0.30; gy = lerp_angle(0.0, h.a, 0.62); gt += Vector3(sin(h.a), 0, cos(h.a)) * 3.0
+		if h.id == id and not walk and h.has("lot") and h.lot.has("dock"): var big = float(h.lot.bb[1]) - float(h.lot.bb[0]); gt = Vector3(h.x, 2.0, h.z); gd = 16.0 + big * 1.2; gp = 0.26; gy = 0.95 if cos(h.a) > 0.0 else 2.1
 	if id.begins_with("lot") and not walk:
 		for l in lots: if "lot" + l.id == id: gt = Vector3(l.s * 14.0, 1.5, l.z); gd = 30.0; gp = 0.36; gy = -0.62 * l.s
 	if id == "" and not walk: _home()
@@ -507,7 +521,7 @@ func _round(a: Vector3, g: Vector3) -> Array:   # a way round whatever is standi
 	return out
 func _blocked(p: Vector3, y: float) -> bool:
 	if cart and not cart.on and cart.inside(p): return true
-	if p.x > 44 or p.x < (-61.5 if y > 0.2 else -48.4) or p.z < -56 or p.z > ze - 2.0: return true
+	if p.x > 44 or p.x < (-98.5 if y > 0.2 else -48.4) or p.z < -56 or p.z > ze - 2.0: return true
 	for s in solb.get(floori(p.z / 12.0), []):
 		if s[0] == "c":
 			if Vector2(p.x - s[1], p.z - s[2]).length() < s[3] + 0.3: return true
@@ -574,7 +588,8 @@ func _process(dt):
 		if cart and cart.on and absf(cart.v) > 0.4: nh = ""; dk = 0
 		if nh != near or dk != nd: near = nh; nd = dk; M.emit("near", {"h": nh, "d": dk})
 	yaw = lerp_angle(yaw, gy, k); pitch = lerpf(pitch, gp, k); dist = lerpf(dist, gd, k); tgt = tgt.lerp(gt, k); _cam()
-	yd.lamps(); _stream(dt)
+	yd.lamps(); if sail >= 0.0: _sail(minf(dt, 0.05))
+	else: _stream(dt)
 	if walk: yd.walk_gates(gt)
 	_gdoors(dt)
 	if absf(angle_difference(yaw, gy)) + absf(pitch - gp) + absf(dist - gd) * 0.05 + tgt.distance_to(gt) > 0.002: M.wake = 20

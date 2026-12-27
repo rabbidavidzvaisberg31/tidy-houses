@@ -150,7 +150,11 @@ def ways():   # the way up to each house and every door into it
             nx,nz=((0,-1),(-1,0),(0,1),(1,0))[w];m=(q['p']+q['q'])/2;at_z=(A_[4],A_[2],A_[5],A_[3])[w];x,z=(m,at_z) if w in(0,2) else (at_z,m);r=a*pi/180
             L.append(dict(p=spot(h,x+nx*.14,z+nz*.14,B_[6] if abs(B_[6])>.1 else 0),n=A_[1],i=[A_[0],round(x-nx*.95,2),round(z-nz*.95,2),round(float(np.arctan2(nx,nz)),3)],f=int(B_[0] in('porch','patio','court') and A_[0] in('hall','living','foyer'))))
         OUTR[h]=[[round(float(v),2) for v in(r[2],r[3],r[4],r[5],r[6])] for r in d['rooms'] if r[-1]];DRS[h]=sorted(L,key=lambda d:-d['f'])
-exec(compile(open('street_lot.py' if LOT else 'street_base.py').read(),'street_lot.py' if LOT else 'street_base.py','exec'))
+if LOT:
+    a_,b_=open('street_lot.py').read().split('# ---------- the land\n');exec(compile(a_,'street_lot.py','exec'))
+    if 'dock' in Q:exec(compile(open('street_dock.py').read(),'street_dock.py','exec'))
+    else:exec(compile('\n'*(a_.count('\n')+1)+b_,'street_lot.py','exec'))
+else:exec(compile(open('street_base.py').read(),'street_base.py','exec'))
 if '--check' in sys.argv:
     import check
     for h in H:
@@ -262,10 +266,10 @@ if __name__=='__main__':
             C=np.c_[q8(l),(np.clip(t,0,1)*255).astype('u1')]
             if X is None:   # corners that are the same become one
                 K_=np.c_[(P*2000).round(),(N*100).round(),C//6];_,ix,inv=np.unique(K_,axis=0,return_index=True,return_inverse=True);P,N,C=P[ix],N[ix],C[ix];F=inv.ravel()[F]
-            group(*(k if LOT or k[0][:3]!='lot' else (k[0][:4],*k[1:])),'leaf' if X is not None and k[2]!='sign' else 'corner',P,N,F,X,C)
+            group(*(k if LOT or k[0][:3]!='lot' or k[0][3]=='D' else (k[0][:4],*k[1:])),'leaf' if X is not None and k[2]!='sign' else 'corner',P,N,F,X,C)
         hd['park']=[[q[0],at3(q[1]),*q[2:]] for q in PARK if inn(q[1][2])]
-        if not LOT:hd['models']=[[q[0],at3(q[1]),*q[2:]] for q in MODELS if inn(q[1][2])];hd.update(bay=[ZB,PIT],end=ZE-ZT) if za<-400 else 0
+        if not LOT:hd['models']=[[q[0],at3(q[1]),*q[2:]] for q in MODELS if inn(q[1][2])];hd.update(bay=[ZB,PIT],end=ZE-ZT,gate=GATES) if za<-400 else 0
         if HILL:hd['hill']=[round(float(min(SIDE*HU[0],SIDE*HU[::2][-1])),3),round(float(min(SIDE*HV[0],SIDE*HV[::2][-1])),3),.5,len(HU[::2]),len(HV[::2]),[int(round(v*100)) for v in hh[::2,::2][::SIDE,::SIDE].ravel()]]
         j=json.dumps(hd,separators=(',',':')).encode();j+=b' '*(-len(j)%4);z=zlib.compress(struct.pack('<I',len(j))+j+b''.join(blob),9);open(f,'wb').write(z);print(f,'groups',len(hd['groups']),'corners',sum(g['n'] for g in hd['groups']),'faces',sum(g['i'] for g in hd['groups'])//3,'size',len(z));import far;far.run(f);far.lo(f) if LOT else 0
-    if LOT:save(f"{OUT}h_lot_{LOT}_{'LR'[SIDE>0]}.bin",-500,700,0)
+    if LOT:save(f"{OUT}h_lot_{LOT}_{'D' if 'dock' in Q else 'LR'[SIDE>0]}.bin",-500,700,0)
     else:save(OUT+'h_street.bin',-500,ZB,0);save(OUT+'h_bay_a.bin',ZB,ZB+PIT,ZB+PIT/2);save(OUT+'h_bay_b.bin',ZB+PIT,ZB+2*PIT,ZB+PIT*1.5);save(OUT+'h_tail.bin',ZT,700,ZT)

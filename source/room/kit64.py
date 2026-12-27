@@ -20,13 +20,13 @@ def sb_wal():   # glass-front wall unit, the pride of the living room
             b0(m,'gloss',.40,.28,.24,x,.955,.02,(.07,.065,.06),r=.012);b0(m,'gloss',.26,.21,.01,x-.05,.96,.142,(.10,.12,.12),r=.02);[cZ(m,'steel',.016,.014,x+.14,.90+.055*k,.142,(.7,.7,.7),n=12) for k in range(3)]
     return m
 def ornr(m,W,H_,at,F,big=.10):   # an all-over carpet ornament laid on a flat ground: borders, a medallion, corners, small flowers; at: (u,v,layer)->point box
-    b=lambda u,v,w,h,c,k:pb9(m,'wool',*F(w,h),*at(u,v,k),c);N_,IV_,OC=(.06,.075,.15),(.78,.68,.48),(.62,.36,.10)
+    b=lambda u,v,w,h,c,k:pb9(m,'wool',*F(w,h),*at(u,v,k),c);N_,IV_,OC=(.075,.045,.028),(.78,.68,.48),(.62,.36,.10)
     b(0,0,W,H_,SRD,0);[b(s*(W/2-d),0,t,H_-2*d+t,c,1) or b(0,s*(H_/2-d),W-2*d+t,t,c,1) for d,t,c in((.045,.05,N_),(.16,.10,N_),(.095,.012,IV_),(.225,.012,IV_)) for s in(-1,1)]
     for k,(rx,ry,c) in enumerate(((.34,.24,N_),(.30,.21,IV_),(.28,.19,SRD),(.17,.12,N_),(.13,.09,OC),(.07,.05,IV_))):
         for i in range(9):t=(i-4)/4.5;hw=rx*W*.62*(1-abs(t))**.8;b(0,t*ry*H_,2*hw,ry*H_/4.4,c,2+k*.6)
     for sx in(-1,1):
         for sy in(-1,1):
-            for k in range(5):b(sx*(W/2-.24-.05*k),sy*(H_/2-.25-.02),.05,.30*(1-k/5)*H_*.7,N_ if k%2==0 else IV_,2) if 0 else b(sx*(W/2-.235-.035*k),sy*(H_/2-.235-.10*(1-k/5)*H_*.5),.034,.20*(1-k/5)*H_,(N_,IV_)[k%2],2)
+            for k in range(5):b(sx*(W/2-.235-.035*k),sy*(H_/2-.235-.10*(1-k/5)*H_*.5),.034,.20*(1-k/5)*H_,(N_,IV_)[k%2],2)
     n=round((W-.3)/.13)
     for i in range(n):
         u=-W/2+.16+(W-.32)*(i+.5)/n

@@ -86,7 +86,7 @@ def inside(put,g,RMS,OUT,Y0,HH,cuts):
 REG=dict(n='Panel apartment house',model='Soviet panel apartment house',style='Soviet panel house',look=2,after='bauh',heat='rad()',tp="[('bt_hold',None)]",ent=['stair',-.55,3.9,0],
  note='From the late 1950s, factories in the Soviet Union cast whole walls of concrete, and cranes stacked them into five-story houses with no elevator. The apartments were small and plain, but for millions of families they were the first home of their own after years in shared ones.',
  hs=dict(sky='sky2',yr=1962,sz='Large',d='One entrance of a panel house, three floors high instead of the usual five. Each floor shows another decade: a one-room apartment of the 1960s, two neighbors in the 1970s, and a bigger family home of the 1980s. Tiny kitchens, a glass-front wall unit, a carpet on the wall and jars of pickles on the balcony.'),
- lot="""n='Panel apartment house',D=17.6,gy=.45,dx=9.4,px=0.0,front=(0.0,7.0),drive=(-.5,1.5),ground='sovi',yard='sovi',lab=11.4,letter='mblue',
+ lot="""n='Panel apartment house',D=17.6,gy=.45,dx=9.4,px=0.0,front=(0.0,7.0),drive=(-.5,1.5),ground='lawn',yard='sovi',lab=11.4,letter='mblue',
   body=[(-5.64,5.64,-4.74,4.74)],flat=[(-1.6,1.6,4.7,6.3)],step=[(-1.2,1.2,6.26,6.96,-.02,-.45)],low=[(-1.6,-1.48,6.08,6.2,0,2.7),(1.48,1.6,6.08,6.2,0,2.7)],
   path=[(0.0,7.2),(0.0,5.6)],back=[(4.2,-6.4),(4.2,-5.8)],wstep=[(-1.35,1.35,6.2,7.1)],edge=[(-5.66,5.66,-4.76,4.76),(-1.65,1.65,4.7,6.35)],
   lamps=[(-.86,4.9,2.35,.6)],park=[('car_classic',9.4,-.2,'#c8b98a',pi*0,.0)]""",

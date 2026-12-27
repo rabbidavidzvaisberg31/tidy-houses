@@ -98,7 +98,7 @@ def inside(put,g,RMS,OUT,Y0,HH,cuts):
 REG=dict(n='Mobile home',model='Mobile home of 1972',style='Mobile home',look=2,after='tiny',heat='rad()',tp="[('bt_hold',None)]",ent=['living',-3.95,1.2,0],
  note='A mobile home is built in a factory and towed to its lot. Around 1970 about one in every three new single homes in the United States was one, and many families have added porches and rooms to theirs ever since.',
  hs=dict(sky='sky2',yr=1972,sz='Small',d='One long box that arrived on wheels and never left. Striped metal sides, a tin awning over the porch, a carport, and a sunroom and extra bedroom that somebody’s uncle built on behind. Inside: paneled walls, orange and gold, and a place for everything.'),
- lot="""n='Mobile home',D=15.4,gy=.75,dx=8.15,px=-4.0,front=(-4.0,5.6),drive=(2.9,1.5),ground='mobil',yard='mobil',lab=7.0,letter='white',
+ lot="""n='Mobile home',D=15.4,gy=.75,dx=8.15,px=-4.0,front=(-4.0,5.6),drive=(2.9,1.5),ground='lawn',yard='mobil',lab=7.0,letter='white',
   body=[(-8.04,6.44,-2.24,2.24),(-3.14,4.74,-5.54,-2.2)],flat=[(-5.0,-1.0,2.2,4.4),(-6.6,-3.14,-5.2,-2.2)],step=[(-4.52,-3.48,4.4,5.6,-.02,-.75),(-5.27,-4.23,-6.4,-5.2,-.75,-.02)],
   low=[(-5.0,-4.6,4.28,4.4,0,1.0),(-3.4,-1.0,4.28,4.4,0,1.0),(-5.0,-4.88,2.3,4.3,0,1.0),(-1.12,-1.0,2.3,4.3,0,1.0),(-6.6,-5.35,-5.2,-5.08,0,1.0),(-4.15,-3.14,-5.2,-5.08,0,1.0),(-6.6,-6.48,-5.1,-2.3,0,1.0)]+[(x-.05,x+.05,z-.05,z+.05,-.75,2.1) for x in(6.72,9.58) for z in(-3.25,-.3,2.65)],
   path=[(-4.0,5.0),(-4.0,3.4)],back=[(-4.75,-7.4),(-4.75,-5.8),(-4.75,-3.8)],wstep=[(-4.65,-3.35,4.4,5.7),(-5.4,-4.1,-6.5,-5.2)],edge=[(-8.06,6.46,-2.26,2.26),(-3.16,4.76,-5.56,-2.2),(-5.05,-.95,2.2,4.45),(-6.65,-3.1,-5.25,-2.2)],

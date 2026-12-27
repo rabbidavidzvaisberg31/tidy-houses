@@ -62,7 +62,7 @@ for q in(-1,1):
 wpane(2,-1.05,1.05,2.65,HT,2,'clearp')
 P=np.array([[-3.6,HT+.65,4.05],[3.6,HT+.65,4.05],[3.6,HT+1.75,4.05],[-3.6,HT+1.75,4.05]]);verts('sign',P,[[0,0,1]]*4,[[0,1,2],[0,2,3]])
 # a scale model of every house, each on its own low stand, as wide as a person is tall: walk round them, look over the roofs
-SHOPH=['beach','vic','craft','villa','spanish','swah','finca','palaf','castle','paris','tudor','lhouse','kyoto','barca','lodge','chalet','prair','greek','glas','ranch','riad','school','vien','treeh','brown','factory','deco','bauh','pomo','eigh','shot','seven','cargo','tiny']
+SHOPH=['beach','vic','craft','villa','spanish','swah','finca','palaf','castle','paris','tudor','lhouse','kyoto','barca','lodge','chalet','prair','greek','glas','ranch','riad','school','vien','treeh','brown','factory','deco','bauh','sovi','bunkr','pomo','eigh','shot','seven','cargo','tiny','longh','mobil']
 STANDS=[(q*(3.7+4.4*i),z) for z in(-1.7,-6.0,-10.3,-14.6,-18.9) for i in range(4) for q in(-1,1)];MSC=3.6   # room for 40
 MODELS=[]
 def show_(id,x,z,y,s=1,a=0,t=None):p=loc((x,y,z));MODELS.append([id,[round(float(v),3) for v in p],round(float(H['show'][2]*pi/180+a),4),t,0,s])
@@ -100,7 +100,8 @@ for s_ in(-1,1):   # every empty lot has its driveway cut through the curb alrea
     for z_ in LOTZ:zd=z_+s_*DRV;drives.append(box(min(s_*(RW-.0),s_*(RW+3.05)),zd-1.7,max(s_*(RW-.0),s_*(RW+3.05)),zd+1.7))
 cur[:]=['',np.eye(3),np.zeros(3)];curb=curb.difference(unary_union(drives));GR=(-62.02,ZB-.14*658,62.02,ZT+.14*436)
 gx=lambda z:-37.4+.9*sin((z-ZB)*2*pi/PIT)+.4*sin((z-ZB)*4*pi/PIT+1);gz=lambda x:-.045*max(0.,-40-x);coast=lambda z:(lambda t:(1-exp(-t/30))*(8*sin(t*.027)+3.2*sin(t*.081+.6)+1.1*sin(t*.23)))(max(0.,-60-z,z-ZE))   # where the lawn ends and the sand begins; how the sand falls away to the water
-PIER=(-62.,-34.6,5.4,1.0,.30)   # the boardwalk from the beach house: from, to, middle, half width, height
+SOLP=[]
+PIER=(-97.,-34.6,5.4,1.0,.30)   # the boardwalk from the beach house: from, to, middle, half width, height
 cur[:]=['',np.eye(3),np.zeros(3)]
 def sand():
     zs=np.r_[np.linspace(-420,-260,12)[:-1],np.linspace(-260,-66,90)[:-1],np.linspace(-66,ZB,50),*[np.linspace(ZB+i*PIT,ZB+(i+1)*PIT,25)[1:] for i in range(3)],np.linspace(ZT,ZE,26)[1:],np.linspace(ZE,290,70)[1:],np.linspace(290,440,12)[1:]];L=[]
@@ -132,8 +133,14 @@ for i in range(int((PIER[1]-PIER[0])/.17)):   # the boardwalk and the pier
 for q in(-1,1):B('cedarc',PIER[1]-PIER[0],.16,.09,((PIER[0]+PIER[1])/2,PIER[4]-.13,PIER[2]+q*(PIER[3]-.12)))
 for x in np.arange(PIER[0]+.2,PIER[1],2.4):
     for q in(-1,1):t_=x<-44;cyl('palmt',[(x,-3,PIER[2]+q*(PIER[3]+.05),.10),(x,PIER[4]+(.95 if t_ else -.02),PIER[2]+q*(PIER[3]+.05),.10)],9,local=False,h='')
+BERTH=dict(D1=(1,-75.30,-73.90),D2=(-1,-72.70,-71.30));GATES={}   # the two berths: which side of the pier, where its rail opens; the gate goes when a boat is there
 for q in(-1,1):
-    for y in(.50,.90):B('cedarc',-44-PIER[0]-.2,.07,.045,((PIER[0]+.2-44)/2,PIER[4]+y,PIER[2]+q*(PIER[3]+.05)))
+    g_=next((a,b) for s_,a,b in BERTH.values() if s_==q);k_=next(k for k in BERTH if BERTH[k][0]==q);z_=PIER[2]+q*(PIER[3]+.05)
+    for a,b,h_ in((PIER[0]+.2,g_[0],''),(g_[1],-44.,''),(*g_,'lot'+k_)):
+        for y in(.50,.90):B('cedarc',b-a-(.06 if h_ else 0),.07,.045,((a+b)/2,PIER[4]+y,z_),h=h_)
+        if h_:[B('cedarc',.07,.62,.05,(x,PIER[4]+.62,z_),h=h_) for x in(a+.09,b-.09)];B('black',.10,.05,.08,(b-.02,PIER[4]+.72,z_),h=h_);GATES[k_]=[['r',0,0,0,a,b,z_-.05,z_+.05,-1,1.3]]
+        else:SOLP.append(['r',0,0,0,a,b,z_-.05,z_+.05,-1,1.3])
+    for x in g_:cyl('palmt',[(x,-3,z_,.10),(x,PIER[4]+.95,z_,.10)],9,local=False,h='')
 B('cedarc',.045,.07,PIER[3]*2,(PIER[0]+.2,PIER[4]+.9,PIER[2]));B('cedarc',.045,.07,PIER[3]*2,(PIER[0]+.2,PIER[4]+.5,PIER[2]))
 back=[(-17,163,9),(16,164,9.5),(-6,165,10),(6,166,10),(-28,77+SH,8.4),(30,78+SH,9.6),(43,74+SH,9),(-27,152,9.4),(27,153,10),(41,45,9.8),(-28,-50,10),(28,-52,10.5),(42,-43,9.5),(47,-25,10),(43,-6,9),(42,10,10),(41,27,9.6),(-6,-60,9.5),(7,-61,10),(40.5,58,9),(43.5,70,10),(40.8,81,9.2),(43,93,9.8),(40.6,105,9.4),(28,111.5,8.6),(-26,111.5,8.2),(17,111.8,7.8),(47,52,10),(48,84,10),(46.5,112,9.6)]
 for x,z,hh,k in yard:tree(x,z,hh,k)
@@ -164,7 +171,7 @@ WK=dict(
   low=[(4.06,4.2,5.1,14.2,-.75,.28),(9.2,9.34,5.1,14.2,-.75,.28),(-6.7,-2.19,7.14,7.7,0,2.6),(-.61,.96,7.14,7.7,0,2.6),(-6.6,-6.44,5.1,7.7,0,2.6),(.70,.88,5.1,7.7,0,2.6),(-2.46,-2.16,7.6,8.65,-.75,-.2),(-.64,-.34,7.6,8.65,-.75,-.2),(-3.4,-.8,-8.48,-8.36,0,1.05),(1.0,3.74,-8.48,-8.36,0,1.05),(-3.4,-3.26,-8.5,-5.1,0,1.05),(3.6,3.74,-8.5,-5.1,0,1.05),(-7.2,-6.5,1.9,3.5,-.75,9)],path=[(-1.4,7.2),(-1.42,6.2)]),
  villa=dict(body=[(-6.64,6.64,-5.14,2.34),(-6.64,-2.76,2.3,6.34),(3.96,6.64,2.3,7.34)],flat=[(-2.76,3.96,2.3,6.74),(-6.66,6.66,-8.74,-5.1)],step=[(-.34,1.54,6.7,7.34,0,-.45),(-1.2,1.2,-9.34,-8.7,-.45,0)],
   low=[(-2.76,-.34,6.5,6.74,0,3),(1.54,3.96,6.5,6.74,0,3)]+[(x-.17,x+.17,-8.70,-8.36,0,3) for x in np.linspace(-6.47,6.47,6)],path=[(.6,6.2),(.65,3.6)]))
-FLR=[[0,0,0,PIER[0]+.3,PIER[1],PIER[2]-PIER[3],PIER[2]+PIER[3],PIER[4],PIER[4]]];SOL+=[['r',0,0,0,PIER[0],-44.2,PIER[2]+q*(PIER[3]+.05)-.05,PIER[2]+q*(PIER[3]+.05)+.05,-1,1.3] for q in(-1,1)]+[['r',0,0,0,PIER[0],PIER[0]+.3,PIER[2]-1,PIER[2]+1,-1,1.3]]
+FLR=[[0,0,0,PIER[0]+.3,PIER[1],PIER[2]-PIER[3],PIER[2]+PIER[3],PIER[4],PIER[4]]];SOL+=SOLP+[['r',0,0,0,PIER[0],PIER[0]+.3,PIER[2]-1,PIER[2]+1,-1,1.3]]
 BACKS=dict(beach=[(5.6,-9.9),(5.6,-7.6),(-.1,-6.1)],vic=[(0,-12.1),(0,-9.8),(0,-6)],craft=[(.1,-10),(.1,-7.8),(.65,-6)],villa=[(0,-9.9),(0,-7.8),(.65,-6)]);ways()
 x,z,a,_=H['show'];SOL+=[['r',x,z,a*pi/180,*r] for r in [(-W-.1,-1.05,1.9,2.1),(1.05,W+.1,1.9,2.1),(-W-.2,-W+.1,-D-.1,2.1),(W-.1,W+.2,-D-.1,2.1),(-W-.1,W+.1,-D-.1,-D+.3),(-2.4,2.4,-22.45,-21.6)]+[(x_-1.18,x_+1.18,z_-1.18,z_+1.18) for x_,z_ in STANDS]+[(q*4.1-.5,q*4.1+.5,-20.3,-18.1) for q in(-1,1)]]
 FLR.append([x,z,a*pi/180,-W-.4,W+.4,-D,5.55,GY['show'],GY['show']])

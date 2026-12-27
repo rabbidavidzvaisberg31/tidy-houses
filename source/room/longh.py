@@ -79,7 +79,7 @@ def inside(put,g,RMS,OUT,Y0,HH,cuts):
 REG=dict(n='Longhouse',model='Haudenosaunee longhouse',style='Longhouse',look=1,after='tiny',heat='rad()',tp="[('bt_wood',None)]",ent=['entry',0,8.0,0],
  note='The Haudenosaunee, a confederacy of nations around the lower Great Lakes, take their name from this building: it is often translated as People of the Longhouse. Related families, joined through their mothers, lived along the two sides and shared the fires down the middle.',
  hs=dict(sky='sky2',yr=1600,sz='Standard',d='A home of bent poles covered with elm bark, built today in the old Haudenosaunee way. Two families face each other across every fire, on wide benches with storage above, and corn hangs from the roof poles. This one is short; some were longer than 60 meters. A bathroom, small kitchen and furnace of today are tucked into the back.'),
- lot="""n='Longhouse',D=18.3,gy=.30,dx=6.4,px=0.0,front=(0.0,10.5),drive=(4.6,1.4),ground='longh',yard='longh',lab=9.6,letter='white',
+ lot="""n='Longhouse',D=18.3,gy=.30,dx=6.4,px=0.0,front=(0.0,10.5),drive=(4.6,1.4),ground='lawn',yard='longh',lab=9.6,letter='white',
   body=[(-3.4,3.4,-8.2,8.8)],flat=[(-1.5,1.5,8.7,10.1),(-1.2,1.2,-9.3,-8.1)],step=[(-.8,.8,10.1,10.7,-.02,-.30),(-.8,.8,-9.9,-9.3,-.30,-.02)],low=[],
   path=[(0.0,9.6),(0.0,7.9)],back=[(0,-11),(0,-9.6),(0,-7.6)],wstep=[(-.95,.95,10.05,10.8),(-.95,.95,-10.0,-9.25)],edge=[(-3.42,3.42,-8.22,8.82),(-1.55,1.55,8.7,10.15),(-1.25,1.25,-9.35,-8.1)],
   lamps=[],park=[('canoe',6.4,3.6,None,0,.0)]""",
