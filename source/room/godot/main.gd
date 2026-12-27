@@ -25,6 +25,7 @@ var pen = null; var pp = {}; var pb = {}; var dab = {}; var stroke = null   # br
 var tap1 = false   # things move only once they have been tapped
 var lock = []   # rooms that may not be changed
 var WX = null; var HN = ""; var hood = null   # the street again, standing round the house you are in
+var plan = null   # the builder's drawing, while something is being built in
 var strt = null   # the street, when that is what is shown
 func _lk(i) -> bool:
 	if not RM[int(i)].id in lock: return false
@@ -121,10 +122,10 @@ func _js(args):
 			wake = 30
 		"tex": _tex(d)
 		"asset": _asset(d)
-		"down": _spawn_drag(d.id, Vector2(d.x, d.y) * px, d.get("t"))
+		"down": _spawn_drag(d.id, Vector2(d.x, d.y) * px, d.t if d.get("t") != null else defs[d.id].get("t0"))
 		"drag": if drag_uid: _drag(Vector2(d.x, d.y) * px)
 		"up": _end_drag(d.get("cancel", false))
-		"add": _add_center(d.id, d.get("t"))
+		"add": _add_center(d.id, d.t if d.get("t") != null else defs[d.id].get("t0"))   # t0: the color a thing starts out in
 		"turn": _turn(float(d.a))
 		"tip": _tip()
 		"rot": _rot(d)
@@ -168,7 +169,19 @@ func _js(args):
 		"view": gy = d.yaw; gp = d.pitch; gd = d.dist; if d.has("t"): gt = Vector3(d.t[0], d.t[1], d.t[2]);
 		"snapview": yaw = gy; pitch = gp; dist = gd; tgt = gt; _cam()
 		"thumb": _thumb(d)
+		"peek": _peek(d)
+		"boxes":
+			wake = 9
+			var bx = []; for i in RM.size(): bx.append({"i": i, "id": RM[i].id, "lo": [RM[i].lo.x, RM[i].lo.y, RM[i].lo.z], "hi": [RM[i].hi.x, RM[i].hi.y, RM[i].hi.z], "out": RM[i].out != null, "need": need.size()})
+			emit("boxes", bx)
 		"looking": looking = true
+		"plan":
+			if not plan: plan = Node3D.new(); plan.set_script(load("res://plan.gd")); add_child(plan); plan.setup(self)
+			if d.has("on"): plan.show_plan(d)
+			if d.has("walls"): plan.walls({"r": d.walls})
+			if d.has("dims"): plan.mark(d.dims)
+		"swap": _swap(d)
+		"select": _select(int(d.u) if items.has(int(d.u)) else 0)
 		"debug": emit("debug", _debug())
 		"pick": emit("pick", {"u": _pick(Vector2(d.x, d.y) * px), "g": ghosts.keys()})
 		"cost": emit("cost", _cost())
@@ -231,6 +244,8 @@ func _asset(d):
 		var pq = []
 		for j in range(0, d.pg.size(), 3): pq.append(Vector3(d.pg[j], d.pg[j + 1], d.pg[j + 2]))
 		PEGS[d.id] = [pq, -9.0]; if not d.id in RAILS: RAILS.append(d.id)
+	if d.get("pull") != null: a.pull = d.pull
+	if d.get("op"): a.op = true
 	if d.get("so") != null: a.so = buf(d.so).to_int32_array()
 	if d.shw != null: a.sh = _img(d.sh, d.shr, d.shr, Image.FORMAT_R8, false)
 	assets[d.id] = a
@@ -392,7 +407,7 @@ func _dress(it):
 		if not mcache.has(bk): mcache[bk] = m.duplicate(); mcache[bk].set_shader_parameter("t", blob)
 		q2.material_override = mcache[bk]; q2.top_level = true; it.n.add_child(q2); it.sh2 = q2
 	if it.has("rl"): _rollmat(it)
-	_place(it); sm_dirty = 2
+	_place(it); sm_dirty = 2; if plan and plan.on: plan.item(it)
 func _ups():
 	for it in items.values():
 		if not it.has("up") or it.r >= RM.size(): continue
@@ -587,6 +602,7 @@ func _aim_in(it, sp, o, d, skip):
 	if it.k == "c":
 		var y = hh.y; var t = (y - o.y) / d.y if d.y > 0.03 else 5.0; var p = o + d * clampf(t, 0.5, 7.0); _place(it); p = _clamp(it, p); p.y = y - ext(it).end.y; it.n.position = _to_mid(it, p, 0.3, 0.1); return
 	var h = _hit(o, d, skip, w.get("t", 60.0) + 0.01)
+	if it.k == "f" and str(it.id).begins_with("cb_") and not str(it.id).substr(0, 4) in ["cb_k", "cb_w"]: h = null   # fitted cabinets stand on the floor, never on something
 	if it.k == "w" or (it.k == "h" and w.w < 4 and (h == null or items[h.u].k == "w")):
 		if w.w > 3: 
 			var q = w.p; var di = [q.z - rl.z, q.x - rl.x, hh.z - q.z, hh.x - q.x]; 
@@ -841,7 +857,7 @@ func _select(u):
 	sel = u; _sel_box(); _emit_sel(); _where()
 func _emit_sel():
 	var it = items.get(sel); var mv = [] if it == null else movers(sel); var w = [] if it == null else kids(sel).map(func(k): return [k, items[k].id, items[k].t, k in mv])
-	emit("sel", {} if it == null else {"w": w, "u": it.u, "id": it.id, "t": it.t, "k": it.k, "lamp": LAMPS.has(it.id), "on": it.on, "pk": it.get("pk", false), "open": 2 if it.id.ends_with("_o") else 1 if defs.has(it.id + "_o") else 0})
+	emit("sel", {} if it == null else {"w": w, "u": it.u, "id": it.id, "t": it.t, "k": it.k, "lamp": LAMPS.has(it.id), "on": it.on, "pk": it.get("pk", false), "open": 2 if it.id.ends_with("_o") else 1 if defs.has(it.id + "_o") or (assets.has(it.id) and assets[it.id].get("op", false)) else 0})
 func _where():   # lets the page keep its buttons off the selected piece
 	var it = items.get(sel)
 	if it == null: return
@@ -860,7 +876,7 @@ func _aura():   # the glow follows the thing you have picked
 	aura.put(it.mi.mesh, it.mi.global_transform, px * scale3)
 func _ghosts():   # whatever stands between you and the thing you have picked turns to glass
 	var it = items.get(sel); var c = cam.position; var now = {}
-	if it != null and it.has("mi") and vm in ["orbit", "walk"]:
+	if it != null and it.has("mi") and vm in ["orbit", "walk"] and not (plan and plan.on):
 		var k = hash([sel, c.snapped(Vector3.ONE * 0.06), it.n.position.snapped(Vector3.ONE * 0.06)])
 		if k == gh_k: return
 		gh_k = k; var e = ext(it); var m = it.n.position + e.get_center(); var h = e.size * 0.3; var sk = [sel] + kids(sel); var x = cam.global_basis.x * maxf(h.x, h.z)
@@ -917,18 +933,28 @@ func _load(d):
 	items = {}; need = {}; lock = d.get("k", []); _select(0); surf = d.get("s", {}).duplicate(true); _shell_look(); pp = d.get("p", {}).duplicate(true); _murals(); var dl = d.get("l", {"t": 0.3, "b": 0.0, "w": 0.0, "k": 1.0})
 	for k in day: day[k] = float(dl.get(k, day[k]))
 	_light()
-	for e in d.i:
-		if not _known(e[1]): continue
+	for e in d.i: _row(e, d.get("settle", false))
+	sm_dirty = 3; seen_key = null
+func _row(e, settle = false):   # one saved piece, back where it stood
+		if not _known(e[1]): return
 		var it = _new(e[1], e[2], int(e[0])); it.yaw = e[4]; it.wl = int(e[7]); it.p = int(e[6]); it.on = LAMPS.has(e[1]) and e.size() > 8 and int(e[8]) == 1; var q = Quaternion(e[5][0], e[5][1], e[5][2], e[5][3]).normalized(); it.tip = Basis(Vector3.UP, it.yaw).inverse() * Basis(q)
 		if it.tip.get_rotation_quaternion().angle_to(Quaternion.IDENTITY) < 0.003: it.tip = Basis.IDENTITY
 		it.n.position = Vector3(e[3][0], e[3][1], e[3][2]); it.r = _near(it.n.position)
 		if e.size() > 9 and e[9] != null: it.f = e[9]
 		if e.size() > 10 and e[10]: it.lo = true
 		if e.size() > 11 and e[11]: it.pk = true
-		if d.get("settle", false) and it.k == "f": it.settle = true
+		if settle and it.k == "f": it.settle = true
 		if (LAMPS.has(it.id) or it.f.size()) and assets.has(it.id): _dress(it)
 		_place(it)
-	sm_dirty = 3; seen_key = null
+func _swap(d):   # the builder: some pieces out, some in, everything else stays
+	for u in d.get("del", []):
+		if not items.has(int(u)): continue
+		var id = items[int(u)].id; if need.has(id): need[id].erase(int(u)); if need[id].is_empty(): need.erase(id)
+		items[int(u)].n.queue_free(); items.erase(int(u))
+	for e in d.get("add", []): _row(e)
+	if sel and not items.has(sel): _select(0)
+	elif sel: _sel_box()
+	sm_dirty = 3; seen_key = null; wake = 30
 
 # ---------- fingers
 func _unhandled_input(ev):
@@ -1120,7 +1146,7 @@ func _tap(sp):
 func _frame(i):   # stand back and look at one room
 	var q = RM[i]; var s = q.hi - q.lo; var vz = get_viewport().get_visible_rect().size; var tall = vz.x < vz.y * 0.8; cur = i
 	if RM.size() == 1: gy = -0.46; gp = 0.17; gd = 6.0 if tall else 5.6; gt = Vector3(1.0 if tall else 0.45, 0.9, -0.35); return
-	gy = q.yaw; gp = 0.24; gt = (q.lo + q.hi) * 0.5; gt.y = q.lo.y + 0.95; gd = clampf(maxf(s.x, s.z) * (0.98 if tall else 0.9) + 0.4, 3.6, 6.4)
+	gy = q.yaw; gp = 0.24; gt = (q.lo + q.hi) * 0.5; gt.y = q.lo.y + 0.95; var wide = clampf(vz.x / vz.y - 1.5, 0.0, 0.6) / 0.6; gd = clampf(maxf(s.x, s.z) * (0.98 if tall else 0.9 - 0.26 * wide) + 0.4, 3.6 - 0.6 * wide, 6.4 - 1.9 * wide); gp -= 0.05 * wide   # a phone held sideways sees far to both sides: closer, so the edge of the floor stays out of the picture
 func _hop(i):
 	_select(0); goal = null; stick = Vector2()
 	if vm in ["over", "ext"]: vm = "orbit"
@@ -1299,7 +1325,7 @@ func _cam():
 		for i in RM.size(): if (not tall or (tgt.y > RM[i].lo.y - 0.1 and tgt.y < RM[i].hi.y + 0.1)) and tgt.x > RM[i].lo.x and tgt.x < RM[i].hi.x and tgt.z > RM[i].lo.z and tgt.z < RM[i].hi.z: n = i
 		if n >= 0 and n != cur and not vm in ["over", "ext"]: cur = n; emit("room", {"r": cur})
 	_see()
-	if hood and hood.up: hood.follow(vm); hood.visible = view_out and (not lite or vm in ["ext", "over"] or RM[cur].out != null); sky.visible = not hood.visible; cam.near = 0.2 if vm in ["ext", "over"] else 0.05
+	if hood and hood.up: hood.follow(vm); hood.visible = view_out and not (plan and plan.on) and (not lite or vm in ["ext", "over"] or RM[cur].out != null); sky.visible = not hood.visible and not (plan and plan.on); cam.near = 0.2 if vm in ["ext", "over"] else 0.05
 	var a = Vector2(sky.position.x, sky.position.z); if a.distance_to(Vector2(cam.position.x, cam.position.z)) > 0.001: sky.position = Vector3(cam.position.x, 0, cam.position.z) * 0.85
 func _thru(i, rect, path, out):   # rooms you can see through the open doorways
 	out[i] = 1; var shut = thr_shut; var T = thr_T
@@ -1388,7 +1414,7 @@ func _see():
 	if hood and hood.up:
 		_once(null, "d_ins", 1.0 if ins or (vm == "over" and absf(q0.lo.y) < 0.6) else 0.0); _once(null, "d_blo", q0.lo); _once(null, "d_bhi", q0.hi)
 		view_out = vm in ["over", "ext"] or range(n).any(func(i): return now[i] > 0 and winr.has(i))
-	if key == seen_key and not see_all: return
+	if peeping or (key == seen_key and not see_all): return
 	see_all = false
 	if now != st: st = now; lamp_dirty = true; mir_n = 3
 	seen_key = key; var xon = inside or vm == "walk" or (q0.out != null and vm == "orbit" and not outs[cur][int(q0.out[0])])
@@ -1427,6 +1453,7 @@ func _process(dt):
 	if vm == "walk": _stroll(dt)
 	_rolls(dt)
 	tgt = tgt.lerp(gt, k); _cam()
+	if plan and plan.on: plan.tick()
 	if sel or ghosts.size(): _aura(); if wake > 0 and Engine.get_process_frames() % 6 == 0: _ghosts()
 	if absf(yaw - gy) + absf(pitch - gp) + absf(dist - gd) + tgt.distance_to(gt) > 0.001: wake = 20; if not drag_uid and touches.size(): stroll = maxf(stroll, 0.25)
 	sm_wait -= dt; slow = lerpf(slow, minf(dt, 0.2), 0.1)
@@ -1450,11 +1477,29 @@ func _process(dt):
 	if wake > 0:
 		tune(dt)
 	else: fpsn = 0; fpst = 0.0
+var peeping = false
+func _peek(d):   # a small picture in all six directions from the middle of a room, for looking in from the street: one strip a room
+	var n = int(d.get("px", 96)); var vp = SubViewport.new(); vp.size = Vector2i(n, n); vp.msaa_3d = Viewport.MSAA_2X; vp.render_target_update_mode = SubViewport.UPDATE_DISABLED; add_child(vp); var c = Camera3D.new(); c.fov = 90; c.near = 0.08; c.far = 40.0; c.cull_mask = 32; vp.add_child(c)
+	var e2 = env.duplicate(); e2.background_color = Color(0.46, 0.52, 0.58); c.environment = e2; var t0 = Time.get_ticks_msec(); var done = []; var all = Image.create(n * 6, n * d.r.size(), false, Image.FORMAT_RGB8); var L = []
+	for e in SH: if not e.m in ["cap", "pane"] and not e.x and is_instance_valid(e.n): L.append(e.n)
+	for u in items: for k in ["mi", "fl", "sh", "sh2"]: if items[u].has("mi") and items[u].has(k) and is_instance_valid(items[u][k]): L.append(items[u][k])
+	for m in L: m.layers |= 32
+	peeping = true; var F = [[Vector3.RIGHT, Vector3.UP], [Vector3.LEFT, Vector3.UP], [Vector3.UP, Vector3.BACK], [Vector3.DOWN, Vector3.FORWARD], [Vector3.BACK, Vector3.UP], [Vector3.FORWARD, Vector3.UP]]
+	for r in d.r:
+		var q = RM[int(r)]; var at = Vector3((q.lo.x + q.hi.x) / 2.0, q.lo.y + minf(1.6, (q.hi.y - q.lo.y) * 0.55), (q.lo.z + q.hi.z) / 2.0)
+		for k in 6:
+			c.global_transform = Transform3D(Basis(F[k][0].cross(F[k][1]), F[k][1], -F[k][0]), at); vp.render_target_update_mode = SubViewport.UPDATE_ONCE; wake = maxi(wake, 4)
+			await RenderingServer.frame_post_draw
+			var im = vp.get_texture().get_image(); im.convert(Image.FORMAT_RGB8); all.blit_rect(im, Rect2i(0, 0, n, n), Vector2i(k * n, done.size() * n))
+		done.append(int(r))
+		if d.has("ms") and Time.get_ticks_msec() - t0 > int(d.ms): break
+	for m in L: if is_instance_valid(m): m.layers &= ~32
+	peeping = false; vp.queue_free(); emit("seen", {"r": done, "px": n, "rgb": Marshalls.raw_to_base64(all.get_region(Rect2i(0, 0, n * 6, n * done.size())).get_data())})
 func _thumb(d):
 	thumb = true; cam.cull_mask = 1; get_viewport().disable_3d = false; cam.projection = Camera3D.PROJECTION_PERSPECTIVE; aura.put(null, Transform3D.IDENTITY, 1.0); env.background_color = Color("#a79f94") if defs[d.id].g == "Lamps" else Color("#f3f1ed"); sky.visible = false
 	for e in SH: e.n.visible = false
 	for u in items: items[u].n.queue_free()
-	items = {}; var it = _new(d.id, null); await get_tree().process_frame
+	items = {}; var it = _new(d.id, defs[d.id].get("t0")); await get_tree().process_frame
 	while not assets.has(d.id): await get_tree().process_frame
 	it.n.position = Vector3(0, 0.9, 0)
 	if HANG.has(d.id): it.tip = _hang(it)[0]; _place(it)
@@ -1794,7 +1839,17 @@ func _open():
 	if it == null: return
 	if _gar(it): it.rs = true; auto.erase(it.u); _roll(it, not (it.id.ends_with("_o") or it.get("rd", 0.0) > 0.0)); return
 	var was = it.id.ends_with("_o"); var id = it.id.trim_suffix("_o"); var nx = id if was else id + "_o"
-	if not defs.has(nx): return
+	if not _known(nx): return
+	if assets.has(it.id) and assets[it.id].has("pull"):
+		var inv = it.n.global_transform.affine_inverse()
+		for u in items.keys():
+			if items[u].p != it.u: continue
+			var lp = inv * items[u].n.global_position
+			for q in assets[it.id].pull:
+				if lp.y >= q[0] and lp.y < q[1] and (was or lp.z < assets[id].lo.z + assets[id].sp.z):
+					var mv = it.n.global_basis.z * q[2] * (-1.0 if was else 1.0)
+					for k in [u] + kids(u): items[k].n.position += mv
+					break
 	if PULL.has(id):   # what is in a drawer comes out with it
 		var inv = it.n.global_transform.affine_inverse()
 		for u in items.keys():
@@ -1815,13 +1870,13 @@ func _open():
 # ---------- rugs in other sizes, and dressing a room in one set of colors
 func _known(id) -> bool:   # a piece from the menu, or one made to measure: its size is written in its name (see made.js)
 	if defs.has(id): return true
-	var q = str(id).split("~"); if q.size() != 2 or not defs.has(q[0]): return false
+	var q = str(id).trim_suffix("_o").split("~"); if q.size() != 2 or not defs.has(q[0]): return false
 	var d = defs[q[0]].duplicate(true); d.id = id; d.erase("zs"); d.h = 1
 	if q[1].begins_with("h"): d.s[1] = float(q[1].substr(1)) / 100.0
 	else:
 		var v = q[1].split("x"); if v.size() < 3: return false
 		d.s = [float(v[0]) / 100.0, float(v[1]) / 100.0, float(v[2]) / 100.0]
-	if d.s[0] < 0.1 or d.s[1] < 0.02 or d.s[2] < 0.1 or d.s[0] > 12.1 or d.s[1] > 9.1 or d.s[2] > 1.6: return false
+	if d.s[0] < 0.01 or d.s[1] < 0.02 or d.s[2] < 0.01 or d.s[0] > 12.1 or d.s[1] > 9.1 or d.s[2] > 1.6: return false
 	defs[id] = d; return true
 func _span_fit(d):   # wall to wall, or floor to ceiling: how much room there is, and stand in the middle of it
 	var it = items.get(sel); if it == null or RM[it.r].out != null and d.has("h"): return

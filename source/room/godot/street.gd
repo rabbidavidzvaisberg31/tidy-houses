@@ -4,7 +4,7 @@ const WXS = preload("res://weather.gd")
 var M; var cam: Camera3D; var H = []; var sol = []; var gr = [] ; var grp = []; var sun = Vector3.UP; var look = {}; var b: PackedByteArray; var o0 = 0
 var walk = false; var yaw = 0.0; var pitch = 0.50; var dist = 74.0; var tgt = Vector3(0, 2, -10); var gy = 0.0; var gp = 0.50; var gd = 74.0; var gt = Vector3(0, 2, -10); var goal = null; var near = ""; var picked = ""; var lastk = null
 var touches = {}; var pinch = 0.0; var mid = Vector2(); var moved = false; var start = Vector2(); var many = false; var dome; var blades; var flr = []; var fy = 0.0; var way = []; var nd = 0; var nt = 0.0; var nt2 = 0.0; var lps = []; var glow; var sea; var gb = INF; var gl = null; var gs = 0.0; var rnd = false; var things = []; var tmat = []; var tbox = []; var base = {}; var yd = null; var meshes = []; var gmats = []; var lampk = 1.0; var lamp_all = []
-const COL = {"palmt": [0.30, 0.225, 0.155], "palmf": [0.115, 0.215, 0.050], "duneg": [0.36, 0.38, 0.17], "white": [0.80, 0.79, 0.76], "black": [0.030, 0.031, 0.034], "walnut": [0.20, 0.105, 0.055], "doorw": [0.23, 0.105, 0.050], "brickt": [0.36, 0.17, 0.12], "brass": [0.62, 0.45, 0.20], "bark": [0.16, 0.115, 0.080], "curbc": [0.50, 0.49, 0.46], "stonec": [0.52, 0.50, 0.46], "cedarc": [0.42, 0.22, 0.115], "cord": [0.50, 0.39, 0.25], "ropeb": [0.40, 0.28, 0.16], "footg": [0.30, 0.29, 0.27], "modgrass": [0.12, 0.24, 0.05], "mred": [0.50, 0.07, 0.05], "mblue": [0.10, 0.22, 0.36], "mstone": [0.68, 0.55, 0.36], "mgreen": [0.12, 0.24, 0.16], "mslate": [0.09, 0.10, 0.12], "mterra": [0.52, 0.19, 0.09], "lampg": [1.6, 1.35, 0.95], "copper": [0.5, 0.25, 0.14], "cactus": [0.150, 0.235, 0.105], "agave": [0.235, 0.330, 0.255], "pearc": [0.210, 0.320, 0.150], "ocot": [0.250, 0.215, 0.145], "packed": [0.30, 0.255, 0.195], "granr": [0.330, 0.325, 0.310], "cedar": [0.30, 0.165, 0.080], "pine": [0.30, 0.165, 0.080], "rock": [0.480, 0.345, 0.245], "verde": [0.300, 0.340, 0.130], "mgrass": [0.205, 0.290, 0.075], "birch": [0.66, 0.64, 0.58], "steel": [0.42, 0.43, 0.45], "flowW": [0.82, 0.81, 0.74], "flowB": [0.20, 0.20, 0.66], "flowR": [0.70, 0.12, 0.09], "flowY": [0.84, 0.55, 0.06], "soil": [0.075, 0.050, 0.035], "iron": [0.035, 0.035, 0.038]}
+const COL = {"palmt": [0.30, 0.225, 0.155], "palmf": [0.115, 0.215, 0.050], "duneg": [0.36, 0.38, 0.17], "white": [0.80, 0.79, 0.76], "black": [0.030, 0.031, 0.034], "walnut": [0.20, 0.105, 0.055], "doorw": [0.23, 0.105, 0.050], "brickt": [0.36, 0.17, 0.12], "brass": [0.62, 0.45, 0.20], "bark": [0.16, 0.115, 0.080], "curbc": [0.50, 0.49, 0.46], "stonec": [0.52, 0.50, 0.46], "cedarc": [0.42, 0.22, 0.115], "cord": [0.50, 0.39, 0.25], "ropeb": [0.40, 0.28, 0.16], "footg": [0.30, 0.29, 0.27], "modgrass": [0.12, 0.24, 0.05], "mred": [0.50, 0.07, 0.05], "mblue": [0.10, 0.22, 0.36], "mstone": [0.68, 0.55, 0.36], "mgreen": [0.12, 0.24, 0.16], "mslate": [0.09, 0.10, 0.12], "mterra": [0.52, 0.19, 0.09], "lampg": [1.6, 1.35, 0.95], "copper": [0.5, 0.25, 0.14], "cactus": [0.150, 0.235, 0.105], "agave": [0.235, 0.330, 0.255], "pearc": [0.210, 0.320, 0.150], "ocot": [0.250, 0.215, 0.145], "packed": [0.30, 0.255, 0.195], "granr": [0.330, 0.325, 0.310], "cedar": [0.30, 0.165, 0.080], "pine": [0.30, 0.165, 0.080], "rock": [0.480, 0.345, 0.245], "verde": [0.300, 0.340, 0.130], "mgrass": [0.205, 0.290, 0.075], "birch": [0.66, 0.64, 0.58], "steel": [0.42, 0.43, 0.45], "flowW": [0.82, 0.81, 0.74], "flowB": [0.20, 0.20, 0.66], "flowP": [0.62, 0.12, 0.33], "flowR": [0.70, 0.12, 0.09], "flowY": [0.84, 0.55, 0.06], "soil": [0.075, 0.050, 0.035], "iron": [0.035, 0.035, 0.038], "tide": [0.045, 0.085, 0.085]}
 const LEAF = {"leafN": [[0.016, 0.050, 0.022], [0.070, 0.130, 0.050]], "leafA": [[0.050, 0.110, 0.018], [0.155, 0.235, 0.045]], "leafB": [[0.026, 0.075, 0.022], [0.080, 0.150, 0.040]], "leafG": [[0.070, 0.130, 0.055], [0.200, 0.270, 0.120]], "leafP": [[0.60, 0.30, 0.36], [0.86, 0.62, 0.66]], "leafY": [[0.200, 0.240, 0.050], [0.640, 0.540, 0.090]], "leafC": [[0.70, 0.10, 0.05], [0.95, 0.42, 0.10]], "leafF": [[0.10, 0.19, 0.04], [0.92, 0.42, 0.50]]}
 const FIXED = {"white": ["paint", "#f1efe9"], "sfloor": ["polconc", null], "stoneb": ["concr", null], "roofw": ["concr", null], "cedars": ["cedar", null]}
 func _arr(k, n, t): var s = b.slice(o0 + k, o0 + k + n); return s
@@ -107,7 +107,9 @@ func _groups(R, at, gl, gr, dz, sk, u0, S, taken, bay = 0, into = null):
 		var far = {}
 		for l in g.get("l", []): far[float(l[0])] = b.slice(o0 + int(l[1]), o0 + int(l[1]) + int(l[2]) * 4).to_int32_array()   # lighter versions for when it is far away
 		var me = ArrayMesh.new(); me.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, a, [], far); var mi = MeshInstance3D.new(); mi.mesh = me; var mt = ShaderMaterial.new()
-		if g.m in ["pane", "clearp"]: mt.shader = sh("pane" if g.m == "pane" else "clearp"); mt.set_shader_parameter("t", sk); mt.set_shader_parameter("u0", u0)
+		if g.m in ["pane", "clearp"]:
+			mt.shader = sh("pane" if g.m == "pane" else "clearp"); mt.set_shader_parameter("t", sk); mt.set_shader_parameter("u0", u0)
+			if g.m == "pane" and own == "": pmat[g.h] = pmat.get(g.h, []) + [mt]; _peep(g.h)
 		else:
 			mt.shader = S if g.t in ["leaf", "ground"] else sh("streetf"); mt.set_shader_parameter("t", sk); mt.set_shader_parameter("u0", u0); mt.set_shader_parameter("sun", sun); mt.set_shader_parameter("lm", gl if g.t == "ground" else at); mt.set_shader_parameter("gr", Vector4(gr[0], gr[1], gr[2], gr[3]))
 			if g.t == "leaf": mt.set_shader_parameter("kind", 2); mt.set_shader_parameter("col", M._v(LEAF[g.m][0])); mt.set_shader_parameter("col2", M._v(LEAF[g.m][1])); mt.set_shader_parameter("td", M.tex["pic_fir" if g.m == "leafN" and M.tex.has("pic_fir") else "pic_leaf"].d)
@@ -122,6 +124,7 @@ func _groups(R, at, gl, gr, dz, sk, u0, S, taken, bay = 0, into = null):
 				mt.set_shader_parameter("kind", 4 if g.h == "show" and g.k == "" else 6 if g.m == "granr" else 1); mt.set_shader_parameter("col", c)
 				if g.m in ["skin", "trenc"]: _finish(mt, look.get(g.h, {}).get(g.k, ["paint", "#f1efe9"]))
 				if g.m == "lampg": mt.set_shader_parameter("em", 1.0)
+				if g.m == "tide": mt.set_shader_parameter("pond", 1.6)
 				if g.m == "brickt": mt.set_shader_parameter("tex", true); mt.set_shader_parameter("td", M.tex["pic_brick"].d); mt.set_shader_parameter("rep", 1.05); mt.set_shader_parameter("col", Vector3(1.15, 1.05, 1.0))
 			if g.k.begins_with("garage."): mt.set_shader_parameter("ex", 0.9)
 			if g.h == "show" and g.k in ["white", "sfloor"]: mt.set_shader_parameter("ex", 1.55 if g.k == "white" else 1.2); mt.set_shader_parameter("room", 0.7)
@@ -354,8 +357,23 @@ func _floor(p: Vector3, y: float) -> float:   # what is underfoot, no more than 
 			if h <= y + 0.36: best = maxf(best, h)
 			elif h < y + 1.7: return 99.0   # the side of a porch: no way through
 	return best
+var pmat = {}; var peeps = {}
+func _peep(id):   # the rooms of one house, put behind its windows
+	if not peeps.has(id) or not pmat.has(id): return
+	var q = peeps[id]
+	for h in H:
+		if h.id != id: continue
+		for m in pmat[id]:
+			if not is_instance_valid(m): continue
+			m.set_shader_parameter("see", q.t); m.set_shader_parameter("rlo", q.lo); m.set_shader_parameter("rhi", q.hi); m.set_shader_parameter("at", Vector4(h.x, h.y, h.z, h.a)); m.set_shader_parameter("rn", q.lo.size())
+func _peek(d):
+	var im = Image.create_from_data(int(d.w), int(d.t), false, Image.FORMAT_RGBA8, M.buf(d.b)); im.convert(Image.FORMAT_RGB8)
+	im.generate_mipmaps(); var lo = PackedVector3Array(); var hi = PackedVector3Array()
+	for r in d.r: lo.append(M._v(r[0])); hi.append(M._v(r[1]))
+	peeps[d.h] = {"t": ImageTexture.create_from_image(im), "lo": lo, "hi": hi}; _peep(d.h)
 func cmd(d):
 	M.wake = 30
+	if d.has("peek"): _peek(d.peek)
 	if d.has("things"): _things(d.things)
 	if d.has("gar"): _things(d.gar, true)
 	if d.has("yards"): for h in d.yards: yd.load_rows(h, d.yards[h])
@@ -384,6 +402,9 @@ func cmd(d):
 		else: _home(); tgt = gt; dist = gd; yaw = gy; pitch = gp
 	if d.has("pick"): pick(d.pick)
 	if d.has("go"): _to(d.go)
+	if d.has("step"): _step(int(d.step))
+	if d.has("labels"): lastk = null
+	if d.has("front"): _front(d.front, bool(d.get("back", false)))
 	if d.has("at"): goal = null; gt = M._v(d.at); fy = _floor(gt, gt.y - 1.55); tgt = gt; way = []; gy = d.get("yaw", gy); yaw = gy; gp = -d.get("pitch", 0.0); pitch = gp
 	if d.has("info"): M.emit("streetinfo", {"things": things.size(), "yard": yd.it.size(), "sel": yd.sel, "edit": yd.h, "want": yd.want.size(), "dist": dist, "rows": yd.rows(yd.h) if yd.h != "" else [], "at": [tgt.x, tgt.y, tgt.z], "yaw": yaw, "walk": walk, "near": near, "cart": [cart.position.x, cart.position.z, cart.a, cart.on, cart.v, cart.near] if cart else null, "full": lotn.keys().filter(func(k): return not k.is_valid_int() and k != "" and (not lotn[k].far or lotn[k].hi.size())), "len": nb, "door": nd, "fy": fy, "pick": picked, "fps": Engine.get_frames_per_second(), "draws": RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_DRAW_CALLS_IN_FRAME)})
 func _edit(id):   # come close to one house and change what stands round it
@@ -392,6 +413,33 @@ func _edit(id):   # come close to one house and change what stands round it
 	if id == "": gd = 34.0; return
 	walk = false; goal = null
 	for h in H: if h.id == id: gt = Vector3(h.x, 1.2 + (h.y if h.y > 1.0 else 0.0), h.z) + Vector3(sin(h.a), 0, cos(h.a)) * 7.0; gd = 24.0; gp = 0.42; gy = h.a + 0.35
+func _step(n):   # on to the next house along the street, or back to the one before; from the air or on foot
+	var L = H.filter(func(h): return not str(h.id).begins_with("mod_")); L.sort_custom(func(a, b): return a.id != "show" and (b.id == "show" or (a.x < 0.0 and b.x >= 0.0) if absf(a.z - b.z) < 9.0 else a.z < b.z))
+	var i = -1
+	if picked != "":
+		for k in L.size(): if L[k].id == picked: i = k
+	if walk and (i < 0 or Vector2(gt.x - L[i].x, gt.z - L[i].z).length() > 34.0):   # walked away since: count from the house you are at now
+		var bd = 1e9; i = 0
+		for k in L.size():
+			var l = Vector2(gt.x - L[k].x, gt.z - L[k].z).length()
+			if l < bd: bd = l; i = k
+		if bd > 30.0: i += -1 if n > 0 else 0
+	elif i < 0: i = -1 if n > 0 else 0
+	i = posmod(i + n, L.size())
+	if walk: _front(L[i].id)
+	pick(L[i].id); M.emit("stepped", {"i": i, "n": L.size()})
+func _front(id, back = false):   # on the front walk, looking at the house (or with your back to it)
+	if cart and cart.on: cart.get_out()
+	for h in H:
+		if h.id == id:
+			var p = M._v(h.path[0]); var c = Vector3(h.door[0], 0, h.door[1]); var f = Vector3(sin(h.a), 0, cos(h.a)); var o = p - c; o.y = 0
+			if o.length() < 11.0: p = c + f * 11.0
+			if id == "show" and back: p = c + f * 5.0
+			var y = _floor(p, maxf(hill(p), 0.0) + 0.2)
+			for k in 24:
+				if not _blocked(p, y): break
+				p += (c - p).normalized() * 0.4 if k < 10 else f * 0.7; y = _floor(p, maxf(hill(p), 0.0) + 0.2)
+			goal = null; way = []; face = null; near = ""; nd = 0; fy = y; gt = Vector3(p.x, y + 1.62, p.z); tgt = gt; var g = p - c if back else c - p; gy = atan2(-g.x, -g.z); yaw = gy; gp = -0.10 if not back else 0.0; pitch = gp; lastk = null
 func pick(id):
 	picked = id
 	for g in grp: g[1].set_shader_parameter("hi", 0.0)

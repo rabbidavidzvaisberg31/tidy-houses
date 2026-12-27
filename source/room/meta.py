@@ -49,6 +49,12 @@ ST['Kyoto']=' '.join(ARCH.get('Kyoto',[]))+' '+' '.join(a+b for a in('rugrs','ru
 ST['Secession']=' '.join(ARCH.get('Secession',[]))+' '+' '.join(a+b for a in('rugvc','rugvk') for b in('','1','2','4','5'))+' a_mada grandp piano easel kachl books2 booken globew perfum jewel hatbx pfern ferns no_mus chess'
 ST['Eastlake']=' '.join(ARCH.get('Eastlake',[]))+' '+' '.join(a+b for a in('rugbs','rugbf') for b in('','1','2','4','5'))+' parlor pstool grandp piano books books2 booken globew candle coals cfirt firwd perfum jewel hatbx pfern ferns quilt gclock vgram typew chess hoopw'
 ST['Moroccan']=' '.join(ARCH.get('Moroccan',[]))+' '+' '.join(a+b for a in('rugrd','rugsw') for b in('','1','2','4','5'))+' books books2 booken candle coals firwd perfum jewel basket tlemo olive kilim paloe agave urnpl spoon'
+ST['Alpine']=' '.join(ARCH.get('Alpine',[]))+' '+' '.join(a+b for a in('ruglr','rugrg') for b in('','1','2','4','5'))+' lo_ski lo_sno lo_bnk lo_hok lo_shf lo_rck kachl firwd ct_wood ct_stol quilt throw sv_fnd chess fbox2 ct_wbox ps_box ferns basket boots mjug kc_cop vstove picnic th_log'
+ST['Spanish Revival']=' '.join(ARCH.get('Spanish Revival',[]))+' '+' '.join(a+b for a in('rugm','rpvf') for b in('',))+' frcha frcar savon banco refec tilet tilec mednt medsb medbk medch medbd ironc ironc2 ironl irons ironf oljar oljas plat5 mrang mdeskv mvanit mcons mbist marmo mplat mladd mcuru march mmurl msunm mjug mlemb mtmir moliv mlemt mboug mherb mvine mtben agave paloe pear tu_flo drcas'
+ST['Coffee farm']='hammk rugrr ruglr rugj oljar oljas moliv mboug mherb mvine tilec banco mladd mednt basket wbskt mmoka cg_mug vfig agave rubpl monst banan palm bop fern'
+ST['Island stilt house']='rugrr ruglr st_lom lh_rok wbskt basket firwd kayak canoe rugg pnben wolan'
+ST['Swahili coast']='palmw pagave ri_btb ri_org rugsi basket wbskt terj cf_ham'
+ST['Bauhaus']='st_lom prubber psnake pcact easel'
 ST['Lighthouse']=' '.join(ARCH.get('Lighthouse',[]))+' '+' '.join(a+b for a in('ruglc','ruglr') for b in('','1','2','4','5'))
 ST['Paris']=' '.join(ARCH.get('Paris',[]))+' '+' '.join(a+b for a in('rugpg','rugpr') for b in('','1','2','4','5'))
 ST['Castle']=' '.join(ARCH.get('Castle',[]))+' '+' '.join(a+b for a in('rugcs','rugdg') for b in('','1','2','4','5'))
@@ -66,6 +72,7 @@ for _k,_v in dict(Classic='s_danc s_garf s_teddy s_chr1 s_chr2 s_chr3 radc radcs
 PE['Antique']+=' s_kylx s_guan s_budd s_jug s_colo s_chr1 s_chr2 s_chr3 s_mask s_garf kachl pbell regvi '+' '.join('a_'+x for x in'wave pitcher remb harvest horses delaw andes rocky venice moon toledo iris8 fbat pupils emmav bubble merien marco'.split())
 PE['Early 1900s']+=' radc radcs radcl kfan dfanb s_teddy s_danc s_wrig boilr a_mada a_lion'
 for _h,_s in dict(vic='Victorian',craft='Craftsman',villa='Mediterranean',beach='Modern',ranch='Desert modern',tiny='Cottage',church='Gothic',lodge='Rustic lodge',school='Schoolhouse',factory='Industrial',barca='Art Nouveau',deco='Art Deco',greek='Federal',glas='Glasgow Style',pomo='Postmodern',shot='New Orleans',prair='Prairie',kyoto='Kyoto',vien='Secession',brown='Eastlake',riad='Moroccan',cargo='Upcycled',tudor='Tudor',treeh='Treehouse',seven='Seventies',castle='Castle',paris='Paris',lhouse='Lighthouse').items():ST[_s]+=' mod_'+_h
+T0={i:c for c,q in {'#33506b':'ws_drl ws_imp ws_rot ws_nai ws_pln ws_brl ws_bxs ws_com ws_chg ws_dst','#2f6a5a':'ws_crc ws_jig ws_orb ws_rou ws_tsw ws_msw ws_mst ws_jnt ws_dpr ws_bdp','#a83f38':'ws_chr ws_wld ws_vac ws_crp ws_pnt','#d07a2c':'ws_ang ws_hgu ws_bgr ws_bsn ws_ear ws_stf','#5d7468':'ws_lat ws_bsw ws_scr ws_rtr'}.items() for i in q.split()}   # the colors tools start out in
 _WL=set('ws_pbe ws_pbn ws_slt ws_fak ws_drb ws_ext ws_vac ws_glv ws_bfd ws_shd ws_pbt ws_brl ws_chr'.split())
 RGT='#ffffff #8e2a2e #b5583a #b98a35 #d8c9a6 #7f8f62 #2f6148 #2f7077 #2b3f66 #7d9bb5 #6a3b5e #b9848a #7a5a44 #3f4247'.split()
 _M=json.load(open('site/mats.json'))
@@ -86,6 +93,7 @@ def made_of(e,D):   # letters for what a thing is made of: measured on the model
     return ''.join(out)
 def RGM(i):
     k='pic_'+(i if 'pic_'+i in _M else i[:-1]);return k if _M.get(k,{}).get('rg') else None
+_MG={**{i:'Gym' for i in 'yogam dumbb plybx gm_tmil gm_bike gm_bnch gm_dumb gm_mat'.split()},**{i:'Art studio' for i in 'paints easel spinw ps_maq lf_bob'.split()}}   # filed with their own kind
 def tag(K):
     st={i:[] for i in(e['id'] for e in K)};pe={}
     for k,l in ST.items():
@@ -95,7 +103,9 @@ def tag(K):
         for i in l.split():pe[i]=k
     n={};_D=matv.load([e['id'] for e in K])
     for e in K:
+        if e['id'] in _MG:e['g']=_MG[e['id']]
         e['v']=made_of(e,_D) if e['id'][:3]!='mk_' else 'a' if e['mm']=='white' else 'w'
+        if e['id'] in T0:e['t0']='='+T0[e['id']]
         if 'refrigerator' in e['w'] and 'fridge' not in e['w']:e['w']+=' fridge'
         if e['g']=='Food' and 'food' not in e['w']:e['w']+=' food'
         if e.get('zs') and e['g']=='Rugs' and 'runner' not in e['w']:e['w']+=' rug carpet'+(' runner' if len(e['zs'])==5 else '')
@@ -112,6 +122,8 @@ def tag(K):
                 if any(q in t for q in('mechanical','basement','hvac')):r=['Laundry']+[x for x in r if x!='Laundry']
                 if not r:r=['Living','Bedroom']
         if e['g']=='Workshop':r=['Workshop']+(['Office'] if 'electronics' in t else [])+(['Laundry'] if e['id'] in _WL else [])
+        if e['g']=='Art studio':r=['Art studio','Office']+(['Kids'] if re.search(r'pencil|marker|watercolor|toy|glue',t) else [])+(['Laundry'] if 'sewing' in t else [])
+        if e['g']=='Gym':r=['Gym']+(['Outdoors'] if re.search(r'battle|kettlebell$|vault',t) else [])
         if e['g']=='Art':r=list(dict.fromkeys(['Living','Office','Entry']+r))
         if e['g'] in('Seating','Tables','Storage','Lamps','Little things') and not r:r=['Living','Bedroom']
         if e['g']=='Food':r=[x for x in r if x in('Kitchen','Dining')]

@@ -32,13 +32,13 @@ const draw=(m,h)=>m.map(([k,x,y,a,b])=>{x=+x;y=y*h/100;if(b!==undefined)b=b*h/10
  if(k==='ring')return`<rect class="rg" x="${x}" y="${y}" width="${a-x}" height="${b-y}" rx="${Math.min(4,(b-y)/2)}"/>`;
  if(k==='pinch')return`<g transform="translate(${x} ${y})"><g class="p1">${HAND}</g><g class="p2"><g transform="scale(-1 1)">${HAND}</g></g></g>`;
  return''}).join('');
-function show(){const id=L[i],c=C[id],q=J[id]||{w:560,h:420,m:[]},desk=matchMedia('(hover:hover) and (pointer:fine)').matches,h=100*q.h/q.w;
- $('.ti').src='tut/'+id+'.jpg';$('.ti').alt='';$('.tb').style.aspectRatio=q.w+'/'+q.h;$('.tm').setAttribute('viewBox','0 0 100 '+h);$('.tm').innerHTML=draw(q.m.filter(m=>!(desk&&m[0]==='pinch')),h);
+function show(){const id=L[i],c=C[id],q=(J||{})[id]||{w:560,h:420,m:[]},desk=matchMedia('(hover:hover) and (pointer:fine)').matches,h=100*q.h/q.w;
+ $('.ti').src='tut/'+id+'.jpg?v='+window.VER;$('.ti').alt='';$('.tb').style.aspectRatio=q.w+'/'+q.h;$('.tm').setAttribute('viewBox','0 0 100 '+h);$('.tm').innerHTML=draw(q.m.filter(m=>!(desk&&m[0]==='pinch')),h);
  $('h2').textContent=c[0];$('.tx').textContent=(desk&&c[2])||(desk?c[1].replace(/\bTap\b/g,'Click').replace(/\btap\b/g,'click'):c[1]);$('.tn').textContent=`${i+1} of ${L.length}`;$('.bk').disabled=!i;$('.nx').textContent=i===L.length-1?'Start playing':'Next';$('.pg i').style.width=100*(i+1)/L.length+'%';
- const n=L[i+1];if(n)new Image().src='tut/'+n+'.jpg'}
+ const n=L[i+1];if(n)new Image().src='tut/'+n+'.jpg?v='+window.VER}
 function close(){P.hidden=true;$('.tm').innerHTML='';if(done){const f=done;done=null;f()}}
 function make(){P=document.createElement('div');P.className='panel';P.id='tour';P.hidden=true;P.innerHTML=`<div role="dialog" aria-label="Tour"><button class="px" aria-label="Close"><svg class="i" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button><h2></h2><div class="tb"><img class="ti"><svg class="tm" aria-hidden="true"></svg></div><p class="tx" aria-live="polite"></p><div class="pg"><i></i></div><div class="te"><button class="alt bk">Back</button><span class="tn"></span><button class="go nx">Next</button></div></div>`;document.body.append(P);
  $('.px').onclick=close;P.onclick=e=>{e.stopPropagation()};$('.bk').onclick=()=>{if(i){i--;show()}};$('.nx').onclick=()=>{if(i<L.length-1){i++;show()}else close()};
  let x0=null;$('.tb').onpointerdown=e=>x0=e.clientX;$('.tb').onpointerup=e=>{if(x0===null)return;const d=e.clientX-x0;x0=null;if(d<-40)i<L.length-1&&$('.nx').click();else if(d>40)$('.bk').click()};
  addEventListener('keydown',e=>{if(P.hidden)return;if(e.key==='Escape'){e.stopImmediatePropagation();close()}else if(e.key==='ArrowRight'&&i<L.length-1)$('.nx').click();else if(e.key==='ArrowLeft')$('.bk').click()},true)}
-return{C,T,async start(k,then){kind=k;L=T[k];i=0;done=then||null;if(!P)make();if(!J)try{J=await(await fetch('tut/tut.json?__VER__')).json()}catch(e){J={}}show();P.hidden=false;P.firstElementChild.scrollTop=0}}})();
+return{C,T,async start(k,then){kind=k;L=T[k];i=0;done=then||null;if(!P)make();show();P.hidden=false;P.firstElementChild.scrollTop=0;if(!J)try{J=await(await fetch('tut/tut.json?v='+window.VER)).json();if(!P.hidden)show()}catch(e){}}}})();

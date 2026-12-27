@@ -11,7 +11,7 @@ def add(f):
     if not c or c[:2]!=k:c=C[f]=k+[hashlib.sha1(open(f,'rb').read()).hexdigest()[:9]]
     L.append(f+' '+c[2])
 for f in sorted(os.listdir('.')):
-    if os.path.isfile(f) and (f==pack or re.fullmatch(r'(h_\w+\.bin|\w+\.json|(engine|made|sound|weather|tutor|peek)\.\w+|(towns|zones|LICENSES|PRIVACY)\.txt)',f)):add(f)
+    if os.path.isfile(f) and (f==pack or re.fullmatch(r'(h_\w+\.bin|\w+\.json|(engine|made|cab|plan|build|sound|weather|tutor|peek)\.\w+|(towns|zones|LICENSES|PRIVACY)\.txt)',f)):add(f)
 for d in('items','thumbs','mats','fin','fonts','shop','tut','peek'):
     for f in sorted(os.listdir(d)):add(d+'/'+f)
 t='\n'.join(L);v=hashlib.sha1(t.encode()).hexdigest()[:8];open('sums.txt','w').write(t);json.dump(C,open('../.sums','w'))
