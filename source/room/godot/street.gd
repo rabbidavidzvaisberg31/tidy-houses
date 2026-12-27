@@ -224,11 +224,11 @@ func _garage(w, hm):
 	var rm = []; for i in ms.size(): if not M.assets[id].mats[i] in ["steel", "alu"]: rm.append(ms[i])
 	gds.append([n, a, b2, rm, M.ROLL if up else 0.0, up, false])
 var seats = []
-func if_seat(n, id): if M.pose.kind(id): seats.append([n, id, seats.size() + 1])
+func if_seat(n, id): if M.pose.kind(id): seats.append([n, id, -1 - seats.size()])
+func _seats() -> Array: return seats + yd.it.keys().filter(func(u): return M.pose.kind(yd.it[u].id) and M.assets.has(yd.it[u].id)).map(func(u): return [yd.it[u].n, yd.it[u].id, u])
 func sit(d):
-	var u = int(d.get("u", 0))
-	if not walk or u < 1 or u > seats.size() or (cart and cart.on): return
-	goal = null; way = []; gy = M.pose.sit(seats[u - 1][0], seats[u - 1][1], Vector3(gt.x, fy, gt.z), gy); gp = 0.05
+	if not walk or (cart and cart.on): return
+	for q in _seats(): if q[2] == int(d.get("u", 0)): goal = null; way = []; gy = M.pose.sit(q[0], q[1], Vector3(gt.x, fy, gt.z), gy); gp = 0.05 if M.pose.seat == null or M.pose.seat.k != 2 else -0.12; return
 func _things(L, more_ = false):   # [id, [x, y, z], turn, color] in the street, or {h: house, e: a saved row of that house}: whatever stands outside
 	if not more_:
 		for q in things: q.queue_free()
@@ -391,6 +391,7 @@ func _peek(d):
 	peeps[d.h] = {"t": ImageTexture.create_from_image(im), "lo": lo, "hi": hi}; _peep(d.h)
 func cmd(d):
 	M.wake = 30
+	if M.pose.seat != null and (d.has("at") or d.has("go")): M.pose.act({"up": 1})
 	if d.has("peek"): _peek(d.peek)
 	if d.has("things"): _things(d.things)
 	if d.has("gar"): _things(d.gar, true)
@@ -590,7 +591,7 @@ func _process(dt):
 	if walk:
 		var v = Vector3()
 		if M.pose.step(dt): M.wake = 30
-		if not (cart and cart.on): M.pose.look(func(): return seats, gt, yaw, fy, dt)
+		if not (cart and cart.on): M.pose.look(_seats, gt, yaw, fy, dt)
 		if cart and cart.on: pass
 		elif M.pose.seat != null: goal = null; way = []
 		elif M.stick.length() > 0.05: gy -= M.stick.x * dt * 1.5; v = Vector3(-sin(gy), 0, -cos(gy)) * -M.stick.y * dt * 3.6; goal = null; way = []

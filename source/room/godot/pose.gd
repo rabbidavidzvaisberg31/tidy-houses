@@ -51,7 +51,7 @@ func _spot(n: Node3D, id: String, gt: Vector3, yaw: float) -> Variant:   # a lev
 	if k == 5:   # in the bath: along its length
 		var al = a.sp.x > a.sp.z; var s = 1.0 if (l.x > cx if al else l.z > cz) else -1.0; var y = top.call(cx, cz, 0.75)
 		if y < 0.02: return null
-		var o = Vector3(cx + s * a.sp.x * 0.24, y + 0.72, cz) if al else Vector3(cx, y + 0.72, cz + s * a.sp.z * 0.24); return {"p": T * o, "yaw": lw + (s * PI / 2 if al else PI if s < 0.0 else 0.0) + (PI if al else PI), "k": 5, "n": n}
+		var ey = maxf(y + 0.72, lo.y + minf(a.sp.y, 0.95) + 0.14); var o = Vector3(cx + s * a.sp.x * 0.24, ey, cz) if al else Vector3(cx, ey, cz + s * a.sp.z * 0.24); return {"p": T * o, "yaw": lw + (s * PI / 2 if al else PI if s < 0.0 else 0.0) + (PI if al else PI), "k": 5, "n": n}
 	if a.sp.x > 1.05 or k == 3:
 		xs = []; var i = lo.x + (0.3 if k != 3 else 0.18)
 		while i <= hi.x - (0.3 if k != 3 else 0.18) + 0.001: xs.append(i); i += 0.12
