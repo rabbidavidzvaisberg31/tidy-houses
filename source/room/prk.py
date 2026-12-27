@@ -45,14 +45,14 @@ def outside(g,wins,doors,glass):
         B(.46,.86,.46,(x,.43,z),'stonef');B(.54,.07,.54,(x,.895,z),'stonef');B(.22,EV-.93,.22,(x,(EV+.93)/2,z),'oak')
     # trusses, plates, purlins and boards under the roof
     for z in(ZP-.25,(ZP+ZF)/2,ZF+.18):
-        B(9.7,.26,.16,(0,EV-.02,z),'oak');B(.18,RP-EV-.30,.16,(0,(RP+EV)/2-.12,z),'oak')
+        B(9.7,.26,.16,(0,EV-.08,z),'oak');B(.18,RP-EV-.30,.16,(0,(RP+EV)/2-.12,z),'oak')
         for e in(-1,1):
             l=(X+OV)*hy;B(l,.20,.14,(e*(X+OV)/2,RP-(X+OV)*SL/2-.20,z),'oak',rz=-e*al)
             L=np.hypot(2.3,1.02);B(L,.15,.12,(e*1.20,EV+.66,z),'oak',rz=e*np.arctan2(1.02,2.3)) if 0 else B(np.hypot(2.2,1.1),.14,.12,(e*1.15,EV+.68,z),'oak',rz=e*np.arctan2(1.1,2.2)*1)
             B(.14,1.0,.12,(e*2.45,EV+.55,z),'oak')
         for x in(-4.75,4.75):e=np.sign(x);B(.95,.12,.10,(x-e*.36,EV-.46,z),'oak',rz=e*pi/4*-1)
     for x in(-4.75,4.75):
-        B(.18,.24,ZP-ZF,(x,EV+.06,(ZP+ZF)/2),'oak')
+        B(.18,.24,ZP-ZF,(x,EV-.09,(ZP+ZF)/2),'oak')
         for z,q in((ZP-.25,-1),((ZP+ZF)/2,1),((ZP+ZF)/2,-1)):B(.10,.12,.90,(x,EV-.44,z+q*.34),'oak',rx=q*pi/4*1)
     for e in(-1,1):
         for u in(.12,.36,.62,.88):B(.10,.12,ZP-ZF+.7,(e*(X+OV)*u,RP-(X+OV)*u*SL-.075,(ZP+ZF)/2+.1),'oak',rz=-e*al)

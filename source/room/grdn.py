@@ -40,7 +40,7 @@ def outside(g,wins,doors,glass):
     # the glass roof: bars with panes between them, a crest along the ridge
     L=ZF-ZB+.16
     for e in(-1,1):
-        l=HG*hg;c=(CX+e*HG/2,(RG+EV)/2);B(l,.010,L,(c[0],c[1]+.02,0),'clear',rz=-e*ag)
+        l=HG*hg;c=(CX+e*HG/2,(RG+EV)/2);x0,x1=(CX,CX+e*HG);q=[(x0,RG+.03,-L/2),(x0,RG+.03,L/2),(x1,EV+.03,L/2),(x1,EV+.03,-L/2)];glass.append(('q',q if e>0 else q[::-1]))
         for i in range(12):z=-L/2+.03+(L-.06)*i/11;B(l+.02,.065,.036,(c[0],c[1]+.025,z),'white',rz=-e*ag)
         for v in(.02,.5,.97):B(.05,.055,L,(CX+e*HG*v,RG-HG*v*SG+.02,0),'white',rz=-e*ag)
     B(.10,.09,L+.06,(CX,RG+.03,0),'white');B(.16,.10,L+.02,(X0-.06,EV-.02,0),'white');B(.16,.10,ZF-ZB,(XM-.02,EV+.02,0),'steel')

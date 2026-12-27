@@ -7,7 +7,7 @@ t=a('lh_tab',-2.05,-2.75);[a('wstool',-2.05+x,-2.75+z) for x,z in((-.5,-.62),(.3
 on(t,-.55,.76,.05,'micro2',yaw=180);on(t,.10,.76,-.1,'pterr');on(t,.55,.76,.12,'books2');on(t,.62,.76,-.2,'noteb');on(t,-.15,.76,.22,'binoc',yaw=30)
 m=a('sc_map',.48,-3.75,yaw=E);on(m,-.2,.86,0,'globew');on(m,.32,.86,.1,'pterr');w(0,3,-2.35,1.55,'th_map')
 b=a('lo_shl',.66,-1.55,yaw=E);w(0,0,-2.20,1.55,'sc_lev')
-q=a('cubby',-4.70,-2.95,yaw=W);on(q,-.3,.85,0,'books');on(q,.25,.85,0,'pfern',t=None);a('lh_tel',-4.2,-1.25,yaw=200);a('booklow',-3.55,-4.30);a('ptree',-4.45,-4.05)
+q=a('cubby',-4.70,-2.95,yaw=W);on(q,-.3,.85,0,'books');on(q,.12,.85,.04,'pherb');a('lh_tel',-4.2,-1.25,yaw=200);a('booklow',-3.55,-4.30);a('ptree',-1.75,-4.10)
 c(0,-3.2,-2.55,'sc_flu');c(0,-.9,-2.55,'sc_flu')
 # washroom
 a('lo_toi' if 0 else 'toilet',2.35,-4.15);a('lo_snk',1.36,-2.75,yaw=W);w(1,1,-2.75,1.72,'mirr');w(1,1,-1.85,1.30,'bt_ptow');a('trashp',1.24,-1.45,yaw=W);w(1,3,-1.9,1.25,'bt_dry');c(1,1.95,-2.6,'flush')

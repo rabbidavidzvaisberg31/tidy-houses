@@ -133,6 +133,7 @@ def trims():
             for h,t,y in((.05,.08,.90),(.035,.05,.12)):q(l,h,t,(a+b_)/2,y)
             for i in range(1,n):q(.03,.76,.03,a+l*i/n,.51)
         for q in STR:
+            if q.get('own'):continue   # drawn by the house itself
             if q['ax']==0:vic.stairx(g_,q,*q['ys']);continue
             vic.stair(g_,dict(q,ra=RMS[q['a']][1:6]),Y0[q['a']],Y0[q['b']],RMS[q['b']][1:6]);vic.shaft(g_,q,Y0[q['a']]+HH[q['a']],Y0[q['b']],0)
     elif OUT:outside(G)
@@ -273,7 +274,8 @@ if __name__=='__main__':
             Q=np.array(Q);k=np.arange(0,len(Q),4)[:,None];f=np.concatenate([k+[0,1,2],k+[0,2,3]]);parts.append(dict(n='cap',r=r0,w=7,m='cap',top=yt,v=len(Q),i=int(f.size)));blob+=mesh(Q,np.tile([0,1.,0],(len(Q),1)),f)
     if GLASS:   # panes that show the sky when the house is seen from outside
         Q=[];N_=[]
-        for w,a,b,s_,t,at in GLASS+([(w,p,q,s_,t,at-(.2 if w>1 else -.2)) for w,p,q,s_,t,at in XD if q-p<4]):
+        for q_ in [g for g in GLASS if g[0]=='q']:c=np.array(q_[1],float);n_=np.cross(c[1]-c[0],c[2]-c[0]);Q+=list(c);N_+=[(n_/np.linalg.norm(n_)).tolist()]*4
+        for w,a,b,s_,t,at in [g for g in GLASS if g[0]!='q']+([(w,p,q,s_,t,at-(.2 if w>1 else -.2)) for w,p,q,s_,t,at in XD if q-p<4]):
             al=w in(0,2);nn=((0,0,-1.),(-1.,0,0),(0,0,1.),(1.,0,0))[w];c=[((x,y,at) if al else (at,y,x)) for x,y in((a,s_),(b,s_),(b,t),(a,t))];c=np.array(c,float)
             if np.cross(c[1]-c[0],c[2]-c[0])@np.array(nn)<0:c=c[::-1]
             Q+=list(c);N_+=[nn]*4

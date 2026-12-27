@@ -221,7 +221,7 @@ for mt,P,N,F,C_ in d['trim']:
     for j in range(k_):
         u_,v_=np.unique(F[lb[:,0]==j],return_inverse=True)
         if len(u_):verts('#%02x%02x%02x'%tuple(int(round(v*255)) for v in np.clip(ct[j],0,1)),P[u_],N[u_],v_.reshape(-1,3))
-for g in d['glass']:wpane(*[int(g[0]),*map(float,g[1:])])
+for g in d['glass']:pane(np.array(g[1],float),None,'pane',.3+.02*(len(g[1])%3)) if g[0]=='q' else wpane(*[int(g[0]),*map(float,g[1:])])
 _CAT={e['id']:e for e in json.load(open('site/catalog.json'))};_DR=[r for r in json.load(open(f'site/start_{LOT}.json'))['i'] if r[1].startswith('dr')]
 for w,a,b,lo,hi,z in d['xd']:   # each front door in the kind and color of the one that hangs there
     if b-a>4:garage(d,w,a,b,lo,hi,z);continue
