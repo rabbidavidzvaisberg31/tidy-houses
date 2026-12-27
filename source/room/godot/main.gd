@@ -47,12 +47,15 @@ func _ready():
 		if desk: scale3 = clampf(sqrt(2.4e6 / _pix()), 0.4, scale3); var was = float(js_g.sc); if was > 0.2: scale3 = clampf(was * 1.12, 0.35, scale3)   # a big window on a computer is a great deal more to draw than a phone; and what ran well last time
 		get_viewport().scaling_3d_scale = scale3; get_viewport().mesh_lod_threshold = 0.8
 		if px > 1.5 and not desk: get_viewport().msaa_3d = Viewport.MSAA_2X   # so fine a screen needs no more
+		pq = str(js_g.pq)   # the player's own choice of picture quality
+		if pq == "h": scale3 = fine if desk else clampf(2.4 / px, 0.5, 1.0); fine = scale3; get_viewport().scaling_3d_scale = scale3; get_viewport().msaa_3d = Viewport.MSAA_4X; get_viewport().mesh_lod_threshold = 0.4
+		elif pq == "l": scale3 = minf(scale3, clampf(sqrt(7.0e5 / _pix()), 0.4, 1.0)); fine = scale3; get_viewport().scaling_3d_scale = scale3; get_viewport().msaa_3d = Viewport.MSAA_DISABLED if px > 1.5 else Viewport.MSAA_2X; get_viewport().mesh_lod_threshold = 1.6
 		var low = int(js_g.low)   # this device ran out of graphics memory lately: 1 lighter, 2 lightest
 		if low > 0: fine = 0.0; scale3 = minf(scale3, 1.25 / px if low == 1 else 1.0 / px); get_viewport().scaling_3d_scale = scale3; get_viewport().msaa_3d = Viewport.MSAA_DISABLED; lite = low > 1
 		emit("ready", {})
 
 var slow = 0.0; var jobs = []; var got_at = 0.0; var few = false; var lamp_dirty = false; var lamp_key = null; var lamp_at = [null, null, null, null]   # which lamps light the rooms in sight
-var tl = 0; var tf = -9; var hq = false; var desk = false; var lite = false
+var tl = 0; var tf = -9; var pq = ""; var hq = false; var desk = false; var lite = false
 func _casters(f: bool):   # while something is being carried, only the rooms in sight throw shadows
 	if f == few: return
 	few = f
@@ -80,7 +83,7 @@ func tune(dt):   # when the pictures come too slowly, ease off a step at a time:
 		if up_n % 3 == 0: up_was = scale3; scale3 = minf(scale3 * 1.14, fine); v.scaling_3d_scale = scale3; emit("eased", {"s": scale3})
 		return
 	if f < 50.0 and up_was > 0.0: scale3 = up_was; up_was = 0.0; up_n = 9; v.scaling_3d_scale = scale3; emit("eased", {"s": scale3}); return
-	if f > 50.0 or f > 22.0 and tn - cap_at < 60000: return
+	if f > 50.0 or f > 22.0 and tn - cap_at < 60000 or pq == "h" and f > 24.0: return   # whoever asked for the sharpest picture keeps it unless it really drags
 	var lo = clampf(sqrt((7.0e5 if f < 29.0 else 1.1e6) / _pix()), 0.35, 1.0) if desk else clampf(sqrt((5.0e5 if f < 29.0 else 8.0e5) / _pix()), 0.7 / px, 1.4 / px)
 	eased = [f, scale3, v.msaa_3d]
 	if scale3 > lo * 1.04: scale3 = maxf(scale3 * (0.72 if f < 15.0 else 0.85), lo); v.scaling_3d_scale = scale3; emit("eased", {"s": scale3})
@@ -281,7 +284,7 @@ func _room(d):
 		var v = int(p.v) * 12; var P = b.slice(o, o + v).to_vector3_array(); var N = b.slice(o + v, o + 2 * v).to_vector3_array(); var I = b.slice(o + 2 * v, o + 2 * v + int(p.i) * 4).to_int32_array(); o += 2 * v + int(p.i) * 4
 		var am = ArrayMesh.new(); var C = PackedColorArray(); C.resize(P.size()); C.fill(Color.WHITE); if p.get("mat", "") == "stain": for j in N.size(): C[j] = Color(N[j].x, N[j].y, N[j].z); N[j] = Vector3.UP
 		var U = PackedVector2Array(); U.resize(P.size())
-		if p.get("mat", "white") in ["walnut", "darkw", "oak", "brickt", "stonef", "ropeb", "footg"]: for j in P.size(): var q = P[j]; var nn = N[j].abs(); U[j] = Vector2(q.x, q.z) if nn.y > 0.7 else Vector2(q.z, q.y) if nn.x > 0.7 else Vector2(q.x, q.y)
+		if p.m == "trim" and mats.get({"brickt": "brick"}.get(p.get("mat", ""), p.get("mat", "")), {}).has("t"): for j in P.size(): var q = P[j]; var nn = N[j].abs(); U[j] = Vector2(q.x, q.z) if nn.y > 0.7 else Vector2(q.z, q.y) if nn.x > 0.7 else Vector2(q.x, q.y)
 		if p.get("mat", "") == "pine":   # round timbers: the grain runs along each log
 			for j in range(0, I.size(), 3):
 				var q = [P[I[j]], P[I[j + 1]], P[I[j + 2]]]; var dr = Vector3.ZERO

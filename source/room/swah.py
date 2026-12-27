@@ -148,7 +148,7 @@ def inside(put,g,RMS,OUT,Y0,HH,cuts):
                     for e in(a_,b_):c_=(r_*np.cos(t_),y+h+.004+r_*np.sin(t_)*1.0);P.append((u+c_[0],c_[1],e) if al else (e,c_[1],u+c_[0]));Nn.append((np.cos(t_),np.sin(t_),0) if al else (0,np.sin(t_),np.cos(t_)))
                 for k in range(6):p0,p1,p2,p3=2*k,2*k+1,2*k+3,2*k+2;F+=[[p0,p1,p2],[p0,p2,p3]]
                 P=np.array(P,float);F=np.array(F);v=np.cross(P[F[4][1]]-P[F[4][0]],P[F[4][2]]-P[F[4][0]]);F=F if v@np.array(Nn[F[4][0]])>0 else F[:,::-1];m.add('walnut',P,F,np.c_[np.tile([0,b_-a_],7),np.repeat(np.arange(7)*.03,2)],(1,1,1),np.array(Nn,float))
-REG=dict(n='Swahili town house',model='Swahili coral-stone house',style='Swahili coast',look=10,after='spanish',heat='AC',tp="[('bt_wood',None)]",ent=['entry',0,6.2,0],
+REG=dict(n='Swahili town house',model='Swahili coral-stone house',style='Swahili coast',look=10,after='spanish',heat='AC',tp="[('bt_wood',None)]",ent=['entry',.55,7.0,0],
  note='Towns such as Lamu, on the coast of Kenya, are built of coral cut from the reef, with ceilings of mangrove poles. No room is much wider than the poles could reach, so rooms are long and narrow. A family opened its best carving to the street: the front door.',
  hs=dict(sky='sky2',yr=1850,sz='Large',d='A town house from the Swahili coast of East Africa, built of coral stone and lime. Benches flank a carved door, long cool rooms open on a court, one bedroom wall is all niches, and a terrace on the roof catches the sea wind under palm thatch.'),
  lot="""n='Swahili town house',D=20.2,gy=.45,dx=9.2,px=0,front=(0,10.35),drive=(-1.5,1.4),ground='desert',yard='swah',lab=9.6,letter='mdoor' if 0 else 'mterra',

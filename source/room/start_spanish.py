@@ -19,16 +19,16 @@ t=a('mbist',2.45,-1.35);a('mladd',1.80 if 0 else 2.45,-.70,yaw=D);a('mladd',3.15
 # guest bedroom
 b=a('sp_bd2',-3.35,-3.62 if 0 else -3.90);a('mednt',-2.35,-4.70);on(len(L),0,.69,0,'mistl');a('marmo',-1.80,-3.35 if 0 else -3.0,yaw=E);a('medch',-3.90,-1.42,yaw=D) if 0 else None;a('mdeskv',-3.98,-1.72 if 0 else -1.75,yaw=W);a('kilim',-3.0,-2.3 if 0 else -2.35) if 0 else a('rugm',-2.95,-2.55 if 0 else -3.1,yaw=W);w(5,1,-3.4,1.65,'mtaps') if 0 else None;c(5,-2.9,-2.9,'ironl')
 # furnace and laundry
-a('boilr',-6.45,-4.55);a('wheat2',-5.50 if 0 else -4.95,-4.62);w(6,1,-1.75,1.30,'epanl');a('washer',-4.86,-2.75,yaw=E);a('dryer',-4.86,-2.08,yaw=E);on(len(L),0,.86,0,'basket');a('hamper',-6.55,-2.3 if 0 else -2.45,yaw=W);a('broom',-6.75 if 0 else -6.6,-1.25,yaw=W);c(6,-5.7,-2.6,'flush')
+a('boilr',-6.38,-4.50);a('wheat2',-5.50 if 0 else -4.95,-4.62);w(6,1,-1.75,1.30,'epanl');a('washer',-4.86,-2.75,yaw=E);a('dryer',-4.86,-2.08,yaw=E);on(len(L),0,.86,0,'basket');a('hamper',-6.55,-2.3 if 0 else -2.45,yaw=W);a('broom',-6.75 if 0 else -6.6,-1.25,yaw=W);c(6,-5.7,-2.6,'flush')
 # upstairs
 H.y=U
 c(7,.35,-2.6,'ironl');c(7,.35,.8,'ironl');a('banco',.92,-.75,yaw=E) if 0 else None;w(7,3,-.75,1.55,'a_toledo');a('oljas',1.0,-4.65);a('mcons',1.05,-3.4 if 0 else -3.55,yaw=E);on(len(L),0,.85,0,'candle');w(7,3,-3.55,1.55,'msunm')
-d=a('mdeskv',.0,3.35,yaw=D);L.pop();d=a('mcons',-1.02,2.75,yaw=W);L.pop();d=a('sp_wri',-.92,2.95 if 0 else 3.02,yaw=W);a('frcha',-.12,3.02,yaw=E);a('frcar',.75,2.15,yaw=-60) if 0 else a('mcuru',.92,2.9,yaw=E);a('rugrd',.1,2.75,t=None);L.pop();w(8,3,2.35 if 0 else 2.7,1.65,'a_venice');c(8,0,2.75,'ironl')
+d=a('mdeskv',.0,3.35,yaw=D);L.pop();d=a('mcons',-1.02,2.75,yaw=W);L.pop();d=a('sp_wri',-.92,2.92,yaw=W);a('frcha',-.12,3.02,yaw=E);a('frcar',.75,2.15,yaw=-60) if 0 else a('mcuru',.92,2.9,yaw=E);a('rugrd',.1,2.75,t=None);L.pop();w(8,3,2.35 if 0 else 2.7,1.65,'a_venice');c(8,0,2.75,'ironl')
 b=a('sp_bed',2.60,2.05 if 0 else 1.75,yaw=W) if 0 else a('sp_bed',2.52,2.15,yaw=W,t=TC);[a('mednt',1.72,z,yaw=W) for z in(.98,3.18)];L.pop();on(len(L),0,.69,0,'mistl');a('marmo',2.35,-.62);a('savon',4.70,2.9 if 0 else -.0,yaw=-70) if 0 else None;a('mvanit',4.90,-.0 if 0 else -.70);L.pop();a('mvanit',3.95 if 0 else 4.35,-.70);a('mcuru',4.35,.0,yaw=D);a('rpvf',3.6,1.9);w(9,1,2.15,2.05 if 0 else 1.95,'mtaps');L.pop();c(9,3.4,1.4,'sp_chd');a('frcar',4.62,3.0,yaw=-130) if 0 else None
 a('rail',6.1,-.68);a('basket',5.62,-.55);a('hatbx',6.6,.65);a('hamper',5.75,.80,yaw=D) if 0 else a('hamper',6.55,.72,yaw=E);L[-2][3][0]=5.7;L[-2][3][2]=-.15;c(10,6.1,.1,'flush')
 a('mbasn',6.42,1.62 if 0 else 1.68,yaw=E);w(11,3,1.68,1.60,'mtmir') if 0 else None;a('toilet',5.72 if 0 else 6.45,3.02,yaw=E);a('ct_shwr' if 0 else 'ri_shw',5.75,2.95,yaw=D);L.pop();a('ct_shwr',5.72,3.02,yaw=D);w(11,0,6.40 if 0 else 5.95,1.55,'mtmir');c(11,6.1,2.2,'flush')
 w(12,3,-1.9,1.5,'mmurl');L.pop();w(12,2,2.5,1.55,'mmurl');c(12,2.5,-1.75,'ironl')
-a('cbclaw' if 0 else 'tu_tub',2.95 if 0 else 2.52,-4.60);L.pop();a('tub',2.52,-4.62);a('toilet',1.72 if 0 else 3.20,-3.35 if 0 else -3.55,yaw=E);a('psink',1.68,-3.35,yaw=W);w(13,1,-3.35,1.55,'mtmir');a('bmat',2.5,-3.85);c(13,2.5,-3.5,'flush')
+a('cbclaw' if 0 else 'tu_tub',2.95 if 0 else 2.52,-4.60);L.pop();a('tub',2.52,-4.53);a('toilet',1.72 if 0 else 3.20,-3.35 if 0 else -3.55,yaw=E);a('psink',1.68,-3.35,yaw=W);w(13,1,-3.35,1.55,'mtmir');a('bmat',2.5,-3.85);c(13,2.5,-3.5,'flush')
 b=a('sp_bd2',4.35,-3.90,t=BL);a('mednt',5.42 if 0 else 5.30,-4.70);on(len(L),0,.69,0,'mistl');a('marmo',6.48,-1.95 if 0 else -1.90,yaw=E);a('mdeskv',4.85 if 0 else 5.0,-1.52,yaw=D);a('mladd',5.0,-2.35,yaw=N);a('rugm',5.2,-3.1,yaw=W);w(14,1,-3.9 if 0 else -3.4,1.6,'a_harvest');c(14,5.2,-3.0,'ironl')
 # the terrace over the porch
 t=a('ibist' if 0 else 'mbist',5.1,4.55);a('mladd',4.4,4.55,yaw=W);a('mladd',5.8,4.55,yaw=E);a('mlemt',2.15,4.7);a('mboug',6.62,3.95) if 0 else a('moliv',6.5,4.85)

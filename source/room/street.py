@@ -97,7 +97,7 @@ def leaf(w,a,b,lo,hi,at_,mat='doorw',glass=False):   # a front door with panels
 def garage(d,w,a,b,lo,hi,z):   # behind a garage door: the room itself, for when it stands open
     frame(w,a,b,lo,hi,z,.14);x0,x1,z0,z1,y,H_=next(q for q in d['rooms'] if q[0]=='garage')[2:8];t=y+H_
     rect('garage.0',(x0,t,z0),(1,0,0),(0,-1,0),x1-x0,H_,(0,0,1));rect('garage.1',(x0,t,z0),(0,0,1),(0,-1,0),z1-z0,H_,(1,0,0));rect('garage.3',(x1,t,z0),(0,0,1),(0,-1,0),z1-z0,H_,(-1,0,0));rect('garage.2',(x0,t,z1),(1,0,0),(0,-1,0),x1-x0,H_,(0,0,-1),[(a-x0,b-x0,t-hi,H_+.1)])
-    rect('garage.5',(x0,y,z0),(1,0,0),(0,0,1),x1-x0,z1-z0+.08,(0,1,0));rect('garage.4',(x0,t,z0),(1,0,0),(0,0,1),x1-x0,z1-z0,(0,-1,0));leaf(3,-.75,.1,y,y+2.12,x0+.11,'white')
+    rect('garage.5',(x0,y,z0),(1,0,0),(0,0,1),x1-x0,z1-z0+.08,(0,1,0));rect('garage.4',(x0,t,z0),(1,0,0),(0,0,1),x1-x0,z1-z0,(0,-1,0));leaf(3,*((3.2,4.05) if cur[0]=='eigh' else (-.75,.1)),y,y+2.12,x0+.11,'white')
 CUT=[] if LOT else [-500.,ZB,ZB+PIT,ZB+2*PIT,ZT,700.]
 def flat(mat,g,y,sides=None):
     for t in (cdt(g).geoms if LOT else [t for a,b in zip(CUT[:-1],CUT[1:]) for q in [g.intersection(box(-300,a,300,b))] for p_ in (q.geoms if hasattr(q,'geoms') else [q]) if p_.geom_type=='Polygon' and p_.area>1e-6 for t in cdt(p_).geoms]):

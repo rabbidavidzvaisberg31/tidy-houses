@@ -3,7 +3,7 @@ import sys,json,zlib,struct,numpy as np,meshoptimizer as mo
 import ctypes;from meshoptimizer import simplifier as _s;_f=_s.lib.meshopt_simplifyWithAttributes;_p=ctypes.c_void_p;_z=ctypes.c_size_t;_f.argtypes=[_p,_p,_z,_p,_z,_z,_p,_z,_p,_z,_p,_z,ctypes.c_float,ctypes.c_uint,_p];_f.restype=_z
 def go(I,P,A,err,wn,wc):
     d=np.zeros_like(I);w=np.array([err/wn]*3+[err/wc]*A[:,3:].shape[1],'f4');sc=float(mo.simplify_scale(P));n=mo.simplify_with_attributes(d,I,P,A,w/sc,target_index_count=0,target_error=float(err/sc));return d[:n].copy()
-THIN={'palmf','mgrass','duneg','flowY','flowW','flowR','flowB','flowP','agave','ocot','leafm','petal','pearc'}   # blades, petals and fronds: far away, fewer and larger ones
+THIN={'palmf','mgrass','duneg','flowY','flowW','flowR','flowB','flowP','flowL','agave','ocot','leafm','petal','pearc'}   # blades, petals and fronds: far away, fewer and larger ones
 def thinner(I,P):   # -> [(how far, triangles)], [(corner copied, where it stands)]
     from scipy.sparse import coo_matrix;from scipy.sparse.csgraph import connected_components as cc
     F=I.reshape(-1,3);_,w=np.unique(np.round(P*2000).astype(int),axis=0,return_inverse=True);w=w.ravel();J=w[F];m=w.max()+1;k,c=cc(coo_matrix((np.ones(len(J)*2),(np.r_[J[:,0],J[:,1]],np.r_[J[:,1],J[:,2]])),(m,m)),False);cv=c[w];cf=cv[F[:,0]]

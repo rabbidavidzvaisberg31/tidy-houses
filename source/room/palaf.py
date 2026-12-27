@@ -105,7 +105,7 @@ def inside(put,g,RMS,OUT,Y0,HH,cuts):
             m=g((r,4),'pine');Xr,Zr=x1-x0,z1-z0;al=Xr>=Zr;L=Xr if al else Zr;N=max(2,round(L/1.0))
             for i in range(N):
                 u=(x0 if al else z0)+L*(i+.5)/N;vic.bx(m,'pine',*((.11,.12,Zr) if al else (Xr,.12,.11)),((u,y+h-.06,(z0+z1)/2) if al else ((x0+x1)/2,y+h-.06,u)))
-REG=dict(n='Stilt house',model='Stilt house from Chile',style='Island stilt house',look=9,after='finca',heat='rad()',tp="[('bt_wood',None)]",ent=['hall',2.2,3.4,0],
+REG=dict(n='Stilt house',model='Stilt house from Chile',style='Island stilt house',look=9,after='finca',heat='rad()',tp="[('bt_wood',None)]",ent=['hall',1.85,3.6,-.55],
  note='On the island of Chiloe, in the south of Chile, fishing families built over the water. The front door opened on the street and the back door on the sea, so a boat could be tied to the house like a car.',
  hs=dict(sky='sky2',yr=1910,sz='Standard',d='A house on stilts from the island of Chiloé in southern Chile. It is covered in wooden shingles cut like scales and points, with the street in front and the tide behind. Inside: a wood stove that is never out, bright wool, and a lookout for watching the weather come in.'),
  lot="""n='Stilt house',D=19.2,gy=1.35,dx=8.6,px=2.65,front=(2.65,8.05),drive=(-1.6,1.4),ground='lawn',yard='palaf',lab=9.6,letter='mblue',bb=[-6.1,4.9,-8.5,8.2],
