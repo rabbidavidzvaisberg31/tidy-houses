@@ -20,11 +20,11 @@ func sh(n) -> Shader:   # round a house, the same surfaces are drawn in the hous
 	if n in ["streetf", "yardf"]: n = n.trim_suffix("f")
 	if shc.has(n): return shc[n]
 	var c = load("res://" + n + ".gdshader").code; var i = c.find(";", c.find("shader_type spatial;") + 20) + 1
-	c = c.substr(0, i) + "\nglobal uniform mat4 d_w; global uniform mat4 d_iw; global uniform vec3 d_blo; global uniform vec3 d_bhi; global uniform vec3 d_bg; global uniform float d_ins; " + ("uniform int fn_=0; uniform vec4 fr_[8]; " if n == "street" else "") + c.substr(i)
+	c = c.substr(0, i) + "\nglobal uniform mat4 d_w; global uniform mat4 d_iw; global uniform vec3 d_blo; global uniform vec3 d_bhi; global uniform vec3 d_bg; global uniform float d_ins; " + ("uniform int fn_=0; uniform vec4 fr_[8]; " if n == "street" else "uniform int dn_=0; uniform vec4 db_[16]; " if n == "sea" else "") + c.substr(i)
 	c = c.replace("CAMERA_POSITION_WORLD", "((d_w*vec4(CAMERA_POSITION_WORLD,1.0)).xyz)")
 	if n == "cast": c = c.replace("(MODEL_MATRIX*", "(d_w*MODEL_MATRIX*").replace("VIEW_MATRIX*vec4(w", "VIEW_MATRIX*d_iw*vec4(w").replace("void vertex(){", "varying vec3 cw_; void vertex(){").replace("POSITION=", "cw_=(d_iw*vec4(w,1.0)).xyz; POSITION=")
 	elif n != "glow": c = c.replace("MODEL_MATRIX", "(d_w*MODEL_MATRIX)")
-	var j = c.find("void fragment(){") + 16; var k = c.rfind("}"); var ex = "if(kind==3) for(int i=0;i<fn_;i++) if(hp_.x>fr_[i].x&&hp_.x<fr_[i].z&&hp_.z>fr_[i].y&&hp_.z<fr_[i].w) hc_=true; " if n == "street" else ""
+	var j = c.find("void fragment(){") + 16; var k = c.rfind("}"); var ex = "if(kind==3) for(int i=0;i<fn_;i++) if(hp_.x>fr_[i].x&&hp_.x<fr_[i].z&&hp_.z>fr_[i].y&&hp_.z<fr_[i].w) hc_=true; " if n == "street" else "for(int i=0;i<dn_;i++) if(hp_.x>db_[i].x&&hp_.x<db_[i].z&&hp_.z>db_[i].y&&hp_.z<db_[i].w) hc_=true; " if n == "sea" else ""
 	c = c.substr(0, j) + (CLIP if n != "cast" else CLIP.replace("(INV_VIEW_MATRIX*vec4(VERTEX,1.0)).xyz", "cw_")) + (ex + "if(hc_) discard; " + c.substr(j) if n != "streetsky" else c.substr(j, k - j) + " if(hc_) ALBEDO=d_bg; }")
 	var s = Shader.new(); s.code = c; shc[n] = s; return s
 func shcut() -> Shader:   # for building: only what is done so far shows, with bare studs above it and bare earth where nothing grows yet
@@ -183,6 +183,9 @@ func build(m, bytes, lk, pos = null, hood = "", more = [], n = 3):   # more: [{b
 	var se = MeshInstance3D.new(); var pm = PlaneMesh.new(); pm.size = Vector2(700, 1300); pm.subdivide_width = 8; pm.subdivide_depth = 16; se.mesh = ArrayMesh.new(); var sa = pm.get_mesh_arrays(); var sv = sa[Mesh.ARRAY_VERTEX]
 	for i in sv.size(): sv[i] = Vector3(sv[i].x - 373.5, sv[i].y - 0.35, sv[i].z * (1.0 + (ze - 146.0) / 1300.0) + (ze - 146.0) * 0.5)
 	sa[Mesh.ARRAY_VERTEX] = sv; se.mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, sa); sea = ShaderMaterial.new(); sea.shader = sh("sea"); sea.render_priority = 2; sea.set_shader_parameter("t", sk); sea.set_shader_parameter("u0", u0); sea.set_shader_parameter("sun", sun); se.material_override = sea; add_child(se); grp.append(["", sea])
+	if own != "":   # inside a boat the cabins below the waterline are dry
+		var wl = -0.35 - OX.origin.y; var wb = M.RM.filter(func(r): return r.out == null and r.lo.y < wl and r.hi.y > wl - 0.3).slice(0, 16).map(func(r): return Vector4(r.lo.x - 0.13, r.lo.z - 0.13, r.hi.x + 0.13, r.hi.z + 0.13))
+		if wb.size() > 0: sea.set_shader_parameter("dn_", wb.size()); wb.resize(16); sea.set_shader_parameter("db_", PackedVector4Array(wb.map(func(v): return v if v != null else Vector4())))
 	base = {"lm": gl0, "t": sk, "u0": u0, "gr": Vector4(gr[0], gr[1], gr[2], gr[3]), "sun": sun}
 	lps = R.get("lamps", []).map(func(q): return Vector4(q[0], q[1], q[2], q[3])); _glows(R.get("lamps", [])); var o3 = OX.origin; lps.sort_custom(func(a, c): return Vector2(a.x - o3.x, a.z - o3.z).length() < Vector2(c.x - o3.x, c.z - o3.z).length())
 	gdat = {"sk": sk, "u0": u0, "S": S}

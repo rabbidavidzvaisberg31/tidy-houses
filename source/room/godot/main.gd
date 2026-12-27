@@ -56,7 +56,7 @@ func _ready():
 		emit("ready", {})
 
 var slow = 0.0; var jobs = []; var got_at = 0.0; var few = false; var lamp_dirty = false; var lamp_key = null; var lamp_at = [null, null, null, null]   # which lamps light the rooms in sight
-var tl = 0; var tf = -9; var pq = ""; var hq = false; var desk = false; var lite = false
+var tl = 0; var tf = -9; var pq = ""; var hq = false; var desk = false; var lite = false; var hold = false
 func _casters(f: bool):   # while something is being carried, only the rooms in sight throw shadows
 	if f == few: return
 	few = f
@@ -90,7 +90,7 @@ func tune(dt):   # when the pictures come too slowly, ease off a step at a time:
 	if scale3 > lo * 1.04: scale3 = maxf(scale3 * (0.72 if f < 15.0 else 0.85), lo); v.scaling_3d_scale = scale3; emit("eased", {"s": scale3})
 	elif v.msaa_3d == Viewport.MSAA_4X: v.msaa_3d = Viewport.MSAA_2X
 	elif f < 22.0 and v.msaa_3d == Viewport.MSAA_2X: v.msaa_3d = Viewport.MSAA_DISABLED
-	elif f < 16.0 and hood and hood.up and not lite: lite = true
+	elif f < 16.0 and hood and hood.up and not lite and not hold: lite = true
 	else: eased = []
 func vdraws(v): return [RenderingServer.viewport_get_render_info(v.get_viewport_rid(), RenderingServer.VIEWPORT_RENDER_INFO_TYPE_VISIBLE, RenderingServer.VIEWPORT_RENDER_INFO_DRAW_CALLS_IN_FRAME), RenderingServer.viewport_get_render_info(v.get_viewport_rid(), RenderingServer.VIEWPORT_RENDER_INFO_TYPE_VISIBLE, RenderingServer.VIEWPORT_RENDER_INFO_PRIMITIVES_IN_FRAME)] if v else null
 func _stale(v): see_all = true; sm_left = maxi(sm_left, v)   # something moved: look over what is in sight, and draw the shadows again (v times, for what is still settling)
@@ -190,7 +190,7 @@ func _js(args):
 			if d.has("dims"): plan.mark(d.dims)
 		"swap": _swap(d)
 		"select": _select(int(d.u) if items.has(int(d.u)) else 0)
-		"debug": emit("debug", _debug())
+		"debug": hold = d.get("hold", hold); lite = lite and not hold; emit("debug", _debug())
 		"pick": emit("pick", {"u": _pick(Vector2(d.x, d.y) * px), "g": ghosts.keys()})
 		"cost": emit("cost", _cost())
 		"perf": var ri = RenderingServer; emit("perf", {"draws": ri.get_rendering_info(ri.RENDERING_INFO_TOTAL_DRAW_CALLS_IN_FRAME), "tris": ri.get_rendering_info(ri.RENDERING_INFO_TOTAL_PRIMITIVES_IN_FRAME), "objs": ri.get_rendering_info(ri.RENDERING_INFO_TOTAL_OBJECTS_IN_FRAME), "tex": ri.get_rendering_info(ri.RENDERING_INFO_TEXTURE_MEM_USED) / 1048576.0, "buf": ri.get_rendering_info(ri.RENDERING_INFO_BUFFER_MEM_USED) / 1048576.0, "proc": Performance.get_monitor(Performance.TIME_PROCESS) * 1000.0, "nodes": Performance.get_monitor(Performance.OBJECT_NODE_COUNT), "ram": OS.get_static_memory_usage() / 1048576.0, "size": [get_viewport().get_visible_rect().size.x, get_viewport().get_visible_rect().size.y], "scale": scale3, "frames": Engine.get_process_frames(), "sd": sm_left, "sun": vdraws(svp), "main": vdraws(get_viewport()), "lamps": lsv.map(func(q): return vdraws(q[0])), "mir": items.values().filter(func(i): return i.has("mv")).map(func(i): return vdraws(i.mv))})
