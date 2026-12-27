@@ -4,7 +4,7 @@ for q in PLN:
     q['w']=max(3,q['w']);X,Y=np.meshgrid(np.linspace(0,1,q['w']),np.linspace(0,1,q['hh']));O.append(q['o']+q['u']*(np.clip(X.ravel(),.004,.996)*q['sw'])[:,None]+q['v']*(np.clip(Y.ravel(),.004,.996)*q['sh'])[:,None]);N.append(np.tile(q['n'],(len(O[-1]),1)));cnt.append(len(O[-1]))
 X,Y=np.meshgrid(GR[0]+(np.arange(gw)+.5)*gs,GR[1]+(np.arange(gh)+.5)*(GR[3]-GR[1])/gh);
 def gmesh():   # the land as it is really drawn
-    t=[P[F] for (h,m),L in SOIL.items() if h[:1] in('t','m') or h[:3]=='lot' or h[:4]=='ring' for P,N,F in L];sc=rs.EmbreeScene();TriangleMesh(sc,np.concatenate(t).astype('f4'));return sc
+    t=[P[F] for (h,m),L in SOIL.items() if h[:1] in('t','m','s') or h[:3]=='lot' or h[:4]=='ring' for P,N,F in L];sc=rs.EmbreeScene();TriangleMesh(sc,np.concatenate(t).astype('f4'));return sc
 _gs=gmesh()
 def down(X,Y):O_=np.c_[X.ravel(),np.full(X.size,90.),Y.ravel()].astype('f4');t=_gs.run(O_,np.tile([0,-1.,0],(X.size,1)).astype('f4'),query='DISTANCE').reshape(X.shape);return np.where(t<200,90.-t,Y_(X,Y))
 h_=down(X,Y)
@@ -21,6 +21,7 @@ GL_=cv2.GaussianBlur(L[i:i+gw*gh].reshape(gh,gw,3).astype('f4'),(3,3),.7);i+=gw*
 for k in keys:
     PL[k]=[]
     for p in VT[k]:PL[k].append(L[i:i+len(p[0])]);i+=len(p[0])
+undark(keys,PL)
 gm=np.full((gh,gw),255,'u1');px=lambda c:np.stack([(np.asarray(c)[:,0]-GR[0])/gs,(np.asarray(c)[:,1]-GR[1])/(GR[3]-GR[1])*gh],1).round().astype('i4')
 for q in NOG.geoms if hasattr(NOG,'geoms') else [NOG]:
     if q.geom_type=='Polygon':

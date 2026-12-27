@@ -65,7 +65,15 @@ _x,_z=H['show'][:2];FORE=box(_x-20,_z-9.6,_x+20,_z-1.9);PLOT=G_.PARKLOT;PDR=box(
 for k,u in UNITS.items():
     lines=unary_union([flat2(L,RW) for L in u['L']]);road=fil(lines,5.) if u['k']=='node' else lines;cor=unary_union([flat2(L,IN_) for L in u['L']]);cor=(fil(cor,3.) if u['k']=='node' else cor).intersection(box(-200,G_.Z_0,G_.X1,G_.Z_1));road=road.intersection(cor)
     if u['k']=='node':cor=cor.difference(lotsU).difference(unary_union([v for v in corrA]) if corrA else Polygon());
-    corrA.append(cor);u['cor']=cor;c2=cor.difference(keepout)
+    corrA.append(cor);u['cor']=cor;u['road']=road
+# where one stretch meets the next at a slight angle a thin wedge stays open: it goes to one of the two
+_cl=lambda g:g.buffer(.08,join_style=2).buffer(-.08,join_style=2)
+_ga=unary_union(corrA);_ra=unary_union([u['road'] for u in UNITS.values()]);_rg=_cl(_ra).difference(_ra)
+for w in getattr(_cl(_ga).difference(_ga),'geoms',[]):
+    if w.area<1e-3 or w.length<8:continue
+    k=max(UNITS,key=lambda k:w.buffer(.03).intersection(UNITS[k]['cor']).area);u=UNITS[k];w=w.buffer(.004,join_style=2).difference(unary_union([q['cor'] for j,q in UNITS.items() if j!=k]));u['cor']=u['cor'].union(w);u['road']=u['road'].union(w.intersection(_rg.buffer(.02)))
+for k,u in UNITS.items():
+    cor=u['cor'];road=u['road'];c2=cor.difference(keepout)
     end=(k==ZID);dr=unary_union(openG.get(k,[Polygon()]))
     if end:dr=PDR
     tr_=TRL.intersection(cor).difference(road.buffer(.0)) if not end else Polygon();curb=road.buffer(.24,join_style=1).difference(road).difference(dr).difference(TRL).intersection(cor);walk=road.buffer(3.0).difference(road.buffer(1.45)).difference(dr).difference(TRL).intersection(cor);verge=cor.difference(unary_union([road,curb,walk,dr,tr_]));u['road']=road
@@ -74,7 +82,7 @@ for k,u in UNITS.items():
         g=g.intersection(cor).difference(keepout)
         if not g.is_empty and g.area>.02:REG.append(('s'+k,m,up,g))
     REG.append(('m'+k,'alpine',0.,c2))
-corU=unary_union(corrA);ROADS=unary_union([u['road'] for u in UNITS.values()]).buffer(.012)
+corrA=[u['cor'] for u in UNITS.values()];corU=unary_union(corrA);ROADS=unary_union([u['road'] for u in UNITS.values()]).buffer(.012)
 REG=[(h,m,up,g if h[:1]!='s' or m=='road' else g.difference(ROADS)) for h,m,up,g in REG]
 for l in lots:   # the lawn that a house brings its own for, and the rest, which always stays
     g=LOTG[l['id']].difference(corU);k=l['t'];i_=g if k in 'RX' else g.intersection(inlot(l,6.83,27.,-8.87,8.87) if k=='S' else inlot(l,6.83,35.4,-13.32,13.32));REG.append(('lot'+l['id'],'lawn',0.,i_));r_=g.difference(i_)

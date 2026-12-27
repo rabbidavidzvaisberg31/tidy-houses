@@ -311,8 +311,8 @@ DOOR[LOT]=[float(f[0]),float(f[1])];c=loc((0,0,0));LAB[LOT]=[float(c[0]),Q['lab'
 WK_STEP={LOT:Q['wstep']};g=unary_union([quad_(*r) for r in Q['edge']]);EDGE={LOT:(g,g.buffer(.42,join_style=2).difference(unary_union([g.buffer(-.3)]+[quad_(*q[:4]) for q in Q['step'] if q[4]==q[5]])))}
 pv=unary_union([*pads,*drives]);edge=EDGE[LOT][1].difference(pv);edge=edge.intersection(box(-99,-HALF,99,HALF)) if TP=='r' else edge;NOG=unary_union([LAND,pv,edge]) if Q['ground']!='meadow' else unary_union([pv,edge,g])
 cur[:]=['',np.eye(3),np.zeros(3)]
-REST=box(min(SIDE*IN,SIDE*BK),-HALF,max(SIDE*IN,SIDE*BK),HALF).difference(LAND);flat('lawn',REST.union(LAND.exterior.buffer(.8).intersection(LAND)) if HILL else REST,.0)   # plain lawn from the ragged edge out to the end of the lot
-if not HILL:flat(Q['ground'],LAND.difference(g.buffer(-.4)),.022);flat('bed',edge,.04) if Q['ground']!='desert' else None;flat('walk',unary_union(pads),.055);flat('drive',unary_union(drives),.05)
+REST=box(min(SIDE*IN,SIDE*BK),-HALF,max(SIDE*IN,SIDE*BK),HALF).difference(LAND);REST=REST if HILL or Q['ground']=='lawn' else REST.buffer(.4).intersection(box(min(SIDE*IN,SIDE*BK),-HALF,max(SIDE*IN,SIDE*BK),HALF));flat('lawn',REST.union(LAND.exterior.buffer(.8).intersection(LAND)) if HILL else REST,.0)   # plain lawn from the ragged edge out to the end of the lot
+if not HILL:flat(Q['ground'],LAND.difference(g.buffer(-.4)),.0 if Q['ground']=='lawn' else .022);flat('bed',edge,.04) if Q['ground']!='desert' else None;flat('walk',unary_union(pads),.055);flat('drive',unary_union(drives),.05)
 clear=unary_union([pv.buffer(.5),g.buffer(.55)]+[quad_(s[0]-.35,s[1]+.35,s[2]-.8,s[3]+.8) for s in Q['wstep']])
 free=lambda x,z,r:LAND.contains(Point(x,z).buffer(r*.6)) and not clear.intersects(Point(x,z).buffer(r))
 TK=[]   # what is taken

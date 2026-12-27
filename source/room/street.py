@@ -215,6 +215,18 @@ def run(O,N):
     ch=[(O[i:i+60000],N[i:i+60000]) for i in range(0,len(O),60000)]
     with Pool(3) as p:return np.concatenate(p.map(light,ch))
 def fold(P,F):return P
+def undark(keys,PL):   # a face whose corners all end inside something else is not dark itself: it gets the light of its middle
+    J=[];O=[];N=[]
+    for k in keys:
+        if k[2].startswith('leaf') or k[2] in('sign','shops','pane','clearp','river','granr') or k[0][:2]=='p_':continue
+        for a,(p,l) in enumerate(zip(VT[k],PL[k])):
+            P,Nn,F=p[0],p[1],np.asarray(p[2]);A=P[F];ar=np.linalg.norm(np.cross(A[:,1]-A[:,0],A[:,2]-A[:,0]),axis=1)/2;m=np.flatnonzero((ar>.05)&(l[F][...,1].max(1)<.05))
+            for f in m:J.append((k,a,F[f]));O.append(A[f].mean(0));N.append(Nn[F[f]].mean(0))
+    if not O:return
+    N=np.array(N,float);N/=np.linalg.norm(N,axis=1,keepdims=True)+1e-9;q=run(np.array(O,float),N);n=0
+    for (k,a,f),v in zip(J,q):
+        if v[1]>.12:PL[k][a][f]=np.maximum(PL[k][a][f],v);n+=1
+    print('faces brought back to light',n,'of',len(J))
 if TOWN and __name__=='__main__':exec(compile(open('street_save.py').read(),'street_save.py','exec'))
 elif __name__=='__main__':
     AW=2048;gs=.28 if FAST else .14;gw,gh=round((GR[2]-GR[0])/gs),round((GR[3]-GR[1])/gs);O=[];N=[];cnt=[]
@@ -233,6 +245,7 @@ elif __name__=='__main__':
     for k in keys:
         PL[k]=[]
         for p in VT[k]:PL[k].append(L[i:i+len(p[0])]);i+=len(p[0])
+    undark(keys,PL)
     gm=np.full((gh,gw),255,'u1');px=lambda c:np.stack([(np.asarray(c)[:,0]-GR[0])/gs,(np.asarray(c)[:,1]-GR[1])/gs],1).round().astype('i4')
     for q in NOG.geoms if hasattr(NOG,'geoms') else [NOG]:cv2.fillPoly(gm,[px(q.exterior.coords)],0);[cv2.fillPoly(gm,[px(k.coords)],255) for k in q.interiors]
     LAMPS+=[[*spot(h,x_,z_,y_),w_,0] for h,L_ in (LAMPH if LOT else dict(beach=[(-4.6,6.6,2.7,.8),(0,-6.4,2.7,.8)],vic=[(1.2,6.2,2.5,.75),(0,-6.0,2.6,.7)],craft=[(-1.4,6.4,2.4,.75),(-.6,-6.0,2.5,.7)],villa=[(.7,4.6,2.8,.8),(0,-7.0,2.6,.8)])).items() for x_,z_,y_,w_ in L_]

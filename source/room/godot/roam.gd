@@ -2,7 +2,7 @@ extends RefCounted
 # walking out of the house onto the real street round it, and back in, without a stop: the street is already there, seen from the house
 var M; var on = false; var lk = false; var asked = ""; var tell = 0.0
 func setup(m): M = m; return self
-func ready() -> bool: return M.hood != null and M.hood.up and M.R.get("ext", false) and M.vm == "walk"
+func ready() -> bool: return M.hood != null and M.hood.up and M.vm == "walk"
 func off():
 	if on: _turn(false)
 func _turn(v):

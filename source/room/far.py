@@ -1,8 +1,8 @@
 """Lighter versions of the houses on the street: python3 far.py site/h_street.bin ...  Flat parts lose corners nobody can see, and each big piece gets versions for when it is far away."""
 import sys,json,zlib,struct,numpy as np,meshoptimizer as mo
 import ctypes;from meshoptimizer import simplifier as _s;_f=_s.lib.meshopt_simplifyWithAttributes;_p=ctypes.c_void_p;_z=ctypes.c_size_t;_f.argtypes=[_p,_p,_z,_p,_z,_z,_p,_z,_p,_z,_p,_z,ctypes.c_float,ctypes.c_uint,_p];_f.restype=_z
-def go(I,P,A,err,wn,wc):
-    d=np.zeros_like(I);w=np.array([err/wn]*3+[err/wc]*A[:,3:].shape[1],'f4');sc=float(mo.simplify_scale(P));n=mo.simplify_with_attributes(d,I,P,A,w/sc,target_index_count=0,target_error=float(err/sc));return d[:n].copy()
+def go(I,P,A,err,wn,wc,op=0):
+    d=np.zeros_like(I);w=np.array([err/wn]*3+[err/wc]*A[:,3:].shape[1],'f4');sc=float(mo.simplify_scale(P));n=mo.simplify_with_attributes(d,I,P,A,w/sc,target_index_count=0,target_error=float(err/sc),options=op);return d[:n].copy()
 THIN={'palmf','mgrass','duneg','flowY','flowW','flowR','flowB','flowP','flowL','agave','ocot','leafm','petal','pearc'}   # blades, petals and fronds: far away, fewer and larger ones
 def thinner(I,P):   # -> [(how far, triangles)], [(corner copied, where it stands)]
     from scipy.sparse import coo_matrix;from scipy.sparse.csgraph import connected_components as cc
@@ -43,6 +43,15 @@ def run(f):
         if C is not None:e['C']=put(C[keep])
         hd['groups'].append(e)
     j=json.dumps(hd,separators=(',',':')).encode();j+=b' '*(-len(j)%4);z=zlib.compress(struct.pack('<I',len(j))+j+b''.join(out),9);open(f,'wb').write(z);print(f.split('/')[-1],'ktris',[round(x/1e3) for x in t],'MB',round(len(z)/1e6,2))
+def parts(I,P,area,big,mid):   # leaves out faces nobody sees from far away: undersides, slivers, and pieces that are too small or too thin
+    from scipy.sparse import coo_matrix;from scipy.sparse.csgraph import connected_components as cc
+    F=I.reshape(-1,3);_,w=np.unique(np.round(P*500).astype(int),axis=0,return_inverse=True);w=w.ravel();J=w[F];m=w.max()+1;k,c=cc(coo_matrix((np.ones(len(J)*2),(np.r_[J[:,0],J[:,1]],np.r_[J[:,1],J[:,2]])),(m,m)),False);cv=c[w];cf=cv[F[:,0]]
+    a=P[F[:,1]]-P[F[:,0]];b=P[F[:,2]]-P[F[:,0]];n=np.cross(a,b);l=np.linalg.norm(n,axis=1);ar=l/2;ny=np.abs(n[:,1])/np.maximum(l,1e-12);u=np.unique(F);cu=cv[u];q=P[u].astype(float)
+    cnt=np.bincount(cu,minlength=k).clip(1);me=np.stack([np.bincount(cu,q[:,i],k) for i in range(3)],1)/cnt[:,None];d=q-me[cu];M=np.zeros((k,3,3))
+    for i in range(3):
+        for j in range(3):M[:,i,j]=np.bincount(cu,d[:,i]*d[:,j],k)/cnt
+    _,V=np.linalg.eigh(M);r=np.einsum('ni,nij->nj',d,V[cu]);lo_=np.full((k,3),9e9);hi_=-lo_;np.minimum.at(lo_,cu,r);np.maximum.at(hi_,cu,r);e=np.sort(np.maximum(hi_-lo_,0),1)
+    ok=(e[:,2]>big)&(e[:,1]>mid);low=(ny>.8)&(P[F].mean(1)[:,1]<me[cf,1]-1e-3)&(e[cf,0]>.01)&(e[cf,1]<.6)&(np.bincount(cf,minlength=k)[cf]<60);return F[ok[cf]&(ar>area)&~low].ravel()
 def lo(f):   # h_lot_x_L.bin -> h_far_x_L.bin: the same house as seen from down the street, with few triangles and small light pictures
     import cv2
     b=zlib.decompress(open(f,'rb').read());n=struct.unpack('<I',b[:4])[0];h=json.loads(b[4:4+n]);o0=4+n;out=[];pos=0;t=0
@@ -53,23 +62,49 @@ def lo(f):   # h_lot_x_L.bin -> h_far_x_L.bin: the same house as seen from down 
     for k,d in(('atlas',4),('glight',3)):
         w,H,o=h[k];im=raw(o,w*H*3,'u1').reshape(H,w,3);W,G=max(1,w//d),max(1,H//d);hd[k]=[W,G,put(cv2.resize(im,(W,G),interpolation=cv2.INTER_AREA) if min(w,H)>=d else im[:G,:W])]
     w,H,o=h['gmask'];hd['gmask']=[w,H,put(raw(o,w*H,'u1'))]
+    GND=dict(lawn=0,meadow=1,road=2,curb=3,walk=4,drive=5,gravel=6,sand=7,bed=8);sets={};t2=0
     for g in h['groups']:
         k=g['n'];I=raw(g['I'],g['i'],'<u4')
         if 'l' in g:I=raw(g['l'][-1][1],g['l'][-1][2],'<u4')
         elif g['t']=='corner' and g['i']<3000 and max(g['sp'])<.5:continue   # door knobs and the like
-        P_=raw(g['P'],k*3,'<u2').reshape(-1,3)
-        if g['t']=='leaf' and k>400:   # every third leaf, larger
-            q=np.arange(k//4)[np.random.default_rng(2).permutation(k//4)<k//12];ix=(q[:,None]*4+np.arange(4)).ravel();F=I.reshape(-1,3);on=np.isin(F[:,0]//4,q);I=F[on].ravel();sp=np.array(g['sp']);W=P_*(sp/65535);Q=W[ix].reshape(-1,4,3);Q=Q.mean(1,keepdims=True)+(Q-Q.mean(1,keepdims=True))*1.7;P_=P_.copy();P_[ix]=np.clip(np.round(Q.reshape(-1,3)/sp*65535),0,65535)
-        elif g['t']=='corner' and len(I)>1500 and g['m'] not in THIN and 'C' in g:
-            for er,wn,wc in((.10,.9,.12),(.18,1.4,.2)):
-                J=go(np.ascontiguousarray(I),np.ascontiguousarray((P_/65535*np.array(g['sp'])).astype('f4')),np.ascontiguousarray(np.c_[raw(g['N'],k*3,'i1').reshape(-1,3)/127,raw(g['C'],k*4,'u1').reshape(-1,4)/255].astype('f4')),er,wn,wc)
-                if len(J)>60:I=J
-        elif g['m'] in THIN and len(I)>2400:I=I.reshape(-1,3)[:len(I)//3//2].ravel()
-        use,inv=np.unique(I,return_inverse=True);t+=len(I)//3;e={k_:v for k_,v in g.items() if k_ not in('l','lf')};e.update(n=len(use),i=len(I),P=put(P_[use]),N=put(raw(g['N'],k*3,'i1').reshape(-1,3)[use]),I=put(inv.ravel().astype('<u4')))
-        if 'X' in g:e['X']=put(raw(g['X'],k*4,'<f4').reshape(-1,4)[use])
-        if 'C' in g:e['C']=put(raw(g['C'],k*4,'u1').reshape(-1,4)[use])
+        P_=raw(g['P'],k*3,'<u2').reshape(-1,3);sp=np.array(g['sp']);N_=raw(g['N'],k*3,'i1').reshape(-1,3);C_=raw(g['C'],k*4,'u1').reshape(-1,4) if 'C' in g else None;I2=None
+        if g['t']=='leaf' and k>400 and g['i']*4==k*6:   # every third leaf, larger
+            W=P_*(sp/65535);R_=np.random.default_rng(2).permutation(k//4);F=I.reshape(-1,3);S_=[]
+            for part,grow in((3,1.7),(12,3.1)):q=np.flatnonzero(R_<k//(4*part));q=np.intersect1d(q,np.unique(F[:,0]//4));Q=W.reshape(-1,4,3)[q];Q=Q.mean(1,keepdims=True)+(Q-Q.mean(1,keepdims=True))*grow;S_.append((q,Q))
+            n0=len(S_[0][0])*4;ix=np.concatenate([(q[:,None]*4+np.arange(4)).ravel() for q,_ in S_]);Q=np.concatenate([Q for _,Q in S_]).reshape(-1,3);P_=np.clip(np.round(Q/sp*65535),0,65535).astype('<u2');N_=N_[ix];C_=C_[ix];f6=lambda a,n:(a+np.arange(n)[:,None]*4+np.array([[0,1,2,0,2,3]])).ravel().astype('<u4')
+            f0=F[F[:,0]//4==S_[0][0][0]] if n0 else F;pat=(f0-S_[0][0][0]*4).ravel();fx=lambda a,n:(a+np.arange(n)[:,None]*4+pat[None]).ravel().astype('<u4');I=fx(0,len(S_[0][0]));I2=fx(n0,len(S_[1][0]));k=len(P_);X_=np.tile(raw(g['X'],16,'<f4').reshape(4,4),(k//4,1))
+        else:
+            X_=raw(g['X'],k*4,'<f4').reshape(-1,4) if 'X' in g else None
+            if g['t']=='corner' and len(I)>300 and g['m'] not in THIN and C_ is not None:
+                PP=np.ascontiguousarray((P_/65535*sp).astype('f4'));AA=np.ascontiguousarray(np.c_[N_/127,C_/255].astype('f4'));pr=8 if g['m'] not in('skin',) else 0
+                if g['m'] not in('skin','ext'):I=parts(I,PP,.0025,.16,.012)
+                elif g['m']=='ext':I=parts(I,PP,.004,.2,.02)
+                for er,wn,wc in((.10,.9,.12),(.18,1.4,.2)):
+                    J=go(np.ascontiguousarray(I),PP,AA,er,wn,wc,pr)
+                    if len(J)>30:I=J
+                J=parts(I,PP,.02,.5,.09);J=go(np.ascontiguousarray(J),PP,AA,.45,3.,.5,8) if len(J) else J;I2=J if len(J)<len(I)*.8 else None
+            elif g['m'] in THIN and len(I)>2400:I=I.reshape(-1,3)[:len(I)//3//2].ravel();I2=I[:len(I)//9*3]
+        kind='leaf' if g['t']=='leaf' and g['m']!='leafN' else 'gnd' if g['t']=='ground' and g['m'] in GND and 'gr2' not in g else 'many' if g['t']=='corner' and g['m'] not in('skin','trenc','brickt','granr','pane','clearp','pool','tide','sign','shops','river') else g['m']+'|'+g['k']+'|'+g['t']+'|'+str(len(sets))
+        PW=P_/65535*sp+np.array(g['lo']);q=sets.setdefault((g['h'],kind),dict(g=g,P=[],N=[],C=[],X=[],I=[],J=[],n=0,pal=[]))
+        C2=None if C_ is None else C_.copy()
+        if kind in('many','leaf'):
+            id_=(g['m'],g['k'])
+            if id_ not in q['pal']:q['pal'].append(id_)
+            ix=q['pal'].index(id_)
+            if kind=='many':C2[:,3]=ix
+            else:X_=X_.copy();X_[:,2]=ix
+        elif kind=='gnd':C2=np.zeros((k,4),'u1');C2[:,0]=GND[g['m']]*16;C2[:,1]=128 if g['m']=='road' else 0;X_=None
+        q['P'].append(PW);q['N'].append(N_);q['C'].append(C2);q['X'].append(X_);q['I'].append(I+q['n']);q['J'].append((I if I2 is None else I2)+q['n']);q['n']+=k
+    for (hh,kind),q in sets.items():
+        g=q['g'];P=np.concatenate(q['P']);N=np.concatenate(q['N']);C=None if q['C'][0] is None else np.concatenate(q['C']);X=None if q['X'][0] is None else np.concatenate(q['X']);I=np.concatenate(q['I']);J=np.concatenate(q['J']);use,inv=np.unique(np.r_[I,J],return_inverse=True);inv=inv.ravel().astype('<u4');P=P[use];J=J if len(J) else I[:3];inv=inv if len(inv)>len(I) else np.r_[inv,inv[:3]];t+=len(I)//3;t2+=len(J)//3
+        lo_=P.min(0);sp=np.maximum(P.max(0)-lo_,1e-4);e={k_:v for k_,v in g.items() if k_ not in('l','lf','X','Y','C')};e.update(n=len(use),i=len(I),lo=lo_.round(5).tolist(),sp=sp.round(5).tolist(),P=put(np.clip(np.round((P-lo_)/sp*65535),0,65535).astype('<u2')),N=put(N[use]),I=put(inv[:len(I)]))
+        if len(J)<len(I)*.85:e['l']=[[.09,put(inv[len(I):]),len(J)]]
+        if X is not None:e['X']=put(X[use].astype('<f4'))
+        if C is not None:e['C']=put(C[use])
+        if kind in('many','leaf'):e.update(k='',m=kind,pal=[list(a) for a in q['pal']]);assert len(q['pal'])<=(32 if kind=='many' else 16),q['pal']
+        if kind=='gnd':e.update(k='',m='town')
         hd['groups'].append(e)
-    j=json.dumps(hd,separators=(',',':')).encode();j+=b' '*(-len(j)%4);z=zlib.compress(struct.pack('<I',len(j))+j+b''.join(out),9);g=f.replace('h_lot_','h_far_');open(g,'wb').write(z);print(g.split('/')[-1],'ktris',round(t/1e3),'groups',len(hd['groups']),'KB',len(z)//1000)
+    j=json.dumps(hd,separators=(',',':')).encode();j+=b' '*(-len(j)%4);z=zlib.compress(struct.pack('<I',len(j))+j+b''.join(out),9);g=f.replace('h_lot_','h_far_');open(g,'wb').write(z);print(g.split('/')[-1],'ktris',round(t/1e3,1),round(t2/1e3,1),'groups',len(hd['groups']),'KB',len(z)//1000)
 if __name__=='__main__':
     for f in sys.argv[1:]:
         if f=='--lo':continue
