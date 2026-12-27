@@ -17,7 +17,7 @@ PLAN=dict(H=H1,tx=.095,u0=.73,hdri='je_gray_park',style='school',ground=1,gy=-.9
  out={16:(0,5),17:(2,5)},bare=[],sky=[],stairs=[dict(a=2,b=7,x0=.28,x1=1.38,z0=-3.5,z1=1.75,ax=1,s=-1,n=21,well=[.28,1.38,-3.5,1.35],rail=1)])
 # the old furnace cellar, now for rainy recess
 PLAN['rooms'].append(R('cellar','Rainy-day gym',-1.38,6.5,-5.0,2.4,(.45,.44,.42),-.5,-2.7,2.35))
-PLAN['stairs'].append(dict(a=18,b=2,x0=.28,x1=1.38,z0=-3.5,z1=-.1,ax=1,s=-1,n=13,well=[.28,1.38,-3.5,-.45]))
+PLAN['stairs'].append(dict(a=18,b=2,x0=.28,x1=1.38,z0=-3.5,z1=-.1,ax=1,s=-1,n=13,well=[.28,1.38,-3.5,-.45],rail=1))
 X0,X1,Z0,Z1=-6.64,6.64,-5.14,5.14;PW=1.52;ZP=6.04;EV=7.15;SL=.62;GY=-.9;OV=.5;YE=EV-OV*SL+.02;RY=YE+(Z1+OV)*SL;CB=.92;CX,CZ=-5.35,-1.45   # chimney
 def planes(PL,wins,doors):
     s=Shell(PL,wins,doors,EXT)

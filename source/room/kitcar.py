@@ -58,7 +58,7 @@ def car(L=4.75,W=1.84,wb=2.8,R=.335,y0=.20,hood=(),w=None,cab=(),side=(),doors=(
         for s in side:cut+=prism(rnd_(s,.035),-W,W)
         # front and rear glass: seen from the front, a rounded outline
         for sg,(ya,yb,xa,xb) in(gl_ for gl_ in((1,front_glass(cy,z1,bl,W2,1)),(-1,front_glass(cy,z0,bl,W2,-1)))):
-            o=rnd_([(-xa,ya),(xa,ya),(xb,yb),(-xb,yb)],.05);p=MF.extrude(mf.CrossSection([np.array(o)]),3.2).translate([0,0,(z1+z0)/2+.25 if sg>0 else (z1+z0)/2-.25-3.2]);roofz=bx(3,3,8,(0,0,0));cut+=p-prism(rnd_([(z0-1,bl+.02),(z1+1,bl+.02),(z1+1,bl+.03),(z0-1,bl+.03)],.001),-.001,.001)
+            o=rnd_([(-xa,ya),(xa,ya),(xb,yb),(-xb,yb)],.05);p=MF.extrude(mf.CrossSection([np.array(o)]),max(3.2,z1-z0)).translate([0,0,(z1+z0)/2+.25 if sg>0 else (z1+z0)/2-.25-max(3.2,z1-z0)]);roofz=bx(3,3,8,(0,0,0));cut+=p-prism(rnd_([(z0-1,bl+.02),(z1+1,bl+.02),(z1+1,bl+.03),(z0-1,bl+.03)],.001),-.001,.001)
         keep=full-cut;keep-=bx(.9*0+.001,.001,.001,(0,9,0));put(m,'carglass',inn-body)
         shell=(keep-inn.scale([1,1,1]))+(keep^bx(W,3,L,(0,0,0)))-inn;top=shell if not two else MF();put(m,'carroof',(shell-body)) if two else None
     for z in ax:body-=rod(A,W+.4,0,R-.005,z)-bx(W-.52,2,4,(0,0,z))

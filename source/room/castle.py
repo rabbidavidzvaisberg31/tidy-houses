@@ -22,7 +22,7 @@ PLAN=dict(H=H0,tx=.085,u0=.73,hdri='je_gray_park',style='castle',ground=1,gy=GY,
  over=[(9,0,1.4,3.2,U,5.25)],out={16:(5,),17:(5,),18:(5,)},bare=[],sky=[],stairs=[dict(a=3,b=9,x0=1.02,x1=2.02,z0=-4.9,z1=-1.2,ax=1,s=-1,n=15,well=[1.02,2.02,-4.9,-1.5],rail=1),dict(a=14,b=15,x0=6.95,x1=7.9,z0=.88,z1=4.36,ax=1,s=-1,n=15,well=[6.95,7.9,.88,4.06],rail=1,flip=1)])
 # a wine cellar under the kitchen and the stair hall, its stair below the one going up
 PLAN['rooms'].append(R('cellar','Wine cellar',-3.6,3.6,-5.8,-.72,(.50,.48,.44),.5,-2.7,2.35))
-PLAN['stairs'].append(dict(a=19,b=3,x0=1.02,x1=2.02,z0=-4.9,z1=-1.65,ax=1,s=-1,n=13,well=[1.02,2.02,-4.9,-1.95]))
+PLAN['stairs'].append(dict(a=19,b=3,x0=1.02,x1=2.02,z0=-4.9,z1=-1.65,ax=1,s=-1,n=13,well=[1.02,2.02,-4.9,-1.95],rail=1,under=1))
 XL,XH,XB,XT0,XT1=-7.74,3.74,7.14,3.58,8.04;ZB,ZM,ZC,ZF,ZT=-5.94,-.58,.06,4.74,5.04;EV=5.72;SL,SW=1.05,.90;RY=EV+XH*SL;YT=2.80;TT=8.72
 def pointed(W,h):return W<1.4 and h>=1.6*W
 _t=lambda x,z,sx,r,*q:(x+sx*(r*.74-.14),z+r*.74-.14,r,*q)

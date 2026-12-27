@@ -7,7 +7,7 @@ from shapely.geometry import Point,LineString,Polygon,box; from shapely.ops impo
 S='/tmp/claude-0/s/865137171667/scratchpad/'; rnd=np.random.default_rng(5); FAST='--fast' in sys.argv;LOT=sys.argv[sys.argv.index('--lot')+1] if '--lot' in sys.argv else '';SIDE=-1 if '--right' not in sys.argv else 1
 # the street is baked in one go with three stretches, then cut into pieces the game lays end to end: the turning circle with its four houses, two different stretches with two lots each, and the crossroad with the showroom
 PIT=28.;ZB=26.05   # length of a stretch; where the first begins
-SH=54.;ZT=ZB+3*PIT;ZE=146.   # how much farther the crossroad stands than it first did; where the last piece begins; where the straight shore ends
+SH=54.;ZT=ZB+3*PIT;ZE=168.   # how much farther the crossroad stands than it first did; where the last piece begins; where the straight shore ends
 OUT=sys.argv[sys.argv.index('--out')+1] if '--out' in sys.argv else 'site/'
 LOTZ=tuple(ZB+PIT*(i+.5) for i in range(3));DRV,PTH=8.57,2.07   # empty lots on either side; where the drive and the front path of a lot meet the road, from its middle
 SUN=np.array([.24,.70,.67]);SUN/=np.linalg.norm(SUN)
@@ -266,6 +266,6 @@ if __name__=='__main__':
         hd['park']=[[q[0],at3(q[1]),*q[2:]] for q in PARK if inn(q[1][2])]
         if not LOT:hd['models']=[[q[0],at3(q[1]),*q[2:]] for q in MODELS if inn(q[1][2])];hd.update(bay=[ZB,PIT],end=ZE-ZT) if za<-400 else 0
         if HILL:hd['hill']=[round(float(min(SIDE*HU[0],SIDE*HU[::2][-1])),3),round(float(min(SIDE*HV[0],SIDE*HV[::2][-1])),3),.5,len(HU[::2]),len(HV[::2]),[int(round(v*100)) for v in hh[::2,::2][::SIDE,::SIDE].ravel()]]
-        j=json.dumps(hd,separators=(',',':')).encode();j+=b' '*(-len(j)%4);z=zlib.compress(struct.pack('<I',len(j))+j+b''.join(blob),9);open(f,'wb').write(z);print(f,'groups',len(hd['groups']),'corners',sum(g['n'] for g in hd['groups']),'faces',sum(g['i'] for g in hd['groups'])//3,'size',len(z));import far;far.run(f)
+        j=json.dumps(hd,separators=(',',':')).encode();j+=b' '*(-len(j)%4);z=zlib.compress(struct.pack('<I',len(j))+j+b''.join(blob),9);open(f,'wb').write(z);print(f,'groups',len(hd['groups']),'corners',sum(g['n'] for g in hd['groups']),'faces',sum(g['i'] for g in hd['groups'])//3,'size',len(z));import far;far.run(f);far.lo(f) if LOT else 0
     if LOT:save(f"{OUT}h_lot_{LOT}_{'LR'[SIDE>0]}.bin",-500,700,0)
     else:save(OUT+'h_street.bin',-500,ZB,0);save(OUT+'h_bay_a.bin',ZB,ZB+PIT,ZB+PIT/2);save(OUT+'h_bay_b.bin',ZB+PIT,ZB+2*PIT,ZB+PIT*1.5);save(OUT+'h_tail.bin',ZT,700,ZT)

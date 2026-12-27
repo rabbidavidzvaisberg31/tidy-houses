@@ -1,6 +1,6 @@
 // node house.js nav|walk|paint|open|keep [url]   plays the beach house with finger touches
 const src=require('fs').readFileSync(__dirname+'/play.js','utf8');let head=src.slice(src.indexOf("const { chromium }"),src.indexOf("  if (only === 'a')")).replace("?house=room'","'");
-const VIC0=JSON.parse(require('fs').readFileSync(__dirname+'/site/start_vic.json')).i,XTRA=VIC0.filter(r=>r[0]>70000&&r[0]<72000).length;   // heating and the like, given to every house
+const BCH0=JSON.parse(require('fs').readFileSync(__dirname+'/site/start_beach.json')).i,XTRA=BCH0.filter(r=>r[0]>70000&&r[0]<72000).length;   // heating and the like, given to every house
 const body=`
   const seed=async(i,s={})=>{if(only!=='grow')s={'hway.5':['w_floor0',null],...s};if(only!=='grow')await p.addInitScript(()=>['beach','vic','craft','villa'].forEach(h=>{localStorage.setItem('house.plant.'+h,'1');localStorage.setItem('house.more.'+h,'1')}));await p.addInitScript(r=>{if(!sessionStorage.x){sessionStorage.x=1;localStorage.setItem('house.beach',JSON.stringify(r));localStorage.setItem('house.seen','1')}},{i,s});await p.goto(base);await ready();await calm();await W(900)};
   const sv=()=>p.evaluate(()=>JSON.parse(localStorage['house.beach']));const label=()=>p.textContent('#where');const close=()=>p.evaluate(()=>{document.getElementById('min').click()});
@@ -134,7 +134,7 @@ const body=`
     let d=await dbg();await p.evaluate(()=>G.call('hop',{r:0}));await W(500);await view({yaw:-1.2,pitch:.55,dist:7.5,t:[2.4,.6,-2.4]});d=await dbg();const t=at(d,'coffee');await p.evaluate(()=>{});await drag([t.x,t.y],[t.x+230,t.y-20],14);d=await dbg();const q=at(d,'coffee');ok('furniture moves with a drag',Math.hypot(q.pos[0]-t.pos[0],q.pos[2]-t.pos[2])>.3,JSON.stringify([t.pos,q.pos,t.r,q.r]));
     await p.tap('#where');await W(400);{const hs=await p.$$eval('#hl button',a=>a.map(x=>x.dataset.h));ok('every house is listed',['beach','vic','craft','villa'].every(h=>hs.includes(h))&&!hs.includes('room')&&new Set(hs).size===hs.length,hs.join())};await p.tap('#hl [data-h=vic]');await W(1500);await ready();await calm();d=await dbg();ok('another house opens with its things',d.items.length===1&&d.items[0].id==='pouf');await p.screenshot({path:S+'oldroom.png'});
     await p.tap('#where');await W(400);await p.tap('#hl [data-h=beach]');await W(1500);await ready();await calm();d=await dbg();ok('beach house kept its changes',d.items.length===3&&Math.abs(at(d,'coffee').pos[0]-q.pos[0])<.02);
-    await p.tap('#room');await W(300);await p.tap('#furn');for(let q=0;q<20;q++){await W(1500);d=await dbg();if(d.items.length>300)break};ok('start again furnished',d.items.length===VIC0.length,d.items.length)}
+    await p.tap('#room');await W(300);await p.tap('#furn');for(let q=0;q<20;q++){await W(1500);d=await dbg();if(d.items.length>300)break};ok('start again furnished',d.items.length===BCH0.length,d.items.length)}
   if(er.length)console.log('ERRORS',[...new Set(er)].join('\\n'));else ok('no errors',true);await b.close();
 })();`;
 require('module').prototype;eval(head+body);

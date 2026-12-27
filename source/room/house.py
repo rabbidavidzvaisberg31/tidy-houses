@@ -17,6 +17,9 @@ HOUSES=dict(
   sky=[(3,-7.2,-6.3,1.9,3.2),(4,-4.7,-3.7,1.2,2.4),(5,-1.95,-1.05,2.9,4.2),(8,1.0,2.2,.5,1.2),(8,5.0,6.2,.5,1.2)]))
 HOUSES['vic']=vic.PLAN;HOUSES['craft']=craft.PLAN;HOUSES['villa']=villa.PLAN;HOUSES['ranch']=ranch.PLAN;HOUSES['tiny']=tiny.PLAN;HOUSES['church']=church.PLAN;HOUSES["lodge"]=lodge.PLAN;HOUSES["school"]=school.PLAN;HOUSES["factory"]=factory.PLAN;HOUSES["barca"]=barca.PLAN;HOUSES["deco"]=deco.PLAN;HOUSES["greek"]=greek.PLAN;HOUSES["glas"]=glas.PLAN;HOUSES["pomo"]=pomo.PLAN;HOUSES["shot"]=shot.PLAN;HOUSES["prair"]=prair.PLAN;HOUSES["kyoto"]=kyoto.PLAN;HOUSES["vien"]=vien.PLAN;HOUSES["brown"]=brown.PLAN;HOUSES["riad"]=riad.PLAN;HOUSES["cargo"]=cargo.PLAN;HOUSES["tudor"]=tudor.PLAN;HOUSES["treeh"]=treeh.PLAN;HOUSES["seven"]=seven.PLAN;HOUSES["castle"]=castle.PLAN;HOUSES["paris"]=paris.PLAN;HOUSES["lhouse"]=lhouse.PLAN
 nm=[a for a in sys.argv[1:] if a in HOUSES][0];Hs=HOUSES[nm];H=Hs['H'];TX=Hs['tx']*(2 if QF<1 else 1);RMS=Hs['rooms'];NR=len(RMS);U0=Hs['u0'];T2=.06;OUT=Hs.get('out',{});INR=[R for i,R in enumerate(RMS) if i not in OUT];ST={'vic':vic,'craft':craft,'villa':villa,'ranch':ranch,'tiny':tiny,'church':church,'lodge':lodge,"school":school,"factory":factory,"barca":barca,"deco":deco,"greek":greek,"glas":glas,"pomo":pomo,"shot":shot,"prair":prair,"kyoto":kyoto,"vien":vien,"brown":brown,"riad":riad,"cargo":cargo,"tudor":tudor,"treeh":treeh,"seven":seven,"castle":castle,"paris":paris,"lhouse":lhouse}.get(Hs.get('style'));VIC=ST is not None;EXT=getattr(ST,'EXT',7);WD=getattr(ST,'WOOD','white');FANCY=getattr(ST,'BLOCKS',ST is vic);Y0=[R[8] if len(R)>8 else 0 for R in RMS];HH=[R[9] if len(R)>9 else H for R in RMS];STR=Hs.get('stairs',[])
+STEPR=dict(vic=[(-.75,.95,7.40,8.32,-.75,'white'),(-.95,.95,-10.6,-11.52,-.75,'black')],craft=[(-2.15,-.65,7.62,8.54,-.75,'white'),(-.8,1.0,-8.5,-9.44,-.75,'white')],church=[(-1.2,1.2,11.6,12.6,-.75,'black'),(5.35,6.85,6.8,7.8,-.75,'black')],school=[(-.9,1.1,-7.7,-9.2,-.9,'black')],factory=[(-1.25,-.05,-7.3,-8.8,-.9,'black')],
+ greek=[(-1.55,1.55,8.25,9.2,-.62,'black'),(-3.5,-1.9,-12.25,-13.2,-.62,'black')],shot=[(-2.45,-.5,-10.2,-11.12,-.75,'white')],lhouse=[(1.0,2.2,-6.4,-7.36,-.6,'white')],tiny=[(.28,1.32,6.1,7.05,-.62,'white')])
+EDGER=dict(greek=[(1,7.90,-5.70,-4.29,'white'),(1,7.90,-3.19,-2.24,'white'),(1,7.90,2.26,3.16,'white'),(1,7.90,4.26,5.66,'white'),(0,-6.10,5.24,7.55,'white'),(0,6.10,5.24,7.55,'white')],lhouse=[(0,2.94,4.70,5.56,'white')])   # ax 1: along x at z=at
 SUN=np.array([-np.sin(.13*2*pi)*np.cos(.55),np.sin(.55),-np.cos(.13*2*pi)*np.cos(.55)]);SC=np.array([1.,.90,.76])*15
 hd=cv2.imread(f"hd/{Hs.get('hdri','lakeside')}.hdr",-1)[:,:,::-1].astype(float);hd=np.minimum(hd,np.percentile(hd,99.5));hd=zoom(hd,(.25,.25,1),order=1);sky_e=hd*(5.5/np.mean(hd[:hd.shape[0]//2]))
 def sky(d):
@@ -117,7 +120,18 @@ def trims():
                 if y0>.1:put(r,w,W+.26,.05,.07,c,y0-.025,.035)
     if VIC:
         ST.outside(lambda r,mt:g_((r,27 if r==EXT else 5),mt),XW,XD,GLASS);[slab(g_((EXT,27),'ext'),p) for p in PL if p[1]==22 and p[5]>.05];ST.inside(put,g_,RMS,OUT,Y0,HH,cuts)
-        for q in STR:vic.stair(g_,q,Y0[q['a']],Y0[q['b']],RMS[q['b']][1:6]);vic.shaft(g_,q,Y0[q['a']]+HH[q['a']],Y0[q['b']],0)
+        for x0,x1,za,zb,yb,mt,*sd in STEPR.get(nm,()):   # a rail on both sides of every flight outside that climbs more than half a metre: from, to, top edge, foot, how far down
+            m=g_((EXT,27),mt);e=np.sign(zb-za);za+=e*.06;zb-=e*.10;L=abs(zb-za);n=max(1,round(L/.125))
+            for x in[x0+.05,x1-.05] if not sd else [(x0+.05,x1-.05)[k] for k in sd[0]]:
+                rx=np.arctan2(-yb,L)*e;ln=np.hypot(L,yb);zm=(za+zb)/2
+                for y,h,w in((.90,.045,.05),(.16,.025,.03)):vic.bx(m,mt,w,h,ln+.04,(x,yb/2+y,zm),rx=rx,r=.008,seg=.6)
+                for u in(0,1):vic.bx(m,mt,.05,1.06,.05,(x,yb*u+.42,za+(zb-za)*u),r=.006,seg=.6);vic.bx(m,mt,.07,.03,.07,(x,yb*u+.965,za+(zb-za)*u),r=.008,seg=.6)
+                for i in range(1,n):u=i/n;vic.bx(m,mt,.018,.74,.018,(x,yb*u+.53,za+(zb-za)*u),r=.003,seg=.8)
+        for ax,at,a,b_,mt in EDGER.get(nm,()):   # and a rail along the open edges of a high porch
+            m=g_((EXT,27),mt);l=b_-a;n=max(2,round(l/.115));q=lambda w,h,t,u,y:vic.bx(m,mt,*((w,h,t) if ax else (t,h,w)),(*((u,y,at) if ax else (at,y,u)),),r=.004,seg=.6)
+            for h,t,y in((.05,.08,.90),(.035,.05,.12)):q(l,h,t,(a+b_)/2,y)
+            for i in range(1,n):q(.03,.76,.03,a+l*i/n,.51)
+        for q in STR:vic.stair(g_,dict(q,ra=RMS[q['a']][1:6]),Y0[q['a']],Y0[q['b']],RMS[q['b']][1:6]);vic.shaft(g_,q,Y0[q['a']]+HH[q['a']],Y0[q['b']],0)
     elif OUT:outside(G)
     for r,R in enumerate(RMS):
         if r in OUT or VIC:continue

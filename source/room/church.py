@@ -17,7 +17,7 @@ PLAN=dict(H=5.6,tx=.085,u0=.73,hdri='je_gray_park',style='church',ground=1,gy=-.
  out={9:(0,5),10:(1,5)},bare=[],sky=[],stairs=[dict(a=1,b=6,x0=3.1,x1=4.2,z0=-5.2,z1=-1.6,ax=1,s=-1,n=15,well=[3.1,4.2,-5.2,-1.95],rail=1)])
 # the undercroft
 PLAN['rooms'].append(R('cellar','Undercroft',-4.2,4.2,-6.2,-1.12,(.55,.50,.43),.5,-2.7,2.35))
-PLAN['stairs'].append(dict(a=11,b=1,x0=3.1,x1=4.2,z0=-5.2,z1=-1.95,ax=1,s=-1,n=13,well=[3.1,4.2,-5.2,-2.25]))
+PLAN['stairs'].append(dict(a=11,b=1,x0=3.1,x1=4.2,z0=-5.2,z1=-1.95,ax=1,s=-1,n=13,well=[3.1,4.2,-5.2,-2.25],rail=1,under=1))
 X0,X1,Z0,Z1=-4.34,4.34,-6.34,7.34;ZV=-9.54;TW=1.57;ZT0,ZT1=7.2,10.34;EV=5.75;SL=1.0;GY=-.75;TT=10.7
 def planes(PL,wins,doors):
     s=Shell(PL,wins,doors,EXT);ry=EV+X1*SL

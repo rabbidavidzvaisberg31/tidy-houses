@@ -6,16 +6,18 @@ OAK=(.42,.30,.19);TIL=(.60,.66,.62);CEM=(.62,.55,.44);TER=(.52,.30,.20);G=0;EXT=
 R=lambda i,n,x0,x1,z0,z1,fc,yaw,y=G,h=HA:(i,n,x0,x1,z0,z1,fc,yaw,y,h)
 A,B_,C,D=-8.66,8.66,-5.76,5.76;L_,R_=-1.87,1.87
 W3=[(-7.9,-5.9),(-4.5,-2.5)];E3=[(2.5,4.5),(5.9,7.9)]
+BD=6.90   # how far out the floor of a balcony goes
 PLAN=dict(H=HA,tx=.10,u0=.73,hdri='lakeside',style='barca',rail='black',ground=1,gy=GY,lot=[0,0,12,9.5],path=[0,0,9.6],foot=[0,0,9.6,7.0],rooms=[
  R('lobby','Lobby',-1.75,1.75,C,D,CEM,0),R('one','Garden apartment',A,L_,-1.2,D,OAK,.6),R('onebed','Garden apartment bedroom',A,-4.9,C,-1.32,OAK,.6),R('onebath','Garden apartment bathroom',-4.78,L_,C,-1.32,TIL,.3),R('atelier','Artist’s workshop',R_,B_,-2.2,D,CEM,-.6),R('mech','Boiler room and laundry',R_,B_,C,-2.32,TIL,-.4),
  R('hallb','First landing',-1.75,1.75,C,D,CEM,pi,U),R('salon','Salon',A,L_,-.4,D,OAK,.6,U),R('dining','Dining room',A,L_,C,-.52,OAK,.6,U),R('main','Main bedroom',R_,B_,1.2,D,OAK,-.6,U),R('dress','Dressing room',R_,4.3,-1.9,1.08,OAK,-.3,U),R('mbath','Main bathroom',4.42,B_,-1.9,1.08,TIL,-.4,U),R('kitchen','Kitchen',R_,B_,C,-2.02,CEM,-.6,U),
  R('hallc','Second landing',-1.75,1.75,C,D,CEM,pi,V,HC),R('three','Top apartment',A,L_,C,D,OAK,.6,V,HC),R('threebed','Top apartment bedroom',R_,B_,-1.2,D,OAK,-.6,V,HC),R('threecl','Top apartment closet',R_,4.4,C,-1.32,OAK,-.2,V,HC),R('threebath','Top apartment bathroom',4.52,B_,C,-1.32,TIL,-.4,V,HC),
- R('roof','Roof terrace',A,B_,C,D,TER,.6,RY,2.8),R('porch','Front step',-1.7,1.7,5.9,7.5,(.50,.47,.42),.1,G,3.0)],
+ R('roof','Roof terrace',A,B_,C,D,TER,.6,RY,2.8),R('porch','Front step',-1.7,1.7,5.9,7.5,(.50,.47,.42),.1,G,3.0),
+ R('balc','Salon balcony',-4.55,-2.45,5.9,BD,TER,.2,U,3.0),R('balcb','Bedroom balcony',2.45,4.55,5.9,BD,TER,.2,U,3.0),R('balcc','Top balcony',-4.55,-2.45,5.9,BD,TER,.2,V,2.8),R('balcd','Top bedroom balcony',2.45,4.55,5.9,BD,TER,.2,V,2.8)],
  win=[(1,2,a,b,.75,2.75,2) for a,b in W3]+[(4,2,a,b,.75,2.75,2) for a,b in E3]+[(0,2,-.85,.85,2.42,2.98,2),(1,1,3.0,4.8,.75,2.75,2),(1,1,0,1.8,.75,2.75,2),(2,1,-4.6,-2.8,.75,2.75,2),(2,0,-7.7,-5.9,.75,2.75,2),(3,0,-3.9,-2.7,1.4,2.75,1),(0,0,-.8,.8,.75,2.75,2),(4,3,3.0,4.8,.75,2.75,2),(4,3,-1.2,.6,.75,2.75,2),(5,3,-4.6,-2.8,1.4,2.75,2),(5,0,5.9,7.7,1.4,2.75,2),(5,0,2.7,3.9,1.4,2.75,1)]
-  +[(7,2,a,b,.12,2.75,2) for a,b in W3]+[(9,2,a,b,.12,2.75,2) for a,b in E3]+[(6,2,-.8,.8,.12,2.75,2),(7,1,3.0,4.8,.7,2.75,2),(7,1,0,1.8,.7,2.75,2),(8,1,-4.6,-2.8,.7,2.75,2),(8,0,-7.7,-5.9,.12,2.75,2),(8,0,-4.2,-2.4,.12,2.75,2),(6,0,-.8,.8,.7,2.75,2),(9,3,3.0,4.8,.7,2.75,2),(11,3,-.9,.3,1.25,2.75,1),(12,3,-4.6,-2.8,1.15,2.75,2),(12,0,5.9,7.7,1.15,2.75,2),(12,0,2.4,4.2,1.15,2.75,2)]
-  +[(14,2,a,b,.12,2.5,2) for a,b in W3]+[(15,2,a,b,.12,2.5,2) for a,b in E3]+[(13,2,-.8,.8,.12,2.5,2),(14,1,3.0,4.8,.7,2.5,2),(14,1,0,1.8,.7,2.5,2),(14,1,-4.6,-2.8,.7,2.5,2),(14,0,-7.7,-5.9,.7,2.5,2),(14,0,-4.2,-2.4,.7,2.5,2),(13,0,-.8,.8,.7,2.5,2),(15,3,3.0,4.8,.7,2.5,2),(15,3,-.9,.3,.7,2.5,1),(17,3,-4.6,-2.8,1.15,2.5,2),(17,0,5.9,7.7,1.15,2.5,2),(16,0,2.7,3.9,1.3,2.5,1)],
- doors=[(0,1,2.9,4.2,2.3),(0,4,2.9,4.2,2.3),(0,5,-4.6,-3.6,2.15),(1,2,-7.0,-6.0,2.15),(1,3,-3.8,-2.9,2.15),(6,7,2.9,4.2,2.3),(6,8,-4.5,-3.2,2.3),(7,8,-6.2,-4.4,2.4),(6,9,2.9,3.9,2.15),(6,12,-4.6,-3.6,2.15),(9,10,2.5,3.4,2.15),(9,11,6.0,6.9,2.15),(13,14,2.9,4.2,2.3),(13,15,2.9,3.9,2.15),(15,16,2.6,3.5,2.1),(15,17,6.0,6.9,2.1),(0,19,-.85,.85,2.35)],
- out={18:(5,),19:(0,5)},bare=[],sky=[],stairs=[dict(a=0,b=6,x0=.65,x1=1.75,z0=-2.4,z1=2.4,ax=1,s=-1,n=20,well=[.65,1.75,-2.4,2.0],rail=1,frame='black'),
+  +[(7,2,*W3[0],.12,2.75,2),(9,2,*E3[1],.12,2.75,2)]+[(6,2,-.8,.8,.12,2.75,2),(7,1,3.0,4.8,.7,2.75,2),(7,1,0,1.8,.7,2.75,2),(8,1,-4.6,-2.8,.7,2.75,2),(8,0,-7.7,-5.9,.12,2.75,2),(8,0,-4.2,-2.4,.12,2.75,2),(6,0,-.8,.8,.7,2.75,2),(9,3,3.0,4.8,.7,2.75,2),(11,3,-.9,.3,1.25,2.75,1),(12,3,-4.6,-2.8,1.15,2.75,2),(12,0,5.9,7.7,1.15,2.75,2),(12,0,2.4,4.2,1.15,2.75,2)]
+  +[(14,2,*W3[0],.12,2.5,2),(15,2,*E3[1],.12,2.5,2)]+[(13,2,-.8,.8,.12,2.5,2),(14,1,3.0,4.8,.7,2.5,2),(14,1,0,1.8,.7,2.5,2),(14,1,-4.6,-2.8,.7,2.5,2),(14,0,-7.7,-5.9,.7,2.5,2),(14,0,-4.2,-2.4,.7,2.5,2),(13,0,-.8,.8,.7,2.5,2),(15,3,3.0,4.8,.7,2.5,2),(15,3,-.9,.3,.7,2.5,1),(17,3,-4.6,-2.8,1.15,2.5,2),(17,0,5.9,7.7,1.15,2.5,2),(16,0,2.7,3.9,1.3,2.5,1)],
+ doors=[(0,1,2.9,4.2,2.3),(0,4,2.9,4.2,2.3),(0,5,-4.6,-3.6,2.15),(1,2,-7.0,-6.0,2.15),(1,3,-3.8,-2.9,2.15),(6,7,2.9,4.2,2.3),(6,8,-4.5,-3.2,2.3),(7,8,-6.2,-4.4,2.4),(6,9,2.9,3.9,2.15),(6,12,-4.6,-3.6,2.15),(9,10,2.5,3.4,2.15),(9,11,6.0,6.9,2.15),(13,14,2.9,4.2,2.3),(13,15,2.9,3.9,2.15),(15,16,2.6,3.5,2.1),(15,17,6.0,6.9,2.1),(0,19,-.85,.85,2.35),(7,20,-4.35,-2.65,2.70),(9,21,2.65,4.35,2.70),(14,22,-4.35,-2.65,2.45),(15,23,2.65,4.35,2.45)],
+ out={18:(5,),19:(0,5),20:(0,5),21:(0,5),22:(0,5),23:(0,5)},bare=[],sky=[],stairs=[dict(a=0,b=6,x0=.65,x1=1.75,z0=-2.4,z1=2.4,ax=1,s=-1,n=20,well=[.65,1.75,-2.4,2.0],rail=1,frame='black'),
   dict(a=6,b=13,x0=-1.75,x1=-.65,z0=-2.4,z1=2.4,ax=1,s=-1,n=20,well=[-1.75,-.65,-2.4,2.0],rail=1,sides=1,frame='black'),dict(a=13,b=18,x0=.65,x1=1.75,z0=-2.4,z1=2.0,ax=1,s=-1,n=17,well=[.65,1.75,-2.4,1.6],rail=1,frame='black')])
 X0,X1,Z0,Z1=-8.8,8.8,-5.9,5.9;O=.50;RC=.50;FX,FZ=X1-RC,Z1-RC   # the stone stands O out from the wall behind it, more or less; round corners
 SEG=[2*FX,pi/2*(RC+O),2*FZ,pi/2*(RC+O)]*2;CUM=np.r_[0,np.cumsum(SEG)];LL=CUM[-1]
@@ -58,6 +60,8 @@ def openings(wins,doors):
     for w,a,b,lo,hi,at in wins:
         if w==2 and lo<2.45 and lo>2.4:continue
         l.append((along(w,(a+b)/2),(b-a)/2,lo,hi,w))
+    for w,a,b,lo,hi,at in doors:
+        if lo>1:l.append((along(w,(a+b)/2),(b-a)/2+.02,lo-.02,hi+.02,w))   # onto a balcony
     return l
 def planes(PL,wins,doors):
     s=Shell(PL,wins,doors,EXT)
@@ -69,7 +73,8 @@ def tube(m,mat,p,w,h=None,up=(0,1,0)):   # a square bar along a bent line
     P=np.concatenate(P);m.add(mat,P,np.concatenate(F),np.zeros((len(P),2)),N=np.concatenate(N))
 def outside(g,wins,doors,glass):
     t=Trim(g,EXT,GY);B,bar=t.B,t.bar;blk=g(EXT,'black');wal=g(EXT,'walnut');ops=openings(wins,doors);BAL.clear()
-    BAL.extend([(c,h,YF[1] if lo<V else YF[2]) for c,h,lo,hi,w in ops if abs((lo-U)-.12)<.01 or abs((lo-V)-.12)<.01])
+    BAL.extend([(c,h,YF[1] if lo<V else YF[2]) for c,h,lo,hi,w in ops if abs((lo-U)-.12)<.01 or abs((lo-V)-.12)<.01]);OUTB={(round(c,3),round(f,2)) for c,f in((along(2,(a+b)/2),YF[1] if lo<V else YF[2]) for w,a,b,lo,hi,at in doors if lo>1)}
+    BAL.extend([(c,h,YF[1] if lo<V else YF[2]) for c,h,lo,hi,w in ops if abs((lo-U)+.02)<.004 or abs((lo-V)+.02)<.004])
     # wooden windows behind the stone
     for w,a,b,lo,hi,at in wins:
         W=b-a;H=hi-lo;c=(a+b)/2;m=(lo+hi)/2;glass.append((w,a,b,lo,hi,at-(.09 if w>1 else -.09)));o=-.075
@@ -100,8 +105,8 @@ def outside(g,wins,doors,glass):
         for i in(1,3,5,7):sk.surf(np.linspace(CUM[i],CUM[i+1],6)[None,:],y[:,None])
     for y0,y1 in bands:corner(y0,y1)
     def cell(x,ys,op,fl):
-        c,h,lo,hi=op;x0,x1=x[0],x[-1];q=np.concatenate([np.c_[x,np.full(len(x),ys[0])],np.c_[np.full(len(ys),x1),ys][1:],np.c_[x[::-1],np.full(len(x),ys[-1])][1:],np.c_[np.full(len(ys),x0),ys[::-1]][1:-1]]);n=len(q)
-        cy=(lo+hi)/2;hh=(hi-lo)/2-.015;hw=h-.015;th=np.arctan2((q[:,1]-cy)/hh,(q[:,0]-c)/hw);cs,sn=np.cos(th),np.sin(th);e=np.where(sn>0,2.7,6.);r=1/(np.abs(cs)**e+np.abs(sn)**e)**(1/e);ix,iy=c+hw*r*cs,cy+hh*r*sn
+        c,h,lo,hi=op;x0,x1=x[0],x[-1];y_=1<lo<=ys[0];q=np.concatenate([np.c_[x,np.full(len(x),ys[0])],np.c_[np.full(len(ys),x1),ys][1:],np.c_[x[::-1],np.full(len(x),ys[-1])][1:],np.c_[np.full(len(ys),x0),ys[::-1]][1:-1]]);n=len(q)
+        cy=(lo+hi)/2;hh=(hi-lo)/2-.015;hw=h-.015;th=np.arctan2((q[:,1]-cy)/hh,(q[:,0]-c)/hw);cs,sn=np.cos(th),np.sin(th);e=np.where(sn>0,2.7,14. if y_ else 6.);r=1/(np.abs(cs)**e+np.abs(sn)**e)**(1/e);ix,iy=c+hw*r*cs,cy+hh*r*sn
         oxs=c+(hw+fl)*r*cs;oy=cy+np.where(sn>0,hh+min(fl*.8,ys[-1]-.10-hi+.02),hh+min(fl*.5,lo-ys[0]-.03) if lo>ys[0] else hh)*r*sn;Q=[]
         for k in(1,.62,.30,.10,0):S=oxs+(q[:,0]-oxs)*k;Y=oy+(q[:,1]-oy)*k;X,Z_,_,_=place(S,roll(S,Y)-(.05 if k==0 else .012 if k==.10 else 0));Q.append(np.stack([X,Y,Z_],-1))
         d0=roll(oxs,oy)-.05
@@ -123,13 +128,18 @@ def outside(g,wins,doors,glass):
     for q in(sk,sk2):P,F,N=q.out();g(EXT,'skin').add('skin',P,F,np.zeros((len(P),2)),N=N)
     # iron balconies: leaning bars, a rail that dips and rises, and ribbons like sea grass blown through them
     for c,h,f in BAL:
-        e=h+.36;S=np.linspace(c-e,c+e,15);u=(S-c)/e;off=roll(S,np.full(15,f))-.075;ph=c*1.7+f
+        deep=(round(c,3),round(f,2)) in OUTB;far=lambda s,o:o+(BD-Z1+.12-o)*(1-np.clip(np.abs(np.asarray(s)-c)/e,0,1)**10) if deep else o   # one to stand on reaches further out
+        e=h+(.36 if not deep else .48);S=np.linspace(c-e,c+e,15) if not deep else c-e*np.cos(np.linspace(0,pi,33));m_=len(S);u=(S-c)/e;off=far(S,roll(S,np.full(m_,f))-.075);ph=c*1.7+f
         def pt(S,k,y,lean=0):x,z,nx,nz=place(S,k);return np.stack([x+nx*lean,y,z+nz*lean],-1)
-        hy=lambda s:f+.93+.045*np.sin((s-c)*4.2+ph);tube(blk,'black',pt(S,off,hy(S),.05),.05,.022);tube(blk,'black',pt(S,off,np.full(15,f+.06)),.03,.03)
-        n=round(2*e/.125);s=c-e+2*e*(np.arange(n)+.5)/n;o_=roll(s,np.full(n,f))-.075
+        hy=lambda s:f+.93+.045*np.sin((s-c)*4.2+ph);tube(blk,'black',pt(S,off,hy(S),.05),.05,.022);tube(blk,'black',pt(S,off,np.full(m_,f+.10 if deep else f+.06)),.03,.03)
+        n=round(2*e/.125);s=c-e+2*e*(np.arange(n)+.5)/n;o_=far(s,roll(s,np.full(n,f))-.075)
         for a,b in zip(s,o_):yy=np.array([0,.35,.7,1.]);H=hy(a)-f-.07;x,z,nx,nz=place(np.full(4,a),np.full(4,b));le=np.array([0,.085,.095,.05]);tube(blk,'black',np.stack([x+nx*le,f+.06+H*yy,z+nz*le],-1),.017,.017,up=(nx[0],0,nz[0]))
         for q in(0,1,2):
-            v=np.linspace(0,1,22);s=c+e*(-.93+1.86*v);y=f+.48+.24*np.sin(v*(9+q*2.3)+q*2.1+ph)*(1-.35*v)+.05*q;b=roll(s,np.full(22,f))-.075;tube(blk,'black',pt(s,b,y,.115+.02*q),.012,.075-.012*q)
+            v=np.linspace(0,1,22);s=c+e*(-.93+1.86*v);y=f+.48+.24*np.sin(v*(9+q*2.3)+q*2.1+ph)*(1-.35*v)+.05*q;b=far(s,roll(s,np.full(22,f))-.075);tube(blk,'black',pt(s,b,y,.115+.02*q),.012,.075-.012*q)
+        if deep:   # the floor: a stone tongue, thick at the wall and thin at the rim
+            W=[]
+            for o,y in((.06,f+.052),(1,f+.052),(1.03,f+.03),(1.03,f-.01),(.98,f-.05),(.6,f-.13),(.10,f-.24)):X,Z_,_,_=place(S,off*o+(.05 if o>.9 else 0));W.append(np.stack([X,np.full(m_,y),Z_],-1))
+            sf=Skin();sf.sheet(np.array(W));P,F,N=sf.out();g(EXT,'skin').add('skin',P,F,np.zeros((len(P),2)),N=N)
         for q in(-1,1):s=c+q*e;b=float(roll(np.array([s]),np.array([f]))[0])-.075;b2=float(roll(np.array([s]),np.array([f+.6]))[0])-.03;[tube(blk,'black',pt(np.array([s,s,s]),np.array([b+(.05 if y>.5 else 0),(b+b2)/2,b2]),np.full(3,f+y)),.03,.03) for y in(.06,float(hy(s))-f)]
     # the step at the door, a lamp on either side of it, and a shell over the stair to the roof
     t.steps(-1.5,1.5,7.5,1,2)

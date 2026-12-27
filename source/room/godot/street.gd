@@ -197,6 +197,7 @@ func _piece(n, id, tint, f, on) -> Array:   # a thing standing outdoors, put tog
 		var s = MeshInstance3D.new(); var pm = PlaneMesh.new(); pm.size = Vector2(a.shw[2], a.shw[3]); s.mesh = pm; var m = ShaderMaterial.new(); m.shader = sh("contact"); m.set_shader_parameter("t", a.sh); m.set_shader_parameter("g", 2.0); m.render_priority = 1; s.material_override = m; s.position = Vector3(a.shw[0] + a.shw[2] / 2, a.lo.y + 0.02, a.shw[1] + a.shw[3] / 2); n.add_child(s); s.visibility_range_end = mi.visibility_range_end if mi.visibility_range_end > 0.0 else 90.0
 	return ms
 var face = null   # after walking up to a model: turn to it and look down a little
+var cart = null   # the golf cart
 var mask = false   # asked for the models yet?
 var mods = []   # the scale models in the showroom, rows as in _things
 var gds = []; var gask = false   # garage doors: [node, shut, open, materials, how far up, going up, opened by itself]
@@ -222,6 +223,7 @@ func _things(L, more_ = false):   # [id, [x, y, z], turn, color] in the street, 
 	if not more_:
 		for q in things: q.queue_free()
 		things = []; tmat = []; tbox = []; gds = []
+		if cart: cart.keep()
 	var more = []
 	for w in L:
 		var q = w; var f = {}; var on = false; var hm = null
@@ -254,7 +256,10 @@ func _things(L, more_ = false):   # [id, [x, y, z], turn, color] in the street, 
 					for k in cl: r2 = maxf(r2, Vector2(k).length())
 					tbox.append([Transform3D(Basis(Vector3.UP, tw), n.position).affine_inverse(), cl, r2 * M.CELL + 0.3, hm.y])
 		elif (flat or tilt) and a.sp.y > 0.32: tbox.append([n.global_transform.affine_inverse(), AABB(a.lo, a.sp)])
-	var al = lamp_all + more.slice(0, 24 - lamp_all.size())
+	lamp_now = lamp_all + more.slice(0, 24 - lamp_all.size()); relight()
+var lamp_now = []
+func relight():
+	var al = lamp_now if lamp_now else lamp_all
 	for m in tmat + grp.map(func(e): return e[1]) + ([blades.material_override] if blades else []): m.set_shader_parameter("lp", al); m.set_shader_parameter("ln", al.size())
 func _glows(L):   # soft light round every lamp at night
 	var q = QuadMesh.new(); q.size = Vector2.ONE * 2.6; var mm = MultiMesh.new(); mm.transform_format = MultiMesh.TRANSFORM_3D; mm.mesh = q; L = L.filter(func(e): return e[4] > 0); mm.instance_count = L.size()
@@ -365,6 +370,13 @@ func cmd(d):
 	if d.has("light"): _light(d.light)
 	if d.has("night"): nt2 = 1.0 if d.night else 0.0
 	if d.has("night") and d.has("now"): _night(nt2)
+	if d.has("cart"):
+		if cart: cart.put(Vector3(d.cart.at[0], 0, d.cart.at[1]), d.cart.yaw)
+		else: cart = Node3D.new(); cart.set_script(load("res://cart.gd")); add_child(cart); cart.start(self, d.cart)
+	if d.has("drive") and cart:
+		if d.drive and walk and not cart.on: cart.get_in()
+		elif not d.drive and cart.on: cart.get_out()
+	if d.has("walk") and cart and cart.on: cart.get_out()
 	if d.has("walk"):
 		if yd.h != "": yd.edit("")
 		walk = d.walk; goal = null; near = ""
@@ -373,7 +385,7 @@ func cmd(d):
 	if d.has("pick"): pick(d.pick)
 	if d.has("go"): _to(d.go)
 	if d.has("at"): goal = null; gt = M._v(d.at); fy = _floor(gt, gt.y - 1.55); tgt = gt; way = []; gy = d.get("yaw", gy); yaw = gy; gp = -d.get("pitch", 0.0); pitch = gp
-	if d.has("info"): M.emit("streetinfo", {"things": things.size(), "yard": yd.it.size(), "sel": yd.sel, "edit": yd.h, "want": yd.want.size(), "dist": dist, "rows": yd.rows(yd.h) if yd.h != "" else [], "at": [tgt.x, tgt.y, tgt.z], "yaw": yaw, "walk": walk, "near": near, "full": lotn.keys().filter(func(k): return not k.is_valid_int() and k != "" and (not lotn[k].far or lotn[k].hi.size())), "len": nb, "door": nd, "fy": fy, "pick": picked, "fps": Engine.get_frames_per_second(), "draws": RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_DRAW_CALLS_IN_FRAME)})
+	if d.has("info"): M.emit("streetinfo", {"things": things.size(), "yard": yd.it.size(), "sel": yd.sel, "edit": yd.h, "want": yd.want.size(), "dist": dist, "rows": yd.rows(yd.h) if yd.h != "" else [], "at": [tgt.x, tgt.y, tgt.z], "yaw": yaw, "walk": walk, "near": near, "cart": [cart.position.x, cart.position.z, cart.a, cart.on, cart.v, cart.near] if cart else null, "full": lotn.keys().filter(func(k): return not k.is_valid_int() and k != "" and (not lotn[k].far or lotn[k].hi.size())), "len": nb, "door": nd, "fy": fy, "pick": picked, "fps": Engine.get_frames_per_second(), "draws": RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_DRAW_CALLS_IN_FRAME)})
 func _edit(id):   # come close to one house and change what stands round it
 	for g in grp: g[1].set_shader_parameter("hi", 0.0)
 	yd.edit(id)
@@ -384,7 +396,7 @@ func pick(id):
 	picked = id
 	for g in grp: g[1].set_shader_parameter("hi", 0.0)
 	for h in H:
-		if h.id == id and not walk: gt = Vector3(h.x, 2.5 + (h.y * 0.8 if h.y > 1.0 else 0.0), h.z); gd = {"show": 27.0, "vic": 39.0}.get(id, 34.0); gp = 0.30; gy = lerp_angle(0.0, h.a, 0.62); gt += Vector3(sin(h.a), 0, cos(h.a)) * 3.0
+		if h.id == id and not walk: gt = Vector3(h.x, 2.5 + (h.y * 0.8 if h.y > 1.0 else 0.0), h.z); gd = {"show": 52.0, "vic": 39.0}.get(id, 34.0); gp = 0.30; gy = lerp_angle(0.0, h.a, 0.62); gt += Vector3(sin(h.a), 0, cos(h.a)) * 3.0
 	if id.begins_with("lot") and not walk:
 		for l in lots: if "lot" + l.id == id: gt = Vector3(l.s * 14.0, 1.5, l.z); gd = 30.0; gp = 0.36; gy = -0.62 * l.s
 	if id == "" and not walk: _home()
@@ -397,11 +409,21 @@ func _home():   # the whole street, as far as houses stand on it
 			if hi.call(ze - 6.0, gd, gt.z) > -0.94 and hi.call(-34.0, gd, gt.z) < 0.74: break
 			if hi.call(ze - 6.0, gd, gt.z) <= -0.94: gt.z += 3.0
 			if hi.call(-34.0, gd, gt.z) >= 0.74: gd = minf(gd + 5.0, 175.0)
+func _tapcart(o, d, h) -> bool:   # a tap on the cart gets in; from the seat a tap is a place to drive to
+	if cart == null: return false
+	if not cart.on:
+		if walk and cart.position.distance_to(gt) < 14.0 and cart.hit(o, d): cart.get_in(); return true
+		return false
+	var p = o + d * ((cart.y - o.y) / d.y) if d.y < -0.03 else null; way = []; cart.stuck = 0.0
+	if h != "":
+		for q in H: if q.id == h: p = Vector3(clampf(q.door[0], -1.6, 1.6), 0, clampf(q.door[1], -20.0, ze - 26.0))
+	if p != null and Vector2(p.x - gt.x, p.z - gt.z).length() < 90.0: goal = Vector3(p.x, gt.y, p.z)
+	return true
 func _model(o, d) -> bool:   # a model under the finger: walk up to it
-	var b2 = 0.9; var g = null; face = null
+	var b2 = 1e9; var g = null; face = null   # how near the finger has to be, and how far to stand off, goes with the size of the model
 	for q in mods:
-		var p = M._v(q[1]) + Vector3(0, 0.25, 0); var k = (p - o).dot(d); var l = (o + d * k).distance_to(p)
-		if k > 0.0 and l < b2 and str(q[0]).begins_with("mod_"): b2 = l; g = p + Vector3(sin(q[2]), 0, cos(q[2])) * 1.85; face = [q[2], 0.30]
+		var p = M._v(q[1]) + Vector3(0, 0.12 * q[5], 0); var k = (p - o).dot(d); var l = (o + d * k).distance_to(p) / (0.42 * q[5]) + k * 0.02
+		if k > 0.0 and l < 1.0 + k * 0.02 and l < b2 and str(q[0]).begins_with("mod_"): b2 = l; g = p + Vector3(sin(q[2]), 0, cos(q[2])) * (0.31 * q[5] + 1.0); face = [q[2], 0.30]
 	if g != null: goal = Vector3(g.x, gt.y, g.z); way = _round(gt, goal); goal = way.pop_front() if way.size() else goal; rnd = false; gl = null
 	return g != null
 func h_up(q) -> bool: return q.y > 1.0
@@ -436,6 +458,7 @@ func _round(a: Vector3, g: Vector3) -> Array:   # a way round whatever is standi
 	while n >= 0 and n != s0: out.push_front(Vector3(lo.x + (n % w + 0.5) * C, 0, lo.y + (n / w + 0.5) * C)); n = from[n]
 	return out
 func _blocked(p: Vector3, y: float) -> bool:
+	if cart and not cart.on and cart.inside(p): return true
 	if p.x > 44 or p.x < (-61.5 if y > 0.2 else -48.4) or p.z < -56 or p.z > ze - 2.0: return true
 	for s in solb.get(floori(p.z / 12.0), []):
 		if s[0] == "c":
@@ -472,9 +495,11 @@ func _process(dt):
 	if nt != nt2: _night(move_toward(nt, nt2, dt * 0.7))
 	if not mask and mods.size() and gt.z > zt - 25.0: mask = true; M.emit("mnear", {})   # they are fetched when someone comes near
 	var k = 1.0 - exp(-dt * (14.0 if walk or not touches.is_empty() else 5.0))
+	if cart: cart.step(dt)
 	if walk:
 		var v = Vector3()
-		if M.stick.length() > 0.05: gy -= M.stick.x * dt * 1.5; v = Vector3(-sin(gy), 0, -cos(gy)) * -M.stick.y * dt * 3.6; goal = null; way = []
+		if cart and cart.on: pass
+		elif M.stick.length() > 0.05: gy -= M.stick.x * dt * 1.5; v = Vector3(-sin(gy), 0, -cos(gy)) * -M.stick.y * dt * 3.6; goal = null; way = []
 		elif goal != null:
 			var d = goal - gt; d.y = 0
 			if d.length() < gb - 0.08 or gl != goal: gb = d.length() if gl == goal else INF; gl = goal; gs = 0.0
@@ -495,9 +520,10 @@ func _process(dt):
 				var p = h.doors[i].p; var l = Vector2(gt.x - p[0], gt.z - p[2]).length()
 				if l < bd and absf(fy - p[1]) < 0.4: bd = l; nh = h.id; dk = i
 			if nh == "" and Vector2(gt.x - h.door[0], gt.z - h.door[1]).length() < 3.4: nh = h.id; dk = 0
-		var ns = 2.1
+		var ns = 9.0
 		for q in mods:   # in the showroom: the model you are standing at
-			var l = Vector2(gt.x - q[1][0], gt.z - q[1][2]); if l.length() < ns and str(q[0]).begins_with("mod_") and l.dot(Vector2(sin(gy), cos(gy))) > 0.0: ns = l.length(); nh = q[0]; dk = 0
+			var l = Vector2(gt.x - q[1][0], gt.z - q[1][2]); if l.length() < ns and l.length() < 0.31 * q[5] + 1.6 and str(q[0]).begins_with("mod_") and l.dot(Vector2(sin(gy), cos(gy))) > 0.0: ns = l.length(); nh = q[0]; dk = 0
+		if cart and cart.on and absf(cart.v) > 0.4: nh = ""; dk = 0
 		if nh != near or dk != nd: near = nh; nd = dk; M.emit("near", {"h": nh, "d": dk})
 	yaw = lerp_angle(yaw, gy, k); pitch = lerpf(pitch, gp, k); dist = lerpf(dist, gd, k); tgt = tgt.lerp(gt, k); _cam()
 	yd.lamps(); _stream(dt)
@@ -535,7 +561,7 @@ func _ground(p: Vector2):
 func _house(p: Vector2) -> String:   # which house is under the finger
 	var o = OX * cam.project_ray_origin(p); var d = OX.basis * cam.project_ray_normal(p); var best = 1e9; var r = ""
 	for h in H:
-		var c = Vector3(h.x, 0, h.z); var q = (o - c).rotated(Vector3.UP, -h.a); var e = d.rotated(Vector3.UP, -h.a); var bx = AABB(Vector3(-9, 0, -9.5), Vector3(18, 9.5 if h.id == "vic" else 7.0, 18)); if h.id == "show": bx = AABB(Vector3(-12, 0, -9), Vector3(24, 7, 14))
+		var c = Vector3(h.x, 0, h.z); var q = (o - c).rotated(Vector3.UP, -h.a); var e = d.rotated(Vector3.UP, -h.a); var bx = AABB(Vector3(-9, 0, -9.5), Vector3(18, 9.5 if h.id == "vic" else 7.0, 18)); if h.id == "show": bx = AABB(Vector3(-20.7, 0, -25), Vector3(41.4, 7, 29.2))
 		elif h.has("lot"): var q4 = h.lot.bb; bx = AABB(Vector3(q4[0], 0, q4[2]), Vector3(q4[1] - q4[0], q4[4], q4[3] - q4[2]))
 		var t = bx.intersects_ray(q, e); if t != null and t.distance_to(q) < best: best = t.distance_to(q); r = h.id
 	if r == "" and not walk:
@@ -558,7 +584,8 @@ func input(ev):
 			if not moved and not many:
 				var h = _house(ev.position); var g = _ground(ev.position)
 				var o = cam.project_ray_origin(ev.position); var d = cam.project_ray_normal(ev.position); var p = o + d * ((fy - o.y) / d.y) if d.y < -0.05 else null
-				if walk and fy > 0.1 and p != null and p.distance_to(gt) < 9.0 and absf(_floor(p, fy) - fy) < 0.05 and not _blocked(p, fy): goal = Vector3(p.x, gt.y, p.z); way = []
+				if _tapcart(o, d, h): pass
+				elif walk and fy > 0.1 and p != null and p.distance_to(gt) < 9.0 and absf(_floor(p, fy) - fy) < 0.05 and not _blocked(p, fy): goal = Vector3(p.x, gt.y, p.z); way = []
 				elif walk and g != null and Vector2(g.x - gt.x, g.z - gt.z).length() < 45.0 and h == "": goal = Vector3(g.x, gt.y, g.z); way = []
 				elif walk and h == "show" and fy > 0.1 and (_model(o, d) or gt.z > zt + 19.45): pass
 				elif walk and h != "":

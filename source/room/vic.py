@@ -51,7 +51,7 @@ def step_(b,x0,x1,zc,d,top,nxt,gy):   # one solid step: its face as far down as 
 def stair(g,q,ya,yb,room=None):   # g(room, material) gives the mesh to add to
     if q.get('flip'):   # the same stair seen in a mirror: its open side is on the left
         nm=lambda k:{'walnut':q.get('mt'),'white':q.get('wh')}.get(k) or k   # mt: the treads and rails in another material, wh: the painted parts
-        t={};c=q['x0']+q['x1'];stair(lambda r,m:t.setdefault((r,m),K.M()),dict(q,flip=0),ya,yb,room)
+        t={};c=q['x0']+q['x1'];stair(lambda r,m:t.setdefault((r,m),K.M()),dict(q,flip=0,ra=q.get('ra') and [q['ra'][0],c-q['ra'][2],c-q['ra'][1],*q['ra'][3:]]),ya,yb,room and [room[0],c-room[2],c-room[1],*room[3:]])   # the room turns with it
         for (r,mt),m in t.items():
             for k,l in m.p.items():
                 for P,F,U,C,N in l:N=K.smooth(P,F) if N is None else np.asarray(N);g(r,nm(mt)).p.setdefault(nm(k),[]).append((np.asarray(P)*[-1,1,1]+[c,0,0],np.asarray(F)[:,::-1],U,C,N*[-1,1,1]))
@@ -94,7 +94,12 @@ def stair(g,q,ya,yb,room=None):   # g(room, material) gives the mesh to add to
     top=q['well'][3];end=max(top,z0) if main else z0
     for k in range(n):
         z=zt(k);y=ya+ri*(k+1)
-        if main and y+1.0>ya+CAP+.02 and z<top:break
+        if main and y+1.0>ya+CAP+.02 and z<top:   # the last ones, where the rail has met the ceiling, go up to it
+            for j in range(k,n):
+                y=ya+ri*(j+1);h=ya+CAP+.04-y
+                if h<.12:break
+                for d in(-.07,.07):post(w,h,(x,y,zt(j)+d))
+            break
         if main:
             for d in(-.07,.07):post(w,hr-(d)*(yb-ya)/L,(x,y,z+d))
     if main:
@@ -106,9 +111,13 @@ def stair(g,q,ya,yb,room=None):   # g(room, material) gives the mesh to add to
     else:
         for a,b_ in((x0+.05,0),(x1-.05,1)):bx(of,fr,.045,.045,ln*.92,(a,(ya+yb)/2+.86,(z0+z1)/2),rx=sl,r=.015,seg=.5)
         for z in(z1-.15,(z0+z1)/2):bx(of,fr,.05,.95,.05,(x1-.05,ya+(z1-z)/L*(yb-ya)+.42,z),r=.006,seg=.5)
+        ra=q.get('ra')   # a slat on every half tread, on each side that has no wall beside it
+        for a,op in((x0+.05,not ra or x0-ra[1]>.25),(x1-.05,not ra or ra[2]-x1>.25)):
+            for k in range(n if op else 0):
+                for d in(-.25,.25):bx(of,fr,.02,.86,.02,(a,ya+ri*(k+1)+.43-d*ri*.9,zt(k)+d*td),r=.003,seg=.8)
         if q.get('rail'):   # square posts and slats round the opening above, on the sides that are not walls
-            b=g(q['b'],fr);wx0,wx1,wz0,wz1=q['well'];e=.045
-            run=([] if q.get('sides') else [(wx0-e,wz0,wx0-e,wz1+e)])+([(wx1+e,wz0,wx1+e,wz1+e)] if room[2]-wx1>.3 else [])+[(max(wx0-e,room[1]+.03),wz1+e,min(wx1+e,room[2]-.03),wz1+e)]
+            b=g(q['b'],fr);wx0,wx1,wz0,wz1=q['well'];e=.065 if q.get('under') else .045   # under: another flight stands over this opening and closes its end
+            run=([] if q.get('sides') or q.get('under') and wx0-room[1]<.3 else [(wx0-e,wz0,wx0-e,wz1+e)])+([(wx1+e,wz0,wx1+e,wz1+e)] if room[2]-wx1>.3 else [])+([] if q.get('under') else [(max(wx0-e,room[1]+.03),wz1+e,min(wx1+e,room[2]-.03),wz1+e)])
             for ax_,az,bx_,bz in run:
                 d=np.array([bx_-ax_,bz-az]);l_=np.hypot(*d);al=abs(d[0])>abs(d[1]);S=lambda w,h,t,u,y:bx(b,fr,*((w,h,t) if al else (t,h,w)),(ax_+d[0]*u,yb+y,az+d[1]*u))
                 S(l_,.045,.075,.5,.93);S(l_,.03,.05,.5,.84);S(l_,.035,.05,.5,.09);n_=max(2,int(l_/.115))

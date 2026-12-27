@@ -294,7 +294,7 @@ func _room(d):
 	white_env = e2
 	get_viewport().disable_3d = not OS.has_feature("editor")
 	var lo = PackedVector3Array(); var sz = PackedVector3Array(); var c0 = PackedVector3Array(); var la = PackedVector3Array()
-	for a in [lo, sz, c0, la]: a.resize(20)
+	for a in [lo, sz, c0, la]: a.resize(26)
 	for i in rn: lo[i] = RM[i].lo; sz[i] = RM[i].hi - RM[i].lo; c0[i] = _v(R.rooms[i].c0)
 	com = {"grid": t3, "atlas": at, "smap": svp.get_texture(), "rn": rn, "rlo": lo, "rsz": sz, "rc0": c0, "rla": la, "gdim": Vector3(g[0], g[1], g[2]), "acol": int(R.atlas[0]) / 512}
 	for k in raw.size():

@@ -1,5 +1,5 @@
 """Where each thing belongs: rooms, style, period, kind -> added to the catalogue for sorting"""
-import re
+import re,json
 from up import UP as _U
 RW=dict(Living='living|piano|sofa|couch|coffee|tv|television|mantel|hearth|media|armchair|recliner|music|ottoman|lounge|bookshelf|fireplace',Kitchen='kitchen|refrigerator|pantry|cooking|baking|breakfast|counter|freezer|sink dish|appliance|oven',Dining='dining|table wood round|china|hutch|formal|tablecloth|buffet|silverware|dessert',Bedroom='bedroom|bed|bedside|sleep|nightstand|dressing|dresser|night|makeup',Kids='kids|toy|teen|nursery|baby|school|gaming|play|stuffed',Bathroom='bathroom|bath|shower|toothbrush|beauty|vanity|towels|scent',Office='office|desk|study|work|computer|library|craft',Laundry='laundry|cleaning|cleaner|garage|ironing',Entry='entry|hallway|coat|shoes|hooks|umbrella|console|keys',Closet='closet|clothes|clothing|shoes|hat|purse|bag|hanger|jewelry',Outdoors='patio|deck|outdoor|garden|sport|yard|driveway|roof|pool')
 RG=dict(Food=['Kitchen'],Dishes=['Kitchen','Dining'],Kitchen=['Kitchen'],Bathroom=['Bathroom'],Beds=['Bedroom'],Kids=['Kids'],Plants=['Living'],Rugs=['Living','Bedroom'],Art=['Living'],**{'Wall art':['Living','Bedroom'],'Soft things':['Living','Bedroom']})
@@ -84,7 +84,7 @@ def tag(K):
         if e.get('zs') and e['g']=='Rugs' and 'runner' not in e['w']:e['w']+=' rug carpet'+(' runner' if len(e['zs'])==5 else '')
         if e['g']=='Rugs' and RGM(e['id']):e['mm']=RGM(e['id']);e['t']=RGT   # the color goes into the pattern, not into the fringe
         t=(e['n']+' '+e['w']).lower();r=[k for k,p in RW.items() if re.search(r'\b(%s)\b'%p,t)]
-        if e['g'] in('Cars','Garden','Water','Outdoor lights','Driveway','Roof','Fences','Outdoor sports','Play','Tools'):r=['Outdoors']
+        if e['g'] in('Cars','Trucks and buses','Motorcycles','Garden','Water','Outdoor lights','Driveway','Roof','Fences','Outdoor sports','Play','Tools'):r=['Outdoors']
         for q in RG.get(e['g'],[]):
             if q not in r:r.append(q)
         if e['g']=='Heating and cooling':

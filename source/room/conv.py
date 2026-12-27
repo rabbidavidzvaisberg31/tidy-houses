@@ -249,7 +249,7 @@ C+=[
 ('psuc2','Rosette succulent','plant pot small shelf','f','Plants',PF('cheiridopsis_succulent',sel=lambda n,c:n.startswith('Icosphere.004'),pot=(.055,.08,.45))),('pperi','Periwinkle','plant pot flower','f','Plants',PF('periwinkle_plant',sel=lambda n,c:n=='tree.048',pot=(.085,.14,.8))),('plntb','Planter box','plant patio garden','f','Plants',PF('planter_box_01')),('plntb2','Long planter box','plant patio garden','f','Plants',PF('planter_box_02')),('potcl','Clay planter','pot garden patio empty','f','Plants',PF('planter_pot_clay')),
 ]
 import kit2;NEWK={k[0] for k in kit2.KIT2};C+=kit2.KIT2
-import kitcar,garage;C+=kitcar.CAR+garage.GAR
+import kitcar,garage,kitveh;C+=kitcar.CAR+garage.GAR+kitveh.VEH+kitveh.HID;NEWK|={c[0] for c in kitveh.VEH+kitveh.HID}
 import kit15,kit16,kit17;C+=[] if __import__("os").environ.get("HOLD") else kit15.KIT15+kit16.KIT16+kit17.KIT17
 MOVE=dict(Food='apple lemon lime kiwi banan milk cereal cereal2 cracker pasta jarp jarc jarr cake crois',Dishes='plates bowls glass pan pot mug kettle pota board bowl',Rugs='rugw rugj rugr',Music='uke boom keybd turnt recds speak pbench');MV={i:g for g,l in MOVE.items() for i in l.split()}
 have=set();D=[]
@@ -261,7 +261,7 @@ SETS=dict(tees=(10,'T-shirt'),jeans=(4,'Pair of jeans'),sweat=(2,'Sweater'),towe
 PRE={}
 MM=dict(htee='cotton',hkid='cotton',hshirt='cotton',hdenj='denim',hknit='knit',hhood='cotton',hcard='knit',hblaz='wool',htrou='wool',hjean='denim',hshor='cotton',hskir='cotton',hsund='cotton',hgown='cotton',hbag='canvas',hgwood='oak',hgset='oak',hgvel='velvet',hgplas='plas',hgsat='cotton',dinc='gingm',dincp='linen',dincr='linen',osofa='linen',osofa3='linen',olounge='linen',ochair='linen',slounge='linen',umbp='linen',umbb='linen',adir='enamel',kgrill='enamel',surfb='enamel',cooler='enamel',cornh='enamel',grandp='enamel',babyg='enamel',piano='enamel',toypi='enamel',fan3='blade',airf='plas',lbask='plas',deterg='plas',sneak='canvas',dumbb='plas',umbst='enamel',printr='plas',spray2='plas',yogam='plas',bento='plas',lunchb='plas')
 PHL={'chan2':(0,2.4),'chan3':(0,2.6),'chanl':(0,2.2),'chanc':(0,2.0),'diya':(0,.6),'indpl':(1,2.2),'indwl':(0,.9),'indws':(0,.9),'pipel':(0,.8),'oill':(0,.35),'brlan':(0,.12),'wolan':(0,.12),'brcan':(0,.12)}
-MM.update({c[0]:'gloss' for c in kitcar.CAR})
+MM.update({c[0]:'gloss' for c in kitcar.CAR+kitveh.VEH+kitveh.HID[:1]})
 MM.update({i:'leather' for i in 'morrs morrr settl setts misdc misda frcha frcar savon cfots mbars'.split()});MM.update({i:'oak' for i in 'misbk canes'.split()});MM.update(kit2.KM21);MM.update(kit2.KM22);MM.update(kit2.KM23);MM.update(kit2.KM24);MM.update(kit2.KM25);MM.update(kit2.KM26);MM.update(kit2.KM27);MM.update(kit2.KM28);MM.update(kit2.KM29);MM.update(kit2.KM30);MM.update(kit2.KM31);MM.update(kit2.KM32);MM.update(kit2.KM33);MM.update(kit2.KM34);MM.update(kit2.KM35);MM.update(kit2.KM36);MM.update(kit2.KM37);MM.update(kit2.KM38);MM.update(kit2.KM39);MM.update(kit2.KM40);MM.update(kit2.KM41);MM.update(kit2.KM42);MM.update(kit2.KM43);MM.update(kit2.KM44);MM.update(kit2.KM45);MM.update(kit2.KM46);MM.update(kit2.KM47);MM.update(kit2.KM48)   # STYLE12: what takes the color
 def build(c):
     id,nm,wd,kind,grp,fn=c[:6];tn=c[6] if len(c)>6 else None;r=fn();parts=[];tex=0
@@ -339,7 +339,7 @@ def build(c):
     hd=json.dumps(dict(lo=[float(x) for x in lo],sp=[float(x) for x in span],parts=meta,levels=L,shw=None if W is None else [float(x) for x in W],shr=48)).encode();raw=struct.pack('<I',len(hd))+hd;raw+=b'\0'*(-len(raw)%4)+blob+sha.tobytes();open(f'raw/{id}.bin','wb').write(zlib.compress(raw,9))
     e=dict(id=id,n=nm,w=wd,k=kind,g=grp,s=[round(float(x),3) for x in span])
     if tn:e['t']=tn
-    if id.endswith('_o') or not nm:e['h']=1
+    if id.endswith('_o') or not nm or id[:3]=='gc_':e['h']=1
     if id in kit2.ZS:e['zs']=kit2.ZS[id]
     if id[:2]=='rp' and len(id)==4:e['cw']=[[*w,n_,id[:3]+k] for (k,w),n_ in zip(RCW.items(),('Ruby and gold','Ivory and sage','Emerald and gold','Midnight and copper','Rose and gray','Saffron and terracotta'))]   # the other colours of the same rug
     lm=kit2.LAMP.get(id) or PHL.get(id)
@@ -386,7 +386,7 @@ if __name__=='__main__':
     if len(sys.argv)>1 and sys.argv[1]=='join':
         old={e['id']:e for e in json.load(open('site/catalog.json'))};old.update({k:v for f in sorted(os.listdir('parts')) for k,v in json.load(open('parts/'+f)).items()});K_=[old[i] for i in _o if i in old]+[old[i] for i in sorted({q[0] for e in old.values() if e['id'] in _o for q in e.get('sp',[])})]
         for e,c in((old[c[0]],c) for c in C if c[0] in old):e.update(n=c[1],w=c[2],g=c[4]);c[0] in MM and e.update(mm=MM[c[0]])
-        K_=[e for e in K_ if e['id'][:3]!='mk_'];_i=[e['id'] for e in K_].index('booktall');K_[_i:_i]=[dict(e) for e in MK];import meta,mirrors;meta.tag(K_);mirrors.tag([e for e in K_ if e['id'][:3]!='mk_']);import re;_g=set(re.findall(r"'([^']+)'",''.join(re.findall(r'(?:YG|GR0)=\[(.*?)\]',open('web/index.html').read()))));_b={e['g'] for e in K_}-_g;assert not _b,f'categories the item list does not show: {_b}';json.dump(K_,open('site/catalog.json','w'),separators=(',',':'));print(len(K_),'in catalog; missing',[i for i in _o if i not in old]);sys.exit()
+        K_=[e for e in K_ if e['id'][:3]!='mk_'];_i=[e['id'] for e in K_].index('booktall');K_[_i:_i]=[dict(e) for e in MK];import meta,mirrors;meta.tag(K_);mirrors.tag([e for e in K_ if e['id'][:3]!='mk_']);import re;_g=set(re.findall(r"'([^']+)'",''.join(re.findall(r'(?:VG|YG|GR0)=\[(.*?)\]',open('web/index.html').read()))));_b={e['g'] for e in K_}-_g;assert not _b,f'categories the item list does not show: {_b}';json.dump(K_,open('site/catalog.json','w'),separators=(',',':'));print(len(K_),'in catalog; missing',[i for i in _o if i not in old]);sys.exit()
     L=[i for i,c in enumerate(C) if len(sys.argv)<2 or c[0] in sys.argv[1:]]
     with Pool(4) as p:R=p.map(safe,L,chunksize=1)
     R+=[(k,'') for r in R if r[0] for k in r[0].pop('_ch',[])]

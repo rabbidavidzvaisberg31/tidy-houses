@@ -17,7 +17,7 @@ PLAN=dict(H=H0,tx=.085,u0=.73,hdri='je_gray_park',style='lodge',rail='pine',grou
  out={11:(0,5),12:(1,5),13:(2,5)},bare=[],sky=[],stairs=[dict(a=2,b=6,x0=.32,x1=1.30,z0=-2.7,z1=.9,ax=1,s=-1,n=14,well=[.32,1.30,-2.7,.55],rail=1)])
 # a den dug into the hill, its stair under the one going up
 PLAN['rooms'].append(R('cellar','Downstairs den',.32,6.36,-4.16,4.16,(.44,.36,.28),-.5,-2.7,2.35))
-PLAN['stairs'].append(dict(a=14,b=2,x0=.32,x1=1.30,z0=-2.7,z1=.6,ax=1,s=-1,n=13,well=[.32,1.30,-2.7,.2]))
+PLAN['stairs'].append(dict(a=14,b=2,x0=.32,x1=1.30,z0=-2.7,z1=.6,ax=1,s=-1,n=13,well=[.32,1.30,-2.7,.2],rail=1,under=1))
 X0,X1,Z0,Z1=-6.5,6.5,-4.3,4.3;ZD=6.7;EV=5.3;SL=.55;GY=-.5;GF=GY-1.3;OV=.65;CX=-3.18;HW=3.32
 RY=EV+Z1*SL;RC=EV+HW*SL;ZA=(RY-RC)/SL;GG=HW+OV;CZ=6.70 if 0 else Z1+.95;CHZ=(-1.05,1.05)
 hy=np.hypot(1,SL)
