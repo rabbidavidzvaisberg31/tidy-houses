@@ -2,11 +2,11 @@ LICENSES.txt 48d57bd9c
 PRIVACY.txt adbf9be45
 build.js 18c076391
 cab.js cad51bbcf
-catalog.json 15240258f
+catalog.json 6b66f72ed
 engine.js 1d30aa0a9
 engine.wasm 82821da3a
 finishes.json 60225b608
-game-f4dae3ab.pck f4dae3abf
+game-6fb0feb2.pck 6fb0feb20
 h_barca.bin 0750d93c1
 h_bauh.bin dc26f9579
 h_bay_a.bin f525d93c8
@@ -4728,7 +4728,7 @@ items/swpot0_n.jpg 6b3f1f480
 items/syrup.bin 232119087
 items/tablet.bin ff4e79a71
 items/tabor.bin 7fbc3af63
-items/tankl.bin da56961bf
+items/tankl.bin bba67b9f2
 items/tapem.bin 811e26b42
 items/tapem0_d.jpg 798cddd8f
 items/tapem0_g.jpg b980d7dc5
@@ -8632,7 +8632,7 @@ thumbs/swpot.jpg c7a32a52a
 thumbs/syrup.jpg 47d1c3b13
 thumbs/tablet.jpg eb45c9763
 thumbs/tabor.jpg fa6f3e8a0
-thumbs/tankl.jpg b66aa0e6c
+thumbs/tankl.jpg de918c2f7
 thumbs/tapem.jpg 40919346e
 thumbs/tapes.jpg a7e69c152
 thumbs/tappl.jpg 3d11d219e

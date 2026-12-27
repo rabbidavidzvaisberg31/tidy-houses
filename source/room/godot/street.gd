@@ -310,10 +310,17 @@ func _hi(l):
 	for n in e.n: n.visible = false
 	for n in N: n.visible = true
 	var h = packs_at[l.id]; meshes = meshes.filter(func(k): return k[0] != h or k in e.m); yd.renew(h); M.wake = 20
-var sail = -1.0; var sails = []
+var sail = -1.0; var sails = []; var sailh = ""
 func _sail(dt):   # a new boat comes in from the sea to its berth
 	sail = minf(sail + dt / 9.0, 1.0); var k = 1.0 - sail; k = k * k * k
-	for n in things: if n.position.x < -60.0 and not n in sails: sails.append(n)   # and what stands on its decks
+	var bx = null
+	for q in H: if q.id == sailh: bx = q
+	if bx != null:   # what stands on its decks comes along; what belongs to the other boat stays where it is
+		for n in things:
+			if n.has_meta("s1"): continue
+			var l = (n.position - Vector3(bx.x, bx.y, bx.z)).rotated(Vector3.UP, -bx.a); n.set_meta("s1", true); var r = bx.lot.bb
+			if l.x > float(r[0]) - 0.7 and l.x < float(r[1]) + 0.7 and l.z > float(r[2]) - 0.7 and l.z < float(r[3]) + 0.7: sails.append(n)
+		if yd.root.has(sailh) and not yd.root[sailh] in sails: sails.append(yd.root[sailh])
 	for n in sails:
 		if not is_instance_valid(n): continue
 		if not n.has_meta("s0"): n.set_meta("s0", n.position)
@@ -396,7 +403,7 @@ func cmd(d):
 	if d.has("things"): _things(d.things)
 	if d.has("gar"): _things(d.gar, true)
 	if d.has("yards"): for h in d.yards: yd.load_rows(h, d.yards[h])
-	if d.has("grow") and str(d.grow.id)[0] == "D": sail = 0.0; sails = lotn.get(d.grow.id, {}).get("n", []); _sail(0.0)
+	if d.has("grow") and str(d.grow.id)[0] == "D": sail = 0.0; sailh = packs_at.get(d.grow.id, ""); sails = lotn.get(d.grow.id, {}).get("n", []).duplicate(); _sail(0.0)
 	elif d.has("grow"): grow = Node3D.new(); grow.set_script(load("res://grow.gd")); add_child(grow); grow.start(self, d.grow)
 	if d.has("skip") and grow: grow.t = grow.end
 	if d.has("lot"): d.lot.b = M.buf(d.lot.b); queue.append(d.lot)
