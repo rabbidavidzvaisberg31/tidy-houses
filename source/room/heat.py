@@ -18,10 +18,10 @@ SKIP=('closet','cl','closet2','closet3','gcloset','onecl','twocl','threecl','top
 YAW=[0,math.pi/2,math.pi,-math.pi/2]
 def hdr(h):b=zlib.decompress(open(f'site/{h}.bin','rb').read());n=int.from_bytes(b[:4],'little');return json.loads(b[4:4+n])
 def run(h,write):
-    f=f'site/start_{h}.json';J=json.load(open(f));J['i']=[r for r in J['i'] if r[0]<70001];I=J['i'];H=hdr(h);R=H['rooms'];uid=70000;note=[]
+    f=f'site/start_{h}.json';J=json.load(open(f));J['i']=[r for r in J['i'] if not 70000<r[0]<71001];I=J['i'];H=hdr(h);R=H['rooms'];uid=70000;note=[]
     B=[(r,box(r)) for r in I if r[1] in C]
     for k,r in enumerate(R):
-        if r.get('out') or r['id'] in SKIP:continue
+        if r.get('out') or r['id'] in SKIP or (h,r['id'])==('castle','cellar'):continue   # wine likes the cold
         lo,hi=r['lo'],r['hi'];w,d=hi[0]-lo[0],hi[2]-lo[2];area=w*d
         inr=[(a,b) for a,b in B if lo[0]-.3<=a[3][0]<=hi[0]+.3 and lo[2]-.3<=a[3][2]<=hi[2]+.3 and lo[1]-.2<=a[3][1]<=hi[1]+.3]
         if any(C[a[1]]['g']=='Heating and cooling' and a[1] not in NOT for a,b in inr) and area<45:continue

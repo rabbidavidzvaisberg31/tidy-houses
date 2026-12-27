@@ -1,4 +1,4 @@
-"""A New Orleans shotgun house of 1895: one room wide, every door in a line from the street to the garden, a deep front porch under a gable with cut-wood brackets. Our own design in the manner of the time."""
+"""A New Orleans cottage of 1895: one room wide, every door in a line from the street to the garden, a deep front porch under a gable with cut-wood brackets. Our own design in the manner of the time."""
 import numpy as np,make as K,vic
 from math import pi
 from ext import *

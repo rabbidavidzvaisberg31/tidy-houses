@@ -1,4 +1,4 @@
-"""Furnishes the 1895 New Orleans shotgun house -> site/start_shot.json (things then settle onto whatever is under them)"""
+"""Furnishes the 1895 New Orleans cottage -> site/start_shot.json (things then settle onto whatever is under them)"""
 import json,math,shot
 L=[];S={}
 def a(id,x,z,y=0,yaw=0,t=None,wl=-1,p=0):

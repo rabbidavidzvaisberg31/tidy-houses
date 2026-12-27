@@ -66,6 +66,10 @@ for _k,_v in dict(Classic='s_danc s_garf s_teddy s_chr1 s_chr2 s_chr3 radc radcs
 PE['Antique']+=' s_kylx s_guan s_budd s_jug s_colo s_chr1 s_chr2 s_chr3 s_mask s_garf kachl pbell regvi '+' '.join('a_'+x for x in'wave pitcher remb harvest horses delaw andes rocky venice moon toledo iris8 fbat pupils emmav bubble merien marco'.split())
 PE['Early 1900s']+=' radc radcs radcl kfan dfanb s_teddy s_danc s_wrig boilr a_mada a_lion'
 for _h,_s in dict(vic='Victorian',craft='Craftsman',villa='Mediterranean',beach='Modern',ranch='Desert modern',tiny='Cottage',church='Gothic',lodge='Rustic lodge',school='Schoolhouse',factory='Industrial',barca='Art Nouveau',deco='Art Deco',greek='Federal',glas='Glasgow Style',pomo='Postmodern',shot='New Orleans',prair='Prairie',kyoto='Kyoto',vien='Secession',brown='Eastlake',riad='Moroccan',cargo='Upcycled',tudor='Tudor',treeh='Treehouse',seven='Seventies',castle='Castle',paris='Paris',lhouse='Lighthouse').items():ST[_s]+=' mod_'+_h
+RGT='#ffffff #8e2a2e #b5583a #b98a35 #d8c9a6 #7f8f62 #2f6148 #2f7077 #2b3f66 #7d9bb5 #6a3b5e #b9848a #7a5a44 #3f4247'.split()
+_M=json.load(open('site/mats.json'))
+def RGM(i):
+    k='pic_'+(i if 'pic_'+i in _M else i[:-1]);return k if _M.get(k,{}).get('rg') else None
 def tag(K):
     st={i:[] for i in(e['id'] for e in K)};pe={}
     for k,l in ST.items():
@@ -78,6 +82,7 @@ def tag(K):
         if 'refrigerator' in e['w'] and 'fridge' not in e['w']:e['w']+=' fridge'
         if e['g']=='Food' and 'food' not in e['w']:e['w']+=' food'
         if e.get('zs') and e['g']=='Rugs' and 'runner' not in e['w']:e['w']+=' rug carpet'+(' runner' if len(e['zs'])==5 else '')
+        if e['g']=='Rugs' and RGM(e['id']):e['mm']=RGM(e['id']);e['t']=RGT   # the color goes into the pattern, not into the fringe
         t=(e['n']+' '+e['w']).lower();r=[k for k,p in RW.items() if re.search(r'\b(%s)\b'%p,t)]
         if e['g'] in('Cars','Garden','Water','Outdoor lights','Driveway','Roof','Fences','Outdoor sports','Play','Tools'):r=['Outdoors']
         for q in RG.get(e['g'],[]):

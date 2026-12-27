@@ -1,5 +1,5 @@
 shader_type spatial; render_mode unshaded, cull_back, ambient_light_disabled;
-global uniform float d_lit;
+global uniform float d_ze; global uniform float d_lit;
 #include "wx.gdshaderinc"
 global uniform vec3 d_sun; global uniform vec3 d_amb; global uniform vec3 d_sky; global uniform vec3 d_hz; global uniform vec3 d_out;
 // kind: 0 flat faces with a light patch, 1 corners, 2 leaves, 3 ground, 4 lit from inside, 5 sign
@@ -35,7 +35,7 @@ void fragment(){
 	if(nt>0.0){ vec3 k=vec3(0.30,0.42,0.80)*0.15*l.g+vec3(0.55,0.68,1.0)*0.20*l.r+vec3(0.35,0.35,0.42)*0.03*l.b+lamps(wp,kind==2?normalize(n+v*0.6):n)*(0.35+0.65*sqrt(max(l.g+l.b*0.5,0.0)))*1.9; k+=room*vec3(1.0,0.86,0.66)*(0.55+0.45*n.y*n.y); if(kind==4) k+=d_lit*vec3(1.0,0.84,0.62)*1.5; e=mix(e,k,nt); }
 	vec3 c=a*e*ex; vec3 h=normalize(v+sun); if(kind<2) c+=vec3(1.0,0.92,0.8)*pow(max(dot(n,h),0.0),40.0)*0.10*l.r*d_sun;
 	c+=d_lit*em*vec3(1.0,0.74,0.42)*2.6*nt; c*=1.0+hi*0.35;
-	float fz=max(smoothstep(46.0,59.0,wp.x),max(smoothstep(-52.0,-65.0,wp.z),smoothstep(126.0,144.0,wp.z))); vec3 d=normalize(wp-CAMERA_POSITION_WORLD);
+	float fz=max(smoothstep(46.0,59.0,wp.x),max(smoothstep(-52.0,-65.0,wp.z),smoothstep(d_ze-18.0,d_ze+1.0,wp.z))); vec3 d=normalize(wp-CAMERA_POSITION_WORLD);
 	if(sp>0.0){ vec3 r=reflect(-v,vec3(0.0,1.0,0.0)); c=mix(c,mix(skyc(vec3(r.x,max(r.y,0.42),r.z)),vec3(0.02,0.03,0.06),nt),sp*(0.03+0.6*pow(1.0-max(v.y,0.0),5.0))); }
 	if(kind==3&&gk!=3&&fz>0.0){ vec3 s=skyc(normalize(vec3(d.x,min(d.y,-0.02),d.z))); s=mix(s,mix(vec3(0.165,0.285,0.052),vec3(0.78,0.82,0.88)*1.05,d_wx.x*0.92)*d_sky,smoothstep(0.003,0.03,-d.y))+d_hz*exp(-abs(d.y)*6.0); s=mix(s,vec3(0.020,0.028,0.058),nt); c=mix(c,s,fz); }
 	if(d_wx.w>0.0) c=wmist(c,length(wp-CAMERA_POSITION_WORLD),d_sky,nt); ALBEDO=tone(c);

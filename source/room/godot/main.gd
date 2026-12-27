@@ -109,9 +109,9 @@ func _js(args):
 					PEGS[c.id] = [q, -9.0]; RAILS.append(c.id)
 				if c.has("mi"): MIRRORS[c.id] = Vector3(c.mi[0], c.mi[1], c.mi[2])
 		"room": _room(d)
-		"street": strt = Node3D.new(); strt.set_script(load("res://street.gd")); add_child(strt); strt.build(self, buf(d.b), d.look, d.get("from"), "", _lots(d))
+		"street": strt = Node3D.new(); strt.set_script(load("res://street.gd")); add_child(strt); strt.build(self, buf(d.b), d.look, d.get("from"), "", _lots(d), int(d.get("n", 3)))
 		"hood":
-			if d.has("b"): hood = Node3D.new(); hood.set_script(load("res://street.gd")); add_child(hood); hood.build(self, buf(d.b), d.look, null, d.h, _lots(d))
+			if d.has("b"): hood = Node3D.new(); hood.set_script(load("res://street.gd")); add_child(hood); hood.build(self, buf(d.b), d.look, null, d.h, _lots(d), int(d.get("n", 3)))
 			elif hood: hood.cmd(d)
 		"st": if strt: strt.cmd(d)
 		"weather":
@@ -201,8 +201,14 @@ func _mat(name: String, tint, on = false):
 			if d.has("t"):
 				var t = tex[d.t]; e.td = t.d; e.tex = true; e.pic = d.has("pic")
 				if t.has("n"): e.tn = t.n
+			if d.has("rg"): _rug(e, d, tint, tc)
 			_sp(m, e)
 	mcache[key] = m; return m
+static func _rug(e, d, tint, c):   # a patterned rug: the picked color takes the place of the main one in its pattern, everything else stays
+	e.rec = false; e.col = Vector3(d.c[0], d.c[1], d.c[2])
+	if tint == null or str(tint) == "#ffffff": return
+	var l = pow(0.4122214708 * c.r + 0.5363325363 * c.g + 0.0514459929 * c.b, 1.0 / 3.0); var m = pow(0.2119034982 * c.r + 0.6806995451 * c.g + 0.1073969566 * c.b, 1.0 / 3.0); var s = pow(0.0883024619 * c.r + 0.2817188376 * c.g + 0.6299787005 * c.b, 1.0 / 3.0)
+	e.rgs = Vector3(d.rg[0], d.rg[1], d.rg[2]); e.rgt = Vector3(0.2104542553 * l + 0.7936177850 * m - 0.0040720468 * s, 1.9779984951 * l - 2.4285922050 * m + 0.4505937099 * s, 0.0259040371 * l + 0.7827717662 * m - 0.8086757660 * s)
 func _arr(P, N, I, U = null, C = null):
 	var a = []; a.resize(Mesh.ARRAY_MAX); a[Mesh.ARRAY_VERTEX] = P; a[Mesh.ARRAY_NORMAL] = N; a[Mesh.ARRAY_INDEX] = I
 	if U != null: a[Mesh.ARRAY_TEX_UV] = U
@@ -1138,7 +1144,7 @@ func _outside(on):   # the whole house from the street, roof and all
 		yaw = gy; pitch = gp; dist = gd; tgt = gt
 	else: vm = "orbit"; _frame(cur); yaw = gy; pitch = gp; dist = gd; tgt = gt
 	seen_key = null; sm_dirty = 3; wake = 30; emit("mode", {"m": vm})
-func _lots(d): return d.get("lots", []).map(func(l): return {"id": l.id, "z": l.z, "b": buf(l.b)})
+func _lots(d): return d.get("lots", []).map(func(l): return {"id": l.id, "z": l.z, "b": buf(l.b), "far": l.get("far", false)})
 func hood_up():   # the painted backdrop makes way for the real street
 	sky.visible = false; cam.far = 400; seen_key = null; _shell_look(); _light()
 func _paint_ext(ry):

@@ -1,4 +1,4 @@
-"""For the New Orleans shotgun house of 1895, own designs: pressed tin, beadboard, magnolia paper, old heart pine, a standing-seam tin roof, two rugs -> site/mats, finishes.json"""
+"""For the New Orleans cottage of 1895, own designs: pressed tin, beadboard, magnolia paper, old heart pine, a standing-seam tin roof, two rugs -> site/mats, finishes.json"""
 src=open('mats4.py').read().split('n=8;f=(y*n)%1')[0].replace("NEW=['clap','fscale','shakes','rslate','rtile','wdamask','wvine','wregal','stucco']","NEW=['tinp','beadb','wmagn','hpine','tinrf']");exec(src);g=np.random.RandomState(95)
 from PIL import Image,ImageDraw
 _m=open('mats12.py').read();exec("pi=np.pi;"+_m.split("pi=np.pi;")[1].split("# ---------- laurel stripes")[0]);R=np.random.RandomState(12);exec('def picz'+_m.split('def picz')[1].split('# ---------- rugs')[0])

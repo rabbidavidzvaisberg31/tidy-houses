@@ -2,7 +2,8 @@ shader_type spatial; render_mode unshaded, cull_front, ambient_light_disabled, d
 #include "wx.gdshaderinc"
 global uniform vec3 d_sky; global uniform vec3 d_hz; global uniform vec3 d_out;
 uniform sampler2D t : filter_linear, repeat_enable; uniform float u0; uniform float nt=0.0; float h1(vec3 p){ p=fract(p*0.3183099+0.1); p*=17.0; return fract(p.x*p.y*p.z*(p.x+p.y+p.z)); } varying vec3 w;
-float coast(float z){ float q=max(0.0,max(-60.0-z,z-142.0)); return (1.0-exp(-q/30.0))*(8.0*sin(q*0.027)+3.2*sin(q*0.081+0.6)+1.1*sin(q*0.23)); }
+global uniform float d_ze; uniform float zo=0.0;
+float coast(float z){ float q=max(0.0,max(-60.0-z,z-d_ze-zo)); return (1.0-exp(-q/30.0))*(8.0*sin(q*0.027)+3.2*sin(q*0.081+0.6)+1.1*sin(q*0.23)); }
 float h2(vec2 p){ p=fract(p*vec2(123.34,456.21)); p+=dot(p,p+45.32); return fract(p.x*p.y); }
 float ns(vec2 p){ vec2 i=floor(p),f=fract(p); f=f*f*(3.0-2.0*f); return mix(mix(h2(i),h2(i+vec2(1,0)),f.x),mix(h2(i+vec2(0,1)),h2(i+vec2(1,1)),f.x),f.y); }
 vec3 land(vec2 g,float k){   // meadow and woods beyond the lawns, seen from above

@@ -41,7 +41,7 @@ LOTS=dict(
   low=[(-1.8,-.80,5.95,6.42,-.45,7.),(.80,1.8,5.95,6.42,-.45,7.),(1.87,2.11,-8.45,-6.1,0,.6),(6.76,7.0,-8.45,-6.1,0,.6),(-1.38,-1.26,7.03,7.15,0,2.4),(1.26,1.38,7.03,7.15,0,2.4)],
   path=[(0,8.1),(0,6.9)],back=[(4.2,-9.9),(4.2,-8.4),(4.2,-6.4)],wstep=[(-1.6,1.6,7.7,8.5),(2.9,5.5,-9.4,-8.6)],edge=[(-9.05,9.05,-6.15,6.15),(-1.8,1.8,6.1,7.8),(1.8,7.05,-8.65,-6.1)],
   lamps=[(-1.02,6.7,2.0,.6),(1.02,6.7,2.0,.6),(4.2,-6.5,2.4,.6)],park=[('car_classic',11.1,.6,'#5f7f78',pi*0,.0)],court=(-6.4,6.8,-14.6,-9.9)),
- shot=dict(n='New Orleans shotgun house',D=19.0,gy=.75,dx=7.2,px=-1.85,front=(-1.85,9.55),drive=(1.2,1.4),ground='lawn',yard='shot',lab=7.2,letter='mterra',
+ shot=dict(n='New Orleans cottage',D=19.0,gy=.75,dx=7.2,px=-1.85,front=(-1.85,9.55),drive=(1.2,1.4),ground='lawn',yard='shot',lab=7.2,letter='mterra',
   body=[(-2.82,2.82,-8.22,6.62)],flat=[(-2.82,2.82,6.5,8.55),(-2.82,2.82,-10.25,-8.1)],step=[(-2.5,-1.2,8.5,9.42,-.02,-.75),(-2.45,-.5,-11.12,-10.2,-.75,-.02)],
   low=[(-1.12,2.74,8.26,8.46,0,1.),(2.5,2.74,6.6,8.4,0,1.),(-2.74,-2.5,6.6,8.4,0,1.),(-.4,2.66,-10.18,-9.98,0,1.),(2.5,2.74,-10.1,-8.2,0,1.),(-2.74,-2.5,-10.1,-8.2,0,1.),(-2.70,-2.52,8.5,9.6,-.75,.4),(-1.20,-1.04,8.5,9.6,-.75,.4)],
   path=[(-1.85,8.9),(-1.85,7.2)],back=[(-1.8,-11.8),(-1.8,-10.4),(-1.8,-8.8)],wstep=[(-2.6,-1.1,8.5,9.6),(-2.6,-.4,-11.3,-10.2)],edge=[(-2.86,2.86,-10.3,8.6)],
@@ -124,7 +124,7 @@ LOTS=dict(
   path=[(0,7.9),(0,6.8)],back=[],wstep=[(-1.6,1.6,7.5,8.3)],edge=[(-9.3,9.3,-6.6,6.6),(-1.8,1.8,6.5,7.6)],
   lamps=[(-1.62,6.6,2.0,.6),(1.62,6.6,2.0,.6)],park=[('car_sedan',11.2,.6,'#8a3f3a',pi*0,.0)],court=(-6.4,6.4,-13.6,-8.4)))
 Q=LOTS[LOT];OFF=DRV-Q['dx'];Z0_=SIDE*OFF   # the lot runs along the road; the house's own x runs the same way on the right and the other way on the left
-H=dict({LOT:(SIDE*Q['D'],Z0_,-SIDE*90,Q['n'])});GY[LOT]=Q['gy'];FRONT[LOT]=Q['front'];HALF=13.4;IN,BK=6.83,35.4
+H=dict({LOT:(SIDE*Q['D'],Z0_,-SIDE*90,Q['n'])});GY[LOT]=Q['gy'];FRONT[LOT]=Q['front'];HALF=13.32;IN,BK=6.83,35.4
 LOTI=dict(yard=[-HALF-OFF+.4,HALF-OFF-.4,Q['D']-BK+.4,Q['D']-IN],fence=[-HALF-OFF+.8,HALF-OFF-.8,Q['D']-BK+.8,Q['D']-IN-.5,Q['px'],Q['dx'],2.0],bb=[*Q['bb'],Q['lab']] if 'bb' in Q else [min(e_[0] for e_ in Q['edge']),max(e_[1] for e_ in Q['edge']),min(e_[2] for e_ in Q['edge']),max(e_[3] for e_ in Q['edge']),Q['lab']]);at(LOT);d=pickle.load(open(S+f'ext_{LOT}.pkl','rb'))
 for p in d['planes']:plane(*p[:9],step=.07)
 for mt,P,N,F,C_ in d['trim']:

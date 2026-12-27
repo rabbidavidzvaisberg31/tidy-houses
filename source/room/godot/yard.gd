@@ -197,6 +197,9 @@ func edit(id):
 	if id == "": return
 	if not tri.has(id): tri[id] = S.meshes.filter(func(q): return q[0] == id).map(func(q): return q[2].generate_triangle_mesh())
 	if gtri.is_empty(): gtri = S.meshes.filter(func(q): return q[0] == "" and q[1] in ["lawn", "sand", "walk", "drive", "bed", "road", "desert", "meadow", "alpine", "gravel"]).map(func(q): return q[2].generate_triangle_mesh())
+func renew(k):   # the full house has taken the place of the light one
+	tri.erase(k); _holes()
+	if h == k: tri[k] = S.meshes.filter(func(q): return q[0] == k).map(func(q): return q[2].generate_triangle_mesh())
 func _hit(o, d, skip = [], what = "ghi", f = null):   # nearest thing along a ray, in the house's own frame
 	var best = 400.0; var res = null; var R = root[h].global_transform; var inv = R.affine_inverse()
 	for part in [["g", gtri], ["h", tri[h]]]:

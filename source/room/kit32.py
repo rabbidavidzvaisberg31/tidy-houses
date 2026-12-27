@@ -1,4 +1,4 @@
-"""Made for the New Orleans shotgun house of 1895 (runs in kit2's namespace, after kit31): cypress, iron scrolls, painted porch chairs, gas lamps, and a whole street band. All our own drawing."""
+"""Made for the New Orleans cottage of 1895 (runs in kit2's namespace, after kit31): cypress, iron scrolls, painted porch chairs, gas lamps, and a whole street band. All our own drawing."""
 CY2=(.78,.55,.34);CYD=(.50,.32,.19);IR2=(.055,.056,.06);BR2=(.93,.74,.36);CP2=(.72,.40,.24);SV2=(.86,.87,.89);WH2=(.96,.95,.91);IV2=(.95,.91,.80)
 PT2=['#5f9a98','#f2efe6','#c9713f','#e0b04a','#8a3b3a','#3f5a4a','#e6a9a4','#5a7fa8','#3a3a3a'];FB2=['#8a3b3a','#3f6a62','#c99a45','#6a4a72','#dccfb6','#4a6688','#b9694f'];WD2=['#ffffff','#c98f60','#8a5a3c','#4a352a','#e9e4d8','#7fa39a']
 def bx2(m,mat,w,h,d,x,y,z,C=(1,1,1),r=.004,**k):BW(m,mat,w,h,d,(x,y+h/2,z),C,r=r,uvrot=h>max(w,d) if mat=='oak' else False,**k)   # y is the under side

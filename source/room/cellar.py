@@ -29,12 +29,12 @@ def lodge(o):
     o.c('lo_la2',(3.55,-2.05),(4.75,-2.05),(3.5,2.2),(1.2,2.6));o.f('cellar',['widep',None],['cedar',None],['paint','#8a9a86']);o.S['cellar.3']=['fstone','#b3a895']
 def school(o):
     a,on=o.a,o.on
-    a('gm_mat',2.95,.55,t='#2f5f9e');a('pingp',4.55,-3.15,yaw=W);a('hoopw',6.5,.55,1.62,E,wl=3);a('gm_foos',-.55,-1.35,yaw=W);a('sc_lkr',-.90,2.18,yaw=D);a('sc_lkr',.05,2.18,yaw=D);a('gm_dumb',5.20,2.05,yaw=D) if 0 else None;a('gm_bnch',2.30,-3.90,yaw=0) if 0 else a('gm_bnch',-.62,-4.15);a('gm_dumb',1.55,-4.73);a('sc_bnc',2.25,2.02,yaw=D);b=a('sc_cub',6.27,2.15 if 0 else -1.05,yaw=E)
+    a('gm_mat',2.95,.55,t='#2f5f9e');a('pingp',4.55,-3.15,yaw=W);a('hoopw',6.5,.55,1.62,E,wl=3);a('gm_foos',-.55,-1.35,yaw=W);a('sc_lkr',-.90,2.18,yaw=D);a('sc_lkr',.05,2.18,yaw=D);a('gm_dumb',5.20,2.05,yaw=D) if 0 else None;a('gm_bnch',2.30,-3.90,yaw=0) if 0 else a('gm_bnch',-.50,-4.15);a('gm_dumb',1.55,-4.73);a('sc_bnc',2.25,2.02,yaw=D);b=a('sc_cub',6.27,2.15 if 0 else -1.05,yaw=E)
     a('bball2',5.35,1.75);a('bball2',5.75,1.40);a('ball',5.45,1.15);a('yogam',4.65,2.10,yaw=8);a('sc_br2',2.60,2.4,1.45,D,wl=2) if 0 else None;a('sc_clk',4.55,-5.0,1.75,N,wl=0);a('sc_wmp',-1.38,.55,1.35,W,wl=1);a('gm_tmil',3.05,-3.75) if 0 else None
     o.c('sc_flu',(3.0,-3.0),(5.4,-3.0),(4.6,.4),(2.6,.4),(-.5,-3.2),(-.4,.8));o.f('cellar',['w_floor0',None],['panel','#f1eee4'],['paint','#f0ead8'])
 def church(o):
     a,on=o.a,o.on
-    a('tvw',-2.55,-6.2,1.22,N,wl=0);a('go_sbd',-2.55,-5.92) if 0 else a('go_cof',-2.55,-4.35);a('go_sof',-2.55,-2.85,yaw=D);a('go_arm',-3.80,-3.90,yaw=115);a('beanb',-1.30,-4.45,yaw=-125,t='#7a4a93');a('gm_popc',-.75,-5.90,t='#3a3d42');a('gm_wine',.95,-6.02);t=a('rtab2',1.05,-4.25);a('go_din',.35,-4.25,yaw=W);a('go_din',1.75,-4.25,yaw=E);on(t,0,.746,0,'chess')
+    a('tvw',-2.55,-6.2,1.22,N,wl=0);a('go_sbd',-2.55,-5.92) if 0 else a('go_cof',-2.55,-4.35);a('go_sof',-2.55,-2.85,yaw=D);a('go_arm',-3.72,-3.90,yaw=115);a('beanb',-1.30,-4.45,yaw=-125,t='#7a4a93');a('gm_popc',-.75,-5.84,t='#3a3d42');a('gm_wine',.95,-6.02);t=a('rtab2',1.05,-4.25);a('go_din',.35,-4.25,yaw=W);a('go_din',1.75,-4.25,yaw=E);on(t,0,.746,0,'chess')
     a('gm_cask',2.45,-5.72);a('no_drm',-3.35,-1.75,yaw=D+25);a('go_sid',-1.25,-2.95);a('go_shl',.10,-1.34,yaw=D);a('go_bel',1.55,-1.65);a('go_can',.0,-1.0) if 0 else None;a('go_scn',-4.2,-5.1,1.62,W,wl=1,lit=1);a('go_scn',-4.2,-2.6,1.62,W,wl=1,lit=1);a('go_tap',-1.75,-1.12,1.25,D,wl=2)
     o.c('lf_cei' if 0 else 'cs_cei' if 0 else 'tu_cei',(-2.5,-3.8),(.8,-4.6),(1.4,-2.3));o.f('cellar',['flagt',None],['limest','#e8dfcc'],['ashlar','#d9cdb4'])
 HS=dict(castle=castle,tudor=tudor,lodge=lodge,school=school,church=church)
@@ -44,4 +44,4 @@ if __name__=='__main__':
     for h in [x for x in A if x in HS] or HS:
         L,S=rows(h);miss={r[1] for r in L}-CT;print(h,len(L),'missing:',miss,{v[0] for v in S.values()}-set(MT)-{'paint'})
         if '--write' in A and not miss:
-            f=f'site/start_{h}.json';J=json.load(open(f));J['i']=[r for r in J['i'] if not 71000<r[0]<72000]+L;J['s'].update(S);json.dump(J,open(f,'w'),separators=(',',':'))
+            f=f'site/start_{h}.json';J=json.load(open(f));J['i']=[r for r in J['i'] if not 71000<r[0]<71900]+L;J['s'].update(S);json.dump(J,open(f,'w'),separators=(',',':'))

@@ -5,8 +5,11 @@ what stands on the street is in street_base.py, what comes with a showroom house
 import numpy as np,json,struct,zlib,pickle,cv2,sys; from math import pi,sin,cos,exp; from embreex import rtcore_scene as rs; from embreex.mesh_construction import TriangleMesh; from multiprocessing import Pool
 from shapely.geometry import Point,LineString,Polygon,box; from shapely.ops import unary_union; from shapely import constrained_delaunay_triangles as cdt
 S='/tmp/claude-0/s/865137171667/scratchpad/'; rnd=np.random.default_rng(5); FAST='--fast' in sys.argv;LOT=sys.argv[sys.argv.index('--lot')+1] if '--lot' in sys.argv else '';SIDE=-1 if '--right' not in sys.argv else 1
-SH=54.   # how much farther the crossroad and the showroom stand since the street was made longer
-LOTZ=(40.05,67.95,96.0);DRV,PTH=8.57,2.07   # empty lots on either side; where the drive and the front path of a lot meet the road, from its middle
+# the street is baked in one go with three stretches, then cut into pieces the game lays end to end: the turning circle with its four houses, two different stretches with two lots each, and the crossroad with the showroom
+PIT=28.;ZB=26.05   # length of a stretch; where the first begins
+SH=54.;ZT=ZB+3*PIT;ZE=146.   # how much farther the crossroad stands than it first did; where the last piece begins; where the straight shore ends
+OUT=sys.argv[sys.argv.index('--out')+1] if '--out' in sys.argv else 'site/'
+LOTZ=tuple(ZB+PIT*(i+.5) for i in range(3));DRV,PTH=8.57,2.07   # empty lots on either side; where the drive and the front path of a lot meet the road, from its middle
 SUN=np.array([.24,.70,.67]);SUN/=np.linalg.norm(SUN)
 CZ=-17.;RR=9.6;RW=3.8   # the turning circle and half the road
 # where each house stands: x, z, which way it faces, name, how far its floor is above the ground
@@ -30,11 +33,12 @@ def rect(key,o,u,v,sw,sh,nn,holes=(),**k):   # a wall with openings
             if any(h[0]<a<h[1] and h[2]<b<h[3] for h in holes):continue
             n=len(P);P+=[o+u*x+v*y for x,y in((us[i],vs[j]),(us[i+1],vs[j]),(us[i+1],vs[j+1]),(us[i],vs[j+1]))];F+=[[n,n+1,n+2],[n,n+2,n+3]]
     plane(key,P,F,o,u,v,sw,sh,nn,**k)
-VT={}   # everything else: light kept at each corner
+PV={};VT={}   # everything else: light kept at each corner
+PZ=[None]   # set while something belongs together: where it stands along the street
 def verts(mat,P,N,F,key='',tint=None,local=True,h=None):
     P=np.asarray(P,float);N=np.asarray(N,float);F=np.asarray(F)
     if local:P=P@cur[1].T+cur[2];N=N@cur[1].T
-    VT.setdefault((cur[0] if h is None else h,key,mat),[]).append((P,N,F,np.full(len(P),.5) if tint is None else np.broadcast_to(np.asarray(tint,float),len(P))))
+    VT.setdefault((cur[0] if h is None else h,key,mat),[]).append((P,N,F,np.full(len(P),.5) if tint is None else np.broadcast_to(np.asarray(tint,float),len(P))));PV.setdefault((cur[0] if h is None else h,key,mat),[]).append(float(P[:,2].min()+P[:,2].max())/2 if PZ[0] is None else PZ[0])
 CB=np.array([[-1,-1,1],[1,-1,1],[1,1,1],[-1,1,1]],float)*.5
 def B(mat,w,h,d,c,ry=0,key='',div=1,**k):   # a box, long sides split so the light can change along them
     P=[];N=[];F=[];s=np.array([w,h,d],float)
@@ -60,11 +64,11 @@ def leaves(mat,c,r,n,size,tint=(.2,.8),up=.35,h=None,flat=0.):   # a ball of lea
         ax=d[i]+rnd.normal(size=3)*.75;ax/=np.linalg.norm(ax);u=np.cross(ax,rnd.normal(size=3));u/=np.linalg.norm(u);v=np.cross(ax,u);s=size*rnd.uniform(.75,1.25);b=len(P);P+=[C[i]-u*s-v*s,C[i]+u*s-v*s,C[i]+u*s+v*s,C[i]-u*s+v*s];nn=d[i]/r*r.mean()+np.array([0,up,0]);nn/=np.linalg.norm(nn);N+=[nn]*4;F+=[[b,b+1,b+2],[b,b+2,b+3]];T+=[rnd.uniform(*tint)]*4
     verts(mat,P,N,F,'',T,False,h if h is not None else '')
 def tree(x,z,hh=7.,kind='leafA',s=1.):
-    y=hh*.36;w=rnd.uniform(-.25,.25,2);cyl('bark',[(x,-.1,z,.2*s),(x+w[0]*.4,y*.5,z+w[1]*.4,.15*s),(x+w[0],y,z+w[1],.13*s),(x+w[0]*1.5,hh*.72,z+w[1]*1.5,.05*s)],9,local=False,h='')
+    PZ[0]=z;y=hh*.36;w=rnd.uniform(-.25,.25,2);cyl('bark',[(x,-.1,z,.2*s),(x+w[0]*.4,y*.5,z+w[1]*.4,.15*s),(x+w[0],y,z+w[1],.13*s),(x+w[0]*1.5,hh*.72,z+w[1]*1.5,.05*s)],9,local=False,h='')
     for k in range(5):a=k*2*pi/5+rnd.uniform(0,.6);l=hh*.24;cyl('bark',[(x+w[0],y*rnd.uniform(.85,1.1),z+w[1],.08*s),(x+w[0]+cos(a)*l*.6,y+l*.6,z+w[1]+sin(a)*l*.6,.05*s),(x+w[0]+cos(a)*l,y+l*1.15,z+w[1]+sin(a)*l,.02*s)],6,local=False,h='')
     R=hh*.30;leaves(kind,(x+w[0],hh*.70,z+w[1]),(R,R*.95,R),250,.40*s)
     for k in range(6):a=k*2*pi/6+rnd.uniform(0,.7);q=rnd.uniform(.55,.75);leaves(kind,(x+w[0]+cos(a)*R*q,hh*rnd.uniform(.52,.74),z+w[1]+sin(a)*R*q),(R*.52,R*.44,R*.52),95,.34*s)
-    SOL.append(['c',x,z,.35])
+    SOL.append(['c',x,z,.35]);PZ[0]=None
 SOL=[];LAB={};DOOR={}
 # ---------- the houses
 GL=[];TX=[]
@@ -94,8 +98,9 @@ def garage(d,w,a,b,lo,hi,z):   # behind a garage door: the room itself, for when
     frame(w,a,b,lo,hi,z,.14);x0,x1,z0,z1,y,H_=next(q for q in d['rooms'] if q[0]=='garage')[2:8];t=y+H_
     rect('garage.0',(x0,t,z0),(1,0,0),(0,-1,0),x1-x0,H_,(0,0,1));rect('garage.1',(x0,t,z0),(0,0,1),(0,-1,0),z1-z0,H_,(1,0,0));rect('garage.3',(x1,t,z0),(0,0,1),(0,-1,0),z1-z0,H_,(-1,0,0));rect('garage.2',(x0,t,z1),(1,0,0),(0,-1,0),x1-x0,H_,(0,0,-1),[(a-x0,b-x0,t-hi,H_+.1)])
     rect('garage.5',(x0,y,z0),(1,0,0),(0,0,1),x1-x0,z1-z0+.08,(0,1,0));rect('garage.4',(x0,t,z0),(1,0,0),(0,0,1),x1-x0,z1-z0,(0,-1,0));leaf(3,-.75,.1,y,y+2.12,x0+.11,'white')
+CUT=[] if LOT else [-500.,ZB,ZB+PIT,ZB+2*PIT,ZT,700.]
 def flat(mat,g,y,sides=None):
-    for t in cdt(g).geoms:
+    for t in (cdt(g).geoms if LOT else [t for a,b in zip(CUT[:-1],CUT[1:]) for q in [g.intersection(box(-300,a,300,b))] for p_ in (q.geoms if hasattr(q,'geoms') else [q]) if p_.geom_type=='Polygon' and p_.area>1e-6 for t in cdt(p_).geoms]):
         c=np.array(t.exterior.coords)[:3]
         d,e=c[1]-c[0],c[2]-c[0]
         if d[0]*e[1]-d[1]*e[0]>0:c=c[::-1]   # facing up
@@ -103,7 +108,7 @@ def flat(mat,g,y,sides=None):
     if sides:
         for r in [q for pg in(g.geoms if hasattr(g,'geoms') else [g]) for q in(pg.exterior,*pg.interiors)]:
             c=np.array(r.coords)
-            for a,b in zip(c[:-1],c[1:]):
+            for a,b in [(a+(b-a)*u,a+(b-a)*v) for a,b in zip(c[:-1],c[1:]) for T_ in [sorted({0.,1.,*[(z-a[1])/(b[1]-a[1]) for z in CUT if min(a[1],b[1])<z<max(a[1],b[1])]})] for u,v in zip(T_[:-1],T_[1:])]:
                 d=b-a;l=np.linalg.norm(d)
                 if l<1e-6:continue
                 m=(a+b)/2;n=np.array([d[1],-d[0]])/l;n=n if not g.contains(Point(m+n*.02)) else -n;P=np.array([[a[0],y-sides,a[1]],[b[0],y-sides,b[1]],[b[0],y,b[1]],[a[0],y,a[1]]]);nn=[n[0],0,n[1]];F=[[0,1,2],[0,2,3]]
@@ -120,9 +125,9 @@ def frond(p,a,l,dr):   # one arching palm leaf with drooping leaflets
             e=c+sd*q*w*.86+T_*w*.55-np.array([0,w*.42,0]);k=len(P);up=np.cross(T_,sd);up*=np.sign(up[1]) or 1;up=up+sd*q*.35;P+=[c-T_*b_,c+T_*b_,e];N+=[up]*3;F+=[[k,k+1,k+2],[k,k+2,k+1]]
     return P,N,F
 def palm(x,z,hh,lean=(0,0),y=0.):
-    t=np.linspace(0,1,10);cyl('palmt',[(x+lean[0]*s*s,y-.1+hh*s,z+lean[1]*s*s,.17-.07*s+.05*(s<.05)+.012*(i%2)) for i,s in enumerate(t)],9,local=False,h='');top=(x+lean[0],y+hh-.1,z+lean[1]);P=[];N=[];F=[]
+    PZ[0]=z;t=np.linspace(0,1,10);cyl('palmt',[(x+lean[0]*s*s,y-.1+hh*s,z+lean[1]*s*s,.17-.07*s+.05*(s<.05)+.012*(i%2)) for i,s in enumerate(t)],9,local=False,h='');top=(x+lean[0],y+hh-.1,z+lean[1]);P=[];N=[];F=[]
     for k in range(21):p,n,f=frond(top,k*2.39996,rnd.uniform(2.1,2.7)*(hh/6.5)**.4,.30+.55*(k/21));F+=[[i+len(P) for i in q] for q in f];P+=p;N+=n
-    verts('palmf',P,N,F,'',None,False,'');SOL.append(['c',x,z,.28])
+    verts('palmf',P,N,F,'',None,False,'');SOL.append(['c',x,z,.28]);PZ[0]=None
 def tuft(x,z,y,s=1.):   # beach grass
     P=[];N=[];F=[]
     for i in range(16):a=rnd.uniform(0,2*pi);h_=rnd.uniform(.35,.75)*s;o=np.array([x+cos(a)*.10*s,y-.03,z+sin(a)*.10*s]);sd=np.array([-sin(a),0,cos(a)])*.012;tp=o+np.array([cos(a)*h_*.55,h_,sin(a)*h_*.55]);k=len(P);P+=[o-sd,o+sd,tp];N+=[[cos(a)*.5,.8,sin(a)*.5]]*3;F+=[[k,k+1,k+2],[k,k+2,k+1]]
@@ -193,64 +198,74 @@ def run(O,N):
     with Pool(3) as p:return np.concatenate(p.map(light,ch))
 def fold(P,F):return P
 if __name__=='__main__':
-    # pack the light patches
-    AW=2048;o=sorted(range(len(PLN)),key=lambda i:-PLN[i]['hh']);x=y=rh=0
-    for i in o:
-        q=PLN[i];w,h=q['w']+2,q['hh']+2
-        if x+w>AW:x=0;y+=rh;rh=0
-        q['ax'],q['ay']=x+1,y+1;x+=w;rh=max(rh,h)
-    AH=y+rh;at_=np.zeros((AH,AW,3));O=[];N=[];cnt=[]
-    for q in PLN:
-        X,Y=np.meshgrid(np.linspace(0,1,q['w']),np.linspace(0,1,q['hh']));O.append(q['o']+q['u']*(np.clip(X.ravel(),.004,.996)*q['sw'])[:,None]+q['v']*(np.clip(Y.ravel(),.004,.996)*q['sh'])[:,None]);N.append(np.tile(q['n'],(len(O[-1]),1)));cnt.append(len(O[-1]))
-    gs=.30 if FAST else .15;gw,gh=int((GR[2]-GR[0])/gs),int((GR[3]-GR[1])/gs);X,Y=np.meshgrid(GR[0]+(np.arange(gw)+.5)*gs,GR[1]+(np.arange(gh)+.5)*gs);GO=np.c_[X.ravel(),np.full(gw*gh,.15),Y.ravel()];GN=np.tile([0,1.,0],(len(GO),1))
+    AW=2048;gs=.28 if FAST else .14;gw,gh=round((GR[2]-GR[0])/gs),round((GR[3]-GR[1])/gs);O=[];N=[];cnt=[]
+    for q in PLN:   # the light patches
+        q['w']=max(3,q['w']);X,Y=np.meshgrid(np.linspace(0,1,q['w']),np.linspace(0,1,q['hh']));O.append(q['o']+q['u']*(np.clip(X.ravel(),.004,.996)*q['sw'])[:,None]+q['v']*(np.clip(Y.ravel(),.004,.996)*q['sh'])[:,None]);N.append(np.tile(q['n'],(len(O[-1]),1)));cnt.append(len(O[-1]))
+    X,Y=np.meshgrid(GR[0]+(np.arange(gw)+.5)*gs,GR[1]+(np.arange(gh)+.5)*gs);GO=np.c_[X.ravel(),np.full(gw*gh,.15),Y.ravel()];GN=np.tile([0,1.,0],(len(GO),1))
     if HILL:Y_=HILL(X,Y);GO[:,1]=Y_.ravel()+.12;GN=np.stack([-np.gradient(Y_,gs,axis=1),np.ones_like(Y_),-np.gradient(Y_,gs,axis=0)],-1).reshape(-1,3);GN/=np.linalg.norm(GN,axis=1,keepdims=True)
     for k in VT:
         if not k[2].startswith('leaf') and k[2] not in('sign','pane','clearp'):VT[k]=[split(*x) for x in VT[k]]
-    keys=list(VT);VV=[];VN=[];VO=[]
-    for k in keys:VO+=[p[0] if k[2].startswith('leaf') or k[2]=='granr' else pull(p[0],p[2],p[1]) for p in VT[k]]
-    for k in keys:VV.append(np.concatenate([p[0] for p in VT[k]]));VN.append(np.concatenate([p[1] for p in VT[k]]))
-    nz=[len(v) for v in VV];print('patches',sum(cnt),'atlas',AW,AH,'ground',gw,gh,'corners',sum(nz))
+    keys=list(VT);VO=[p[0] if k[2].startswith('leaf') or k[2]=='granr' else pull(p[0],p[2],p[1]) for k in keys for p in VT[k]];VN=[p[1] for k in keys for p in VT[k]];print('patches',sum(cnt),'ground',gw,gh,'corners',sum(map(len,VO)))
     L=run(np.concatenate(O+[GO]+VO),np.concatenate(N+[GN]+VN));i=0
-    for q,n in zip(PLN,cnt):
-        a=L[i:i+n].reshape(q['hh'],q['w'],3);i+=n;a=cv2.GaussianBlur(np.pad(a,((1,1),(1,1),(0,0)),'edge'),(3,3),.7);at_[q['ay']-1:q['ay']+q['hh']+1,q['ax']-1:q['ax']+q['w']+1]=a
-    gl=cv2.GaussianBlur(L[i:i+gw*gh].reshape(gh,gw,3),(3,3),.7);i+=gw*gh;blob=[];off=0;gm=np.zeros((gh,gw),'u1');gm[:]=255;px=lambda c:np.stack([(np.asarray(c)[:,0]-GR[0])/gs,(np.asarray(c)[:,1]-GR[1])/gs],1).round().astype('i4')
+    for q,n in zip(PLN,cnt):q['L']=cv2.GaussianBlur(np.pad(L[i:i+n].reshape(q['hh'],q['w'],3),((1,1),(1,1),(0,0)),'edge'),(3,3),.7);i+=n
+    GL_=cv2.GaussianBlur(L[i:i+gw*gh].reshape(gh,gw,3),(3,3),.7);i+=gw*gh;PL={}
+    for k in keys:
+        PL[k]=[]
+        for p in VT[k]:PL[k].append(L[i:i+len(p[0])]);i+=len(p[0])
+    gm=np.full((gh,gw),255,'u1');px=lambda c:np.stack([(np.asarray(c)[:,0]-GR[0])/gs,(np.asarray(c)[:,1]-GR[1])/gs],1).round().astype('i4')
     for q in NOG.geoms if hasattr(NOG,'geoms') else [NOG]:cv2.fillPoly(gm,[px(q.exterior.coords)],0);[cv2.fillPoly(gm,[px(k.coords)],255) for k in q.interiors]
-    hd=dict(groups=[],houses=[],sol=SOL,lamps=LAMPS+[[*spot(h,x_,z_,y_),w_,0] for h,L_ in (LAMPH if LOT else dict(beach=[(-4.6,6.6,2.7,.8),(0,-6.4,2.7,.8)],vic=[(1.2,6.2,2.5,.75),(0,-6.0,2.6,.7)],craft=[(-1.4,6.4,2.4,.75),(-.6,-6.0,2.5,.7)],villa=[(.7,4.6,2.8,.8),(0,-7.0,2.6,.8)])).items() for x_,z_,y_,w_ in L_],floor=FLR,ground=[*GR],sun=SUN.tolist())
-    def put(a):
-        global off;b=a.tobytes();b+=b'\0'*(-len(b)%4);blob.append(b);r=off;off+=len(b);return r
+    LAMPS+=[[*spot(h,x_,z_,y_),w_,0] for h,L_ in (LAMPH if LOT else dict(beach=[(-4.6,6.6,2.7,.8),(0,-6.4,2.7,.8)],vic=[(1.2,6.2,2.5,.75),(0,-6.0,2.6,.7)],craft=[(-1.4,6.4,2.4,.75),(-.6,-6.0,2.5,.7)],villa=[(.7,4.6,2.8,.8),(0,-7.0,2.6,.8)])).items() for x_,z_,y_,w_ in L_]
     q8=lambda a:np.clip(np.sqrt(np.clip(a,0,1))*255+.5,0,255).astype('u1')
-    hd['gs']=gs;hd['gmask']=[gw,gh,put(gm)];hd['atlas']=[AW,AH,put(q8(at_))];hd['glight']=[gw,gh,put(q8(gl))]
-    def group(h,key,mat,kind,P,N,F,X,C):   # X: texture spots in metres then light spots; C: light and tint at the corners
-        F=np.asarray(F)[:,::-1]   # the engine winds the other way
-        lo=P.min(0);sp=np.maximum(P.max(0)-lo,1e-4);n=len(P);e=dict(h=h,k=key,m=mat,t=kind,n=n,i=F.size,lo=lo.round(5).tolist(),sp=sp.round(5).tolist(),P=put(((P-lo)/sp*65535+.5).astype('<u2')),N=put(np.clip(N*127,-127,127).round().astype('i1')),I=put(F.astype('<u4').ravel()))
-        if X is not None:e['X']=put(X.astype('<f4'))
-        if C is not None:e['C']=put(C)
-        hd['groups'].append(e)
-    by={}
-    for q in PLN:by.setdefault((q['h'],q['key']),[]).append(q)
-    for (h,k),Q in by.items():
-        P=[];N=[];F=[];X=[];b=0
-        for q in Q:
-            d=q['P']-q['o'];a,c=d@q['u'],d@q['v'];P.append(q['P']);N.append(np.tile(q['n'],(len(a),1)));F.append(q['F']+b);b+=len(a);X.append(np.c_[a,c,(q['ax']+.5+np.clip(a/q['sw'],0,1)*(q['w']-1))/AW,(q['ay']+.5+np.clip(c/q['sh'],0,1)*(q['hh']-1))/AH])
-        group(h,k,'','plane',*map(np.concatenate,(P,N,F,X)),None)
-    for m,T_ in FLT.items():P=np.concatenate(T_);group('','',m,'ground',P,np.tile([0,1.,0],(len(P),1)),np.arange(len(P)).reshape(-1,3),None,None)
-    for m,L_ in SOIL.items():
-        for P,N,F in L_:group('','',m,'ground',P,N,F,None,None)
-    for k,P,N in zip(keys,VV,VN):
-        l=L[i:i+len(P)];i+=len(P);F=[];b=0;t=np.concatenate([p[3] for p in VT[k]])
-        for p in VT[k]:F.append(p[2]+b);b+=len(p[0])
-        F=np.concatenate(F);X=None
-        if k[2].startswith('leaf'):X=np.tile(np.array([[0,0,0,0],[1,0,0,0],[1,1,0,0],[0,1,0,0]],float),(len(P)//4,1))
-        if k[2]=='sign':X=np.array([[0,1,0,0],[1,1,0,0],[1,0,0,0],[0,0,0,0]],float)
-        C=np.c_[q8(l),(np.clip(t,0,1)*255).astype('u1')]
-        if X is None:   # corners that are the same become one
-            K_=np.c_[(P*2000).round(),(N*100).round(),C//6];_,ix,inv=np.unique(K_,axis=0,return_index=True,return_inverse=True);P,N,C=P[ix],N[ix],C[ix];F=inv.ravel()[F]
-        group(*k,'leaf' if X is not None and k[2]!='sign' else 'corner',P,N,F,X,C)
     def pk(id,h,x,z,t,turn=0,y=.05):p=spot(h,x,z);return [id,[p[0],round(y+.03 if y>.05 else y,3),p[2]],round(float(H[h][2]*pi/180+turn),4),t]
-    if not LOT:hd['models']=MODELS
-    if LOT:hd['park']=[pk(*q[:5],y=q[5]) for q in PARKED]
-    else:hd['park']=[[*pk('car_suv','craft',5.5,11.9,'#33533f',y=.35),round(float(np.arctan2(.7,4.6)),4)],pk('car_classic','vic',-8.75,4.4,'#a3211f'),pk('car_hatch','beach',-10.35,6.2,'#6fa3b5'),pk('car_sedan','villa',-8.85,5.0,'#f3f2ee'),['car_pickup',[2.72,.03,30.5],round(pi,4),'#1f3f73'],['car_minivan',[-2.72,.03,14.5],0,'#8d9196']]
-    for h in H:hd['houses'].append(dict(id=h,n=H[h][3],x=H[h][0],z=H[h][1],a=H[h][2]*pi/180,door=DOOR[h],y=GY[h],path=PATH[h],back=BACK.get(h,[]),doors=DRS[h],lab=LAB[h],out=OUTR.get(h,[]),**(dict(lot=LOTI) if LOT else {})))
-    if HILL:hd['hill']=[round(float(min(SIDE*HU[0],SIDE*HU[::2][-1])),3),round(float(min(SIDE*HV[0],SIDE*HV[::2][-1])),3),.5,len(HU[::2]),len(HV[::2]),[int(round(v*100)) for v in hh[::2,::2][::SIDE,::SIDE].ravel()]]
-    if not LOT:hd['lots']=[dict(id=f"{'LR'[s_>0]}{i+1}",s=s_,z=z_) for i,z_ in enumerate(LOTZ) for s_ in(-1,1)]
-    j=json.dumps(hd,separators=(',',':')).encode();j+=b' '*(-len(j)%4);z=zlib.compress(struct.pack('<I',len(j))+j+b''.join(blob),9);open(f"site/h_lot_{LOT}_{'LR'[SIDE>0]}.bin" if LOT else 'site/h_street.bin','wb').write(z);print('groups',len(hd['groups']),'corners',sum(g['n'] for g in hd['groups']),'faces',sum(g['i'] for g in hd['groups'])//3,'size',len(z));import far;far.run(f"site/h_lot_{LOT}_{'LR'[SIDE>0]}.bin" if LOT else 'site/h_street.bin')
+    PARK=[pk(*q[:5],y=q[5]) for q in PARKED] if LOT else [[*pk('car_suv','craft',5.5,11.9,'#33533f',y=.35),round(float(np.arctan2(.7,4.6)),4)],pk('car_classic','vic',-8.75,4.4,'#a3211f'),pk('car_hatch','beach',-10.35,6.2,'#6fa3b5'),pk('car_sedan','villa',-8.85,5.0,'#f3f2ee'),['car_minivan',[-2.72,.03,14.5],0,'#8d9196']]
+    HD=[dict(id=h,n=H[h][3],x=H[h][0],z=H[h][1],a=H[h][2]*pi/180,door=DOOR[h],y=GY[h],path=PATH[h],back=BACK.get(h,[]),doors=DRS[h],lab=LAB[h],out=OUTR.get(h,[]),**(dict(lot=LOTI) if LOT else {})) for h in H]
+    def save(f,za,zb,z0):   # everything between za and zb, counted from z0
+        inn=lambda z:za<=z<zb;j0=max(0,round((za-GR[1])/gs)) if za>-400 else 0;j1=min(gh,round((zb-GR[1])/gs)) if zb<600 else gh;blob=[];off=0;at3=lambda q:[q[0],q[1],round(q[2]-z0,3)]
+        def put(a):
+            nonlocal off;b=a.tobytes();b+=b'\0'*(-len(b)%4);blob.append(b);r=off;off+=len(b);return r
+        def mv(h):h=dict(h);h['z']-=z0;h['door']=[h['door'][0],h['door'][1]-z0];h['lab']=at3(h['lab']);h['path']=[at3(q) for q in h['path']];h['back']=[at3(q) for q in h['back']];h['doors']=[dict(q,p=at3(q['p'])) for q in h['doors']];return h
+        hd=dict(groups=[],houses=[mv(h) for h in HD if inn(h['z'])],sol=[[s[0],s[1],s[2]-z0,*s[3:]] for s in SOL if inn(s[2])],lamps=[[q[0],q[1],q[2]-z0,*q[3:]] for q in LAMPS if inn(q[2])],floor=[[q[0],q[1]-z0,*q[2:]] for q in FLR if inn(q[1])],ground=[GR[0],GR[1]+j0*gs-z0,GR[2],GR[1]+j1*gs-z0],sun=SUN.tolist(),gs=gs)
+        Q0=[q for q in PLN if inn(H[q['h']][1])];x=y=rh=0
+        for q in sorted(Q0,key=lambda q:-q['hh']):
+            w,h=q['w']+2,q['hh']+2
+            if x+w>AW:x=0;y+=rh;rh=0
+            q['ax'],q['ay']=x+1,y+1;x+=w;rh=max(rh,h)
+        AH=y+rh;at_=np.zeros((max(AH,1),AW if AH else 1,3))
+        for q in Q0:at_[q['ay']-1:q['ay']+q['hh']+1,q['ax']-1:q['ax']+q['w']+1]=q['L']
+        hd['gmask']=[gw,j1-j0,put(gm[j0:j1])];hd['atlas']=[at_.shape[1],at_.shape[0],put(q8(at_))];hd['glight']=[gw,j1-j0,put(q8(GL_[j0:j1]))]
+        def group(h,key,mat,kind,P,N,F,X,C):   # X: texture spots in metres then light spots; C: light and tint at the corners
+            P=np.asarray(P,float)-[0,0,z0];F=np.asarray(F)[:,::-1]   # the engine winds the other way
+            lo=P.min(0);sp=np.maximum(P.max(0)-lo,1e-4);n=len(P);e=dict(h=h,k=key,m=mat,t=kind,n=n,i=F.size,lo=lo.round(5).tolist(),sp=sp.round(5).tolist(),P=put(((P-lo)/sp*65535+.5).astype('<u2')),N=put(np.clip(N*127,-127,127).round().astype('i1')),I=put(F.astype('<u4').ravel()))
+            if X is not None:e['X']=put(X.astype('<f4'))
+            if C is not None:e['C']=put(C)
+            hd['groups'].append(e)
+        by={}
+        for q in Q0:by.setdefault((q['h'],q['key']),[]).append(q)
+        for (h,k),Q in by.items():
+            P=[];N=[];F=[];X=[];b=0
+            for q in Q:
+                d=q['P']-q['o'];a,c=d@q['u'],d@q['v'];P.append(q['P']);N.append(np.tile(q['n'],(len(a),1)));F.append(q['F']+b);b+=len(a);X.append(np.c_[a,c,(q['ax']+.5+np.clip(a/q['sw'],0,1)*(q['w']-1))/AW,(q['ay']+.5+np.clip(c/q['sh'],0,1)*(q['hh']-1))/AH])
+            group(h,k,'','plane',*map(np.concatenate,(P,N,F,X)),None)
+        for m,T_ in FLT.items():
+            T_=[t for t in T_ if inn((t[:,2].min()+t[:,2].max())/2)]
+            if T_:P=np.concatenate(T_);group('','',m,'ground',P,np.tile([0,1.,0],(len(P),1)),np.arange(len(P)).reshape(-1,3),None,None)
+        for m,L_ in SOIL.items():
+            for P,N,F in L_:group('','',m,'ground',P,N,F,None,None)
+        for k in keys:
+            I=[i for i,z in enumerate(PV[k]) if inn(z)]
+            if not I:continue
+            A=[VT[k][i] for i in I];P,N,t=(np.concatenate([p[j] for p in A]) for j in(0,1,3));l=np.concatenate([PL[k][i] for i in I]);F=[];b=0;X=None
+            for p in A:F.append(p[2]+b);b+=len(p[0])
+            F=np.concatenate(F)
+            if k[2].startswith('leaf'):X=np.tile(np.array([[0,0,0,0],[1,0,0,0],[1,1,0,0],[0,1,0,0]],float),(len(P)//4,1))
+            if k[2]=='sign':X=np.array([[0,1,0,0],[1,1,0,0],[1,0,0,0],[0,0,0,0]],float)
+            C=np.c_[q8(l),(np.clip(t,0,1)*255).astype('u1')]
+            if X is None:   # corners that are the same become one
+                K_=np.c_[(P*2000).round(),(N*100).round(),C//6];_,ix,inv=np.unique(K_,axis=0,return_index=True,return_inverse=True);P,N,C=P[ix],N[ix],C[ix];F=inv.ravel()[F]
+            group(*(k if LOT or k[0][:3]!='lot' else (k[0][:4],*k[1:])),'leaf' if X is not None and k[2]!='sign' else 'corner',P,N,F,X,C)
+        hd['park']=[[q[0],at3(q[1]),*q[2:]] for q in PARK if inn(q[1][2])]
+        if not LOT:hd['models']=[[q[0],at3(q[1]),*q[2:]] for q in MODELS if inn(q[1][2])];hd.update(bay=[ZB,PIT],end=ZE-ZT) if za<-400 else 0
+        if HILL:hd['hill']=[round(float(min(SIDE*HU[0],SIDE*HU[::2][-1])),3),round(float(min(SIDE*HV[0],SIDE*HV[::2][-1])),3),.5,len(HU[::2]),len(HV[::2]),[int(round(v*100)) for v in hh[::2,::2][::SIDE,::SIDE].ravel()]]
+        j=json.dumps(hd,separators=(',',':')).encode();j+=b' '*(-len(j)%4);z=zlib.compress(struct.pack('<I',len(j))+j+b''.join(blob),9);open(f,'wb').write(z);print(f,'groups',len(hd['groups']),'corners',sum(g['n'] for g in hd['groups']),'faces',sum(g['i'] for g in hd['groups'])//3,'size',len(z));import far;far.run(f)
+    if LOT:save(f"{OUT}h_lot_{LOT}_{'LR'[SIDE>0]}.bin",-500,700,0)
+    else:save(OUT+'h_street.bin',-500,ZB,0);save(OUT+'h_bay_a.bin',ZB,ZB+PIT,ZB+PIT/2);save(OUT+'h_bay_b.bin',ZB+PIT,ZB+2*PIT,ZB+PIT*1.5);save(OUT+'h_tail.bin',ZT,700,ZT)

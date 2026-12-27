@@ -72,7 +72,7 @@ for x in np.linspace(-8,8,5):B('lampg',.9,.05,.9,(x,HT-.06,-2.5))
 # ---------- ground
 cur[:]=['',np.eye(3),np.zeros(3)];C=Point(0,CZ).buffer(RR,64);road=unary_union([box(-RW,CZ,RW,65+SH),box(-27,60.5+SH,70,67.5+SH),C])   # the street, and the road it meets at the far end with the showroom across it
 island=Point(0,CZ).buffer(3.1,48);road=road.buffer(2.5).buffer(-2.5,quad_segs=16)
-curb=road.buffer(.22).difference(road);walkp=road.buffer(3.0).difference(road.buffer(1.45)).intersection(box(-60,-60,60,88+SH));pads=[];drives=[]
+curb=road.buffer(.22).difference(road);walkp=road.buffer(3.0).difference(road.buffer(1.45)).intersection(box(-60,-60,60,ZE));pads=[];drives=[]
 for h in H:
     at(h);x,z=FRONT[h];p=loc((x,0,z));n=np.array([p[0],p[2]]);f=loc((x,0,z+60));L=LineString([n,(f[0],f[2])]);hit=L.intersection(road.buffer(2.2));e=np.array(min(hit.coords,key=lambda c:np.hypot(*(np.array(c)-n))) if hit.geom_type=='LineString' else (n[0],n[1]));wd=1.0 if h=='beach' else 3.2 if h=='show' else .8
     pads.append(LineString([n-(e-n)/np.linalg.norm(e-n)*.7,e]).buffer(wd,cap_style=2));DOOR[h]=[float(p[0]),float(p[2])];y=dict(beach=5.6,vic=13.6,villa=9.6,craft=7.6,show=7.6)[h];c=loc((0,0,0 if h!='show' else 0));LAB[h]=[float(c[0]),y+GY[h],float(c[2])]
@@ -80,12 +80,12 @@ for dh,dx,dz0,dw in(('craft',6.7,14.15,2.5),('vic',-8.75,-1.5,1.6),('beach',-10.
   at(dh);a=loc((dx,0,dz0));b=loc((dx,0,45));L=LineString([(a[0],a[2]),(b[0],b[2])]);e=L.difference(road);e=list(e.geoms)[0] if e.geom_type!='LineString' else e;drives.append(LineString([e.coords[0],np.array(e.coords[-1])+(np.array(e.coords[-1])-np.array(e.coords[0]))*.02]).buffer(dw,cap_style=2))
 for s_ in(-1,1):   # every empty lot has its driveway cut through the curb already
     for z_ in LOTZ:zd=z_+s_*DRV;drives.append(box(min(s_*(RW-.0),s_*(RW+3.05)),zd-1.7,max(s_*(RW-.0),s_*(RW+3.05)),zd+1.7))
-cur[:]=['',np.eye(3),np.zeros(3)];curb=curb.difference(unary_union(drives));GR=(-62.,-66.,62.,92.+SH)
-gx=lambda z:-37.4+.9*sin(z*.13)+.5*sin(z*.31+1);gz=lambda x:-.045*max(0.,-40-x);coast=lambda z:(lambda t:(1-exp(-t/30))*(8*sin(t*.027)+3.2*sin(t*.081+.6)+1.1*sin(t*.23)))(max(0.,-60-z,z-88-SH))   # where the lawn ends and the sand begins; how the sand falls away to the water
+cur[:]=['',np.eye(3),np.zeros(3)];curb=curb.difference(unary_union(drives));GR=(-62.02,ZB-.14*658,62.02,ZT+.14*286)
+gx=lambda z:-37.4+.9*sin((z-ZB)*2*pi/PIT)+.4*sin((z-ZB)*4*pi/PIT+1);gz=lambda x:-.045*max(0.,-40-x);coast=lambda z:(lambda t:(1-exp(-t/30))*(8*sin(t*.027)+3.2*sin(t*.081+.6)+1.1*sin(t*.23)))(max(0.,-60-z,z-ZE))   # where the lawn ends and the sand begins; how the sand falls away to the water
 PIER=(-62.,-34.6,5.4,1.0,.30)   # the boardwalk from the beach house: from, to, middle, half width, height
 cur[:]=['',np.eye(3),np.zeros(3)]
 def sand():
-    zs=np.r_[np.linspace(-420,-260,12)[:-1],np.linspace(-260,-66,90)[:-1],np.linspace(-66,92+SH,160),np.linspace(92+SH,290,70)[1:],np.linspace(290,440,12)[1:]];L=[]
+    zs=np.r_[np.linspace(-420,-260,12)[:-1],np.linspace(-260,-66,90)[:-1],np.linspace(-66,ZB,50),*[np.linspace(ZB+i*PIT,ZB+(i+1)*PIT,25)[1:] for i in range(3)],np.linspace(ZT,ZE,26)[1:],np.linspace(ZE,290,70)[1:],np.linspace(290,440,12)[1:]];L=[]
     f=lambda s,z:[gx(z)+(.4 if GR[1]<=z<=GR[3] else 0),-40.,-43.,-46.,-50.,-70.][s]
     for a,b in zip(zs[:-1],zs[1:]):
         for s in range(5):
@@ -103,9 +103,9 @@ flat('drive',unary_union(drives),.05);flat('curb',island.difference(island.buffe
 # ---------- trees and planting
 tree(0,CZ,9.5,'leafA',1.35);SOL[-1][3]=3.2
 [leaves('leafF',(cos(a)*2.1,.28,CZ+sin(a)*2.1),(.42,.26,.42),30,.13,h='') for a in np.arange(0,2*pi,.44)]
-yard=[(-8.4,-1.5,6.6,'leafP'),(9.2,-1.6,6.8,'leafP'),*[(q*9.4,z,7.2,k) for z,k in((26.2,'leafP'),(54,'leafA'),(82,'leafP'),(110,'leafA')) for q in(-1,1)],(-3.5,-47,8.2,'leafA'),(6,-50,8.6,'leafB'),(-14.5,-39,7.4,'leafA'),(14.5,-39,7.2,'leafA'),(-18,-52,9,'leafA'),(18,-53,9.4,'leafA')]
+yard=[(-8.4,-1.5,6.6,'leafP'),(9.2,-1.6,6.8,'leafP'),*[(q*9.4,z,7.2,k) for z,k in((ZB+.4,'leafP'),(ZB+PIT+.4,'leafA'),(ZB+2*PIT+.4,'leafP'),(ZT+.4,'leafA')) for q in(-1,1)],(-3.5,-47,8.2,'leafA'),(6,-50,8.6,'leafB'),(-14.5,-39,7.4,'leafA'),(14.5,-39,7.2,'leafA'),(-18,-52,9,'leafA'),(18,-53,9.4,'leafA')]
 for x,z,hh,l in((-37.6,27,6.2,(-.9,.3)),(-38.6,18.5,7.2,(-1.3,-.2)),(-37.2,-3.2,6.6,(-1.0,.5)),(-39.4,-9.5,7.6,(-1.5,.4)),(-39.0,-37,7.0,(-1.2,-.4)),(-37.4,40,6.8,(-1.0,.2)),(-38.8,52,7.4,(-1.4,-.2)),(-37.6,63,6.4,(-1.0,.4)),(-39.6,77,7.2,(-1.5,.2)),(-38.0,88,6.6,(-1.1,-.3)),(-38.6,101,7.5,(-1.3,.3)),(-37.8,118,6.6,(-1.0,0)),(-39.2,131,7.2,(-1.5,.2)),(-41.0,-44,6.4,(-1.4,.3)),(-33.0,1.2,5.6,(.5,-.4)),(-40.6,33.5,6.6,(-1.6,0))):palm(x,z,hh,l,gz(x))
-for z in np.arange(-62,88+SH,1.15):
+for z in np.arange(-62,ZE,1.15):
     x=gx(z)-rnd.uniform(-.2,2.2)
     if rnd.random()<.62 and not(3.6<z<7.2):tuft(x,z,gz(x),rnd.uniform(.7,1.25))
 cur[:]=['',np.eye(3),np.zeros(3)]
@@ -129,7 +129,7 @@ for h in('beach','vic','craft','villa'):   # low plants all round, clear of step
 bed('vic',2.2,6.4,6.0) if 0 else 0;bed('vic',-6.3,-3.2,9.2);bed('craft',-7.0,-3.2,9.2);bed('villa',-6.6,-3.6,8.3);bed('villa',3.6,6.8,8.4);bed('beach',5.4,9.0,7.9);bed('show',-10.5,-4.2,6.2,.8,('leafB',));bed('show',4.4,10.8,6.2,.8,('leafB',))
 cur[:]=['',np.eye(3),np.zeros(3)]
 LAMPS=[]
-for x,z in((-7.4,70.2+SH),(7.4,70.2+SH),(5.9,111.5),(-5.9,97),(5.9,82),(-5.9,68),(5.9,54),(-5.9,40),(5.9,26.8),(-5.9,5),(6.9,-3.6),(-11.6,-26.5),(11.6,-26.5)):   # street lamps
+for x,z in((-7.4,70.2+SH),(7.4,70.2+SH),(5.9,ZT+1.45),(-5.9,ZT-14),(5.9,ZB+2*PIT+.8),(-5.9,ZB+PIT+14),(5.9,ZB+PIT+.8),(-5.9,ZB+14),(5.9,ZB+.8),(-5.9,5),(6.9,-3.6),(-11.6,-26.5),(11.6,-26.5)):   # street lamps
     LAMPS.append([x,3.56,z,1.5,1]);    cyl('black',[(x,0,z,.11),(x,.5,z,.10),(x,.55,z,.055),(x,3.3,z,.045)],10,local=False,h='');B('black',.34,.04,.34,(x,3.34,z));B('lampg',.24,.40,.24,(x,3.56,z));B('black',.40,.06,.40,(x,3.79,z));B('black',.2,.10,.2,(x,3.87,z));SOL.append(['c',x,z,.2])
 for h,m in(('beach','black'),('vic','mred'),('villa','mterra'),('craft','mgreen')):   # letter boxes by the walk
     at(h);x,z=FRONT[h];p=loc((x+1.7,0,z));f=loc((x+1.7,0,z+60));n=np.array([p[0],p[2]]);L=LineString([n,(f[0],f[2])]).intersection(road.buffer(1.1));c=np.array(L.coords[0]) if L.geom_type=='LineString' else np.array(L.geoms[0].coords[0]);a=H[h][2]*pi/180;cur[:]=['',np.eye(3),np.zeros(3)];B('white',.09,1.05,.09,(c[0],.52,c[1]),ry=a);B(m,.22,.24,.48,(c[0],1.16,c[1]),ry=a);SOL.append(['c',float(c[0]),float(c[1]),.2])

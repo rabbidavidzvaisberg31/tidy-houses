@@ -41,5 +41,34 @@ def run(f):
         if C is not None:e['C']=put(C[keep])
         hd['groups'].append(e)
     j=json.dumps(hd,separators=(',',':')).encode();j+=b' '*(-len(j)%4);z=zlib.compress(struct.pack('<I',len(j))+j+b''.join(out),9);open(f,'wb').write(z);print(f.split('/')[-1],'ktris',[round(x/1e3) for x in t],'MB',round(len(z)/1e6,2))
+def lo(f):   # h_lot_x_L.bin -> h_far_x_L.bin: the same house as seen from down the street, with few triangles and small light pictures
+    import cv2
+    b=zlib.decompress(open(f,'rb').read());n=struct.unpack('<I',b[:4])[0];h=json.loads(b[4:4+n]);o0=4+n;out=[];pos=0;t=0
+    def put(x):
+        nonlocal pos
+        x=x if isinstance(x,bytes) else np.ascontiguousarray(x).tobytes();x+=b'\0'*(-len(x)%4);p=pos;out.append(x);pos+=len(x);return p
+    raw=lambda o,c,ty:np.frombuffer(b,ty,c,o0+o);hd={k:v for k,v in h.items() if k!='groups'};hd['groups']=[]
+    for k,d in(('atlas',4),('glight',3)):
+        w,H,o=h[k];im=raw(o,w*H*3,'u1').reshape(H,w,3);W,G=max(1,w//d),max(1,H//d);hd[k]=[W,G,put(cv2.resize(im,(W,G),interpolation=cv2.INTER_AREA) if min(w,H)>=d else im[:G,:W])]
+    w,H,o=h['gmask'];hd['gmask']=[w,H,put(raw(o,w*H,'u1'))]
+    for g in h['groups']:
+        k=g['n'];I=raw(g['I'],g['i'],'<u4')
+        if 'l' in g:I=raw(g['l'][-1][1],g['l'][-1][2],'<u4')
+        elif g['t']=='corner' and g['i']<3000 and max(g['sp'])<.5:continue   # door knobs and the like
+        P_=raw(g['P'],k*3,'<u2').reshape(-1,3)
+        if g['t']=='leaf' and k>400:   # every third leaf, larger
+            q=np.arange(k//4)[np.random.default_rng(2).permutation(k//4)<k//12];ix=(q[:,None]*4+np.arange(4)).ravel();F=I.reshape(-1,3);on=np.isin(F[:,0]//4,q);I=F[on].ravel();sp=np.array(g['sp']);W=P_*(sp/65535);Q=W[ix].reshape(-1,4,3);Q=Q.mean(1,keepdims=True)+(Q-Q.mean(1,keepdims=True))*1.7;P_=P_.copy();P_[ix]=np.clip(np.round(Q.reshape(-1,3)/sp*65535),0,65535)
+        elif g['t']=='corner' and len(I)>1500 and g['m'] not in THIN and 'C' in g:
+            for er,wn,wc in((.10,.9,.12),(.18,1.4,.2)):
+                J=go(np.ascontiguousarray(I),np.ascontiguousarray((P_/65535*np.array(g['sp'])).astype('f4')),np.ascontiguousarray(np.c_[raw(g['N'],k*3,'i1').reshape(-1,3)/127,raw(g['C'],k*4,'u1').reshape(-1,4)/255].astype('f4')),er,wn,wc)
+                if len(J)>60:I=J
+        elif g['m'] in THIN and len(I)>2400:I=I.reshape(-1,3)[:len(I)//3//2].ravel()
+        use,inv=np.unique(I,return_inverse=True);t+=len(I)//3;e={k_:v for k_,v in g.items() if k_!='l'};e.update(n=len(use),i=len(I),P=put(P_[use]),N=put(raw(g['N'],k*3,'i1').reshape(-1,3)[use]),I=put(inv.ravel().astype('<u4')))
+        if 'X' in g:e['X']=put(raw(g['X'],k*4,'<f4').reshape(-1,4)[use])
+        if 'C' in g:e['C']=put(raw(g['C'],k*4,'u1').reshape(-1,4)[use])
+        hd['groups'].append(e)
+    j=json.dumps(hd,separators=(',',':')).encode();j+=b' '*(-len(j)%4);z=zlib.compress(struct.pack('<I',len(j))+j+b''.join(out),9);g=f.replace('h_lot_','h_far_');open(g,'wb').write(z);print(g.split('/')[-1],'ktris',round(t/1e3),'groups',len(hd['groups']),'KB',len(z)//1000)
 if __name__=='__main__':
-    for f in sys.argv[1:]:run(f)
+    for f in sys.argv[1:]:
+        if f=='--lo':continue
+        (lo if '--lo' in sys.argv else run)(f)

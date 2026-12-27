@@ -3,6 +3,7 @@ shader_type spatial; render_mode unshaded, cull_back, ambient_light_disabled;
 global uniform vec3 d_sun; global uniform vec3 d_amb; global uniform vec3 d_sky; global uniform vec3 d_out;
 // anything standing outdoors: cars, garden pieces. Same daylight as the street
 uniform sampler2D td : filter_linear_mipmap_anisotropic, repeat_enable; uniform sampler2D tn : filter_linear_mipmap_anisotropic, repeat_enable; uniform sampler2D lm : filter_linear, repeat_disable; uniform sampler2D t : filter_linear, repeat_enable; uniform float u0; uniform vec4 gr; uniform vec3 sun; 
+#include "rug.gdshaderinc"
 uniform bool tex=false; uniform bool own=false; uniform bool leaf=false; uniform bool pic=false; uniform vec3 col=vec3(1.0); uniform float rough=0.5; uniform float metal=0.0; uniform float rep=1.0; uniform float fab=0.0; uniform float glow=0.0; uniform bool rec=false; 
 uniform float nt=0.0; uniform vec4 lp[24]; uniform int ln=0; uniform float hi=0.0; uniform float cov=0.0; uniform float room=0.0;
 varying vec3 wp; varying vec3 wn; varying vec4 vc;
@@ -16,7 +17,7 @@ void vertex(){ if(roll>0.0&&VERTEX.y<2.26){ float s=VERTEX.y+roll-2.1,z=VERTEX.z
 	 wp=(MODEL_MATRIX*vec4(VERTEX,1.0)).xyz; wn=mat3(MODEL_MATRIX)*NORMAL; vc=COLOR; }
 void fragment(){
 	vec3 ng=normalize(wn); if(!FRONT_FACING) ng=-ng; vec3 n=ng; vec2 uv=pic||own?UV:UV/rep; vec3 a=col*vc.rgb; float r=rough,m=metal,ao=vc.a;
-	if(tex){ vec4 d=texture(td,uv); vec3 q0=lin(d.rgb); if(rec){ float g0=max(dot(lin(textureLod(td,vec2(0.5),12.0).rgb),vec3(0.3,0.59,0.11)),0.004); a=min(a*pow(clamp(dot(q0,vec3(0.3,0.59,0.11))/g0,0.12,1.6),0.8),vec3(0.96)); } else a*=q0; if(leaf&&d.a<0.45) discard;
+	if(tex){ vec4 d=texture(td,uv); vec3 q0=lin(d.rgb); if(rec){ float g0=max(dot(lin(textureLod(td,vec2(0.5),12.0).rgb),vec3(0.3,0.59,0.11)),0.004); a=min(a*pow(clamp(dot(q0,vec3(0.3,0.59,0.11))/g0,0.12,1.6),0.8),vec3(0.96)); } else { if(rgs.x>=0.0) q0=recolor(q0); a*=q0; } if(leaf&&d.a<0.45) discard;
 		if(!pic){ vec4 q=texture(tn,uv); r=clamp(q.z*(own?1.0:rough),0.05,1.0); vec3 dx=dFdx(wp),dy=dFdy(wp); vec2 du=dFdx(uv),dv=dFdy(uv); vec3 T=dx*dv.y-dy*du.y; float tl=length(T); if(tl>1e-9){ T=normalize(T-dot(T,ng)*ng)*sign(du.x*dv.y-du.y*dv.x); vec3 B=cross(ng,T); vec2 k=(q.xy*2.0-1.0)*0.8; n=normalize(ng+T*k.x+B*k.y); } if(own){ ao*=q.w; if(!leaf) m=d.a; } } }
 	if(cov<0.5&&d_wx.x+d_wx.y+d_wx.z>0.0&&glow<=0.0){ float tp=smoothstep(0.35,0.7,ng.y); if(fab>0.5||leaf) a*=1.0-0.30*d_wx.y; else { a*=1.0-0.25*d_wx.y; r=mix(r,min(r,0.18),max(d_wx.y*(0.3+0.7*tp),d_wx.z*tp)); } float s=leaf?d_wx.x*0.9*smoothstep(0.0,0.6,ng.y):wsnow(wp,ng.y,1.0); a=mix(a,wwhite(wp),s); r=mix(r,0.9,s); m*=1.0-s; ao=mix(ao,1.0,s*0.5); }
 	vec3 v=normalize(CAMERA_POSITION_WORLD-wp); float nv=max(dot(n,v),0.0); float s=clamp(texture(lm,(wp.xz+normalize(sun.xz)*0.6-gr.xy)/(gr.zw-gr.xy)).r*1.25,0.0,1.0);
