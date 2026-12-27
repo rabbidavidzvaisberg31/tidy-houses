@@ -1,7 +1,7 @@
 """Where each thing belongs: rooms, style, period, kind -> added to the catalogue for sorting"""
 import re,json
 from up import UP as _U
-RW=dict(Living='living|piano|sofa|couch|coffee|tv|television|mantel|hearth|media|armchair|recliner|music|ottoman|lounge|bookshelf|fireplace',Kitchen='kitchen|refrigerator|pantry|cooking|baking|breakfast|counter|freezer|sink dish|appliance|oven',Dining='dining|table wood round|china|hutch|formal|tablecloth|buffet|silverware|dessert',Bedroom='bedroom|bed|bedside|sleep|nightstand|dressing|dresser|night|makeup',Kids='kids|toy|teen|nursery|baby|school|gaming|play|stuffed',Bathroom='bathroom|bath|shower|toothbrush|beauty|vanity|towels|scent',Office='office|desk|study|work|computer|library|craft',Laundry='laundry|cleaning|cleaner|garage|ironing',Entry='entry|hallway|coat|shoes|hooks|umbrella|console|keys',Closet='closet|clothes|clothing|shoes|hat|purse|bag|hanger|jewelry',Outdoors='patio|deck|outdoor|garden|sport|yard|driveway|roof|pool')
+RW=dict(Living='living|piano|sofa|couch|coffee|tv|television|mantel|hearth|media|armchair|recliner|music|ottoman|lounge|bookshelf|fireplace',Kitchen='kitchen|refrigerator|pantry|cooking|baking|breakfast|counter|freezer|sink dish|appliance|oven',Dining='dining|table wood round|china|hutch|formal|tablecloth|buffet|silverware|dessert',Bedroom='bedroom|bed|bedside|sleep|nightstand|dressing|dresser|night|makeup',Kids='kids|toy|teen|nursery|baby|school|gaming|play|stuffed',Bathroom='bathroom|bath|shower|toothbrush|beauty|vanity|towels|scent',Office='office|desk|study|work|computer|library|craft',Laundry='laundry|cleaning|cleaner|garage|ironing',Entry='entry|hallway|coat|shoes|hooks|umbrella|console|keys',Closet='closet|clothes|clothing|shoes|hat|purse|bag|hanger|jewelry',Outdoors='patio|deck|outdoor|garden|sport|yard|driveway|roof|pool',Workshop='workshop|garage|tool|tools|toolbox|ladder|soldering|woodworking|welding')
 RG=dict(Food=['Kitchen'],Dishes=['Kitchen','Dining'],Kitchen=['Kitchen'],Bathroom=['Bathroom'],Beds=['Bedroom'],Kids=['Kids'],Plants=['Living'],Rugs=['Living','Bedroom'],Art=['Living'],**{'Wall art':['Living','Bedroom'],'Soft things':['Living','Bedroom']})
 ST=dict(Modern='grandp digpi tvw tvarm tvart sbar wspk wcd pscreen projc wfire minis thermo whub dclock pframe wcam bell sofa sofa2 sofac teddy pouf lounge coffee sidet desk cofm cofw booktall bookw booklow credenza rail shelfo shelfw bed flamp arc tlamp globe tv lap fan3 fanbl flush drump linear cluster track sconu sconb ledst neonh neonm neonw torch globefl mirr mirf frame_sea frame_tree frame_hills frame_wood officec gamec beanb stott acryl nestt sdesk tvst platf monit monitw pctow art0 art1 art2 rugc rugg toast coffm airf dtable dchair bstool lounger coffm2 ptray vanity mirw closet wardr shoecb smart speak rugb wboard ubench steelsh dispsh fullm',
 Classic='grandp babyg parlor pstool armch sofa_a greench ottoman paint1 paint2 mirg chand bust v5 ency conso nightc coffo sofa2v sofa3v hutch chan2 chan3 wingc chaise banker tiff piano firepl picl sconf canop mantc grcl teas1 teas2 teas3 rpma rpmb rpmc rpmd rpme rpmf rpva rpvb rpvc rpvd rpve rpvf rpga rpgb rpgc rpgd rpge rpgf rpba rpbb rpbc rpbd rpbe rpbf rpsa rpsb rpsc rpsd rpse rpsf rugrm brcan gold1 gold2 gold3 gold4 spfr1 spfr2 ovmir curtv sofav pilvel dinc rtab2 buffet booken globew flrose flrosw oill gobl recln pbench',
@@ -66,8 +66,24 @@ for _k,_v in dict(Classic='s_danc s_garf s_teddy s_chr1 s_chr2 s_chr3 radc radcs
 PE['Antique']+=' s_kylx s_guan s_budd s_jug s_colo s_chr1 s_chr2 s_chr3 s_mask s_garf kachl pbell regvi '+' '.join('a_'+x for x in'wave pitcher remb harvest horses delaw andes rocky venice moon toledo iris8 fbat pupils emmav bubble merien marco'.split())
 PE['Early 1900s']+=' radc radcs radcl kfan dfanb s_teddy s_danc s_wrig boilr a_mada a_lion'
 for _h,_s in dict(vic='Victorian',craft='Craftsman',villa='Mediterranean',beach='Modern',ranch='Desert modern',tiny='Cottage',church='Gothic',lodge='Rustic lodge',school='Schoolhouse',factory='Industrial',barca='Art Nouveau',deco='Art Deco',greek='Federal',glas='Glasgow Style',pomo='Postmodern',shot='New Orleans',prair='Prairie',kyoto='Kyoto',vien='Secession',brown='Eastlake',riad='Moroccan',cargo='Upcycled',tudor='Tudor',treeh='Treehouse',seven='Seventies',castle='Castle',paris='Paris',lhouse='Lighthouse').items():ST[_s]+=' mod_'+_h
+_WL=set('ws_pbe ws_pbn ws_slt ws_fak ws_drb ws_ext ws_vac ws_glv ws_bfd ws_shd ws_pbt ws_brl ws_chr'.split())
 RGT='#ffffff #8e2a2e #b5583a #b98a35 #d8c9a6 #7f8f62 #2f6148 #2f7077 #2b3f66 #7d9bb5 #6a3b5e #b9848a #7a5a44 #3f4247'.split()
 _M=json.load(open('site/mats.json'))
+import matv
+MV=dict(w='oak walnut grainw pine bamboo butcher cherry ebony floor0 floor1 floor2 floor3 blackoak darkpl widep greywash trencw',m='steel alu brass carsil led blade trencc',g='clear mirror carglass',f='linen cotton velvet cord canvas terry teddy denim wool knit shade loop shag plush',l='leather',s='stone stonef marbt concr brick slate terra fstone terraz traver granite quartz nero verde bluest limest plast ctop pebble cobble',c='ceramic',r='rattan jute basketw sisal',p='plas rubber tyre',a='gloss enamel white front',k='paper card')
+MV={m:k for k,l in MV.items() for m in l.split()}
+VW=dict(w=r'wood|wooden|oak|walnut|pine|timber|teak|cedar|plank|bamboo',m=r'metal|iron|steel|brass|copper|aluminum|chrome|bronze|tin',g=r'glass|mirror|crystal',f=r'fabric|velvet|linen|upholstered|wool|cotton|canvas|quilt|blanket|curtains?|rugs?',l=r'leather',s=r'stone|marble|granite|concrete|brick|slate|clay|terracotta',c=r'ceramic|porcelain|china|pottery|tile',r=r'wicker|rattan|cane|woven|basket',p=r'plastic|rubber|vinyl',k=r'paper|cardboard|book')
+MX=dict(q.split(':') for q in 'armch:wf sofa_a:wf greench:w barst:wm plinth:w steels3:mw drawc:w credenza:w suitcase:l daybed:mf globe:gm chand:mg fan:mw dlamp:m paint1:w paint2:w clock:w alarm:m uke:w boom:p chess:w horse:m eleph:w oldtv:wg pcrate2:w hat:f clip:w specs:g watch:m gloves:l casp:p cam:pm binoc:pm clean:p pota:m kettle:m board:w micro:m pan:m chan2:m pipel:m nightc:w coffo:w coffg:w teatb:w cconso:w'.split())
+def made_of(e,D):   # letters for what a thing is made of: measured on the model, and for scanned things taken from its words
+    r=D.get(e['id'],[0,{}])[1];q={}
+    for m,v in r.items():
+        k=MV.get(m) or('f' if m.startswith(('pic_rug','pic_rp')) or m in('pic_kyplm',) else '')
+        if k:q[k]=q.get(k,0)+v
+    out=[k for k,v in sorted(q.items(),key=lambda x:-x[1]) if v>=(.10 if k in 'gm' else .16)];t=(e['n']+' '+e['w']).lower()
+    if r.get('black',0)>.15 and re.search(r'\b(iron|metal|steel)\b',t) and 'm' not in out:out.append('m')
+    if e['id'] in MX:return MX[e['id']]
+    if any(m[0]=='@' for m in r) or not out:out+=[k for k,p in VW.items() if k not in out and re.search(r'\b(%s)\b'%p,t)]
+    return ''.join(out)
 def RGM(i):
     k='pic_'+(i if 'pic_'+i in _M else i[:-1]);return k if _M.get(k,{}).get('rg') else None
 def tag(K):
@@ -77,8 +93,9 @@ def tag(K):
             if i in st:st[i].append(k)
     for k,l in PE.items():
         for i in l.split():pe[i]=k
-    n={}
+    n={};_D=matv.load([e['id'] for e in K])
     for e in K:
+        e['v']=made_of(e,_D) if e['id'][:3]!='mk_' else 'a' if e['mm']=='white' else 'w'
         if 'refrigerator' in e['w'] and 'fridge' not in e['w']:e['w']+=' fridge'
         if e['g']=='Food' and 'food' not in e['w']:e['w']+=' food'
         if e.get('zs') and e['g']=='Rugs' and 'runner' not in e['w']:e['w']+=' rug carpet'+(' runner' if len(e['zs'])==5 else '')
@@ -94,6 +111,7 @@ def tag(K):
                 r=[x for x in r if x!='Outdoors']
                 if any(q in t for q in('mechanical','basement','hvac')):r=['Laundry']+[x for x in r if x!='Laundry']
                 if not r:r=['Living','Bedroom']
+        if e['g']=='Workshop':r=['Workshop']+(['Office'] if 'electronics' in t else [])+(['Laundry'] if e['id'] in _WL else [])
         if e['g']=='Art':r=list(dict.fromkeys(['Living','Office','Entry']+r))
         if e['g'] in('Seating','Tables','Storage','Lamps','Little things') and not r:r=['Living','Bedroom']
         if e['g']=='Food':r=[x for x in r if x in('Kitchen','Dining')]

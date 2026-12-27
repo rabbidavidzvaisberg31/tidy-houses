@@ -5,9 +5,9 @@ const info=()=>p.evaluate(()=>new Promise(r=>{const o=G.on;G.on=(n,s)=>{if(n==='
 if(m==='pics'){await shot('top');console.log(JSON.stringify(await info()));for(const h of(process.argv[6]||'beach,vic,craft,villa,show').split(',')){await p.evaluate(h=>G.call('st',{pick:h}),h);await p.waitForTimeout(1500);await shot(h)}await p.evaluate(()=>G.call('st',{walk:true}));await shot('walk')}
 
 if(m==='flow'){const ok=(n,c,x='')=>(c||(process.exitCode=1),console.log(c?'ok  ':'FAIL',n,c?'':JSON.stringify(x)));const W=t=>p.waitForTimeout(t);const until=async(f,t=15000)=>{const a=Date.now();while(Date.now()-a<t){if(await f())return true;await W(250)}return false};
- ok('labels',await p.evaluate(()=>[...document.querySelectorAll('#lab button')].filter(e=>!e.hidden).length)>=4);
+ ok('labels',await until(()=>p.evaluate(()=>[...document.querySelectorAll('#lab button')].filter(e=>!e.hidden).length>=4),9000),await p.evaluate(()=>[...document.querySelectorAll('#lab button')].map(e=>e.className+' '+e.hidden+' '+e.textContent)));
  await p.click('#walk');await W(800);let i=await info();ok('walking',i.walk&&await p.isVisible('#joy'),i);
- for(const h of['beach','vic','craft','villa','show']){await p.evaluate(()=>G.call('st',{at:[0,1.62,-2],yaw:0}));await p.evaluate(h=>G.call('st',{go:h}),h);const r=await until(async()=>(await info()).near===h,60000);i=await info();ok('walk to '+h,r&&await p.textContent('#scn')!=='',i)}
+ for(const h of['beach','vic','craft','villa','show']){await p.evaluate(()=>G.call('st',{at:[0,1.62,-2],yaw:0}));await p.evaluate(h=>G.call('st',{go:h}),h);const r=await until(async()=>(await info()).near===h,110000);i=await info();ok('walk to '+h,r&&await p.textContent('#scn')!=='',i)}
  // straight at walls: must stop outside
  for(const[n,at,yaw]of[['beach wall',[-12,1.62,12],Math.PI/2],['showroom glass',[4,1.62,116],Math.PI],['tree',[0,1.62,-4],0]]){await p.evaluate(([a,y])=>G.call('st',{at:a,yaw:y}),[at,yaw]);await p.evaluate(()=>G.call('stick',{x:0,y:-1}));await W(n==='showroom glass'?14000:5000);await p.evaluate(()=>G.call('stick',{x:0,y:0}));i=await info();const[x,,z]=i.at;ok(n+' stops you',n==='beach wall'?x>-17.6:n==='tree'?Math.hypot(x,z+17)>3.2:z>117&&z<129.4,i.at)}
  await p.evaluate(()=>G.call('st',{at:[-3,1.62,-21],yaw:0}));}

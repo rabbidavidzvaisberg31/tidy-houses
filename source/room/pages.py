@@ -7,6 +7,6 @@ def page(src,out,title,foot):
         if not l:continue
         e=re.sub(r'(https://[^\s]+)',r'<a href="\1">\1</a>',html.escape(l));head=len(l)<48 and not l.endswith('.') and not l.startswith('Last changed') and i+2<len(L) and L[i+2]!=''
         b.append(f'<h2>{e}</h2>' if head else f'<p>{e}</p>')
-    open(out,'w').write(f'<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>My House: {html.escape(title)}</title><style>{CSS}</style><body>{"".join(b)}<p style="margin-top:2.5rem">{foot}</p></body></html>\n')
+    open(out,'w').write(f'<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>!HOME!: {html.escape(title)}</title><style>{CSS}</style><body>{"".join(b)}<p style="margin-top:2.5rem">{foot}</p></body></html>\n')
 page('web/PRIVACY.txt','site/privacy.html','Privacy','<a href="./">Back to the game</a> &nbsp; <a href="support.html">Help</a>')
 page('web/HELP.txt','site/support.html','Help','<a href="./">Back to the game</a> &nbsp; <a href="privacy.html">Privacy</a>')

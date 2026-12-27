@@ -8,7 +8,7 @@ A 3D organizing game to try in the browser on iPhone and iPad. Four houses, thre
   - `./build.sh` needs `GODOT` (the Godot 4.5 program) and `ENGINE` (a folder with a web export's `godot.js` and `godot.wasm`). The top-level `engine.js` and `engine.wasm` are a slimmed build of that engine and can be renamed and reused.
   - `./build.sh art` also rebuilds the 3D models, and needs Python with numpy and embreex. Make an empty `source/godot/raw/` folder first.
 
-## My House (`room/`)
+## !HOME! (`room/`)
 
 A sandbox with more than 700 things to put in it, no goals and no score. Houses, chosen from the map button:
 

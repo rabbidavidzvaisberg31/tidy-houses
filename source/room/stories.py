@@ -114,6 +114,7 @@ O={'grcl':CLK,'vcloc':CLK,'mclok':CLK,'piano':PIA,'grandp':PIA,'babyg':PIA,'parl
 JV={   # a living artist, with permission
 'a_rattray':('Jules Vaisberg · Oil on board','A wooden boardwalk winds through the marsh in fall, beside a quiet blue stream. Rattray Marsh is a real place, on the shore of Lake Ontario near Toronto. The artist is self-taught, and is also an engineer and a musician.'),
 'a_grlil':('Jules Vaisberg, 2011 · Oil on board','A warm smile, bright eyes, and a very good hat. The artist signed it in the bottom corner with the year.')}
+from wstories import W;O.update(W)
 O.update(
 vicebx='Before electric refrigerators, a block of ice went in one side of this box and food in the other. The iceman came by wagon every few days to bring a new block.',
 vstove='A stove like this burned wood or coal. There was no temperature dial: cooks put a hand in the oven and counted how long they could keep it there.',
