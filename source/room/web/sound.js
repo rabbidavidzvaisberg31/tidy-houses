@@ -36,7 +36,7 @@
     flatten: t => { noise(t, .18, .3, 900, .7, 'lowpass'); tone(140, t, .14, .3, 'sine', out, 70); }, cloth: (t, p) => { noise(t, .17, .24, 1100 + p * 250, .7); },
     scrub: (t, p) => { noise(t, .1, .13, 1900 + p * 170, 3, 'bandpass', 2700 + p * 200); tone(620 + p * 45, t, .07, .035, 'triangle', out, 800 + p * 50); }, leaf: t => { noise(t, .08, .15, rnd(3000, 5200), .7); noise(t + .04, .06, .1, rnd(2500, 4000), .7); },
     pour: (t, p) => { tone(note(0) * .5 * 2 ** (p / 20), t, .05, .09, 'triangle'); noise(t, .03, .1, 2600 + p * 110, 2); },
-    sparkle: t => [0, 2, 4, 7].forEach((n, i) => bell(note(n + 5), t + i * .05, .08)), arp: (t, p) => bell(note(2 + p % 13), t, .09), clue: t => [0, 4, 7].forEach((n, i) => bell(midi(76 + n), t + i * .08, .15)),
+    ding: t => { bell(midi(84), t, .16); bell(midi(79), t + .22, .14); }, sparkle: t => [0, 2, 4, 7].forEach((n, i) => bell(note(n + 5), t + i * .05, .08)), arp: (t, p) => bell(note(2 + p % 13), t, .09), clue: t => [0, 4, 7].forEach((n, i) => bell(midi(76 + n), t + i * .08, .15)),
     paint: t => { noise(t, .32, .16, 600, .8, 'lowpass', 1800); bell(note(6), t + .22, .1); }, win: t => { [0, 2, 4, 5, 7, 9, 10, 12].forEach((n, i) => bell(note(n), t + i * .09, .15)); [60, 64, 67, 72].forEach(m => tone(midi(m), t + .75, 1.8, .09, 'triangle')); },
     window: (t, p) => { noise(t, .42, .15, p ? 420 : 900, 1.2, 'bandpass', p ? 1300 : 380); tone(p ? 210 : 150, t + (p ? .02 : .40), .07, .16, 'triangle', out, p ? 150 : 95); noise(t + (p ? 0 : .42), .03, .14, 1500); },
     ui: t => { tone(620, t, .06, .12, 'sine', out, 860); }

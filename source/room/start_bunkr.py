@@ -60,8 +60,8 @@ o('shower',2,0,C=SC);o('toilet',0,.15,C=SC);o('vanity',4,0,C=SC);o('mirw',4,0,1.
 level(6);p('hottub',-1.15,0);r('rn_sc1',180,1.62);r('gym_sna',272);[r('lounger',g,in_=.05,turn=0) for g in(98,136)];b=p('oside',-1.05,2.65);on(b,0,.47,0,'mug') if 0 else on(b,0,.47,0,'towelr');[r(i,g,in_=.05) for i,g in(('prubber',228),('pcact',58))];r('gym_mas',30,in_=.0,turn=90) if 0 else p('gym_mas',1.75,-1.95,25);b=r('hcons',38);on(b,-.3,.82,0,'towelr');on(b,.3,.82,0,'candle');[c('spa','bk_sky',x,z) for x,z in((-1.15,-1.2),(-1.15,1.2),(1.5,0))];[c('spa','flush',x,z) for x,z in((.4,-2.4),(.4,2.4),(-2.9,0))];vent(WC,340,3.2)
 [o('gym_mir',f_,0,1.25) for f_ in(6,7)];o('gm_dumb',6,0,in_=.05);o('gym_kbr',7,0,in_=.05);p('gm_tmil',1.95,.85,W,C=EC);p('gm_bike',1.95,-.35,W,C=EC);p('gym_row',.4,2.25,W,C=EC);p('gm_bnch',-.3,-1.5,0,C=EC);p('gm_mat',-.35,.55,0,TEA,C=EC);o('gym_clm',2,0,1.18);o('gym_wal',3,0,1.18);o('gym_bal',1,.1,in_=.1);o('gym_med',5,0);o('bk_sc4',0,0,1.72);[c('gym','flush',x,z) for x in(-1.6,1.6) for z in(-1.7,1.7)];c('gym','bk_sky',1.0,0);c('gym','bk_sky',-1.2,0);vent(EC,200,3.2)
 # ---- 7: vegetable farm, food store
-level(7);[r('bk_gro',g) for g in range(30,331,25)]
-for i,(x,z) in enumerate(((-.95,-.9),(-.95,.9))):p(('gd_hib','gd_hib')[i],x,z,0)
+level(7);[r(i,30+25*k) for k,i in enumerate('bk_gtm bk_gty bk_gpp bk_ghb bk_gst bk_gro bk_gmc bk_gmu bk_grt bk_gbn bk_gcu bk_gtm bk_gro'.split())]
+for i,(x,z) in enumerate(((-.95,-.9),(-.95,.9))):p(('gd_hib','bk_gtw')[i],x,z,0)
 t=p('wtab2',.95,-.95,W);on(t,-.3,.80,0,'spray2');on(t,.2,.80,0,'lettu');p('gd_str',1.0,1.0);[c('grow','linear',x,0) for x in(-1.0,1.0)];vent(WC,345,3.2)
 [o('bk_fod',f_,u) for f_,u in((7,-.67),(7,.67),(0,-.67),(0,.67),(1,-.67),(1,.67))];o('gm_wine',6,0);o('gm_frz',2,-.35);o('steelsh',3,0);p('ladder',1.1,-1.35,30,C=EC);t=p('wtab2',.2,.2,W,C=EC);on(t,-.25,.80,0,'ws_glv');on(t,.2,.80,0,'bowl2');o('ct_crat',5,0) ;[c('store','linear',x,z) for x,z in((1.3,-1.4),(1.3,1.4),(-1.5,0))];vent(EC,200,3.2)
 # ---- 8: machines, workshop

@@ -280,7 +280,7 @@ Garden:{
  'Bushes and grasses':['shrub|hedge|azalea|forsythia|hydrangea|rose bush|grass|boxwood|bush',''],
  'Cactus and rocks':['cactus|agave|ocotillo|desert|rocks|boulder|saguaro|pinnacle',''],
  'Flower beds':['flower|flowers|bed of|bed|sunflowers|tulip|lavender|mulched|marigolds|border',''],
- 'Vegetables and compost':['carrots|lettuce|tomatoes|corn|pumpkin|herb|strawberries|compost|cold frame|beans|pallet garden|strawberry|bean tent|harvest cart|farm stand|hives|beehive|rain barrel|potatoes|berries|vegetable|tea',''],
+ 'Vegetables and compost':['vegetables|mushroom|peppers|cucumbers|sprouts|nasturtium|carrots|lettuce|tomatoes|corn|pumpkin|herb|strawberries|compost|cold frame|beans|pallet garden|strawberry|bean tent|harvest cart|farm stand|hives|beehive|rain barrel|potatoes|berries|vegetable|tea',''],
  'Sheds and garden houses':['shed|greenhouse|gazebo|playhouse|carport|coop|doghouse|arbor|pergola|trellis|screen|shade|awning|pavilion|chimney',''],
  'Seats and tables':['bench|seat|chair|swing|hammock|table|hot tub|lounge|fire bowl|fire basket',''],
  'Paths and patios':['path|stones|patio|paver|platform|deck|steps|bridge|hopscotch',''],

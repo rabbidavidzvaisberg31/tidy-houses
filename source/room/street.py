@@ -5,7 +5,7 @@ what stands on the street is in street_base.py, what comes with a showroom house
 import ringw
 import numpy as np,json,struct,zlib,pickle,cv2,sys; from math import pi,sin,cos,exp; from embreex import rtcore_scene as rs; from embreex.mesh_construction import TriangleMesh; from multiprocessing import Pool
 from shapely.geometry import Point,LineString,Polygon,box; from shapely.ops import unary_union; from shapely import constrained_delaunay_triangles as cdt
-S='/tmp/claude-0/s/865137171667/scratchpad/'; rnd=np.random.default_rng(5); FAST='--fast' in sys.argv;LOT=sys.argv[sys.argv.index('--lot')+1] if '--lot' in sys.argv else '';SIDE=-1 if '--right' not in sys.argv else 1
+S='/tmp/claude-0/s/865137171667/scratchpad/'; rnd=np.random.default_rng(5); FAST='--fast' in sys.argv;LOT=sys.argv[sys.argv.index('--lot')+1] if '--lot' in sys.argv else '';TOWN='--town' in sys.argv;SIDE=-1 if '--right' not in sys.argv else 1
 # the street is baked in one go with three stretches, then cut into pieces the game lays end to end: the turning circle with its four houses, two different stretches with two lots each, and the crossroad with the showroom
 PIT=28.;ZB=26.05   # length of a stretch; where the first begins
 SH=54.;ZT=ZB+3*PIT;ZE=168.   # how much farther the crossroad stands than it first did; where the last piece begins; where the straight shore ends
@@ -166,6 +166,7 @@ if LOT:
     a_,b_=open('street_lot.py').read().split('# ---------- the land\n');exec(compile(a_,'street_lot.py','exec'))
     if 'dock' in Q:exec(compile(open('street_dock.py').read(),'street_dock.py','exec'))
     else:exec(compile('\n'*(a_.count('\n')+1)+b_,'street_lot.py','exec'))
+elif TOWN:exec(compile(open('street_town.py').read(),'street_town.py','exec'))
 else:exec(compile(open('street_base.py').read(),'street_base.py','exec'))
 if '--check' in sys.argv:
     import check
@@ -187,6 +188,7 @@ for (h,k,m),L in VT.items():
 for m,L in FLT.items():tr.append(np.array(L))
 SOIL=globals().get('SOIL',{});HILL=globals().get('HILL')
 for L in SOIL.values():tr+=[P[F] for P,N,F in L]
+if TOWN:tr+=copies()
 tr=np.concatenate(tr).astype('f4');print('triangles for the light',len(tr));SC=rs.EmbreeScene();TriangleMesh(SC,tr)
 gd=np.array([[(np.sqrt((i+.5)/NS)*cos(2.399963*i)),(np.sqrt((i+.5)/NS)*sin(2.399963*i)),np.sqrt(1-(i+.5)/NS)] for NS in[12 if FAST else 40] for i in range(NS)])
 def split(P,N,F,t,m=.8):   # cut long faces so the light can change along them
@@ -213,7 +215,8 @@ def run(O,N):
     ch=[(O[i:i+60000],N[i:i+60000]) for i in range(0,len(O),60000)]
     with Pool(3) as p:return np.concatenate(p.map(light,ch))
 def fold(P,F):return P
-if __name__=='__main__':
+if TOWN and __name__=='__main__':exec(compile(open('street_save.py').read(),'street_save.py','exec'))
+elif __name__=='__main__':
     AW=2048;gs=.28 if FAST else .14;gw,gh=round((GR[2]-GR[0])/gs),round((GR[3]-GR[1])/gs);O=[];N=[];cnt=[]
     for q in PLN:   # the light patches
         q['w']=max(3,q['w']);X,Y=np.meshgrid(np.linspace(0,1,q['w']),np.linspace(0,1,q['hh']))

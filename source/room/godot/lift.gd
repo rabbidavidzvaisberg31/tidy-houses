@@ -1,6 +1,8 @@
 extends Node3D
-# An elevator in a glass shaft: tap it, choose a floor, ride. In walking mode you are carried along; otherwise you simply hop to that floor.
+# An elevator in a glass shaft: call it, watch it come, choose a floor, ride. In walking mode you are carried along; otherwise you simply hop to that floor.
 var M; var q; var Y = []; var rooms = []; var A = 0.0; var cab; var lev = 0; var at = 0.0; var gates = []; var tubes = []; var open_at = 0; var gap = 1.0; var busy = false; var plan = []; var told = false
+var car = 0   # the floor where the cab stands; lev is the floor where you are
+var seen = []; var vis = false; var sign_: Node3D; var bars = []
 const EYE = 1.55
 func setup(m, d):
 	M = m; q = d; A = float(d.a); rooms = d.rooms.map(func(x): return int(x)); Y = rooms.map(func(r): return M.RM[r].lo.y); position = Vector3(d.cx, 0, d.cz); var R = float(d.r); at = Y[0]
@@ -14,8 +16,12 @@ func setup(m, d):
 		gates.append(two)
 	var r = R - 0.10; var bk = M._mat("black", null)
 	cab = _mesh(self, [[M._mat("concr" if M.mats.has("concr") and not M.mats.concr.has("t") else "black", null), _disc(r, 0.012, true)], [bk, _disc(r, -0.10, false)], [st, _arc(r, 0, TAU, -0.10, 0.012, 48)], [st, _arc(r, 0, TAU, 2.32, 2.42, 48)], [M._mat("white", null), _disc(r, 2.33, false)], [bk, _disc(r, 2.42, true)], [M._mat("glow", null, true), _ring_flat(r * 0.55, r * 0.66, 2.322)],
-		[st, _arc(r - 0.05, A + 1.05, A + TAU - 1.05, 0.90, 0.94)], [st, _arc(r - 0.02, A + 0.72, A + 0.80, 0.0, 2.33)], [st, _arc(r - 0.02, A - 0.80, A - 0.72, 0.0, 2.33)], [st, _arc(r - 0.02, A + PI - 0.05, A + PI + 0.05, 0.0, 2.33)], [bk, _arc(r - 0.03, A + 0.86, A + 1.0, 0.95, 1.35)]])
-	lev = 0; _pose()
+		[M._mat("white", null), _arc(r - 0.03, A + 1.0, A + TAU - 1.0, 0.0, 0.80)], [st, _arc(r - 0.028, A + 1.0, A + TAU - 1.0, 0.0, 0.10)], [st, _arc(r - 0.05, A + 1.05, A + TAU - 1.05, 0.90, 0.94)], [st, _arc(r - 0.02, A + 0.72, A + 0.80, 0.0, 2.33)], [st, _arc(r - 0.02, A - 0.80, A - 0.72, 0.0, 2.33)], [st, _arc(r - 0.02, A + PI - 0.05, A + PI + 0.05, 0.0, 2.33)], [bk, _arc(r - 0.03, A + 0.86, A + 1.0, 0.95, 1.35)]])
+	sign_ = Node3D.new(); add_child(sign_); var pl = _box(sign_, Vector3(0.17, 0.20, 0.03), Vector3(0, 0, -0.004), bk); pl.name = "plate"; var lit = M._mat("neon", "#ffb84a", true)
+	for b in [[0, 0.06, 1], [0.032, 0.03, 0], [0.032, -0.03, 0], [0, -0.06, 1], [-0.032, -0.03, 0], [-0.032, 0.03, 0], [0, 0, 1]]: bars.append(_box(sign_, Vector3(0.052, 0.011, 0.008) if b[2] else Vector3(0.011, 0.048, 0.008), Vector3(b[0], b[1], 0.013), lit))
+	sign_.rotation.y = face(); lev = 0; car = mini(4, Y.size() - 1); open_at = car; at = Y[car]; _pose()
+func _box(to, z, p, m) -> MeshInstance3D: var n = MeshInstance3D.new(); var b = BoxMesh.new(); b.size = z; n.mesh = b; n.position = p; n.material_override = m; to.add_child(n); return n
+const SEG = [0x39, 0x06, 0x5b, 0x4f, 0x66, 0x6d, 0x7d, 0x07, 0x7f, 0x6f]   # the lit bars of G and 1 to 9
 func _arc(r, a0, a1, y0, y1, n = 0) -> Array:   # a strip of wall, seen from both sides
 	n = n if n else maxi(1, ceili(absf(a1 - a0) / 0.13)); var P = PackedVector3Array(); var N = PackedVector3Array(); var F = PackedInt32Array()
 	for s in [1.0, -1.0]:
@@ -38,14 +44,18 @@ func _mesh(to, L) -> MeshInstance3D:
 		a[Mesh.ARRAY_TEX_UV] = u; a[Mesh.ARRAY_COLOR] = c; a[Mesh.ARRAY_INDEX] = e[1][2]; m.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, a); m.surface_set_material(m.get_surface_count() - 1, e[0])
 	var n = MeshInstance3D.new(); n.mesh = m; to.add_child(n); return n
 func _pose():
-	cab.position.y = at
+	cab.position.y = at; if not seen.is_empty(): see(seen, vis)
+	var g = SEG[clampi(level(at), 0, 9)]; for i in 7: bars[i].visible = (g >> i) & 1 == 1
 	for i in gates.size():
 		var o = gap if i == open_at else 0.0; o = o * o * (3.0 - 2.0 * o); var hw = 0.43 / float(q.r)
 		for s in 2: gates[i][s].rotation.y = (1.0 if s == 0 else -1.0) * o * hw * 0.98
-func see(now, vis):   # only what can be seen from here is drawn
-	var any = false
+func see(now, v_):   # only what can be seen from here is drawn
+	var any = false; seen = now; vis = v_; var near = -1
 	for i in Y.size():
 		var v = vis and now[rooms[i]] == 1; tubes[i].visible = v; gates[i][0].visible = v; gates[i][1].visible = v; any = any or v and absf(Y[i] - at) < 3.6
+		if v and (near < 0 or absf(Y[i] + 1.5 - M.cam.global_position.y) < absf(Y[near] + 1.5 - M.cam.global_position.y)): near = i
+	sign_.visible = near >= 0; var a = float(q.r) + 0.012
+	if near >= 0: sign_.position = Vector3(cos(A) * a, Y[near] + 2.34, sin(A) * a)
 	cab.visible = any
 func level(y) -> int:
 	var b = 0
@@ -58,7 +68,7 @@ func hit(o: Vector3, d: Vector3) -> float:   # where a finger meets the shaft, o
 	var y = o.y + d.y * t
 	for i in Y.size(): if M.st[rooms[i]] == 1 and y > Y[i] and y < Y[i] + 2.9: return t
 	return 1e9
-func stop(r): if not busy: lev = rooms.find(r); at = Y[lev]; open_at = lev; gap = 1.0; _pose()   # it waits where you arrive
+func stop(r): if not busy: lev = rooms.find(r)   # you arrive on foot: the cab stays where it was
 func face() -> float: return atan2(cos(A), sin(A))   # looking back at its door
 func ahead(i) -> float:   # stepping out, you look toward the first room of that floor
 	var e = out(i, 1.46)
@@ -66,7 +76,17 @@ func ahead(i) -> float:   # stepping out, you look toward the first room of that
 		if int(d.a) != rooms[i] and int(d.b) != rooms[i]: continue
 		var m = (float(d.p) + float(d.q)) * 0.5; var z = int(d.wa) % 2 == 0; return atan2(e.x - (m if z else float(d.at)), e.z - (float(d.at) if z else m))
 	return face() + PI
-func ask(): M.emit("lift", {"names": q.names, "at": level(M.gt.y - 1.0) if M.vm == "walk" else rooms.find(M.cur), "open": 1})
+func ask():   # in walking mode the cab comes to you first, opens, and then asks where to
+	if M.vm != "walk": M.emit("lift", {"names": q.names, "at": rooms.find(M.cur), "open": 1}); return
+	if busy: return
+	var here = level(M.gt.y - EYE); _still(); plan = _come(here); plan.append(["ask", here, 0.0]); M.emit("lift", {"busy": 1, "call": int(car != here)}); _next()
+func _still(): M.pose.reset(); M.goal = null; M.stick = Vector2(); busy = true
+func _come(here) -> Array:
+	var p = []; var far = Vector2(M.gt.x - position.x, M.gt.z - position.z).length() - 1.75
+	if far > 0.0: p.append(["to", here, clampf(far * 0.5, 0.6, 2.5)])
+	if car != here: p.append(["cab", here, clampf(2.0 + 0.35 * absi(here - car), 2.4, 4.6)])
+	if car != here or open_at != here or gap < 1.0: p.append(["open", here, 0.7])
+	return p
 func by() -> bool:   # is a walker standing at its door
 	var v = Vector2(M.gt.x - position.x, M.gt.z - position.z); var i = level(M.gt.y - EYE); return absf(Y[i] - M.gt.y + EYE) < 0.3 and v.length() < 1.75 and absf(angle_difference(v.angle(), A)) < 0.6
 func out(i, r) -> Vector3: return position + Vector3(cos(A) * r, Y[i] + EYE, sin(A) * r)
@@ -74,12 +94,8 @@ func go(i):
 	i = clampi(int(i), 0, Y.size() - 1)
 	if busy: return
 	if M.vm != "walk":
-		lev = i; at = Y[i]; open_at = i; gap = 1.0; _pose(); M._hop(rooms[i]); return
-	M.pose.reset(); M.goal = null; M.stick = Vector2(); busy = true; var here = level(M.gt.y - EYE)
-	plan = []
-	if here != lev or gap < 1.0:
-		if here != lev: at = Y[here] + clampf(at - Y[here], -2.4, 2.4)   # it was not far
-		plan.append(["cab", here, 1.1 if here != lev else 0.0]); plan.append(["open", here, 0.7])
+		lev = i; car = i; at = Y[i]; open_at = i; gap = 1.0; _pose(); M._hop(rooms[i]); return
+	_still(); var here = level(M.gt.y - EYE); plan = _come(here)
 	plan.append(["in", here, 1.0]); plan.append(["shut", here, 0.7]); plan.append(["ride", i, 1.0 + 0.75 * absi(i - here)]); plan.append(["open", i, 0.7]); plan.append(["out", i, 1.0]); _next()
 	M.emit("lift", {"busy": 1, "to": i})
 func _turn(y, dt): var k = 1.0 - exp(-dt * 3.5); M.gy += angle_difference(M.gy, y) * k; M.gp = lerpf(M.gp, 0.0, k)
@@ -87,7 +103,8 @@ var T = 0.0; var a0 = 0.0; var p0 = Vector3()
 func _next():
 	T = 0.0; a0 = at; p0 = M.gt
 	if plan.is_empty(): busy = false; told = false; M.emit("lift", {"busy": 0, "at": lev}); return
-	if plan[0][0] in ["cab", "ride"]: open_at = -1
+	if plan[0][0] == "ask": plan.clear(); busy = false; told = false; M.emit("lift", {"busy": 0}); M.emit("lift", {"names": q.names, "at": lev, "open": 1}); return
+	if plan[0][0] in ["cab", "ride"]: open_at = -1; car = plan[0][1]
 	if plan[0][0] == "open": open_at = plan[0][1]; gap = 0.0
 func tick(dt):
 	if not busy:
@@ -96,12 +113,16 @@ func tick(dt):
 		return
 	var e = plan[0]; T += dt / maxf(e[2], 0.01); var t = minf(T, 1.0); var s = t * t * (3.0 - 2.0 * t); M.wake = 30; M.stroll = 0.3
 	match e[0]:
-		"cab": at = lerpf(a0, Y[e[1]], s)
-		"open": gap = t
+		"to": M.gt = p0.lerp(out(e[1], 1.5), s); _turn(face(), dt)
+		"cab":   # it glides in from its own floor, slowing down; you look toward where it comes from
+			at = lerpf(Y[e[1]], a0, pow(1.0 - t, 3.0)); lev = e[1]; _turn(face(), dt * 1.4); var d = at - Y[e[1]]; M.gp = lerpf(M.gp, -clampf(d * 0.2, -0.42, 0.42), 1.0 - exp(-dt * 5.0))
+		"open": gap = t; _turn(face() if plan.size() > 1 and plan[1][0] != "out" else M.gy, dt * 1.4)
 		"shut": gap = 1.0 - t; _turn(face() + PI, dt)
 		"in": M.gt = p0.lerp(out(e[1], -0.12), s); _turn(face(), dt)
 		"ride": _turn(face() + PI, dt if t < 0.4 else 0.0); at = lerpf(a0, Y[e[1]], s); M.gt = out(0, -0.12); M.gt.y = at + EYE; M.tgt = M.gt; lev = e[1]
 		"out": M.gt = p0.lerp(out(e[1], 1.46), s); _turn(ahead(e[1]), dt * 1.6)
-	if e[0] == "in" or e[0] == "out": M.tgt = M.gt
+	if e[0] in ["in", "out", "to"]: M.tgt = M.gt
 	_pose()
-	if T >= 1.0: plan.pop_front(); _next()
+	if T >= 1.0:
+		if e[0] in ["cab", "ride"]: M.emit("lift", {"ding": 1})
+		plan.pop_front(); _next()

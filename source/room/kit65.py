@@ -93,7 +93,7 @@ def bk_rec():   # two reclining movie seats with an armrest for drinks between t
 _k='bunker underground shelter';_s='Underground'
 add12(_s,'Electronics',[('bk_sc1','Screen window with a view of the sea','fake window tv view '+_k,_scr('vsea')),('bk_sc2','Screen window with a view of a forest','fake window tv view '+_k,_scr('vfor')),('bk_sc3','Screen window with a view of a meadow','fake window tv view '+_k,_scr('vhil')),('bk_sc4','Screen window with a view of a garden','fake window tv view '+_k,_scr('vgar'))],'w')
 add12(_s,'Lamps',[('bk_sky','Ceiling light that looks like the sky','skylight panel '+_k,bk_sky)],'c')
-add12(_s,'Garden',[('bk_gro','Lettuce growing under pink light','hydroponic vegetables herbs indoor farm '+_k,bk_gro)])
+add12(_s,'Garden',[('bk_gro','Lettuce under pink light','hydroponic vegetables herbs indoor farm '+_k,bk_gro)])
 add12(_s,'Heating and cooling',[('bk_air','Air cleaning machine with a crank','filter ventilation mechanical '+_k,bk_air),('bk_wat','Three tanks of drinking water','cistern plumbing mechanical '+_k,bk_wat)])
 add12(_s,'Heating and cooling',[('bk_bat','Batteries for solar power','electric storage inverter wall '+_k,bk_bat)],'w')
 add12(_s,'Storage',[('bk_fod','Steel shelf of food for a year','pantry cans jars supplies '+_k,bk_fod)])

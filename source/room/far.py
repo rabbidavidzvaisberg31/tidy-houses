@@ -20,6 +20,7 @@ def run(f):
         x=x if isinstance(x,bytes) else np.ascontiguousarray(x).tobytes();x+=b'\0'*(-len(x)%4);p=pos;out.append(x);pos+=len(x);return p
     raw=lambda o,c,ty:np.frombuffer(b,ty,c,o0+o)
     hd={k:v for k,v in h.items() if k!='groups'};aw,ah,o=h['atlas'];hd['atlas']=[aw,ah,put(b[o0+o:o0+o+aw*ah*3])];gw,gh,o=h['glight'];hd['glight']=[gw,gh,put(b[o0+o:o0+o+gw*gh*3])];gw,gh,o=h['gmask'];hd['gmask']=[gw,gh,put(b[o0+o:o0+o+gw*gh])];hd['groups']=[];hd['far']=1
+    if 'bin' in h:hd['bin']={k:[w,q,put(b[o0+o:o0+o+l]),l] for k,(w,q,o,l) in h['bin'].items()}
     for g in h['groups']:
         k=g['n'];Q=raw(g['P'],k*3,'<u2').reshape(-1,3);N=raw(g['N'],k*3,'i1').reshape(-1,3);I=raw(g['I'],g['i'],'<u4').copy();X=raw(g['X'],k*4,'<f4').reshape(-1,4) if 'X' in g else None;C=raw(g['C'],k*4,'u1').reshape(-1,4) if 'C' in g else None;L=[];t[0]+=len(I)//3
         if g['t']=='corner' and g['m'] in THIN:
