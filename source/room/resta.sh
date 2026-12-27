@@ -1,3 +1,3 @@
 #!/bin/bash
 # furnishes the houses again and puts back what the later steps add: ./resta.sh house ...
-cd "$(dirname "$0")"; for h in "$@"; do python3 start_$h.py; python3 heat.py --write $h | tail -1; python3 tpaper.py --write $h | tail -1; done
+cd "$(dirname "$0")"; for h in "$@"; do python3 start_$h.py; python3 heat.py --write $h | tail -1; python3 tpaper.py --write $h | tail -1; python3 doorset.py $h; done

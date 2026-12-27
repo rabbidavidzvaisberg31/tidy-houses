@@ -9,13 +9,13 @@ k=a('cp_gal',3.17,.12,yaw=E);on(k,.68,.89,-.1,'pherb');f=a('cooler',2.55,-.36)
 t=a('lh_rnd',1.85,3.0);[a('ct_camp',1.85+x,3.0+z,yaw=y) for x,z,y in((-.85,0,W),(.95,0,E))];on(t,0,.74,0,'lantn');on(t,.3,.74,.2,'cg_mug')
 
 # bedroom
-b=a('lh_bed',2.35,-2.95,yaw=E,t=None);[on(a('lh_nst',3.2,z,yaw=E),0,.60,0,i) for z,i in((-1.80,'lantn'),(-4.10,'books'))];a('cp_trk',-2.6,-1.05,yaw=D);a('rugj2',.6,-2.95,yaw=90);d=a('cp_rol',-2.9,-2.9,yaw=W);on(d,0,.46,0,'lantn');a('fsto',-2.2,-2.9)
-# bathroom, closet, heater room
-a('lh_tub',-2.62,-6.98);a('lh_toi',-1.05,-7.05);a('cp_wsh',-3.18,-5.42,yaw=0);a('bmat',-1.9,-6.1);w(2,3,-6.4,1.3,'towbar');c(2,-2.0,-6.2,'cg_cei')
+b=a('lh_bed',2.35,-2.95,yaw=E,t=None);[on(a('lh_nst',3.2,z,yaw=E),0,.60,0,i) for z,i in((-1.80,'lantn'),(-4.10,'books'))];a('cp_trk',-2.6,-1.05,yaw=D);a('rugj2',.6,-2.95,yaw=90);d=a('cp_rol',-2.9,-2.9,yaw=W);on(d,0,.46,0,'lantn');a('fsto',-2.2,-2.9);a('ct_stov',-3.08,-4.62,yaw=W)
+# bathroom with a composting toilet; closet; the room with the pump, the water tank and dry firewood
+a('th_tub',-2.70,-6.62);a('ct_toil',-1.05,-7.0);a('cp_wsh',-3.18,-5.42,yaw=0);a('bmat',-1.9,-6.1);w(2,3,-6.4,1.3,'towbar');c(2,-2.0,-6.2,'cg_cei')
 a('rackd',.36,-7.12);a('shoer',1.02,-6.2,yaw=E);c(3,.36,-6.3,'cg_cei')
-a('furn',3.02,-5.55,yaw=0);a('washer',3.18,-7.05,yaw=E);w(4,1,-6.0,1.5,'epanl');w(4,1,-6.6,1.3,'tankl');c(4,2.4,-6.4,'cg_cei')
+a('gd_pmp',2.98,-6.85,yaw=E);a('cg_rnb',3.08,-5.75,t='#5f7f8f');a('firwd',1.62,-6.35,yaw=W);a('bucke',1.58,-5.42);c(4,2.4,-6.4,'cg_cei')
 # small tent
-a('cp_cot',6.40,-.60);a('cp_cot',8.30,-.55);q=a('lh_che',7.33,-1.28);on(q,0,.46,0,'lantn');a('rugj1',7.35,.5,yaw=90);c(5,7.35,.3,'cg_cei')
+a('cp_cot',6.40,-.60);a('cp_cot',8.30,-.55);q=a('lh_che',7.33,-1.28);on(q,0,.46,0,'lantn');a('rugj1',7.35,.5,yaw=90);a('ct_stov',8.62,1.52,yaw=D);c(5,7.35,.3,'cg_cei')
 # decks
 a('lh_rok',-2.4,5.5,yaw=20);t=a('cg_drt',-1.5,5.0);on(t,0,.53,0,'mug');a('lo_adi',2.1,5.55,yaw=-15);a('dmat',0,5.0)
 t=a('picnic',6.6,5.8);a('cp_jug',4.25,-.9);a('pfern',4.0,3.85)

@@ -43,7 +43,7 @@ def outside(g,wins,doors,glass):
         r=(b-a)/2;c=(a+b)/2;ys=hi-r;s=1 if w>1 else -1;f=lambda u:ys+np.sqrt(max(r*r-(u-c)**2,0));al=w in(0,2);fill(g(EXT,mat),mat,al,at+s*o,at+s*dp,a,b,hi,f,9)
         if ring:
             for i in range(seg):
-                q=pi*(i+.5)/seg;R_=r+th/2;L=pi*(r+th*.55)/seg-.012;vb(w,c+R_*np.cos(q),ys+R_*np.sin(q),at,.012,th,L,.05,'terra' if 0 else ('parst','pink')[0] if i%2==0 else ST,q)
+                q=pi*(i+.5)/seg;R_=r+th/2;L=pi*(r+th*.55)/seg-.012;vb(w,c+R_*np.cos(q),ys+R_*np.sin(q),at,.012,th,L,.05+.002*(i%2),'terra' if 0 else ('parst','pink')[0] if i%2==0 else ST,q)
         return ys
     def oculus(w,c,y,at,r=.13):   # a small round opening with a stone ring
         n=10
@@ -70,7 +70,7 @@ def outside(g,wins,doors,glass):
         bar(w,c,(lo+ys)/2,at,.022,.15,ys-lo,.05,ST);t.lathe([(0,0),(.055,0),(.055,.05),(.038,.08),(.034,ys-lo-.16),(.050,ys-lo-.09),(.062,ys-lo),(0,ys-lo)],t.pt(w,c,lo,at,.055),8,'stonef');bar(w,c,ys+.03,at,.05,.20,.07,.13,ST)
         oculus(w,c,hi+.20,at);R0=.98;bar(w,c,lo-.10,at,.02,1.72,.05,.09,ST)
         for i in range(13):   # one wide relieving arch over the two
-            q=pi*(i+.5)/13;vb(w,c+(R0+.075)*np.cos(q),ys-.10+(R0+.075)*np.sin(q)*.92,at,.016,.15,.235,.055,'parst' if i%2==0 else ST,q)
+            q=pi*(i+.5)/13;vb(w,c+(R0+.075)*np.cos(q),ys-.10+(R0+.075)*np.sin(q)*.92,at,.016,.15,.235,.055+.002*(i%2),'parst' if i%2==0 else ST,q)
         for e in(-1,1):bar(w,c+e*(R0+.075),ys-.16,at,.03,.22,.09,.09,ST)
     for w,a,b,lo,hi,at in doors:
         c=(a+b)/2;bar(w,c,lo-.021,at,-.07,b-a+.02,.05,.18,'stonef')
@@ -82,7 +82,7 @@ def outside(g,wins,doors,glass):
     z=ZF;a,b,hi=-.62,.62,2.45;arch(2,a,b,hi,z,ring=False,dp=-.13,o=.03);ys=hi-.62
     for k,(R0,o,th) in enumerate(((.62,.05,.19),(.86,.035,.12))):
         n=13 if k==0 else 17
-        for i in range(n):q=pi*(i+.5)/n;vb(2,(R0+th/2)*np.cos(q),ys+(R0+th/2)*np.sin(q),z,o/2+.01,th,pi*(R0+th*.55)/n-.012,o+.05,('parst' if i%2==0 else ST) if k==0 else ST,q)
+        for i in range(n):q=pi*(i+.5)/n;vb(2,(R0+th/2)*np.cos(q),ys+(R0+th/2)*np.sin(q),z,o/2+.01,th,pi*(R0+th*.55)/n-.012,o+.05+.002*(i%2),('parst' if i%2==0 else ST) if k==0 else ST,q)
         for e in(-1,1):bar(2,e*(R0+th/2),ys/2,z,o/2+.01,th,ys,o+.05,ST)
     for u in(-1.08,1.08):t.lathe([(0,0),(.10,0),(.10,.10),(.065,.16),(.06,1.72),(.085,1.80),(.10,1.92),(0,1.92)],(u,0,z+.09),10,'stonef')
     bar(2,0,3.02,z,.02,2.30,.09,.10,ST);bar(2,0,3.28,z,.01,1.0,.34,.04,'stonef')
@@ -153,7 +153,7 @@ def outside(g,wins,doors,glass):
     S_=[(CL,-1.42),(-1.22,.26),(.46,SX0)];y1=U-.02;zo,zi=GAL,GAL-.24
     for a,b in S_:
         r=(b-a)/2;c=(a+b)/2;hi=2.98;ys=hi-r;f=lambda u,r=r,c=c,ys=ys:ys+np.sqrt(max(r*r-(u-c)**2,0));fill(g(EXT,ST),ST,True,zo,zi,a,b,y1,f,10)
-        for i in range(9):q=pi*(i+.5)/9;vb(2,c+(r+.07)*np.cos(q),ys+(r+.07)*np.sin(q),zo,.008,.15,pi*(r+.08)/9-.012,.045,'parst' if i%2==0 else ST,q)
+        for i in range(9):q=pi*(i+.5)/9;vb(2,c+(r+.07)*np.cos(q),ys+(r+.07)*np.sin(q),zo,.008,.15,pi*(r+.08)/9-.012,.045+.002*(i%2),'parst' if i%2==0 else ST,q)
     for c in(-1.32,.36):
         ys=2.98-.72;t.lathe([(0,0),(.14,0),(.14,.10),(.105,.16),(.095,ys-.22),(.13,ys-.10),(.13,ys),(0,ys)],(c,0,(zo+zi)/2),12,'stonef');B(.30,.08,.28,(c,ys+.02,(zo+zi)/2),ST);B(.20,y1-ys-.02,.24,(c,(y1+ys)/2,(zo+zi)/2),ST)
     B(SX0-CL,.10,GAL-CB,((CL+SX0)/2,U-.075,(GAL+CB)/2),ST);B(CR-SX0,.10,GAL-CB,((CR+SX0)/2,U-.075,(GAL+CB)/2),ST);B(.16,.05,GAL-CB-.1,(CR+.07,U-.026,(GAL+CB)/2-.02),'stonef')

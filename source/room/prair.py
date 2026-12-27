@@ -64,7 +64,7 @@ def outside(g,wins,doors,glass):
         bar(w,c,lo-.045,at,.05,W+.24,.09,.16,SK)
     for w,a,b,lo,hi,at in doors:
         c=(a+b)/2;bar(w,c,-.021,at,-.07,b-a+.02,.05,.17)
-        for u in(a-.06,b+.06):bar(w,u,(lo+hi)/2+.02,at,.014,.12,hi-lo+.04,.05)
+        for u in(a-.0585,b+.0585):bar(w,u,(lo+hi)/2+.02,at,.014,.123,hi-lo+.04,.05)
     def run(y,h,o,d,mt='ext',up=False,gap=True):   # a band along every wall of one floor
         for w,a,b,at in (((2,UX0,UX1,UZ),(0,UX0,UX1,-UZ),(1,-UZ,UZ,UX0),(3,-UZ,UZ,UX1)) if up else ((2,-X,2.84,ZF),(1,ZB,ZF,-X),(0,-X,X,ZB),(3,ZB,PZ,X),(2,2.84,X,PZ))):
             cut=sorted((p,q) for ww,p,q,lo,hi,z in [*wins,*doors] if ww==w and abs(z-at)<.02 and lo-.10<y<hi+.02 and p<b and q>a) if gap else [];x=a-(.03 if a in(-X,ZB,UX0,-UZ) else 0)

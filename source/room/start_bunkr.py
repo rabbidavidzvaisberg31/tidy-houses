@@ -5,7 +5,7 @@ H=House('bunkr');a,on,w,c=H.a,H.on,H.w,H.c;m=lambda q:'='+q
 WHT,BLK,GRN,TEA,RST='#efece4','#26272a','#5f7560','#1f5560','#a8552c'
 # garden room on the lawn
 a('rugj',-1.55,2.0,yaw=W);[a('lounge',x,z,yaw=y) for x,z,y in((-2.75,2.35,115),(-2.75,1.0,65))];t=a('cofw',-1.75,1.7);on(t,0,.40,.2,'booken',15);on(t,.05,.40,-.25,'mug')
-[a(i,x,z) for i,x,z in(('prubber',-3.15,3.85),('polive',-3.0,-2.35),('pcact',1.55,3.95),('prubber',1.9,-2.55),('polive',3.05,-2.6))];a('bench',1.15,-2.72);a('pcact',.22,-2.7);c(0,-1.6,2.0,'linear');c(0,.6,-.8,'linear');a('umbst',-.55,4.1);a('dmat',-1.6,3.75)
+[a(i,x,z) for i,x,z in(('prubber',-3.15,3.85),('polive',-3.0,-2.35),('pcact',1.55,3.95),('prubber',1.9,-2.55),('polive',3.0,3.95))];a('bench',1.15,-2.72);a('pcact',.22,-2.7);c(0,-1.6,2.0,'linear');c(0,.6,-.8,'linear');a('umbst',-.55,4.1);a('dmat',-1.6,3.75)
 H.y=bunkr.V
 # stair lobby
 a('hcons',-.70,-.9,yaw=W);on(len(H.L),-.35,.80,0,'mushl');on(len(H.L)-1,.3,.80,0,'bowl2');w(1,1,-.9,1.65,'mirw');a('rugg',.95,.3,yaw=W);c(1,.8,-2.2,'bk_sky');c(1,.8,.2,'bk_sky');c(1,.8,2.9,'bk_sky');a('prubber',-.45,-2.95);w(1,0,1.0,1.55,'bk_sc4');a('bench',1.35,-3.1);w(1,3,-3.0,1.55,'thermo')

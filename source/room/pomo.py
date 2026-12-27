@@ -22,7 +22,8 @@ PLAN=dict(H=H1,tx=.095,u0=.73,hdri='je_gray_park',style='pomo',rail='black',grou
 XA=7.34;ZF,ZB,ZW=3.74,-4.74,-7.14;XW=1.90;EV=6.02;TOP=6.58;RND=(-.8,.8,U+.75,U+2.35)
 def planes(PL,wins,doors):
     s=Shell(PL,wins,doors,EXT);W=s.wall
-    for w,a,b,at in((2,-XA,XA,ZF),(1,ZB,ZF,-XA),(0,-XA,XA,ZB),(3,ZB,ZF,XA)):W(w,0,a,b,-.06,TOP,at)
+    for w,a,b,at in((2,-XA,XA,ZF),(1,ZB,ZF,-XA),(0,-XA,XW,ZB),(3,ZB,ZF,XA)):W(w,0,a,b,-.06,TOP,at)
+    W(0,0,XW,XA,U-.02,TOP,ZB)   # above the roof of the low wing only
     for w,a,b,at in((2,-XA,XA,ZF),(1,ZB,ZF,-XA),(3,ZW,ZF,XA),(0,-XA,XW,ZB),(1,ZW,ZB,XW),(0,XW,XA,ZW)):W(w,3,a,b,GY,-.06,at)
     for w,a,b,at in((1,ZW,ZB,XW),(0,XW,XA,ZW),(3,ZW,ZB,XA)):W(w,0,a,b,-.06,U-.02,at)
     k=.24;W(0,0,-XA,XA,EV-.05,TOP,ZF-k);W(2,0,-XA,XA,EV-.05,TOP,ZB+k);W(3,0,ZB,ZF,EV-.05,TOP,-XA+k);W(1,0,ZB,ZF,EV-.05,TOP,XA-k)

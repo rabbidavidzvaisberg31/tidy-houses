@@ -6,7 +6,7 @@ PLK=(.55,.42,.28);CAN=(.70,.64,.48);TIL=(.56,.55,.50);STL=(.50,.48,.44);G=0;GY=-
 R=lambda i,n,x0,x1,z0,z1,fc,yaw,h=2.25:(i,n,x0,x1,z0,z1,fc,yaw,G,h)
 A,B_=-3.5,3.5;ZM,ZF_,ZB_,ZK=-.66,4.3,-5.0,-7.4
 PLAN=dict(H=2.25,tx=.07,u0=.73,hdri='je_gray_park',style='tent',rail='oak',ground=1,gy=GY,lot=[2.0,0,8.6,9.2],path=[0,0,8.4],foot=[2.0,-.2,7.0,7.4],rooms=[
- R('living','Living tent',A,B_,ZM+.06,ZF_,PLK,.4,HH_),R('main','Main bedroom',A,B_,ZB_,ZM-.06,PLK,-.4,HH_),R('bath','Bathroom',A,-.62,ZK,ZB_-.12,TIL,.4),R('closet','Closet',-.50,1.22,ZK,ZB_-.12,PLK,0),R('mech','Heater and laundry room',1.34,B_,ZK,ZB_-.12,STL,-.4),
+ R('living','Living tent',A,B_,ZM+.06,ZF_,PLK,.4,HH_),R('main','Main bedroom',A,B_,ZB_,ZM-.06,PLK,-.4,HH_),R('bath','Bathroom',A,-.62,ZK,ZB_-.12,TIL,.4),R('closet','Closet',-.50,1.22,ZK,ZB_-.12,PLK,0),R('mech','Pump and supply room',1.34,B_,ZK,ZB_-.12,STL,-.4),
  R('two','Small tent',5.7,9.0,-1.6,1.9,PLK,.5,2.15),
  R('porch','Front deck',-3.7,3.7,ZF_+.14,7.2,PLK,0),R('side','Side deck',B_+.14,5.56,-1.6,ZF_+.0,PLK,.4),R('nook','Corner deck',3.7,8.2,ZF_+.0,7.2,PLK,.3)],
  win=[(0,1,.7,3.4,.75,1.70,3),(1,1,-4.3,-1.5,.75,1.70,3),(1,3,-4.3,-1.5,.95,1.70,3),(2,1,-6.7,-5.8,1.20,1.75,1),(4,3,-6.7,-5.8,1.20,1.75,1),(5,2,6.3,8.4,.75,1.70,2),(5,3,-.8,1.1,.75,1.70,2)],
@@ -18,7 +18,7 @@ def planes(PL,wins,doors):
     s=Shell(PL,wins,doors,EXT);W=s.wall;b=-.10;f=ZF_+.14;k=ZB_-.06
     # the big tent
     for w,p,q,at in((1,k,f,-XW),(3,k,f,XW),(2,-XW,XW,f),(0,-XW,XW,k)):
-        W(w,3,p,q,GY,b,at);W(w,0,p,q,b,YS,at)
+        W(w,3,p,q,GY,b,at);w and W(w,0,p,q,b,YS,at)   # none at the back below the eaves: the bathroom tent joins there
     for w,at in((0,k),(2,f)):W(w,0,-XW,XW,YS,TOP,at,[(0,TOP-YS),(2*XW,TOP-YS),(XW,0)])
     for q in(1,-1):s.slope((0,TOP,k-.35),(0,0,1),ZR-k+.35,(q*(XW+.55),-(XW+.55)*SL,0),(XW+.55)*np.hypot(1,SL),(q*SL,1,0))
     # a second skin over the first, a hand's width above it: the fly
@@ -100,12 +100,11 @@ def inside(put,g,RMS,OUT,Y0,HH,cuts):
             for p,k in sorted(cuts.get((r,w),[]))+[(hi,hi)]:
                 if p-x>.02:put(r,w,p-x,.09,.014,(x+p)/2,.045,.007)
                 x=k
-REG=dict(n='Tent house',model='Tent house on a platform',style='Camping',look=2,after='bunkr',heat="one(('regis',None))",tp="[('bt_hold',None)]",ent=['porch',0,6.6,0],
+REG=dict(n='Tent house',model='Tent house on a platform',style='Camping',look=2,after='bunkr',heat="None",tp="[('bt_hold',None)]",ent=['porch',0,6.6,0],
  note='People have lived in large tents for thousands of years, from the black goat-hair tents of the Middle East to the felt yurts of Central Asia. The tent with two layers of canvas over a wooden frame became the standard for travelers in East Africa about a century ago: the air between the layers keeps the inside cool.',
- hs=dict(sky='sky2',yr=1930,sz='Medium',d='Camping for people who like a real bed. Two layers of canvas on a frame of poles, a wooden floor, a proper bathroom behind, a small tent for guests, and decks with rope and pole rails. Outside: a fire ring, hammocks and trees.'),
+ hs=dict(sky='sky2',yr=1930,sz='Medium',d='Camping for people who like a real bed. Two layers of canvas on a frame of poles, a wooden floor, a bathroom tent with a composting toilet behind, a small tent for guests, and decks with rope and pole rails. Wood stoves give the heat, and the water is pumped by hand from a tank. Outside: a fire ring, hammocks and trees.'),
  lot="""n='Tent house',D=17.6,gy=.45,dx=10.9,px=0,front=(0,8.3),drive=(2.0,1.5),ground='lawn',yard='tent',lab=8.6,letter='bark',
   body=[(-3.64,3.64,-7.54,4.44),(5.56,9.14,-1.74,2.04)],flat=[(-3.7,8.2,4.3,7.2),(3.64,5.56,-1.6,4.3),(1.3,3.0,-8.7,-7.5)],step=[(-.86,.86,7.2,7.9,-.02,-.45),(1.42,2.88,-9.4,-8.7,-.45,-.02)],
   low=[(-3.7,-.95,7.06,7.2,0,1.05),(.95,8.2,7.06,7.2,0,1.05),(-3.7,-3.56,4.5,7.1,0,1.05),(8.06,8.2,4.3,7.1,0,1.05),(5.6,8.1,4.3,4.42,0,1.05),(3.7,5.5,-1.6,-1.48,0,1.05),(5.44,5.56,2.1,4.3,0,1.05),(1.3,1.42,-8.7,-7.6,0,1.05),(2.88,3.0,-8.7,-7.6,0,1.05)],
   path=[(0,9.0),(0,7.0)],back=[(2.15,-10.6),(2.15,-9.0),(2.15,-7.9)],wstep=[(-1.0,1.0,7.2,8.0),(1.3,3.0,-9.5,-8.7)],edge=[(-3.66,3.66,-7.56,4.46),(5.54,9.16,-1.76,2.06),(-3.75,8.25,4.3,7.25),(3.6,5.6,-1.65,4.3),(1.25,3.05,-8.75,-7.5)],
-  lamps=[(-1.3,1.9,4.7,.6),(1.3,1.9,4.7,.6)],park=[('car_wagon',10.9,-.6,'#7d8a6a',0,.0)]""",
- yard="('gmetr',3.64,-6.9,P/2)")
+  lamps=[(-1.3,1.9,4.7,.6),(1.3,1.9,4.7,.6)],park=[('car_wagon',10.9,-.6,'#7d8a6a',0,.0)]""")

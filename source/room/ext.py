@@ -8,7 +8,7 @@ NW=((0,0,-1),(-1,0,0),(0,0,1),(1,0,0))
 class Shell:   # planes to paint: 0 siding, 1 shingles, 2 roof, 3 foundation
     def __init__(s,PL,wins,doors,r):s.PL,s.h,s.r=PL,list(wins)+list(doors),r
     def wall(s,w,mat,a,b,y0,y1,at,poly=None):
-        at+=(.006 if mat in(1,3) else 0)*(1 if w>1 else -1)
+        at+={1:.006,3:.009}.get(mat,0)*(1 if w>1 else -1)   # each its own depth: where two meet they overlap
         if not poly:a-=.004;b+=.004;y0-=.004;y1+=.004   # neighbours overlap by a hair, so no light shows between them
         al=w in(0,2);o=(a,y1,at) if al else (at,y1,a);hs=[(p-a,q-a,y1-t,y1-u) for ww,p,q,u,t,pos in s.h if ww==w and abs(pos-at)<.2 and p<b and q>a and u<y1 and t>y0]
         s.PL.append((s.r,20+mat,o,(1,0,0) if al else (0,0,1),(0,-1,0),b-a,y1-y0,NW[w],COL[mat],hs)+((poly,) if poly else ()))

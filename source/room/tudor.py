@@ -124,7 +124,7 @@ def outside(g,wins,doors,glass):
         c=(a+b)/2;bar(w,c,-.021,at,-.07,b-a+.02,.05,.17,ST);k=8;h=hi/k
         if abs(at-ZE)<.05:   # the arched stone doorway
             r=(b-a)/2;f=lambda u:hi-.34*(.40*abs(u-c)/r+.60*(abs(u-c)/r)**3);fill(g(EXT,ST),ST,True,at+.14,at-.10,a,b,hi+.30,f,12)
-            for i in range(k):[B(.30+.13*(i%2),h-.006,.24,(q+e*(.15+.065*(i%2)),h*(i+.5),at+.02),ST) for e,q in((-1,a),(1,b))]
+            for i in range(k):[B(.30+.13*(i%2),h-.006,.24,(q+e*(.153+.065*(i%2)),h*(i+.5),at+.02),ST) for e,q in((-1,a),(1,b))]
             B(b-a+.62,.30,.23,(c,hi+.15,at+.0),ST) if 0 else [B(.31,.30,.24,(q+e*.155,hi+.15,at+.02),ST) for e,q in((-1,a),(1,b))];B(b-a+.86,.075,.36,(c,hi+.34,at+.08),ST);[B(.09,.34,.32,(q+e*.38,hi+.19,at+.06),ST) for e,q in((-1,a),(1,b))];B(.26,.34,.05,(c,hi+.17,at+.155),ST);continue
         for i in range(k):[bar(w,q+e*(.07+.045*((i+(e>0))%2)),h*(i+.5),at,.006,.14+.09*((i+(e>0))%2),h-.006,.07,ST) for e,q in((-1,a),(1,b))]
         bar(w,c,hi+.10,at,.012,b-a+.40,.20,.09,ST);bar(w,c,hi+.225,at,.05,b-a+.46,.05,.10,ST)

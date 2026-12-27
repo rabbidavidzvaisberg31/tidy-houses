@@ -90,6 +90,17 @@ def stair(g,q,ya,yb,room=None):   # g(room, material) gives the mesh to add to
         for a in np.arange(z0+.35,z1-1.1,.62):   # raised panels
             h=(z1-a-.55)*(yb-ya)/L-.42
             if h>.3:bx(w,'white',.016,min(h,2.5),.46,(x+.004,ya+.14+min(h,2.5)/2,a+.25),r=.007,seg=.4)
+        # the space below, finished as a nook: a cased opening at the tall end, panels and a skirting inside, and a low wall where nobody can stand any more
+        g_=(yb-ya)/L;so=lambda z:ya+g_*(z1-z)-.19;hk=tk-ya;zn=z1-1.34/g_;xm=(x+xb)/2
+        bx(o,'walnut',x-xb+.05,hk,.13,(xm,ya+hk/2,zk-.01),r=.006,seg=.5);bx(o,'walnut',x-xb+.08,.16,.16,(xm,ya+.08,zk-.01),r=.006,seg=.5)
+        bx(o,'walnut',.022,hk-.06,.13,(x0+.011,ya+hk/2-.03,zk-.01),r=.004,seg=.5);bx(o,'walnut',xb-x0,.17,.13,((xb+x0)/2,so(zk)-.075,zk-.01),r=.006,seg=.5)
+        if not q.get('over'):
+            bx(w,'white',xb-x0,1.17,.04,((xb+x0)/2,ya+.585,zn-.02),r=.002,seg=.4);bx(w,'white',xb-x0-.34,.62,.014,((xb+x0)/2,ya+.60,zn-.047),r=.006,seg=.4);bx(o,'walnut',xb-x0,.13,.018,((xb+x0)/2,ya+.065,zn-.049),r=.004,seg=.5)
+            bx(o,'walnut',.018,.13,zn-zk-.06,(xb-.009,ya+.065,(zn+zk)/2+.03),r=.004,seg=.5)
+            for a in np.arange(zk+.22,zn-.5,.62):
+                h=so(a+.46)-ya-.42
+                if h>.3:bx(w,'white',.014,min(h,2.3),.46,(xb-.004,ya+.24+min(h,2.3)/2,a+.23),r=.006,seg=.4)
+        bx(o,'walnut',.018,.13,z1-.16-zk-.06,(x+.009,ya+.065,(z1-.14+zk)/2+.02),r=.004,seg=.5)
     # balusters and rail on the open side
     x=x1-.05;hr=.88;ir=q.get('iron')
     def nw(m,x,y,z,h=1.12,s=.10):   # the post at the end of a rail

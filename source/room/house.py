@@ -54,6 +54,7 @@ for r,R in enumerate(RMS):
             al=w in(0,2);s0=x0 if al else z0;o=((x0,y0+H_,(z0,0,z1)[w]) if al else ((0,x0,0,x1)[w],y0+H_,z0));ua,va,sw,sh=((1,0,0) if al else (0,0,1)),(0,-1,0),(x1-x0 if al else z1-z0),H_;col=WHT
             hs=[(a-s0,b-s0,H_-t,H_-s) for q,k,a,b,s,t,n in Hs['win'] if q==r and k==w]+[(d['p']-s0,d['q']-s0,H_-d['h'],H_) for d in CUT if (d['a'],d['wa'])==(r,w) or (d['b'],d['wb'])==(r,w)]+[(d['p']-s0,d['q']-s0,H_-d['hi']+y0,H_-d['lo']+y0) for d in OVR if (d['a'],d['wa'])==(r,w) or (d['b'],d['wb'])==(r,w)]
             if r in OUT:hs+=[(a-s0,b-s0,H_-t,H_-s) for _,_,a,b,s,t,_ in outwin(r,w)]+[(a-s0,b-s0,-.1,H_+.1) for q,k,a,b in Hs['bare'] if (q,k)==(r,w)];col=(.80,.79,.76)
+        if r in OUT and w!=4:o=tuple(np.array(o,float)+np.array(NN[w],float)*.0065)   # in front of the house's own outside where both lie there
         PL.append((r,w,o,ua,va,sw,sh,NN[w],col,hs))
 for r,w,a,b,z in Hs.get('skin',[]):PL.append((r,w,(a,H,z),(1,0,0),(0,-1,0),b-a,H,(0,0,1),(.80,.79,.76),[(p-a,q-a,H-t,H-s_) for q0,k,p,q,s_,t,n in Hs['win'] if k==2 and abs(RMS[q0][5]+.14-z)<.02]))
 if VIC:   # windows and doors as the outside walls see them: side, from, to, bottom, top, where
@@ -74,8 +75,8 @@ def trims():
     dp=.134;cs=.105 if VIC else .075;cth=.026 if VIC else .018;cuts={}
     for r,w,a0,a1,y0,y1,n in Hs['win']:
         W=a1-a0;c=(a0+a1)/2;e=.012;P=lambda wd,h,d,a,y,o:put(r,w,wd,h,d,a,y,o)
-        P(W+2*e,e*2,dp,c,y1+e,-dp/2)
-        for s,a in((-1,a0),(1,a1)):P(e*2,y1-y0,dp,a+s*e,(y0+y1)/2,-dp/2)
+        P(W+2*e,e*2,dp,c,y1+e,-dp/2-.002)   # a hair behind the wall's face
+        for s,a in((-1,a0),(1,a1)):P(e*2,y1-y0,dp,a+s*e,(y0+y1)/2,-dp/2-.002)
         P(W+(.12 if y0>.1 else 0),.034,dp+(.06 if y0>.1 else 0),c,y0-.017+(0 if y0>.1 else .006),-dp/2+(.03 if y0>.1 else 0));f=.045
         ways=[d for d in doors if d['way'] and (d['a'],d['wa'])==(r,w)]
         for i in range(n+1):
@@ -98,9 +99,11 @@ def trims():
         if y0<.1:cuts.setdefault((r,w),[]).append((a0-cs,a1+cs))
     for d in CUT:
         for r,w in((d['a'],d['wa']),(d['b'],d['wb'])):
-            W=d['q']-d['p'];c=(d['p']+d['q'])/2;e=.012;put(r,w,W+2*e,2*e,T2+.004,c,d['h']+e,-T2/2)
-            for s,a in((-1,d['p']),(1,d['q'])):put(r,w,2*e,d['h'],T2+.004,a+s*e,d['h']/2,-T2/2);put(r,w,cs,d['h']+cs,cth,a+s*cs/2,(d['h']+cs)/2,cth/2);FANCY and (put(r,w,cs+.016,.24,cth+.012,a+s*cs/2,.12,cth/2+.006),put(r,w,cs+.018,cs+.018,cth+.014,a+s*cs/2,d['h']+cs/2,cth/2+.007),put(r,w,.055,.055,.012,a+s*cs/2,d['h']+cs/2,cth+.018))
-            put(r,w,W+2*cs,cs,cth+.002,c,d['h']+cs/2,cth/2+.001);FANCY and put(r,w,W+2*cs+.05,.03,.055,c,d['h']+cs+.012,.026);cuts.setdefault((r,w),[]).append((d['p']-cs,d['q']+cs))
+            # outside, everything stands 4 mm behind the house's own door trim; inside, the two linings meet without overlapping: nothing in the same plane
+            k_=.004 if r in OUT else 0;D_={**d,'p':d['p']-k_,'q':d['q']+k_,'h':d['h']+k_};d=D_;dl=T2+.004 if r==d['a'] or k_ else T2-.0035;W=d['q']-d['p'];c=(d['p']+d['q'])/2;e=.012;put(r,w,W+2*e,2*e,dl,c,d['h']+e,-dl/2+.002*(dl>T2))
+            cth_=cth-.002 if k_ else cth
+            for s,a in((-1,d['p']),(1,d['q'])):put(r,w,2*e,d['h'],dl,a+s*e,d['h']/2,-dl/2+.002*(dl>T2));put(r,w,cs,d['h']+cs,cth_,a+s*cs/2,(d['h']+cs)/2,cth_/2);FANCY and (put(r,w,cs+.016,.24,cth_+.012,a+s*cs/2,.12,cth_/2+.006),put(r,w,cs+.018,cs+.018,cth_+.014,a+s*cs/2,d['h']+cs/2,cth_/2+.007),put(r,w,.055,.055,.012,a+s*cs/2,d['h']+cs/2,cth_+.018))
+            put(r,w,W+2*cs,cs,cth_+.002,c,d['h']+cs/2,cth_/2+.001);FANCY and put(r,w,W+2*cs+.05,.03,.055,c,d['h']+cs+.012,.026);cuts.setdefault((r,w),[]).append((d['p']-cs,d['q']+cs))
     for d in OVR:
         W=d['q']-d['p'];c=(d['p']+d['q'])/2;e=.012;h=d['hi']-d['lo'];m=(d['lo']+d['hi'])/2
         for r,w in((d['a'],d['wa']),(d['b'],d['wb'])):
@@ -135,7 +138,7 @@ def trims():
         for q in STR:
             if q.get('own'):continue   # drawn by the house itself
             if q['ax']==0:vic.stairx(g_,q,*q['ys']);continue
-            vic.stair(g_,dict(q,ra=RMS[q['a']][1:6]),Y0[q['a']],Y0[q['b']],RMS[q['b']][1:6]);vic.shaft(g_,q,Y0[q['a']]+HH[q['a']],Y0[q['b']],0)
+            vic.stair(g_,dict(q,ra=RMS[q['a']][1:6],over=any(t is not q and t['b']==q['a'] and t['well'][0]<q['x1'] and t['well'][1]>q['x0'] and t['well'][2]<q['z1'] and t['well'][3]>q['z0'] for t in STR)),Y0[q['a']],Y0[q['b']],RMS[q['b']][1:6]);vic.shaft(g_,q,Y0[q['a']]+HH[q['a']],Y0[q['b']],0)
     elif OUT:outside(G)
     for r,R in enumerate(RMS):
         if r in OUT or VIC:continue

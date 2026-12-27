@@ -10,7 +10,7 @@ def rad(t=None):return dict(big=[(i,t) for i in RAD],mid=[('radc',t),('radcs',t)
 def one(*i):return dict(big=list(i),mid=list(i),small=list(i))
 IV,DK,SV,BZ='#f2efe6','#2b2c2e','#8d9a8c','#b58a4a'
 AC=dict(big=[('minis',None),('baseb',None)],mid=[('minis',None),('baseb',None),('regis',None)],small=[('minis',None),('regvi',None),('regis',None)])
-KIND=dict(barca=rad(),castle=rad(DK),deco=rad(),factory=rad(DK),glas=rad(),greek=rad(),lhouse=rad(),jer=rad(),grdn=one(('regis',None)),prk=one(('regis',None)),splt=one(('regis',None)),yach=one(('regis',None)),van=one(('regis',None)),camper=one(('regis',None)),tent=one(('regis',None)),hbot=rad(),bunkr=rad(),sovi=rad(),mobil=one(('regis',None)),eigh=one(('regis',None)),bauh=rad(),swah=AC,palaf=rad(),finca=AC,spanish=rad(BZ),chalet=rad(),paris=rad(),school=rad(),vic=rad(BZ),villa=rad(),
+KIND=dict(barca=rad(),castle=rad(DK),deco=rad(),factory=rad(DK),glas=rad(),greek=rad(),lhouse=rad(),jer=rad(),grdn=one(('regis',None)),prk=one(('regis',None)),splt=one(('regis',None)),yach=one(('regis',None)),van=one(('regis',None)),camper=one(('regis',None)),tent=None,hbot=rad(),bunkr=rad(),sovi=rad(),mobil=one(('regis',None)),eigh=one(('regis',None)),bauh=rad(),swah=AC,palaf=rad(),finca=AC,spanish=rad(BZ),chalet=rad(),paris=rad(),school=rad(),vic=rad(BZ),villa=rad(),
  beach=one(('regis',None)),craft=one(('regvi',None),('regis',None)),brown=one(('bs_reg',None)),kyoto=one(('regis',None)),lodge=one(('regvi',None)),pomo=one(('regis',None)),prair=one(('pr_rad',None),('radcs',DK),('regvi',None)),
  ranch=dict(big=[('basel',None),('baseb',None),('regis',None)],mid=[('baseb',None),('regis',None)],small=[('regis',None)]),seven=dict(big=[('basel',None),('baseb',None),('regis',None)],mid=[('baseb',None),('regis',None)],small=[('regis',None)]),
  riad=AC,cargo=AC,shot=dict(big=[('no_htr',None)],mid=[('no_htr',None)],small=[('regvi',None)]),tiny=AC,treeh=one(('baseb',None),('regis',None)),tudor=one(('regvi',None)),vien=one(('regvi',None)))
@@ -25,7 +25,7 @@ def run(h,write):
         lo,hi=r['lo'],r['hi'];w,d=hi[0]-lo[0],hi[2]-lo[2];area=w*d
         inr=[(a,b) for a,b in B if lo[0]-.3<=a[3][0]<=hi[0]+.3 and lo[2]-.3<=a[3][2]<=hi[2]+.3 and lo[1]-.2<=a[3][1]<=hi[1]+.3]
         if any(C[a[1]]['g']=='Heating and cooling' and a[1] not in NOT for a,b in inr) and area<45:continue
-        if area<2.4:continue
+        if area<2.4 or KIND[h] is None:continue   # (a tent: stoves only)
         n=1 if area<34 else 2;size='small' if area<7 else 'mid' if area<20 else 'big';done=[]
         zone=[]   # kept free: doorways and the way through them, stairs
         for q in H['doors']:

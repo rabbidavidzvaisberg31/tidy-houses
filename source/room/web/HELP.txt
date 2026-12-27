@@ -4,10 +4,10 @@ Where is my house saved?
 Everything saves by itself on the device you play on. A house you build on a phone does not appear on a tablet. Taking the game off the device deletes its houses.
 
 I moved something by accident
-Tap the curved arrow at the top left to undo. To stop it from happening again, tap More, then turn on "Tap before moving", or lock a piece, a room's furniture or the whole room.
+Tap the curved arrow at the top left to undo. To stop it from happening again, tap the gear in the corner and turn on "Tap before moving", or lock a piece, a room's furniture or the whole room.
 
 I can't find a piece
-Open the list, tap See all, and type what you want in the search box. Sort shows pieces by room, style, period or color.
+Open the list, tap See all, and type what you want in the search box. Filter shows only some pieces: by room, style, period, color, size and more.
 
 How do I build a kitchen or a closet?
 Go into the room and tap Build. The room turns into a blueprint. Flip through the set-ups and the looks, or add single cabinets, shelves and appliances. Tap a piece to change its size, front or color, and drag it to move it. Your other things show as thin lines and can still be moved. Tap Place to keep it, or Cancel to put everything back as it was. To change it later, tap a cabinet, then Edit in builder.

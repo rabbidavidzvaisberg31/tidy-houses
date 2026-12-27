@@ -3,7 +3,7 @@ window.Tour=(()=>{
 const C={
 look:['Look around','Drag a wall or the floor to turn. Pinch with two fingers to come closer.','Drag a wall or the floor to turn. Roll the mouse wheel to come closer.'],
 rooms:['Go to another room','Tap the room’s name at the top. Then tap a room on the plan or in the list.'],
-cats:['The menu of things','Tap See all. The kinds of things are on the left. Tap one, and the pictures change.'],
+cats:['The menu of things','Tap a kind of thing, such as Furniture, then a smaller kind, such as Seating. See all makes the menu bigger.'],
 search:['Search','Type what you want, such as lamp or blue chair.'],
 filter:['Filter','Tap Filter to see only some things: by size, color, style, what they are made of and more. You can choose several.'],
 add:['Put something in the room','Tap a picture. The thing appears in the room.'],
@@ -18,12 +18,13 @@ paint:['Paint','Tap Paint. Choose a color, paper, tile or wood, then tap a wall,
 light:['Light and weather','Tap Light to change the time of day, how bright it is, the lamps and the weather.'],
 pile:['Something to organize','Dump a pile drops a heap of things on the floor. Find a place for each one.'],
 more:['More','Here you can lock a whole room, empty it, or start again with the furniture it came with.'],
+gear:['Settings','The gear in the corner is always there. Picture quality, sound, these tours and starting over are inside.'],
 walk:['Walk','Tap Walk, then push the round pad. Drag anywhere else to look. Doors open as you reach them.'],
 street:['The street','The plan also has a button to the street. The arrows go from house to house.'],
 yard:['Decorate outside','Tap Decorate outside. Trees, pools, cars and lights can go on the lawn, the driveway and the roof.'],
 cart:['The golf cart','When you are walking outside, tap Golf cart and drive with the round pad.'],
 shop:['More houses','The showroom is at the end of the street. Walk through any house, then choose a lot for it.']};
-const T={short:['look','rooms','add','move','tools','undo','paint','walk','street'],full:['look','rooms','cats','search','filter','add','move','tools','tip','size','open','lock','undo','paint','light','pile','more','walk','street','yard','cart','shop']};
+const T={short:['look','rooms','add','move','tools','undo','paint','walk','street'],full:['look','rooms','cats','search','filter','add','move','tools','tip','size','open','lock','undo','paint','light','pile','more','gear','walk','street','yard','cart','shop']};
 const HAND='<g class="hd"><path d="M-1.500 1.500c-2-.6-3.800 1.500-2.600 3.200L1.800 14l-3.400-1.300c-2.400-.8-4 2-2 3.500l7.800 6.100c1.700 1.300 3.700 1.900 5.700 1.700l2.800-.2c3.300-.3 6-2.800 6.500-6l.8-5.500c.3-2.100-2.600-3.200-3.800-1.500.1-2.200-3-3.100-4.200-1.200-.2-2-3.200-2.600-4.200-.7L2.500 2.600C1.600 1.200-.2 1-1.500 1.500z" fill="#ffd23f" stroke="#1d1b18" stroke-width="1.300" stroke-linejoin="round" transform="translate(1.500 -1)"/></g>';
 let P=null,L=[],i=0,kind='',J=null,done=null;const $=s=>P.querySelector(s);
 const draw=(m,h)=>m.map(([k,x,y,a,b])=>{x=+x;y=y*h/100;if(b!==undefined)b=b*h/100;

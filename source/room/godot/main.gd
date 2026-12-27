@@ -1410,6 +1410,7 @@ func _see():
 			now.fill(0); var i0 = cur if inside else _near(c); thr_T = cam.get_camera_projection() * Projection(cam.global_transform.affine_inverse()); thr_shut = []
 			for u in items: if items[u].k == "d" and _shut(items[u]): thr_shut.append(items[u].n.position)
 			_thru(i0, Rect2(-1.12, -1.12, 2.24, 2.24), [i0], now)
+			if range(n).any(func(i): return now[i] > 0 and (RM[i].out != null or winr.has(i))): for i in n: if RM[i].out != null and absf(RM[i].lo.y - q0.lo.y) < 1.6 and now[i] != 1: now[i] = 1   # out in the open, or through a window, every deck and porch has its floor
 		else:
 			var b0 = AABB(q0.lo, q0.hi - q0.lo).grow(-0.4); var ps = [b0.get_center()]
 			for k in 8: ps.append(b0.get_endpoint(k))
@@ -1446,7 +1447,7 @@ func _see():
 	if now != st: st = now; lamp_dirty = true; mir_n = 3
 	seen_key = key; var xon = inside or vm == "walk" or (q0.out != null and vm == "orbit" and not outs[cur][int(q0.out[0])])
 	for e in SH:
-		var v = now[e.r] if now[e.r] or not edge.has(e.r) else 1
+		var v = 1 if edge.has(e.r) else now[e.r]   # (also when a mirror wants that room for itself)
 		if e.x or vm == "ext":
 			e.n.layers = 1 if (e.x and (vm == "ext" or (e.m != "pane" and xon))) or (not e.x and vm == "ext" and RM[e.r].out != null and e.m != "cap") else 16
 			if e.m in ["cap", "pane"]: e.n.visible = vm == "ext" and e.m == "pane" and not (hood and hood.up)
