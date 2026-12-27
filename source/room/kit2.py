@@ -425,3 +425,4 @@ KIT2+=KIT12
 exec(open(__file__.replace('kit2.py','kit46.py')).read())
 exec(open(__file__.replace('kit2.py','kit47.py')).read())
 exec(open(__file__.replace('kit2.py','kit48.py')).read())
+exec(open(__file__.replace('kit2.py','kit49.py')).read())

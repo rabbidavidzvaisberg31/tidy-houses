@@ -7,9 +7,10 @@ func start(s, d):
 	wh = Node3D.new(); var h = Node3D.new(); h.position = Vector3(0.27, 0.97, 0.32 + DZ); h.rotation.x = 0.62; add_child(h); h.add_child(wh)
 	var w = Node3D.new(); w.position = Vector3(0, -0.179, 0.102); wh.add_child(w); ms.append_array(S._piece(w, "gc_whl", null, {}, false)); if w.get_child_count() > 1: w.get_child(1).queue_free()   # no shadow of its own
 	keep(); put(Vector3(d.at[0], 0, d.at[1]), d.yaw)
-	if not free_at(position, a, y): put(Vector3(2.3, 0, 19.0), PI)
+	on = true; var stay = may_stay(); on = false   # (standing, it would count as in its own way)
+	if not stay: put(Vector3(2.3, 0, 19.0), PI)   # something was built there since
 	S.relight()
-var ms = []
+var ms = []; var room = false
 func keep(): S.tmat.append_array(ms)   # the street's things were laid out anew: stay among those that are lit
 func put(p: Vector3, turn: float):
 	a = turn; y = S._floor(p, 0.4); if y > 90.0: y = 0.0
@@ -24,6 +25,12 @@ func free_at(p: Vector3, turn: float, from: float) -> bool:   # every corner on 
 		if f > 90.0 or absf(f - from) > 0.32 or S._blocked(w, f): return false
 		lo = minf(lo, f); hi = maxf(hi, f)
 	return hi - lo < 0.55
+func may_stay() -> bool:   # where it was driven to is good enough, tight or not, unless it now stands inside something
+	var n = 0
+	for q in [Vector3(0, 0, 0), Vector3(0, 0, 0.8), Vector3(0, 0, -0.8), Vector3(0.4, 0, 0), Vector3(-0.4, 0, 0)]:
+		var w = position + q.rotated(Vector3.UP, a); var f = S._floor(w, y + 0.2)
+		if f > 90.0 or S._blocked(w, f): n += 1
+	return n < 3
 func come():   # called from afar: it draws up beside you
 	for r in 60:
 		for j in 12:
@@ -67,5 +74,7 @@ func drive(dt: float):
 	if h != hum: hum = h; M.emit("cartgo", {"v": h})
 func step(dt: float):   # on foot: are you standing beside it?
 	if on: drive(dt); return
+	var r = S.gt.z > S.zt + 15.0 and absf(S.gt.x) < 11.0 and S.walk   # in the showroom there is no driving
+	if r != room: room = r; M.emit("cartroom", {"on": r})
 	var d = Vector2(S.gt.x - position.x, S.gt.z - position.z).length(); var n = S.walk and d < (3.2 if near else 2.7)
 	if n != near: near = n; M.emit("cartnear", {"on": n})

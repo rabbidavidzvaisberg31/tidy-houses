@@ -259,6 +259,6 @@ for b,n,w,sh in(('rod','Closet rod','hanging rod rail bar clothes closet curtain
     for j,(q,W_) in enumerate(ZR):i=b if j==1 else b+str(j+1);KIT6.append((i,n if j==1 else '',w if j==1 else '','w','Clothes',OO(rod,i,W_,shelf=sh),None))
     ZS[b]=[[q,b if j==1 else b+str(j+1)] for j,(q,W_) in enumerate(ZR)]
 KIT6+=[('rackn','Empty clothes rack','garment rail rod hanging clothes closet wardrobe','f','Clothes',rackn,None),('rackd','Double clothes rack','garment rail rod hanging clothes closet wardrobe empty','f','Clothes',OO(rackn,'rackd',two=1),None),('closet2','Closet with two rods','wardrobe hanging clothes shelves rod','f','Clothes',closet2,['#f4f2ec','#e3dccd','#a9805a','#8b8781','#26374a','#35373a'])]
-for s,n,w in(('pan','Paneled door','white classic'),('fla','Flat wood door','modern oak'),('gla','Glass-pane door','french window'),('lou','Louvered door','shutter closet beach'),('barn','Sliding barn door','farmhouse rustic wood')):
+for s,n,w in(('pan','Painted four-panel door','white classic paneled inset victorian'),('fla','Flat wood door','modern oak'),('gla','Glass-pane door','french window'),('lou','Louvered door','shutter closet beach'),('barn','Sliding barn door','farmhouse rustic wood')):
     for j,x in enumerate(('','w','q')):
         for o in(0,1):KIT6.append(('dr'+s+x+('_o' if o else ''),n if not(j or o) else '',w+' doorway door entrance' if not(j or o) else '','d','Doors',OO(door6,s,j,bool(o)),None if s in('fla','barn') else DT))

@@ -73,8 +73,8 @@ def tube(m,mat,p,w,h=None,up=(0,1,0)):   # a square bar along a bent line
     P=np.concatenate(P);m.add(mat,P,np.concatenate(F),np.zeros((len(P),2)),N=np.concatenate(N))
 def outside(g,wins,doors,glass):
     t=Trim(g,EXT,GY);B,bar=t.B,t.bar;blk=g(EXT,'black');wal=g(EXT,'walnut');ops=openings(wins,doors);BAL.clear()
-    BAL.extend([(c,h,YF[1] if lo<V else YF[2]) for c,h,lo,hi,w in ops if abs((lo-U)-.12)<.01 or abs((lo-V)-.12)<.01]);OUTB={(round(c,3),round(f,2)) for c,f in((along(2,(a+b)/2),YF[1] if lo<V else YF[2]) for w,a,b,lo,hi,at in doors if lo>1)}
-    BAL.extend([(c,h,YF[1] if lo<V else YF[2]) for c,h,lo,hi,w in ops if abs((lo-U)+.02)<.004 or abs((lo-V)+.02)<.004])
+    BAL.extend([(c,h,YF[1] if lo<V-.1 else YF[2]) for c,h,lo,hi,w in ops if abs((lo-U)-.12)<.01 or abs((lo-V)-.12)<.01]);OUTB={(round(c,3),round(f,2)) for c,f in((along(2,(a+b)/2),YF[1] if lo<V else YF[2]) for w,a,b,lo,hi,at in doors if lo>1)}
+    BAL.extend([(c,h,YF[1] if lo<V-.1 else YF[2]) for c,h,lo,hi,w in ops if abs((lo-U)+.02)<.004 or abs((lo-V)+.02)<.004])
     # wooden windows behind the stone
     for w,a,b,lo,hi,at in wins:
         W=b-a;H=hi-lo;c=(a+b)/2;m=(lo+hi)/2;glass.append((w,a,b,lo,hi,at-(.09 if w>1 else -.09)));o=-.075

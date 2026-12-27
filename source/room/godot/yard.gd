@@ -38,7 +38,7 @@ func _dress(e):
 	var r = S._piece(e.n, e.id, e.t, e.f, e.on); e.ms = r; e.erase("eb"); e.gm = null
 	if M.defs[e.id].g == "Fences" and M.assets.has(e.id + "_o"):   # a gate has its open self ready
 		var o = Node3D.new(); e.n.add_child(o); e.ms = r + S._piece(o, e.id + "_o", e.t, e.f, false); o.visible = false; e.gm = [e.n.get_child(0), o]
-	_shade(e); _place(e)
+	_shade(e); _place(e); if fresh and M.defs[e.id].get("yd", "") != "s" and M.defs[e.id].g != "Rugs": var g = S.loc(e.n.global_transform); _sol(e, g, _y0(e, g))   # a little at a time as they arrive, rather than all at the end
 	if e.u == sel: _hi(e, 1.0); _ring()
 	M.wake = 30
 func clear_view(p):   # a tree right in front of the eye steps aside
@@ -121,20 +121,23 @@ func _cells(id) -> Dictionary:   # which bits of a pond or pool lie below the gr
 			var r = M.tri(a).intersect_ray(Vector3((i + 0.5) * C, 9.0, (j + 0.5) * C), Vector3.DOWN)
 			if not r.is_empty() and r.position.y < -0.03: c[Vector2i(i, j)] = true
 	smask[id] = c; return c
+func _sol(e, g, y0):   # where it is in the way, remembered by kind, height and tilt
+	var o = g.origin; var gate = M.defs[e.id].g == "Fences" and M.defs.has(e.id + "_o") and M.assets.has(e.id + "_o")
+	var tp = Basis(Vector3.UP, e.yaw).inverse() * e.n.basis; var ck = str([e.id, snappedf(o.y - y0, 0.04), tp.is_equal_approx(Basis.IDENTITY), Vector3i(tp.y * 30.0), Vector3i(tp.x * 30.0)])
+	if not cc.has(ck): cc[ck] = M._solid({"k": "f", "id": e.id + "_o" if gate else e.id, "n": _At.new(Vector3(0, o.y, 0), e.n.basis), "tip": tp}, y0)
+	return cc[ck]
+func _y0(e, g) -> float: return hs[e.h].y if e.n.position.y > -0.3 and _deck(e.h, e.n.position) else S.hill(g.origin)
 func _world():
 	boxes = []; sinks = []; gates = []
 	for u in it:
 		var e = it[u]
 		if not M.assets.has(e.id): continue
-		var g = S.loc(e.n.global_transform); var r = hs[e.h]; var y0 = r.y if e.n.position.y > -0.3 and _deck(e.h, e.n.position) else S.hill(g.origin); var c; var o = g.origin
+		var g = S.loc(e.n.global_transform); var r = hs[e.h]; var y0 = _y0(e, g); var c; var o = g.origin
 		if M.defs[e.id].get("yd", "") == "s": sinks.append(u); c = _cells(e.id)
 		elif M.defs[e.id].g == "Rugs": c = null
 		else:
-			var gate = M.defs[e.id].g == "Fences" and M.defs.has(e.id + "_o") and M.assets.has(e.id + "_o")
-			if gate: gates.append(u)
-			var tp = Basis(Vector3.UP, e.yaw).inverse() * e.n.basis; var ck = str([e.id, snappedf(o.y - y0, 0.04), tp.is_equal_approx(Basis.IDENTITY), Vector3i(tp.y * 30.0), Vector3i(tp.x * 30.0)])
-			if not cc.has(ck): cc[ck] = M._solid({"k": "f", "id": e.id + "_o" if gate else e.id, "n": _At.new(Vector3(0, o.y, 0), e.n.basis), "tip": tp}, y0)
-			c = cc[ck]
+			if M.defs[e.id].g == "Fences" and M.defs.has(e.id + "_o") and M.assets.has(e.id + "_o"): gates.append(u)
+			c = _sol(e, g, y0)
 		if c == null or c.is_empty(): continue
 		var r2 = 0.0
 		for k in c: r2 = maxf(r2, Vector2(k).length())

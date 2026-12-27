@@ -54,8 +54,13 @@
       const s = ac.createBufferSource(), f = ac.createBiquadFilter(), g = ac.createGain(); s.buffer = b; s.loop = true; s.loopEnd = (len - 4000) / ac.sampleRate; f.type = 'lowpass'; f.frequency.value = 5200; g.gain.value = 0; s.connect(f); f.connect(g); g.connect(out); s.start(); rn = { f, g }; }
     const inn = !/[?&]house=street/.test(location.search); rn.f.frequency.setTargetAtTime(inn ? 1100 : 5200, ac.currentTime, .4); rn.g.gain.setTargetAtTime(v * (inn ? .10 : .16), ac.currentTime, .8);
   }
+  let mo;   // the golf cart's electric hum, higher as it goes faster
+  function motor(v) {
+    if (!ac) return; if (!mo) { if (!v) return; const a = ac.createOscillator(), b = ac.createOscillator(), f = ac.createBiquadFilter(), g = ac.createGain(); a.type = 'triangle'; b.type = 'sawtooth'; f.type = 'lowpass'; f.frequency.value = 520; g.gain.value = 0; a.connect(f); b.connect(f); f.connect(g); g.connect(out); a.start(); b.start(); mo = { a, b, f, g }; }
+    const t = ac.currentTime; mo.a.frequency.setTargetAtTime(70 + 190 * v, t, .15); mo.b.frequency.setTargetAtTime(141 + 384 * v, t, .15); mo.f.frequency.setTargetAtTime(300 + 700 * v, t, .2); mo.g.gain.setTargetAtTime(v ? .025 + .045 * v : 0, t, .12);
+  }
   const mute = v => { on = !v; if (ac) out.gain.setTargetAtTime(on ? .8 : 0, ac.currentTime, .05); };
   const wakeup = () => { init(); if (rv && !rn) rain(rv); }; addEventListener('pointerdown', wakeup, true); addEventListener('touchend', wakeup, true);
   document.addEventListener('visibilitychange', () => { if (ac) document.hidden ? ac.suspend() : ac.resume(); });
-  window.Sound = { play(n, p = 0) { if (!ac || !on || !S[n]) return; try { S[n](ac.currentTime + .004, +p || 0); } catch (e) {} }, music, mute, rain };
+  window.Sound = { play(n, p = 0) { if (!ac || !on || !S[n]) return; try { S[n](ac.currentTime + .004, +p || 0); } catch (e) {} }, music, mute, rain, motor };
 })();

@@ -115,8 +115,9 @@ def outside(g,wins,doors,glass):
     mm=g(EXT,'ext')
     for a,b in zip(P,P[1:]):
         c=(a+b)/2;l=b-a
-        for k in(-1,0,1):B(.014,.68,.014,(c+k*l*.27,y+.46,rail))
+        for k in(-1.65,-1.4,-1,-.62,-.3,.3,.62,1,1.4,1.65):B(.014,.68,.014,(c+k*l*.27,y+.46,rail))
         disc(mm,'ext',c,y+.46,rail-.012,.20,.024,14,.165);disc(br,'brass',c,y+.46,rail-.006,.055,.030,8)
+        for k in(-.09,0,.09):B(.012,.42,.012,(c+k,y+.46,rail))
         for k in(-1.5,-.5,.5,1.5):B(.055,.055,.012,(c+k*l*.24,y+.91,rail),'brass')
     for s in(-1,1):[B(.014,.70,.014,(s*(X-.07),y+.47,z+q)) for q in np.linspace(.12,.92,8)]
     roses(g(EXT,'stain'),z+.0125)

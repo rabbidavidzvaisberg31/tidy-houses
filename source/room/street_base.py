@@ -2,7 +2,7 @@
 for h in('vic','craft','villa'):
     d=pickle.load(open(S+f'ext_{h}.pkl','rb'));at(h)
     for p in d['planes']:plane(*p[:9],step=.07)
-    for mt,P,N,F in d['trim']:verts(mt,P,N,F,'ext.4' if mt=='ext' else '')
+    for mt,P,N,F,_c in d['trim']:verts(mt,P,N,F,'ext.4' if mt=='ext' else '')
     for g in d['glass']:wpane(*[int(g[0]),*map(float,g[1:])])
     for w,a,b,lo,hi,z in d['xd']:garage(d,w,a,b,lo,hi,z) if b-a>4 else leaf(w,a,b,lo,hi,z)
     for w,a,b,lo,hi,z in d['xw']:frame(w,a,b,lo,hi,z,.13)

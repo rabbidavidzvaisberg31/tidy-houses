@@ -145,7 +145,7 @@ ring=[(SIDE*x,-HALF+.95+wob(x,1.)) for x in xs]+[(SIDE*(BK-.9+.8*wob(z,2.)),z) f
 LAND=Polygon(ring).buffer(0);GR=(min(SIDE*(IN-.4),SIDE*(BK+.6)),-HALF-.4,max(SIDE*(IN-.4),SIDE*(BK+.6)),HALF+.4)
 R_=rot(H[LOT][2]);w2=lambda x,z:(R_@[x,0,z])[[0,2]]+[H[LOT][0],H[LOT][1]]
 quad_=lambda x0,x1,z0,z1:Polygon([w2(a,b) for a,b in((x0,z0),(x1,z0),(x1,z1),(x0,z1))])
-f=w2(*Q['front']);e=np.array([SIDE*IN,SIDE*PTH]);PTHL=LineString([f+(f-e)/np.linalg.norm(f-e)*.25,(f[0]*.45+e[0]*.55,f[1]*.5+e[1]*.5),e]) if abs(f[1]-e[1])>.8 else LineString([f+(f-e)/np.linalg.norm(f-e)*.25,e])
+f=w2(*Q['front']);e=np.array([SIDE*IN,f[1]]);PTHL=LineString([f+(f-e)/np.linalg.norm(f-e)*.25,(f[0]*.45+e[0]*.55,f[1]*.5+e[1]*.5),e]) if abs(f[1]-e[1])>.8 else LineString([f+(f-e)/np.linalg.norm(f-e)*.25,e])
 HILL=None
 if 'road' in Q:   # land that rises: a height for every half meter, the winding road and the level places cut into it (u: away from the street, v: along it)
     from scipy.interpolate import CubicSpline
@@ -168,7 +168,9 @@ def on(x,z,fn,*a,**k):   # whatever fn makes at ground level goes up to where th
     n={q:len(v) for q,v in VT.items()};fn(x,z,*a,**k);y=HY(x,z)
     for q,v in VT.items():
         for i in range(n.get(q,0),len(v)):P=np.array(v[i][0],float);P[:,1]+=y;v[i]=(P,*v[i][1:])
-pads=[PTHL.buffer(.8,cap_style=2,join_style=1)];dz,dw=Q['drive'];a=w2(Q['dx'],dz-.12);drives=[LineString([a,(SIDE*IN,SIDE*DRV)]).buffer(dw,cap_style=2)]
+pads=[PTHL.buffer(.8,cap_style=2,join_style=1)];st0=[q for q in Q['step'] if q[0]-.1<Q['front'][0]<q[1]+.1 and abs(q[3]-Q['front'][1])<.8]
+if st0 and 'road' not in Q:a,b,_,c=st0[0][:4];pads.append(quad_(a-.12,b+.12,c-.25,max(c+1.0,Q['front'][1]+.55)))   # a landing as wide as the steps
+dz,dw=Q['drive'];a=w2(Q['dx'],dz-.12);drives=[LineString([a,(SIDE*IN,SIDE*DRV)]).buffer(dw,cap_style=2)]
 if HILL:a,b,c,d_=Q['apron'];drives=[LineString([(SIDE*u,SIDE*v) for u,v in RD]).buffer(dw,cap_style=2),Polygon([(SIDE*u,SIDE*v) for u,v in((a,c),(b,c),(b,d_),(a,d_))])]
 DOOR[LOT]=[float(f[0]),float(f[1])];c=loc((0,0,0));LAB[LOT]=[float(c[0]),Q['lab']+GY[LOT],float(c[2])]
 WK_STEP={LOT:Q['wstep']};g=unary_union([quad_(*r) for r in Q['edge']]);EDGE={LOT:(g,g.buffer(.42,join_style=2).difference(g.buffer(-.3)))}
@@ -1032,8 +1034,8 @@ def vienyard():
     for a,z in place(1,2.0,30.0,33.5,test=tst(lambda x,z:True)):tree(a,z,6.6,'leafA',1.1)
 GROUND=dict(desert=desert,meadow=meadow,lawn=churchyard,mountain=mountain,school=schoolyard,mill=millyard,barca=patioyard,deco=decoyard,greek=greekyard,glas=glasyard,pomo=pomoyard,shot=shotyard,prair=prairyard,kyoto=kyotoyard,vien=vienyard,brown=brownyard,riad=riadyard,cargo=cargoyard,tudor=tudoryard,treeh=treeyard,seven=sevenyard,castle=castleyard,paris=parisyard,lhouse=lightyard);GROUND[Q.get('yard',Q['ground'])]()
 # lights, letter box, cars, and what a walker meets
-LAMPS=[];LAMPH={LOT:Q['lamps']};x_,z_=SIDE*(IN-.55),SIDE*(PTH-1.35);B('white',.09,1.05,.09,(x_,.52,z_));B(Q['letter'],.48,.24,.22,(x_,1.16,z_));SOL.append(['c',x_,z_,.2])
-for t in np.linspace(.18,.85,3):   # small lamps along the path
+LAMPS=[];LAMPH={LOT:Q['lamps']};x_,z_=SIDE*(IN-.55),PTHL.coords[-1][1]-SIDE*1.35;B('white',.09,1.05,.09,(x_,.52,z_));B(Q['letter'],.48,.24,.22,(x_,1.16,z_));SOL.append(['c',x_,z_,.2])
+for t in np.linspace(.30,.88,3) if PTHL.length>5 else (.35,.85):   # small lamps along the path
     p=PTHL.interpolate(t,normalized=True)
     if HILL and pv.difference(PTHL.buffer(.9)).buffer(.9).contains(p):continue
     y=HY(p.x+0,p.y+SIDE*1.02);cyl('black',[(p.x,y-.1,p.y+SIDE*1.02,.025),(p.x,y+.42,p.y+SIDE*1.02,.025)],6,local=False,h='');B('lampg',.10,.09,.10,(p.x,y+.46,p.y+SIDE*1.02));B('black',.17,.03,.17,(p.x,y+.52,p.y+SIDE*1.02))

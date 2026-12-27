@@ -6,7 +6,7 @@ const skip=async()=>{if(await p.evaluate(()=>document.body.classList.contains('b
 const ls=k=>p.evaluate(k=>JSON.parse(localStorage.getItem(k)),k),btn=async t=>{await p.locator('#shl button',{hasText:t}).first().tap()},txt=()=>p.evaluate(()=>document.getElementById('shw').innerText),card=()=>p.evaluate(()=>document.getElementById('sc').hidden?'':document.getElementById('scn').textContent),q=()=>p.evaluate(()=>location.href+' '+HN);
 await p.goto(U+'?house=street&hq');await rdy();
 await p.evaluate(()=>G.call('st',{pick:'show'}));await p.waitForTimeout(1500);await p.locator('#scy').tap();await p.waitForTimeout(500);ok('six empty lots',/6 empty lots/.test(await txt()));
-await btn('Look inside');await rdy();ok('looking inside',!(await p.evaluate(()=>document.getElementById('try').hidden)));ok('nothing owned yet',!(await ls('house.lots'))&&!(await ls('house.mine')));
+await btn('Walk through it');await rdy();ok('looking inside',!(await p.evaluate(()=>document.getElementById('try').hidden)));ok('nothing owned yet',!(await ls('house.lots'))&&!(await ls('house.mine')));
 const n0=await p.evaluate(()=>window.IT?IT.length:-1);await p.locator('#tryx').tap();await rdy();ok('back on the street, still none',!(await ls('house.lots')),await p.evaluate(()=>HN));
 await p.evaluate(()=>shop('R1'));await btn('Put it on my street');await rdy();await skip();ok('on the chosen lot',(await ls('house.lots')||{}).R1==='ranch',JSON.stringify(await ls('house.lots')));ok('card shows it',/Desert ranch/.test(await card()),await card());
 await p.locator('#scg').tap();await rdy();ok('inside own house',await p.evaluate(()=>HN==='ranch'&&document.getElementById('try').hidden));

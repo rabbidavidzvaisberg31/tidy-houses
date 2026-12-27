@@ -11,7 +11,7 @@ const PULL = {"kdraw": [[0.1, 0.43, 0.42, 0.0], [0.43, 0.68, 0.30, 0.0], [0.68, 
 const DAY = [[0.0, Vector3(0.62, 0.57, 0.57), Vector3(0.72, 0.46, 0.25), Vector3(0.92, 0.78, 0.70), Vector3(0.45, 0.25, 0.12), 13.0, 60.0, 1.08], [0.3, Vector3.ONE, Vector3.ONE, Vector3.ONE, Vector3.ZERO, 31.51, 46.8, 1.0],
 	[0.62, Vector3(0.56, 0.43, 0.37), Vector3(0.72, 0.32, 0.12), Vector3(0.80, 0.52, 0.38), Vector3(0.95, 0.36, 0.10), 10.0, 32.0, 1.15], [0.8, Vector3(0.11, 0.13, 0.22), Vector3.ZERO, Vector3(0.13, 0.17, 0.33), Vector3(0.22, 0.09, 0.09), 5.0, 28.0, 1.5], [1.0, Vector3(0.02, 0.027, 0.052), Vector3.ZERO, Vector3(0.010, 0.016, 0.042), Vector3.ZERO, 5.0, 28.0, 1.7]]
 var js_g = null; var cb = null
-var cam: Camera3D; var svp: SubViewport; var scam: Camera3D; var aura; var ghm: ShaderMaterial; var ghosts = {}; var gh_k = 0; var cen_q: MeshInstance3D; var env: Environment
+var cam: Camera3D; var svp: SubViewport; var scam: Camera3D; var looking = false; var aura; var ghm: ShaderMaterial; var ghosts = {}; var gh_k = 0; var cen_q: MeshInstance3D; var env: Environment
 var com = {}                 # shader values every surface shares
 var mats = {}; var tex = {}; var assets = {}; var defs = {}; var mcache = {}; var need = {}
 var stairs = []; var tall = false; var R = {}; var RM = []; var HB = AABB(); var SH = []; var cur = 0; var st = []; var inside = false; var surf = {}; var brush = null; var pin = -1; var auto = []; var vm = "orbit"; var stick = Vector2(); var goal = null; var stuck = 0.0; var ssz = 9.4; var seen_key = null; var sm_wait = 0.0; var sky: MeshInstance3D
@@ -168,6 +168,7 @@ func _js(args):
 		"view": gy = d.yaw; gp = d.pitch; gd = d.dist; if d.has("t"): gt = Vector3(d.t[0], d.t[1], d.t[2]);
 		"snapview": yaw = gy; pitch = gp; dist = gd; tgt = gt; _cam()
 		"thumb": _thumb(d)
+		"looking": looking = true
 		"debug": emit("debug", _debug())
 		"pick": emit("pick", {"u": _pick(Vector2(d.x, d.y) * px), "g": ghosts.keys()})
 		"cost": emit("cost", _cost())
@@ -230,6 +231,7 @@ func _asset(d):
 		var pq = []
 		for j in range(0, d.pg.size(), 3): pq.append(Vector3(d.pg[j], d.pg[j + 1], d.pg[j + 2]))
 		PEGS[d.id] = [pq, -9.0]; if not d.id in RAILS: RAILS.append(d.id)
+	if d.get("so") != null: a.so = buf(d.so).to_int32_array()
 	if d.shw != null: a.sh = _img(d.sh, d.shr, d.shr, Image.FORMAT_R8, false)
 	assets[d.id] = a
 	if strt and strt.yd: strt.yd.got(d.id)
@@ -883,6 +885,7 @@ func _arm(o, d) -> float:   # how far a finger reaches: to the far side of this 
 	if a < b and RM[cur].out == null and not _hole(cur, w, o + d * b): return b + 0.3
 	return _walls(o, d).get("t", 60.0) + 0.3
 func _pick(sp) -> int:   # what the finger means: the thing under it, or a small thing close by
+	if looking: return 0   # a showroom house is for walking through
 	var no = []
 	for u in items: if not _mine(u): no.append(u)
 	var r = ray(sp); var h = _hit(r[0], r[1], no, _arm(r[0], r[1])); var u0 = h.u if h != null else 0
@@ -1191,7 +1194,13 @@ func _solid(it, fy) -> Variant:   # where a piece is in the way of someone walki
 	if b1 < 0.36 and maxf(e.size.x, e.size.z) < 0.55: return null   # shoes, balls, books: step over
 	var key = [it.id, snappedf(y, 0.04), it.tip]
 	if it.get("wk") == key: return it.wc
-	var c = {}; var F = assets[it.id].mesh.get_faces(); var b = it.tip; var lo = 0.13 - y; var hi = 1.62 - y; var upright = b.is_equal_approx(Basis.IDENTITY)
+	var c = {}; var b = it.tip; var lo = 0.13 - y; var hi = 1.62 - y; var upright = b.is_equal_approx(Basis.IDENTITY)
+	if upright and assets[it.id].has("so"):   # worked out as the model arrived
+		var so = assets[it.id].so; var j0 = clampi(ceili((lo - assets[it.id].lo.y) * 20.0 - 0.2), 0, 64); var j1 = clampi(floori((hi - assets[it.id].lo.y) * 20.0 + 0.2), 0, 64); var m = 0
+		for j in range(j0, j1): m |= 1 << j
+		if m: for i in range(0, so.size(), 4): if ((so[i + 3] << 32) | (so[i + 2] & 0xffffffff)) & m: c[Vector2i(so[i], so[i + 1])] = true
+		it.wk = key; it.wc = c; return c
+	var F = assets[it.id].mesh.get_faces()
 	for i in range(0, F.size(), 3):
 		var p = F[i]; var q = F[i + 1]; var t = F[i + 2]
 		if not upright: p = b * p; q = b * q; t = b * t

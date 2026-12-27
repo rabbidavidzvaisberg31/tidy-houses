@@ -10,10 +10,10 @@ I can't find a piece
 Open the list, tap See all, and type what you want in the search box. Sort shows pieces by room, style, period or color.
 
 It feels slow
-Close other apps and open the game again. Indoors is lighter work than the street. The game also draws less by itself when a device gets warm or busy.
+The first visit to a house has the most to load. After that its files stay on your device and it opens much sooner. If it still feels slow, close other apps and open the game again. Indoors is lighter work than the street. The game also draws less by itself when a device gets warm or busy.
 
 The street is full
-Go to the showroom, or tap a house on the street, and put one house away. Everything in it is kept, and you can bring it back any time.
+Choose another house anyway. The road is built on to make room for it, and nothing is ever put away.
 
 The weather is wrong
 The game guesses a town from your time zone. Tap Light, then Weather, to choose your own town, or to choose the weather yourself.
