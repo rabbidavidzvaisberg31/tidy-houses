@@ -35,10 +35,18 @@ def rect(key,o,u,v,sw,sh,nn,holes=(),**k):   # a wall with openings
     plane(key,P,F,o,u,v,sw,sh,nn,**k)
 PV={};VT={}   # everything else: light kept at each corner
 PZ=[None]   # set while something belongs together: where it stands along the street
-def verts(mat,P,N,F,key='',tint=None,local=True,h=None):
+UVS=[];LID={};LEAF={}   # which pieces belong to a window that opens; how each of them moves
+def verts(mat,P,N,F,key='',tint=None,local=True,h=None,lid=None):
     P=np.asarray(P,float);N=np.asarray(N,float);F=np.asarray(F)
     if local:P=P@cur[1].T+cur[2];N=N@cur[1].T
+    if lid is not None:LID[(cur[0],key,mat),len(VT.get((cur[0],key,mat),[]))]=lid
     VT.setdefault((cur[0] if h is None else h,key,mat),[]).append((P,N,F,np.full(len(P),.5) if tint is None else np.broadcast_to(np.asarray(tint,float),len(P))));PV.setdefault((cur[0] if h is None else h,key,mat),[]).append(float(P[:,2].min()+P[:,2].max())/2 if PZ[0] is None else PZ[0])
+def trim(d,i,key,mat=None):   # one part of a house's woodwork: what stands still, then each window leaf by itself
+    mt,P,N,F,_=d['trim'][i];P,N,F=map(np.asarray,(P,N,F));lf=(d.get('lf') or [None]*(i+1))[i] or [];mt=mat or mt;b=lf[0][1] if lf else len(P)
+    if b:verts(mt,P[:b],N[:b],F[F[:,0]<b],key)
+    for j,p,q in lf:f=F[(F[:,0]>=p)&(F[:,0]<q)]-p;verts(mt,P[p:q],N[p:q],f,key,lid=j)
+def moves(d):   # the window leaves of this house, turned the way it stands on the street
+    R=cur[1];r=lambda v:np.round(np.asarray(v,float)@R.T,4).tolist();LEAF[cur[0]]=[{**{k:v for k,v in q.items()},**({'p':np.round(np.asarray(q['p'])@R.T+cur[2],4).tolist(),'a':r(q['a'])} if 'g' in q else {'d':r(q['d']),'s':r(q['s'])})} for q in d.get('leaf',[])]
 CB=np.array([[-1,-1,1],[1,-1,1],[1,1,1],[-1,1,1]],float)*.5
 def B(mat,w,h,d,c,ry=0,key='',div=1,**k):   # a box, long sides split so the light can change along them
     P=[];N=[];F=[];s=np.array([w,h,d],float)
@@ -86,6 +94,8 @@ def frame(w,a,b,lo,hi,at_,dp,mat='ext',key='ext.4'):   # boards lining an openin
 def leaf(w,a,b,lo,hi,at_,mat='doorw',glass=False):   # a front door with panels
     q=1 if w>1 else -1;c=(a+b)/2;W=b-a;pt=lambda s,y,o:(s,y,at_+q*o) if w in(0,2) else (at_+q*o,y,s);bx=lambda s,y,ww,hh,d,o,m=mat:B(m,*((ww,hh,d) if w in(0,2) else (d,hh,ww)),pt(s,y,o),div=.7)
     bx(c,(lo+hi)/2,W+.03,hi-lo+.02,.05,-.10);frame(w,a,b,lo,hi,at_,.17);bx(c,lo+.012,W+.02,.03,.24,-.055,'stonec' if mat!='white' else mat)
+    if glass=='full':   # one sheet of glass in a thin frame
+        n=2 if W>1.3 else 1;[wpane(w,c-W/2+W*(k+.05 if k else .05)/n,c-W/2+W*(k+.95)/n,lo+.09,hi-.09,at_-q*.066) for k in range(n)];[bx(c+(e*.05 if n>1 else W*.40),lo+1.05,.03,1.1,.04,-.045,'steel') for e in((-1,1) if n>1 else(1,))];return
     if W>1.3:bx(c,(lo+hi)/2,.014,hi-lo-.02,.012,-.073,'black')
     for i in(-1,1):
         for y0,y1 in((.12,.40),(.45,.92)):
@@ -165,7 +175,7 @@ if '--check' in sys.argv:
 tr=[];BASE=[]
 for q in PLN:tr.append(q['P'][q['F']])
 for (h,k,m),L in VT.items():
-    if m in('pane','clearp','sign'):
+    if m in('pane','clearp','sign','shops'):
         if m=='pane':tr+=[P[F] for P,N,F,t in L]
         continue
     for P,N,F,t in L:
@@ -208,7 +218,7 @@ if __name__=='__main__':
     X,Y=np.meshgrid(GR[0]+(np.arange(gw)+.5)*gs,GR[1]+(np.arange(gh)+.5)*gs);GO=np.c_[X.ravel(),np.full(gw*gh,.15),Y.ravel()];GN=np.tile([0,1.,0],(len(GO),1))
     if HILL:Y_=HILL(X,Y);GO[:,1]=Y_.ravel()+.12;GN=np.stack([-np.gradient(Y_,gs,axis=1),np.ones_like(Y_),-np.gradient(Y_,gs,axis=0)],-1).reshape(-1,3);GN/=np.linalg.norm(GN,axis=1,keepdims=True)
     for k in VT:
-        if not k[2].startswith('leaf') and k[2] not in('sign','pane','clearp'):VT[k]=[split(*x) for x in VT[k]]
+        if not k[2].startswith('leaf') and k[2] not in('sign','shops','pane','clearp'):VT[k]=[split(*x) for x in VT[k]]
     keys=list(VT);VO=[p[0] if k[2].startswith('leaf') or k[2]=='granr' else pull(p[0],p[2],p[1]) for k in keys for p in VT[k]];VN=[p[1] for k in keys for p in VT[k]];print('patches',sum(cnt),'ground',gw,gh,'corners',sum(map(len,VO)))
     L=run(np.concatenate(O+[GO]+VO),np.concatenate(N+[GN]+VN));i=0
     for q,n in zip(PLN,cnt):q['L']=cv2.GaussianBlur(np.pad(L[i:i+n].reshape(q['hh'],q['w'],3),((1,1),(1,1),(0,0)),'edge'),(3,3),.7);i+=n
@@ -227,7 +237,7 @@ if __name__=='__main__':
         inn=lambda z:za<=z<zb;j0=max(0,round((za-GR[1])/gs)) if za>-400 else 0;j1=min(gh,round((zb-GR[1])/gs)) if zb<600 else gh;blob=[];off=0;at3=lambda q:[q[0],q[1],round(q[2]-z0,3)]
         def put(a):
             nonlocal off;b=a.tobytes();b+=b'\0'*(-len(b)%4);blob.append(b);r=off;off+=len(b);return r
-        def mv(h):h=dict(h);h['z']-=z0;h['door']=[h['door'][0],h['door'][1]-z0];h['lab']=at3(h['lab']);h['path']=[at3(q) for q in h['path']];h['back']=[at3(q) for q in h['back']];h['doors']=[dict(q,p=at3(q['p'])) for q in h['doors']];return h
+        def mv(h):h=dict(h);h['z']-=z0;h['door']=[h['door'][0],h['door'][1]-z0];h['lab']=at3(h['lab']);h['path']=[at3(q) for q in h['path']];h['back']=[at3(q) for q in h['back']];h['doors']=[dict(q,p=at3(q['p'])) for q in h['doors']];h['leaf']=[dict(q,p=at3(q['p'])) if 'p' in q else q for q in LEAF.get(h['id'],[])];return h
         hd=dict(groups=[],houses=[mv(h) for h in HD if inn(h['z'])],sol=[[s[0],s[1],s[2]-z0,*s[3:]] for s in SOL if inn(s[2])],lamps=[[q[0],q[1],q[2]-z0,*q[3:]] for q in LAMPS if inn(q[2])],floor=[[q[0],q[1]-z0,*q[2:]] for q in FLR if inn(q[1])],ground=[GR[0],GR[1]+j0*gs-z0,GR[2],GR[1]+j1*gs-z0],sun=SUN.tolist(),gs=gs)
         Q0=[q for q in PLN if inn(H[q['h']][1])];x=y=rh=0
         for q in sorted(Q0,key=lambda q:-q['hh']):
@@ -237,11 +247,12 @@ if __name__=='__main__':
         AH=y+rh;at_=np.zeros((max(AH,1),AW if AH else 1,3))
         for q in Q0:at_[q['ay']-1:q['ay']+q['hh']+1,q['ax']-1:q['ax']+q['w']+1]=q['L']
         hd['gmask']=[gw,j1-j0,put(gm[j0:j1])];hd['atlas']=[at_.shape[1],at_.shape[0],put(q8(at_))];hd['glight']=[gw,j1-j0,put(q8(GL_[j0:j1]))]
-        def group(h,key,mat,kind,P,N,F,X,C):   # X: texture spots in metres then light spots; C: light and tint at the corners
+        def group(h,key,mat,kind,P,N,F,X,C,lf=None):   # X: texture spots in metres then light spots; C: light and tint at the corners
             P=np.asarray(P,float)-[0,0,z0];F=np.asarray(F)[:,::-1]   # the engine winds the other way
             lo=P.min(0);sp=np.maximum(P.max(0)-lo,1e-4);n=len(P);e=dict(h=h,k=key,m=mat,t=kind,n=n,i=F.size,lo=lo.round(5).tolist(),sp=sp.round(5).tolist(),P=put(((P-lo)/sp*65535+.5).astype('<u2')),N=put(np.clip(N*127,-127,127).round().astype('i1')),I=put(F.astype('<u4').ravel()))
             if X is not None:e['X']=put(X.astype('<f4'))
             if C is not None:e['C']=put(C)
+            if lf:e['lf']=lf
             hd['groups'].append(e)
         by={}
         for q in Q0:by.setdefault((q['h'],q['key']),[]).append(q)
@@ -262,13 +273,15 @@ if __name__=='__main__':
             for p in A:F.append(p[2]+b);b+=len(p[0])
             F=np.concatenate(F)
             if k[2].startswith('leaf'):X=np.tile(np.array([[0,0,0,0],[1,0,0,0],[1,1,0,0],[0,1,0,0]],float),(len(P)//4,1))
+            if k[2]=='shops':X=np.concatenate([UVS[i] for i in I])
             if k[2]=='sign':X=np.array([[0,1,0,0],[1,1,0,0],[1,0,0,0],[0,0,0,0]],float)
-            C=np.c_[q8(l),(np.clip(t,0,1)*255).astype('u1')]
+            C=np.c_[q8(l),(np.clip(t,0,1)*255).astype('u1')];J=np.concatenate([np.full(len(VT[k][i][0]),LID.get((k,i),-1)) for i in I]);lf=None
             if X is None:   # corners that are the same become one
-                K_=np.c_[(P*2000).round(),(N*100).round(),C//6];_,ix,inv=np.unique(K_,axis=0,return_index=True,return_inverse=True);P,N,C=P[ix],N[ix],C[ix];F=inv.ravel()[F]
-            group(*(k if LOT or k[0][:3]!='lot' or k[0][3]=='D' else (k[0][:4],*k[1:])),'leaf' if X is not None and k[2]!='sign' else 'corner',P,N,F,X,C)
+                K_=np.c_[(P*2000).round(),(N*100).round(),C//6,J];_,ix,inv=np.unique(K_,axis=0,return_index=True,return_inverse=True);P,N,C,J=P[ix],N[ix],C[ix],J[ix];F=inv.ravel()[F]
+                if J.max()>=0:od=np.argsort(J,kind='stable');to=np.empty(len(od),int);to[od]=np.arange(len(od));P,N,C,J=P[od],N[od],C[od],J[od];F=to[F];F=F[np.argsort(J[F[:,0]],kind='stable')];lf=[[int(j),int(np.searchsorted(J,j)),int(np.searchsorted(J,j,'right'))] for j in np.unique(J) if j>=0]
+            group(*(k if LOT or k[0][:3]!='lot' or k[0][3]=='D' else (k[0][:4],*k[1:])),'leaf' if X is not None and k[2] not in('sign','shops') else 'corner',P,N,F,X,C,lf)
         hd['park']=[[q[0],at3(q[1]),*q[2:]] for q in PARK if inn(q[1][2])]
-        if not LOT:hd['models']=[[q[0],at3(q[1]),*q[2:]] for q in MODELS if inn(q[1][2])];hd.update(bay=[ZB,PIT],end=ZE-ZT,gate=GATES) if za<-400 else 0
+        if not LOT:hd['models']=[[q[0],at3(q[1]),*q[2:]] for q in MODELS if inn(q[1][2])];hd.update(bay=[ZB,PIT],end=ZE-ZT,gate=GATES,deep=D) if za<-400 else 0
         if HILL:hd['hill']=[round(float(min(SIDE*HU[0],SIDE*HU[::2][-1])),3),round(float(min(SIDE*HV[0],SIDE*HV[::2][-1])),3),.5,len(HU[::2]),len(HV[::2]),[int(round(v*100)) for v in hh[::2,::2][::SIDE,::SIDE].ravel()]]
         j=json.dumps(hd,separators=(',',':')).encode();j+=b' '*(-len(j)%4);z=zlib.compress(struct.pack('<I',len(j))+j+b''.join(blob),9);open(f,'wb').write(z);print(f,'groups',len(hd['groups']),'corners',sum(g['n'] for g in hd['groups']),'faces',sum(g['i'] for g in hd['groups'])//3,'size',len(z));import far;far.run(f);far.lo(f) if LOT else 0
     if LOT:save(f"{OUT}h_lot_{LOT}_{'D' if 'dock' in Q else 'LR'[SIDE>0]}.bin",-500,700,0)

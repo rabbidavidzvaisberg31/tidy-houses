@@ -67,7 +67,7 @@ def stair(g,q,ya,yb,room=None):   # g(room, material) gives the mesh to add to
     CAP=q.get('cap',3.0);n=q['n'];x0,x1,z0,z1=q['x0'],q['x1'],q['z0'],q['z1'];L=z1-z0;ri=(yb-ya)/(n+1);td=L/n;main=(q['b']==9 or bool(q.get('sq')) or bool(q.get('main'))) and not q.get('rail');wd=x1-x0;xc=(x0+x1)/2
     zt=lambda k:z1-td*(k+.5);w=g(q['a'],'white');o=g(q['a'],'walnut' if main else 'oak');fr=q.get('frame','oak');of=g(q['a'],fr) if not main else o   # frame: what the sides and the rails are made of
     for k in range(n):
-        y=ya+ri*(k+1);bx(o,'walnut' if main else 'oak',wd-.02,.032,td+.03,(xc,y-.016,zt(k)+.012),r=.007,seg=.4)
+        y=ya+ri*(k+1);bx(o if main or not q.get('tread') else g(q['a'],q['tread']),'walnut' if main else q.get('tread','oak'),wd-.02,.032,td+.03,(xc,y-.016,zt(k)+.012),r=.007,seg=.4)
         if main:bx(w,'white',wd-.02,ri,.018,(xc,y-ri/2-.016,z1-td*k-.008),r=.002,seg=.5)
     if main:bx(w,'white',wd-.02,ri,.018,(xc,yb-ri/2-.02,z0+.009),r=.002,seg=.5)
     # stringers, soffit and the panelled side below
@@ -132,6 +132,11 @@ def stair(g,q,ya,yb,room=None):   # g(room, material) gives the mesh to add to
         for z in(z1-.15,(z0+z1)/2):bx(of,fr,.05,.95,.05,(x1-.05,ya+(z1-z)/L*(yb-ya)+.42,z),r=.006,seg=.5)
         ra=q.get('ra')   # a slat on every half tread, on each side that has no wall beside it
         for a,op in((x0+.05,not ra or x0-ra[1]>.25),(x1-.05,not ra or ra[2]-x1>.25)):
+            if q.get('glass') and op:   # sheets of glass, cut to the slope
+                gm=g(q['a'],'clear');nn=max(2,round(L/1.3))
+                for i in range(nn):
+                    za,zb=z1-L*(i+.012)/nn,z1-L*(i+.988)/nn;yl=lambda z,h:ya+(z1-z)/L*(yb-ya)+h;P=np.array([(a+e,yl(z,h),z) for e in(-.005,.005) for z,h in((za,.10),(zb,.10),(zb,.84),(za,.84))]);gm.add('clear',P,np.array([[0,1,2],[0,2,3],[4,6,5],[4,7,6]]),np.zeros((8,2)),N=np.array([[-1.,0,0]]*4+[[1.,0,0]]*4))
+                continue
             for k in range(n if op else 0):
                 for d in(-.25,.25):bx(of,fr,.02,.86,.02,(a,ya+ri*(k+1)+.43-d*ri*.9,zt(k)+d*td),r=.003,seg=.8)
         if q.get('rail'):   # square posts and slats round the opening above, on the sides that are not walls
@@ -140,6 +145,10 @@ def stair(g,q,ya,yb,room=None):   # g(room, material) gives the mesh to add to
             for ax_,az,bx_,bz in run:
                 d=np.array([bx_-ax_,bz-az]);l_=np.hypot(*d);al=abs(d[0])>abs(d[1]);S=lambda w,h,t,u,y:bx(b,fr,*((w,h,t) if al else (t,h,w)),(ax_+d[0]*u,yb+y,az+d[1]*u))
                 S(l_,.045,.075,.5,.93);S(l_,.03,.05,.5,.84);S(l_,.035,.05,.5,.09);n_=max(2,int(l_/.115))
+                if q.get('glass'):
+                    bx(g(q['b'],'clear'),'clear',*((l_-.05,.72,.010) if al else (.010,.72,l_-.05)),(ax_+d[0]/2,yb+.465,az+d[1]/2))
+                    for u in(0,1):S(.045,.98,.045,u,.49)
+                    continue
                 for i in range(1,n_):S(.022,.72,.022,i/n_,.465)
                 for u in(0,1):S(.095,1.03,.095,u,.515);S(.125,.03,.125,u,1.045)
 def shaft(g,q,y0,y1,hi):   # the edge of the floor, seen inside the opening

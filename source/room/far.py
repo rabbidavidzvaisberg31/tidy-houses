@@ -36,6 +36,7 @@ def run(f):
         t[1]+=len(I)//3;t[2]+=len(L[-1][1] if L else I)//3
         use,inv=np.unique(I,return_inverse=True);m=np.full(k,-1);m[use]=np.arange(len(use));ex=np.setdiff1d(np.unique(np.concatenate([j for _,j in L])) if L else [],use).astype(int);m[ex]=len(use)+np.arange(len(ex));keep=np.concatenate([use,ex]).astype(int)
         e=dict(g,n=len(keep),i=len(I),P=put(Q[keep]),N=put(N[keep]),I=put(m[I].astype('<u4')))
+        if g.get('lf'):e['lf']=[[j,int(np.searchsorted(use,p)),int(np.searchsorted(use,q))] for j,p,q in g['lf']]
         if L:e['l']=[[round(q*.55,4),put(m[j].astype('<u4')),len(j)] for q,j in L]
         if X is not None:e['X']=put(X[keep])
         if C is not None:e['C']=put(C[keep])
@@ -63,7 +64,7 @@ def lo(f):   # h_lot_x_L.bin -> h_far_x_L.bin: the same house as seen from down 
                 J=go(np.ascontiguousarray(I),np.ascontiguousarray((P_/65535*np.array(g['sp'])).astype('f4')),np.ascontiguousarray(np.c_[raw(g['N'],k*3,'i1').reshape(-1,3)/127,raw(g['C'],k*4,'u1').reshape(-1,4)/255].astype('f4')),er,wn,wc)
                 if len(J)>60:I=J
         elif g['m'] in THIN and len(I)>2400:I=I.reshape(-1,3)[:len(I)//3//2].ravel()
-        use,inv=np.unique(I,return_inverse=True);t+=len(I)//3;e={k_:v for k_,v in g.items() if k_!='l'};e.update(n=len(use),i=len(I),P=put(P_[use]),N=put(raw(g['N'],k*3,'i1').reshape(-1,3)[use]),I=put(inv.ravel().astype('<u4')))
+        use,inv=np.unique(I,return_inverse=True);t+=len(I)//3;e={k_:v for k_,v in g.items() if k_ not in('l','lf')};e.update(n=len(use),i=len(I),P=put(P_[use]),N=put(raw(g['N'],k*3,'i1').reshape(-1,3)[use]),I=put(inv.ravel().astype('<u4')))
         if 'X' in g:e['X']=put(raw(g['X'],k*4,'<f4').reshape(-1,4)[use])
         if 'C' in g:e['C']=put(raw(g['C'],k*4,'u1').reshape(-1,4)[use])
         hd['groups'].append(e)

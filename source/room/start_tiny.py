@@ -21,7 +21,7 @@ a('flush',.35,-.45,2.2);a('rugs1' if 0 else 'ct_rug',.45,-.55,yaw=W)
 a('ct_shwr',-.07,-3.78,yaw=N,t=CR);a('ct_toil',-1.17,-3.90,yaw=N);a('ct_basn',-1.30,-3.02,yaw=W,t=SG);a('mirr',-1.5,-2.42,1.55,W,wl=1) if 0 else None
 h=a('ct_shlf',.21,-2.92,yaw=E,t=CR);[on(h,0,y,.01,i,0,c) for y,i,c in((.09,'basket',None),(.40,'towel',SG),(.71,'towel',CR),(1.02,'towelr',RU),(1.33,'ct_jarf',None))]
 a('ct_pegr',-1.0,-4.2,1.45,N,CR,0) if 0 else a('towbar',-1.12,-4.2,1.25,N,wl=0);a('flush',-.75,-2.95,2.2);a('tp',-.72,-3.98)
-a('furn',.985,-3.78,yaw=N);a('tankl',.47,-2.72,1.35,W,wl=1);a('epanl',1.5,-2.42,1.35,E,wl=3);a('smokd',.95,-2.6,2.2);a('exting',1.36,-3.10,yaw=E);a('broom',.60,-3.18,yaw=W);a('flush',.98,-3.0,2.2)
+q=a('rv_fur',.80,-3.63,yaw=W);on(q,.24,.33,0,'rv_wh');on(q,-.30,.33,0,'rv_pmp',yaw=90);a('rv_bat',1.32,-2.84,yaw=E);a('my_pan',1.5,-2.84,1.40,E,wl=3);a('smokd',.95,-2.6,2.2);a('exting',1.36,-3.60,yaw=E);a('broom',.60,-2.72,yaw=W);a('flush',.98,-3.0,2.2)
 # loft
 b=a('ct_bed',0,-2.98,U,N,t=SG);on(b,.35,.47,-1.08,'ct_lamp',t=RU);on(b,-.4,.47,-1.08,'books',12)
 a('ct_wall',1.5,-1.74,U+.95,E,CR,3);a('ct_stol',.95,-1.74,U,t=BL);a('ct_crat',1.28,.42,U,E);a('ct_quil',.98,-.55,U,E) if 0 else None;a('ct_ladd',.30,.1,U) if 0 else None;a('ct_rug',.25,-.75,U,W)

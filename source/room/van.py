@@ -67,6 +67,8 @@ def outside(g,wins,doors,glass):
         for z,q in((ZB-.03,-1),(ZF+.03,1)):camper.wheel(B,t,x,z,q,.37)
         for z,q in((ZB,-1),(ZF,1)):
             for i in range(9):a=pi*i/8;y=GY+.37+.40*np.sin(a);y>BOT and B(.19,.05,.05,(x+.42*np.cos(a),y,z+q*.012),'black',rz=a+pi/2)
+    # under the floor at the back: water, waste water, a propane cylinder
+    from boatkit import belly;belly(t,B,[('gas',-2.25,.80),('water',-.75,1.35),('waste',1.15,1.45),('pipe',2.25,.36)],BOT,ZB+.02,-.81,-1,GY)
     # on the roof: a rack with a deck, sun panels, a fan, a board
     for z in(-.92,.92):B(7.0,.045,.045,(1.0,EV+.30,z),'black');[B(.045,.18,.045,(x,EV+.20,z),'black') for x in(-2.4,-.1,2.2,4.4)]
     for x in np.arange(-2.4,4.5,.75):B(.05,.03,1.84,(x,EV+.29,0),'black')

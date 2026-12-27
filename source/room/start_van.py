@@ -12,7 +12,7 @@ a('ct_shwr',.98,-.60,yaw=0);a('toilet',1.755,-.70);c(2,1.72,-.4,'cg_cei')
 # bedroom
 b=a('cp_bed',3.44,0,yaw=0);c(3,2.6,.0,'cg_cei');on(b,.35,.76,-.1,'books2')
 # gear closet: power, water, heat
-a('furn',4.70,-.73);w(4,2,4.62,1.35,'tankl');w(4,1,.0,1.45,'epanl');a('ptank',4.60,.74)
+a('rv_bat',4.68,-.86);q=a('rv_wh',4.58,.75,yaw=D);on(q,0,.44,0,'rv_pmp');w(4,1,.70,1.50,'my_pan');w(4,1,-.80,1.40,'my_fir')
 # decks
 t=a('cp_rol',.75,2.35);on(t,-.2,.46,0,'cg_mug');a('ct_camp',.35,3.18,yaw=D);a('ct_camp',1.15,3.18,yaw=D);on(t,.25,.46,0,'lantn');a('fbox',-2.32,2.35,yaw=W);a('cp_stv',1.42,1.55)
 a('ct_camp',5.95,.45,yaw=D)

@@ -2,7 +2,7 @@
 import pickle,json as _j,os,cv2
 from meshoptimizer import simplify as _sm
 _S='/tmp/claude-0/s/865137171667/scratchpad/';_R=os.path.dirname(os.path.abspath(__file__))+'/site/'
-TC7=dict(white=(.80,.79,.76),black=(.05,.05,.055),oak=(.50,.33,.18),walnut=(.25,.14,.08),stonef=(.52,.49,.44),brass=(.72,.52,.22),pine=(.56,.40,.24),cactus=(.22,.33,.14),brickt=(.38,.17,.12),clear=(.10,.13,.16),copper=(.6,.35,.2),steel=(.55,.56,.58),cedar=(.45,.28,.16))
+TC7=dict(white=(.80,.79,.76),black=(.05,.05,.055),oak=(.50,.33,.18),walnut=(.25,.14,.08),stonef=(.52,.49,.44),brass=(.72,.52,.22),pine=(.56,.40,.24),cactus=(.22,.33,.14),brickt=(.38,.17,.12),clear=(.10,.13,.16),copper=(.6,.35,.2),steel=(.55,.56,.58),cedar=(.45,.28,.16),carglass=(.045,.055,.065),mirror=(.72,.74,.77),alu=(.60,.61,.63),cream=(.80,.76,.68),lampg=(.85,.70,.45),mblue=(.12,.20,.32))
 _M7=_j.load(open(_R+'mats.json'))
 def fin7(id,hx):   # the middle color of a finish as it is painted on that house
     m=_M7.get(id,{});c=np.array(m.get('c',(1,1,1)),float);t=m.get('t');f=next((_R+f'mats/{t}{e}' for e in('_d.jpg','.jpg','_d.webp','.webp','.png') if t and os.path.exists(_R+f'mats/{t}{e}')),None)
@@ -40,6 +40,8 @@ def model7(h,L_=.50,n=5200):
         if not len(F):continue
         if C is not None:c=np.asarray(C,float)[:,:3]
         P,N,F=(P,N,F) if C is not None else cut7(P,N,F,max(200,int(len(F)*.55)));add(P,N,F,c)
+    boat=h in('yach','hbot','sailb')
+    if boat:W=[(P,N,F[(P[F][:,:,1]>gy-.30).any(1)],c) for P,N,F,c in W];W=[(np.maximum(P,[-1e9,gy-.02,-1e9]),N,F,c) for P,N,F,c in W if len(F)]
     tot=sum(len(w[2]) for w in W);r=min(1,n/max(tot,1))
     lo=np.min([w[0].min(0) for w in W],0);hi=np.max([w[0].max(0) for w in W],0);k=L_/max(hi[0]-lo[0],hi[2]-lo[2]);o=np.array([(lo[0]+hi[0])/2,gy,(lo[2]+hi[2])/2]);y0=.022
     for P,N,F,c in W:
@@ -53,9 +55,9 @@ def model7(h,L_=.50,n=5200):
         for t_,mt,c,A,B_,L0,U0 in[(.10,'matte',fr,a-.09,b+.09,l-.11,u+.11),(.15,'gloss',(.055,.075,.095),a+.03,b-.03,l+.02,u-.02),(.20,'matte',fr,a,b,(l+u)/2-.035,(l+u)/2+.035)]+[(.20,'matte',fr,*v) for v in bars]:
             z0,z1=sorted((z-q*.05,z+q*t_));box(mt,(A,L0,z0) if w in(0,2) else (z0,L0,A),(B_,U0,z1) if w in(0,2) else (z1,U0,B_),c)
     for w,a,b,lo_,hi_,z in d['xd']:box('matte',(a,lo_,z-.09) if w in(0,2) else (z-.09,lo_,a),(b,hi_,z+.09) if w in(0,2) else (z+.09,hi_,b),(.20,.11,.06))
-    X,Z=(hi[0]-lo[0])*k+.10,(hi[2]-lo[2])*k+.10;B(m,'oak',X+.02,.018,Z+.02,(0,.009,0),(.55,.38,.24),r=.003);pbx(m,'matte',X,.004,Z,(0,.020,0),(.17,.27,.085))
-    for sx,sz,r_ in((-1,1,.030),(1,-1,.036)):x,z=sx*(X/2-.028),sz*(Z/2-.026);cy(m,'matte',.0035,.05,(x,.021,z),(.16,.10,.06),n=6);S(m,'matte',r_,(x,.075,z),(.13,.24,.07),sy=1.15,n=9)
+    X,Z=(hi[0]-lo[0])*k+.10,(hi[2]-lo[2])*k+.10;B(m,'oak',X+.02,.018,Z+.02,(0,.009,0),(.55,.38,.24),r=.003);pbx(m,'matte',X,.004,Z,(0,.020,0),(.055,.20,.26) if boat else (.17,.27,.085))
+    for sx,sz,r_ in(() if boat else ((-1,1,.030),(1,-1,.036))):x,z=sx*(X/2-.028),sz*(Z/2-.026);cy(m,'matte',.0035,.05,(x,.021,z),(.16,.10,.06),n=6);S(m,'matte',r_,(x,.075,z),(.13,.24,.07),sy=1.15,n=9)
     return m
-HM7=dict(vic='Victorian house',craft='Craftsman bungalow',villa='Mediterranean villa',beach='Modern beach house',ranch='Desert ranch',tiny='Tiny house',lodge='Mountain lodge',school='Old schoolhouse',factory='Factory lofts',barca='Barcelona apartment house',deco='Streamline house',greek='Greek Revival house',glas='Glasgow house',pomo='Postmodern house',shot='New Orleans cottage',prair='Prairie house',kyoto='Kyoto townhouse',vien='Vienna apartment house',brown='Brooklyn brownstone',riad='Moroccan courtyard house',cargo='Container house',tudor='Tudor cottage',treeh='Treehouse',seven='Cedar house of 1974',castle='Storybook castle',paris='Paris apartment house',lhouse='Lighthouse keeper’s house',jer='Small model of a Jerusalem stone house',grdn='Community garden with a greenhouse',prk='Park with a picnic pavilion',splt='Split-level',van='Camper van with a deck',camper='Motorhome with slide-outs',tent='Tent house on a platform',yach='Motor yacht',hbot='Houseboat of 1975',bunkr='Underground luxury bunker',sovi='Soviet panel apartment house',mobil='Mobile home of 1972',eigh='House of 1986',bauh='Bauhaus house',swah='Swahili coral-stone house',palaf='Stilt house from Chile',finca='Colombian coffee farmhouse',spanish='Spanish Revival house',chalet='Swiss chalet')
-for h_,n_ in HM7.items():KIT2.append(('mod_'+h_,'Scale model, '+n_[0].lower()+n_[1:] if n_.split()[0] in('Modern','Old','Tiny','Desert','Factory','Mountain','Coffee','Stilt') else 'Scale model, '+n_,'miniature architecture little house shelf desk architect showroom','f','Little things',(lambda h=h_:model7(h)),None))
+HM7=dict(vic='Victorian house',craft='Craftsman bungalow',villa='Mediterranean villa',beach='Modern beach house',ranch='Desert ranch',tiny='Tiny house',lodge='Mountain lodge',school='Old schoolhouse',factory='Factory lofts',barca='Barcelona apartment house',deco='Streamline house',greek='Greek Revival house',glas='Glasgow house',pomo='Postmodern house',shot='New Orleans cottage',prair='Prairie house',kyoto='Kyoto townhouse',vien='Vienna apartment house',brown='Brooklyn brownstone',riad='Moroccan courtyard house',cargo='Container house',tudor='Tudor cottage',treeh='Treehouse',seven='Cedar house of 1974',castle='Storybook castle',paris='Paris apartment house',lhouse='Lighthouse keeper’s house',sailb='Ocean sailboat',jer='Small model of a Jerusalem stone house',grdn='Community garden with a greenhouse',prk='Park with a picnic pavilion',splt='Split-level',van='Camper van with a deck',camper='Motorhome with slide-outs',tent='Tent house on a platform',yach='Motor yacht',hbot='Houseboat of 1975',bunkr='Underground luxury bunker',sovi='Soviet panel apartment house',mobil='Mobile home of 1972',eigh='House of 1986',bauh='Bauhaus house',swah='Swahili coral-stone house',palaf='Stilt house from Chile',finca='Colombian coffee farmhouse',spanish='Spanish Revival house',chalet='Swiss chalet')
+for h_,n_ in HM7.items():KIT2.append(('mod_'+h_,'Scale model, '+n_[0].lower()+n_[1:] if n_.split()[0] in('Modern','Ocean','Old','Tiny','Desert','Factory','Mountain','Coffee','Stilt') else 'Scale model, '+n_,'miniature architecture little house shelf desk architect showroom','f','Little things',(lambda h=h_:model7(h)),None))
 KM37={'mod_'+h_:'oak' for h_ in HM7}

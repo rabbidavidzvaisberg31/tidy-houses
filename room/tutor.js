@@ -11,7 +11,7 @@ move:['Move it','Drag it where you want it. It can go on a table, on a shelf or 
 tools:['Change it','Tap a thing once and its buttons appear: turn it, give it another color, copy it or remove it.'],
 tip:['Turn it any way','Tap Rotate. Slide the dials to spin it, tip it or roll it. Straighten sets it upright again.'],
 size:['Change the size','Some things come in sizes. The plus and minus make these shelves wider, higher or deeper. Wall to wall does it in one tap.'],
-open:['Open and close','Doors, drawers and cupboards open. Tap one, then tap Open.'],
+open:['Open and close','Doors, drawers and cupboards open: tap one, then tap Open. Windows open with a single tap.'],
 lock:['Lock it','Tap Lock and a thing stays where it is until you unlock it.'],
 undo:['Changed your mind?','This arrow takes back the last step. The other one puts it back. You can’t break anything.'],
 paint:['Paint','Tap Paint. Choose a color, paper, tile or wood, then tap a wall, the floor or a thing.'],

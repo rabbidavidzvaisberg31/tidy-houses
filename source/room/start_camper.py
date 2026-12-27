@@ -12,7 +12,7 @@ k=a('cp_gal',-.35,-1.77);on(k,.7,.89,-.1,'pherb');f=a('fridge',.06,-.52,yaw=E);w
 # hall, bathroom, furnace
 c(2,2.1,.7,'cg_cei');w(2,2,1.9,1.5,'cg_plk')
 a('ct_shwr',1.06,-.78);a('toilet',1.92,-.88);c(3,1.7,-.4,'cg_cei');w(3,3,-.35,1.3,'towbar')
-a('furn',2.82,-.82);w(4,3,-.35,1.5,'epanl');c(4,3.2,-.3,'cg_cei')
+q=a('rv_fur',2.88,-.89);on(q,-.26,.32,0,'rv_wh');on(q,.26,.32,-.06,'rv_pmp',yaw=90);a('rv_bat',3.42,-.20,yaw=E);w(4,3,-.20,1.5,'my_pan');c(4,3.2,-.3,'cg_cei')
 # bedroom in the other slide-out, a walk-in closet behind
 b=a('cp_bed',4.46,-.95);[on(a('lh_nst',x,-1.76),0,.60,0,i) for x,i in()];c(5,4.7,.6,'cg_cei');t=a('cg_nst',5.40,1.0,yaw=E);on(t,0,.57,0,'books')
 a('rackd',6.72,-.45,yaw=E);q=a('washer',6.15,.88,yaw=D);on(q,0,.85,0,'dryer');a('shoer',6.72,.80,yaw=E);c(6,6.4,0,'cg_cei')

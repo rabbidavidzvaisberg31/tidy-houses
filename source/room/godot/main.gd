@@ -154,6 +154,7 @@ func _js(args):
 		"fit": _span_fit(d)
 		"send": _send(int(d.r))
 		"doors": _all_doors()
+		"window": _window(int(d.w), d.get("on"))
 		"tie": _tie(d)
 		"split": _split()
 		"lock": lock = d.k; _select(0)
@@ -286,6 +287,7 @@ func _room(d):
 		for i in RM.size():
 			if RM[i].out == null or absf(RM[i].lo.y - RM[a].lo.y) > 0.6 or (at - RM[i].lo[ax] if w < 2 else RM[i].hi[ax] - at) < 0.3: continue
 			var fy = RM[a].lo.y; RM[a].wn.append([w, q[2], q[3], q[5] + fy, i, 0, at, q[4] + fy]); RM[i].wn.append([w, q[2], q[3], q[5] + fy, a, 0, at, q[4] + fy])
+	sash = load("res://sash.gd").new(); sash.setup(R.get("leaf", []))
 	for p in R.parts:
 		var v = int(p.v) * 12; var P = b.slice(o, o + v).to_vector3_array(); var N = b.slice(o + v, o + 2 * v).to_vector3_array(); var I = b.slice(o + 2 * v, o + 2 * v + int(p.i) * 4).to_int32_array(); o += 2 * v + int(p.i) * 4
 		var am = ArrayMesh.new(); var C = PackedColorArray(); C.resize(P.size()); C.fill(Color.WHITE); if p.get("mat", "") == "stain": for j in N.size(): C[j] = Color(N[j].x, N[j].y, N[j].z); N[j] = Vector3.UP
@@ -300,7 +302,8 @@ func _room(d):
 				dr = dr.normalized(); if dr.x + dr.y * 1.1 + dr.z * 1.2 < 0.0: dr = -dr
 				var e1 = dr.cross(Vector3.UP if absf(dr.y) < 0.8 else Vector3.RIGHT).normalized(); var e2 = dr.cross(e1)
 				for e in 3: U[I[j + e]] = Vector2(q[e].dot(e1) + q[e].dot(e2) * 0.8, q[e].dot(dr))
-		am.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, _arr(P, N, I, U, C)); raw.append([p, am])
+		var ar = _arr(P, N, I, U, C); am.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, ar); raw.append([p, am])
+		if p.has("lf"): sash.add(am, ar, p.lf)
 		if p.m == "trim" and int(p.w) < 4 and am.get_aabb().size.y > 0.8 and minf(am.get_aabb().size.x, am.get_aabb().size.z) > 0.8:   # a slanting ceiling: where its underside lies
 			var ba = 0.15
 			for t in range(0, I.size(), 3):
@@ -935,6 +938,7 @@ func state():
 	for u in items: var i = items[u]; var q = i.n.global_basis.get_rotation_quaternion(); var p = i.n.position; o.append([u, i.id, i.t, [snappedf(p.x, 0.001), snappedf(p.y, 0.001), snappedf(p.z, 0.001)], snappedf(i.yaw, 0.0001), [snappedf(q.x, 0.0001), snappedf(q.y, 0.0001), snappedf(q.z, 0.0001), snappedf(q.w, 0.0001)], i.p, i.wl, 1 if i.on else 0, i.f if i.f.size() else null] + ([1 if i.get("lo", false) else 0] if i.get("lo", false) or i.get("pk", false) else []) + ([1] if i.get("pk", false) else []))
 	var s = {"i": o, "s": surf.duplicate(true), "l": day.duplicate()}; if lock.size(): s.k = lock.duplicate()
 	if pp.size(): s.p = pp.duplicate(true)
+	if sash and sash.all().size(): s.w = sash.all()
 	return s
 func _changed(): emit("state", state())
 func _load(d):
@@ -943,6 +947,7 @@ func _load(d):
 	for k in day: day[k] = float(dl.get(k, day[k]))
 	_light()
 	for e in d.i: _row(e, d.get("settle", false))
+	if sash: sash.put(d.get("w", [])); _air()
 	sm_dirty = 3; seen_key = null
 func _row(e, settle = false):   # one saved piece, back where it stood
 		if not _known(e[1]): return
@@ -996,7 +1001,7 @@ func _unhandled_input(ev):
 			var v = touches.values(); var l = v[0].distance_to(v[1]); var m = (v[0] + v[1]) / 2.0; _zoom(pinch / maxf(l, 1.0)); var dm = (m - pinch_mid) * gd * 0.9 / get_viewport().get_visible_rect().size.y; var f = cam.global_basis.z; f.y = 0; f = f.normalized()
 			
 			if pen != null: var s = 0.0042 / px; var dd = m - pinch_mid; gy -= dd.x * s * (-1.0 if vm == "walk" else 1.0); gp = clampf(gp + dd.y * s * (-0.8 if vm == "walk" else 0.8), -0.12 if vm != "walk" else -1.1, 1.35 if vm != "walk" else 1.1)
-			elif vm != "walk" and vm != "ext": gt += -cam.global_basis.x * dm.x + Vector3(0, dm.y * 0.5, 0) - f * dm.y * 0.9; gt = Vector3(clampf(gt.x, HB.position.x + 0.3, HB.end.x - 0.3), clampf(gt.y, RM[cur].lo.y + 0.3, RM[cur].lo.y + 2.0), clampf(gt.z, HB.position.z + 0.3, HB.end.z - 0.3))
+			elif vm != "walk" and vm != "ext": gt += -cam.global_basis.x * dm.x + Vector3(0, dm.y * 0.5, 0) - f * dm.y * 0.9; gt = Vector3(clampf(gt.x, HB.position.x + 0.3, HB.end.x - 0.3), clampf(gt.y, RM[cur].lo.y + 0.3, RM[cur].lo.y + 2.0), clampf(gt.z, HB.position.z + 0.3, HB.end.z - 0.3)); gt = plan.hold(gt) if plan and plan.on else gt
 			pinch = l; pinch_mid = m
 		elif mode == "pen": _pen_move(ev.position)
 		elif mode in ["tap", "look", "move"]:
@@ -1018,6 +1023,7 @@ func _unhandled_input(ev):
 var over_d = 20.0
 func _zoom(k):
 	if vm == "walk": return
+	if plan and plan.on: gd = clampf(gd * k, 0.9, plan.far()); return   # the builder never leaves its room
 	if vm == "ext":
 		gd = clampf(gd * k, 11.0, 90.0 if hood and hood.up else 44.0)
 		if gd <= 11.0 and k < 1.0: _over(true)
@@ -1050,7 +1056,7 @@ func _fits(q) -> int: return 0 if q.q - q.p < 1.3 else 1 if q.q - q.p < 2.5 else
 func _dscale(it) -> Vector3:
 	var q = _dw(it); if q == null: return Vector3.ONE
 	var n = _fits(q); return Vector3((q.q - q.p - 0.01) / [0.92, 1.7, 3.4, 4.7][n], (q.h - 0.004) / [2.12, 2.45, 2.45, 2.2][n], 1)
-func _shut(it) -> bool: return it.k == "d" and not it.id.ends_with("_o") and not it.id.begins_with("drgla") and assets.has(it.id) and it.get("rl", 0.0) < 0.05
+func _shut(it) -> bool: return it.k == "d" and not it.id.ends_with("_o") and not it.id.begins_with("drgla") and not it.id.begins_with("drysg") and assets.has(it.id) and it.get("rl", 0.0) < 0.05
 func _hang_door(it, q):
 	var al = int(q.wa) in [0, 2]; var f = [q.a, q.wa, q.b, q.wb]
 	if minf(RM[int(q.a)].hi.x - RM[int(q.a)].lo.x, RM[int(q.a)].hi.z - RM[int(q.a)].lo.z) < 1.8: f = [q.b, q.wb, q.a, q.wa]   # swing into the room, not the hallway
@@ -1148,10 +1154,28 @@ func _tap(sp):
 	if vm == "over": _hop(w.r if not w.has("miss") else cur); return
 	if pen != null: return
 	if brush != null: _paint(sp); return
-	if vm == "walk" and not hu and not sel and w.w == 5 and not w.has("miss"): goal = _path(gt, w.p); stuck = 0.0; emit("goal", {}); return
+	if vm == "walk" and not hu and not sel and w.w == 5 and not w.has("miss") and _win_at(ry[0], ry[1], w.t) < 0: goal = _path(gt, w.p); stuck = 0.0; emit("goal", {}); return
+	if not hu and not sel:
+		var q = _win_at(ry[0], ry[1], (60.0 if w.has("miss") else w.t) + 0.3)
+		if q >= 0: _window(q); return
 	if hu and items.has(hu) and _lk(items[hu].r): _select(0); return
 	if get_meta("far", 0) and items.has(get_meta("far")): emit("far", {"r": items[get_meta("far")].r})
 	_select(hu)
+func _win_at(o, d, far) -> int:   # the window under the finger, unless something stands before it
+	var best = far; var res = -1; var W = R.get("win", [])
+	for i in W.size():
+		if not sash or not sash.has(i): continue
+		var q = W[i]; var r = int(q[0]); var w = int(q[1]); var al = w in [0, 2]; var n = Vector3(0, 0, 1) if al else Vector3(1, 0, 0); var at = [RM[r].lo.z, RM[r].lo.x, RM[r].hi.z, RM[r].hi.x][w]
+		if absf(d.dot(n)) < 0.02 or (st[r] != 1 and not q[6].any(func(x): return st[int(x)] == 1)): continue
+		var t = (at - o.dot(n)) / d.dot(n); var p = o + d * t; var a = p.x if al else p.z; var y = p.y - RM[r].lo.y
+		if t > 0.0 and t < best and a > q[2] and a < q[3] and y > q[4] and y < q[5]: best = t; res = i
+	return res
+func _window(i, on = null):   # open it, or close it again
+	if on != null and sash.on(i) == on: return
+	var o = sash.flip(i); wake = 60; emit("window", {"on": o, "k": sash.leaf[sash.of_w[int(i)][0]].k, "n": sash.all().size()}); _air()
+	if not looking: _changed()
+func _air():   # the same windows stand open seen from the street
+	if hood and hood.up: hood.sashes(hood.own, sash.all())
 func _frame(i):   # stand back and look at one room
 	var q = RM[i]; var s = q.hi - q.lo; var vz = get_viewport().get_visible_rect().size; var tall = vz.x < vz.y * 0.8; cur = i
 	if RM.size() == 1: gy = -0.46; gp = 0.17; gd = 6.0 if tall else 5.6; gt = Vector3(1.0 if tall else 0.45, 0.9, -0.35); return
@@ -1392,6 +1416,7 @@ func _blocks(it, o) -> bool:   # tall things against a wall that is out of the w
 	var hz = e.size.z > (0.3 if it.has("up") else 0.8) and e.size.x < 1.3
 	return (o[0] and hx and p.z + e.position.z - l.z < 0.3) or (o[1] and hz and p.x + e.position.x - l.x < 0.3) or (o[2] and hx and h.z - p.z - e.end.z < 0.3) or (o[3] and hz and h.x - p.x - e.end.x < 0.3)
 var edge = {}   # rooms behind closed doors
+var sash = null   # windows that open
 var view_out = true
 var thr_shut = []; var thr_T = Projection(); var see_n = 0; var see_k = 0; var winr = {}; var pushed = {}
 func _once(m, k, v):   # tell a surface something only when it is news
@@ -1428,6 +1453,7 @@ func _see():
 					if now[q[4]] == 0: now[q[4]] = 2
 					for z in RM[q[4]].dr: if now[z[4]] == 0: now[z[4]] = 2
 	if vm == "ext": for i in n: now[i] = int(RM[i].out != null)
+	if plan and plan.on: now.fill(0); now[plan.r] = 1; edge = {}
 	var hides = [] ; var outs = []
 	for i in n:
 		var l = RM[i].lo; var h = RM[i].hi; var o = [false, false, false, false, false, false, false, false, true]
@@ -1480,6 +1506,7 @@ func _process(dt):
 	var k = 1.0 - exp(-dt * 14.0); yaw = lerpf(yaw, gy, k); pitch = lerpf(pitch, gp, k); dist = lerpf(dist, gd, k)
 	if vm == "walk": _stroll(dt)
 	_rolls(dt)
+	if sash and sash.tick(dt): wake = 20
 	tgt = tgt.lerp(gt, k); _cam()
 	if plan and plan.on: plan.tick()
 	if sel or ghosts.size(): _aura(); if wake > 0 and Engine.get_process_frames() % 6 == 0: _ghosts()

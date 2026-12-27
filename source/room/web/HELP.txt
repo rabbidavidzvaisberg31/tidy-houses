@@ -10,13 +10,22 @@ I can't find a piece
 Open the list, tap See all, and type what you want in the search box. Filter shows only some pieces: by room, style, period, color, size and more.
 
 How do I build a kitchen or a closet?
-Go into the room and tap Build. The room turns into a blueprint. Flip through the set-ups and the looks, or add single cabinets, shelves and appliances. Tap a piece to change its size, front or color, and drag it to move it. Your other things show as thin lines and can still be moved. Tap Place to keep it, or Cancel to put everything back as it was. To change it later, tap a cabinet, then Edit in builder.
+Go into the room and tap Build. The room turns into a drawing on white paper, by itself, with the rest of the house out of the way. The arrows at the sides turn you to the next wall, the box at the top shows the whole room from above, and two fingers zoom. On a phone, tap the small arrow by the choices to fold them away and get more room; tap any heading to bring them back. Flip through the set-ups and the looks, or add single cabinets, shelves and appliances. Tap a piece to change its size, front or color, and drag it to move it. Your other things show as thin lines and can still be moved. Tap Place to keep it, or Cancel to put everything back as it was. To change it later, tap a cabinet, then Edit in builder.
+
+How do I open a window or a door?
+Tap a window to open it, and tap it again to close it. When it rains, you hear it better through an open one. Doors open by themselves as you walk up to them; to leave one open, tap it, then tap Open.
 
 It feels slow
 The first visit to a house has the most to load. After that its files stay on your device and it opens much sooner. If it still feels slow, close other apps and open the game again. Indoors is lighter work than the street. The game also draws less by itself when a device gets warm or busy.
 
 The street is full
 Choose another house anyway. The road is built on to make room for it, and nothing is ever put away.
+
+How do I find a house in the showroom?
+A plan of the floor stands just inside the door, and a sign hangs over every section. Walk up to a model, or tap it, to read about the house, look inside, or put it on your street. When you leave a house you were looking at, you are back where you stood.
+
+Where are the boats?
+At the pier behind the beach house, after you choose one in the showroom.
 
 Where are the trails?
 On the street, tap the name at the top and choose Woods trail, Field trail or Beach path. You can also start from the end of the turning circle on foot or in the golf cart. All the paths join up, so you can go all the way around.

@@ -38,6 +38,7 @@
     pour: (t, p) => { tone(note(0) * .5 * 2 ** (p / 20), t, .05, .09, 'triangle'); noise(t, .03, .1, 2600 + p * 110, 2); },
     sparkle: t => [0, 2, 4, 7].forEach((n, i) => bell(note(n + 5), t + i * .05, .08)), arp: (t, p) => bell(note(2 + p % 13), t, .09), clue: t => [0, 4, 7].forEach((n, i) => bell(midi(76 + n), t + i * .08, .15)),
     paint: t => { noise(t, .32, .16, 600, .8, 'lowpass', 1800); bell(note(6), t + .22, .1); }, win: t => { [0, 2, 4, 5, 7, 9, 10, 12].forEach((n, i) => bell(note(n), t + i * .09, .15)); [60, 64, 67, 72].forEach(m => tone(midi(m), t + .75, 1.8, .09, 'triangle')); },
+    window: (t, p) => { noise(t, .42, .15, p ? 420 : 900, 1.2, 'bandpass', p ? 1300 : 380); tone(p ? 210 : 150, t + (p ? .02 : .40), .07, .16, 'triangle', out, p ? 150 : 95); noise(t + (p ? 0 : .42), .03, .14, 1500); },
     ui: t => { tone(620, t, .06, .12, 'sine', out, 860); }
   };
   const chords = { beach: [[60, 64, 67, 71], [57, 60, 64, 67], [53, 57, 60, 64], [55, 59, 62, 67]], pent: [[65, 69, 72, 76], [62, 65, 69, 72], [58, 62, 65, 69], [60, 64, 67, 70]], tree: [[55, 59, 62, 64], [52, 55, 59, 62], [48, 52, 55, 59], [50, 54, 57, 60]], castle: [[62, 66, 69, 73], [59, 62, 66, 69], [55, 59, 62, 66], [57, 61, 64, 67]] };
@@ -47,12 +48,12 @@
     timer = setInterval(() => { if (ac.state !== 'running') { next = ac.currentTime + .2; return; } if (next < ac.currentTime) next = ac.currentTime + .1;
       while (next < ac.currentTime + .5) { const c = C[Math.floor(step / 16) % 4], s = step % 8; if (s === 0) tone(midi(c[0] - 12), next, b * 7, .11, 'sine', mus); if ([0, 3, 4, 6].includes(s) || Math.random() < .2) pluck(c[(s * 3 + (step >> 3)) % 4] + 12 * (Math.random() < .3 ? 1 : 0), next, .055); if (Math.random() < .13) pluck(c[Math.floor(rnd(0, 4))] + 24, next, .03); next += b; step++; } }, 120);
   }
-  let rn, rv = 0;   // rain: soft noise that never stops, louder outdoors
+  let rn, rv = 0, air_ = 0; const air = n => { air_ = n; if (rn) rain(rv); };   // rain: soft noise that never stops, louder outdoors
   function rain(v) {
     rv = v; if (!ac) return; if (!rn) { if (!v) return; const len = ac.sampleRate * 3, b = ac.createBuffer(1, len, ac.sampleRate), d = b.getChannelData(0); let p = 0; for (let i = 0; i < len; i++) { const w = Math.random() * 2 - 1; p = p * .94 + w * .06; d[i] = p * 2.2 + w * .22 * (Math.random() < .02 ? 3 : .5); }
       for (let i = 0; i < 4000; i++) { const k = i / 4000; d[i] = d[i] * k + d[len - 4000 + i] * (1 - k); }
       const s = ac.createBufferSource(), f = ac.createBiquadFilter(), g = ac.createGain(); s.buffer = b; s.loop = true; s.loopEnd = (len - 4000) / ac.sampleRate; f.type = 'lowpass'; f.frequency.value = 5200; g.gain.value = 0; s.connect(f); f.connect(g); g.connect(out); s.start(); rn = { f, g }; }
-    const inn = !/[?&]house=street/.test(location.search); rn.f.frequency.setTargetAtTime(inn ? 1100 : 5200, ac.currentTime, .4); rn.g.gain.setTargetAtTime(v * (inn ? .10 : .16), ac.currentTime, .8);
+    const inn = !/[?&]house=street/.test(location.search); rn.f.frequency.setTargetAtTime(inn ? (air_ ? 3400 : 1100) : 5200, ac.currentTime, .4); rn.g.gain.setTargetAtTime(v * (inn ? (air_ ? .15 : .10) : .16), ac.currentTime, .8);
   }
   let mo;   // the golf cart's electric hum, higher as it goes faster
   function motor(v) {
@@ -62,5 +63,5 @@
   const mute = v => { on = !v; if (ac) out.gain.setTargetAtTime(on ? .8 : 0, ac.currentTime, .05); };
   const wakeup = () => { init(); if (rv && !rn) rain(rv); }; addEventListener('pointerdown', wakeup, true); addEventListener('touchend', wakeup, true);
   document.addEventListener('visibilitychange', () => { if (ac) document.hidden ? ac.suspend() : ac.resume(); });
-  window.Sound = { play(n, p = 0) { if (!ac || !on || !S[n]) return; try { S[n](ac.currentTime + .004, +p || 0); } catch (e) {} }, music, mute, rain, motor };
+  window.Sound = { play(n, p = 0) { if (!ac || !on || !S[n]) return; try { S[n](ac.currentTime + .004, +p || 0); } catch (e) {} }, music, mute, rain, motor, air };
 })();

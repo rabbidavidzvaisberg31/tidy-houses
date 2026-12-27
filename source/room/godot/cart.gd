@@ -74,7 +74,7 @@ func drive(dt: float):
 	if h != hum: hum = h; M.emit("cartgo", {"v": h})
 func step(dt: float):   # on foot: are you standing beside it?
 	if on: drive(dt); return
-	var r = S.gt.z > S.zt + 15.0 and absf(S.gt.x) < 11.0 and S.walk   # in the showroom there is no driving
+	var r = S.walk and (S.gt.z > S.zt + 15.0 and absf(S.gt.x) < 11.0 or S.gt.z > S.zt + 21.2 and absf(S.gt.x) < 19.8)   # in the showroom there is no driving
 	if r != room: room = r; M.emit("cartroom", {"on": r})
 	var d = Vector2(S.gt.x - position.x, S.gt.z - position.z).length(); var n = S.walk and d < (3.2 if near else 2.7)
 	if n != near: near = n; M.emit("cartnear", {"on": n})

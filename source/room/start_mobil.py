@@ -15,7 +15,7 @@ w(2,0,.72 if 0 else .66,1.5,'sv_btf');c(2,1.7,1.6,'sv_cei')
 # bathroom
 a('shower',.86,-1.57);a('sv_toi',1.62,-1.75);v=a('sv_van',.62,-.30,yaw=W);w(3,1,-.30,1.58,'sv_mir');on(v,.42,.86,.05,'soapd');c(3,1.2,-.4,'sv_cei');a('bmat',1.35,-.62,yaw=W)
 # furnace and laundry closet
-a('furn',2.57,-1.70);a('wheat1',2.38,-.98);q=a('washer',2.40,-.32,yaw=W);on(q,0,.85,0,'dryer');w(4,3,.30,1.5,'epanl');c(4,2.75,.2,'sv_cei')
+q=a('rv_fur',2.42,-1.42,yaw=W);on(q,.25,.33,0,'rv_wh');q=a('washer',2.40,-.32,yaw=W);on(q,0,.85,0,'dryer');w(4,3,.30,1.5,'epanl');c(4,2.75,.2,'sv_cei')
 # bedroom
 b=a('sv_wbd',5.0,.44,yaw=E);q=a('sv_drs',4.75,1.83,yaw=D);on(q,-.4,.78,0,'jewel');on(q,.35,.78,0,'sv_msh');w(5,0,3.80,1.5,'sv_mac');c(5,4.1,.3,'sv_cei');a('sv_fls',3.62,-.62)
 # closet

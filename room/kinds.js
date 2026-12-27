@@ -265,6 +265,7 @@ Doors:{
  'Garage doors':['garage',''],
  'Curtains and openings':['curtain|bead|beads|gate','']},
 'Heating and cooling':{
+ 'Boats and motorhomes':['marine|boat|bilge|motorhome|propane bottles|under the floor|house batteries|seawater|waste water|water maker|fuel tank with|fresh water tank|twelve-volt|starts by itself|water pump with',''],
  'Furnace room':['furnace|boiler|water heater|electrical|meter|softener|pressure tank|utility sink|batteries|boat engine|tanks|panel, open|air cleaning',''],
  'Radiators and heaters':['radiator|heater|baseboard|towel rail|warm-air',''],
  'Fireplaces':['fireplace|mantel|mantelpiece|hearth with|cooking hearth|floor hearth',''],

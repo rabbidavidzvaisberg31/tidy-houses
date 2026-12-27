@@ -30,7 +30,7 @@ if ALL:
     rx('build.sh',r'castle paris lhouse',f' {h}',f' {h}');rx('quick.sh',r'"reach\.js lhouse"',f' "reach.js {h}"',f'reach.js {h}"')
     rx('kit37.py',r"lhouse='[^']*'",f",{h}={R['model']!r}",f",{h}=");rx('meta.py',r"lhouse='[^']*'",f",{h}={R['style']!r}",f",{h}=");rx('stories.py',r"(?m)(?=^mod_lhouse=)",f"mod_{h}={R['note']!r},\n",f'mod_{h}=')
     s=open('street_base.py').read()
-    if f"'{h}'" not in s:a=R['after'];i=s.index('SHOPH=[');j=s.index(f"'{a}'",i)+len(a)+2;open('street_base.py','w').write(s[:j]+f",'{h}'"+s[j:]);n+=1;print('+ street_base.py')
+    if f"'{h}'" not in s:a=R['after'];i=s.index('SECT=[');j=s.index(f"'{a}'",i)+len(a)+2;open('street_base.py','w').write(s[:j]+f",'{h}'"+s[j:]);n+=1;print('+ street_base.py')
     rx('web/build.js',r'lhouse:\d+(?=[,}])',f",{h}:{R['look']}",f',{h}:')
     H=R['hs'];q=lambda v:"'"+v.replace("'",'’')+"'";dk=f"dock:'{H['dock']}'," if 'dock' in H else '';t=f",{h}:{{n:{q(R['n'])},key:'house.{h}',r0:{H.get('r0',1)},start:'start_{h}.json',sky:'{H.get('sky','sky')}',pre:['oak','stonef'],lot:1,{dk}sty:{q(R['style'])},yr:{H['yr']},sz:{q(H['sz'])},d:{q(H['d'])}}}"
     rx('web/index.html',r"lhouse:\{n:'[^}]*\}",t,f",{h}:{{n:");s=open('web/index.html').read()

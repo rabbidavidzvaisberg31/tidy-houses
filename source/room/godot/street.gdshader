@@ -5,7 +5,7 @@ global uniform vec3 d_sun; global uniform vec3 d_amb; global uniform vec3 d_sky;
 // kind: 0 flat faces with a light patch, 1 corners, 2 leaves, 3 ground, 4 lit from inside, 5 sign
 uniform int kind=1; uniform sampler2D td : filter_linear_mipmap_anisotropic, repeat_enable; uniform sampler2D tn : filter_linear_mipmap, repeat_enable; uniform sampler2D lm : filter_linear, repeat_disable; uniform sampler2D t : filter_linear, repeat_enable; uniform float u0;
 uniform vec3 col=vec3(0.8); uniform vec3 col2=vec3(0.8); uniform bool tex=false; uniform float rep=1.0; uniform vec4 gr; uniform vec3 sun; uniform float ex=0.62; uniform int gk=0; uniform float hi=0.0; uniform float room=0.0;
-uniform float em=0.0; uniform float pond=0.0;
+uniform float em=0.0; uniform float pond=0.0; uniform float shine=0.0;
 uniform float nt=0.0; uniform vec4 lp[24]; uniform int ln=0;
 vec3 lamps(vec3 p, vec3 m){ vec3 e=vec3(0.0); for(int i=0;i<ln;i++){ vec3 d=lp[i].xyz-p; float r=dot(d,d); if(r<330.0) e+=vec3(1.0,0.66,0.34)*lp[i].w*max(dot(m,d)*inversesqrt(r),0.0)/(1.0+r*0.16)*(1.0-smoothstep(150.0,330.0,r)); } return e; }
 varying vec3 wp; varying vec3 wn; varying vec4 vc;
@@ -34,6 +34,7 @@ void fragment(){
 	if(kind==4) e+=vec3(1.0,0.90,0.76)*1.1;
 	if(nt>0.0){ vec3 k=vec3(0.30,0.42,0.80)*0.15*l.g+vec3(0.55,0.68,1.0)*0.20*l.r+vec3(0.35,0.35,0.42)*0.03*l.b+lamps(wp,kind==2?normalize(n+v*0.6):n)*(0.35+0.65*sqrt(max(l.g+l.b*0.5,0.0)))*1.9; k+=room*vec3(1.0,0.86,0.66)*(0.55+0.45*n.y*n.y); if(kind==4) k+=d_lit*vec3(1.0,0.84,0.62)*1.5; e=mix(e,k,nt); }
 	vec3 c=a*e*ex; vec3 h=normalize(v+sun); if(kind<2) c+=vec3(1.0,0.92,0.8)*pow(max(dot(n,h),0.0),40.0)*0.10*l.r*d_sun;
+	if(shine>0.0){ vec3 r=reflect(-v,n); float fr=pow(1.0-max(dot(n,v),0.0),5.0); vec3 w=r.y>0.0?skyc(r):mix(vec3(0.16,0.20,0.19),skyc(vec3(r.x,0.03,r.z)),exp(r.y*7.0))*d_sky; c=mix(c,mix(w*mix(vec3(0.92),a*1.5,0.25),vec3(0.03,0.04,0.07),nt)*(0.45+0.55*l.g),shine*(shine<0.5?0.35+fr*2.0:0.85+0.15*fr)); }
 	c+=d_lit*em*vec3(1.0,0.74,0.42)*2.6*nt; c*=1.0+hi*0.35;
 	float fz=max(smoothstep(46.0,59.0,wp.x),max(smoothstep(-52.0,-65.0,wp.z),smoothstep(d_ze-18.0,d_ze+1.0,wp.z))); vec3 d=normalize(wp-CAMERA_POSITION_WORLD);
 	if(pond>0.0&&n.y>0.9){ sp=pond; float w1=ns(wp.xz*1.3+3.0)+0.5*ns(wp.xz*3.7); c*=0.82+0.24*w1; }

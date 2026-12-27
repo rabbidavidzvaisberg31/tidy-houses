@@ -84,6 +84,8 @@ def outside(g,wins,doors,glass):
             for i in range(9):a=pi*i/8;B(.20,.05,.05,(x+.48*np.cos(a),GY+.42+.455*np.sin(a),z+q*.014),'black',rz=a+pi/2) if GY+.42+.455*np.sin(a)>BOT else None
     for x in(-3.4,2.6):
         for z in(-1.0,1.0):B(.09,-GY+BOT,.09,(x,(GY+BOT)/2,z),'alu');B(.34,.04,.34,(x,GY+.02,z),'black')
+    # under the floor at the back: fresh water, waste water, a propane cylinder
+    from boatkit import belly;belly(t,B,[('gas',-2.35,.95),('water',-.85,1.55),('waste',.95,1.45),('waste',2.35,.95),('pipe',3.05,.40)],BOT,ZB+.03,-.86,-1,GY)
     # storage hatches along the belly
     for x in(-2.6,-1.3,0,1.3,2.6):bar(2,x,-.17,ZF,.004,1.16,.36,.012,'white');bar(2,x,-.10,ZF,.014,.14,.03,.012,'black')
     # things on the roof: two air conditioners, vents, a dish under a dome

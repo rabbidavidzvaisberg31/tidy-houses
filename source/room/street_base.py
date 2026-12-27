@@ -2,7 +2,8 @@
 for h in('vic','craft','villa'):
     d=pickle.load(open(S+f'ext_{h}.pkl','rb'));at(h)
     for p in d['planes']:plane(*p[:9],step=.07)
-    for mt,P,N,F,_c in d['trim']:verts(mt,P,N,F,'ext.4' if mt=='ext' else '')
+    moves(d)
+    for i_,q_ in enumerate(d['trim']):trim(d,i_,'ext.4' if q_[0]=='ext' else '')
     for g in d['glass']:pane(np.array(g[1],float),None,'pane',.3+.02*(len(g[1])%3)) if g[0]=='q' else wpane(*[int(g[0]),*map(float,g[1:])])
     for w,a,b,lo,hi,z in d['xd']:garage(d,w,a,b,lo,hi,z) if b-a>4 else leaf(w,a,b,lo,hi,z)
     for w,a,b,lo,hi,z in d['xw']:frame(w,a,b,lo,hi,z,.13)
@@ -37,8 +38,9 @@ for k in range(5):   # planter and a slatted screen beside the entry
     B('cedarc',.05,2.9,.09,(-2.4+k*.0-.42,1.45,6.15+k*.2))
 B('black',5.0,.5,.5,(2.6,-.2,6.35),div=1);[leaves('leafB',loc((x,.22,6.35)),(.42,.30,.3),26,.15,h='') for x in np.arange(.5,5,.6)]
 # ---------- the showroom
-at('show');W,D,HT=19.5,37.,6.2;SL=(-13.2,0.,13.2)   # half its width, its depth, how high; where the three long skylights are
-SKY_=[(x_-1.5,x_+1.5,z_,z_+7.6) for x_ in SL for z_ in(-9.0,-20.6,-32.2)]
+import showplan as SP;at('show');W,D,HT=SP.W,SP.D,SP.HT;SL=(-13.2,0.,13.2)   # half its width, its depth, how high; where the three long skylights are
+SKZ=[-9.0-11.6*i for i in range(9) if -9.0-11.6*i>-D+1]
+SKY_=[(x_-1.5,x_+1.5,z_,z_+7.6) for x_ in SL for z_ in SKZ]
 for z,nn in((-D,(0,0,-1)),(-D+.2,(0,0,1))):rect('white',(-W,HT,z),(1,0,0),(0,-1,0),2*W,HT,nn,step=.14)
 for q in(-1,1):   # side walls, solid behind and glass near the street
     for x_,k_ in((W,1),(W-.2,-1)):rect('white',(q*x_,HT,-D),(0,0,1),(0,-1,0),D-6.,HT,(q*k_,0,0),step=.14)
@@ -62,31 +64,72 @@ for q in(-1,1):
 wpane(2,-1.05,1.05,2.65,HT,2,'clearp')
 P=np.array([[-3.6,HT+.65,4.05],[3.6,HT+.65,4.05],[3.6,HT+1.75,4.05],[-3.6,HT+1.75,4.05]]);verts('sign',P,[[0,0,1]]*4,[[0,1,2],[0,2,3]])
 # a scale model of every house, each on its own low stand, as wide as a person is tall: walk round them, look over the roofs
-SHOPH=['beach','vic','craft','villa','spanish','swah','finca','palaf','castle','paris','tudor','lhouse','kyoto','barca','lodge','chalet','prair','greek','glas','ranch','riad','jer','school','vien','treeh','brown','factory','deco','bauh','sovi','bunkr','prk','grdn','tent','camper','van','hbot','yach','pomo','eigh','splt','shot','seven','cargo','tiny','mobil']
-STANDS=[(q*(3.7+4.4*i),z) for z in[-1.7-4.3*k for k in range(8)] for i in range(4) for q in(-1,1)];MSC=3.6   # room for 64
-MODELS=[]
-def show_(id,x,z,y,s=1,a=0,t=None):p=loc((x,y,z));MODELS.append([id,[round(float(v),3) for v in p],round(float(H['show'][2]*pi/180+a),4),t,0,s])
-STANDS=STANDS[:len(SHOPH)]
-for h_,(x,z) in zip(SHOPH,STANDS):
-    hi=.60;B('white',2.30,hi,2.30,(x,.02+hi/2,z),div=.6);B('black',2.20,.05,2.20,(x,.045,z));B('cedarc',2.40,.04,2.40,(x,.02+hi+.02,z),div=.6);show_('mod_'+h_,x,z,.02+hi+.042,MSC)
-# the far end: a counter against cedar boards, with sofas, a rug and coffee
-B('cedarc',4.6,1.02,.7,(0,.53,-D+2));B('white',4.8,.05,.85,(0,1.065,-D+2));B('black',4.5,.08,.6,(0,.06,-D+2))
-rect('cedars',(-7.2,HT-.02,-D+.235),(1,0,0),(0,-1,0),14.4,HT-.04,(0,0,1),step=.14)
-for q in(-1,1):B('black',.05,HT-.04,.05,(q*7.22,HT/2,-D+.225),div=1)
+MODELS=[];MSC=3.6;CATI={i['id'] for i in json.load(open('site/catalog.json'))}
+def show_(id,x,z,y,s=1,a=0,t=None,off=None):p=loc((x,y,z));MODELS.append([id,[round(float(v),3) for v in p],round(float(H['show'][2]*pi/180+a),4),t,0,s]+([off] if off is not None else []))
+STANDS=[]
+for h_,x,z in SP.stands():
+    if f"mod_{h_}" not in CATI:continue
+    STANDS.append((x,z));hi=.60;B('white',2.30,hi,2.30,(x,.02+hi/2,z),div=.6);B('black',2.20,.05,2.20,(x,.045,z));B('cedarc',2.40,.04,2.40,(x,.02+hi+.02,z),div=.6);show_('mod_'+h_,x,z,.02+hi+.042,MSC)
+# a sign hangs over every section, to be read from both sides
+def board(P,n,uv):verts('shops',np.array(P,float),[n]*4,[[0,1,2],[0,2,3]]);UVS.append(np.array([[uv[0],uv[3],0,0],[uv[2],uv[3],0,0],[uv[2],uv[1],0,0],[uv[0],uv[1],0,0]],float))
+SP.paint('site/mats/pic_shop_d.jpg')
+for i_,(t_,x,z) in enumerate(SP.signs()):
+    y=3.62;w_,h2=2.9,.27;v0,v1=(i_*SP.ROW+1)/2048,((i_+1)*SP.ROW-1)/2048
+    B('black',2*w_+.02,2*h2+.02,.06,(x,y,z));[B('cedarc',2*w_+.10,.035,.10,(x,y+q*(h2+.027),z)) for q in(-1,1)];[cyl('black',[(x+q*2.3,y+h2+.04,z,.011),(x+q*2.3,HT,z,.011)],6) for q in(-1,1)]
+    board([[x-w_,y-h2,z+.034],[x+w_,y-h2,z+.034],[x+w_,y+h2,z+.034],[x-w_,y+h2,z+.034]],[0,0,1],(0,v0,1,v1));board([[x+w_,y-h2,z-.034],[x-w_,y-h2,z-.034],[x-w_,y+h2,z-.034],[x+w_,y+h2,z-.034]],[0,0,-1],(0,v0,1,v1))
+# the plan of the floor, on a stand by the door
+for a_ in(.42,):
+    R_=rot(a_*180/pi);c_=np.array([-2.75,0,-1.5]);f_=lambda *p:(c_+R_@np.array(p,float)).tolist()
+    B('black',1.72,1.72,.05,f_(0,1.42,0),ry=a_);[B('cedarc',.07,2.32,.09,f_(q*.90,1.16,-.01),ry=a_) for q in(-1,1)];[B('black',.10,.03,.62,f_(q*.90,.035,0),ry=a_) for q in(-1,1)]
+    board([f_(-.84,.58,.027),f_(.84,.58,.027),f_(.84,2.26,.027),f_(-.84,2.26,.027)],(R_@np.array([0,0,1.])).tolist(),(0,.5,1,1))
+# the pool, with a dock down its middle and the boats on both sides
+x0,x1,zb,zf=SP.PL_;xm=(x0+x1)/2;DK=1.0;DH=.46;ze_=zb+3.6   # half the dock's width, its height, where it ends
+for a,b,c,d in((x0,xm-DK,zf-.22,zf),(xm+DK,x1,zf-.22,zf),(x0,x0+.22,zb,zf-.22),(x1-.22,x1,zb,zf-.22),(x0+.22,x1-.22,zb,zb+.22)):B('stonec',b-a,.40,d-c,((a+b)/2,.22,(c+d)/2),div=.8);B('white',b-a+(.04 if d-c<.3 else 0),.04,d-c+(.04 if b-a<.3 else 0),((a+b)/2,.44,(c+d)/2),div=.8)
+def flat_(m,a,b,c,d,y,n):   # a level sheet in small squares, so the light can change over it
+    X_,Z_=np.meshgrid(np.linspace(a,b,int((b-a)/n)+2),np.linspace(c,d,int((d-c)/n)+2));k=X_.shape[1];P=np.c_[X_.ravel(),np.full(X_.size,y),Z_.ravel()];i=np.arange((X_.shape[0]-1)*k).reshape(-1,k)[:,:-1].ravel();verts(m,P,np.tile([0,1.,0],(len(P),1)),np.r_[np.c_[i,i+k,i+k+1],np.c_[i,i+k+1,i+1]])
+WL=.30;flat_('pool',x0+.22,xm-DK+.02,zb+.22,zf-.2,WL,.7);flat_('pool',xm+DK-.02,x1-.22,zb+.22,zf-.2,WL,.7);flat_('pool',xm-DK+.02,xm+DK-.02,zb+.22,ze_+.02,WL,.7)
+for z in np.arange(ze_+.09,zf+.0,.18):B('cedarc',2*DK,.045,.166,(xm,DH-.022,z))
 for q in(-1,1):
-    show_('pfiddle',q*6.4,-D+1.1,.02,1.5);show_('ppalm',q*18.5,1.0,.02,1.2);show_('ppalm',q*18.4,-D+1.2,.02,1.2)
-    show_('sofa',q*4.7,-D+2.6,.02,1,-q*pi/2) if 0 else show_('sofa',q*4.3,-D+1.0,.02,1);show_('ppalm',q*18.5,-18.0,.02,1.1)
-show_('pfern',1.7,-D+1.95,1.09,1);show_('rpgb',0,-D+4.6,.022,1)
-[show_(i_,x_,-D+.215,2.9,k_) for i_,x_,k_ in(('a_harvest',-10.6,2.4),('a_venice',10.6,2.4),('a_iris8',15.6,1.7),('a_andes',-15.6,1.7))]
-for z in[-.9-4.3*k for k in range(8)]:   # rails with small spotlights over each row
-    for q in(-1,1):
-        B('black',15.6,.05,.055,(q*10.3,HT-.42,z));[B('black',.02,.40,.02,(q*(10.3+w),HT-.21,z)) for w in(-7.2,-2.4,2.4,7.2)]
-        for i in range(4):
-            x=q*(3.7+4.4*i)
-            for w in(-.7,.7):cyl('black',[(x+w,HT-.45,z-.03,.055),(x+w,HT-.67,z-.03,.055)],10);B('lampg',.075,.012,.075,(x+w,HT-.675,z-.03))
-for x in(-17.5,-8.8,8.8,17.5):
-    for z in(-2.5,-8.,-13.5,-19.,-24.5,-30.,-35.):B('lampg',.9,.05,.9,(x,HT-.06,z)) if abs(abs(x)-13.2)>2.2 else None
-for x in(-3.2,3.2):[B('lampg',.9,.05,.9,(x,HT-.06,z)) for z in(-2.5,-11.,-19.5,-28.,-35.)]
+    B('cedarc',.07,.20,zf-ze_,(xm+q*(DK-.05),DH-.145,(zf+ze_)/2))
+    for z in np.linspace(ze_+.12,zf-.12,6):cyl('palmt',[(xm+q*(DK+.02),.02,z,.075),(xm+q*(DK+.02),DH+.34,z,.075)],9);B('white',.17,.02,.17,(xm+q*(DK+.02),DH+.35,z))
+    zz=np.linspace(ze_+.12,zf-.12,6)
+    for a,b in zip(zz[:-1],zz[1:]):cyl('ropeb',[(xm+q*(DK+.02),DH+.24-.13*4*t*(1-t),a+(b-a)*t,.014) for t in np.linspace(0,1,9)],6)
+for a,b in(((xm-DK,ze_+.03),(xm+DK,ze_+.03)),):cyl('ropeb',[(a[0]+(b[0]-a[0])*t,DH+.24-.13*4*t*(1-t),a[1],.014) for t in np.linspace(0,1,9)],6)
+B('cedarc',2*DK,.16,.36,(xm,.085,zf+.54));B('cedarc',2*DK,.31,.36,(xm,.165,zf+.18))
+for q in(-1,1):   # a handrail for the two steps
+    for z,y in((zf+.70,.02),(zf-.02,DH)):cyl('black',[(xm+q*(DK-.03),y,z,.018),(xm+q*(DK-.03),y+.88,z,.018)],7)
+    cyl('black',[(xm+q*(DK-.03),.90,zf+.70,.02),(xm+q*(DK-.03),DH+.88,zf-.02,.02)],7);cyl('black',[(xm+q*(DK-.03),.50,zf+.70,.012),(xm+q*(DK-.03),DH+.44,zf-.02,.012)],6)
+wy=WL-.012   # the water stands just over the painted water of each model
+for h_,x,z,s_,a_ in(('yach',x0+1.72,zf-6.4,14.,pi/2),('hbot',x1-1.72,zf-3.9,9.,-pi/2),('sailb',x1-1.72,zf-10.2,9.,-pi/2)):
+    if 'mod_'+h_ in CATI:show_('mod_'+h_,x,z,wy-.022*s_,s_,a_,None,round(abs(xm-x)-.25,2))
+# the coffee bar: a counter with stools, a back wall with shelves and the machines, lamps over it
+CX,CZ_=-14.7,SP.ZL-4.6   # the middle of the counter
+B('cedarc',5.4,1.00,.62,(CX,.52,CZ_),div=.7);B('white',5.6,.05,.80,(CX,1.045,CZ_+.04),div=.7);B('black',5.3,.08,.52,(CX,.06,CZ_))
+rect('cedars',(CX-2.9,2.75,CZ_-2.36),(1,0,0),(0,-1,0),5.8,2.73,(0,0,1),step=.14);B('black',5.84,2.75,.08,(CX,1.395,CZ_-2.41),div=1)
+B('cedarc',5.0,.86,.56,(CX,.45,CZ_-2.05),div=.7);B('white',5.1,.04,.62,(CX,.90,CZ_-2.03),div=.7)
+for y in(1.62,2.12):B('cedarc',4.6,.035,.24,(CX,y,CZ_-2.23),div=.8)
+show_('kc_esp',CX-1.5,CZ_-2.0,.92,1.25);show_('kc_esp',CX-.95,CZ_-2.0,.92,1.25);show_('bs_grd',CX-.35,CZ_-2.0,.92,1.2);show_('coffm',CX+.35,CZ_-2.0,.92,1.1);show_('kc_muf',CX+1.15,CZ_-1.98,.92,1.1);show_('ps_mac',CX+1.85,CZ_-2.0,.92,1.1)
+[show_('mug',CX-2.0+.27*i,CZ_-2.22,1.64,1.1) for i in range(7)];[show_('jarc',CX+.4+.26*i,CZ_-2.22,1.64,1.15) for i in range(6)];[show_('jarc',CX-1.9+.42*i,CZ_-2.22,2.14,1.15) for i in range(4)];show_('pfern',CX+1.5,CZ_-2.22,2.14,.7)
+show_('tierc',CX+1.8,CZ_,1.07,1.0);show_('cake',CX+1.15,CZ_,1.07,1.0);show_('crois',CX+.62,CZ_+.05,1.07,1.1);show_('crois',CX+.42,CZ_-.06,1.07,1.1,.8)
+for i in range(5):show_('barst',CX-2.1+1.05*i,CZ_+.80,.02,1,pi)
+B('black',4.6,.05,.05,(CX,2.87,CZ_+.02));[B('black',.02,HT-2.87,.02,(CX+q*2.1,(HT+2.87)/2,CZ_+.02)) for q in(-1,1)];[show_('dpend',CX-1.65+1.1*i,CZ_+.02,2.85,1) for i in range(4)]
+# couches round low tables, on both sides of the middle aisle
+for q in(-1,1):
+    cx,cz=q*5.4,SP.ZL-5.7;show_('rpgb',cx,cz,.022,1.35,pi/2)
+    for s_,t_ in((-1,'#8f9a8b' if q<0 else '#c9a66b'),(1,'#3c4757' if q<0 else '#b98b7a')):show_('sofa',cx,cz+s_*1.85,.03,1.05,0 if s_<0 else pi,t_)
+    show_('coffm2',cx,cz,.03,1.0);show_('books',cx-.2,cz+.1,.40,1);show_('pfern' if q<0 else 'vtul',cx+.28,cz-.1,.40,.8) if q<0 or 'vtul' in CATI else show_('pfern',cx+.28,cz-.1,.40,.8)
+    show_('sofa2',cx+q*2.75,cz,.03,1.05,-q*pi/2,'#efece6');show_('pfiddle',cx+q*2.75,cz-2.0,.02,1.5);show_('ppalm',cx+q*2.75,cz+2.0,.02,1.1)
+# greenery and pictures along the walls
+for q in(-1,1):
+    show_('ppalm',q*18.5,1.0,.02,1.2);show_('ppalm',q*18.4,-D+1.2,.02,1.2);show_('pfiddle',q*2.3,-D+1.1,.02,1.5)
+show_('ppalm',-18.5,SP.ZL-.6,.02,1.1)
+[show_(i_,x_,-D+.215,2.9,k_) for i_,x_,k_ in(('a_harvest',-10.6,2.4),('a_venice',10.6,2.4),('a_iris8',0,1.9))]
+for x_,z_ in STANDS:   # small spotlights over every stand
+    B('black',2.4,.05,.055,(x_,HT-.42,z_+.8));[B('black',.02,.40,.02,(x_+w,HT-.21,z_+.8)) for w in(-1.0,1.0)]
+    for w in(-.7,.7):cyl('black',[(x_+w,HT-.45,z_+.77,.055),(x_+w,HT-.67,z_+.77,.055)],10);B('lampg',.075,.012,.075,(x_+w,HT-.675,z_+.77))
+LZ_=[-2.5-6.5*i for i in range(int((D-4)/6.5)+1)]
+for x in(-17.5,-8.8,8.8,17.5):[B('lampg',.9,.05,.9,(x,HT-.06,z)) for z in LZ_]
+for x in(-3.2,3.2):[B('lampg',.9,.05,.9,(x,HT-.06,z)) for z in LZ_]
 # ---------- ground
 cur[:]=['',np.eye(3),np.zeros(3)];C=Point(0,CZ).buffer(RR,64);road=unary_union([box(-RW,CZ,RW,65+SH),box(-27,60.5+SH,70,67.5+SH),C])   # the street, and the road it meets at the far end with the showroom across it
 island=Point(0,CZ).buffer(3.1,48);road=road.buffer(2.5).buffer(-2.5,quad_segs=16)
@@ -101,7 +144,7 @@ for s_ in(-1,1):   # every empty lot has its driveway cut through the curb alrea
 cur[:]=['',np.eye(3),np.zeros(3)];curb=curb.difference(unary_union(drives));GR=(-62.02,ZB-.14*658,62.02,ZT+.14*436)
 gx=lambda z:-37.4+.9*sin((z-ZB)*2*pi/PIT)+.4*sin((z-ZB)*4*pi/PIT+1);gz=lambda x:-.045*max(0.,-40-x);coast=lambda z:(lambda t:(1-exp(-t/30))*(8*sin(t*.027)+3.2*sin(t*.081+.6)+1.1*sin(t*.23)))(max(0.,-60-z,z-ZE))   # where the lawn ends and the sand begins; how the sand falls away to the water
 SOLP=[]
-PIER=(-97.,-34.6,5.4,1.0,.30)   # the boardwalk from the beach house: from, to, middle, half width, height
+PIER=(-118.,-34.6,5.4,1.0,.30)   # the boardwalk from the beach house: from, to, middle, half width, height
 cur[:]=['',np.eye(3),np.zeros(3)]
 def sand():
     zs=np.r_[np.linspace(-420,-260,12)[:-1],np.linspace(-260,-66,90)[:-1],np.linspace(-66,ZB,50),*[np.linspace(ZB+i*PIT,ZB+(i+1)*PIT,25)[1:] for i in range(3)],np.linspace(ZT,ZE,26)[1:],np.linspace(ZE,290,70)[1:],np.linspace(290,440,12)[1:]];L=[]
@@ -134,18 +177,18 @@ for i in range(int((PIER[1]-PIER[0])/.17)):   # the boardwalk and the pier
 for q in(-1,1):B('cedarc',PIER[1]-PIER[0],.16,.09,((PIER[0]+PIER[1])/2,PIER[4]-.13,PIER[2]+q*(PIER[3]-.12)))
 for x in np.arange(PIER[0]+.2,PIER[1],2.4):
     for q in(-1,1):t_=x<-44;cyl('palmt',[(x,-3,PIER[2]+q*(PIER[3]+.05),.10),(x,PIER[4]+(.95 if t_ else -.02),PIER[2]+q*(PIER[3]+.05),.10)],9,local=False,h='')
-BERTH=dict(D1=(1,-75.30,-73.90),D2=(-1,-72.70,-71.30));GATES={}   # the two berths: which side of the pier, where its rail opens; the gate goes when a boat is there
+BERTH=dict(D1=(1,-75.30,-73.90),D2=(-1,-72.70,-71.30),D3=(-1,-100.30,-98.90));GATES={}   # the three berths: which side of the pier, where its rail opens; the gate goes when a boat is there
 for q in(-1,1):
-    g_=next((a,b) for s_,a,b in BERTH.values() if s_==q);k_=next(k for k in BERTH if BERTH[k][0]==q);z_=PIER[2]+q*(PIER[3]+.05)
-    for a,b,h_ in((PIER[0]+.2,g_[0],''),(g_[1],-44.,''),(*g_,'lot'+k_)):
+    z_=PIER[2]+q*(PIER[3]+.05);g_=sorted((a,b,'lot'+k) for k,(s_,a,b) in BERTH.items() if s_==q);e_=[PIER[0]+.2]+[v for a,b,_ in g_ for v in(a,b)]+[-44.]
+    for a,b,h_ in [(e_[i],e_[i+1],'') for i in range(0,len(e_),2)]+g_:
         cur[0]=h_
         for y in(.50,.90):B('cedarc',b-a-(.06 if h_ else 0),.07,.045,((a+b)/2,PIER[4]+y,z_))
-        if h_:[B('cedarc',.07,.62,.05,(x,PIER[4]+.62,z_)) for x in(a+.09,b-.09)];B('black',.10,.05,.08,(b-.02,PIER[4]+.72,z_));GATES[k_]=[['r',0,0,0,a,b,z_-.05,z_+.05,-1,1.3]]
+        if h_:[B('cedarc',.07,.62,.05,(x,PIER[4]+.62,z_)) for x in(a+.09,b-.09)];B('black',.10,.05,.08,(b-.02,PIER[4]+.72,z_));GATES[h_[3:]]=[['r',0,0,0,a,b,z_-.05,z_+.05,-1,1.3]]
         else:SOLP.append(['r',0,0,0,a,b,z_-.05,z_+.05,-1,1.3])
     cur[0]=''
-    for x in g_:cyl('palmt',[(x,-3,z_,.10),(x,PIER[4]+.95,z_,.10)],9,local=False,h='')
+    for a,b,_ in g_:[cyl('palmt',[(x,-3,z_,.10),(x,PIER[4]+.95,z_,.10)],9,local=False,h='') for x in(a,b)]
 B('cedarc',.045,.07,PIER[3]*2,(PIER[0]+.2,PIER[4]+.9,PIER[2]));B('cedarc',.045,.07,PIER[3]*2,(PIER[0]+.2,PIER[4]+.5,PIER[2]))
-back=[(-17,174,9),(16,175,9.5),(-6,176,10),(6,177,10),(-28,77+SH,8.4),(30,78+SH,9.6),(43,74+SH,9),(-27,152,9.4),(27,153,10),(41,45,9.8),(-28,-50,10),(28,-52,10.5),(42,-43,9.5),(47,-25,10),(43,-6,9),(42,10,10),(41,27,9.6),(-6,-60,9.5),(7,-61,10),(40.5,58,9),(43.5,70,10),(40.8,81,9.2),(43,93,9.8),(40.6,105,9.4),(28,111.5,8.6),(-26,111.5,8.2),(17,111.8,7.8),(47,52,10),(48,84,10),(46.5,112,9.6)]
+back=[(-17,190,9),(16,191,9.5),(-6,192,10),(6,193,10),(-28,77+SH,8.4),(30,78+SH,9.6),(43,74+SH,9),(-27,152,9.4),(27,153,10),(41,45,9.8),(-28,-50,10),(28,-52,10.5),(42,-43,9.5),(47,-25,10),(43,-6,9),(42,10,10),(41,27,9.6),(-6,-60,9.5),(7,-61,10),(40.5,58,9),(43.5,70,10),(40.8,81,9.2),(43,93,9.8),(40.6,105,9.4),(28,111.5,8.6),(-26,111.5,8.2),(17,111.8,7.8),(47,52,10),(48,84,10),(46.5,112,9.6)]
 for x,z,hh,k in yard:tree(clear_(x,z),z,hh,k)
 for x,z,hh in back:tree(clear_(x,z,2.4)+rnd.uniform(-1,1),z+rnd.uniform(-1,1),hh,'leafA' if rnd.random()<.7 else 'leafB',1.2)
 for h in('beach','vic','craft','villa'):   # low plants all round, clear of steps, paths and doors
@@ -176,8 +219,8 @@ WK=dict(
   low=[(-2.76,-.34,6.5,6.74,0,3),(1.54,3.96,6.5,6.74,0,3)]+[(x-.17,x+.17,-8.70,-8.36,0,3) for x in np.linspace(-6.47,6.47,6)],path=[(.6,6.2),(.65,3.6)]))
 FLR=[[0,0,0,PIER[0]+.3,PIER[1],PIER[2]-PIER[3],PIER[2]+PIER[3],PIER[4],PIER[4]]];SOL+=SOLP+[['r',0,0,0,PIER[0],PIER[0]+.3,PIER[2]-1,PIER[2]+1,-1,1.3]]
 BACKS=dict(beach=[(5.6,-9.9),(5.6,-7.6),(-.1,-6.1)],vic=[(0,-12.1),(0,-9.8),(0,-6)],craft=[(.1,-10),(.1,-7.8),(.65,-6)],villa=[(0,-9.9),(0,-7.8),(.65,-6)]);ways()
-x,z,a,_=H['show'];SOL+=[['r',x,z,a*pi/180,*r] for r in [(-W-.1,-1.05,1.9,2.1),(1.05,W+.1,1.9,2.1),(-W-.2,-W+.1,-D-.1,2.1),(W-.1,W+.2,-D-.1,2.1),(-W-.1,W+.1,-D-.1,-D+.3),(-2.4,2.4,-D+1.55,-D+2.4)]+[(x_-1.18,x_+1.18,z_-1.18,z_+1.18) for x_,z_ in STANDS]+[(q*4.3-1.1,q*4.3+1.1,-D+.4,-D+1.5) for q in(-1,1)]]
-FLR.append([x,z,a*pi/180,-W-.4,W+.4,-D,5.55,GY['show'],GY['show']])
+x,z,a,_=H['show'];SOL+=[['r',x,z,a*pi/180,*r] for r in [(-W-.1,-1.05,1.9,2.1),(1.05,W+.1,1.9,2.1),(-W-.2,-W+.1,-D-.1,2.1),(W-.1,W+.2,-D-.1,2.1),(-W-.1,W+.1,-D-.1,-D+.3)]+[(x_-1.18,x_+1.18,z_-1.18,z_+1.18) for x_,z_ in STANDS]+[(x0,xm-DK+.1,zb,zf),(xm+DK-.1,x1,zb,zf),(xm-DK,xm+DK,zb,ze_+.12)]+[(xm+q*(DK-.03)-.04,xm+q*(DK-.03)+.04,zf-.1,zf+.75) for q in(-1,1)]+[(CX-2.8,CX+2.8,CZ_-.4,CZ_+.45),(CX-2.92,CX+2.92,CZ_-2.45,CZ_-1.7),(-3.6,-1.95,-1.95,-1.05)]+[(q*5.4+dx-w,q*5.4+dx+w,SP.ZL-5.7+dz-d,SP.ZL-5.7+dz+d) for q in(-1,1) for dx,dz,w,d in((0,-1.85,1.15,.5),(0,1.85,1.15,.5),(0,0,.62,.62),(q*2.75,0,.5,.86))]]
+FLR.append([x,z,a*pi/180,-W-.4,W+.4,-D,5.55,GY['show'],GY['show']]);FLR+=[[x,z,a*pi/180,xm-DK,xm+DK,ze_,zf,GY['show']+DH,GY['show']+DH],[x,z,a*pi/180,xm-DK,xm+DK,zf,zf+.72,GY['show']+DH,GY['show']+.02]]
 DRS['show']=[];PATH['show']=[spot('show',*FRONT['show'],-GY['show'])]
 trail_things()
 # a post on every empty lot: a place for a house
