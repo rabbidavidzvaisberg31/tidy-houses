@@ -1,0 +1,123 @@
+"""Round and many-sided rooms. Everything of such a room is first built against the four straight sides of the square around it;
+this bends it into place. A side is a chain of stations: [c, x, z, nx, nz, l] with c the place along the straight side, (x, z) where that is on the
+real wall, n pointing into the room and l the length walked along the wall. Windows and doors stand in short flat stretches of their own width."""
+import numpy as np
+from math import pi,sin,cos,asin,hypot,atan2
+DIR=((0,-1),(-1,0),(0,1),(1,0));ALO=((1,0),(0,1),(1,0),(0,1))
+CAS=.13   # flat wall left on either side of an opening, for its casing
+def stations(R,w,ops,out=0.,flat=.58,kind='round',step=6.):   # R: a row of rooms; ops: (from, to, wall left on either side) of the openings; out: how far outside the room's face
+    x0,x1,z0,z1=R[2:6];C=np.array([(x0+x1)/2,(z0+z1)/2]);lo,hi=(x0,x1) if w in(0,2) else (z0,z1);half=(hi-lo)/2;mid=(lo+hi)/2;d,e=np.array(DIR[w],float),np.array(ALO[w],float);Q=[]
+    def add(c,p,n):Q.append([c,*p,*(np.asarray(n)/np.linalg.norm(n))])
+    if kind=='oct':   # eight straight sides; the slanting ones belong half to either neighbor
+        k=half*(np.sqrt(2)-1);m=half*np.sqrt(2)/2;h=half+out;ko=h*(np.sqrt(2)-1);v=lambda s,o:C+d*(half*np.sqrt(2)/2+o*np.sqrt(2)/2)*1.+e*s*(half*np.sqrt(2)/2+o*np.sqrt(2)/2)
+        for s in(-1,1):
+            a=[(mid+s*half,v(s,out),-(d+s*e)),(mid+s*k,C+d*h+e*s*ko,-(d+s*e)),(mid+s*k,C+d*h+e*s*ko,-d)]
+            for q in(a if s<0 else a[::-1]):add(*q)
+    else:
+        Rc=hypot(half,flat);ang=lambda t:-(d*cos(t)+e*sin(t));pos=lambda t,r:C+(d*cos(t)+e*sin(t))*r
+        F=[]
+        for a,b,cas in sorted(ops):
+            c=(a+b)/2;h=(b-a)/2+cas;t=(c-mid)/half*pi/4;t=0. if abs(t)<.004 else t;D=np.sqrt(Rc*Rc-h*h);g=asin(h/Rc);F.append((t,g,D,h,c))
+        T=-pi/4;c_=lo;r_=Rc+out
+        def arc(t0,t1,c0,c1,ra,rb):
+            n=max(1,int(np.ceil((t1-t0)*180/pi/step)))
+            for i in range(n+1):f=i/n;t=t0+(t1-t0)*f;add(c0+(c1-c0)*f,pos(t,ra+(rb-ra)*f),ang(t))
+        for t,g,D,h,c in F:
+            assert t-g>=T-1e-6 and t+g<=pi/4+1e-6 and c-h>=c_-1e-6,('openings too close on a round wall',R[0],w,ops,round(t-g-T,3))
+            n=d*cos(t)+e*sin(t);tg=-d*sin(t)+e*cos(t);p=C+n*(D+out);A,B=p-tg*h,p+tg*h;ro=hypot(D+out,h)
+            go=atan2(h,D+out);arc(T,t-go,c_,c-h,r_,ro);add(c-h,A,-n);add(c+h,B,-n);T=t+go;c_=c+h;r_=ro
+        arc(T,pi/4,c_,hi,r_,Rc+out)
+    Q=np.array(Q);l=np.concatenate([[0],np.cumsum(np.hypot(np.diff(Q[:,1]),np.diff(Q[:,2])))]);return np.c_[Q,l]
+class Side:
+    def __init__(s,Q):s.Q=np.asarray(Q,float);s.L=s.Q[-1,5]
+    def _i(s,col,v):   # which stretch, and how far along it
+        k=s.Q[:,col];i=np.clip(np.searchsorted(k,v,'right')-1,0,len(k)-2);w=k[i+1]-k[i]
+        i=np.where((w<1e-9)&(i>0),i-1,i);w=k[i+1]-k[i];return i,np.clip((v-k[i])/np.maximum(w,1e-9),0,1)
+    def at(s,v,col=5):   # place and direction of the wall at a length (5) or a straight place (0)
+        v=np.atleast_1d(np.asarray(v,float));i,f=s._i(col,v);a,b=s.Q[i],s.Q[i+1];p=a[:,1:3]+(b[:,1:3]-a[:,1:3])*f[:,None];n=a[:,3:5]+(b[:,3:5]-a[:,3:5])*f[:,None];return p,n/np.linalg.norm(n,axis=1,keepdims=True)
+    def len(s,c):i,f=s._i(0,np.atleast_1d(np.asarray(c,float)));return s.Q[i,5]+(s.Q[i+1,5]-s.Q[i,5])*f
+    def cs(s):return sorted({round(float(c),5) for c in s.Q[1:-1,0]})
+    def near(s,P,far=False):   # length along the wall of the spot nearest to each point (n,2)
+        A=s.Q[:-1,1:3];D=s.Q[1:,1:3]-A;L2=(D**2).sum(1);best=np.full(len(P),9e9);r=np.zeros(len(P))
+        for i in range(len(A)):
+            if L2[i]<1e-12:continue
+            f=np.clip(((P-A[i])@D[i])/L2[i],0,1);q=((P-A[i]-f[:,None]*D[i])**2).sum(1);m=q<best;best[m]=q[m];r[m]=s.Q[i,5]+f[m]*(s.Q[i+1,5]-s.Q[i,5])
+        return r
+def bend(P,N,side,w,base,sg):   # corners built against the straight side w (standing at base, room on the side sg), moved to the real wall
+    al=w in(0,2);c=P[:,0] if al else P[:,2];o=((P[:,2] if al else P[:,0])-base)*sg;e=np.array(ALO[w],float);d=-np.array(DIR[w],float)
+    lo,hi=side.Q[0,0],side.Q[-1,0];p,n=side.at(np.clip(c,lo,hi),0);t=np.stack([n[:,1],-n[:,0]],1);t*=np.sign(t@e)[:,None];p=p+n*o[:,None]+t*(c-np.clip(c,lo,hi))[:,None]
+    nc=N[:,0] if al else N[:,2];no=(N[:,2] if al else N[:,0])*sg;q=t*nc[:,None]+n*no[:,None];return np.stack([p[:,0],P[:,1],p[:,1]],1),np.stack([q[:,0],N[:,1],q[:,1]],1)
+def slice_(V,ax,cs):   # triangles (m,3,k) cut at each of the places cs along an axis
+    out=[]
+    for t in V:
+        lo,hi=t[:,ax].min(),t[:,ax].max();todo=[t]
+        for c in cs:
+            if c<=lo+1e-5 or c>=hi-1e-5:continue
+            nx=[]
+            for u in todo:
+                d=u[:,ax]-c
+                if (d>=-1e-6).all() or (d<=1e-6).all():nx.append(u);continue
+                a=[];b=[]
+                for i in range(3):
+                    p,q,x,y=u[i],u[(i+1)%3],d[i],d[(i+1)%3]
+                    if x>=0:a.append(p)
+                    if x<=0:b.append(p)
+                    if x*y<0:m=p+(q-p)*(x/(x-y));a.append(m);b.append(m)
+                for g in(a,b):nx+=[np.array([g[0],g[i],g[i+1]]) for i in range(1,len(g)-1)]
+            todo=nx
+        out+=todo
+    return np.array(out)
+def bend_part(t,side,w,base,sg):   # a finished part of the trim: cut where the wall turns, then bent; runs of window leaves are kept
+    P,N,F=(np.asarray(t[k],float) for k in('P','N','F'));F=F.astype(int);C=None if t.get('C') is None else np.asarray(t['C'],float);ax=0 if w in(0,2) else 2;runs=[[-1,0,len(P)]]
+    if t.get('lf'):b=t['lf'][0][1];runs=[[-1,0,b]]+[list(q) for q in t['lf']]
+    oP,oN,oC,oF,lf,o=[],[],[],[],[],0;cs=side.cs()
+    for j,a,b in runs:
+        f=F[(F[:,0]>=a)&(F[:,0]<b)]
+        if not len(f):continue
+        V=np.concatenate([P,N]+([C] if C is not None else []),1)[f];V=slice_(V,ax,cs) if j<0 else V
+        # which side of a turn a corner on it belongs to: look a hair towards the middle of its triangle
+        v=V.reshape(-1,V.shape[2]);m=np.repeat(V[:,:,ax].mean(1),3);q=v.copy();q[:,ax]+=np.sign(m-v[:,ax])*1e-6;p,n=bend(q[:,:3],v[:,3:6],side,w,base,sg);k,ix=np.unique(np.round(np.c_[p,n,v[:,6:]],5),axis=0,return_inverse=True);ix=ix.ravel()
+        nn=k[:,3:6];oP.append(k[:,:3]);oN.append(nn/np.maximum(np.linalg.norm(nn,axis=1,keepdims=True),1e-9));oC.append(k[:,6:]);oF.append(ix.reshape(-1,3)+o)
+        if j>=0:lf.append([j,o,o+len(k)])
+        o+=len(k)
+    return dict(P=np.concatenate(oP),N=np.concatenate(oN),F=np.concatenate(oF),**({'C':np.concatenate(oC)} if C is not None else {}),**({'lf':lf} if lf else {}))
+def bend_leaf(q,side,w,base,sg,c):   # how a window leaf moves, turned with the flat stretch it stands in
+    v=lambda a:bend(np.array([[c,0,base]] if w in(0,2) else [[base,0,c]],float),np.array([a],float),side,w,base,sg)[1][0].round(5).tolist();q=dict(q)
+    if 'g' in q:q['p']=bend(np.array([q['p']],float),np.zeros((1,3)),side,w,base,sg)[0][0].round(5).tolist();q['a']=v(q['a'])
+    else:q['d'],q['s']=v(q['d']),v(q['s'])
+    return q
+def run(L):   # the lengths of sides 0..3 -> for each: where it starts on the way all round the room, which way it runs, and how long the whole way is
+    t=float(sum(L));return {0:(0.,1,t),3:(float(L[0]),1,t),2:(float(L[0]+L[3]+L[2]),-1,t),1:(t,-1,t)}
+def ring(S):   # the sides 0..3 of a room as one closed line, corner after corner
+    a=[S[0].Q[:,1:3],S[3].Q[:,1:3],S[2].Q[::-1,1:3],S[1].Q[::-1,1:3]];P=[]
+    for q in np.concatenate(a):
+        if not P or hypot(*(q-P[-1]))>1e-4:P.append(q)
+    if hypot(*(P[0]-P[-1]))<1e-4:P.pop()
+    return np.array(P)
+def fill(outer,holes=()):   # triangles of a flat shape with openings
+    from shapely.geometry import Polygon
+    import shapely
+    g=Polygon(outer,[]).buffer(0)
+    for h in holes:g=g.difference(Polygon(h))
+    P=[];F=[]
+    for t in shapely.constrained_delaunay_triangles(g).geoms:b=len(P);P+=list(t.exterior.coords)[:3];F.append([b,b+1,b+2])
+    P,ix=np.unique(np.round(np.array(P),6),axis=0,return_inverse=True);return P,ix.ravel()[np.array(F)]
+circ=lambda x,z,r,n=40:[(x+r*cos(k*2*pi/n),z+r*sin(k*2*pi/n)) for k in range(n)]
+
+NW=((0,0,-1),(-1,0,0),(0,0,1),(1,0,0))
+class Tower:   # the outside of round rooms, for a house's planes()
+    def __init__(s,PL,Hs,SIDE,doors,Y0,EXT):s.PL,s.Hs,s.SIDE,s.doors,s.Y0,s.r=PL,Hs,SIDE,doors,Y0,EXT
+    def ops(s,r,w):return [(a,b,s.Y0[r]+lo,s.Y0[r]+hi) for q,k,a,b,lo,hi,n in s.Hs['win'] if (q,k)==(r,w)]+[(d['p'],d['q'],s.Y0[d['a']],s.Y0[d['a']]+d['h']) for d in s.doors if (d['a'],d['wa'])==(r,w) or (d['b'],d['wb'])==(r,w)]
+    def wall(s,r,mat,y0,y1,col=(.8,.8,.8),sides=(0,1,2,3),out=.14):
+        rn=run([s.SIDE(r,k,out).L for k in range(4)])
+        for w in sides:
+            sd=s.SIDE(r,w,out);p=sd.at([0,sd.L])[0];ch=(p[1]-p[0])/hypot(*(p[1]-p[0]));y1_,y0_=y1+.004,y0-.004;hs=[(float(sd.len(a)[0]),float(sd.len(b)[0]),y1_-hi,y1_-lo) for a,b,lo,hi in s.ops(r,w) if lo<y1 and hi>y0]
+            s.PL.append((s.r,20+mat,(p[0][0],y1_,p[0][1]),(ch[0],0,ch[1]),(0,-1,0),sd.L,y1_-y0_,NW[w],col,hs,None,(sd,-1,rn[w])))
+    def cone(s,cx,cz,r,y,sl,n=16):   # a pointed roof over it: eaves at height y
+        k=r*sl
+        for i in range(n):
+            a,b=2*pi*i/n,2*pi*(i+1)/n;A=np.array([cx+r*cos(a),y,cz+r*sin(a)]);B=np.array([cx+r*cos(b),y,cz+r*sin(b)]);T=np.array([cx,y+k,cz]);u=(B-A);L=np.linalg.norm(u);u/=L;dn=(A+B)/2-T;d=np.linalg.norm(dn);nn=np.cross(u,dn/d);nn=nn if nn[1]>0 else -nn;o=T-u*L/2
+            s.PL.append((s.r,22,tuple(o),tuple(u),tuple(dn/d),L,d,tuple(nn),(.3,.3,.3),[],[(0,d),(L,d),(L/2,0)]))
+
+def along(P,F,sd,sg,rn=None):   # for the corners of a bent wall (four to a piece, two triangles each): the way they face and how far along the wall they lie
+    m=np.concatenate([np.repeat(sd.near(P[F[i:i+2]].reshape(-1,3).mean(0)[None][:,[0,2]]),4) for i in range(0,len(F),2)]);l=sd.near(P[:,[0,2]]);n=sd.at(l+np.sign(m-l)*2e-4)[1]*sg;return np.stack([n[:,0],0*l,n[:,1]],1),l

@@ -161,6 +161,7 @@ func _js(args):
 		"scheme": _scheme(d)
 		"walk": _walk(d.on)
 		"pose": pose.act(d)
+		"lift": _lift(d)
 		"sit": _sit(d)
 		"stick": stick = Vector2(d.x, d.y); goal = null
 		"over": _over(d.on)
@@ -270,7 +271,8 @@ func _v(a) -> Vector3: return Vector3(a[0], a[1], a[2])
 func _room(d):
 	HN = str(d.get("h", ""))
 	var b = buf(d.b); var hl = b.decode_u32(0); R = JSON.parse_string(b.slice(4, 4 + hl).get_string_from_utf8()); var o = 4 + hl; var raw = []
-	for q in R.rooms: RM.append({"id": q.id, "lo": _v(q.lo), "hi": _v(q.hi), "yaw": q.yaw, "dr": [], "wn": [], "wells": [], "out": q.get("out")}); st.append(1); HB = AABB(_v(q.lo), _v(q.hi) - _v(q.lo)) if RM.size() == 1 else HB.merge(AABB(_v(q.lo), _v(q.hi) - _v(q.lo)))
+	for q in R.rooms: RM.append({"id": q.id, "lo": _v(q.lo), "hi": _v(q.hi), "yaw": q.yaw, "dr": [], "wn": [], "wells": [], "out": q.get("out"), "rd": null}); st.append(1); HB = AABB(_v(q.lo), _v(q.hi) - _v(q.lo)) if RM.size() == 1 else HB.merge(AABB(_v(q.lo), _v(q.hi) - _v(q.lo)))
+	for i in R.rooms.size(): if R.rooms[i].has("sides"): RM[i].rd = load("res://ring.gd").new(); RM[i].rd.setup(R.rooms[i])
 	for q in R.doors: RM[int(q.a)].dr.append([int(q.wa), q.p, q.q, q.h + RM[int(q.a)].lo.y, int(q.b), int(q.get("way", 0))]); RM[int(q.b)].dr.append([int(q.wb), q.p, q.q, q.h + RM[int(q.a)].lo.y, int(q.a), int(q.get("way", 0))])
 	for q in R.get("over", []): RM[int(q.a)].dr.append([int(q.wa), q.p, q.q, q.hi, int(q.b), 0, q.at, q.lo]); RM[int(q.b)].dr.append([int(q.wb), q.p, q.q, q.hi, int(q.a), 0, q.at, q.lo])   # high in the wall, where a loft looks down
 	for q in R.get("win", []): winr[int(q[0])] = true
@@ -281,13 +283,14 @@ func _room(d):
 		q.a = int(q.a); q.b = int(q.b); q.y0 = RM[q.a].lo.y; q.y1 = RM[q.b].lo.y; q.n = int(q.n)
 		if q.has("ys"): q.y0 = q.ys[0]; q.y1 = q.ys[1]   # half a flight, inside a stairwell that is a room of its own
 		if not q.has("well"): continue
-		var w = q.well; RM[q.a].wells.append([w[0], w[1], w[2], w[3], RM[q.a].hi.y, q.b]); RM[q.b].wells.append([w[0], w[1], w[2], w[3], RM[q.b].lo.y, q.a])
+		var w = q.well; var cw = Vector3(q.cx, q.cz, q.r1 + 0.03) if q.has("cx") else null; RM[q.a].wells.append([w[0], w[1], w[2], w[3], RM[q.a].hi.y, q.b, cw]); RM[q.b].wells.append([w[0], w[1], w[2], w[3], RM[q.b].lo.y, q.a, cw])   # cw: a round opening
 	for q in R.get("win", []):   # windows that look out on a deck or patio, seen from both sides
 		var a = int(q[0]); var w = int(q[1]); var ax = [2, 0, 2, 0][w]; var at = RM[a].lo[ax] if w < 2 else RM[a].hi[ax]
 		for i in RM.size():
 			if RM[i].out == null or absf(RM[i].lo.y - RM[a].lo.y) > 0.6 or (at - RM[i].lo[ax] if w < 2 else RM[i].hi[ax] - at) < 0.3: continue
 			var fy = RM[a].lo.y; RM[a].wn.append([w, q[2], q[3], q[5] + fy, i, 0, at, q[4] + fy]); RM[i].wn.append([w, q[2], q[3], q[5] + fy, a, 0, at, q[4] + fy])
 	sash = load("res://sash.gd").new(); sash.setup(R.get("leaf", []))
+	var more = []
 	for p in R.parts:
 		var v = int(p.v) * 12; var P = b.slice(o, o + v).to_vector3_array(); var N = b.slice(o + v, o + 2 * v).to_vector3_array(); var I = b.slice(o + 2 * v, o + 2 * v + int(p.i) * 4).to_int32_array(); o += 2 * v + int(p.i) * 4
 		var am = ArrayMesh.new(); var C = PackedColorArray(); C.resize(P.size()); C.fill(Color.WHITE); if p.get("mat", "") == "stain": for j in N.size(): C[j] = Color(N[j].x, N[j].y, N[j].z); N[j] = Vector3.UP
@@ -302,6 +305,21 @@ func _room(d):
 				dr = dr.normalized(); if dr.x + dr.y * 1.1 + dr.z * 1.2 < 0.0: dr = -dr
 				var e1 = dr.cross(Vector3.UP if absf(dr.y) < 0.8 else Vector3.RIGHT).normalized(); var e2 = dr.cross(e1)
 				for e in 3: U[I[j + e]] = Vector2(q[e].dot(e1) + q[e].dot(e2) * 0.8, q[e].dot(dr))
+		if p.has("crv"): for j in P.size(): U[j] = Vector2(N[j].y, p.o[1] - P[j].y); N[j].y = 0.0
+		var rd = RM[int(p.r)].rd if int(p.r) < RM.size() else null
+		if p.m == "trim" and int(p.w) < 4 and rd != null and rd.hole == null:   # woodwork on a round wall, by stretches; window leaves stay together
+			var g = {}; var v0 = int(p.lf[0][1]) if p.has("lf") else P.size(); var JL = PackedInt32Array()
+			for j in range(0, I.size(), 3):
+				if I[j] >= v0: JL.append_array(I.slice(j, j + 3)); continue
+				var m = (P[I[j]] + P[I[j + 1]] + P[I[j + 2]]) / 3.0; g.get_or_add(rd.sec(Vector2(m.x, m.z)), PackedInt32Array()).append_array(I.slice(j, j + 3))
+			for k in g:
+				var o_ = {}; var J = PackedInt32Array(); var P_ = PackedVector3Array(); var N_ = PackedVector3Array(); var U_ = PackedVector2Array(); var C_ = PackedColorArray(); var q = p.duplicate(); q.sec = k; q.erase("sl"); q.erase("lf")
+				for i in g[k]:
+					if not o_.has(i): o_[i] = P_.size(); P_.append(P[i]); N_.append(N[i]); U_.append(U[i]); C_.append(C[i])
+					J.append(o_[i])
+				var a2 = ArrayMesh.new(); a2.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, _arr(P_, N_, J, U_, C_)); more.append([q, a2])
+			if p.has("lf"): I = JL
+			else: raw.append(more.pop_back() if not more.is_empty() else [p, am]); continue
 		var ar = _arr(P, N, I, U, C); am.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, ar); raw.append([p, am])
 		if p.has("lf"): sash.add(am, ar, p.lf)
 		if p.m == "trim" and int(p.w) < 4 and am.get_aabb().size.y > 0.8 and minf(am.get_aabb().size.x, am.get_aabb().size.z) > 0.8:   # a slanting ceiling: where its underside lies
@@ -309,7 +327,7 @@ func _room(d):
 			for t in range(0, I.size(), 3):
 				var x = (P[I[t + 1]] - P[I[t]]).cross(P[I[t + 2]] - P[I[t]]).length() * 0.5; var nn = N[I[t]]
 				if x > ba and nn.y < -0.25 and nn.y > -0.95: ba = x; p.sl = Plane(nn.normalized(), P[I[t]])
-	var lms = []
+	var lms = []; raw.append_array(more)
 	for p in R.parts:
 		if p.m != "plane": lms.append(null); continue
 		var n = int(p.lm[0] * p.lm[1]) * 6; lms.append(_half(b.slice(o, o + n), p.lm[0], p.lm[1])); o += n
@@ -323,15 +341,18 @@ func _room(d):
 	white_env = e2
 	get_viewport().disable_3d = not OS.has_feature("editor")
 	var lo = PackedVector3Array(); var sz = PackedVector3Array(); var c0 = PackedVector3Array(); var la = PackedVector3Array()
-	for a in [lo, sz, c0, la]: a.resize(26)
+	for a in [lo, sz, c0, la]: a.resize(32)
 	for i in rn: lo[i] = RM[i].lo; sz[i] = RM[i].hi - RM[i].lo; c0[i] = _v(R.rooms[i].c0)
-	com = {"grid": t3, "atlas": at, "smap": svp.get_texture(), "rn": rn, "rlo": lo, "rsz": sz, "rc0": c0, "rla": la, "gdim": Vector3(g[0], g[1], g[2]), "acol": int(R.atlas[0]) / 512}
+	var ns = 0   # rooms wholly under the ground and without windows never see the sun
+	for i in rn:
+		if RM[i].out == null and RM[i].hi.y < -0.1 and not R.get("win", []).any(func(q): return int(q[0]) == i): ns |= 1 << i
+	com = {"nsm": ns, "grid": t3, "atlas": at, "smap": svp.get_texture(), "rn": rn, "rlo": lo, "rsz": sz, "rc0": c0, "rla": la, "gdim": Vector3(g[0], g[1], g[2]), "acol": int(R.atlas[0]) / 512}
 	for k in raw.size():
-		var p = raw[k][0]; var mi = MeshInstance3D.new(); mi.mesh = raw[k][1]; add_child(mi); var e = {"r": int(p.r), "w": int(p.w), "m": p.m, "n": mi, "top": p.get("top", HB.end.y), "x": int(p.w) >= 20, "mat": p.get("mat", ""), "sl": p.get("sl")}; SH.append(e); if p.has("sl"): slants.append(e)
+		var p = raw[k][0]; var mi = MeshInstance3D.new(); mi.mesh = raw[k][1]; add_child(mi); var e = {"r": int(p.r), "w": int(p.w), "m": p.m, "n": mi, "top": p.get("top", HB.end.y), "x": int(p.w) >= 20, "mat": p.get("mat", ""), "sl": p.get("sl"), "sec": p.get("sec", -1)}; SH.append(e); if p.has("sl"): slants.append(e)
 		if p.get("mat", "") == "stain": var gm = ShaderMaterial.new(); gm.shader = load("res://stain.gdshader"); gm.render_priority = 4; mi.material_override = gm; allm.append(gm); continue
 		if not p.m in ["cap", "pane"]: _depth(mi, null)
 		if p.m == "plane":
-			var m = ShaderMaterial.new(); m.shader = load("res://shell.gdshader"); _sp(m, {"rfix": int(p.r), "lm": lms[k], "o": _v(p.o), "ua": _v(p.ua), "va": _v(p.va), "sz": Vector2(p.sz[0], p.sz[1])}); mi.material_override = m
+			var m = ShaderMaterial.new(); m.shader = load("res://shell.gdshader"); _sp(m, {"rfix": int(p.r), "lm": lms[k], "o": _v(p.o), "ua": _v(p.ua), "va": _v(p.va), "sz": Vector2(p.sz[0], p.sz[1]), "crv": p.has("crv"), "crn": _v(p.crv) if p.get("crv") is Array else Vector3(0, 1, 1)}); mi.material_override = m
 		elif p.m == "cap": var m = ShaderMaterial.new(); m.shader = load("res://cap.gdshader"); allm.append(m); mi.material_override = m
 		elif p.m == "pane":
 			var m = ShaderMaterial.new(); m.shader = load("res://pane.gdshader"); m.set_shader_parameter("u0", R.u0); m.set_shader_parameter("t", tex.sky.d); allm.append(m); mi.material_override = m
@@ -340,6 +361,7 @@ func _room(d):
 	if tex.has("sky"): km.set_shader_parameter("t", tex.sky.d)
 	sky.material_override = km; add_child(sky); _light()
 	if WX: _push(WX.covers({}))
+	if R.has("lift"): lift = load("res://lift.gd").new(); add_child(lift); lift.setup(self, R.lift)
 	_frame(0); yaw = gy; pitch = gp; dist = gd; tgt = gt; _cam(); emit("roomready", {"rooms": R.rooms, "doors": R.doors, "stairs": stairs})
 func _half(b, w, h, img = false):
 	var im = Image.create_from_data(int(w), int(h), false, Image.FORMAT_RGBH, b); im.convert(Image.FORMAT_RGBAH); return im if img else ImageTexture.create_from_image(im)
@@ -525,7 +547,18 @@ func _hit(o, d, skip = [], far = 60.0, eye = true):   # nearest thing along a ra
 	return res
 func _tread(q, p) -> Variant:   # how high the stairs are here, or nothing
 	if p.x < q.x0 or p.x > q.x1 or p.z < q.z0 or p.z > q.z1: return null
+	if q.has("cx"):   # a winding one: how far round
+		var r = Vector2(p.x - q.cx, p.z - q.cz); if r.length() < q.r0 or r.length() > q.r1: return null
+		var a = fposmod(q.s * (r.angle() - q.a0), TAU) / q.sw; return a if a <= 1.0 else null
 	var t = (p.x - q.x0) / (q.x1 - q.x0) if int(q.ax) == 0 else (p.z - q.z0) / (q.z1 - q.z0); return t if q.s > 0 else 1.0 - t
+func _in_well(w, p, m = 0.0) -> bool:   # over the opening in a floor
+	return Vector2(p.x - w[6].x, p.z - w[6].y).length() < w[6].z + m if w[6] != null else p.x > w[0] - m and p.x < w[1] + m and p.z > w[2] - m and p.z < w[3] + m
+func _landing(i, p, m) -> bool:   # the last slice of a winding stair's circle, level with this floor
+	for q in stairs:
+		if q.b != i or not q.has("cx"): continue
+		var r = Vector2(p.x - q.cx, p.z - q.cz); var a = fposmod(q.s * (r.angle() - q.a0), TAU)
+		if r.length() > q.r0 + 0.06 and r.length() < q.r1 + 0.4 and a > q.sw - 0.12 and a < TAU - (m / maxf(r.length(), 0.3) if r.length() > q.r1 else 0.0) and (r.length() < q.r1 - 0.02 or a > q.sw + m / maxf(r.length(), 0.3)): return true
+	return false
 func _step_y(q, k) -> float: return q.y0 + (q.y1 - q.y0) * (k + 1.0) / (q.n + 1.0)
 func _ground(p: Vector3) -> float:   # the floor or stair under a spot
 	var y = -1e6
@@ -546,13 +579,14 @@ func _near(p: Vector3) -> int:   # the room a spot belongs to
 	var b = 0; var d = 1e9
 	for i in RM.size():
 		var q = Vector3(maxf(maxf(RM[i].lo.x - p.x, p.x - RM[i].hi.x), 0.0), maxf(maxf(RM[i].lo.y - 0.1 - p.y, p.y - RM[i].hi.y - 0.1), 0.0) if tall else 0.0, maxf(maxf(RM[i].lo.z - p.z, p.z - RM[i].hi.z), 0.0)).length()
+		if RM[i].rd != null and RM[i].rd.hole != null: q = maxf(q, RM[i].rd.hole.z - Vector2(p.x - RM[i].rd.hole.x, p.z - RM[i].rd.hole.y).length())
 		if q < d - 0.0001: d = q; b = i
 	return b
 func _hole(i, w, p) -> bool:   # doorways and skylights
 	for q in RM[i].dr:
 		if q[0] == w: var a = p.x if w in [0, 2] else p.z; if a > q[1] and a < q[2] and p.y < q[3] and (q.size() < 8 or p.y > q[7]): return true
 	for q in R.get("bare", []): if int(q[0]) == i and int(q[1]) == w: var a = p.x if w in [0, 2] else p.z; if a > q[2] and a < q[3]: return true
-	if w > 3: for q in RM[i].wells: if absf(p.y - q[4]) < 0.1 and p.x > q[0] and p.x < q[1] and p.z > q[2] and p.z < q[3]: return true
+	if w > 3: for q in RM[i].wells: if absf(p.y - q[4]) < 0.1 and _in_well(q, p): return true
 	if w == 4: for q in R.sky: if int(q[0]) == i and p.x > q[1] and p.x < q[2] and p.z > q[3] and p.z < q[4]: return true
 	return false
 func _walls(o, d):   # where a ray meets the house: 0 back 1 left 2 front 3 right 4 ceiling 5 floor, and in which room
@@ -562,10 +596,16 @@ func _walls(o, d):   # where a ray meets the house: 0 back 1 left 2 front 3 righ
 		var l = RM[i].lo; var h = RM[i].hi
 		for w in [[0, Vector3(0, 0, 1), l.z], [1, Vector3(1, 0, 0), l.x], [2, Vector3(0, 0, -1), -h.z], [3, Vector3(-1, 0, 0), -h.x], [4, Vector3(0, -1, 0), -h.y], [5, Vector3(0, 1, 0), l.y]]:
 			if RM[i].out != null and w[0] != 5 and not w[0] in RM[i].out.map(func(x): return int(x)): continue
+			if RM[i].rd != null and w[0] < 4:
+				var c = RM[i].rd.hit(o, d, w[0]); if c == null or c[0] >= best: continue
+				var p = o + d * c[0]; var pc = Vector3(c[2], p.y, 0) if w[0] in [0, 2] else Vector3(0, p.y, c[2])
+				if p.y > l.y - 0.01 and p.y < h.y + 0.01 and (pin >= 0 or not _hole(i, w[0], pc)): best = c[0]; res = {"w": w[0], "p": p, "t": best, "n": c[1], "r": i, "l": c[3]}
+				continue
 			var dn = d.dot(w[1]); if dn > -0.0001: continue
 			var t = (w[2] - o.dot(w[1])) / dn
 			if t > 0.0 and t < best:
 				var p = o + d * t
+				if RM[i].rd != null and RM[i].rd.depth(Vector2(p.x, p.z)) < -0.01: continue
 				if p.x > l.x - 0.01 and p.x < h.x + 0.01 and p.z > l.z - 0.01 and p.z < h.z + 0.01 and p.y > l.y - 0.01 and p.y < h.y + 0.01 and ((pin >= 0 and w[0] < 5) or not (R.doors.size() and _hole(i, w[0], p))): best = t; res = {"w": w[0], "p": p, "t": t, "n": w[1], "r": i}
 	for q in stairs:
 		if (st[q.a] != 1 and q.a != pin) or (pin >= 0 and q.a != pin) or d.y > -0.001: continue
@@ -574,16 +614,42 @@ func _walls(o, d):   # where a ray meets the house: 0 back 1 left 2 front 3 righ
 			if f != null and int(f * q.n) == k: best = t; res = {"w": 5, "p": p, "t": t, "n": Vector3.UP, "r": q.a}
 	if res.has("miss") and (RM[cur].out != null or pin >= 0):   # past the railing: the nearest spot on the deck
 		var l = RM[cur].lo; var h = RM[cur].hi; var t = clampf((l.y - o.y) / d.y, 0.0, 14.0) if d.y < -0.02 else 14.0; var p = o + d * t; res.p = Vector3(clampf(p.x, l.x, h.x), l.y, clampf(p.z, l.z, h.z))
+		if RM[cur].rd != null: var g = RM[cur].rd.push([Vector2(res.p.x, res.p.z)], 0.0); res.p += Vector3(g.x, 0, g.y)
 	return res
 func _side(i, w) -> bool:   # is there a wall there
 	return RM[i].out == null or w in RM[i].out.map(func(x): return int(x))
 const WY = [0.0, PI / 2, PI, -PI / 2]
+func _corners(it, p: Vector3) -> Array:   # the outline of a piece on the floor plan: a curved back lies along a curved wall
+	var a = assets.get(it.id); var b = Basis(Vector3.UP, it.yaw); var c = it.get("oc"); var k = [it.id, it.tip, a != null]
+	if c == null or it.ok != k:
+		if a == null: var s = defs[it.id].s; var x = s[0] / 2; var z = s[2] / 2; c = [Vector3(-x, 0, -z), Vector3(x, 0, -z), Vector3(x, 0, z), Vector3(-x, 0, z)]
+		else:
+			var h = PackedVector2Array(); for v in a.hull: var q = it.tip * v; h.append(Vector2(q.x, q.z))
+			h = Geometry2D.convex_hull(h); if h.size() > 1: h.remove_at(h.size() - 1)
+			c = []; for v in h: c.append(Vector3(v.x, 0, v.y))
+		it.oc = c; it.ok = k
+	return c.map(func(v): var q = p + b * v; return Vector2(q.x, q.z))
+func _ringed(it, p: Vector3, gap: float) -> Vector3:   # the same in a round room
+	var rd = RM[it.r].rd; if rd == null: return p
+	var g = rd.push(_corners(it, p), gap); return p + Vector3(g.x, 0, g.y)
+func _curve(it, p: Vector3) -> Vector3:   # hang it on a round wall: turned to face the room there, both its ends touching
+	var q = RM[it.r].rd.near(Vector2(p.x, p.z)); it.wl = q[0]; it.yaw = atan2(q[2].x, q[2].y); _place(it); var c = _corners(it, Vector3(q[1].x, p.y, q[1].y)); var back = 1e9
+	for v in c: back = minf(back, (v - q[1]).dot(q[2]))
+	var o = Vector3(q[1].x, p.y, q[1].y) - Vector3(q[2].x, 0, q[2].y) * (back + 0.06); return _ringed(it, o, 0.0)
 func _clamp(it, p: Vector3):
 	var e = ext(it); var l = RM[it.r].lo; var h = RM[it.r].hi
 	for i in [0, 2]:
 		var a = l[i] - e.position[i] + (0.017 if _side(it.r, 0 if i == 2 else 1) else 0.19); var b = h[i] - e.end[i] - (0.017 if _side(it.r, 2 if i == 2 else 3) else 0.19)
 		p[i] = clampf(p[i], a, b) if a < b else (a + b) / 2.0
+	p = _ringed(it, p, 0.017 if RM[it.r].out == null else 0.19)
 	if it.k == "f": for q in RM[it.r].wells:   # not over the stairwell
+		if q[6] != null:   # a round one: away from its middle
+			if q[4] > l.y + 0.1: continue
+			var c = _corners(it, p); var m = Vector2(q[6].x, q[6].y); var d = 1e9; var b = Vector2(1, 0)
+			for k in c.size(): var v = Geometry2D.get_closest_point_to_segment(m, c[k], c[(k + 1) % c.size()]); if v.distance_to(m) < d: d = v.distance_to(m); b = v - m
+			if Geometry2D.is_point_in_polygon(m, PackedVector2Array(c)): b = -b; d = -d
+			if d < q[6].z + 0.1 and b.length() > 0.001: b = b.normalized() * (q[6].z + 0.1 - d); p += Vector3(b.x, 0, b.y); p = _ringed(it, p, 0.017)
+			continue
 		if q[4] > l.y + 0.1 or p.x + e.position.x > q[1] or p.x + e.end.x < q[0] or p.z + e.position.z > q[3] or p.z + e.end.z < q[2]: continue
 		var c = [[q[0] - e.end.x - 0.05, 0], [q[1] - e.position.x + 0.05, 0], [q[2] - e.end.z - 0.05, 2], [q[3] - e.position.z + 0.05, 2]].filter(func(v): return v[0] + e.position[v[1]] >= l[v[1]] and v[0] + e.end[v[1]] <= h[v[1]])
 		if c.size(): c.sort_custom(func(a, b): return absf(a[0] - p[a[1]]) < absf(b[0] - p[b[1]])); p[c[0][1]] = c[0][0]
@@ -620,11 +686,16 @@ func _aim_in(it, sp, o, d, skip):
 			var q = w.p; var di = [q.z - rl.z, q.x - rl.x, hh.z - q.z, hh.x - q.x]; 
 			for k in 4: if not _side(it.r, k): di[k] = 99.0
 			var i = di.find(di.min()); w = {"w": i, "p": Vector3(q.x, rl.y + (0.4 if w.w == 5 else 2.3), q.z), "n": [Vector3(0, 0, 1), Vector3(1, 0, 0), Vector3(0, 0, -1), Vector3(-1, 0, 0)][i]}
+			if RM[it.r].rd != null: var z = RM[it.r].rd.near(Vector2(q.x, q.z)); w.w = z[0]; w.p = Vector3(z[1].x, w.p.y, z[1].y); w.n = Vector3(z[2].x, 0, z[2].y)
 		if it.k == "h" and was < 0: it.tip = _hang(it)[0] if assets.has(it.id) else Basis.IDENTITY
-		it.yaw = WY[w.w]; it.wl = w.w; _place(it); var p = w.p
+		it.yaw = atan2(w.n.x, w.n.z); it.wl = w.w; _place(it); var p = w.p
 		if it.k == "h": p.y -= ext(it).end.y - 0.02
 		for q in RM[it.r].dr:   # nothing hangs in an open doorway: beside it instead
 			var al = w.w in [0, 2]; var m = p.x if al else p.z
+			if RM[it.r].rd != null:   # on a round wall: along it
+				var c = RM[it.r].rd.near(Vector2(p.x, p.z)); var z = _corners(it, p); var hw = 0.12; for u in z: for v in z: hw = maxf(hw, u.distance_to(v) * 0.5 + 0.12)
+				if q[0] != c[0] or c[3] < q[1] or c[3] > q[2] or p.y > q[3]: continue
+				var k = RM[it.r].rd.at(c[0], q[1] - hw if c[3] < (q[1] + q[2]) * 0.5 else q[2] + hw); p.x = k[0].x; p.z = k[0].y; continue
 			if q[0] == w.w and not q[5] and m > q[1] and m < q[2] and p.y < q[3] and (q.size() < 8 or p.y > q[7]):
 				var hs = (ext(it).size.x if al else ext(it).size.z) * 0.5 + 0.08; m = q[1] - hs if m < (q[1] + q[2]) * 0.5 else q[2] + hs
 				if al: p.x = m
@@ -676,7 +747,7 @@ func _aim_in(it, sp, o, d, skip):
 		if it.get("onto") != on and defs[items[on].id].g in ["Storage", "Tables", "Kitchen"]: it.yaw = items[on].yaw; _place(it)   # screens face the way the furniture does
 		p = _inside(it, items[on], p, skip)
 	it.onto = on
-	if on == 0 and w.w < 4 and w.w != was and defs[it.id].g in ["Seating", "Storage", "Tables", "Beds", "Electronics", "Music", "Kitchen", "Bathroom", "Kids"] and last_wall != w.w: it.yaw = WY[w.w]; last_wall = w.w; _place(it)
+	if on == 0 and w.w < 4 and (w.w != was or RM[w.r].rd != null) and defs[it.id].g in ["Seating", "Storage", "Tables", "Beds", "Electronics", "Music", "Kitchen", "Bathroom", "Kids"] and (last_wall != w.w or RM[w.r].rd != null): it.yaw = atan2(w.n.x, w.n.z); last_wall = w.w; _place(it)
 	var y0 = p.y; p = _clamp(it, p)
 	if on == 0: p.y = _base(it.r, p)
 	if it.k == "f" and defs[it.id].g != "Rugs" and on == 0:
@@ -768,7 +839,8 @@ func _turn(a):
 func _fit(it, foot, pg = null):   # after turning: stay on the peg, flat to the wall, up at the ceiling, or resting where it stood
 	var e = ext(it); var p = it.n.position; var l = RM[it.r].lo; var h = RM[it.r].hi
 	if pg != null: it.n.position = pg[0] - it.n.basis * pg[1]; _off_wall(it, pg[2]); return
-	if it.wl >= 0:
+	if it.wl >= 0 and RM[it.r].rd != null: p = _curve(it, p); e = ext(it); p.y = clampf(p.y, l.y - e.position.y, maxf(l.y - e.position.y, h.y - e.end.y))
+	elif it.wl >= 0:
 		var ax = 0 if it.wl % 2 == 0 else 2; var bx = 2 - ax
 		p[bx] = l[bx] - e.position[bx] if it.wl < 2 else h[bx] - e.end[bx]
 		var md = (l[ax] + h[ax]) * 0.5; p[ax] = clampf(p[ax], minf(l[ax] - e.position[ax], md), maxf(h[ax] - e.end[ax], md)); p.y = clampf(p.y, l.y - e.position.y, maxf(l.y - e.position.y, h.y - e.end.y))
@@ -947,8 +1019,31 @@ func _load(d):
 	for k in day: day[k] = float(dl.get(k, day[k]))
 	_light()
 	for e in d.i: _row(e, d.get("settle", false))
+	if not d.get("settle", false): _mend()
 	if sash: sash.put(d.get("w", [])); _air()
 	sm_dirty = 3; seen_key = null
+func _mend():   # a home furnished before some of its walls became round: whatever would stand in a wall or in the winding stairs steps aside, and doors go to the nearest doorway
+	if not RM.any(func(q): return q.rd != null): return
+	for u in items.keys():
+		var it = items[u]; var p = it.n.position
+		if it.k == "d":
+			if _dw(it) != null: continue
+			var best = 2.5; var to = null
+			for q in R.doors:
+				var m = (q.p + q.q) * 0.5; var c = Vector3(m, RM[int(q.a)].lo.y, q.at) if int(q.wa) in [0, 2] else Vector3(q.at, RM[int(q.a)].lo.y, m)
+				if int(q.way) or _gar(it) != (_fits(q) == 3) or c.distance_to(p) > best or _doorway_free(q, u): continue
+				best = c.distance_to(p); to = q
+			if to != null: _hang_door(it, to)
+			continue
+		if it.p or RM[it.r].rd == null: continue
+		var to = p
+		if it.k == "w" and it.wl in [0, 1, 2, 3]:
+			var q = RM[it.r].rd.near(Vector2(p.x, p.z)); if q[1].distance_to(Vector2(p.x, p.z)) < 0.2: continue
+			to = _curve(it, p)
+		else: to = _clamp(it, p); to.y = p.y
+		var by = to - p; if by.length() < 0.06: continue
+		it.n.position = to
+		for k in kids(u): items[k].n.position += by
 func _row(e, settle = false):   # one saved piece, back where it stood
 		if not _known(e[1]): return
 		var it = _new(e[1], e[2], int(e[0])); it.yaw = e[4]; it.wl = int(e[7]); it.p = int(e[6]); it.on = LAMPS.has(e[1]) and e.size() > 8 and int(e[8]) == 1; var q = Quaternion(e[5][0], e[5][1], e[5][2], e[5][3]).normalized(); it.tip = Basis(Vector3.UP, it.yaw).inverse() * Basis(q)
@@ -1154,6 +1249,7 @@ func _tap(sp):
 	if vm == "over": _hop(w.r if not w.has("miss") else cur); return
 	if pen != null: return
 	if brush != null: _paint(sp); return
+	if lift and not hu and not sel and lift.hit(ry[0], ry[1]) < (60.0 if w.has("miss") else w.t): lift.ask(); return
 	if vm == "walk" and not hu and not sel and w.w == 5 and not w.has("miss") and _win_at(ry[0], ry[1], w.t) < 0: goal = _path(gt, w.p); stuck = 0.0; emit("goal", {}); return
 	if not hu and not sel:
 		var q = _win_at(ry[0], ry[1], (60.0 if w.has("miss") else w.t) + 0.3)
@@ -1166,10 +1262,17 @@ func _win_at(o, d, far) -> int:   # the window under the finger, unless somethin
 	for i in W.size():
 		if not sash or not sash.has(i): continue
 		var q = W[i]; var r = int(q[0]); var w = int(q[1]); var al = w in [0, 2]; var n = Vector3(0, 0, 1) if al else Vector3(1, 0, 0); var at = [RM[r].lo.z, RM[r].lo.x, RM[r].hi.z, RM[r].hi.x][w]
-		if absf(d.dot(n)) < 0.02 or (st[r] != 1 and not q[6].any(func(x): return st[int(x)] == 1)): continue
+		if (absf(d.dot(n)) < 0.02 and RM[r].rd == null) or (st[r] != 1 and not q[6].any(func(x): return st[int(x)] == 1)): continue
 		var t = (at - o.dot(n)) / d.dot(n); var p = o + d * t; var a = p.x if al else p.z; var y = p.y - RM[r].lo.y
+		if RM[r].rd != null:   # a flat stretch of a round wall
+			var k = RM[r].rd.at(w, (q[2] + q[3]) * 0.5); var m = Vector3(k[1].x, 0, k[1].y); var b = Vector3(k[0].x, 0, k[0].y); if absf(d.dot(m)) < 0.02: continue
+			t = (b - o).dot(m) / d.dot(m); p = o + d * t; y = p.y - RM[r].lo.y; a = (q[2] + q[3]) * 0.5 + (p - b).dot(Vector3(absf(m.z), 0, -m.x * signf(m.z)) if al else Vector3(-m.z * signf(m.x), 0, absf(m.x)))
 		if t > 0.0 and t < best and a > q[2] and a < q[3] and y > q[4] and y < q[5]: best = t; res = i
 	return res
+func _lift(d):   # ride to a floor, or ask which
+	if lift == null: return
+	if d.has("to"): lift.go(d.to)
+	else: lift.ask()
 func _window(i, on = null):   # open it, or close it again
 	if on != null and sash.on(i) == on: return
 	var o = sash.flip(i); wake = 60; emit("window", {"on": o, "k": sash.leaf[sash.of_w[int(i)][0]].k, "n": sash.all().size()}); _air()
@@ -1185,9 +1288,12 @@ func _hop(i):
 	_select(0); goal = null; stick = Vector2()
 	if vm in ["over", "ext"]: vm = "orbit"
 	if vm == "walk":
+		if lift and i in lift.rooms: lift.stop(i); cur = i; gt = lift.out(lift.lev, 1.5); gy = lift.face(); gp = 0.0; gd = 0.02; yaw = gy; pitch = gp; dist = gd; tgt = gt; seen_key = null; sm_dirty = 3; wake = 30; emit("mode", {"m": vm}); emit("room", {"r": cur}); return
 		cur = i; gt = (RM[i].lo + RM[i].hi) * 0.5; gt.y = RM[i].lo.y + 1.55; gy = RM[i].yaw; gp = 0.0; gd = 0.02; var f = Vector3(sin(gy), 0, cos(gy)); gt = _step(gt, f * 1.2); var nr = RM[i].hi.z - RM[i].lo.z < 1.8
 		if nr: gy = PI / 2; gt.x = RM[i].hi.x - 1.2; gt.z = (RM[i].lo.z + RM[i].hi.z) * 0.5   # a hallway: look down its length
-		gt = Vector3(clampf(gt.x, RM[i].lo.x + 0.3, RM[i].hi.x - 0.3), RM[i].lo.y + 1.55, clampf(gt.z, RM[i].lo.z + 0.3, RM[i].hi.z - 0.3)); gt = _clear(gt)
+		gt = Vector3(clampf(gt.x, RM[i].lo.x + 0.3, RM[i].hi.x - 0.3), RM[i].lo.y + 1.55, clampf(gt.z, RM[i].lo.z + 0.3, RM[i].hi.z - 0.3))
+		if RM[i].rd != null: var g = RM[i].rd.push([Vector2(gt.x, gt.z)], 0.35); gt += Vector3(g.x, 0, g.y)
+		gt = _clear(gt)
 	else: _frame(i)
 	yaw = gy; pitch = gp; dist = gd; tgt = gt; seen_key = null; sm_dirty = 3; wake = 30; emit("mode", {"m": vm}); emit("room", {"r": cur})
 func _story() -> AABB:   # the floor you are on
@@ -1237,11 +1343,17 @@ func _foot(p) -> Variant:   # the floor to stand on here, no more than a step up
 		var g = 0.2 if int(q.ax) == 0 else 0.0; var f = 0.2 - g; var t = _tread(q, p)
 		if t == null: continue
 		on.append(q.a)
+		if q.has("cx"):   # a winding stair: step on and off where it is low, and keep off its edge higher up
+			var r = Vector2(p.x - q.cx, p.z - q.cz).length(); if r > q.r0 + 0.1 and (r < q.r1 - 0.14 or t * (q.y1 - q.y0) < 0.4 and not _landing(q.a, p, 0.1)): c.append(lerpf(q.y0, q.y1, t))
+			continue
 		if p.z > q.z0 + g and p.z < q.z1 - g and p.x > q.x0 + f and p.x < q.x1 - f: c.append(lerpf(q.y0, q.y1, t))
 	for i in RM.size():
 		var q = RM[i]
 		if i in on or p.x < q.lo.x + 0.25 or p.x > q.hi.x - 0.25 or p.z < q.lo.z + 0.25 or p.z > q.hi.z - 0.25: continue
-		if q.wells.any(func(w): return w[4] < q.lo.y + 0.1 and p.x > w[0] - 0.15 and p.x < w[1] + 0.15 and p.z > w[2] + 0.02 and p.z < w[3] + 0.05): continue
+		if q.rd != null and q.rd.depth(Vector2(p.x, p.z)) < 0.24: continue
+		if absf(q.lo.y - y) < 0.5 and _landing(i, p, 0.16): c.append(q.lo.y); continue
+		if q.wells.any(func(w): return w[4] < q.lo.y + 0.1 and w[6] != null and _in_well(w, p, 0.2)): continue
+		if q.wells.any(func(w): return w[4] < q.lo.y + 0.1 and w[6] == null and p.x > w[0] - 0.15 and p.x < w[1] + 0.15 and p.z > w[2] + 0.02 and p.z < w[3] + 0.05): continue
 		c.append(q.lo.y)
 	for q in R.doors:
 		var al = p.x if int(q.wa) in [0, 2] else p.z; var ac = p.z if int(q.wa) in [0, 2] else p.x
@@ -1373,7 +1485,7 @@ func _cam():
 	var dir = Vector3(sin(yaw) * cos(pitch), sin(pitch), cos(yaw) * cos(pitch)); cam.position = tgt + dir * dist; cam.position.y = clampf(cam.position.y, (RM[cur].lo.y if vm != "ext" else -0.3) + 0.12, 6.5 if RM.size() == 1 else RM[cur].lo.y + 32.0); cam.position = pose.at(cam.position) if vm == "walk" else cam.position; cam.look_at(cam.position - dir if vm == "walk" else tgt); var kk = tan(deg_to_rad(cam.fov * 0.5)); cam.set_frustum(2.0 * kk * cam.near, Vector2(0, -kk * cam.near * low * 0.9), cam.near, cam.far)
 	if RM.size() > 1:
 		var n = -1
-		for i in RM.size(): if (not tall or (tgt.y > RM[i].lo.y - 0.1 and tgt.y < RM[i].hi.y + 0.1)) and tgt.x > RM[i].lo.x and tgt.x < RM[i].hi.x and tgt.z > RM[i].lo.z and tgt.z < RM[i].hi.z: n = i
+		for i in RM.size(): if (not tall or (tgt.y > RM[i].lo.y - 0.1 and tgt.y < RM[i].hi.y + 0.1)) and tgt.x > RM[i].lo.x and tgt.x < RM[i].hi.x and tgt.z > RM[i].lo.z and tgt.z < RM[i].hi.z and (RM[i].rd == null or RM[i].rd.hole == null or RM[i].rd.depth(Vector2(tgt.x, tgt.z)) > 0.0): n = i
 		if n >= 0 and n != cur and not vm in ["over", "ext"]: cur = n; emit("room", {"r": cur})
 	_see()
 	if hood and hood.up: hood.follow(vm); hood.visible = view_out and not (plan and plan.on) and (not lite or vm in ["ext", "over"] or RM[cur].out != null); sky.visible = not hood.visible and not (plan and plan.on); cam.near = 0.2 if vm in ["ext", "over"] else 0.05
@@ -1382,7 +1494,7 @@ func _thru(i, rect, path, out):   # rooms you can see through the open doorways
 	out[i] = 1; var shut = thr_shut; var T = thr_T
 	for q in RM[i].dr + RM[i].wn:
 		if q[4] in path or q[5]: continue
-		var al = q[0] in [0, 2]; var at = q[6] if q.size() > 6 else [RM[i].lo.z, RM[i].lo.x, RM[i].hi.z, RM[i].hi.x][q[0]]; var lo = Vector2(9, 9); var hi = -lo; var behind = 0; var by = q[7] if q.size() > 7 else RM[i].lo.y
+		var al = q[0] in [0, 2]; var hl = RM[i].rd.hole if RM[i].rd != null else null; var at = q[6] if q.size() > 6 else [hl.y + hl.z, hl.x + hl.z, hl.y - hl.z, hl.x - hl.z][q[0]] if hl != null else [RM[i].lo.z, RM[i].lo.x, RM[i].hi.z, RM[i].hi.x][q[0]]; var lo = Vector2(9, 9); var hi = -lo; var behind = 0; var by = q[7] if q.size() > 7 else RM[i].lo.y
 		for c in [[q[1], by], [q[2], by], [q[1], q[3]], [q[2], q[3]]]:
 			var v = T * (Vector4(c[0], c[1], at, 1) if al else Vector4(at, c[1], c[0], 1))
 			if v.w < 0.02: behind += 1; continue
@@ -1405,10 +1517,13 @@ func _thru(i, rect, path, out):   # rooms you can see through the open doorways
 		if behind: lo = rect.position; hi = rect.end
 		var z = Rect2(lo, hi - lo).intersection(rect)
 		if z.size.x > 0.004 and z.size.y > 0.004: _thru(q[5], z, path + [q[5]], out)
-func _blocks(it, o) -> bool:   # tall things against a wall that is out of the way go with it, and so does what is on them
+func _blocks(it, o, cut = null) -> bool:   # tall things against a wall that is out of the way go with it, and so does what is on them
 	if RM.size() == 1 or it.k == "d": return false
 	var g = 0
 	while it.p and items.has(it.p) and g < 6: it = items[it.p]; g += 1
+	if RM[it.r].rd != null:   # in a round room
+		if cut == null: return false
+		var q = Vector2(it.n.position.x, it.n.position.z); var tall_ = ext(it).size; return cut[RM[it.r].rd.sec(q)] and (it.wl >= 0 or (tall_.y > 1.15 and tall_.x * tall_.z > 0.1 and RM[it.r].rd.depth(q) < 0.55))
 	if it.wl >= 0: return o[it.wl]
 	var e = ext(it); if e.size.y < 1.15 or e.size.x * e.size.z < 0.1: return false
 	var p = it.n.position; var l = RM[it.r].lo; var h = RM[it.r].hi
@@ -1417,6 +1532,7 @@ func _blocks(it, o) -> bool:   # tall things against a wall that is out of the w
 	return (o[0] and hx and p.z + e.position.z - l.z < 0.3) or (o[1] and hz and p.x + e.position.x - l.x < 0.3) or (o[2] and hx and h.z - p.z - e.end.z < 0.3) or (o[3] and hz and h.x - p.x - e.end.x < 0.3)
 var edge = {}   # rooms behind closed doors
 var sash = null   # windows that open
+var lift = null   # an elevator, in a house that has one
 var view_out = true
 var thr_shut = []; var thr_T = Projection(); var see_n = 0; var see_k = 0; var winr = {}; var pushed = {}
 func _once(m, k, v):   # tell a surface something only when it is news
@@ -1428,7 +1544,7 @@ func _see():
 	var k0 = hash([vm, cur, items.size(), need.size(), sel != 0, seen_key == null]); see_n += 1
 	if k0 == see_k and not see_all and seen_key != null and see_n % 3: return   # while only the view turns, every third picture is plenty
 	see_k = k0; edge = {}
-	var c = cam.position; var q0 = RM[cur]; inside = not vm in ["over", "ext"] and c.x > q0.lo.x and c.x < q0.hi.x and c.z > q0.lo.z and c.z < q0.hi.z and c.y < q0.hi.y and c.y > q0.lo.y; var n = RM.size(); var now = []; now.resize(n); now.fill(1)
+	var c = cam.position; var q0 = RM[cur]; inside = not vm in ["over", "ext"] and c.x > q0.lo.x and c.x < q0.hi.x and c.z > q0.lo.z and c.z < q0.hi.z and c.y < q0.hi.y and c.y > q0.lo.y and (q0.rd == null or q0.rd.depth(Vector2(c.x, c.z)) > 0.0); var n = RM.size(); var now = []; now.resize(n); now.fill(1)
 	if tall and vm == "over": for i in n: now[i] = int(absf(RM[i].lo.y - q0.lo.y) < 0.6)
 	if n > 1 and not vm in ["over", "ext"]:
 		if inside or vm == "walk":
@@ -1454,16 +1570,17 @@ func _see():
 					for z in RM[q[4]].dr: if now[z[4]] == 0: now[z[4]] = 2
 	if vm == "ext": for i in n: now[i] = int(RM[i].out != null)
 	if plan and plan.on: now.fill(0); now[plan.r] = 1; edge = {}
-	var hides = [] ; var outs = []
+	var hides = [] ; var outs = []; var cuts = {}
+	for i in n: if RM[i].rd != null and RM[i].rd.hole == null and now[i] == 1 and not inside and not vm in ["walk", "ext"]: cuts[i] = RM[i].rd.behind(Vector2(c.x, c.z))
 	for i in n:
 		var l = RM[i].lo; var h = RM[i].hi; var o = [false, false, false, false, false, false, false, false, true]
 		if not inside and not vm in ["walk", "ext"]:
 			o[4] = c.y > h.y
-			if vm == "over" or not (h.y < RM[cur].lo.y + 0.2 and c.y > h.y or l.y > RM[cur].hi.y - 0.2 and c.y < l.y): o[0] = c.z < l.z; o[1] = c.x < l.x; o[2] = c.z > h.z; o[3] = c.x > h.x   # another floor, seen through the stairwell, keeps its walls
+			if vm == "over" or not (h.y < RM[cur].lo.y + 0.2 and c.y > h.y or l.y > RM[cur].hi.y - 0.2 and c.y < l.y): o[0] = c.z < l.z; o[1] = c.x < l.x; o[2] = c.z > h.z; o[3] = c.x > h.x; if RM[i].rd != null and RM[i].rd.hole == null: for w in 4: var k = RM[i].rd.at(w, (RM[i].lo[w % 2 * 2] + RM[i].hi[w % 2 * 2]) * 0.5); o[w] = (Vector2(c.x, c.z) - k[0]).dot(k[1]) < 0.0   # another floor, seen through the stairwell, keeps its walls
 		o[8] = vm == "over" or not (inside or vm == "walk" or (i == cur and RM[i].out != null and not o[int(RM[i].out[0])] and c.y < h.y - 0.1))
 		outs.append(o); hides.append(now[i])
 	var bsl = slants.map(func(e): return vm != "walk" and e.sl.distance_to(c) < 0.06)   # looking from above a slanting ceiling: it steps aside
-	var key = hash([vm, bsl, hides, edge.keys(), outs, items.size(), need.size(), inside, cur, sel != 0])
+	var key = hash([vm, bsl, hides, edge.keys(), outs, cuts, items.size(), need.size(), inside, cur, sel != 0])
 	var km = sky.material_override; var ins = inside or vm in ["walk", "ext"] or (q0.out != null and vm != "over"); _once(km, "ins", ins); _once(km, "blo", q0.lo); _once(km, "bhi", q0.hi)
 	if hood and hood.up:
 		_once(null, "d_ins", 1.0 if ins or (vm == "over" and absf(q0.lo.y) < 0.6) else 0.0); _once(null, "d_blo", q0.lo); _once(null, "d_bhi", q0.hi)
@@ -1472,6 +1589,7 @@ func _see():
 	see_all = false
 	if now != st: st = now; lamp_dirty = true; mir_n = 3
 	seen_key = key; var xon = inside or vm == "walk" or (q0.out != null and vm == "orbit" and not outs[cur][int(q0.out[0])])
+	if lift: lift.see(now, vm != "ext")
 	for e in SH:
 		var v = 1 if edge.has(e.r) else now[e.r]   # (also when a mirror wants that room for itself)
 		if e.x or vm == "ext":
@@ -1480,7 +1598,7 @@ func _see():
 			if vm == "ext" and hood and hood.up: e.n.layers = 16
 			continue
 		if e.m == "cap": e.n.visible = vm == "over" and c.y > e.top and absf(RM[e.r].lo.y - q0.lo.y) < 0.6; continue
-		e.n.layers = 16 if v == 2 or (v == 1 and (((e.m == "trim" or e.w == 8) and outs[e.r][e.w]) or (e.sl != null and bsl[slants.find(e)]) or (e.m == "trim" and e.w == 4 and not inside and vm != "walk" and (c.y > RM[e.r].hi.y - 0.35 or (e.r != cur and c.y > RM[e.r].lo.y and c.x > RM[e.r].lo.x and c.x < RM[e.r].hi.x and c.z > RM[e.r].lo.z and c.z < RM[e.r].hi.z))))) else v
+		e.n.layers = 16 if v == 2 or (v == 1 and (((e.m == "trim" or e.w == 8) and (outs[e.r][e.w] if e.sec < 0 else cuts.has(e.r) and cuts[e.r][e.sec])) or (e.sl != null and bsl[slants.find(e)]) or (e.m == "trim" and e.w == 4 and not inside and vm != "walk" and (c.y > RM[e.r].hi.y - 0.35 or (e.r != cur and c.y > RM[e.r].lo.y and c.x > RM[e.r].lo.x and c.x < RM[e.r].hi.x and c.z > RM[e.r].lo.z and c.z < RM[e.r].hi.z))))) else v
 	var gop = {}   # a garage standing open, seen from the street
 	if vm == "ext": for u in items: if _gar(items[u]) and not _shut(items[u]): gop[items[u].r] = true
 	for u in items:
@@ -1494,7 +1612,7 @@ func _see():
 			if q != null: v = maxi(int(now[int(q.a)] == 1), int(now[int(q.b)] == 1)); var ha = now[int(q.a)] == 1 and outs[int(q.a)][int(q.wa)]; var hb = now[int(q.b)] == 1 and outs[int(q.b)][int(q.wb)]; dhide = v == 0 or (ha if int(q.a) == cur else hb if int(q.b) == cur else ha or hb)
 		it.see = v > 0
 		if not it.has("mi"): continue
-		var ly = 0 if v <= 0 else (16 if dhide else 1) if it.k == "d" else 16 if v == 2 or _blocks(it, outs[it.r]) or (it.wl >= 0 and outs[it.r][it.wl]) or (it.k == "c" and outs[it.r][4]) else 1
+		var ly = 0 if v <= 0 else (16 if dhide else 1) if it.k == "d" else 16 if v == 2 or _blocks(it, outs[it.r], cuts.get(it.r)) or (it.wl >= 0 and RM[it.r].rd == null and outs[it.r][it.wl]) or (it.k == "c" and outs[it.r][4]) else 1
 		if it.mi.layers == ly and it.get("ly") == ly: continue
 		it.ly = ly; it.mi.layers = ly
 		if it.has("fl"): it.fl.layers = ly
@@ -1504,9 +1622,10 @@ func _see():
 func _process(dt):
 	if R.is_empty() or thumb: return
 	var k = 1.0 - exp(-dt * 14.0); yaw = lerpf(yaw, gy, k); pitch = lerpf(pitch, gp, k); dist = lerpf(dist, gd, k)
-	if vm == "walk": _stroll(dt)
+	if vm == "walk" and not (lift and lift.busy): _stroll(dt)
 	_rolls(dt)
 	if sash and sash.tick(dt): wake = 20
+	if lift: lift.tick(dt)
 	tgt = tgt.lerp(gt, k); _cam()
 	if plan and plan.on: plan.tick()
 	if sel or ghosts.size(): _aura(); if wake > 0 and Engine.get_process_frames() % 6 == 0: _ghosts()
@@ -1852,7 +1971,8 @@ func _pen_at(sp) -> Variant:
 	var k = _key(w.r, w.w); if k.begins_with("ext"): return null
 	var e = _face(k)
 	if e == null: return null
-	var m = e.n.material_override; var d = w.p - m.get_shader_parameter("o"); return {"k": k, "r": w.r, "q": Vector2(d.dot(m.get_shader_parameter("ua")), d.dot(m.get_shader_parameter("va"))) * 200.0}
+	var m = e.n.material_override; var d = w.p - m.get_shader_parameter("o"); if w.has("l"): return {"k": k, "r": w.r, "q": Vector2(w.l, -d.y) * 200.0}
+	return {"k": k, "r": w.r, "q": Vector2(d.dot(m.get_shader_parameter("ua")), d.dot(m.get_shader_parameter("va"))) * 200.0}
 func _pen_down(sp) -> bool:
 	var a = _pen_at(sp)
 	if a == null: return false

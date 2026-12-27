@@ -2,6 +2,7 @@
 run "python3 house.py <house> --ext" for each house first, then: python3 street.py
 python3 street.py --lot <house> bakes a showroom house on its own piece of land, for either side of the street -> site/h_lot_<house>_L.bin, _R.bin
 what stands on the street is in street_base.py, what comes with a showroom house in street_lot.py"""
+import ringw
 import numpy as np,json,struct,zlib,pickle,cv2,sys; from math import pi,sin,cos,exp; from embreex import rtcore_scene as rs; from embreex.mesh_construction import TriangleMesh; from multiprocessing import Pool
 from shapely.geometry import Point,LineString,Polygon,box; from shapely.ops import unary_union; from shapely import constrained_delaunay_triangles as cdt
 S='/tmp/claude-0/s/865137171667/scratchpad/'; rnd=np.random.default_rng(5); FAST='--fast' in sys.argv;LOT=sys.argv[sys.argv.index('--lot')+1] if '--lot' in sys.argv else '';SIDE=-1 if '--right' not in sys.argv else 1
@@ -22,9 +23,10 @@ def at(h):x,z,a,_=H[h];cur[:]=[h,rot(a),np.array([x,GY[h],z],float)]
 GY=dict(beach=.45,vic=.75,villa=.45,craft=.75,show=.12)
 def loc(p):return cur[1]@np.asarray(p,float)+cur[2]
 PLN=[]   # flat faces with their own patch of baked light
-def plane(key,P,F,o,u,v,sw,sh,nn,step=.07,mat=None):
+def plane(key,P,F,o,u,v,sw,sh,nn,step=.07,mat=None,crv=None):
     R,T=cur[1],cur[2];q=dict(h=cur[0],key=key,mat=mat,P=np.asarray(P,float)@R.T+T,F=np.asarray(F),o=R@np.array(o,float)+T,u=R@np.array(u,float),v=R@np.array(v,float),sw=sw,sh=sh,n=R@np.array(nn,float),w=max(3,int(np.ceil(sw/step))+1),hh=max(3,int(np.ceil(sh/step))+1));N=np.cross(q['P'][q['F'][:,1]]-q['P'][q['F'][:,0]],q['P'][q['F'][:,2]]-q['P'][q['F'][:,0]])
-    b=(N@q['n'])<0;q['F']=np.where(b[:,None],q['F'][:,::-1],q['F']);PLN.append(q)
+    b=(N@q['n'])<0;q['F']=q['F'] if crv else np.where(b[:,None],q['F'][:,::-1],q['F']);PLN.append(q)
+    if crv:nq,l=ringw.along(np.asarray(P,float),np.asarray(F),*crv);q.update(crv=(*crv[:2],R,T,float(o[1])),run=crv[2],Nv=nq@R.T,l=l)   # a wall that bends
 def rect(key,o,u,v,sw,sh,nn,holes=(),**k):   # a wall with openings
     o,u,v=map(lambda a:np.array(a,float),(o,u,v));us=sorted({0,sw,*[x for h in holes for x in h[:2]]});vs=sorted({0,sh,*[x for h in holes for x in h[2:]]});P=[];F=[]
     for i in range(len(us)-1):
@@ -214,7 +216,9 @@ def fold(P,F):return P
 if __name__=='__main__':
     AW=2048;gs=.28 if FAST else .14;gw,gh=round((GR[2]-GR[0])/gs),round((GR[3]-GR[1])/gs);O=[];N=[];cnt=[]
     for q in PLN:   # the light patches
-        q['w']=max(3,q['w']);X,Y=np.meshgrid(np.linspace(0,1,q['w']),np.linspace(0,1,q['hh']));O.append(q['o']+q['u']*(np.clip(X.ravel(),.004,.996)*q['sw'])[:,None]+q['v']*(np.clip(Y.ravel(),.004,.996)*q['sh'])[:,None]);N.append(np.tile(q['n'],(len(O[-1]),1)));cnt.append(len(O[-1]))
+        q['w']=max(3,q['w']);X,Y=np.meshgrid(np.linspace(0,1,q['w']),np.linspace(0,1,q['hh']))
+        if q.get('crv'):sd,sg,R_,T_,oy=q['crv'];p_,n_=sd.at(np.clip(X.ravel(),.004,.996)*q['sw']);O.append(np.stack([p_[:,0],oy-np.clip(Y.ravel(),.004,.996)*q['sh'],p_[:,1]],1)@R_.T+T_);N.append(np.stack([n_[:,0],0*n_[:,0],n_[:,1]],1)*sg@R_.T);cnt.append(len(O[-1]));continue
+        O.append(q['o']+q['u']*(np.clip(X.ravel(),.004,.996)*q['sw'])[:,None]+q['v']*(np.clip(Y.ravel(),.004,.996)*q['sh'])[:,None]);N.append(np.tile(q['n'],(len(O[-1]),1)));cnt.append(len(O[-1]))
     X,Y=np.meshgrid(GR[0]+(np.arange(gw)+.5)*gs,GR[1]+(np.arange(gh)+.5)*gs);GO=np.c_[X.ravel(),np.full(gw*gh,.15),Y.ravel()];GN=np.tile([0,1.,0],(len(GO),1))
     if HILL:Y_=HILL(X,Y);GO[:,1]=Y_.ravel()+.12;GN=np.stack([-np.gradient(Y_,gs,axis=1),np.ones_like(Y_),-np.gradient(Y_,gs,axis=0)],-1).reshape(-1,3);GN/=np.linalg.norm(GN,axis=1,keepdims=True)
     for k in VT:
@@ -259,7 +263,7 @@ if __name__=='__main__':
         for (h,k),Q in by.items():
             P=[];N=[];F=[];X=[];b=0
             for q in Q:
-                d=q['P']-q['o'];a,c=d@q['u'],d@q['v'];P.append(q['P']);N.append(np.tile(q['n'],(len(a),1)));F.append(q['F']+b);b+=len(a);X.append(np.c_[a,c,(q['ax']+.5+np.clip(a/q['sw'],0,1)*(q['w']-1))/AW,(q['ay']+.5+np.clip(c/q['sh'],0,1)*(q['hh']-1))/AH])
+                d=q['P']-q['o'];a,c=(q['l'] if q.get('crv') else d@q['u']),d@q['v'];P.append(q['P']);N.append(q['Nv'] if q.get('crv') else np.tile(q['n'],(len(a),1)));F.append(q['F']+b);b+=len(a);X.append(np.c_[q['run'][0]+q['run'][1]*a if q.get('crv') else a,c,(q['ax']+.5+np.clip(a/q['sw'],0,1)*(q['w']-1))/AW,(q['ay']+.5+np.clip(c/q['sh'],0,1)*(q['hh']-1))/AH])
             group(h,k,'','plane',*map(np.concatenate,(P,N,F,X)),None)
         for m,T_ in FLT.items():
             T_=[t for t in T_ if inn((t[:,2].min()+t[:,2].max())/2)]

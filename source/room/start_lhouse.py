@@ -9,13 +9,16 @@ def on(h,lx,ly,lz,id,yaw=0,t=None):
     e=L[h-1];c,s=math.cos(e[4]),math.sin(e[4]);return a(id,e[3][0]+lx*c+lz*s,e[3][2]-lx*s+lz*c,e[3][1]+ly+.01,math.degrees(e[4])+yaw,t,ab=True)
 def c(id,x,z,y,yaw=0,t=None):return a(id,x,z,y,yaw,t,ab=True)
 WH,BL,NV,RD,GR,YE='#e9ebe6','#5f7f96','#2f4566','#a5392f','#7f9c8c','#d9b45a';FN,FB,FR,FY,FG='#f1eee4','#4a6584','#a5433a','#c8a552','#6f8f86'
+SZ={e['id']:e['s'] for e in json.load(open('site/catalog.json'))};CX,CT=lhouse.CX,lhouse.CT
+def r(id,ang,y=None,t=None,in_=0,R=2.205):   # against the round wall, facing the middle of the room; ang: from +x towards +z. y: hung on it at that height
+    w,_,d=SZ[id];g=math.radians(ang);q=math.sqrt(R*R-w*w/4)-(d/2+.025 if y is None else .004)-in_;return a(id,CX+q*math.cos(g),CT+q*math.sin(g),y or 0,math.degrees(math.atan2(-math.cos(g),-math.sin(g))),t,wl=-1 if y is None else (0 if math.sin(g)<-.71 else 2 if math.sin(g)>.71 else 1 if math.cos(g)<0 else 3))
 # ---- entry
 b=a('lh_che',-2.74,2.62,yaw=W,t=NV);a('lh_peg',-3.0,2.62,1.72,W,wl=1,t=WH);a('lh_por',-1.52,.55,1.65,E,wl=3);a('ruglr1',-2.03,2.45,yaw=W);c('lh_lan',-2.26,1.75,H0);a('lh_rng',-1.52,3.42,1.65,E,wl=3)
 # ---- parlor
-a('ruglc',.90,2.10);a('lh_sof',.90,3.45,yaw=D,t=FN);t=a('lh_cof',.90,2.32);on(t,-.25,.43,0,'lh_bot');on(t,.28,.43,0,'lh_shl');a('lh_arm',2.60,2.80,yaw=E,t=FB);a('lh_stv',2.72,.18)
+a('ruglc',.90,2.10);a('lh_sof',.90,3.45,yaw=D,t=FN);t=a('lh_cof',.90,2.32);on(t,-.25,.43,0,'lh_bot');on(t,.28,.43,0,'lh_shl');a('lh_arm',2.60,2.80,yaw=E,t=FB);a('lh_stv',2.72,1.38)
 b=a('lh_bks',-.62,-.09,t=NV);a('lh_rok',-.88,.92,yaw=75);t=a('lh_sid',-.62,3.50);on(t,0,.56,0,'lh_tbl');a('lh_flr',2.72,3.52) if 0 else None;a('lh_whl',2.10,-.30,1.72,N,wl=0);a('lh_shp',3.12,2.95,1.68,E,wl=3);a('lh_clk',.85,3.90,1.80,D,wl=2);c('lh_chd',.90,2.05,H0)
 # ---- foot of the tower
-b=a('lh_set',3.56,3.30,yaw=W,t=BL);a('lh_oar',3.30,3.30,1.78,W,wl=1,t=RD);t=a('lh_sid',3.62,.02);on(t,0,.56,0,'lh_oil',30);a('lh_rop',5.55,-.02);a('lh_crt',6.55,.02);a('lh_bel',3.30,.55,1.75,W,wl=1);c('lh_lan',4.95,2.10,H0);a('ruglc2',4.85,2.25,yaw=W);a('lh_buo',6.42,-.30,1.75,N,wl=0)
+r('lh_set',45,t=BL);r('lh_buo',45,1.95);r('lh_bks',134,t=NV);r('lh_crt',232);r('lh_bel',208,1.75);r('lh_rng',236,1.65);t=r('lh_sid',92);on(t,0,.56,0,'lh_oil',30);r('lh_rop',254);r('radc',208);a('rugrb',4.75,1.05);c('lh_lan',4.75,1.0,H0)
 # ---- keeper's office
 b=a('lh_dsk',-3.45,2.60,yaw=E);on(b,-.30,1.24,-.14,'lh_bot') if 0 else None;a('lh_cap',-4.12,2.60,yaw=W);a('lh_bks',-5.99,.42,yaw=W,t=GR);a('lh_arm',-5.52,3.20,yaw=135,t=FR);a('globe',-3.42,.12);a('lh_sea',-6.2,3.16,1.70,W,wl=1);a('lh_map',-3.88,-.30,1.65,N,wl=0);a('lh_clk',-3.12,2.60,1.80,E,wl=3);a('ruglr2',-4.70,1.70);c('lh_lan',-4.66,1.80,H0);a('lh_flr',-3.62,3.52,yaw=200)
 # ---- kitchen
@@ -27,7 +30,7 @@ a('washer',-3.56,-4.05);b=a('dryer',-2.94,-4.05);on(b,0,.86,0,'deterg');a('lh_sn
 a('boilr',-5.56,-4.02);a('wheat2',-4.38,-4.10);a('epanl',-6.2,-1.35,1.50,W,wl=1);a('firwd',-4.28,-2.25,yaw=E);a('broom',-4.36,-.55,yaw=D);a('lh_oil',-5.95,-3.10,yaw=60);c('lh_cei',-5.1,-2.3,H0)
 FL[0]=U
 # ---- tower landing
-a('lh_bks',3.50,2.35,yaw=W,t=WH);a('lh_win',4.05,3.85,yaw=135,t=RD);t=a('lh_sid',3.62,3.05);on(t,0,.56,0,'lh_tbl');a('lh_tel',5.35,3.75,yaw=-70);a('lh_map',3.30,1.42,1.62,W,wl=1);a('ruglc2',4.95,1.9,yaw=W);c('lh_lan',4.95,1.9,HT)
+r('lh_bks',137,t=WH);r('lh_win',42,t=RD,in_=.12);t=r('lh_sid',63);on(t,0,.56,0,'lh_tbl');r('lh_tel',12,in_=.10);r('lh_por',228,1.62);r('radc',228);r('lh_knt',42,1.75);a('rugrb',4.75,1.05);c('lh_lan',4.75,1.0,HT)
 # ---- upstairs hall
 n=a('lh_nst',-5.99,.14,yaw=W);on(n,0,.60,0,'lh_tbl');a('ruglc5',-1.6,.14);a('ruglc5',1.35,.14);a('lh_buo',-.62,-.50,1.62,N,wl=0);a('lh_rng',-1.35,.78,1.62,D,wl=2);a('lh_knt',-3.25,-.50,1.62,N,wl=0);a('lh_whl',2.10,-.50,1.62,N,wl=0);[c('lh_cei',x,.14,HU) for x in(-4.6,-1.2,2.0)]
 # ---- main bedroom
@@ -43,20 +46,20 @@ a('lh_bnk',-.81,2.40,yaw=W,t=BL);a('lh_sng',2.58,1.93,t=RD);t=a('lh_sid',1.78,1.
 b=a('lh_wrk',-3.48,3.50,yaw=D);a('lh_his',-3.48,2.80,t=RD);b=a('lh_drw',-5.93,1.42,yaw=W);on(b,0,.92,0,'lh_shi');a('lh_bks',-1.73,1.45,yaw=E,t=RD);a('lh_wpr',-1.52,2.70,1.60,E,wl=3);a('ruglr2',-4.55,2.30);a('lh_win',-2.25,2.75,yaw=-60,t=BL);a('lh_knt',-5.25,.90,1.60,N,wl=0);c('lh_lan',-3.86,2.3,HU);b=a('lh_nst',-5.96,3.55,yaw=W);on(b,0,.60,0,'lh_bot')
 FL[0]=T2
 # ---- chart room
-b=a('lh_cht',3.75,3.05,yaw=W,t=NV);a('lh_his',4.48,3.05,t=NV);a('lh_bks',3.50,1.82,yaw=W,t=NV);a('globe',3.62,-.04);a('lh_map',5.75,-.30,1.60,N,wl=0);b=a('lh_drw',3.57,.78,yaw=W);on(b,-.22,.92,0,'lh_sex');on(b,.24,.92,.05,'lh_spy',15);a('lh_bar',3.30,.78,1.72,W,wl=1);a('ruglc2',5.10,2.05,yaw=W);a('lh_arm',5.28,3.98,yaw=D,t=FG);c('lh_lan',5.05,2.1,H2)
+b=r('lh_cht',90,t=NV);a('lh_his',5.45,1.18,t=NV);r('lh_bks',132,t=NV);r('globe',157);b=r('lh_drw',184,t=None);on(b,-.22,.92,0,'lh_sex');on(b,.24,.92,.05,'lh_spy',15);r('lh_bar',184,1.72);r('lh_por',228,1.60);r('radc',226);r('lh_arm',40,t=FG,in_=.06);r('lh_rng',40,1.72);a('rugrm',4.85,.55,t='#5f7f96') if 0 else a('ruglr1',5.0,.62,yaw=30);c('lh_lan',4.75,.95,H2)
 FL[0]=T3
 # ---- watch room
-t=a('lh_rnd',5.58,1.55,t=WH);on(t,-.05,.74,.05,'lh_log');on(t,.30,.74,-.25,'lh_tbl');a('lh_cap',5.58,2.32,yaw=D);b=a('lh_che',3.90,-.03,t=RD);on(b,0,.46,0,'lh_oil');a('lh_tel',5.45,3.85,yaw=-80);a('lh_clk',5.75,-.30,1.65,N,wl=0);a('lh_bar',5.25,4.50,1.62,D,wl=2);c('lh_cei',5.55,1.9,H3)
+t=a('lh_rnd',5.72,1.22,t=WH);on(t,-.05,.74,.05,'lh_log');on(t,.30,.74,-.25,'lh_tbl');a('lh_cap',5.72,1.86,yaw=D);b=r('lh_che',135,t=RD);on(b,0,.46,0,'lh_oil');r('lh_clk',135,1.75);r('lh_tel',18,in_=.12);r('radc',180);r('lh_bar',45,1.62);r('lh_shp' if 0 else 'lh_knt',315,1.62);c('lh_cei',5.75,1.15,H3)
 FL[0]=T4
-# ---- lantern room and gallery
-a('lh_len',5.66,1.92);a('lh_oil',6.50,.76,yaw=-40);a('lh_tel',4.20,4.46,yaw=60);a('lh_stl',7.20,4.45,t=WH)
+# ---- lantern room
+a('lh_len',5.70,.50);r('lh_oil',42,R=1.70);r('radcs',330,R=1.70)
 FL[0]=0
 # ---- porch and deck
 a('lh_rok',.10,4.72);a('lh_rok',1.80,4.72);t=a('lh_sid',.95,4.55);on(t,0,.56,0,'lh_pie');a('lh_hyd',2.62,4.52);a('lh_rok',-4.70,4.72);a('lh_grs',-5.55,4.75);a('lh_ych',-.42,-5.55,yaw=W,t=WH);t=a('lh_sid',-.62,-4.86);a('lh_grs',.45,-5.10);a('lh_bel',2.28,-4.54,1.75,D,wl=0) if 0 else None
 H9={0:0,1:90,2:180,3:-90};Rm=[q[2:6] for q in lhouse.PLAN['rooms']];K1,K2='drlhp','drlhg'
 KD={(0,2):(K1,WH),(1,2):(K2+'w_o',WH),(1,3):(K1,WH),(1,5):(K1,WH),(2,4):(K2+'w_o',WH),(3,6):(K1,WH),(1,17):(K2,RD),(4,19):(K2,NV),(7,8):(K1,WH),(8,9):(K1,WH),(8,10):(K1,WH),(8,11):(K1,WH),(8,12):(K1,WH),(8,13):(K1,WH),(9,10):(K1,WH),(16,18):(K2,NV)}
 for A,B,lo,hi,h in lhouse.PLAN['doors']:
-    k_,q_=KD[A,B];x0,x1,z0,z1=Rm[A];X0,X1,Z0,Z1=Rm[B];y=lhouse.PLAN['rooms'][A][8];w=3 if abs(x1-X0)<.25 else 1 if abs(x0-X1)<.25 else 2 if abs(z1-Z0)<.25 else 0;at={0:z0,1:x0,2:z1,3:x1}[w];q=(lo+hi)/2;a(k_,*((q,at) if w in(0,2) else (at,q)),y,H9[w],wl=w,ab=True,t=q_)
+    k_,q_=KD[A,B];x0,x1,z0,z1=Rm[A];X0,X1,Z0,Z1=Rm[B];y=lhouse.PLAN['rooms'][A][8];w=2 if A==16 else 3 if abs(x1-X0)<.25 else 1 if abs(x0-X1)<.25 else 2 if abs(z1-Z0)<.25 else 0;at={0:z0,1:x0,2:z1,3:x1}[w];q=(lo+hi)/2;a(k_,*((q,at) if w in(0,2) else (at,q)),y,H9[w],wl=w,ab=True,t=q_)
 def P(r,c,ws=(0,1,2,3)):
     for w in ws:S[f'{r}.{w}']=['paint',c] if isinstance(c,str) else c
 for q in lhouse.PLAN['rooms'][:17]:S[q[0]+'.4']=['paint','#f6f4ec']

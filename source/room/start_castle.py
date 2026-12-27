@@ -9,18 +9,21 @@ def on(h,lx,ly,lz,id,yaw=0,t=None):
     e=L[h-1];c,s=math.cos(e[4]),math.sin(e[4]);return a(id,e[3][0]+lx*c+lz*s,e[3][2]-lx*s+lz*c,e[3][1]+ly+.01,math.degrees(e[4])+yaw,t,ab=True)
 def c(id,x,z,y,yaw=0,t=None):return a(id,x,z,y,yaw,t,ab=True)
 RED,BLU,GRN,GLD,VIO,CRM='#7a2430','#2a437e','#2c5a47','#a6752e','#5b3a66','#d9c9a4'
+SZ={e['id']:e['s'] for e in json.load(open('site/catalog.json'))};CX,CT=castle.CX,castle.CT
+def r(id,ang,y=None,t=None,in_=0,R=castle.RI-.015):   # against the round wall, facing the middle of the room; ang: from +x towards +z. y: hung on it at that height
+    w,_,d=SZ[id];g=math.radians(ang);q=math.sqrt(R*R-w*w/4)-(d/2+.025 if y is None else .004)-in_;return a(id,CX+q*math.cos(g),CT+q*math.sin(g),y or 0,math.degrees(math.atan2(-math.cos(g),-math.sin(g))),t,wl=-1 if y is None else (0 if math.sin(g)<-.71 else 2 if math.sin(g)>.71 else 1 if math.cos(g)<0 else 3))
 # ---- great hall
 a('cs_fir',.30,-.10);a('rugcs4',.0,2.15);a('cs_sof',.30,2.42,yaw=D,t=RED);a('cs_arm',-1.12,1.05,yaw=60,t=BLU);a('cs_arm',1.70,1.05,yaw=-60,t=BLU);t=a('cs_cof',.30,1.36);on(t,-.30,.45,0,'cs_plt');on(t,.32,.45,0,'cs_hrg')
 a('cs_amr',-1.27,-.28,t=RED);a('cs_amr',1.80,-.28,t=BLU);b=a('cs_sid',-3.30,.95);on(b,0,.58,0,'cs_dra');a('cs_clk',-3.6,.30,1.75,W,wl=1);a('cs_tor',3.30,1.10);a('cs_bnc',-3.36,3.78,yaw=W,t=RED);a('cs_crs',-3.6,3.76,1.72,W,wl=1)
-b=a('cs_che',3.27,3.80,yaw=E);on(b,0,.62,0,'cs_key') if 0 else None;a('cs_mir',3.6,3.80,1.75,E,wl=3);a('cs_tdr',3.6,1.22,3.55,E,wl=3);a('cs_ban',3.6,3.10,3.75,E,wl=3,t=GRN);a('cs_ban',3.6,-.13,3.75,E,wl=3,t=BLU);a('cs_ban',-3.6,-.10,3.75,W,wl=1,t=RED);a('cs_ban',-3.6,3.75,3.75,W,wl=1,t=BLU)
+b=a('cs_che',3.27,4.02,yaw=E);on(b,0,.62,0,'cs_key') if 0 else None;a('cs_mir',3.6,4.02,1.75,E,wl=3);a('cs_tdr',3.6,1.22,3.55,E,wl=3);a('cs_ban',3.6,3.10,3.75,E,wl=3,t=GRN);a('cs_ban',3.6,-.13,3.75,E,wl=3,t=BLU);a('cs_ban',-3.6,-.10,3.75,W,wl=1,t=RED);a('cs_ban',-3.6,3.75,3.75,W,wl=1,t=BLU)
 for x in(-1.75,1.75):a('cs_sco',x,4.60,1.95,D,wl=2)
 c('cs_chd',0,1.2,H0-.12);c('cs_chd',0,3.1,H0-.12)
 # ---- library
 [a('cs_bks',x,-.39) for x in(-6.92,-5.66,-4.40)];k=a('cs_dsk',-7.25,1.97,yaw=W);on(k,.42,.76,.10,'cs_tbl');on(k,-.30,.76,.12,'cs_hrg');on(k,.0,.76,.14,'noteb');a('cs_din',-6.52,1.97,yaw=E,t=GRN);a('cs_map',-7.6,1.97,1.86,W,wl=1);a('rugdg4',-5.35,2.60,yaw=W);a('cs_arm',-6.55,3.92,yaw=140,t=RED);a('cs_arm',-4.42,3.98,yaw=-140,t=RED);b=a('cs_sid',-5.50,4.20);on(b,0,.58,0,'globew');a('cs_ott',-5.45,3.18,t=BLU);a('cs_scr',-7.32,.62)
 a('cs_ban',-3.72,.60,1.75,E,wl=3,t=GRN);a('cs_crs',-3.72,3.72,1.70,E,wl=3) if 0 else a('cs_clk',-3.72,3.55,1.72,E,wl=3);c('cs_lan',-5.60,2.0,H2);a('cs_lut',-4.02,1.05,yaw=E)
 # ---- round-table room
-a('rugcs4',5.30,2.75,yaw=W);t=a('cs_rnd',5.33,2.75);[a('cs_din',5.33+1.13*math.sin(math.radians(q)),2.75+1.13*math.cos(math.radians(q)),yaw=q+180,t=(BLU,RED)[i%2]) for i,q in enumerate((30,90,150,210,330))];on(t,0,.756,0,'cs_crw',t=RED) if 0 else on(t,0,.756,.05,'cs_pie');on(t,.50,.756,.10,'cs_gob');on(t,-.50,.756,-.12,'cs_gob');on(t,-.42,.756,.36,'cs_plt',30)
-b=a('cs_cup',5.02,.50);on(b,-.45,.97,.02,'cs_plt');on(b,.45,.97,.0,'cs_tbl');on(b,.0,.97,.02,'cs_trs');a('cs_ban',6.42,.20,1.80,N,wl=0,t=RED);c('cs_lan',5.33,2.75,H2);a('cs_crs',3.72,3.98,1.72,W,wl=1);a('cs_sco',3.72,1.02,1.8,W,wl=1)
+a('rugcs2',5.75,2.10) if 0 else a('rugrm',5.75,2.10,t='#8a5a3a') if 0 else a('rugcs4',5.70,2.45,yaw=15);t=a('cs_rnd',5.75,2.10);[a('cs_din',5.75+1.13*math.sin(math.radians(q)),2.10+1.13*math.cos(math.radians(q)),yaw=q+180,t=(BLU,RED)[i%2]) for i,q in enumerate((30,90,150,210,330))];on(t,0,.756,.05,'cs_pie');on(t,.50,.756,.10,'cs_gob');on(t,-.50,.756,-.12,'cs_gob');on(t,-.42,.756,.36,'cs_plt',30)
+b=r('cs_cup',300);on(b,-.45,.97,.02,'cs_plt');on(b,.45,.97,.0,'cs_tbl');on(b,.0,.97,.02,'cs_trs');r('cs_ban',236,1.80,t=RED);r('radc',236,t='#2b2c2e');c('cs_lan',5.75,2.10,H2);r('cs_crs',143,1.72);r('cs_sco',207,1.8);r('cs_sid',143);on(len(L),0,.58,0,'cs_hrg')
 # ---- stair hall
 a('cs_tor',3.32,-3.95);a('cs_ban',3.60,-3.35,1.72,E,wl=3,t=BLU);a('cs_lil',3.05 if 0 else 3.02,-5.28) if 0 else None;c('cs_cei',2.80,-3.10,H2);a('rugcs1',2.80,-2.35,yaw=W);b=a('cs_stl',3.32,-2.98)
 # ---- kitchen
@@ -42,10 +45,10 @@ a('cs_tub',-6.66,-1.20,yaw=D);a('cs_van',-7.31,-2.62,yaw=W);a('cs_mir',-7.60,-2.
 # ---- music gallery
 a('rugcs4',5.45,-3.35,yaw=W);a('cs_hrp',6.35,-4.95,yaw=-35);a('cs_lut',4.15,-5.35,yaw=30);a('cs_stl',5.75,-4.35);a('no_mus',5.35,-5.05,yaw=30);a('cs_tap',3.72,-3.95,1.62,W,wl=1);a('cs_bnc',6.74,-3.45,yaw=E,t=RED);a('cs_arm',4.25,-3.55,yaw=90,t=BLU) if 0 else a('cs_sof',4.65 if 0 else 4.14,-.98,yaw=W,t=GRN) if 0 else a('cs_lov',6.20,-.35,yaw=D,t=GRN) if 0 else a('cs_arm',4.55,-3.10,yaw=130,t=GRN);a('cs_arm',4.50,-4.35,yaw=75,t=GRN);a('cs_lov',4.14,-.66,yaw=W,t=GRN);a('cs_tor',6.62,-5.48);c('cs_lan',5.40,-2.85,H0);c('cs_cei',5.40,-.65 if 0 else -4.05,H0) if 0 else None;b=a('cs_sid',6.65,-.25);on(b,0,.58,0,'cs_gob');a('cs_ott',5.35,-.70,t=RED);a('cs_amr',6.62 if 0 else 3.99,-1.30 if 0 else -5.0,yaw=90) if 0 else None
 # ---- tower bedroom
-a('cs_tow',5.02,3.82,yaw=W);b=a('cs_che',6.18,.55);on(b,0,.62,0,'cs_toy',-15) if 0 else a('cs_toy',5.55,2.05,yaw=-30);a('cs_map',6.18,.20,1.58,N,wl=0);a('cs_bks',3.92,1.48,yaw=W);a('rugdg2',5.35,1.95);a('cs_stl',6.35,1.75) if 0 else None;c('cs_lan',5.33,1.95,H0);a('cs_tdr' if 0 else 'cs_ban',3.72,2.58,1.72,W,wl=1,t=BLU)
+r('cs_tow',205);r('cs_toy',345);r('cs_map',145,1.58);r('radc',145,t='#2b2c2e');r('cs_bks',300);r('cs_ban',238,1.72,t=BLU);a('rugdg2',7.0,1.75,yaw=20);c('cs_lan',5.95,2.30,H0);r('cs_ott',12,t=GRN,in_=.05)
 # ---- lookout room
 FL[0]=2*U
-a('rugcs2',5.30,2.55,yaw=W);a('cs_thr',4.10,2.50,yaw=W,t=RED);a('cs_arm',6.25,3.95,yaw=-140,t=BLU);a('th_tel',5.55,3.95,yaw=D) if 0 else a('th_tel',5.28,4.02,yaw=0);b=a('cs_sid',4.02,1.62);on(b,0,.58,0,'cs_crw',t=BLU);a('cs_scr',6.70,4.62);a('cs_dsk',4.72,.56);on(len(L),.0,.76,.10,'cs_hrg');on(len(L)-1,.42,.76,.10,'cs_tbl');a('cs_stl',4.78,1.24);a('cs_ott',4.20,4.35,t=GRN);c('cs_lan',5.33,2.55,2*U+2.6)
+a('rugcs2',5.65,2.10,yaw=45);r('cs_thr',225,t=RED);b=r('cs_sid',246);on(b,0,.58,0,'cs_crw',t=BLU);r('th_tel',118,in_=.12);r('cs_arm',143,t=BLU,in_=.05);b=r('cs_dsk',300);on(b,.0,.76,.10,'cs_hrg');on(b,.42,.76,.10,'cs_tbl');r('cs_stl',300,in_=.80);r('radc',22,t='#2b2c2e');r('cs_scr',203);a('cs_ott',4.75,2.70,t=GRN);c('cs_lan',5.75,2.25,2*U+2.6)
 # ---- terrace on the roof
 FL[0]=U
 a('cs_top',-7.05,4.05);a('cs_top',-4.15,4.05);a('cs_lil',-6.85,-.02);t=a('cs_sid',-5.55,2.15);on(t,0,.58,0,'cs_gob');a('cs_stl',-6.20,2.15);a('cs_stl',-4.95,2.45);a('th_tel',-5.65,3.45);a('cs_flg',-7.05,1.70) if 0 else None

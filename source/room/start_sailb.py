@@ -19,10 +19,10 @@ a('oc_dbl',1.55,-.74,yaw=D);w(6,2,1.55,1.40,'oc_bok');a('oc_sea',.02,-.10,yaw=W)
 a('my_dsl',4.35,.15,yaw=E);a('my_ful',3.40,2.18,yaw=D);a('my_gry',4.95,2.20,yaw=D);a('my_wat',6.40,1.10,yaw=E);a('my_mkr',6.60,-.55,yaw=E);a('my_bat',4.55,-2.36);a('my_blg',5.95,-2.30);w(7,3,-1.75,1.45,'my_pan');w(7,1,1.6,1.30,'my_sea');w(7,1,-1.30,1.20,'my_fir');c(7,3.6,-1.4,'flush');c(7,5.8,.2,'flush')
 # decks
 H.y=0
-a('oc_whl',6.55,1.20,yaw=E);a('oc_whl',6.55,-1.20,yaw=E);a('oc_set',5.0,-1.98);a('oc_raf',7.25,0,yaw=E);w(8,1,-.95,1.35,'oc_ins')
+a('oc_whl',6.55,1.20,yaw=E);a('oc_whl',6.55,-1.20,yaw=E);a('oc_set',5.0,-1.98);a('oc_raf',9.3,0,yaw=W);a('oc_win',8.2,.9);w(8,1,-.95,1.35,'oc_ins')
 a('oc_win',4.45,2.05);a('oc_wnd',-6.15,0,yaw=W);a('oc_wat',2.2,-2.12)
 H.doors(('drysg','#c3c7cb'),('drysg','#c3c7cb'),('drlou','#a87850'))
-H.floor(living='w_oak',below='w_oak',two='w_oak',three='w_oak',main='w_oak',bath='penny',bath2='penny',mech='chkpl',aft='cedar',walk='cedar',walk2='cedar',fore='cedar')
+H.floor(living='w_oak',below='w_oak',two='w_oak',three='w_oak',main='w_oak',bath='penny',bath2='penny',mech='chkpl',aft='cedar',walk='cedar',walk2='cedar',fore='cedar',stern='cedar')
 P=H.paint
 P('living below two three main','#f3efe6');P('bath bath2','#eef1f1');P('mech','#eceff0');P('living',['w_walnut',None],(3,));P('below',['w_walnut',None],(3,));P('two',['w_walnut',None],(3,));P('three',['shiplap',None],(0,));P('main',['shiplap',None],(2,))
 H.ceil('living below two bath bath2 three main mech',['paint','#f8f7f3'])

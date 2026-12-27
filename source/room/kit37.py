@@ -28,7 +28,7 @@ def model7(h,L_=.50,n=5200):
     def add(P,N,F,c):
         if len(F):W.append((np.asarray(P,float),np.asarray(N,float),np.asarray(F),np.asarray(c,float)))
     for p in d['planes']:
-        P=np.asarray(p[1],float);nn=np.asarray(p[8] if len(p)>8 else p[7],float);nn=nn/np.linalg.norm(nn);F=np.asarray(p[2]);f=np.cross(P[F[:,1]]-P[F[:,0]],P[F[:,2]]-P[F[:,0]])@nn;F=np.where(f[:,None]<0,F[:,::-1],F);add(P,np.tile(nn,(len(P),1)),F,fc(p[0]))
+        P=np.asarray(p[1],float);nn=np.asarray(p[8] if len(p)>8 else p[7],float);nn=nn/np.linalg.norm(nn);F=np.asarray(p[2]);f=np.cross(P[F[:,1]]-P[F[:,0]],P[F[:,2]]-P[F[:,0]])@nn;crv=len(p)>9 and p[9];F=F if crv else np.where(f[:,None]<0,F[:,::-1],F);add(P,__import__('ringw').along(P,F,*crv)[0] if crv else np.tile(nn,(len(P),1)),F,fc(p[0]))
     if h=='beach':
         W.clear();d['trim']=[]
         for k_,m_,P,N,F in beach7():

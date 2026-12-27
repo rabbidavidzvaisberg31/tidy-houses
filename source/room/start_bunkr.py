@@ -1,50 +1,83 @@
 """Furnishes the underground house -> site/start_bunkr.json (things then settle onto whatever is under them)"""
 from startlib import *
 import bunkr
-H=House('bunkr');a,on,w,c=H.a,H.on,H.w,H.c;m=lambda q:'='+q
-WHT,BLK,GRN,TEA,RST='#efece4','#26272a','#5f7560','#1f5560','#a8552c'
-# garden room on the lawn
+H=House('bunkr');a,on,w=H.a,H.on,H.w;m=lambda q:'='+q
+WHT,BLK,GRN,TEA,RST,NVY='#efece4','#26272a','#5f7560','#1f5560','#a8552c','#2f3f5b'
+SZ={e['id']:e['s'] for e in json.load(open('site/catalog.json'))};SZ.update(lb_crv=[2.11,2.72,.54],lb_cr2=[2.11,2.72,.54],lb_crl=[2.11,.92,.51],lb_str=[1.55,2.72,.5],lb_lad=[.53,2.38,.71],rn_bed=[2.31,1.11,2.33],rn_sc1=[3.07,1.36,.47],rn_sc2=[3.07,1.36,.47])
+WC,EC,SC,CC=(bunkr.WX,bunkr.CZ),(bunkr.EX,bunkr.CZ),(bunkr.CX,bunkr.SZ),(bunkr.CX,bunkr.CZ);RI=bunkr.RI-.015;I=bunkr.IX
+C_,f=WC,None
+def level(k):H.y=-bunkr.HF*k
+def r(id,ang,y=None,t=None,in_=0,R=None,C=None,turn=0):   # against a round wall, facing the middle; ang: from +x towards +z. y: hung on it with its middle that high
+    C=C or WC;R=R or (RI if C is CC else math.hypot(bunkr.HW,.75)-.015);wd,_,d=SZ[id];g=math.radians(ang);curv=id[:5] in('lb_cr','rn_sc');q=(R if curv else math.sqrt(R*R-wd*wd/4))-(d/2+.025 if y is None else .004)-in_
+    return a(id,C[0]+q*math.cos(g),C[1]+q*math.sin(g),y or 0,math.degrees(math.atan2(-math.cos(g),-math.sin(g)))+turn,t,wl=-1 if y is None else (0 if math.sin(g)<-.71 else 2 if math.sin(g)>.71 else 1 if math.cos(g)<0 else 3))
+def o(id,face,u=0.,y=None,t=None,in_=0,C=None,h=None,turn=0):   # against one of the eight walls (0 east, 2 south, 4 west, 6 north), u along it
+    C=C or EC;h=h or (bunkr.HS_ if C is SC else bunkr.HE);g=math.radians(45*face);n=(math.cos(g),math.sin(g));d=h-(SZ[id][2]/2+.03 if y is None else .004)-in_
+    s=math.sin(g);return a(id,C[0]+n[0]*d-n[1]*u,C[1]+n[1]*d+n[0]*u,y or 0,math.degrees(math.atan2(-n[0],-n[1]))+turn,t,wl=-1 if y is None else (0 if s<-.71 else 2 if s>.71 else 1 if n[0]<0 else 3))
+def p(id,x,z,yaw=0,t=None,C=None):C=C or WC;return a(id,C[0]+x,C[1]+z,yaw=yaw,t=t)
+def c(room,id,x=0,z=0,t=None,on=1):q=bunkr.ROOMS[I[room]];return H.c(I[room],(q[2]+q[3])/2+x,(q[4]+q[5])/2+z,id,t,on)
+def vent(C,ang,R):g=math.radians(ang);a('regis',C[0]+R*math.cos(g),C[1]+R*math.sin(g),yaw=-ang)
+# ---- garden room on the lawn, and the head of the stairs
 a('rugj',-1.55,2.0,yaw=W);[a('lounge',x,z,yaw=y) for x,z,y in((-2.75,2.35,115),(-2.75,1.0,65))];t=a('cofw',-1.75,1.7);on(t,0,.40,.2,'booken',15);on(t,.05,.40,-.25,'mug')
-[a(i,x,z) for i,x,z in(('prubber',-3.15,3.85),('polive',-3.0,-2.35),('pcact',1.55,3.95),('prubber',1.9,-2.55),('polive',3.0,3.95))];a('bench',1.15,-2.72);a('pcact',.22,-2.7);c(0,-1.6,2.0,'linear');c(0,.6,-.8,'linear');a('umbst',-.55,4.1);a('dmat',-1.6,3.75)
-H.y=bunkr.V
-# stair lobby
-a('hcons',-.70,-.9,yaw=W);on(len(H.L),-.35,.80,0,'mushl');on(len(H.L)-1,.3,.80,0,'bowl2');w(1,1,-.9,1.65,'mirw');a('rugg',.95,.3,yaw=W);c(1,.8,-2.2,'bk_sky');c(1,.8,.2,'bk_sky');c(1,.8,2.9,'bk_sky');a('prubber',-.45,-2.95);w(1,0,1.0,1.55,'bk_sc4');a('bench',1.35,-3.1);w(1,3,-3.0,1.55,'thermo')
-# great room: a wall of screens, a place to sit, a long table
-[w(2,1,z,1.62,'bk_sc1') for z in(-.4,2.15)];w(2,2,-4.05,1.62,'bk_sc3')
-a('rugw',-6.35,2.25,t='#d8cfbd');a('sofac',-6.35,3.72,yaw=D);t=a('cofm',-6.35,2.15);on(t,.1,.46,.1,'booken',20);on(t,-.25,.46,-.1,'mug');[a('egg',x,.55,yaw=y) for x,y in((-7.3,20),(-5.35,-20))];a('arc',-8.55,3.75,yaw=W);a('prubber',-8.95,4.15);a('polive',-1.55,-.35)
-a('bk_aqu',-1.95,4.28,yaw=D);t=a('farmt',-3.1,-1.55,yaw=0);[a('dinch',-3.1+x,-1.55+q*.78,yaw=D if q>0 else N) for x in(-.7,0,.7) for q in(-1,1)];on(t,0,.78,0,'bowl2');on(t,-.6,.78,.0,'candle');on(t,.6,.78,0,'candle')
-b=a('credenza',-3.1,-3.10);on(b,-.8,.70,0,'mushl');on(b,.7,.70,0,'books');w(2,0,-3.1,1.72,'bk_sc2');a('booktall',-1.22,.75,yaw=E);a('piano',-9.05,-2.6,yaw=W) ;[c(2,x,z,'bk_sky') for x in(-7.6,-4.9) for z in(-1.4,2.0)];c(2,-3.1,-1.55,'cluster');c(2,-2.2,3.2,'globe')
-# kitchen: counters on two sides, an island with stools
-[a(i,-9.07,z,yaw=W,t=GRN) for i,z in(('kdraw2',-7.45),('kbase2',-5.63))];a('ksink',-9.07,-6.54,yaw=W,t=GRN);a('kdish',-9.05,-4.86,yaw=W,t=WHT);a('krange',-8.06,-8.06);w(3,0,-8.06,1.95,'khood');a('kdraw2',-7.2,-8.07,t=GRN);on(len(H.L),0,.92,0,'coffm');a('fridge',-6.28,-8.0);a('pantry',-5.37,-8.08,t=GRN);[w(3,1,z,1.95,'kup2',t=GRN) for z in(-7.45,-5.63)]
-i_=a('island',-7.05,-5.75,yaw=W);[on(i_,q,.92,0,k) for q,k in((-.6,'bowl2'),(.55,'kc_brd'))];[a('barst',-6.35,z,yaw=E) for z in(-6.4,-5.75,-5.1)];c(3,-7.05,-5.75,'linear');c(3,-6.6,-7.0,'track');c(3,-8.0,-4.3,'globe')
-# food store
-[a('bk_fod',x,-8.12) for x in(-4.05,-2.62)];a('gm_frz',-2.32,-6.3,yaw=E);a('gm_wine',-3.18,-3.78,yaw=D);a('steelsh',-4.45,-4.35,yaw=W) ;a('ladder',-2.25,-5.05,yaw=E);c(4,-3.3,-6.0,'flush')
-# vegetable room
-[a('bk_gro',x,-8.08) for x in(-.95,.55)];[a('bk_gro',1.68,z,yaw=E) for z in(-7.05,-4.3)];a('bk_gro',-1.46,-6.95,yaw=W) ;t=a('wtab2',-1.35,-4.35,yaw=W);on(t,-.3,.80,0,'spray2');on(t,.2,.80,0,'lettu');c(5,.0,-5.9,'linear')
-# air, water and power
-a('bk_air',2.95,-8.05);a('bk_wat',4.62,-8.02);w(6,1,-7.0,1.25,'bk_bat');a('wheat1',2.55,-3.98,yaw=D);a('boilr',3.55,-4.0,yaw=D);w(6,3,-7.0,1.50,'epanl');a('msto2',5.2,-6.3);a('washer',5.33,-3.95,yaw=E);c(6,3.9,-6.9,'flush');c(6,3.9,-4.8,'flush')
-# bathroom and closet
-a('vanity',8.35,-8.02);w(7,0,8.35,1.75,'mirw') ;a('toilet',6.55,-8.02);a('tp',6.1,-8.15);a('tub',8.92,-6.56,yaw=E);a('shower',6.38,-6.28,yaw=W) ;a('bmat',8.1,-6.5,yaw=W);w(7,3,-7.4,1.25,'towbar');c(7,7.7,-7.0,'bk_sky')
-[a('closet',x,-5.28) for x in(6.85,)];a('closet',9.08,-4.55,yaw=E);a('dresser',6.15,-4.4,yaw=W);a('stott',7.65,-4.5);c(8,7.6,-4.5,'globe')
-# main bedroom
-b=a('platf',6.35,.28,yaw=D);[(a('ntable',x,1.08,yaw=D),on(len(H.L),0,.52,0,i)) for x,i in((5.05,'mushl'),(7.65,'mushl'))];a('rugw',6.35,-1.0,t='#c9c2b4');w(9,3,-1.0,1.6,'bk_sc2');a('lounge',8.55,-2.65,yaw=-35);a('sidet',8.95,-1.85);a('dresser',5.6,-3.12);w(9,0,5.6,1.62,'mirw');w(9,1,-1.0,1.6,'bk_sc2');a('prubber',4.15,-2.95);c(9,6.35,-.9,'bk_sky');c(9,8.2,-2.2,'globe')
-# water room
-a('hottub',7.95,7.45);w(10,2,7.9,1.85,'bk_sc1');a('gym_sna',4.55,2.30);a('lounger',8.35,4.95);a('lounger',8.35,3.45);a('oside',8.85,4.2);w(10,3,4.2,1.6,'bk_sc1');[a(i,x,z) for i,x,z in(('prubber',4.25,8.1),('polive',9.0,2.0),('pcact',6.4,8.15))];a('towelr',9.0,5.9);a('gym_mas',5.35,7.0);[c(10,x,z,'bk_sky') for x,z in((6.5,3.4),(7.6,6.7))]
-# gym
-w(11,2,1.35,1.25,'gym_mir');a('gm_tmil',.05,6.0,yaw=D);a('gym_row',1.45,6.15);a('gm_dumb',2.95,8.3,yaw=D);a('gm_mat',2.35,7.0,t=TEA);a('gym_bal',-.45,8.15);w(11,0,2.4,1.6,'bk_sc4');c(11,.4,6.8,'track');c(11,2.6,6.6,'track')
-# sleeping pods
-a('bk_pod',-4.05,8.02,yaw=D);a('bk_pod',-1.61,7.44,yaw=E);w(12,0,-3.1,1.62,'bk_sc3');a('beanb',-4.55,5.32,yaw=20,t=RST);a('beanb',-3.55,5.45,yaw=-10,t=TEA);a('booklow',-2.0,4.94);on(len(H.L),0,.80,0,'globew');a('rugsun',-3.2,6.3);c(12,-3.1,6.1,'bk_sky')
-# movie room
-w(13,1,6.9,1.50,'pscreen');[a('bk_rec',-6.55,z,yaw=E) for z in(5.9,7.70)];w(13,1,5.45,1.2,'wspk') ;w(13,1,8.3,1.2,'wspk');c(13,-7.2,6.9,'projc',on=0);a('gm_popc',-8.85,5.15,yaw=60);c(13,-8.6,6.9,'flush');c(13,-6.0,6.9,'flush');a('rugsh',-7.9,6.9,yaw=W,t='#6a6f86')
-# front step and back terrace
+[a(i,x,z) for i,x,z in(('prubber',-3.15,3.85),('polive',3.05,-2.3),('pcact',1.55,3.95),('prubber',-.55,-2.45),('polive',3.0,3.95))];a('bench',-1.45,-2.75) if 0 else None;H.c(0,-1.6,2.0,'linear');H.c(0,1.6,.6,'linear');a('umbst',-.55,4.1);a('dmat',-1.6,3.75);a('regis',2.6,1.2)
+t=a('mbist',2.0,2.2);[a('foch',2.0,2.2+q*.74,yaw=D if q>0 else N) for q in(-1,1)];on(t,0,.74,0,'mug')
+RC=2.42
+for k in range(bunkr.NL+1):   # every landing: lamps, a vent, something on the wall
+    level(k);n='head' if k==0 else f'c{k}'
+    for g in(45,135):q=math.radians(g);c(n,'flush',RC*math.cos(q),RC*math.sin(q))
+    vent(CC,40,2.55);k==0 or [r('sconb',g,1.75,C=CC) for g in(215,325)]
+level(0);r('ws_ext',68,C=CC);r('ws_fak',122,1.5,C=CC);r('indwl',215,1.8,C=CC);r('indwl',325,1.8,C=CC)
+# ---- 1: great room, kitchen, washroom
+level(1);r('rn_sc1',180,1.62);r('rn_sc2',262,1.62);a('rugdr',WC[0]-.9,WC[1]+.1,t='#d8cfbd') if 0 else None;p('rugw',-.75,.0,W,'#d8cfbd');p('ys_sof',.72,.0,E,'#e9e4d8');t=p('cofm',-.95,.0);on(t,.1,.46,.1,'booken',20);on(t,-.25,.46,-.1,'mug')
+[p('egg',x,z,y) for x,z,y in((-1.9,-1.65,35),(-1.9,1.65,145))];r('bk_aqu',42);r('piano',312);r('credenza',96);b=len(H.L);on(b,-.8,.70,0,'mushl');on(b,.7,.70,0,'books');r('arc',276,in_=.4);r('prubber',22,in_=.05) if 0 else None
+[c('great','bk_sky',x,z) for x,z in((-1.6,-1.1),(-1.6,1.1),(.9,-1.6),(.9,1.6))];c('great','sputnik',-.6,0);vent(WC,330,3.1);vent(WC,150,3.2)
+[o(i,0,u,t=GRN) for i,u in(('kdraw2',-.80),('ksink',.10))];o('kdish',0,.86,t=WHT);[o('kup2',0,u,1.95,t=GRN) for u in(-.80,.86)];o('krange',7,0);o('khood',7,0,1.95);[o('kdraw2',7,u,t=GRN) for u in(-.84,.84)];b=len(H.L);on(b,0,.92,0,'coffm');on(b-1,0,.92,0,'kc_ket')
+o('fridge',6,-.55);o('pantry',6,.42,t=GRN);[o('kbase2',1,u,t=GRN) for u in(-.46,.46)];b=len(H.L);on(b,0,.92,0,'kc_gdn');on(b-1,0,.92,0,'bowl2');[o('kup2',1,u,1.95,t=GRN) for u in(-.46,.46)]
+i_=p('island',1.15,-.15,W,C=EC);[on(i_,q,.92,0,k) for q,k in((-.6,'bowl2'),(.55,'kc_brd'))];[p('barst',.42,z,W,C=EC) for z in(-.80,-.15,.50)]
+t=p('rtable',-.35,2.05,C=EC);on(t,0,.76,0,'candle') if 0 else None;[p('dinch',-.35+1.0*math.sin(q),2.05+1.0*math.cos(q),math.degrees(q)+180,C=EC) for q in(math.radians(x) for x in(45,135,225,315))]
+c('kitchen','linear',1.15,-.15);c('kitchen','globe',-.35,2.05);c('kitchen','track',.2,-2.2);vent(EC,200,3.2);o('prubber',5,.2,in_=.05)
+o('toilet',2,0,C=SC);o('vanity',0,0,C=SC) ;o('mirw',0,0,1.72,C=SC);p('bmat',.70,0,W,C=SC);o('towbar',4,0,1.25,C=SC);c('powder','globe') if 0 else c('powder','flush');vent(SC,225,1.35)
+# ---- 2 and 3: the library, two floors high, with a round opening between them; the movie room and the studio
+level(2)
+for i,g in enumerate((32,63,94,125,235,266,297,328)):r(('lb_crv','lb_cr2')[i%2],g)
+r('rn_sc2',180,1.55);r('sc_sf2',180,t=TEA);vent(WC,205,3.0);c('libup','cs_chd') if 0 else c('libup','sputnik');[c('libup','flush',3.0*math.cos(q),3.0*math.sin(q)) for q in(0,pi_/2,pi_,1.5*pi_)] if (pi_:=math.pi) else 0
+o('pscreen',0,0,1.50);[p('bk_rec',x,z,W,C=EC) for x,z in((.55,-.94),(.55,.94),(-1.35,.0))];[o('wspk',0,u,1.3) for u in(-1.32,1.32)];c('cinema','projc',-.5,0,on=0);o('gm_popc',5,0,in_=.1);c('cinema','flush',-2.2,1.6);c('cinema','flush',-2.2,-1.6);p('rugsh',.6,0,W,'#6a6f86',C=EC);o('credenza',2,0);b=len(H.L);on(b,-.7,.70,0,'bowl2');on(b,.6,.70,0,'books');o('bk_per',6,0) if 0 else o('beanb',6,.3,t=RST);vent(EC,315,3.3)
+level(3)
+for i,g in enumerate((32,63,94,125,235,266,297,328)):r(('lb_cr2','lb_crv')[i%2],g)
+for g in(78.5,281.5):q=math.radians(g);p('lb_lad',3.17*math.cos(q),3.17*math.sin(q),math.degrees(math.atan2(-math.cos(q),-math.sin(q))))
+r('rn_sc1',180,2.12);r('sc_crd',180);p('rugr',0,0,t='#7d6b5a') if 0 else p('rugrm',0,0);t=p('sc_tab',.1,0,W);on(t,-.6,.77,.1,'banker');on(t,.6,.77,-.1,'banker');on(t,.1,.77,-.3,'globew');on(t,0,.77,.05,'booken',12);[p('sc_arm',x,z,y,TEA) for x,z,y in((-1.55,-1.15,50),(-1.55,1.15,130))];[p('dinch',x,z,y) for x,z,y in((1.05,-.5,E),(1.05,.5,E))];t=p('sidet',-1.95,0);on(t,0,.52,0,'mug');vent(WC,205,2.9);[c('library','flush',3.0*math.cos(q),3.0*math.sin(q)) for q in(0,math.pi/2,math.pi,1.5*math.pi)]
+o('st_kil',7,.55);o('st_shl',7,-.55);o('st_wdg',0,-.85);t=o('wtab2',0,.45);on(t,-.3,.81,0,'st_glz');on(t,.25,.81,0,'st_brs');p('st_whl',1.35,-1.05,E,C=EC);p('st_stl',.72,-1.05,C=EC);p('st_ozl',-.6,-2.2,30,C=EC);p('st_ozb',.55,-2.55,-20,C=EC);o('st_cnv',6,.9);o('st_flt',1,.35);b=len(H.L);on(b,0,.71,0,'st_wat');o('digpi',2,-.55);o('pstool',2,-.55,in_=.62);o('no_gui',2,.75);o('no_bas',3,-.4);o('no_drm',3,.65,in_=.05);p('st_drf',-1.6,1.0,E,C=EC);p('st_stl',-2.25,1.0,C=EC);p('rugsun',-.1,1.35,C=EC)
+c('studio','track',1.3,-1.2);c('studio','track',-.6,1.4);c('studio','bk_sky',.2,.0);vent(EC,200,3.2)
+# ---- 4: main bedroom, bath, dressing room
+level(4);p('rn_bed',-2.62,0,W,'#d9d2c5');r('rn_sc2',90,1.62);r('rn_sc1',270,1.62);[r('ntable',g) for g in(147,213)];b=len(H.L);on(b,0,.55,0,'mushl');on(b-1,0,.55,0,'mushl');r('dresser',90);r('hcons',270);b=len(H.L);on(b,-.35,.82,0,'bowl2');on(b,.3,.82,0,'books');p('rugw',-.4,0,W,'#c9c2b4');[p('lounge',x,z,y) for x,z,y in((1.35,1.75,-140),(2.15,.85,-115))] ;t=p('sidet',2.25,1.85);on(t,0,.52,0,'mug');r('prubber',322,in_=.05);0
+[c('main','bk_sky',x,z) for x,z in((-1.1,-1.3),(-1.1,1.3))];c('main','globe',1.5,0);vent(WC,300,3.1)
+p('ys_tub',1.05,.15,W,C=EC);o('rn_sc1',0,0,1.62) if 0 else o('bk_sc2',0,0,1.72);o('shower',1,.0);o('ys_van',6,0);o('ys_toi',3,.1);p('bmat',.15,.15,W,C=EC);o('towbar',7,0,1.25);o('towlw',5,0,1.15);o('steelsh',2,.0,t=BLK);b=len(H.L);p('oside',1.05,1.35,C=EC);on(len(H.L),0,.47,0,'candle');o('polive',7,.0,in_=.1);c('bath','bk_sky',.4,.0);c('bath','flush',-2,1.2);c('bath','flush',-1.2,-2.2);vent(EC,200,3.2)
+[o('closet',f_,0,C=SC) for f_ in(0,2,4)];p('stott',0,-.10,C=SC);c('closet','globe',0,.1) if 0 else c('closet','flush');vent(SC,315,1.35)
+# ---- 5: pods, guest room, bathroom
+level(5);[r('bk_pod',g,in_=.02) for g in(146,210,274)];r('rn_sc2',88,1.62);r('booklow',88);[p('beanb',x,z,y,t) for x,z,y,t in((.2,1.3,200,RST),(1.35,1.5,170,TEA),(.75,.3,0,NVY))];p('rugsun',.4,.9);r('dresser',318,t=WHT);r('prubber',44,in_=.05);[c('kids','bk_sky',x,0) for x in(-1.2,1.2)];vent(WC,28,3.2)
+o('platf',0,0,t=None);[o('ntable',0,u) for u in(-1.24,1.24)];b=len(H.L);on(b,0,.55,0,'mushl');on(b-1,0,.55,0,'mushl');o('bk_sc4',0,0,1.72);p('rugw',.6,0,W,'#c9c2b4',C=EC);o('closet',6,0);o('credenza',2,0);b=len(H.L);on(b,-.7,.70,0,'books');on(b,.7,.70,0,'bowl2');o('bk_sc3',2,0,1.7);p('lounge',-1.4,-1.7,35,C=EC);p('lounge',-1.4,1.7,145,C=EC);t=p('sidet',-1.75,.95,C=EC) if 0 else 0;o('prubber',7,0,in_=.1);o('polive',1,0,in_=.1);c('guest','bk_sky');c('guest','flush',-2.2,0);vent(EC,200,3.2)
+o('shower',2,0,C=SC);o('toilet',0,.15,C=SC);o('vanity',4,0,C=SC);o('mirw',4,0,1.72,C=SC);p('bmat',-.2,-.35,C=SC);c('bath2','flush');vent(SC,315,1.35)
+# ---- 6: water room, gym
+level(6);p('hottub',-1.15,0);r('rn_sc1',180,1.62);r('gym_sna',272);[r('lounger',g,in_=.05,turn=0) for g in(98,136)];b=p('oside',-1.05,2.65);on(b,0,.47,0,'mug') if 0 else on(b,0,.47,0,'towelr');[r(i,g,in_=.05) for i,g in(('prubber',228),('pcact',58))];r('gym_mas',30,in_=.0,turn=90) if 0 else p('gym_mas',1.75,-1.95,25);b=r('hcons',38);on(b,-.3,.82,0,'towelr');on(b,.3,.82,0,'candle');[c('spa','bk_sky',x,z) for x,z in((-1.15,-1.2),(-1.15,1.2),(1.5,0))];[c('spa','flush',x,z) for x,z in((.4,-2.4),(.4,2.4),(-2.9,0))];vent(WC,340,3.2)
+[o('gym_mir',f_,0,1.25) for f_ in(6,7)];o('gm_dumb',6,0,in_=.05);o('gym_kbr',7,0,in_=.05);p('gm_tmil',1.95,.85,W,C=EC);p('gm_bike',1.95,-.35,W,C=EC);p('gym_row',.4,2.25,W,C=EC);p('gm_bnch',-.3,-1.5,0,C=EC);p('gm_mat',-.35,.55,0,TEA,C=EC);o('gym_clm',2,0,1.18);o('gym_wal',3,0,1.18);o('gym_bal',1,.1,in_=.1);o('gym_med',5,0);o('bk_sc4',0,0,1.72);[c('gym','flush',x,z) for x in(-1.6,1.6) for z in(-1.7,1.7)];c('gym','bk_sky',1.0,0);c('gym','bk_sky',-1.2,0);vent(EC,200,3.2)
+# ---- 7: vegetable farm, food store
+level(7);[r('bk_gro',g) for g in range(30,331,25)]
+for i,(x,z) in enumerate(((-.95,-.9),(-.95,.9))):p(('gd_hib','gd_hib')[i],x,z,0)
+t=p('wtab2',.95,-.95,W);on(t,-.3,.80,0,'spray2');on(t,.2,.80,0,'lettu');p('gd_str',1.0,1.0);[c('grow','linear',x,0) for x in(-1.0,1.0)];vent(WC,345,3.2)
+[o('bk_fod',f_,u) for f_,u in((7,-.67),(7,.67),(0,-.67),(0,.67),(1,-.67),(1,.67))];o('gm_wine',6,0);o('gm_frz',2,-.35);o('steelsh',3,0);p('ladder',1.1,-1.35,30,C=EC);t=p('wtab2',.2,.2,W,C=EC);on(t,-.25,.80,0,'ws_glv');on(t,.2,.80,0,'bowl2');o('ct_crat',5,0) ;[c('store','linear',x,z) for x,z in((1.3,-1.4),(1.3,1.4),(-1.5,0))];vent(EC,200,3.2)
+# ---- 8: machines, workshop
+level(8);r('bk_air',150);r('bk_wat',196);r('bk_bat',235,1.25);r('bk_bat',262,1.25);r('boilr',300);r('wheat1',322);r('epanl',122,1.50);r('my_gen',88,in_=.05);r('washer',58);r('dryer',41);b=p('wtab2',-.5,.3,W);on(b,0,.80,0,'ws_whs');p('msto2',.35,.3);[c('mech','linear',x,z) for x,z in((-1.5,-1.5),(-1.5,1.5),(1.3,0))];r('codet',108,1.5);r('ws_ext',68)
+o('ws_ben',0,0);o('ws_pbt',0,0,1.62);o('ws_brl',7,0);o('ws_pbb',7,0,1.62);o('ws_chr',6,-.7);o('ws_slt',6,.55,1.55);o('ws_bxs',6,.55);o('ws_lum',2,0,1.55);p('ws_saw2',-.2,.75,0,C=EC);o('ws_cab',1,0,1.62);o('ws_brl',1,0);b=len(H.L);on(b,-.4,.95,0,'ws_drl');on(b,.3,.95,0,'ws_soc');o('ws_ext',5,.3);p('ws_mat',2.0,0,W,C=EC);c('shop','track',1.2,-1);c('shop','track',1.2,1.1);[c('shop','linear',x,0) for x in(-1.5,.7)];vent(EC,200,3.2)
+# ---- front step and back terrace
 H.y=0
-a('pcact',-.70,5.85);t=a('mbist',-2.3,-4.5);[a('foch',-2.3,-4.5+q*.72,yaw=D if q>0 else N) for q in(-1,)];a('polive',1.2,-5.2)
-H.doors(('drgla',m(BLK)),('drgla',m(BLK)),('drfla',m('#d8d2c6')),only=(),skip=((2,3),(8,9),(1,2)))
-H.floor(garden='concr',lobby='w_oak',great='w_oak',kitchen='stonef',store='concr',grow='hexa',mech='concr',bath='slate',closet='w_oak',main='w_oak',spa='slate',gym='rubber',kids='w_oak',cinema='loop',stoop='concr',patio='concr')
-H.paint('lobby great main closet kids store mech',WHT);H.paint('kitchen','#dfe3da');H.paint('garden','#e6e2d8')
-H.S['great.0']=['slatw',None];H.S['main.2']=['slatw',None];H.S['lobby.3']=['polconc',None];H.S['garden.0']=['polconc',None]
+a('pcact',-.70,5.85);t=a('mbist',-3.15,-4.75) if 0 else 0;a('foch',-3.2,-4.9,yaw=25);a('pcact',-2.3,-3.45)
+H.doors(('drgla',m(BLK)),('drgla',m(BLK)),('drfla',m('#d8d2c6')),only=(),skip=((0,1),)+tuple((x,I[n]) for x,n in((I['c2'],'libup'),(I['c3'],'library'),(I['c1'],'great'))))
+a('drblst',bunkr.CX,(bunkr.ROOMS[1][5]+bunkr.ROOMS[0][4])/2,0,yaw=N,t='#6d7a74',ab=True)
+H.floor(garden='concr',great='w_oak',kitchen='stonef',powder='slate',libup='w_oak',library='w_oak',cinema='loop',studio='w_oak',main='w_oak',bath='slate',closet='w_oak',kids='w_oak',guest='w_oak',bath2='slate',spa='slate',gym='rubber',grow='hexa',store='concr',mech='concr',shop='concr',stoop='concr',patio='concr',head='concr',**{f'c{k}':'concr' for k in range(1,9)})
+H.paint('great main closet kids store mech guest',WHT);H.paint('kitchen','#dfe3da');H.paint('garden','#e6e2d8');H.paint('libup library','#2f4a45');H.paint('studio','#ece8de');H.paint('shop','#d5d9d6')
+H.S['garden.0']=['polconc',None]
+for n in['head']+[f'c{k}' for k in range(1,9)]:H.S.update({f'{n}.{i}':['polconc',None] for i in range(4)})
 H.S.update({f'cinema.{i}':['paint','#3a2a34'] for i in range(4)});H.S['cinema.4']=['paint','#1f1b22'];H.S['cinema.5']=['loop','#4a3540']
-H.S.update({f'{r}.{i}':['zellige',t] for r,t in(('spa','#5f8f92'),('bath','#dfe6e2')) for i in range(4)});H.S.update({f'grow.{i}':['square','#f1f1ec'] for i in range(4)});H.S['kitchen.1']=['stack','#e9e7df'];H.S['kitchen.0']=['stack','#e9e7df']
-H.paint('gym','#cfd6d6');H.paint('gym',TEA,(0,));H.paint('kids','#e8c9a8',(2,));H.paint('mech','#d5d9d6')
+H.S.update({f'{q}.{i}':['zellige',t] for q,t in(('spa','#5f8f92'),('bath','#dfe6e2'),('bath2','#b9c9c4'),('powder','#8fa39a')) for i in range(4)});H.S.update({f'grow.{i}':['square','#f1f1ec'] for i in range(4)});H.S['kitchen.3']=['stack','#e9e7df']
+H.paint('gym','#cfd6d6');H.paint('gym',TEA,(0,));H.paint('mech','#d5d9d6')
 H.S['ext.0']=['polconc','#cfcac0'];H.S['ext.1']=['concr','#b9b4aa'];H.S['ext.2']=['grass','#8fa468'];H.S['ext.3']=['concr','#8f8c86'];H.S['ext.4']=['paint','#26272a']
 H.save()

@@ -2,20 +2,38 @@
 import numpy as np,make as K,vic
 from math import pi
 from ext import *
-CON=(.52,.51,.49);OAK=(.46,.33,.21);TIL=(.60,.60,.58);G=0;V=-3.7;HH_=3.05;H0=2.8;GY=-.45;EXT=14;WOOD='black'
-R=lambda i,n,x0,x1,z0,z1,fc,yaw,y=V,h=HH_:(i,n,x0,x1,z0,z1,fc,yaw,y,h)
-A,B_=-9.4,9.4;X1,X2=-1.02,3.72;C,Z1,Z2,D=-8.4,-3.4,4.6,8.6
-PLAN=dict(H=H0,tx=.085,u0=.73,hdri='je_gray_park',style='bunkr',rail='black',midrail=False,ground=1,gy=GY,lot=[0,0,9,8],path=[-1.6,0,8.6],foot=[0,.6,6,6],rooms=[
- R('garden','Garden room',-3.6,3.6,-3.0,4.4,CON,.3,G,H0),R('lobby','Stair lobby',-.90,3.60,Z1,Z2,OAK,.2),R('great','Great room',A,X1,Z1,Z2,OAK,.6),R('kitchen','Kitchen',A,-4.9,C,-3.52,TIL,.5),R('store','Food store',-4.78,-1.9,C,-3.52,CON,0),
- R('grow','Vegetable room',-1.78,2.0,C,-3.52,TIL,0),R('mech','Air, water and power room',2.12,5.7,C,-3.52,CON,0),R('bath','Bathroom',5.82,B_,C,-5.7,TIL,-.4),R('closet','Closet',5.82,B_,-5.58,-3.52,OAK,-.3),
- R('main','Main bedroom',X2,B_,Z1,1.4,OAK,-.6),R('spa','Water room',X2,B_,1.52,D,TIL,-.6),R('gym','Gym',-.90,3.60,4.72,D,CON,0),R('kids','Sleeping pods',-5.2,X1,4.72,D,OAK,.3),R('cinema','Movie room',A,-5.32,4.72,D,CON,.5),
- R('stoop','Front step',-2.8,-.4,4.54,6.2,CON,.1,G,2.6),R('patio','Back terrace',-3.0,1.6,-5.6,-3.14,CON,pi,G,2.6)],
- win=[(0,2,-.35,3.3,.25,2.45,1),(0,2,-3.4,-2.6,.25,2.45,1),(0,1,-.6,3.9,.25,2.45,1),(0,3,-2.4,3.6,.95,2.45,1),(0,0,1.0,3.2,.95,2.45,1)],
- doors=[(0,14,-2.15,-1.05,2.35),(0,15,-1.9,.1,2.35),(1,2,1.6,4.0,2.5),(2,3,-7.9,-6.4,2.4),(3,4,-6.2,-5.2,2.15),(4,5,-6.2,-5.3,2.15),(1,5,-.6,.35,2.15),(5,6,-6.2,-5.3,2.15),(6,8,-4.95,-4.1,2.1),(7,8,7.2,8.1,2.1),(8,9,7.2,8.1,2.15),(9,10,7.6,8.6,2.2),(10,11,5.4,6.3,2.15),(1,11,-.6,.35,2.15),(11,12,5.4,6.3,2.15),(12,13,5.4,6.3,2.15),(2,13,-7.9,-6.6,2.3)],
- out={14:(5,),15:(5,)},bare=[],sky=[],stairs=[dict(a=1,b=0,x0=2.45,x1=3.60,z0=-1.65,z1=3.65,ax=1,s=-1,n=20,well=[2.45,3.60,-1.65,3.35],rail=1,iron=1,mt='concr',frame='black')])
+import spiral
+CON=(.52,.51,.49);OAK=(.46,.33,.21);TIL=(.60,.60,.58);G=0;HF=3.4;V=-HF;HH_=2.95;H0=2.8;GY=-.45;EXT=30;WOOD='black'
+# a round shaft with an elevator in the middle and stairs winding around it; on every floor a round room to the west, an eight-sided one to the east, sometimes a small one to the south
+CX,CZ,HC=1.25,-6.05,2.85;HW,HE,HS_=3.9,3.7,1.75;GP=.19;WX,EX=CX-HC-GP-HW,CX+HC+GP+HE;SZ=CZ+HC+GP+HS_;RI=float(np.hypot(HC,.75));RO=RI+.14;NL=8
+W=lambda i,n,k,fc,yaw=-1.2:(i,n,WX-HW,WX+HW,CZ-HW,CZ+HW,fc,yaw,-HF*k,HH_)
+E=lambda i,n,k,fc,yaw=1.2:(i,n,EX-HE,EX+HE,CZ-HE,CZ+HE,fc,yaw,-HF*k,HH_)
+S_=lambda i,n,k,fc:(i,n,CX-HS_,CX+HS_,SZ-HS_,SZ+HS_,fc,.2,-HF*k,HH_)
+C_=lambda i,n,k:(i,n,CX-HC,CX+HC,CZ-HC,CZ+HC,CON,.3,-HF*k,HH_ if k else H0)
+R=lambda i,n,x0,x1,z0,z1,fc,yaw,y=G,h=H0:(i,n,x0,x1,z0,z1,fc,yaw,y,h)
+ROOMS=[R('garden','Garden room',-3.6,3.6,-3.01,4.4,CON,.3),C_('head','Stair house',0),
+ C_('c1','Landing 1',1),W('great','Great room',1,OAK),E('kitchen','Kitchen',1,TIL),S_('powder','Washroom',1,TIL),
+ C_('c2','Landing 2',2),W('libup','Library gallery',2,OAK),E('cinema','Movie room',2,CON),
+ C_('c3','Landing 3',3),W('library','Library',3,OAK),E('studio','Art and music studio',3,OAK),
+ C_('c4','Landing 4',4),W('main','Main bedroom',4,OAK),E('bath','Main bathroom',4,TIL),S_('closet','Dressing room',4,OAK),
+ C_('c5','Landing 5',5),W('kids','Sleeping pods',5,OAK),E('guest','Guest room',5,OAK),S_('bath2','Second bathroom',5,TIL),
+ C_('c6','Landing 6',6),W('spa','Water room',6,TIL),E('gym','Gym',6,CON),
+ C_('c7','Landing 7',7),W('grow','Vegetable farm',7,TIL),E('store','Food store',7,CON),
+ C_('c8','Landing 8',8),W('mech','Air, water and power room',8,CON),E('shop','Workshop',8,CON),
+ R('stoop','Front step',-2.8,-.4,4.54,6.2,CON,.1,G,2.6),R('patio','Back terrace',-3.6,-2.0,-5.6,-3.14,CON,pi,G,2.6)]
+IX={q[0]:i for i,q in enumerate(ROOMS)};CORE=[1]+[IX[f'c{k}'] for k in range(1,NL+1)]
+WD=[IX[n] for n in('great','libup','library','main','kids','spa','grow','mech')];ED=[IX[n] for n in('kitchen','cinema','studio','bath','guest','gym','store','shop')];SD={1:IX['powder'],4:IX['closet'],5:IX['bath2']}
+RV=2.25   # the opening in the library floor
+PLAN=dict(H=H0,tx=.095,u0=.73,hdri='je_gray_park',style='bunkr',rail='black',midrail=False,ground=1,gy=GY,lot=[0,0,9,8],path=[-1.6,0,8.6],foot=[.3,-1.5,6.4,8],rooms=ROOMS,
+ win=[(0,2,-.35,3.3,.25,2.45,1),(0,2,-3.4,-2.6,.25,2.45,1),(0,1,-.6,3.9,.25,2.45,1),(0,3,-2.4,3.6,.95,2.45,1)],
+ doors=[(0,29,-2.15,-1.05,2.35),(0,30,-3.45,-2.35,2.35),(0,1,CX-.55,CX+.55,2.2)]+[(CORE[k],WD[k-1],CZ-.6,CZ+.6,2.2) for k in range(1,NL+1)]+[(CORE[k],ED[k-1],CZ-.6,CZ+.6,2.2) for k in range(1,NL+1)]+[(CORE[k],r,CX-.42,CX+.42,2.1) for k,r in SD.items()],
+ out={29:(5,),30:(5,)},bare=[],sky=[],
+ stairs=[spiral.plan(CORE[k+1],CORE[k],CX,CZ,1.90,120,n=17,r0=.98,frame='black',mt='concr',lift=1) for k in range(NL)]+[spiral.void(IX['library'],IX['libup'],WX,CZ,RV,frame='brass')],
+ round={**{r:dict(flat=.75) for r in CORE+WD},**{r:dict(flat=.75,kind='oct') for r in ED+list(SD.values())}},
+ lift=dict(cx=CX,cz=CZ,r=.95,a=pi/2,rooms=CORE,names=['Garden','Great room and kitchen','Library gallery and movies','Library and studio','Main bedroom','Sleeping pods and guest room','Water room and gym','Vegetable farm and food store','Machines and workshop']))
 ZF,ZB,X=4.54,-3.14,3.74;RT=3.42;SP=5.6   # SP: how far the grassy banks spread to each side
-def planes(PL,wins,doors):
-    s=Shell(PL,wins,doors,EXT);W=s.wall
+def planes(PL,wins,doors,tw):
+    s=Shell(PL,wins,list(doors)+[(0,CX-.55,CX+.55,0,2.2,ZB)],EXT);W=s.wall
     for w,a,b,at in((2,-X,X,ZF),(0,-X,X,ZB),(1,ZB,ZF,-X),(3,ZB,ZF,X)):W(w,3,a,b,GY,-.02,at);W(w,0,a,b,-.02,RT-.42,at)
     # a deep roof slab that hangs out all round and carries a meadow
     a,b,c,d=-X-1.1,X+1.1,ZB-1.0,ZF+1.5
@@ -23,7 +41,9 @@ def planes(PL,wins,doors):
     s.PL.append((EXT,21,(a,RT-.42,c),(1,0,0),(0,0,1),b-a,d-c,(0,-1,0),COL[1],[]))
     s.PL.append((EXT,22,(a+.22,RT-.10,c+.22),(1,0,0),(0,0,1),b-a-.44,d-c-.44,(0,1,0),(.20,.32,.10),[]))
     for w,p,q,at in((2,a+.22,b-.22,c+.22),(0,a+.22,b-.22,d-.22),(3,c+.22,d-.22,a+.22),(1,c+.22,d-.22,b-.22)):W(w,1,p,q,RT-.10,RT,at)
-    for w,p,q,at in((2,-2.8,-.4,6.2),(1,ZF,6.2,-2.8),(3,ZF,6.2,-.4),(0,-3.0,1.6,-5.6),(1,-5.6,ZB,-3.0),(3,-5.6,ZB,1.6)):W(w,3,p,q,GY,-.03,at)
+    for w,p,q,at in((2,-2.8,-.4,6.2),(1,ZF,6.2,-2.8),(3,ZF,6.2,-.4),(0,-3.6,-2.0,-5.6),(1,-5.6,ZB,-3.6),(3,-5.6,ZB,-2.0)):W(w,3,p,q,GY,-.03,at)
+    # the stair house: a round drum of concrete with grass on top
+    tw.wall(1,3,GY,.35);tw.wall(1,0,.35,3.55);tw.cone(CX,CZ,RO-.18,3.50,.10,40)
 def outside(g,wins,doors,glass):
     t=Trim(g,EXT,GY);B,bar=t.B,t.bar;a,b,c,d=-X-1.1,X+1.1,ZB-1.0,ZF+1.5
     for w,u0,u1,lo,hi,at in wins:
@@ -32,6 +52,7 @@ def outside(g,wins,doors,glass):
         for y in(lo+.02,hi-.02):bar(w,q,y,at,-.075,W_,.04,.06,'black')
         bar(w,q,lo-.025,at,.02,W_+.08,.03,.10,'steel')
     for w,u0,u1,lo,hi,at in doors:
+        if abs(at-ZB)<.2 and u0>-2:continue
         q=(u0+u1)/2;bar(w,q,lo-.02,at,-.07,u1-u0+.02,.045,.17,'conc')
         for u in(u0-.018,u1+.018):bar(w,u,(lo+hi)/2,at,-.02,.036,hi-lo,.08,'black')
         bar(w,q,hi+.018,at,-.02,u1-u0+.07,.036,.08,'black')
@@ -42,10 +63,15 @@ def outside(g,wins,doors,glass):
     rnd=np.random.RandomState(8)
     for i in range(420):   # long grass and meadow flowers on the roof
         x,z=rnd.uniform(a+.35,b-.35),rnd.uniform(c+.35,d-.35);h=rnd.uniform(.10,.30);k=i%9;B(.012,h,.012,(x,RT-.10+h/2,z),'mgreen',ry=rnd.uniform(0,3));k in(0,4,7) and B(.05,.03,.05,(x,RT-.10+h,z),('mred','white','brass')[(k>0)+(k>4)],ry=rnd.uniform(0,1.5))
-    t.steps(-2.3,-.9,6.2,1,2,'conc');t.steps(-1.6,.2,-5.6,-1,2,'conc')
+    t.steps(-2.3,-.9,6.2,1,2,'conc');t.steps(-3.45,-2.15,-5.6,-1,2,'conc')
+    def arc(r0,r1,y0,y1,mat='ext',a0=0.,a1=2*pi,n=64):
+        m=t.m if mat=='ext' else t.g(EXT,mat);k=max(1,round(n*(a1-a0)/(2*pi)))
+        for i in range(k):spiral.wedge(m,mat,CX,CZ,r0,r1,a0+(a1-a0)*i/k,a0+(a1-a0)*(i+1)/k,y0,y1,1)
+    arc(RO-.20,RO+.10,3.55,3.70);arc(RO-.02,RO+.03,.33,.37,'steel')
+    for k in range(3):B(.05,.05,.62,(CX+(RO+.05)*np.cos(-2.2+.35*k),2.6,CZ+(RO+.05)*np.sin(-2.2+.35*k)),'steel',ry=2.2-.35*k)
 def inside(put,g,RMS,OUT,Y0,HH,cuts):
     for r,q in enumerate(RMS):
-        if r in OUT or q[0]=='mech':continue
+        if r in OUT:continue
         x0,x1,z0,z1=q[2:6]
         for w in range(4):
             al=w in(0,2);x,hi=(x0,x1) if al else (z0,z1)

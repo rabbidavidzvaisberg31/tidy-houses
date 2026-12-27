@@ -3,25 +3,25 @@ import numpy as np,make as K
 from ext import *
 class Bow:   # row: height, how far the bow reaches ahead of xb, how full it is; the first row is the top of the bulwark
     US=(0,.20,.40,.60,.80,1.)
-    def __init__(s,ext,xb,hw,row,climb):s.ext,s.xb,s.hw,s.row,s.climb=ext,xb,hw,row,climb
-    def edge(s,u,r=1):y,L,p=s.row[r];return s.xb-L*u,s.hw*(1-u**p)
-    def bulw(s,x):return s.row[0][0]*min(1,max(0,(s.xb-x)/s.climb))   # the bulwark climbs out of the deck toward the bow
+    def __init__(s,ext,xb,hw,row,climb,d=1):s.ext,s.xb,s.hw,s.row,s.climb,s.d=ext,xb,hw,row,climb,d   # d=-1: the same shape at the other end, a pointed stern
+    def edge(s,u,r=1):y,L,p=s.row[r];return s.xb-s.d*L*u,s.hw*(1-u**p)
+    def bulw(s,x):return s.row[0][0]*min(1,max(0,s.d*(s.xb-x)/s.climb))   # the bulwark climbs out of the deck toward the bow
     def planes(s,PL,mats,deck=-.045):
         tri=tri_(PL,s.ext);n=len(s.row);P=[[(s.edge(u,r)[0],s.row[r][0] if r else s.bulw(s.edge(u,0)[0]),s.edge(u,r)[1]) for r in range(n)] for u in s.US]
         for A,B in zip(P,P[1:]):
             for q in(1,-1):
                 g=lambda p:(p[0],p[1],q*p[2])
-                for i,m in enumerate(mats):a,b,c,d=g(A[i]),g(B[i]),g(B[i+1]),g(A[i+1]);o=(-.6,.0,q);tri(a,b,c,o,m);tri(a,c,d,o,m)
-        pts=[s.edge(u) for u in np.linspace(0,1,11)];X=s.xb-s.row[1][1];H=s.hw;poly=[(x-X,z+H) for x,z in pts]+[(x-X,H-z) for x,z in pts[::-1][1:]]
-        PL.append((s.ext,22,(X,deck,-H),(1,0,0),(0,0,1),s.xb-X,2*H,(0,1,0),ROOF,[],poly))
+                for i,m in enumerate(mats):a,b,c,d=g(A[i]),g(B[i]),g(B[i+1]),g(A[i+1]);o=(-.6*s.d,.0,q);tri(a,b,c,o,m);tri(a,c,d,o,m)
+        pts=[s.edge(u) for u in np.linspace(0,1,11)];X=min(s.xb,s.xb-s.d*s.row[1][1]);H=s.hw;poly=[(x-X,z+H) for x,z in pts]+[(x-X,H-z) for x,z in pts[::-1][1:]]
+        PL.append((s.ext,22,(X,deck,-H),(1,0,0),(0,0,1),s.row[1][1],2*H,(0,1,0),ROOF,[],poly))
     def trim(s,m,rail,guard,mat='mirror',r=.026):   # the inner side of the bulwark, a rail on it, a guard along the edge of the deck
         for q in(1,-1):
             for a,b in zip(s.US,s.US[1:]):
                 p,k=s.edge(a,0),s.edge(b,0);s.inner(m,s.edge(a),s.edge(b),p,k,q);rod(rail,mat,(p[0],s.bulw(p[0]),q*p[1]),(k[0],s.bulw(k[0]),q*k[1]),r)
-            E=[(x+.10,max(0,z-.05)) for x,z in(s.edge(u) for u in s.US)]
+            E=[(x+.10*s.d,max(0,z-.05)) for x,z in(s.edge(u) for u in s.US)]
             for a,b in zip(E,E[1:]):guard((a[0],q*a[1]),(b[0],q*b[1]))
     def inner(s,m,a,b,c,d,q):
-        e=.05;P=np.array([(a[0]+e,-.05,q*max(0,a[1]-e)),(b[0]+e,-.05,q*max(0,b[1]-e)),(d[0]+e,s.bulw(d[0]),q*max(0,d[1]-e)),(c[0]+e,s.bulw(c[0]),q*max(0,c[1]-e))]);n=np.cross(P[1]-P[0],P[2]-P[0]);n/=np.linalg.norm(n)+1e-9;F=np.array([[0,1,2],[0,2,3]]);k=n[0]-n[2]*q>0;m.add('ext',P,F if k else F[:,::-1],np.zeros((4,2)),N=np.tile(n if k else -n,(4,1)))
+        e=.05;f=e*s.d;P=np.array([(a[0]+f,-.05,q*max(0,a[1]-e)),(b[0]+f,-.05,q*max(0,b[1]-e)),(d[0]+f,s.bulw(d[0]),q*max(0,d[1]-e)),(c[0]+f,s.bulw(c[0]),q*max(0,c[1]-e))]);n=np.cross(P[1]-P[0],P[2]-P[0]);n/=np.linalg.norm(n)+1e-9;F=np.array([[0,1,2],[0,2,3]]);k=n[0]*s.d-n[2]*q>0;m.add('ext',P,F if k else F[:,::-1],np.zeros((4,2)),N=np.tile(n if k else -n,(4,1)))
 def solid(m,mat,P,h,ax=1):   # an outline given thickness: ax 1 lies flat (x,z) from h[0] to h[1], ax 2 stands (x,y) between two z
     import shapely.geometry as sg,shapely.ops as so
     P=[tuple(map(float,q)) for q in P];g=sg.Polygon(P);P=P if g.exterior.is_ccw else P[::-1];f=(lambda a,b,c:(a,c,b)) if ax==1 else (lambda a,b,c:(a,b,c));V=[];F=[];N=[]

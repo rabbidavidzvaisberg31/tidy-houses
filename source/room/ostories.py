@@ -450,4 +450,14 @@ W2={
 'oc_wnd':'An anchor does not hold by weight alone. It digs into the bottom like a plow, and the heavy chain keeps the pull low. People let out several times more chain than the water is deep.',
 'oc_wat':'Blue for water, yellow for diesel. The colors matter, because mixing them up ruins either the tea or the engine.',
 'oc_ins':'Wind, speed and depth. The depth one gets the most looks near land.',
-'oc_lam':'It sits in a ring so it can swing. When it seems to tilt, the lamp is the one that is straight: it is the boat that leans.'}
+'oc_lam':'It sits in a ring so it can swing. When it seems to tilt, the lamp is the one that is straight: it is the boat that leans.',
+'lb_crv':'Follows a round wall, so no corner is wasted. The books touch at the back and fan out a little at the front.',
+'lb_cr2':'Follows a round wall, so no corner is wasted. The brass rail near the top is for a rolling ladder.',
+'lb_crl':'Low enough to sit under a window or a railing, with a top for a lamp and a cup of tea.',
+'lb_str':'Seven shelves, right up to the ceiling. The brass rail near the top is for a rolling ladder, and the little lamps shine down on the titles.',
+'lb_st2':'For the narrow place beside a door or a fireplace. The brass rail is for a rolling ladder.',
+'lb_lad':'Two hooks ride on a brass rail and two wheels ride on the floor, so one ladder can serve a whole wall of books. Hold on with both hands, and never push off while someone is climbing.',
+'rn_bed':'It has no corners to bump into. It does need round sheets, which are not easy to find.',
+'rn_sc1':'The screen bends with the wall, so the sea seems to wrap around the room.',
+'rn_sc2':'The screen bends with the wall, so the forest seems to wrap around the room.',
+'drblst':'Turn the wheel and thick steel bolts slide into the frame. A rubber seal all the way round keeps out air and water. Ships have used doors like this for a long time. Round corners are stronger than square ones, because square corners are where cracks begin.'}

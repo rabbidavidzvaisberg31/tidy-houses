@@ -60,7 +60,7 @@ def split(T,win,RMS,Y0,nm,ways=()):
         elif n<2 and W<.78:cuts=[([],hinge(pt(a+.01,0,po),up,g,pt(m,0,-.09)))]
         else:
             q=m if n<3 else None;pw=W/n;cuts=[([(u,q or a+pw,-1)],hinge(pt(a+.01,0,po),up,g,pt(a+.3,0,-.09))),([(u,q or b-pw,1)],hinge(pt(b-.01,0,po),up,g,pt(b-.3,0,-.09)))]
-        base=max(((len(k),key) for key,k in L if key[1]!=27 and key[2]!='stain'),default=(0,None))[1]
+        base=max(((len(k),key) for key,k in L if key[1]<27 and key[2]!='stain'),default=(0,None))[1]
         for pl,mv in cuts:
             j=len(LV);LV.append(dict(w=i,k=kd,**mv));W_[-1].append(j);span=[False]*len(pl)
             for key,k in L:
@@ -68,7 +68,7 @@ def split(T,win,RMS,Y0,nm,ways=()):
                 for ax,p_,sd in pl:tr=cut(tr,ax,p_,sd)
                 if len(tr):add.setdefault(key,[]).append((j,tr))
                 for e,(ax,p_,sd) in enumerate(pl):
-                    o=1 if ax!=1 else u;ok=(np.abs((lo[k,ax]+hi[k,ax])/2-p_)<.05)&(hi[k,o]-lo[k,o]>.75*(Hh if o==1 else W));span[e]|=bool(ok.any()) and key[1]!=27
+                    o=1 if ax!=1 else u;ok=(np.abs((lo[k,ax]+hi[k,ax])/2-p_)<.05)&(hi[k,o]-lo[k,o]>.75*(Hh if o==1 else W));span[e]|=bool(ok.any()) and key[1]<27
             for e,(ax,p_,sd) in enumerate(pl):   # the edge where two halves meet needs a rail of its own
                 if span[e] or base is None:continue
                 k=next(iter(add[base]))[1].shape[2] if base in add else 6

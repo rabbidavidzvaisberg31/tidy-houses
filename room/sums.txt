@@ -1,12 +1,12 @@
 LICENSES.txt 48d57bd9c
 PRIVACY.txt adbf9be45
-build.js c4e08ab02
+build.js 1db14ece5
 cab.js cad51bbcf
-catalog.json 682318c2c
+catalog.json f405b32b4
 engine.js 1d30aa0a9
 engine.wasm 82821da3a
 finishes.json 60225b608
-game-0fb9eba9.pck 0fb9eba96
+game-4877ae08.pck 4877ae085
 h_barca.bin f5577931c
 h_bauh.bin 9b4b59725
 h_bay_a.bin 48426fda4
@@ -16,7 +16,7 @@ h_brown.bin f8e6c9a08
 h_bunkr.bin ee3c53550
 h_camper.bin 74970fff3
 h_cargo.bin d9f31590e
-h_castle.bin a68e282d3
+h_castle.bin 838704488
 h_chalet.bin 7d9fb761d
 h_craft.bin 5cbf2e1d2
 h_deco.bin 902c6c4f1
@@ -34,8 +34,8 @@ h_far_camper_L.bin e4601c895
 h_far_camper_R.bin 68db567ab
 h_far_cargo_L.bin 28748565e
 h_far_cargo_R.bin b55979808
-h_far_castle_L.bin 8bd63b246
-h_far_castle_R.bin 3c081ac14
+h_far_castle_L.bin 05c1dd851
+h_far_castle_R.bin 9a557bdcc
 h_far_chalet_L.bin d19c770d5
 h_far_chalet_R.bin f3bef0683
 h_far_deco_L.bin 281f66e41
@@ -57,8 +57,8 @@ h_far_jer_L.bin d1442630b
 h_far_jer_R.bin 5c97da928
 h_far_kyoto_L.bin 4c433e77f
 h_far_kyoto_R.bin cdac61b54
-h_far_lhouse_L.bin 838be0638
-h_far_lhouse_R.bin ade0ae691
+h_far_lhouse_L.bin eaa42f504
+h_far_lhouse_R.bin b7e3d50b6
 h_far_lodge_L.bin 2e6893665
 h_far_lodge_R.bin 6a10dba4e
 h_far_mobil_L.bin 5d3bc18a0
@@ -112,7 +112,7 @@ h_greek.bin 3f3e65259
 h_hbot.bin 4c5d6ebda
 h_jer.bin 05a7b8c19
 h_kyoto.bin b98c6a5b5
-h_lhouse.bin 4811e65fc
+h_lhouse.bin 78b992c4c
 h_lodge.bin 4ea10d33b
 h_lot_barca_L.bin cd4611a1f
 h_lot_barca_R.bin e7f4f292e
@@ -126,8 +126,8 @@ h_lot_camper_L.bin 847bf3e56
 h_lot_camper_R.bin 049462574
 h_lot_cargo_L.bin b184ca825
 h_lot_cargo_R.bin 023fe477f
-h_lot_castle_L.bin 6ab56d61d
-h_lot_castle_R.bin 61cd45faa
+h_lot_castle_L.bin 19ab293ac
+h_lot_castle_R.bin d2cc23786
 h_lot_chalet_L.bin b6dfaf9da
 h_lot_chalet_R.bin 927b3dfbb
 h_lot_deco_L.bin 029794741
@@ -149,8 +149,8 @@ h_lot_jer_L.bin 67369aadc
 h_lot_jer_R.bin e780898a8
 h_lot_kyoto_L.bin 36ad9c7f5
 h_lot_kyoto_R.bin a45ee27e3
-h_lot_lhouse_L.bin 6b4a38353
-h_lot_lhouse_R.bin d8a9f0fcf
+h_lot_lhouse_L.bin b8852797e
+h_lot_lhouse_R.bin 7eee728fd
 h_lot_lodge_L.bin f3cf83b4b
 h_lot_lodge_R.bin 862b21671
 h_lot_mobil_L.bin 86847fcf9
@@ -239,7 +239,7 @@ start_brown.json e9ab1b641
 start_bunkr.json d86b9cc5a
 start_camper.json ca9a06a85
 start_cargo.json c97aaff09
-start_castle.json c3f1631fd
+start_castle.json c2ab2e11b
 start_chalet.json 4aad93d8a
 start_craft.json 3ca9f7cd2
 start_deco.json 24a9f1dfe
@@ -252,7 +252,7 @@ start_greek.json e07fca78d
 start_hbot.json 3224867e7
 start_jer.json 7685c8c1f
 start_kyoto.json 0f37ae5f6
-start_lhouse.json a479f9824
+start_lhouse.json c2281557d
 start_lodge.json aefa58b55
 start_mobil.json 36e41834e
 start_palaf.json f16f9ec1f
@@ -1578,6 +1578,12 @@ items/drbarnq.bin eadfbbfa9
 items/drbarnq_o.bin 89c0e8f82
 items/drbarnw.bin bd2545a72
 items/drbarnw_o.bin 80fab8e3d
+items/drblst.bin d9c529480
+items/drblst_o.bin a29d1fa5d
+items/drblstq.bin 3399de5e7
+items/drblstq_o.bin 1a2589be3
+items/drblstw.bin 7c1dda065
+items/drblstw_o.bin 8218aea92
 items/drbrn.bin ced53a0ae
 items/drbrn_o.bin b5012d85f
 items/drbrnq.bin ae1945ee9
@@ -2663,6 +2669,12 @@ items/lantw.bin 0e481f951
 items/lap.bin e4521ea0e
 items/lava.bin f2ee04080
 items/lazys.bin 4bc256469
+items/lb_cr2.bin 5b3d878ac
+items/lb_crl.bin 09619d215
+items/lb_crv.bin 9a6b15ac5
+items/lb_lad.bin 068d535b0
+items/lb_st2.bin f6595e9e8
+items/lb_str.bin 05335fded
 items/lbask.bin 74d4df42a
 items/ledge.bin 9786690e2
 items/ledpo.bin 953732977
@@ -2976,7 +2988,7 @@ items/mod_brown.bin a6724cc9c
 items/mod_bunkr.bin c85b8ca27
 items/mod_camper.bin 31903d593
 items/mod_cargo.bin 25838ebe6
-items/mod_castle.bin f4285621b
+items/mod_castle.bin 5c3686231
 items/mod_chalet.bin 5a80b222a
 items/mod_craft.bin 2c539e520
 items/mod_deco.bin 7312c9fec
@@ -2989,7 +3001,7 @@ items/mod_greek.bin f30b8de2d
 items/mod_hbot.bin 13ce2240a
 items/mod_jer.bin 9d9e5e21c
 items/mod_kyoto.bin 95b1723d4
-items/mod_lhouse.bin e5c52e3f4
+items/mod_lhouse.bin 645f5d371
 items/mod_lodge.bin 9064e9232
 items/mod_longh.bin 4e2ae0dcd
 items/mod_mobil.bin 994c9b222
@@ -3867,6 +3879,9 @@ items/riceb.bin bd821b720
 items/rider.bin 8a4185a2f
 items/ringd.bin 4be544772
 items/riser.bin d26d70175
+items/rn_bed.bin 788b74081
+items/rn_sc1.bin bb4af869f
+items/rn_sc2.bin b29d70dcf
 items/rocker.bin 0f90267a7
 items/rocker0_d.jpg b628921c6
 items/rocker0_g.jpg 751cbc520
@@ -7404,7 +7419,7 @@ thumbs/mod_brown.jpg 0af497fba
 thumbs/mod_bunkr.jpg c0b4369a3
 thumbs/mod_camper.jpg 3c36a053f
 thumbs/mod_cargo.jpg 3df3582d3
-thumbs/mod_castle.jpg d6a646080
+thumbs/mod_castle.jpg c87afc90c
 thumbs/mod_chalet.jpg b78971936
 thumbs/mod_craft.jpg c1417ef16
 thumbs/mod_deco.jpg fd7fd7867
@@ -7417,7 +7432,7 @@ thumbs/mod_greek.jpg 824025e59
 thumbs/mod_hbot.jpg e48ada94f
 thumbs/mod_jer.jpg c2cee9fb1
 thumbs/mod_kyoto.jpg 70615dadb
-thumbs/mod_lhouse.jpg ca16f41eb
+thumbs/mod_lhouse.jpg 9874482fd
 thumbs/mod_lodge.jpg 177471153
 thumbs/mod_longh.jpg b5bc47bff
 thumbs/mod_mobil.jpg 335ffe6ed
@@ -10169,7 +10184,7 @@ shop/brown.jpg 0d5f1e505
 shop/bunkr.jpg f065d31fc
 shop/camper.jpg 9a973cb3c
 shop/cargo.jpg e8a77890d
-shop/castle.jpg a211c98a7
+shop/castle.jpg 9327cf987
 shop/chalet.jpg a2df03b3d
 shop/deco.jpg 5d6cbf6f7
 shop/eigh.jpg 6ead10589
@@ -10181,7 +10196,7 @@ shop/greek.jpg 530ab7e6f
 shop/hbot.jpg 53bc8e1e3
 shop/jer.jpg 8303475cb
 shop/kyoto.jpg c442c3dd5
-shop/lhouse.jpg 1ddac5447
+shop/lhouse.jpg 9bfae94b1
 shop/lodge.jpg 800e52f3f
 shop/mobil.jpg a5dc5ecb4
 shop/palaf.jpg f078c0f4a

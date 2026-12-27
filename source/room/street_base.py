@@ -144,7 +144,7 @@ for s_ in(-1,1):   # every empty lot has its driveway cut through the curb alrea
 cur[:]=['',np.eye(3),np.zeros(3)];curb=curb.difference(unary_union(drives));GR=(-62.02,ZB-.14*658,62.02,ZT+.14*436)
 gx=lambda z:-37.4+.9*sin((z-ZB)*2*pi/PIT)+.4*sin((z-ZB)*4*pi/PIT+1);gz=lambda x:-.045*max(0.,-40-x);coast=lambda z:(lambda t:(1-exp(-t/30))*(8*sin(t*.027)+3.2*sin(t*.081+.6)+1.1*sin(t*.23)))(max(0.,-60-z,z-ZE))   # where the lawn ends and the sand begins; how the sand falls away to the water
 SOLP=[]
-PIER=(-118.,-34.6,5.4,1.0,.30)   # the boardwalk from the beach house: from, to, middle, half width, height
+PIER=(-122.,-34.6,5.4,1.0,.30)   # the boardwalk from the beach house: from, to, middle, half width, height
 cur[:]=['',np.eye(3),np.zeros(3)]
 def sand():
     zs=np.r_[np.linspace(-420,-260,12)[:-1],np.linspace(-260,-66,90)[:-1],np.linspace(-66,ZB,50),*[np.linspace(ZB+i*PIT,ZB+(i+1)*PIT,25)[1:] for i in range(3)],np.linspace(ZT,ZE,26)[1:],np.linspace(ZE,290,70)[1:],np.linspace(290,440,12)[1:]];L=[]
@@ -177,7 +177,7 @@ for i in range(int((PIER[1]-PIER[0])/.17)):   # the boardwalk and the pier
 for q in(-1,1):B('cedarc',PIER[1]-PIER[0],.16,.09,((PIER[0]+PIER[1])/2,PIER[4]-.13,PIER[2]+q*(PIER[3]-.12)))
 for x in np.arange(PIER[0]+.2,PIER[1],2.4):
     for q in(-1,1):t_=x<-44;cyl('palmt',[(x,-3,PIER[2]+q*(PIER[3]+.05),.10),(x,PIER[4]+(.95 if t_ else -.02),PIER[2]+q*(PIER[3]+.05),.10)],9,local=False,h='')
-BERTH=dict(D1=(1,-75.30,-73.90),D2=(-1,-72.70,-71.30),D3=(-1,-100.30,-98.90));GATES={}   # the three berths: which side of the pier, where its rail opens; the gate goes when a boat is there
+BERTH=dict(D1=(1,-75.30,-73.90),D2=(-1,-72.70,-71.30),D3=(-1,-104.30,-102.90));GATES={}   # the three berths: which side of the pier, where its rail opens; the gate goes when a boat is there
 for q in(-1,1):
     z_=PIER[2]+q*(PIER[3]+.05);g_=sorted((a,b,'lot'+k) for k,(s_,a,b) in BERTH.items() if s_==q);e_=[PIER[0]+.2]+[v for a,b,_ in g_ for v in(a,b)]+[-44.]
     for a,b,h_ in [(e_[i],e_[i+1],'') for i in range(0,len(e_),2)]+g_:
