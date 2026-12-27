@@ -241,7 +241,7 @@ PIER=(*G_.PIERX,G_.ZP,7.,G_.PIERY)   # wide and level: a truck can drive out, tu
 BERTH=dict(D1=(1,-75.30,-73.90),D2=(-1,-72.70,-71.30),D3=(-1,-104.30,-102.90));GATES={};SOLP=[]
 _pl=PIER[1]-PIER[0]+.6;_pc=(PIER[0]+PIER[1]+.6)/2
 for i in range(24):   # slabs of concrete, with a joint between
-    w=_pl/24;box_('','stonec',w-.025,.22,2*4.6,(PIER[0]+w*(i+.5),PIER[4]-.11,PIER[2]))
+    w=_pl/24;box_('','stonec',w-.025,.20,2*4.6,(PIER[0]+w*(i+.5),PIER[4]-.13,PIER[2]));rect('stoneb',(PIER[0]+w*i+.012,PIER[4],PIER[2]-4.6),(1,0,0),(0,0,1),w-.024,9.2,(0,1,0),step=.22)
 for q in(-1,1):   # and a walk of planks along both sides
     for i in range(int(_pl/.30)):box_('','cedarc',.285,.06,2.28,(PIER[0]+.15+.30*i,PIER[4]-.03,PIER[2]+q*(4.6+1.16)))
     box_('','stonec',_pl,.30,.30,(_pc,PIER[4]-.21,PIER[2]+q*4.75));box_('','cedarc',_pl,.34,.12,(_pc,PIER[4]-.17,PIER[2]+q*(PIER[3]-.02)))
@@ -347,7 +347,7 @@ for i in range(4,len(Lr)-6):   # stones and grasses along the river
             k=('rk2','dn','rk2','rk1','dn')[int(r_.integers(5))];setd(k,x,z,r_.uniform(-3,3),r_.uniform(.6,1.1))
 for z in np.arange(-320,404,3.4):   # dune grass where the lawn ends
     x=gxs(z)-r_.uniform(-.4,2.4)
-    if r_.random()<.7 and not TRL.buffer(.6).intersects(Point(x,z)) and not BANK.buffer(2).intersects(Point(x,z)):setd('dn',x,z,r_.uniform(-.5,.5),r_.uniform(.7,1.2))
+    if r_.random()<.7 and not TRL.buffer(.6).intersects(Point(x,z)) and not BANK.buffer(2).intersects(Point(x,z)) and abs(z-PIER[2])>PIER[3]+.8:setd('dn',x,z,r_.uniform(-.5,.5),r_.uniform(.7,1.2))
 # lamps, signs and barriers
 LAMPS=[]
 def lampat(who,P,i,q):
