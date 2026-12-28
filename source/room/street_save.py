@@ -39,7 +39,10 @@ for q in sorted(PLN,key=lambda q:-q['hh']):
 AH=y+rh;at_=np.zeros((max(AH,1),AW,3))
 for q in PLN:at_[q['ay']-1:q['ay']+q['hh']+1,q['ax']-1:q['ax']+q['w']+1]=q['L']
 hd['gmask']=[gw,gh,put(gm)];hd['atlas']=[AW,at_.shape[0],put(q8(at_))];hd['glight']=[gw,gh,put(q8(GL_))]
-hm_=down(np.clip(G_.XX,GR[0]+.02,GR[2]-.02),np.clip(G_.ZZ,GR[1]+.02,GR[3]-.02));_d=np.abs(hm_-G_.H);print('drawn land against the plan, m:',np.percentile(_d,[50,90,99,100]).round(2));hc=np.round(hm_*100).astype('<i2');wet=(cv2.distanceTransform((~shapely.contains_xy(RIV,G_.PT[:,0],G_.PT[:,1]).reshape(G_.XX.shape)).astype('u1'),cv2.DIST_L2,5)<.6).astype('u1');wet[(G_.XX<-46)]=1
+hm_=down(np.clip(G_.XX,GR[0]+.02,GR[2]-.02),np.clip(G_.ZZ,GR[1]+.02,GR[3]-.02));_d=np.abs(hm_-G_.H);print('drawn land against the plan, m:',np.percentile(_d,[50,90,99,100]).round(2));_dk=shapely.contains_xy(decks.buffer(.4),G_.PT[:,0],G_.PT[:,1]).reshape(G_.XX.shape);hm_=np.where(_dk,np.minimum(hm_,G_.H),hm_);hc=np.round(hm_*100).astype('<i2');wet=(cv2.distanceTransform((~shapely.contains_xy(RIV,G_.PT[:,0],G_.PT[:,1]).reshape(G_.XX.shape)).astype('u1'),cv2.DIST_L2,5)<.6).astype('u1');wet[(G_.XX<-46)]=1
+hd['wild']={}   # how much the land lies otherwise while a road with a bridge is not built
+for k,(z,H0) in WILD.items():
+    d_=np.round(np.where((np.abs(H0-G_.H)>.005)|(_dk&shapely.contains_xy(z,G_.PT[:,0],G_.PT[:,1]).reshape(G_.XX.shape)),H0-hm_,0)*100).astype(int);jj,ii=np.nonzero(d_);a,b,c,e=ii.min()-1,ii.max()+2,jj.min()-1,jj.max()+2;hd['wild'][k]=[float(G_.gx_[a]),float(G_.gz_[c]),int(b-a),int(e-c),d_[c:e,a:b].ravel().tolist()]
 hd['bin']=dict(h=[hc.shape[1],hc.shape[0],put(hc),hc.nbytes],wet=[wet.shape[1],wet.shape[0],put(wet),wet.nbytes])
 def group(h,key,mat,kind,P,N,F,X,C):
     P=np.asarray(P,float);F=np.asarray(F)[:,::-1];lo=P.min(0);sp=np.maximum(P.max(0)-lo,1e-4);e=dict(h=h,k=key,m=mat,t=kind,n=len(P),i=F.size,lo=lo.round(5).tolist(),sp=sp.round(5).tolist(),P=put(((P-lo)/sp*65535+.5).astype('<u2')),N=put(np.clip(np.asarray(N)*127,-127,127).round().astype('i1')),I=put(F.astype('<u4').ravel()))

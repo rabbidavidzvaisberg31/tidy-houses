@@ -32,7 +32,7 @@ export function slim(id){
    go=(src,e,n,a)=>S.simplifyWithAttributes(src,P,3,A,9,w(e,n,a),null,0,e,['ErrorAbsolute']);
    let ar=0,vo=0;for(let i=0;i<J.length;i+=3){const[a,b,c]=[J[i]*3,J[i+1]*3,J[i+2]*3],u=[0,1,2].map(q=>P[b+q]-P[a+q]),t=[0,1,2].map(q=>P[c+q]-P[a+q]),x=[u[1]*t[2]-u[2]*t[1],u[2]*t[0]-u[0]*t[2],u[0]*t[1]-u[1]*t[0]];ar+=Math.hypot(...x)/2;vo+=(P[a]*x[0]+P[a+1]*x[1]+P[a+2]*x[2])/6}
    const thin=Math.max(4*Math.abs(vo)/Math.max(ar,1e-9),.002);   // wires and rods must stay whole however far away
-   let[J0]=go(J,e0,.12,.03);if(!J0.length)J0=J;let last=J0;L=[[0,J0]];for(const f of[5,16,40]){const e=Math.min(e0*f,thin*.3),[K]=go(J0,e,.25,.035);if(!K.length)break;if(K.length<last.length*.7){L.push([e,K]);last=K}}}
+   let[J0]=go(J,e0,.03,.03);if(!J0.length)J0=J;let last=J0;L=[[0,J0]];for(const f of[5,16,40]){const e=Math.min(e0*f,thin*.3),[K]=go(J0,e,.045,.035);if(!K.length)break;if(K.length<last.length*.7){L.push([e,K]);last=K}}}
   else L=[[0,J]];
   // leaves, petals and seeds cannot be made simpler one by one; from far away fewer and larger ones do the same
   const more=p.m==='leafm'||p.m==='petal'||p.m==='matte'||p.m==='gloss'?thinner(L[0][1],P,k,h.sp,size):null;

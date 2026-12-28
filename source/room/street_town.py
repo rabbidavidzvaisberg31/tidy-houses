@@ -72,6 +72,23 @@ _ga=unary_union(corrA);_ra=unary_union([u['road'] for u in UNITS.values()]);_rg=
 for w in getattr(_cl(_ga).difference(_ga),'geoms',[]):
     if w.area<1e-3 or w.length<8:continue
     k=max(UNITS,key=lambda k:w.buffer(.03).intersection(UNITS[k]['cor']).area);u=UNITS[k];w=w.buffer(.004,join_style=2).difference(unary_union([q['cor'] for j,q in UNITS.items() if j!=k]));u['cor']=u['cor'].union(w);u['road']=u['road'].union(w.intersection(_rg.buffer(.02)))
+WILD={}   # unit -> (where the land lies otherwise as long as this road is not there, the height it has then)
+def wild():
+    from scipy import sparse;from scipy.sparse.linalg import spsolve;from scipy.spatial import cKDTree
+    X,Z=G_.XX,G_.ZZ;pt=np.c_[X.ravel(),Z.ravel()];RL=G_.RL;oth=lambda k:unary_union([u['cor'] for j,u in UNITS.items() if j!=k]+[lotsU,TRL])
+    for d in DECKS:
+        k=d['id'];z=d['g'].buffer(17.).intersection(UNITS[k]['cor'].buffer(11.)).difference(oth(k).buffer(.6));z=max(z.geoms,key=lambda q:q.area) if hasattr(z,'geoms') else z
+        m=shapely.contains_xy(z.buffer(-1.),pt[:,0],pt[:,1]).reshape(X.shape);jj,ii=np.nonzero(m);dr,j=cKDTree(RL[:,:2]).query(np.c_[X[m],Z[m]]);hw=G_.RWD[j];lv=RL[j,2]
+        bed=np.where(dr<hw,lv-.15-.75*(1-(dr/hw)**2),lv+.30*np.clip((dr-hw)/1.2,0,1)-.10*(dr<hw+.4));isb=dr<hw+1.4;n=len(jj);idx=np.full(X.shape,-1);idx[m]=np.arange(n);A=sparse.lil_matrix((n,n));b=np.zeros(n)
+        for q in range(n):
+            if isb[q]:A[q,q]=1;b[q]=bed[q];continue
+            A[q,q]=4
+            for dj,di in((1,0),(-1,0),(0,1),(0,-1)):
+                r=idx[jj[q]+dj,ii[q]+di]
+                if r>=0:A[q,r]=-1
+                else:b[q]+=G_.H[jj[q]+dj,ii[q]+di]
+        H0=G_.H.copy();H0[m]=spsolve(A.tocsr(),b);WILD[k]=(z,H0);print('wild',k,round(z.area),'m2, land differs by up to',np.abs(H0-G_.H).max().round(2))
+wild();WZ=unary_union([z for z,_ in WILD.values()])
 for k,u in UNITS.items():
     cor=u['cor'];road=u['road'];c2=cor.difference(keepout)
     end=(k==ZID);dr=unary_union(openG.get(k,[Polygon()]))
@@ -81,7 +98,7 @@ for k,u in UNITS.items():
     for m,up,g in(('road',.0,road),('curb',.12,curb),('walk',.05,walk),('drive',.03,dr.intersection(cor).difference(road)),('gravel',.02,tr_),('lawn',0.,verge)):
         g=g.intersection(cor).difference(keepout)
         if not g.is_empty and g.area>.02:REG.append(('s'+k,m,up,g))
-    REG.append(('m'+k,'alpine',0.,c2))
+    REG.append(('m'+k,'alpine',0.,c2 if k not in WILD else cor.difference(WILD[k][0]).difference(keepout)))
 corrA=[u['cor'] for u in UNITS.values()];corU=unary_union(corrA);ROADS=unary_union([u['road'] for u in UNITS.values()]).buffer(.012)
 REG=[(h,m,up,g if h[:1]!='s' or m=='road' else g.difference(ROADS)) for h,m,up,g in REG]
 for l in lots:   # the lawn that a house brings its own for, and the rest, which always stays
@@ -96,6 +113,11 @@ beds=unary_union([box(_x-19.6,_z-8.6,_x-5.6,_z-6.4),box(_x+5.6,_z-8.6,_x+19.6,_z
 REG[-3]=('','walk',.05,FORE.difference(corU).difference(beds));REG+=[('','bed',.05,beds),('','walk',.05,BUSG.difference(corU))]
 sand=SANDG.difference(unary_union([taken,trails,SHOWG]));REG.append(('','sand',0.,sand))
 REG.append(('','alpine',0.,WORLD.difference(unary_union([taken,trails,BANK,SANDG,SHOWG]))));REG.append(('','alpine',-.35,decks.difference(BANK)))
+for k,(z,_) in WILD.items():
+    wet=[g_ for g_ in(BANK.difference(RIV),RIV.difference(RIV.buffer(-1.)),RIV.buffer(-1.))]
+    for g_ in wet:REG+=[('s'+k,'gravel',0.,g_.intersection(z)),('m'+k,'gravel',0.,g_.intersection(z))]
+    dry=z.difference(unary_union([BANK,SANDG]));REG+=[('s'+k,'alpine',0.,dry.difference(corU)),('m'+k,'alpine',0.,dry)]
+REG=[(h,m,up,g if h!='' else g.difference(WZ)) for h,m,up,g in REG]
 NOG=unary_union([UNITS[k]['road'].buffer(.25) for k in UNITS]+[UNITS[k]['road'].buffer(3.0).difference(UNITS[k]['road'].buffer(1.45)) for k in UNITS]+[trails,BANK,SANDG,SHOWG,TRL]+[g for L in openG.values() for g in L]+[G_.WORLD if hasattr(G_,'WORLD') else Polygon()])
 # ---------- cells: small ones near people, large ones on the open hills
 near=unary_union([lotsU.buffer(3),corU.buffer(5),TRL.buffer(4),BANK.buffer(5)]);shapely.prepare(near);C6=[];C3=set()
@@ -107,6 +129,21 @@ for j,z in enumerate(iz):
                 for b in range(2):x0,z0=x+4*a,z+4*b;CEL.append([(x0,z0),(x0+4,z0),(x0+4,z0+4),(x0,z0+4)])
         else:
             f=lambda jj,ii:0<=jj<len(iz) and 0<=ii<len(ix) and big[jj,ii];Q_=[(x,z)];Q_+=[(x+4,z)] if f(j-1,i) else [];Q_+=[(x+8,z)];Q_+=[(x+8,z+4)] if f(j,i+1) else [];Q_+=[(x+8,z+8)];Q_+=[(x+4,z+8)] if f(j+1,i) else [];Q_+=[(x,z+8)];Q_+=[(x,z+4)] if f(j,i-1) else [];CEL.append(Q_)
+# steep banks: cells half as wide again, or their upper edge runs in teeth
+_ga=np.hypot(*np.gradient(G_.H,1.,1.));_ti=lambda c:(float(_ga[np.clip(int(round(c[0][1]-G_.gz_[0])),0,len(G_.gz_)-1):,:][:5,np.clip(int(round(c[0][0]-G_.gx_[0])),0,len(G_.gx_)-1):][:,:5].max()))
+STP={(c[0][0],c[0][1]) for c in CEL if len(c)==4 and c[2][0]-c[0][0]<4.1 and near.intersects(Point(c[0][0]+2,c[0][1]+2)) and BANK.buffer(2.5).intersects(box(*c[0],*c[2])) and _ti(c)>.42};C2=[]
+for c in CEL:
+    x,z=c[0];w=c[2][0]-x
+    if (x,z) in STP and len(c)==4:
+        for a in(0,2):
+            for b in(0,2):C2.append([(x+a,z+b),(x+a+2,z+b),(x+a+2,z+b+2),(x+a,z+b+2)])
+        continue
+    if len(c)==4 and w<4.1:
+        q=[];s_=lambda i,j:(x+4*i,z+4*j) in STP
+        for p,m,i,j in(((x,z),(x+2,z),0,-1),((x+4,z),(x+4,z+2),1,0),((x+4,z+4),(x+2,z+4),0,1),((x,z+4),(x,z+2),-1,0)):q+=[p]+([m] if s_(i,j) else [])
+        C2.append(q);continue
+    C2.append(c)
+CEL=C2;print('steep cells',len(STP))
 CG=np.array([Polygon(c) for c in CEL]);CTR=STRtree(CG);print('cells',len(CG))
 yat=lambda x,z:float(np.ravel(Y_(x,z))[0])
 hx=lambda P:Y_(P[:,0],P[:,1])
@@ -121,7 +158,7 @@ def mesh2(g):   # a shape cut along the cells -> triangles in plan
             c=CEL[i]
             if len(c)==4:
                 y=hx(np.array(c));out+=[(c[0],c[1],c[2]),(c[0],c[2],c[3])] if abs(y[0]-y[2])<abs(y[1]-y[3]) else [(c[0],c[1],c[3]),(c[1],c[2],c[3])]
-            else:o=tuple(np.mean([c[0],[c[0][0]+8,c[0][1]+8]],0));out+=[(o,c[k],c[(k+1)%len(c)]) for k in range(len(c))]
+            else:o=tuple(np.mean([np.min(c,0),np.max(c,0)],0));out+=[(o,c[k],c[(k+1)%len(c)]) for k in range(len(c))]
         for q in shapely.intersection(CG[ii[~full]],p):
             for r in(q.geoms if hasattr(q,'geoms') else [q]):
                 if r.geom_type=='Polygon' and r.area>1e-5:out+=[tuple(map(tuple,t.exterior.coords[:3])) for t in cdt(r).geoms]
@@ -134,9 +171,10 @@ def lay(h,m,up,g):
     if g.is_empty:return 0
     T=mesh2(g).reshape(-1,2)
     if not len(T):return 0
-    y_=hx(T)
-    if h[:1]=='s' and any(d['g'].distance(g)<1. for d in DECKS):r_h=G_.road_h(T[:,0],T[:,1]);y_=np.where(np.abs(r_h-y_)>.03,r_h,y_)
+    wd=h[:1]=='m' and h[1:] in WILD;y_=hx(T) if not wd else G_.terr(WILD[h[1:]][1])(T[:,0],T[:,1])
+    if h[:1]=='s' and m not in('gravel','alpine') and any(d['g'].distance(g)<1. for d in DECKS):r_h=G_.road_h(T[:,0],T[:,1]);y_=np.where(np.abs(r_h-y_)>.03,r_h,y_)
     P=np.c_[T[:,0],y_+up,T[:,1]];n=nrm(T);tile=lambda q:''
+    if wd:e_=.5;f_=G_.terr(WILD[h[1:]][1]);n=np.c_[f_(T[:,0]-e_,T[:,1])-f_(T[:,0]+e_,T[:,1]),np.full(len(T),2*e_),f_(T[:,0],T[:,1]-e_)-f_(T[:,0],T[:,1]+e_)];n/=np.linalg.norm(n,axis=1,keepdims=True)
     if h=='':   # the open land in tiles, so that what lies behind you need not be drawn
         c=P.reshape(-1,3,3).mean(1);k=(np.floor((c[:,0]+52)/78).astype(int)*100+np.floor((c[:,2]+330)/75).astype(int))
         for q in np.unique(k):s=np.repeat(k==q,3);put(f't{q}',m,*shared(P[s],n[s]))
@@ -151,6 +189,16 @@ def lay(h,m,up,g):
                     for q in np.unique(kk):s=kk==q;j=np.arange(s.sum())[:,None,None]*4;put(f't{q}',m,Q[s].reshape(-1,3),np.repeat(n3[s],4,0),((F-i[:,None])[s]+j).reshape(-1,3))
                 else:put(h,m,Q.reshape(-1,3),np.repeat(n3,4,0),F.reshape(-1,3))
     return len(T)//3
+def kerbwall(k,u):   # by a bridge the road stands higher than the land beside it: a low wall closes the step
+    if not any(d['g'].distance(u['cor'])<1. for d in DECKS):return
+    g=u['cor'].difference(keepout)
+    for pg in(g.geoms if hasattr(g,'geoms') else [g]):
+        if pg.geom_type!='Polygon' or pg.area<.05:continue
+        r=pg.exterior;c=np.array(shapely.segmentize(r,.5).coords);a,b=c[:-1],c[1:];d=b-a;l=np.hypot(*d.T);ok=l>1e-3;a,b,d=a[ok],b[ok],d[ok]/l[ok][:,None];nn=np.c_[d[:,1],-d[:,0]]*(1 if r.is_ccw else -1)
+        ha,hb=(np.maximum(G_.road_h(q[:,0],q[:,1]),hx(q)) for q in(a,b));o=.06;la,lb=hx(a+nn*o),hx(b+nn*o);s=np.maximum(ha-la,hb-lb)>.03;a,b,nn,ha,hb,la,lb=(q[s] for q in(a,b,nn,ha,hb,la,lb));k_=len(a)
+        if not k_:continue
+        Q=np.stack([np.c_[a[:,0],np.minimum(la,ha)-.3,a[:,1]],np.c_[b[:,0],np.minimum(lb,hb)-.3,b[:,1]],np.c_[b[:,0],hb+.004,b[:,1]],np.c_[a[:,0],ha+.004,a[:,1]]],1).reshape(-1,3);n3=np.repeat(np.c_[nn[:,0],np.zeros(k_),nn[:,1]],4,0);F=(np.arange(k_)[:,None,None]*4+np.array([[0,1,2],[0,2,3]])).reshape(-1,3);cc=np.cross(Q[F[0,1]]-Q[F[0,0]],Q[F[0,2]]-Q[F[0,0]])@n3[0];put('s'+k,'curb',Q,n3,F if cc>0 else F[:,::-1])
+for k,u in UNITS.items():kerbwall(k,u)
 import time;_t=time.time();cnt_={}
 for h,m,up,g in REG:cnt_[(h[:1] or 'land')+' '+m]=cnt_.get((h[:1] or 'land')+' '+m,0)+lay(h,m,up,g)
 print('ground faces',cnt_,round(time.time()-_t),'s')
@@ -183,16 +231,19 @@ def bridge(d):
     def side(m,o,y0,y1,q,z=None):   # an upright face along the bridge, q: which way it looks
         a=P+S_*o;Q=np.stack([np.c_[a[:,0],y0,a[:,1]],np.c_[a[:,0],y1,a[:,1]]],1).reshape(-1,3);i=np.arange(n_-1)*2;F=np.r_[np.c_[i,i+1,i+3],np.c_[i,i+3,i+2]];N=np.repeat(np.c_[S_[:,0]*q,np.zeros(n_),S_[:,1]*q],2,0);c=np.cross(Q[F[0,1]]-Q[F[0,0]],Q[F[0,2]]-Q[F[0,0]])@N[0];F=F if c>0 else F[:,::-1];W_(m,Q,N,F,h)
     band('road',-RW,RW,0);[band('curb',q*RW,q*(RW+.24),.12) for q in(-1,1)];[band('walk',q*(RW+.24),q*6.62,.10) for q in(-1,1)]
-    for q in(-1,1):side('stonec',q*RW,y-.02,y+.12,-q)
+    for q in(-1,1):side('stonec',q*RW,y-.02,y+.12,-q);side('stonec',q*(RW+.24),y+.07,y+.12,q)
+    for e,d_ in((0,-1),(n_-1,1)):   # a stone sill just under the joint, so that no gap shows where the bridge meets a road that bends
+        k_=np.array([-.35,.7])*d_;c=P[e]+np.outer(k_,T[e]);sl=np.gradient(y,L)[e]
+        for m_,q0,q1 in(('curb',-6.8,-RW),('road',-RW,RW),('curb',RW,6.8)):Q=np.array([[*(c[i]+S_[e]*q),0.] for i in(0,1) for q in(q0,q1)]);Q=np.c_[Q[:,0],[y[e]+k_[i]*sl-.035 for i in(0,0,1,1)],Q[:,1]];F=np.array([[0,1,3],[0,3,2]]);cc=np.cross(Q[1]-Q[0],Q[3]-Q[0]);F=F if cc[1]>0 else F[:,::-1];put(h,m_,Q,np.tile([0,1.,0],(4,1)),F)
     t=(L/Ln-.5)*2;a0=.74;crown=y-.42;foot=np.full(n_,wl-1.0);arch=np.where(np.abs(t)<a0,foot+(np.interp(0,t,crown)-foot)*np.sqrt(np.clip(1-(t/a0)**2,0,1))**.75,foot);arch=np.minimum(arch,crown)
     for q in(-1,1):
-        side('stoneb',q*7.08,arch,y+.06,q);side('stoneb',q*6.62,y+.02,y+.86,-q);side('stoneb',q*7.02,y+.06,y+.86,q)
+        o_=P+S_*q*7.12;gr_=np.minimum(np.maximum(arch,np.maximum(hx(o_),wl)+.05),y);side('stoneb',q*7.08,arch,gr_,q);side('stoneb',q*7.08,gr_,y+.06,q);side('stoneb',q*6.62,y+.02,y+.86,-q);side('stoneb',q*7.02,y+.06,y+.86,q)
         a,b=(6.52,7.14);band('stonec',q*a,q*b,.95,soil=False);side('stonec',q*7.14,y+.86,y+.95,q);side('stonec',q*6.52,y+.86,y+.95,-q);side('stonec',q*7.14,y-.12,y+.06,q);band('stonec',q*7.0,q*7.14,.06,soil=False)
         for e in(0,n_-1):   # an end post
             c=P[e]+S_[e]*q*6.84;B('stonec',.62,1.30,.62,(c[0],y[e]+.60,c[1]),ry=float(np.arctan2(T[e,0],T[e,1])),h=h,local=False) if 0 else box_(h,'stonec',.62,1.30,.62,(c[0],y[e]+.60,c[1]),float(np.arctan2(T[e,0],T[e,1])));box_(h,'stoneb',.74,.10,.74,(c[0],y[e]+1.29,c[1]),float(np.arctan2(T[e,0],T[e,1])))
     a_,b_=P-S_*7.08,P+S_*7.08;Q=np.stack([np.c_[a_[:,0],arch,a_[:,1]],np.c_[b_[:,0],arch,b_[:,1]]],1).reshape(-1,3);i=np.arange(n_-1)*2;F=np.r_[np.c_[i,i+1,i+3],np.c_[i,i+3,i+2]];g=np.gradient(arch,L);N=np.repeat(np.c_[T[:,0]*g,-np.ones(n_),T[:,1]*g],2,0);N/=np.linalg.norm(N,axis=1,keepdims=True);c=np.cross(Q[F[0,1]]-Q[F[0,0]],Q[F[0,2]]-Q[F[0,0]]);F=F if c[1]<0 else F[:,::-1];W_('stoneb',Q,N,F,h)
     for i in range(0,n_-1,3):
-        j=min(n_-1,i+3);m=(P[i]+P[j])/2;a=float(np.arctan2(*(P[j]-P[i])));l=float(np.hypot(*(P[j]-P[i])))/2+.02;FLR.append([float(m[0]),float(m[1]),a,-6.6,6.6,-l,l,float(y[i]),float(y[j])])
+        j=min(n_-1,i+3);m=(P[i]+P[j])/2;a=float(np.arctan2(*(P[j]-P[i])));l=float(np.hypot(*(P[j]-P[i])))/2+.02;FLR.append([float(m[0]),float(m[1]),a,-6.6,6.6,-l,l,float(y[i]),float(y[j]),d['id']])
 def box_(h,m,w,hh,d,c,ry=0.):
     k=cur[0];cur[0]=h;B(m,w,hh,d,c,ry=ry);cur[0]=k
 for d in DECKS:bridge(d)

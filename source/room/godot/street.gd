@@ -106,6 +106,7 @@ func _read(bytes, dz: float) -> Dictionary:   # one baked piece of the street; a
 	return {"R": R, "b": bytes, "o": 4 + hl, "dz": dz}
 func _groups(R, at, gl, gr, dz, sk, u0, S, taken, bay = 0, into = null):
 	for g in R.groups:
+		if own != "" and g.h == own and g.k.begins_with("garage."): continue   # indoors the garage has its own walls; two in one place would flicker
 		if bay > 0 and g.h.begins_with("lot"): g.h += str(bay)
 		if taken.has(g.h): continue
 		var n = int(g.n); var a = []; a.resize(Mesh.ARRAY_MAX); var P = PackedVector3Array(); P.resize(n); var N = PackedVector3Array(); N.resize(n); var lo = M._v(g.lo) + Vector3(0, 0, dz); var sz = M._v(g.sp) / 65535.0; var p = o0 + int(g.P); var q = o0 + int(g.N)
