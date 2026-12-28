@@ -1,8 +1,8 @@
 LICENSES.txt 48d57bd9c
 PRIVACY.txt adbf9be45
-build.js f08568c55
+build.js e3ed04ce2
 cab.js cad51bbcf
-catalog.json 52ac9d249
+catalog.json 657390a23
 drape.js ae9eff63e
 engine.js 1d30aa0a9
 engine.wasm 82821da3a
@@ -92,6 +92,8 @@ h_far_montr_Lr.bin a70b53e2e
 h_far_montr_Ls.bin 5589132cb
 h_far_montr_R.bin b4e0f332c
 h_far_montr_Rs.bin a930c11e0
+h_far_neco_L.bin aad9ce886
+h_far_neco_R.bin 5fc08db23
 h_far_neocl_L.bin 6a4c12a94
 h_far_neocl_Ls.bin ef219fd78
 h_far_neocl_R.bin ce240c96b
@@ -246,6 +248,8 @@ h_lot_montr_Lr.bin 918c09e63
 h_lot_montr_Ls.bin b18500f57
 h_lot_montr_R.bin 69d407653
 h_lot_montr_Rs.bin f03333e37
+h_lot_neco_L.bin 62f3c0a59
+h_lot_neco_R.bin 0bd88969f
 h_lot_neocl_L.bin 6de8e5d68
 h_lot_neocl_R.bin ae2feef81
 h_lot_palaf_L.bin fe1a88d84
@@ -323,6 +327,7 @@ h_lot_wald_Rs.bin 04a57f66d
 h_lot_yach_D.bin 31fe3e951
 h_mobil.bin b39b1901b
 h_montr.bin b6f994ce9
+h_neco.bin 19b78261d
 h_neocl.bin 0170580ff
 h_palaf.bin 5e63bf9c8
 h_paris.bin f6012382e
@@ -344,7 +349,7 @@ h_swah.bin 09656af06
 h_tail.bin 15143b858
 h_tent.bin ae3fc1949
 h_tiny.bin 1f7a2b77e
-h_town.bin f0e6d9b5a
+h_town.bin 4ed0819df
 h_treeh.bin 3d393e6ce
 h_tudor.bin 6aa3ae479
 h_van.bin 5bd47fefc
@@ -354,7 +359,7 @@ h_vien.bin 83c44d286
 h_villa.bin 95d1d701c
 h_wald.bin 570e70d45
 h_yach.bin 95d423f4a
-houses.json b88cf0590
+houses.json fde4bb28e
 kinds.js 53c7c5f3e
 made.js 7f4384a03
 mats.json e163d727b
@@ -388,6 +393,7 @@ start_lhouse.json fa0b9949e
 start_lodge.json 8d7fc783f
 start_mobil.json cc3860255
 start_montr.json d119f2a33
+start_neco.json 96a75e006
 start_neocl.json a49bcb64a
 start_palaf.json c3458901d
 start_paris.json fe883062b
@@ -415,13 +421,13 @@ start_vien.json 0771e5efe
 start_villa.json 7a640dd95
 start_wald.json b6e961a94
 start_yach.json b04ba955e
-stories.json 3689e245b
+stories.json e4e9d7e65
 town.js 621b4ae1f
 townmap.js e2d0fcbe3
 towns.txt 0450b9db3
 tutor.js e3230d231
 weather.js f28a99a8e
-yards.json 9dcc82f7e
+yards.json 732b72ea5
 zones.txt 269ce41b3
 items/a_andes.bin 985707163
 items/a_apples.bin f5f1c856c
@@ -3536,6 +3542,7 @@ items/mod_lodge.bin 72bf14fc9
 items/mod_longh.bin d9508a302
 items/mod_mobil.bin caf5ee8b3
 items/mod_montr.bin 63966fc75
+items/mod_neco.bin c01e1a7d8
 items/mod_neocl.bin 6146f6e5d
 items/mod_palaf.bin 8dd96cd02
 items/mod_paris.bin f07940571
@@ -8544,6 +8551,7 @@ thumbs/mod_lodge.jpg 177471153
 thumbs/mod_longh.jpg b5bc47bff
 thumbs/mod_mobil.jpg 335ffe6ed
 thumbs/mod_montr.jpg 4e6eec730
+thumbs/mod_neco.jpg fafbe6c72
 thumbs/mod_neocl.jpg 31d06ada8
 thumbs/mod_palaf.jpg 84cd731bc
 thumbs/mod_paris.jpg ec757db95
@@ -11555,6 +11563,7 @@ shop/lhouse.jpg 9bfae94b1
 shop/lodge.jpg 800e52f3f
 shop/mobil.jpg a5dc5ecb4
 shop/montr.jpg 6bceac30b
+shop/neco.jpg d72cbe0e0
 shop/neocl.jpg 51565f0d4
 shop/palaf.jpg f078c0f4a
 shop/paris.jpg 6aa685d94
