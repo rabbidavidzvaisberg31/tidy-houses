@@ -7,7 +7,7 @@ concurrency: {group: app, cancel-in-progress: false}
 jobs:
   check:   # builds it, opens it on a simulated iPhone and iPad, and keeps pictures on the branch app-check
     runs-on: macos-26
-    timeout-minutes: 60
+    timeout-minutes: 100
     steps:
       - uses: actions/checkout@v4
       - run: brew list xcodegen >/dev/null 2>&1 || brew install -q xcodegen
@@ -25,20 +25,30 @@ jobs:
           rm -f out/build.txt; cd out; git init -q -b app-check; git add -A
           git -c user.name=build -c user.email=build@users.noreply.github.com commit -qm "App check for ${GITHUB_SHA::7}" --allow-empty
           git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" app-check
-  keys:   # no Mac is asked for until the Apple keys are here
-    runs-on: ubuntu-latest
-    outputs: {go: '${{ steps.have.outputs.go }}'}
-    env: {KEY: '${{ secrets.ASC_KEY }}', KEY_ID: '${{ secrets.ASC_KEY_ID }}', ISSUER: '${{ secrets.ASC_ISSUER_ID }}', TEAM: '${{ secrets.APPLE_TEAM_ID }}'}
-    steps:
-      - id: have
+      # Macs are scarce: the one we have sends the app off too, and then does the Mac version
+      - name: Are the Apple keys here
+        id: have
+        env: {KEY: '${{ secrets.ASC_KEY }}', KEY_ID: '${{ secrets.ASC_KEY_ID }}', ISSUER: '${{ secrets.ASC_ISSUER_ID }}', TEAM: '${{ secrets.APPLE_TEAM_ID }}'}
         run: |
           if [ -n "$KEY" ] && [ -n "$KEY_ID" ] && [ -n "$ISSUER" ] && [ -n "$TEAM" ]; then echo go=1 >> "$GITHUB_OUTPUT"; else echo "::warning::Not sent to TestFlight: the Apple secrets are not all here yet"; fi
-  testflight:
-    needs: [check, keys]
-    if: needs.keys.outputs.go == '1'
-    runs-on: macos-26
-    timeout-minutes: 60
-    env: {KEY: '${{ secrets.ASC_KEY }}', KEY_ID: '${{ secrets.ASC_KEY_ID }}', ISSUER: '${{ secrets.ASC_ISSUER_ID }}', TEAM: '${{ secrets.APPLE_TEAM_ID }}'}
-    steps:
-      - uses: actions/checkout@v4
-      - run: ios/tools/testflight.sh "$GITHUB_RUN_NUMBER"
+      - name: Send to TestFlight
+        if: steps.have.outputs.go == '1'
+        env: {KEY: '${{ secrets.ASC_KEY }}', KEY_ID: '${{ secrets.ASC_KEY_ID }}', ISSUER: '${{ secrets.ASC_ISSUER_ID }}', TEAM: '${{ secrets.APPLE_TEAM_ID }}'}
+        run: ios/tools/testflight.sh "$GITHUB_RUN_NUMBER"
+      - name: Mac version, build and open
+        id: mac
+        if: '!cancelled()'
+        continue-on-error: true
+        run: ios/tools/mac.sh check macout
+      - name: Keep the Mac picture
+        if: '!cancelled()'
+        continue-on-error: true
+        run: |
+          mkdir -p macout; cd macout; git init -q -b mac-check; git add -A
+          git -c user.name=build -c user.email=build@users.noreply.github.com commit -qm "Mac check for ${GITHUB_SHA::7}" --allow-empty
+          git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" mac-check
+      - name: Mac version to TestFlight
+        if: "!cancelled() && steps.have.outputs.go == '1' && steps.mac.outcome == 'success'"
+        continue-on-error: true
+        env: {KEY: '${{ secrets.ASC_KEY }}', KEY_ID: '${{ secrets.ASC_KEY_ID }}', ISSUER: '${{ secrets.ASC_ISSUER_ID }}', TEAM: '${{ secrets.APPLE_TEAM_ID }}'}
+        run: ios/tools/mac.sh send "$GITHUB_RUN_NUMBER"

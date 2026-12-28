@@ -1,6 +1,5 @@
 name: Mac app
 on:
-  push: {branches: [main], paths: ['room/**', 'ios/**', '.github/workflows/mac.yml']}
   workflow_dispatch:
 permissions: {contents: write}
 concurrency: {group: mac, cancel-in-progress: false}
