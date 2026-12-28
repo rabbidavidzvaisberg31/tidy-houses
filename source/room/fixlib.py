@@ -2,7 +2,7 @@
 A start file keeps them in 'fx': a list of rounds, each a list of groups {m:[[uid,id,old place,new row]], r:[[uid,id,old place]], a:[new rows]}.
 The page plays each round once per saved home, a group only if the player left all of its pieces where they were (see fixup in index.html)."""
 import json,math,zlib
-C={e['id']:e for e in json.load(open('site/catalog.json'))}
+C=__import__('catl').cat()
 YAW=(0,90,180,-90)
 def house(h):b=zlib.decompress(open(f'site/{h}.bin','rb').read());n=int.from_bytes(b[:4],'little');return json.loads(b[4:4+n])
 class Fix:

@@ -13,6 +13,10 @@ MK=[dict(id=i,n=n,w=w+' custom built-in made to measure wall to wall floor to ce
 ('mk_cl','Made-to-measure closet','wardrobe clothes rod hanging drawers','f',[2.4,2.4,.55],'white',WOODW),
 ('mk_cp','Made-to-measure cupboards','cabinet doors pantry linen','f',[1.8,2.4,.472],'white',WOODW),
 ('mk_fl','Made-to-measure wall shelf','floating ledge','w',[1.2,.04,.24],'oak',WOODW))]
+import re as _re   # the window dressings that web/drape.js builds
+_W=[m.groups() for m in _re.finditer(r"(mk_w\w+):\['([^']+)','(\w+)',\[(\d+),(\d+),(\d+),\d+\]\]",open(__file__.replace('conv.py','web/drape.js')).read())];assert len(_W)==15
+_VT=['#7a2436','#2f5d56','#2f3f6b','#a77a35','#5d3a63','#c79a96','#3b3a3a','#efe6d2'];_CT=['#f6f1e6','#e6d9bd','#a9b99b','#8fa9bd','#c9584a','#e2b23e','#5a6b7c','#d9a9a0'];_BT=['#ffffff','#d9c39a','#8a5a34','#4a2f20','#e9e6df','#6f7a68']
+MK+=[dict(id=i,n='Made-to-measure '+n[0].lower()+n[1:],w='drapes window curtain curtains blinds shade made to measure custom rod open close',k='w',g='Soft things',s=[int(w)/100,int(h)/100,int(d)/100],mm=m,t=dict(velvet=_VT,cotton=_CT,linen=FAB,bamboo=['#ffffff','#d8d2c6','#a89a88','#6f6258','#4a3f38']).get(m,_BT)) for i,n,m,w,h,d in _W]
 C=[ # id, name, words, kind(f floor/surface, w wall, c ceiling), group, maker, tints, scale, turn
 ('sofa','Linen sofa','couch loveseat seat sofa','f','Seating',lambda:K.sofa(),FAB),
 ('sofa2','Loveseat','couch sofa small seat','f','Seating',lambda:K.sofa(1.6,2),FAB),

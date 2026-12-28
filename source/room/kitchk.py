@@ -1,6 +1,6 @@
 """Every stove in every house: is there a hood or a flue over it, at the right height, and does it go all the way up; and do the wall cabinets hang high enough"""
 import json,zlib,sys,math,re
-C={e['id']:e for e in json.load(open('site/catalog.json'))};C2={}
+C=__import__('catl').cat();C2={}
 st=re.compile(r'\b(stove|range|cooktop|cooker|hob|oven|hearth)\b',re.I);ho=re.compile(r'\bhood|exhaust|chimney|flue|stovepipe',re.I)
 def ST(e):return bool(st.search(e['n'])) and not ho.search(e['n']) and not re.search('mitt|glove|toy|thermo|kettle|microwave|shovel|toaster|grill pan|tool|broom|log|kindling',e['n'],re.I)
 if __name__=='__main__':

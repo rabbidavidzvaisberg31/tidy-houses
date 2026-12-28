@@ -91,7 +91,7 @@ Rugs:{
  'Shapes and patterns':['geometric|square|squares|diamond|diamonds|zigzag|zigzags|fan|arcs|circles|rainbow|confetti|collage|rings|waves|shapes|dragon|lines|colored','geometric|trellis|diamond|deco'],
  'Plain and soft':['shag|wool|jute|bordered|plain|braided|woven|jeans|edge','shag|plain|natural']},
 'Soft things':{
- 'Curtains and blinds':['curtain|curtains|blind|blinds|shade|drapes|valance',''],
+ 'Curtains and blinds':['curtain|curtains|blind|blinds|shade|shutters|drapes|valance',''],
  'Pillows':['pillow|pillows|cushion',''],
  'Bed linen':['sheet|sheets|duvet|comforter|quilt|quilts|bedspread|coverlet|pillowcase|bed skirt',''],
  'Blankets and throws':['blanket|throw|afghan',''],

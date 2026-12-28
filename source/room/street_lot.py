@@ -255,7 +255,7 @@ for i_,(mt,P,N,F,C_) in enumerate(d['trim']):
         f_=v_.reshape(-1,3);w_=own_[u_][f_[:,0]]
         for l_ in np.unique(w_):uu,vv=np.unique(f_[w_==l_],return_inverse=True);verts(m_,P[u_][uu],N[u_][uu],vv.reshape(-1,3),lid=None if l_<0 else int(l_))
 for g in d['glass']:pane(np.array(g[1],float),None,'pane',.3+.02*(len(g[1])%3)) if g[0]=='q' else wpane(*[int(g[0]),*map(float,g[1:])])
-_CAT={e['id']:e for e in json.load(open('site/catalog.json'))};_DR=[r for r in json.load(open(f'site/start_{LOT}.json'))['i'] if r[1].startswith('dr')]
+_CAT=__import__('catl').cat();_DR=[r for r in json.load(open(f'site/start_{LOT}.json'))['i'] if r[1].startswith('dr')]
 for w,a,b,lo,hi,z in d['xd']:   # each front door in the kind and color of the one that hangs there
     if b-a>4:garage(d,w,a,b,lo,hi,z);continue
     r_=next((r for r in _DR if r[1].startswith('drcnv') and abs(r[3][0 if w in(0,2) else 2]-(a+b)/2)<.35 and abs(r[3][2 if w in(0,2) else 0]-z)<.45),None)

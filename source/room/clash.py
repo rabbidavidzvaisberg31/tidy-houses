@@ -1,7 +1,7 @@
 """Large pieces standing inside one another: python3 clash.py [house ...]"""
 import json,sys,glob,math
 import numpy as np
-C={e['id']:e for e in json.load(open('site/catalog.json'))}
+C=__import__('catl').cat()
 def box(r):
     e=C[r[1]];w,h,d=e['s'];q=r[5];x,y,z,k=q
     if abs(x)>.05 or abs(z)>.05:return None

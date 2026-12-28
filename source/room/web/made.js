@@ -2,8 +2,9 @@
 // fetched; one that ends in ~h250 is an ordinary piece from the menu stretched to that height, its foot and its top kept as they are.
 const MADE=(()=>{
  const K={mk_bk:{d:[180,240,32],n:'Made-to-measure bookcase',m:'white'},mk_sh:{d:[180,220,36],n:'Made-to-measure open shelves',m:'oak'},mk_pp:{d:[180,220,34],n:'Made-to-measure pipe shelves',m:'walnut'},mk_cb:{d:[190,190,36],n:'Made-to-measure cube wall',m:'white'},mk_cl:{d:[240,240,55],n:'Made-to-measure closet',m:'white'},mk_cp:{d:[180,240,45],n:'Made-to-measure cupboards',m:'white'},mk_fl:{d:[120,4,24],n:'Made-to-measure wall shelf',m:'oak',k:'w'}};
+for(const[i,[n,m,d]]of Object.entries(DRAPE.K))K[i]={d,n,m,k:'w',dr:1};
  const LIM={w:[30,1200],h:[30,900],d:[15,90]},base=id=>String(id).split('~')[0],var_=id=>String(id).split('~')[1];
- const rows=(b,h)=>b==='mk_cb'?Math.max(1,Math.round(h/38)):b==='mk_cl'?2:Math.max(1,Math.round((h-12)/36));
+ const rows=(b,h)=>DRAPE.of(b)?DRAPE.K[b][2][3]:b==='mk_cb'?Math.max(1,Math.round(h/38)):b==='mk_cl'?2:Math.max(1,Math.round((h-12)/36));
  function dims(id){const b=base(id),q=var_(id),k=K[b];const v=q?q.split('x').map(Number):[...k.d];const d={w:v[0],h:v[1],d:v[2],n:v[3]||rows(b,v[1])};return d}
  const name=(b,d)=>`${b}~${d.w}x${d.h}x${d.d}x${d.n}`;
  function build(id){
@@ -29,7 +30,8 @@ const MADE=(()=>{
    ys.forEach((y,i)=>{const h=(i+1<ys.length?ys[i+1]-t:top)-y;box(m,x0,y-t,zb_+.008,x1,y,zf_,[.6,.6,.5,shelfTop(h),.6,.96],2);level(y,h,x0,x1,zb_+.008,zf_)})}
   const split=(x0,x1,mx)=>{const n=Math.max(1,Math.ceil((x1-x0)/mx-.02));return Array.from({length:n+1},(_,i)=>x0+(x1-x0)*i/n)};
   const side=(z)=>(x,y,w,h)=>.62+.34*cl(x/w,0,1);
-  if(b==='mk_bk'||b==='mk_cp'){
+  if(k.dr)Object.assign(M,DRAPE.build(b,W,H,q.n));
+  else if(b==='mk_bk'||b==='mk_cp'){
    const t=.022,pl=Math.min(.085,H*.12),cr=H>.9?.075:.025,x0=-W/2+.012,x1=W/2-.012,xs=split(x0,x1,b==='mk_cp'?.62:.92),top=H-cr;
    for(const x of xs){const a=x===xs[0]?x:x===xs[xs.length-1]?x-t:x-t/2;box(main,a,0,zb,a+t,top,zf-.012,[x===xs[0]?.85:.62,x===xs[xs.length-1]?.85:.62,.4,.6,.6,.96],2)}
    box(main,x0,0,zb+.02,x1,pl,zf-.03,[.6,.6,.3,.5,.5,.72]);box(main,x0,top-t,zb,x1,top,zf-.012,[.7,.7,.45,.6,.6,.95]);
@@ -90,4 +92,4 @@ const MADE=(()=>{
   f([x0,y1,z1],[X,0,0],[0,0,-Z],[0,1,0],[.85,.85,.5,.5]);f([x0,y0,z0],[X,0,0],[0,0,Z],[0,-1,0],[.4,.4,.6,.6]);f([x0,y0,z1],[X,0,0],[0,Y,0],[0,0,1],[.94,.94,.94,.94])}
  const can=c=>c&&c.k==='f'&&(c.g==='Storage'||c.g==='Organizers')&&c.s[1]>=.9&&!c.l&&!c.hs&&!c.pg&&!['firepl','rail','wardr','closet','trcan'].includes(c.id);
  function def(t,id){const b=base(id),q=var_(id),c=t[b];if(!c||!q)return;const s=K[b]?(d=>[d.w/100,d.h/100,d.d/100])(dims(id)):[c.s[0],+q.slice(1)/100,c.s[2]];return{...c,id,s,h:1,zs:undefined}}
- return{K,LIM,base,dims,name,rows,build,stretch,can,def,of:id=>!!K[base(id)]}})();
+ return{K,LIM,base,dims,name,rows,build,stretch,can,def,drape:id=>!!(K[base(id)]||{}).dr,of:id=>!!K[base(id)]}})();

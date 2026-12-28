@@ -77,11 +77,36 @@ def slab(m,p,t=.05):   # the underside and the edges of a roof face; cloth is th
         a,b=C[i],C[(i+1)%k];e=np.cross(b-a,n);l=np.linalg.norm(e)
         if l<1e-6 or cl and cl[2]>0 and max(uv[i][1],uv[(i+1)%k][1])<.001 or on and min(uv[i][1],uv[(i+1)%k][1])>p[6]-.001:continue
         e/=l;e=e if e@(a-c)>0 else -e;f(np.array([a,b,b-n*t,a-n*t]),np.array([[0,1,2],[0,2,3]]),e)
+import moldings as ML
+def skirt(ST,put,g_,cuts,G_):   # the house's own interior trim, with every plain board along the floor turned into the baseboard of its style
+    bx0=vic.bx;last=[None];OU={**OUT,**base.quiet(Hs)};walls=[(r,w,(R[4],R[2],R[5],R[3])[w],1 if w<2 else -1) for r,R in enumerate(RMS) if r not in OU for w in range(4)]
+    def lay(m,mt,r,w,a,b,h):
+        R=RMS[r];lo,hi=(R[2],R[3]) if w in(0,2) else (R[4],R[5]);ML.run(ML.Wall(m,mt,w in(0,2),(R[4],R[2],R[5],R[3])[w],1 if w<2 else -1,Y0[r],bx0),nm,a,b,h,a>lo+.01,b<hi-.01);last[0]=(r,w,round(a,3),round(b,3),h)
+    def put_(r,w,wd,h,d,c,y,o,rr=.003):
+        if nm in ML.S and r not in OU and w<4 and .045<=h<=.22 and d<=.03 and abs(y-h/2)<.004 and abs(o-d/2)<.006 and wd>.02:return lay(G_(r,w),ML.wood(nm,RMS[r][0],getattr(ST,'WOOD','white')),r,w,c-wd/2,c+wd/2,h)
+        if last[0] and last[0][:4]==(r,w,round(c-wd/2,3),round(c+wd/2,3)) and h<.04 and 0<=y-last[0][4]<.03:return   # its cap is part of the profile
+        put(r,w,wd,h,d,c,y,o,rr)
+    def bx_(m,mat,w,h,d,c,ry=0,rx=0,rz=0,**k):
+        if nm in ML.S and rx==0 and rz==0 and d<=.05 and h<=.22 and w>.02:
+            al=abs(ry)<.01;u,v=(c[0],c[2]) if al else (c[2],c[0])
+            for r,W_,b,s in walls:
+                if (W_ in(0,2))!=al or abs(b+s*d/2-v)>.006:continue
+                R=RMS[r];lo,hi=(R[2],R[3]) if al else (R[4],R[5]);y=c[1]-Y0[r]
+                if u-w/2<lo-.01 or u+w/2>hi+.01:continue
+                if h>=.045 and d<=.03 and abs(y-h/2)<.004:return lay(m,mat,r,W_,u-w/2,u+w/2,h)
+                if last[0] and last[0][:4]==(r,W_,round(u-w/2,3),round(u+w/2,3)) and h<.04 and 0<=y-last[0][4]<.03:return
+        bx0(m,mat,w,h,d,c,ry=ry,rx=rx,rz=rz,**k)
+    vic.bx=bx_
+    try:ST.inside(put_,g_,RMS,OU,Y0,HH,cuts)
+    finally:vic.bx=bx0
+    ML.crown(nm,g_,RMS,OU,Y0,HH,H,Hs.get('stairs',[]),vic.mold)
 def trims():
+    WR=lambda r:ML.wood(nm,RMS[r][0],getattr(ST,'WOOD','white')) if r not in OUT else getattr(ST,'WOOD','white')
     G={};g_=lambda k,mt:G.setdefault((*(k if isinstance(k,tuple) else (k,4 if k in OUT else 5)),mt),K.M())
     def put(r,w,wd,h,d,c,y,o,rr=.003):   # c along the wall, o out from it into the room
-        R=RMS[r];y+=Y0[r];g=G.setdefault((r,w,WD),K.M());al=w in(0,2);base=(R[4],R[2],R[5],R[3])[w];s=1 if w<2 else -1
+        WD=WR(r);R=RMS[r];y+=Y0[r];g=G.setdefault((r,w,WD),K.M());al=w in(0,2);base=(R[4],R[2],R[5],R[3])[w];s=1 if w<2 else -1
         (vic.bx if VIC else K.B)(g,WD,wd,h,d,(c,y,base+s*o) if al else (base+s*o,y,c),r=rr,seg=.35,ry=0 if al else pi/2)
+    wall=lambda r,w:ML.Wall(G.setdefault((r,w,WR(r)),K.M()),WR(r),w in(0,2),(RMS[r][4],RMS[r][2],RMS[r][5],RMS[r][3])[w],1 if w<2 else -1,Y0[r],vic.bx)
     dp=.134;hem=Hs.get('hem');cs=.060 if hem else .105 if VIC else .075;cth=.007 if hem else .026 if VIC else .018;cuts={}   # hem: openings in cloth, bound with a flat seam
     for r,w,a0,a1,y0,y1,n in Hs['win']:
         W=a1-a0;c=(a0+a1)/2;e=.012;P=lambda wd,h,d,a,y,o:put(r,w,wd,h,d,a,y,o)
@@ -101,9 +126,12 @@ def trims():
                 pw=min((d['q']-d['p'])/2,W/n)*.96;m=a+s*pw/2
                 for t in(-1,1):P(.04,y1-y0-.06,.03,m+t*(pw/2-.02),(y0+y1)/2,-dp+.075)
                 for y in(y0+.05,y1-.07):P(pw,.04,.03,m,y,-dp+.075)
-        for s,a in((-1,a0),(1,a1)):P(cs,y1-y0+cs,cth,a+s*cs/2,(y0+y1+cs)/2,cth/2)
-        P(W+2*cs,cs,cth+.002,c,y1+cs/2,cth/2+.001)
-        if FANCY and y1-y0>.5:
+        fine=nm in ML.S and not hem and r not in OUT
+        if fine:ML.casing(wall(r,w),nm,a0,a1,y0,y1,cs,FANCY and y1-y0>.5,y0<.1);FANCY and y1-y0>.5 and Hs.get('midrail',True) and P(W,.04,.045,c,(y0+y1)/2,-dp+.05)
+        else:
+            for s,a in((-1,a0),(1,a1)):P(cs,y1-y0+cs,cth,a+s*cs/2,(y0+y1+cs)/2,cth/2)
+            P(W+2*cs,cs,cth+.002,c,y1+cs/2,cth/2+.001)
+        if FANCY and y1-y0>.5 and not fine:
             P(W+2*cs+.06,.03,.055,c,y1+cs+.012,.026);Hs.get('midrail',True) and P(W,.04,.045,c,(y0+y1)/2,-dp+.05)
             for a in(a0-cs/2,a1+cs/2):P(cs+.018,cs+.018,cth+.014,a,y1+cs/2,cth/2+.006);P(.055,.055,.012,a,y1+cs/2,cth+.016)
         if y0<.1:cuts.setdefault((r,w),[]).append((a0-cs,a1+cs))
@@ -113,8 +141,12 @@ def trims():
             # outside, everything stands 4 mm behind the house's own door trim; inside, the two linings meet without overlapping: nothing in the same plane
             k_=.004 if r in OUT else 0;D_={**d,'p':d['p']-k_,'q':d['q']+k_,'h':d['h']+k_};d=D_;dl=hg+.004 if r==d['a'] or k_ else hg-.0035;W=d['q']-d['p'];c=(d['p']+d['q'])/2;e=.012;put(r,w,W+2*e,2*e,dl,c,d['h']+e,-dl/2+.002*(dl>hg))
             cth_=cth-.002 if k_ else cth
-            for s,a in((-1,d['p']),(1,d['q'])):put(r,w,2*e,d['h'],dl,a+s*e,d['h']/2,-dl/2+.002*(dl>hg));put(r,w,cs,d['h']+cs,cth_,a+s*cs/2,(d['h']+cs)/2,cth_/2);FANCY and (put(r,w,cs+.016,.24,cth_+.012,a+s*cs/2,.12,cth_/2+.006),put(r,w,cs+.018,cs+.018,cth_+.014,a+s*cs/2,d['h']+cs/2,cth_/2+.007),put(r,w,.055,.055,.012,a+s*cs/2,d['h']+cs/2,cth_+.018))
-            put(r,w,W+2*cs,cs,cth_+.002,c,d['h']+cs/2,cth_/2+.001);FANCY and put(r,w,W+2*cs+.05,.03,.055,c,d['h']+cs+.012,.026);cuts.setdefault((r,w),[]).append((d['p']-cs,d['q']+cs))
+            for s,a in((-1,d['p']),(1,d['q'])):put(r,w,2*e,d['h'],dl,a+s*e,d['h']/2,-dl/2+.002*(dl>hg))
+            if nm in ML.S and not hem and r not in OUT:ML.casing(wall(r,w),nm,d['p'],d['q'],0,d['h'],cs,FANCY)
+            else:
+                for s,a in((-1,d['p']),(1,d['q'])):put(r,w,cs,d['h']+cs,cth_,a+s*cs/2,(d['h']+cs)/2,cth_/2);FANCY and (put(r,w,cs+.016,.24,cth_+.012,a+s*cs/2,.12,cth_/2+.006),put(r,w,cs+.018,cs+.018,cth_+.014,a+s*cs/2,d['h']+cs/2,cth_/2+.007),put(r,w,.055,.055,.012,a+s*cs/2,d['h']+cs/2,cth_+.018))
+                put(r,w,W+2*cs,cs,cth_+.002,c,d['h']+cs/2,cth_/2+.001);FANCY and put(r,w,W+2*cs+.05,.03,.055,c,d['h']+cs+.012,.026)
+            cuts.setdefault((r,w),[]).append((d['p']-cs,d['q']+cs))
     for d in OVR:
         W=d['q']-d['p'];c=(d['p']+d['q'])/2;e=.012;h=d['hi']-d['lo'];m=(d['lo']+d['hi'])/2
         for r,w in((d['a'],d['wa']),(d['b'],d['wb'])):
@@ -134,7 +166,7 @@ def trims():
                 put(r,w,W+.26,.12,.03,c,y1+.06,.014)
                 if y0>.1:put(r,w,W+.26,.05,.07,c,y0-.025,.035)
     if VIC:
-        ST.outside(lambda r,mt:g_(r if isinstance(r,tuple) else (r,27 if r==EXT else 5),mt),XW,XD,GLASS);[slab(g_((EXT,27),'ext'),p) for p in PL if p[1]==22 and p[5]>.05];ST.inside(put,g_,RMS,{**OUT,**base.quiet(Hs)},Y0,HH,cuts);base.draw(Hs,g_,Y0,HH)
+        ST.outside(lambda r,mt:g_(r if isinstance(r,tuple) else (r,27 if r==EXT else 5),mt),XW,XD,GLASS);[slab(g_((EXT,27),'ext'),p) for p in PL if p[1]==22 and p[5]>.05];G_=lambda r,w:G.setdefault((r,w,WR(r)),K.M());skirt(ST,put,g_,cuts,G_);base.draw(Hs,g_,Y0,HH)
         for x0,x1,za,zb,yb,mt,*sd in STEPR.get(nm,()):   # a rail on both sides of every flight outside that climbs more than half a metre: from, to, top edge, foot, how far down
             m=g_((EXT,27),mt);e=np.sign(zb-za);za+=e*.06;zb-=e*.10;L=abs(zb-za);n=max(1,round(L/.125))
             for x in[x0+.05,x1-.05] if not sd else [(x0+.05,x1-.05)[k] for k in sd[0]]:
@@ -161,7 +193,7 @@ def trims():
         for w in range(4):
             lo,hi=(R[2],R[3]) if w in(0,2) else (R[4],R[5]);x=lo
             for p,q in sorted(cuts.get((r,w),[]))+[(hi,hi)]:
-                if p-x>.02:put(r,w,p-x,b,t,(x+p)/2,b/2,t/2)
+                if p-x>.02:ML.run(wall(r,w),nm,x,p,b,x>lo+.01,p<hi-.01) if nm in ML.S else put(r,w,p-x,b,t,(x+p)/2,b/2,t/2)
                 x=q
     for r,a,b_,c,d in Hs['sky']:
         g=G.setdefault((r,4,'white'),K.M());h=.3;e=.012

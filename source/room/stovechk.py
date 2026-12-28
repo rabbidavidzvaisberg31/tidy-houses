@@ -1,7 +1,7 @@
 """What is over and beside every stove: windows, cabinets, shelves on its wall"""
 import json,zlib,sys,math,re
 from kitchk import ST
-C={e['id']:e for e in json.load(open('site/catalog.json'))}
+C=__import__('catl').cat()
 def load(h):
     b=zlib.decompress(open(f'site/{h}.bin','rb').read());n=int.from_bytes(b[:4],'little');return json.loads(b[4:4+n]),json.load(open(f'site/start_{h}.json'))
 def stoves(h):

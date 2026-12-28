@@ -1,6 +1,6 @@
 """Gives each house's starting rooms the furniture of its own architecture: run after start_*.py"""
 import json,math
-C={c['id']:c for c in json.load(open('site/catalog.json'))}
+C=__import__('catl').cat()
 SW=dict(
 vic={2:'vsett',3:'gchr',4:'gchr',5:'marbt',18:'gasol',25:'fstoo',64:'libta',70:'fstoo',100:'pedta',**{i:'balch' for i in range(101,107)},118:'gasol',184:'frtab',188:'gchr',191:'vbedd',192:'vnigh',193:'vnigh',195:'frtab',206:'faint',249:'vnigh'},
 craft={13:'settl',16:'morrs',17:'morrr',21:'misfl',22:'misc4',**{i:'misdc' for i in range(29,35)},42:'missb',46:'misc4',71:'mispn',81:'misbd',82:'misnt',83:'misnt',84:'mistl',87:'misdr',91:'mispn',176:'morrs',196:'misnt',197:'mistl',201:'misdc'},

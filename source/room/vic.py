@@ -26,7 +26,7 @@ _BP=np.array([_V[i] for q,_ in _Q for i in q]);_BN=np.array([n for q,n in _Q for
 def bx(m,mat,w,h,d,c,ry=0,rx=0,rz=0,**k):   # a plain box, light enough for hundreds of them
     b=K.M().add(mat,_BP*[w,h,d],_BF,np.zeros((24,2)),N=_BN);m.merge(b,c,ry=ry,rx=rx,rz=rz)
 CROWN=[(0,-.16),(.013,-.16),(.017,-.135),(.045,-.098),(.080,-.052),(.098,-.036),(.112,-.036),(.112,0)]
-BASE=[(0,.215),(.007,.213),(.013,.198),(.013,.178),(.019,.170),(.019,0)]
+BASE=[(0,.215),(.007,.213),(.010,.206),(.018,.197),(.018,.187),(.013,.180),(.013,.168),(.019,.161),(.019,.020),(.026,.017),(.031,.009),(.032,0)]
 def mold(m,mat,prof,c0,c1,pt,mit0=1,mit1=1):   # a moulding run along a wall, mitred into the corners
     P=[];F=[]
     for i in range(len(prof)-1):

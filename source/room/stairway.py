@@ -1,6 +1,6 @@
 """Is the way on and off every flight of stairs free? python3 stairway.py [house...]  -- wants .8 m of floor and no furniture in it at both ends"""
 import sys,json,importlib,glob,os
-cat={e['id']:e for e in json.load(open('site/catalog.json'))};bad=0
+cat=__import__('catl').cat();bad=0
 H=sys.argv[1:] or [os.path.basename(f)[6:-5] for f in sorted(glob.glob('site/start_*.json'))]
 for h in H:
     if h=='beach' or not os.path.exists(h+'.py'):continue
