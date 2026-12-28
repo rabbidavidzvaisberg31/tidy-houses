@@ -14,7 +14,7 @@ ids={e['id'] for e in json.load(open('site/catalog.json'))}
 for d in('items','thumbs'):
     for f in os.listdir('site/'+d):
         stem,x=os.path.splitext(f);t=f'{sys.argv[1]}/room/{d}/{f}'   # leftovers of pieces no longer in the menu stay behind
-        if (stem in ids or (d=='items' and x=='.jpg')) and not(os.path.exists(t) and filecmp.cmp('site/'+d+'/'+f,t,False)):shutil.copy2('site/'+d+'/'+f,t)
+        if x!='.bin' and (stem in ids or (d=='items' and x=='.jpg')) and not(os.path.exists(t) and filecmp.cmp('site/'+d+'/'+f,t,False)):shutil.copy2('site/'+d+'/'+f,t)
 # what the game no longer uses goes away; the last two builds stay a while for pages already open
 keep=ids|{f[:-4] for f in os.listdir('site/items') if f.endswith('.jpg')}
 for d in('items','thumbs'):
@@ -23,8 +23,9 @@ for d in('items','thumbs'):
 for f in os.listdir(f'{sys.argv[1]}/room/mats'):
     if not os.path.exists('site/mats/'+f):os.remove(f'{sys.argv[1]}/room/mats/'+f);print('gone mats',f)
 PY
+python3 pack.py $R/room
 cd $R/room; for f in $(ls -t game-*.pck | grep -v "^$P\$" | tail -n +3); do rm -- "$f"; echo gone $f; done; rm -f -- h_room.bin room.bin game.pck; cd $A
-cp *.py *.sh house.js play.js tests2.js phone.js phone2.js zoom.js serve.js thumbs.js tour.js reach.js wx.js thwalk.js lots.js priv.js own.js opent.js ab.js apple.js slimhouse.mjs views.json storeshots.js nav.js filt.js menus.js tutshots.js tuttest.js peek.js peektest.js strt.js porch.js people.js eye.js yd.js lt.js lamps.js hd.js desk.js ease.js fast.js rooms.js nbr2.js gar.js gar.sh sea.js all.js all2.js icon.js cred.js plantt.js players.sh lost.js perf.js prof.js sd.js look.js lotpick.js rugtint.js shopflow.js show.js shopshot.js pair.py slim.mjs slimhouse.mjs $R/source/room/ ; rm -f $R/source/room/edit?.py $R/source/room/e?.py $R/source/room/e1h.py $R/source/room/e1?.py
+cp *.py *.sh house.js play.js tests2.js phone.js phone2.js zoom.js serve.js thumbs.js tour.js reach.js wx.js thwalk.js lots.js priv.js own.js opent.js ab.js apple.js slimhouse.mjs views.json storeshots.js nav.js filt.js menus.js tutshots.js tuttest.js peek.js peektest.js strt.js porch.js people.js eye.js yd.js lt.js lamps.js hd.js desk.js ease.js fast.js rooms.js nbr2.js gar.js gar.sh sea.js all.js all2.js icon.js cred.js plantt.js players.sh lost.js perf.js prof.js sd.js look.js lotpick.js rugtint.js shopflow.js show.js shopshot.js pair.py slim.mjs slimhouse.mjs $R/source/room/ ; mkdir -p $R/source/room/tools; cp tools/pk.c $R/source/room/tools/; rm -f $R/source/room/edit?.py $R/source/room/e?.py $R/source/room/e1h.py $R/source/room/e1?.py
 mkdir -p $R/source/room/godot $R/source/room/web; cp godot/*.gd godot/*.gdshader godot/*.gdshaderinc godot/project.godot godot/*.tscn godot/*.cfg $R/source/room/godot/ 2>/dev/null || true; cp -r web/* $R/source/room/web/
 echo $P
 for f in $(grep -oE '(src|href)="[a-z0-9_./-]+\.(js|html|txt|css)' site/index.html | sed 's/.*="//' | sort -u); do test -f $R/room/$f || { echo "MISSING $f"; exit 1; }; done

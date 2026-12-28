@@ -210,7 +210,18 @@ async function dec(u){const b=await(await get(u)).blob();let im;try{im=await cre
 function px(im,w=im.width,h=im.height){if(cv.width!==w||cv.height!==h){cv.width=w;cv.height=h}cx.drawImage(im,0,0,w,h);return cx.getImageData(0,0,w,h)}
 const early=new Map(),soon=(...L)=>{for(const u of L)if(!early.has(u)){const q=fetch(u+'?v=4a1dc417');q.catch(()=>{});early.set(u,q)}};   // what is sure to be needed is asked for at once, while the engine is still coming
 async function get(u){for(let i=0;;i++){try{const q=early.get(u);early.delete(u);const r=await(q||fetch(u+'?v=4a1dc417'));if(!r.ok)throw Error(u+' '+r.status);return r}catch(e){if(i>2)throw e;await new Promise(r=>setTimeout(r,500*(i+1)))}}}
-async function inflate(u){const r=await get(u);return new Uint8Array(await new Response(r.body.pipeThrough(new DecompressionStream('deflate'))).arrayBuffer())}
+const PKF=[[0,0],[2,0],[4,0],[2,1],[2,2],[2,3],[2,4],[2,6],[2,8],[4,1],[4,2],[4,3],[4,4],[4,6],[1,1],[1,3],[1,4],[2,7],[2,9],[2,18],[4,8],[4,9],[3,1],[3,3],[3,6],[3,2],[3,4]];   // the same list as in tools/pk.c
+function unpk(a){   // packed files keep differences between numbers instead of the numbers: put them back
+ if(a[0]!==255||a[1]!==80||a[2]!==75)return a;const v=new DataView(a.buffer,a.byteOffset),N=v.getUint32(4,true),BL=v.getUint32(8,true),nb=Math.ceil(N/BL),o=new Uint8Array(N),H=new Uint16Array(o.buffer,0,N>>1),W=new Uint32Array(o.buffer,0,N>>2);
+ for(let k=0,q=12+nb;k<nb;k++,q+=BL){const at=k*BL,n=Math.min(BL,N-at),[w,s]=PKF[a[12+k]];
+  if(!w){o.set(a.subarray(q,q+n),at);continue}
+  if(w===1){for(let i=0;i<n;i++){const p=at+i;o[p]=a[q+i]+(p>=s?o[p-s]:0)}continue}
+  if(w===4){const m=n>>2,q1=q+m,q2=q1+m,q3=q2+m,b=at>>2;for(let i=0;i<m;i++){let d=a[q+i]|a[q1+i]<<8|a[q2+i]<<16|a[q3+i]<<24;if(s){d=(d>>>1)^-(d&1);if(b+i>=s)d+=W[b+i-s]}W[b+i]=d}}
+  else{const m=n>>1,q1=q+m,b=at>>1;if(w===3)for(let i=0;i<m;i++){const d=a[q+i]|a[q1+i]<<8;H[b+i]=((d>>1)^-(d&1))+(b+i>=s?H[b+i-s]>>4:0)<<4}
+   else for(let i=0;i<m;i++){let d=a[q+i]|a[q1+i]<<8;if(s){d=(d>>1)^-(d&1);if(b+i>=s)d+=H[b+i-s]}H[b+i]=d}}
+  const t=n%(w===4?4:2);for(let i=n-t;i<n;i++)o[at+i]=a[q+i]}
+ return o}
+async function inflate(u){const r=await get(u);return unpk(new Uint8Array(await new Response(r.body.pipeThrough(new DecompressionStream('deflate'))).arrayBuffer()))}
 const PHONE=Math.min(screen.width,screen.height)<500;   // a small screen never shows the finest grain: a quarter of the memory
 let laneGo;let lane=new Promise(r=>laneGo=r);const inLane=f=>lane=lane.then(f,f);
 function tex(n,own){if(!has.has(n)){const p=own?'items/':PQ==='h'&&HDS.has(n)?'hd/':'mats/',flat=!own&&(/^pic_|^sky/.test(n)),got=Promise.all([dec(p+n+(n.startsWith('sky')?'.jpg':'_d.jpg')),flat?0:dec(p+n+'_n.jpg'),own?dec(p+n+'_g.jpg'):0]);got.catch(()=>{});has.set(n,inLane(async()=>{const[a,b,c]=await got;
