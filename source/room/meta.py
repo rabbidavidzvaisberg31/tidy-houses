@@ -73,7 +73,7 @@ def seat_(e):   # what a walker can do with it: 1 sit facing its front, 2 lie do
     return 0
 ST['Park']='picnic obench birdb bfeed lantp dmat'
 ST['Community garden']='raisedb plntb plntb2 potcl barro wcan rakel raked shovl hosrl beehv coop greeh pherb mherb'
-ST['Camping']='ct_camp lantn cooler th_tnt th_cfr th_mug kayak canoe picnic th_fen lo_cht pmat fsto'
+ST['Camping']='ct_camp lantn cooler th_tnt th_cfr th_mug kayak canoe picnic th_fen lo_cht pmat fsto tn_bed tn_lan tn_lit tn_lic tn_skn tn_bun drcnv drcnvw drcnvq drlin drlinw drlinq'
 ST['Underground']='platf cofm sofac egg arc drblst rn_bed rn_sc1 lb_crv lb_lad mushl kdraw2 kbase2 island closet hottub gym_sna pscreen projc solr4 wheat1 fridge'
 ST['Panel apartment']='tu_chs pl_acc no_ktb no_acc ct_sink ct_drw vn_bul ch_sld lo_ski prubber turnt globew sv_can wardr'
 ST['Mobile home']='sv_sof sv_tv sv_rng sv_frg sv_snk sv_lwn sv_mac sv_owl sv_clk sv_tel sv_crt gnome picnic'

@@ -69,24 +69,25 @@ for r,w,a,b,z in Hs.get('skin',[]):PL.append((r,w,(a,H,z),(1,0,0),(0,-1,0),b-a,H
 if VIC:   # windows and doors as the outside walls see them: side, from, to, bottom, top, where
     AT=lambda r,w:(RMS[r][4]-.14,RMS[r][2]-.14,RMS[r][5]+.14,RMS[r][3]+.14)[w];XW=[(w,a,b,Y0[r]+s_,Y0[r]+t,AT(r,w)) for r,w,a,b,s_,t,n in Hs['win'] if r not in RND];XD=[(d['wa'],d['p'],d['q'],Y0[d['a']],Y0[d['a']]+d['h'],AT(d['a'],d['wa'])) for d in doors if d['b'] in OUT and not(d['way'] and d['a'] in OUT)];ST.planes(PL,XW,XD,*((ringw.Tower(PL,Hs,SIDE,doors,Y0,EXT),) if RND else ()))
 GLASS=[]
-def slab(m,p,t=.05):   # the underside and the edges of a roof face
+def slab(m,p,t=.05):   # the underside and the edges of a roof face; cloth is thin, and its strips run on into each other
+    cl=p[12] if len(p)>12 else None;t=.016 if cl else t;on=cl and any(len(q)>12 and q[12] and q[12][2]>0 and np.linalg.norm(np.array(p[2])+np.array(p[4])*p[6]-np.array(q[2]))<.02 for q in PL)   # another strip follows below
     o,u,v,n=(np.array(p[i],float) for i in(2,3,4,7));uv=p[10] if len(p)>10 and p[10] else [(0,0),(p[5],0),(p[5],p[6]),(0,p[6])];C=np.array([o+u*a+v*b for a,b in uv]);D=C-n*t;k=len(C)
     F=np.array([[0,i,i+1] for i in range(1,k-1)]);f=lambda P,F,nn:m.add('ext',P,F if np.cross(P[F[0][1]]-P[F[0][0]],P[F[0][2]]-P[F[0][0]])@nn>0 else F[:,::-1],np.zeros((len(P),2)),N=np.tile(nn,(len(P),1)));f(D,F,-n);c=C.mean(0)
     for i in range(k):
         a,b=C[i],C[(i+1)%k];e=np.cross(b-a,n);l=np.linalg.norm(e)
-        if l<1e-6:continue
+        if l<1e-6 or cl and cl[2]>0 and max(uv[i][1],uv[(i+1)%k][1])<.001 or on and min(uv[i][1],uv[(i+1)%k][1])>p[6]-.001:continue
         e/=l;e=e if e@(a-c)>0 else -e;f(np.array([a,b,b-n*t,a-n*t]),np.array([[0,1,2],[0,2,3]]),e)
 def trims():
     G={};g_=lambda k,mt:G.setdefault((*(k if isinstance(k,tuple) else (k,4 if k in OUT else 5)),mt),K.M())
     def put(r,w,wd,h,d,c,y,o,rr=.003):   # c along the wall, o out from it into the room
         R=RMS[r];y+=Y0[r];g=G.setdefault((r,w,WD),K.M());al=w in(0,2);base=(R[4],R[2],R[5],R[3])[w];s=1 if w<2 else -1
         (vic.bx if VIC else K.B)(g,WD,wd,h,d,(c,y,base+s*o) if al else (base+s*o,y,c),r=rr,seg=.35,ry=0 if al else pi/2)
-    dp=.134;cs=.105 if VIC else .075;cth=.026 if VIC else .018;cuts={}
+    dp=.134;hem=Hs.get('hem');cs=.060 if hem else .105 if VIC else .075;cth=.007 if hem else .026 if VIC else .018;cuts={}   # hem: openings in cloth, bound with a flat seam
     for r,w,a0,a1,y0,y1,n in Hs['win']:
         W=a1-a0;c=(a0+a1)/2;e=.012;P=lambda wd,h,d,a,y,o:put(r,w,wd,h,d,a,y,o)
         P(W+2*e,e*2,dp,c,y1+e,-dp/2-.002)   # a hair behind the wall's face
         for s,a in((-1,a0),(1,a1)):P(e*2,y1-y0,dp,a+s*e,(y0+y1)/2,-dp/2-.002)
-        P(W+(.12 if y0>.1 else 0),.034,dp+(.06 if y0>.1 else 0),c,y0-.017+(0 if y0>.1 else .006),-dp/2+(.03 if y0>.1 else 0));f=.045
+        sl_=y0>.1 and not hem;P(W+(.12 if sl_ else 0),.034,dp+(.06 if sl_ else 0),c,y0-.017+(0 if y0>.1 else .006),-dp/2+(.03 if sl_ else 0));hem and P(W+2*cs,cs,cth+.002,c,y0-cs/2,cth/2+.001);f=.045
         ways=[d for d in doors if d['way'] and (d['a'],d['wa'])==(r,w)]
         for i in range(n+1):
             x=a0+W*i/n
@@ -218,7 +219,7 @@ def quads(p):
         return P,F
     if len(p)>10 and p[10]:   # a gable or a hip: any shape, no openings
         o,u,v=map(np.array,p[2:5]);P=np.array([o+u*a+v*b for a,b in p[10]]);F=np.array([[0,i,i+1] for i in range(1,len(P)-1)]);N=np.cross(P[1]-P[0],P[2]-P[0]);return P,(F[:,::-1] if N@np.array(p[7])<0 else F)
-    r,w,o,u,v,sw,sh,nn,al,hs=p;o,u,v=map(np.array,(o,u,v));e=.03 if w<6 and r not in OUT else 0;fix=lambda a,s:-e if a<.01 else s+e if a>s-.01 else a
+    r,w,o,u,v,sw,sh,nn,al,hs=p[:10];o,u,v=map(np.array,(o,u,v));e=.03 if w<6 and r not in OUT else 0;fix=lambda a,s:-e if a<.01 else s+e if a>s-.01 else a
     hs=[(fix(a,sw),fix(b,sw),fix(c,sh),fix(d,sh)) for a,b,c,d in hs];us=sorted({-e,sw+e,*[h[0] for h in hs],*[h[1] for h in hs]});vs=sorted({-e,sh+e,*[h[2] for h in hs],*[h[3] for h in hs]});P=[]
     for i in range(len(us)-1):
         for j in range(len(vs)-1):
@@ -264,7 +265,7 @@ if '--ext' in sys.argv:   # hand the outside of the house to street.py: faces, t
     key=lambda r,w:f'ext.{w-20}' if w>=20 else 'ext.0' if w<4 and VIC else f'{RMS[r][0]}.{w}'
     RG={}
     if not VIC and OUT:outside(RG)
-    pickle.dump(dict(planes=[(key(p[0],p[1]),*quads(p),p[2],p[3],p[4],p[5],p[6],p[7],p[11] if len(p)>11 else None) for p in PL if p[1]>=20 or p[0] in OUT],trim=[(mt,t['P'],t['N'],t['F'],t['C'] if mt=='stain' else None) for (r,w,mt),t in T.items() if w==27 or r in OUT],lf=[t.get('lf') for (r,w,mt),t in T.items() if w==27 or r in OUT],leaf=LV,rail=[(mt,*[t[k] for k in 'PNF']) for (r,w,mt),t in ((k,v.parts()[0]) for k,v in RG.items() if v.p and k[1]!=8)],glass=GLASS,xd=XD if VIC else [],xw=XW if VIC else [],path=Hs.get('path'),drive=Hs.get('drive'),gy=Hs.get('gy',-.45),rooms=[(*R[:6],Y0[i],HH[i],i in OUT) for i,R in enumerate(RMS)],win=Hs['win'],doors=doors),open(f'/tmp/claude-0/s/865137171667/scratchpad/ext_{nm}.pkl','wb'));sys.exit()
+    pickle.dump(dict(planes=[(key(p[0],p[1]),*quads(p),p[2],p[3],p[4],p[5],p[6],p[7],p[11] if len(p)>11 else None,p[12] if len(p)>12 else None) for p in PL if p[1]>=20 or p[0] in OUT],trim=[(mt,t['P'],t['N'],t['F'],t['C'] if mt=='stain' else None) for (r,w,mt),t in T.items() if w==27 or r in OUT],lf=[t.get('lf') for (r,w,mt),t in T.items() if w==27 or r in OUT],leaf=LV,rail=[(mt,*[t[k] for k in 'PNF']) for (r,w,mt),t in ((k,v.parts()[0]) for k,v in RG.items() if v.p and k[1]!=8)],glass=GLASS,xd=XD if VIC else [],xw=XW if VIC else [],path=Hs.get('path'),drive=Hs.get('drive'),gy=Hs.get('gy',-.45),rooms=[(*R[:6],Y0[i],HH[i],i in OUT) for i,R in enumerate(RMS)],win=Hs['win'],doors=doors),open(f'/tmp/claude-0/s/865137171667/scratchpad/ext_{nm}.pkl','wb'));sys.exit()
 S=rs.EmbreeScene();TriangleMesh(S,P[F].astype('f4'));A_=lambda i:np.array([p[i] for p in PL],float);PO,PU,PV,PW,PH=A_(2),A_(3),A_(4),A_(5),A_(6)
 shape=lambda p:(max(2,int(round(p[6]/TX))),max(2,int(round(p[5]/TX))));SH=np.array([shape(p) for p in PL]);OF=np.concatenate([[0],np.cumsum(SH[:,0]*SH[:,1])]);RAD=None;TRIM=np.tile([1.2,1.15,1.05],(NR,1))
 CRV={i:p[11] for i,p in enumerate(PL) if len(p)>11 and p[11]}
@@ -336,6 +337,7 @@ if __name__=='__main__':
         return P.astype('<f4').tobytes()+N.astype('<f4').tobytes()+F[:,::-1].astype('<u4').tobytes()
     for p,e in zip(PL,E):
         a,f=quads(p);N_=np.tile(np.array(p[7],float),(len(a),1));cv={}
+        if len(p)>12:f_=np.clip((a-np.array(p[2]))@np.array(p[4])/p[6],0,1)[:,None];N_=np.array(p[12][0])*(1-f_)+np.array(p[12][1])*f_;N_/=np.linalg.norm(N_,axis=1,keepdims=True)
         if len(p)>11 and p[11]:N_,l_=ringw.along(a,f,*p[11]);N_[:,1]=l_;cv=dict(crv=[round(v,5) for v in p[11][2]])   # where the height of its normal would be (always nothing) a bent wall carries the length along it
         parts.append(dict(n='plane',r=p[0],w=p[1],m='plane',v=len(a),i=int(f.size),o=p[2],ua=p[3],va=p[4],sz=[p[5],p[6]],lm=[e.shape[1],e.shape[0]],**cv));blob+=mesh(a,N_,f);RT or lm.append(hf(e))
     for (r,w,mt),t in T.items():parts.append(dict(n='trim',r=r,w=w,m='trim',mat=mt,v=len(t['P']),i=int(t['F'].size),**({'lf':t['lf']} if t.get('lf') else {})));blob+=mesh(t['P'],t['N'] if mt!='stain' else np.array(t['C'],float)[:,:3],t['F'])   # colored glass carries its color where its normals would be

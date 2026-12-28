@@ -16,7 +16,7 @@ class Shell:   # planes to paint: 0 siding, 1 shingles, 2 roof, 3 foundation
         for w,a,b,at in((0,x0,x1,z0),(1,z0,z1,x0),(2,x0,x1,z1),(3,z0,z1,x1)):
             if w in skip:continue
             s.wall(w,3,a,b,gy,base,at);s.wall(w,mat,a,b,base,ev,at)
-    def slope(s,o,u,L,down,d,n,poly=None):s.PL.append((s.r,22,tuple(o),u,unit(down),L,d,unit(n),ROOF,[])+((poly,) if poly else ()))
+    def slope(s,o,u,L,down,d,n,poly=None,soft=None):s.PL.append((s.r,22,tuple(o),u,unit(down),L,d,unit(n),ROOF,[])+((poly,) if poly or soft else ())+((None,(*map(unit,soft[:2]),*soft[2:])) if soft else ()))   # soft: the way it faces at its upper and its lower edge, where strips of cloth run on into each other; and how much cloth lies above
     def gable_z(s,x0,x1,z0,z1,ev,sl,ov,ovz,walls=(0,2),mat=1,cut=()):   # ridge runs front to back; cut: (side, from, to) where the eaves would stand inside the next part of the house
         cx=(x0+x1)/2;hw=(x1-x0)/2;g=hw+ov;ry=ev+hw*sl;ye=ry-g*sl;d=np.hypot(g,g*sl)
         for q in(1,-1):

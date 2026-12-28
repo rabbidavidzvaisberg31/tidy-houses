@@ -111,8 +111,8 @@ LOTS=dict(
   low=[(-8.2,2.35,2.9,3.0,0,1.),(3.65,9.6,2.9,3.0,0,1.),(-8.2,-6.14,-3.0,-2.9,0,1.),(6.94,9.6,-3.0,-2.9,0,1.),(-8.2,-8.1,-3.,3.,0,1.),(9.5,9.6,-3.,3.,0,1.),(2.32,2.40,3.0,3.95,0,1.),(3.60,3.68,3.0,3.95,0,1.)],
   path=[(3.0,3.4),(3.0,2.2)],back=[],wstep=[],edge=[(-8.2,9.6,-3.,3.)],
   lamps=[(2.3,2.0,2.1,.6),(-4.1,2.0,2.1,.5)],park=[]),
- tent=dict(n='Tent house',D=17.6,gy=.45,dx=10.9,px=0,front=(0,8.3),drive=(2.0,1.5),ground='lawn',yard='tent',lab=8.6,letter='bark',
-  body=[(-3.64,3.64,-7.54,4.44),(5.56,9.14,-1.74,2.04)],flat=[(-3.7,8.2,4.3,7.2),(3.64,5.56,-1.6,4.3),(1.3,3.0,-8.7,-7.5)],step=[(-.86,.86,7.2,7.9,-.02,-.45),(1.42,2.88,-9.4,-8.7,-.45,-.02)],
+ tent=dict(n='Tent house',D=17.6,gy=.22,dx=10.9,px=0,front=(0,8.3),drive=(2.0,1.5),ground='lawn',yard='tent',lab=8.6,letter='bark',
+  body=[(-3.64,3.64,-7.54,4.44),(5.56,9.14,-1.74,2.04)],flat=[(-3.7,8.2,4.3,7.2),(3.64,5.56,-1.6,4.3),(1.3,3.0,-8.7,-7.5)],step=[(-.86,.86,7.2,7.56,-.02,-.22),(1.42,2.88,-9.06,-8.7,-.22,-.02)],
   low=[(-3.7,-.95,7.06,7.2,0,1.05),(.95,8.2,7.06,7.2,0,1.05),(-3.7,-3.56,4.5,7.1,0,1.05),(8.06,8.2,4.3,7.1,0,1.05),(5.6,8.1,4.3,4.42,0,1.05),(3.7,5.5,-1.6,-1.48,0,1.05),(5.44,5.56,2.1,4.3,0,1.05),(1.3,1.42,-8.7,-7.6,0,1.05),(2.88,3.0,-8.7,-7.6,0,1.05)],
   path=[(0,9.0),(0,7.0)],back=[(2.15,-10.6),(2.15,-9.0),(2.15,-7.9)],wstep=[(-1.0,1.0,7.2,8.0),(1.3,3.0,-9.5,-8.7)],edge=[(-3.66,3.66,-7.56,4.46),(5.54,9.16,-1.76,2.06),(-3.75,8.25,4.3,7.25),(3.6,5.6,-1.65,4.3),(1.25,3.05,-8.75,-7.5)],
   lamps=[(-1.3,1.9,4.7,.6),(1.3,1.9,4.7,.6)],park=[('car_wagon',10.9,-.6,'#7d8a6a',0,.0)]),
@@ -242,7 +242,7 @@ OFF=DRV-Q['dx'];Z0_=SIDE*OFF   # the lot runs along the road; the house's own x 
 H=dict({LOT:(*Q['dock'],Q['n']) if 'dock' in Q else (SIDE*Q['D'],Z0_,-SIDE*90,Q['n'])});GY[LOT]=Q['gy'];FRONT[LOT]=Q['front']
 LOTI=dict(yard=[-HALF-OFF+(.1 if TP=='r' else .4),HALF-OFF-(.1 if TP=='r' else .4),Q['D']-BK+.4,Q['D']-IN],fence=[-HALF-OFF+.8,HALF-OFF-.8,Q['D']-BK+.8,Q['D']-IN-.5,Q['px'],Q['dx'],2.0] if TP!='r' else [-HALF-OFF+.12,HALF-OFF-.12,Q['D']-BK+.3,Q['D']-IN-.25,Q['px'],Q['px']+1.,0.],bb=[*Q['bb'],Q['lab']] if 'bb' in Q else [min(e_[0] for e_ in Q['edge']),max(e_[1] for e_ in Q['edge']),min(e_[2] for e_ in Q['edge']),max(e_[3] for e_ in Q['edge']),Q['lab']]);at(LOT);d=pickle.load(open(S+f'ext_{LOT}.pkl','rb'))
 if LOT=='beach':t_=open('street_base.py').read();exec(compile(t_[t_.index("at('beach');T=3.35"):t_.index('# ---------- the showroom\n')],'street_base.py','exec'));d.update(planes=[],trim=[],glass=[],xd=[],xw=[]);cur[:]=[LOT,*cur[1:]]
-for p in d['planes']:plane(*p[:9],step=.07,crv=p[9] if len(p)>9 else None)
+for p in d['planes']:plane(*p[:9],step=.07,crv=p[9] if len(p)>9 else None,soft=p[10] if len(p)>10 else None)
 moves(d)
 for i_,(mt,P,N,F,C_) in enumerate(d['trim']):
     if C_ is None:trim(d,i_,{'ext':'ext.4','skin':'ext.0','trenc':'ext.1'}.get(mt,''),'clearp' if mt=='clear' else None);continue
@@ -258,6 +258,13 @@ for g in d['glass']:pane(np.array(g[1],float),None,'pane',.3+.02*(len(g[1])%3)) 
 _CAT={e['id']:e for e in json.load(open('site/catalog.json'))};_DR=[r for r in json.load(open(f'site/start_{LOT}.json'))['i'] if r[1].startswith('dr')]
 for w,a,b,lo,hi,z in d['xd']:   # each front door in the kind and color of the one that hangs there
     if b-a>4:garage(d,w,a,b,lo,hi,z);continue
+    r_=next((r for r in _DR if r[1].startswith('drcnv') and abs(r[3][0 if w in(0,2) else 2]-(a+b)/2)<.35 and abs(r[3][2 if w in(0,2) else 0]-z)<.45),None)
+    if r_:   # two flaps of canvas, closed with toggles
+        s_=1 if w>1 else -1;p_=lambda u,y,o:(u,y,z+s_*o) if w in(0,2) else (z+s_*o,y,u);C_=r_[2] or '#efe6d0'
+        for j in(-1,1):
+            u=np.linspace(a if j<0 else (a+b)/2,(a+b)/2 if j<0 else b,19);o=-.05+.014*np.sin((u-a)*21+j)+(.012 if j<0 else 0);P=np.array([p_(x,y,k) for y in(lo+.012,hi) for x,k in zip(u,o)]);g_=np.gradient(o,u);n_=np.stack([-g_,np.ones(19)],1);n_/=np.linalg.norm(n_,axis=1,keepdims=True);N=np.array([(k[0],0,s_*k[1]) if w in(0,2) else (s_*k[1],0,k[0]) for k in np.r_[n_,n_]]);F=np.array([q for i in range(18) for q in((i,i+1,i+20),(i,i+20,i+19))]);F=F if np.cross(P[1]-P[0],P[20]-P[0])@N[0]>0 else F[:,::-1];verts(C_,P,N,F)
+        for y in np.arange(lo+.34,hi-.3,.44):B('cedarc',*((.09,.022,.022) if w in(0,2) else (.022,.022,.09)),p_((a+b)/2,y,-.022))
+        continue
     if any(r[1]=='drgas' and abs(r[3][0]-(a+b)/2)<.35 and abs(r[3][2]-z)<.45 for r in _DR):   # one car wide: the door is shut, four flush sections and three diamond panes
         frame(w,a,b,lo,hi,z,.14);h_=(hi-lo)/4;n_=(b-a)/3
         for k in range(4):

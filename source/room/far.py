@@ -1,5 +1,5 @@
 """Lighter versions of the houses on the street: python3 far.py site/h_street.bin ...  Flat parts lose corners nobody can see, and each big piece gets versions for when it is far away."""
-import sys,json,zlib,struct,numpy as np,meshoptimizer as mo
+import sys,json,zlib,struct,numpy as np,meshoptimizer as mo,lightsm
 import ctypes;from meshoptimizer import simplifier as _s;_f=_s.lib.meshopt_simplifyWithAttributes;_p=ctypes.c_void_p;_z=ctypes.c_size_t;_f.argtypes=[_p,_p,_z,_p,_z,_z,_p,_z,_p,_z,_p,_z,ctypes.c_float,ctypes.c_uint,_p];_f.restype=_z
 def go(I,P,A,err,wn,wc,op=0):
     d=np.zeros_like(I);w=np.array([err/wn]*3+[err/wc]*A[:,3:].shape[1],'f4');sc=float(mo.simplify_scale(P));n=mo.simplify_with_attributes(d,I,P,A,w/sc,target_index_count=0,target_error=float(err/sc),options=op);return d[:n].copy()
@@ -70,7 +70,9 @@ def lo(f):   # h_lot_x_L.bin -> h_far_x_L.bin: the same house as seen from down 
         nonlocal pos
         x=x if isinstance(x,bytes) else np.ascontiguousarray(x).tobytes();x+=b'\0'*(-len(x)%4);p=pos;out.append(x);pos+=len(x);return p
     raw=lambda o,c,ty:np.frombuffer(b,ty,c,o0+o);hd={k:v for k,v in h.items() if k!='groups'};hd['groups']=[]
-    for k,d in(('atlas',4),('glight',3)):
+    pg=[i for i,g in enumerate(h['groups']) if g['t']=='plane' and 'X' in g];NX={}
+    if pg:w,H,o=h['atlas'];im,Y_=lightsm.coarse(raw(o,w*H*3,'u1').reshape(H,w,3),[(raw(h['groups'][i]['X'],h['groups'][i]['n']*4,'<f4').reshape(-1,4),raw(h['groups'][i]['I'],h['groups'][i]['i'],'<u4')) for i in pg]);hd['atlas']=[im.shape[1],im.shape[0],put(im)];NX={h['groups'][i]['X']:y for i,y in zip(pg,Y_)}
+    for k,d in(('glight',3),) if pg else(('atlas',4),('glight',3)):
         w,H,o=h[k];im=raw(o,w*H*3,'u1').reshape(H,w,3);W,G=max(1,w//d),max(1,H//d);hd[k]=[W,G,put(cv2.resize(im,(W,G),interpolation=cv2.INTER_AREA) if min(w,H)>=d else im[:G,:W])]
     w,H,o=h['gmask'];hd['gmask']=[w,H,put(raw(o,w*H,'u1'))]
     GND=dict(lawn=0,meadow=1,road=2,curb=3,walk=4,drive=5,gravel=6,sand=7,bed=8);sets={};t2=0
@@ -85,7 +87,7 @@ def lo(f):   # h_lot_x_L.bin -> h_far_x_L.bin: the same house as seen from down 
             n0=len(S_[0][0])*4;ix=np.concatenate([(q[:,None]*4+np.arange(4)).ravel() for q,_ in S_]);Q=np.concatenate([Q for _,Q in S_]).reshape(-1,3);P_=np.clip(np.round(Q/sp*65535),0,65535).astype('<u2');N_=N_[ix];C_=C_[ix];f6=lambda a,n:(a+np.arange(n)[:,None]*4+np.array([[0,1,2,0,2,3]])).ravel().astype('<u4')
             f0=F[F[:,0]//4==S_[0][0][0]] if n0 else F;pat=(f0-S_[0][0][0]*4).ravel();fx=lambda a,n:(a+np.arange(n)[:,None]*4+pat[None]).ravel().astype('<u4');I=fx(0,len(S_[0][0]));I2=fx(n0,len(S_[1][0]));k=len(P_);X_=np.tile(raw(g['X'],16,'<f4').reshape(4,4),(k//4,1))
         else:
-            X_=raw(g['X'],k*4,'<f4').reshape(-1,4) if 'X' in g else None
+            X_=(NX[g['X']] if g['t']=='plane' else raw(g['X'],k*4,'<f4').reshape(-1,4)) if 'X' in g else None
             if g['t']=='corner' and len(I)>300 and g['m'] not in THIN and C_ is not None:
                 PP=np.ascontiguousarray((P_/65535*sp).astype('f4'));AA=np.ascontiguousarray(np.c_[N_/127,C_/255].astype('f4'));pr=8 if g['m'] not in('skin',) else 0
                 po=poles(I,PP) if g['m'] not in('skin','ext') else None;keep=None   # trunks, masts and posts: they carry something, so they stay whole
