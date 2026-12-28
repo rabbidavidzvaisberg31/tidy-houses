@@ -237,6 +237,11 @@ LOTS=dict(
   low=[(1.28,1.44,7.3,8.9,0,1.05),(3.42,3.60,7.3,8.9,0,1.05),(1.28,1.70,8.74,8.94,0,1.05),(3.16,3.60,8.74,8.94,0,1.05),(1.54,1.70,8.9,12.1,-1.9,1.0),(3.16,3.32,8.9,12.1,-1.9,1.0),(-3.56,-3.36,-9.1,-7.3,0,1.05),(-.38,-.18,-9.1,-7.3,0,1.05),(-3.56,-1.47,-9.1,-8.92,0,1.05),(-1.63,-1.47,-12.3,-9.0,-1.9,1.0),(-.38,-.22,-12.3,-9.0,-1.9,1.0)],
   path=[(2.43,14.0),(2.43,13.0),(2.43,12.0)],back=[(-.92,-13.2),(-.92,-12.4),(-.92,-9.6)],wstep=[(1.70,3.16,8.8,14.6),(-1.47,-.38,-13.0,-9.0)],edge=[(-3.70,3.70,-9.1,7.34)],
   lamps=[(1.62,8.4,2.3,.6),(3.24,8.4,2.3,.6)],park=[('car_micro',7.2,.4,'#7a8a6a',0,.0)]),
+ afram=dict(n='A-frame cabin',D=18.2,gy=1.05,dx=9.0,px=0,front=(0,10.9),drive=(3.2,1.55),ground='meadow',yard='afram',lab=11.0,letter='mblack',
+  body=[(-4.30,4.30,-7.66,6.76)],flat=[(-4.1,4.1,6.7,9.3),(-2.7,2.7,-9.8,-7.6)],step=[(-1.25,1.25,9.3,10.8,-.02,-1.05),(1.0,2.3,-11.3,-9.8,-1.05,-.02)],
+  low=[(-4.12,-3.94,6.7,9.3,0,1.0),(3.94,4.12,6.7,9.3,0,1.0),(-4.12,-1.24,9.14,9.32,0,1.0),(1.24,4.12,9.14,9.32,0,1.0),(-1.40,-1.24,9.2,10.9,-1.05,.95),(1.24,1.40,9.2,10.9,-1.05,.95),(-2.72,-2.54,-9.8,-7.6,0,1.0),(2.54,2.72,-9.8,-7.6,0,1.0),(-2.72,.92,-9.82,-9.64,0,1.0),(.84,.99,-11.4,-9.7,-1.05,.95),(2.31,2.46,-11.4,-9.7,-1.05,.95),(-4.95,-4.30,-8.3,7.6,-1.05,.7),(4.30,4.95,-8.3,7.6,-1.05,.7)],
+  path=[(0,12.4),(0,11.6),(0,10.8)],back=[(1.65,-12.6),(1.65,-11.9),(1.65,-11.2)],wstep=[(-1.22,1.22,9.2,12.6),(1.0,2.3,-12.4,-9.6)],edge=[(-4.95,4.95,-8.2,7.7),(-4.1,4.1,7.6,9.3),(-2.7,2.7,-9.8,-7.6)],
+  lamps=[(-.95,6.85,2.1,.6)],park=[('car_wagon',9.0,2.4,'#6a7f8c',0,.0)]),
  lhouse=dict(n='Lighthouse keeper’s house',D=18.4,gy=.60,dx=9.75,px=-2.26,front=(-2.26,6.85),drive=(-1.6,1.4),ground='lawn',yard='lhouse',lab=18.6,letter='mblack',
   body=[(-6.34,3.26,-4.54,4.04),(3.16,7.54,-.44,4.64)],flat=[(-6.24,3.12,3.9,5.84),(-1.0,2.66,-6.44,-4.4)],step=[(-2.90,-1.62,5.80,6.72,-.02,-.60),(1.0,2.2,-7.36,-6.40,-.60,-.02)],
   low=[(-6.18,-2.96,5.54,5.70,0,1.),(-1.56,3.12,5.54,5.70,0,1.),(-6.18,-6.02,4.0,5.7,0,1.),(-1.04,.92,-6.42,-6.26,0,1.),(-1.06,-.90,-6.4,-4.54,0,1.),(2.50,2.66,-6.4,-4.54,0,1.)],
@@ -368,7 +373,8 @@ for w,a,b,lo,hi,z in d['xd']:   # each front door in the kind and color of the o
                         P=np.array([[x_-e_/2,lo+h_*3.5,z+o_],[x_,lo+h_*3.5-e_/2,z+o_],[x_+e_/2,lo+h_*3.5,z+o_],[x_,lo+h_*3.5+e_/2,z+o_]]);verts(m_,P,np.tile([0,0,1.],(4,1)),np.array([[0,1,2],[0,2,3]]))
         B('steel',.18,.03,.04,((a+b)/2,lo+h_*1.5+.07,z-.05));continue
     r_=next((r for r in _DR if abs(r[3][0 if w in(0,2) else 2]-(a+b)/2)<.35 and abs(r[3][2 if w in(0,2) else 0]-z)<.45 and abs(r[3][1]-lo)<.5),None);leaf(w,a,b,lo,hi,z,('#d9562f' if r_[1].startswith('drcn') and not r_[2] else '#54331d' if r_[1].startswith('drtu') and not r_[2] else '#5b3620' if r_[1].startswith('drbst') and not r_[2] else '#6f4128' if r_[1].startswith('drria') and not r_[2] else r_[2] or _CAT[r_[1]].get('t',['#8a6446'])[0]) if r_ else 'doorw',glass=(r_[1][:5] in('drgla','drvnd','drsho','drtug','drbrn','dramb','drcsg','drpgl','drlhg') or r_[1][:6]=='drbstw' or r_[1].startswith('drysg') and 'full') if r_ else b-a>1.3)
-for w,a,b,lo,hi,z in d['xw']:frame(w,a,b,lo,hi,z,.13)
+n0_={(q[1],round(q[2],3),round(q[3],3)) for q in d.get('win',[]) if q[6]==0}   # an opening whose frame the house draws itself
+for w,a,b,lo,hi,z in d['xw']:(w,round(a,3),round(b,3)) in n0_ or frame(w,a,b,lo,hi,z,.13)
 # ---------- the land
 wob=lambda t,k:.55*sin(t*.55+k)+.35*sin(t*1.27+2.1*k)+.18*sin(t*2.9+k*3.3)
 ts=np.linspace(0,1,60);xs=IN+.15+(BK-IN-.9)*ts;zs=np.linspace(-HALF+.9,HALF-.9,60)
@@ -2154,6 +2160,19 @@ def earthyard():
     def MOUND():
         A=np.array([w2(1,0),w2(0,1)],float)-np.array(w2(0,0));o=np.array(w2(0,0),float);I_=np.linalg.inv(A);xy=np.array([w2(x,z) for x in(E_.X0,E_.X1) for z in(E_.Z0,6.5)]);lo=xy.min(0);c=.25;n=(np.ceil((xy.max(0)-lo)/c)+1).astype(int);U,V=np.meshgrid(lo[0]+np.arange(n[0])*c,lo[1]+np.arange(n[1])*c);h=(np.stack([U-o[0],V-o[1]],-1))@I_;x,z=h[...,0],h[...,1];ok=E_.inside_(x,z)&(z<E_.front(x)-E_.OV)&(x<11.42)|(x<-13.64)&E_.inside_(x,z);y=E_.HM(x,z)+G_;ok&=y>.03
         return [round(float(lo[0]),3),round(float(lo[1]),3),c,int(n[0]),int(n[1]),[int(round(v*100)) if k else -999 for v,k in zip(y.ravel(),ok.ravel())]]
+def aframyard():
+    # a clearing among tall pines: ferns and boulders, stepping stones to a ring of gravel for the fire
+    at(LOT);cur[:]=['',np.eye(3),np.zeros(3)];rnd=np.random.RandomState(62);IN_=lambda p,r=1.:LAND.contains(Point(p[0],p[1]).buffer(r));XL,XR=-HALF-OFF,HALF-OFF;zb=max(Q['D']-BK,-40)
+    p=w2(-3.4,-14.2);flat('gravel',Point(p).buffer(2.15),.03)
+    for i,(x_,z_) in enumerate([(.9,-12.7),(.0,-13.1),(-.9,-13.5)]):q=w2(x_,z_);flat('walk',Point(q).buffer(.36+.04*(i%2),7),.03)
+    for x_,z_,h_ in((XL+2.0,-4.6,11.8),(XL+2.2,-10.8,10.2),(XL+3.6,zb+2.2,12.4),(-6.6,-17.0 if zb<-18.8 else zb+2.0,9.4),(2.6,zb+2.0,11.6),(7.4,-13.2,10.8),(6.4,-9.8,9.2),(XR-2.0,-6.6,12.0),(XR-2.2,-14.0,10.4),(XL+2.0,3.4,10.8),(XL+2.6,9.4,9.0),(XR-1.9,7.4,8.6)):
+        q=w2(x_,z_);IN_(q,1.4) and z_>zb+1.4 and pine(q[0],q[1],h_)
+    for x_,z_,h_ in((-7.4,10.4,6.8),(4.9,11.4,5.8),(-8.8,-13.6,7.0),(5.2,-15.4,6.4)):
+        q=w2(x_,z_);IN_(q) and birch(q[0],q[1],h_)
+    for x_,z_,s_ in((-5.6,8.4,.62),(-6.4,7.7,.38),(5.6,8.6,.46),(-7.0,-9.2,.7),(5.4,-12.0,.5)):q=w2(x_,z_);rock(q[0],q[1],s_)
+    for i in range(46):   # ferns by the deck and under the trees
+        a,b=((-4.9,-4.4),(6.9,9.6)) if i%4==0 else ((4.4,5.4),(6.9,9.6)) if i%4==1 else ((-7.6,-5.4),(-16.6,-12.0)) if i%4==2 else ((3.6,7.6),(-15.0,-10.4))
+        q=w2(rnd.uniform(*a),rnd.uniform(*b));IN_(q,.4) and leaves('leafA' if i%3 else 'leafC',(q[0],.24,q[1]),(.27,.22,.27),28,.11,h='')
 def domeyard():
     # a wild meadow with stepping stones, birches and pines round the edge, a round kitchen garden in rings, boulders by the domes
     at(LOT);cur[:]=['',np.eye(3),np.zeros(3)];rnd=np.random.RandomState(73);IN_=lambda p,r=1.:LAND.contains(Point(p[0],p[1]).buffer(r));XL,XR=-HALF-OFF,HALF-OFF;zb=max(Q['D']-BK,-40)
@@ -2185,7 +2204,7 @@ def domeyard():
         if not IN_(q,.4):continue
         if i%3:leaves('leafA',(q[0],.20,q[1]),(.20,.19,.20),14,.11,h='')
         else:leaves('leafF',(q[0],.34,q[1]),(.17,.07,.17),9,.09,h='')
-GROUND=dict(earth=earthyard,dome=domeyard,cresc=crescyard,dutch=venezyard,calco=calyard,neco=capeyard,farmh=farmyard,bohem=castyard,chato=chatyard,bavar=alpyard,neocl=neoclyard,venez=venezyard,montr=montryard,wald=waldyard,row=rowyard,home=homeyard,jer=jeryard,prk=prkyard,grdn=grdnyard,club=clubyard,splt=spltyard,van=vanyard,camper=camperyard,tent=tentyard,bunkr=bunkryard,sovi=soviyard,mobil=mobilyard,desert=desert,meadow=meadow,lawn=wallyard,mountain=mountain,school=schoolyard,mill=millyard,barca=patioyard,deco=decoyard,greek=greekyard,glas=glasyard,pomo=pomoyard,shot=shotyard,prair=prairyard,kyoto=kyotoyard,vien=vienyard,brown=brownyard,riad=riadyard,cargo=cargoyard,tudor=tudoryard,treeh=treeyard,seven=sevenyard,castle=castleyard,paris=parisyard,lhouse=lightyard,chalet=alpyard,spanish=missionyard,finca=coffeeyard,palaf=tideyard,swah=swahyard,bauh=bauhyard,eigh=eighyard);
+GROUND=dict(afram=aframyard,earth=earthyard,dome=domeyard,cresc=crescyard,dutch=venezyard,calco=calyard,neco=capeyard,farmh=farmyard,bohem=castyard,chato=chatyard,bavar=alpyard,neocl=neoclyard,venez=venezyard,montr=montryard,wald=waldyard,row=rowyard,home=homeyard,jer=jeryard,prk=prkyard,grdn=grdnyard,club=clubyard,splt=spltyard,van=vanyard,camper=camperyard,tent=tentyard,bunkr=bunkryard,sovi=soviyard,mobil=mobilyard,desert=desert,meadow=meadow,lawn=wallyard,mountain=mountain,school=schoolyard,mill=millyard,barca=patioyard,deco=decoyard,greek=greekyard,glas=glasyard,pomo=pomoyard,shot=shotyard,prair=prairyard,kyoto=kyotoyard,vien=vienyard,brown=brownyard,riad=riadyard,cargo=cargoyard,tudor=tudoryard,treeh=treeyard,seven=sevenyard,castle=castleyard,paris=parisyard,lhouse=lightyard,chalet=alpyard,spanish=missionyard,finca=coffeeyard,palaf=tideyard,swah=swahyard,bauh=bauhyard,eigh=eighyard);
 _n0={k:len(v) for k,v in VT.items()};_s0=len(SOL);_fl=flat
 if TP=='s':
     _LR=box(min(SIDE*IN,SIDE*BK),-HALF,max(SIDE*IN,SIDE*BK),HALF).buffer(-.02,join_style=2)

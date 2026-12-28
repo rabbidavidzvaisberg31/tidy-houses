@@ -40,7 +40,9 @@ def split(T,win,RMS,Y0,nm,ways=()):
         P=np.asarray(t['P'],float);F=np.asarray(t['F']);IT[key]=(t,P,F,*comps(P,F))
     LV=[];W_=[];take={k:np.zeros(len(v[4]),bool) for k,v in IT.items()};add={}   # key -> [(leaf, triangles)]
     for i,(r,w,a,b,s,h,n) in enumerate(win):
-        W_.append([]);R=RMS[r];y0=Y0[r]+s;y1=Y0[r]+h;u=0 if w in(0,2) else 2;z=2-u;at=(R[4],R[2],R[5],R[3])[w];sg=1 if w<2 else -1;W,Hh=b-a,h-s
+        W_.append([]);
+        if not n:continue
+        R=RMS[r];y0=Y0[r]+s;y1=Y0[r]+h;u=0 if w in(0,2) else 2;z=2-u;at=(R[4],R[2],R[5],R[3])[w];sg=1 if w<2 else -1;W,Hh=b-a,h-s
         if any(d['a']==r and d['wa']==w and d['p']<b and d['q']>a for d in ways):continue   # a glass wall with a way through already stands open
         L=[];grille=False
         for key,(t,P,F,c,lo,hi) in IT.items():
