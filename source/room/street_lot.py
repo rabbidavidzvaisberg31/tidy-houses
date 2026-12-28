@@ -154,6 +154,11 @@ LOTS=dict(
   low=[(-5.6,4.9,2.65,2.75,0,1.),(5.9,7.8,2.55,2.75,0,1.),(-5.6,7.8,-2.75,-2.55,0,1.),(7.7,7.8,1.74,2.6,0,1.),(7.7,7.8,-2.6,-1.74,0,1.),(7.8,9.8,1.74,1.84,0,1.),(7.8,9.8,-1.84,-1.74,0,1.),(9.7,9.8,-1.74,1.74,0,1.),(-7.0,-6.9,-1.7,1.7,0,1.),(-6.9,-5.6,1.75,1.85,0,1.),(-6.9,-5.6,-1.85,-1.75,0,1.),(4.86,4.94,2.75,3.9,-.78,1.),(5.86,5.94,2.75,3.9,-.78,1.),(-4.8,-1.3,-1.3,1.3,0,1.)],
   path=[(5.4,3.3),(5.4,.40)],back=[],wstep=[],edge=[(-3.2,6.0,-2.75,2.75)],
   lamps=[(4.3,1.9,1.0,.5),(4.3,1.9,-1.0,.4)],park=[]),
+ club=dict(n='Pool and tennis club',big=1,D=28.0,gy=.15,dx=-18.0,px=0,front=(0,8.6),drive=(19.0,3.2),ground='lawn',yard='club',lab=9.6,letter='mgreen',
+  body=[(-13.0,13.0,-5.5,5.5)],flat=[(-3.7,3.7,5.4,8.0),(-13.0,13.0,-9.4,-5.4)],step=[],
+  low=[(x-.13,x+.13,7.65,7.91,0,2.4) for x in(-3.45,-1.75,1.75,3.45)]+[(-12.75+3.1875*i-.13,-12.75+3.1875*i+.13,-9.31,-9.05,0,2.4) for i in range(9)],
+  path=[(0,8.6),(0,6.8)],back=[(-2.7,-10.6),(-2.7,-8.6),(-2.7,-6.6)],wstep=[(-3.7,3.7,7.95,8.35),(-13.0,13.0,-9.8,-9.35)],edge=[(-13.0,13.0,-5.5,5.5),(-3.72,3.72,5.4,8.02),(-13.02,13.02,-9.42,-5.4)],
+  lamps=[(0,6.8,2.5,.8),(-8,-7.2,2.4,.7),(0,-7.2,2.4,.7),(8,-7.2,2.4,.7)],park=[('car_suv',-9.1,12.2,'#33533f',0,.0),('car_hatch',6.5,12.2,'#c9483c',0,.0),('car_sedan',11.7,12.2,'#e9e6de',0,.0)]),
  lhouse=dict(n='Lighthouse keeper’s house',D=18.4,gy=.60,dx=9.75,px=-2.26,front=(-2.26,6.85),drive=(-1.6,1.4),ground='lawn',yard='lhouse',lab=18.6,letter='mblack',
   body=[(-6.34,3.26,-4.54,4.04),(3.16,7.54,-.44,4.64)],flat=[(-6.24,3.12,3.9,5.84),(-1.0,2.66,-6.44,-4.4)],step=[(-2.90,-1.62,5.80,6.72,-.02,-.60),(1.0,2.2,-7.36,-6.40,-.60,-.02)],
   low=[(-6.18,-2.96,5.54,5.70,0,1.),(-1.56,3.12,5.54,5.70,0,1.),(-6.18,-6.02,4.0,5.7,0,1.),(-1.04,.92,-6.42,-6.26,0,1.),(-1.06,-.90,-6.4,-4.54,0,1.),(2.50,2.66,-6.4,-4.54,0,1.)],
@@ -236,6 +241,7 @@ LOTS.update(
   lamps=[(.7,4.6,2.8,.8),(0,-7.0,2.6,.8)],park=[('car_sedan',8.85,5.0,'#f3f2ee',0,.0)]))
 Q=dict(LOTS[LOT]);HALF=13.32;IN,BK=6.83,35.4;TP=sys.argv[sys.argv.index('--type')+1] if '--type' in sys.argv else ''   # '' a lot of medium width (it does for a large one too), s a small one, r a place in a row of houses that stand wall to wall
 _e=Q['edge'] or [(-5,5,-5,5)];_x0,_x1=min(e_[0] for e_ in _e),max(e_[1] for e_ in _e);_z0=min(e_[2] for e_ in _e)
+if 'big' in Q:HALF,BK,DRV=32.9,61.8,0.   # the one very large lot
 if TP=='s':HALF,BK,DRV=8.87,27.,5.9;Q['D']=min(Q['D'],round(BK-1.+_z0,2))
 if TP=='r':HALF,BK,DRV=round((_x1-_x0)/2,3),38.,-(_x0+_x1)/2;Q.update(dx=0.,D=round(IN+.9+Q['front'][1],2),yard='row',ground='lawn')
 OFF=DRV-Q['dx'];Z0_=SIDE*OFF   # the lot runs along the road; the house's own x runs the same way on the right and the other way on the left
@@ -1549,6 +1555,55 @@ def grdnyard():
     for cx_ in(.9,3.3):
         flat('bed',quad_(cx_-.45,cx_+.45,8.0,12.1),.045)
         for i in range(26):p=w2(cx_+rnd.uniform(-.38,.38),rnd.uniform(8.1,12.0));flower(p[0],p[1],rnd.uniform(.28,.62),('leafP','white','leafP','flowB' if 0 else 'white')[i%4])
+def clubyard():
+    # three tennis courts side by side behind a tall fence, parking by the road, a paved deck round the pools, hedges and shade trees
+    at(LOT);cur[:]=['',np.eye(3),np.zeros(3)];rnd=np.random.RandomState(21);CX0,CX1,CZ0,CZ1=-50.4,-16.0,-33.4,13.6;W3=(CZ1-CZ0)/3;cx=(CX0+CX1)/2;LN=[]
+    P=lambda x,z:np.array([w2(x,z)[0],0,w2(x,z)[1]])
+    def line(ax,az,bx_,bz,w=.075):
+        LN.append(quad_(min(ax,bx_)-w/2,max(ax,bx_)+w/2,min(az,bz)-w/2,max(az,bz)+w/2))
+    play=[];hl,hw,hs_,sv=11.885,5.485,4.115,6.40
+    for i in range(3):
+        cz=CZ0+W3*(i+.5);play.append(quad_(cx-hl-.03,cx+hl+.03,cz-hw-.03,cz+hw+.03))
+        for q in(-1,1):line(cx-hl,cz+q*hw,cx+hl,cz+q*hw);line(cx-hl,cz+q*hs_,cx+hl,cz+q*hs_);line(cx+q*hl,cz-hw,cx+q*hl,cz+hw,.12);line(cx+q*sv,cz-hs_,cx+q*sv,cz+hs_);line(cx+q*hl,cz,cx+q*(hl-.12),cz)
+        line(cx-sv,cz,cx+sv,cz)
+    ln_=unary_union(LN);LN.clear();play=unary_union(play).union(ln_);flat('courtw',ln_,.045);flat('courtb',play.difference(ln_),.045);flat('courtg',quad_(CX0,CX1,CZ0,CZ1).difference(play),.045)
+    # the fence: posts, rails, thin wires, a green windbreak behind the base lines
+    gt=[CZ0+W3*(i+.5) for i in range(3)]
+    def fence(ax,az,bx_,bz,gaps=(),scr=True):
+        a,b=P(ax,az),P(bx_,bz);L_=float(np.hypot(*(b-a)[[0,2]]));d=(b-a)/L_;al=abs(d[0])>.5;S_=lambda l,t:(l,t) if al else (t,l);cu=0
+        for g0,g1 in [*gaps,(L_,L_)]:
+            l=g0-cu
+            if l>.1:
+                n=max(1,round(l/3.0));m=a+d*(cu+l/2);k_=lambda h_,t,y,mt:B(mt,S_(l,t)[0],h_,S_(l,t)[1],(m[0],y,m[2]))
+                for i in range(n+1):p=a+d*(cu+l*i/n);B('black',.065,3.05,.065,(p[0],1.52,p[2]))
+                for y in(.07,1.98,3.02):k_(.045,.045,y,'black')
+                if scr:k_(1.80,.012,1.02,'#234a36')
+                for y in np.arange(2.10,3.0,.115) if scr else np.arange(.17,3.0,.115):k_(.007,.007,y,'steel')
+                for i in range(int(l/.22)):p=a+d*(cu+.22*(i+.5));y0=1.98 if scr else .07;B('steel',.007,3.02-y0,.007,(p[0],(3.02+y0)/2,p[2]))
+                c=m;SOL.append(['r',float(c[0]),float(c[2]),0,*((-l/2,l/2,-.06,.06) if al else (-.06,.06,-l/2,l/2))])
+            if g1<L_:   # a doorway in the fence, its gate standing open
+                for e in(g0,g1):p=a+d*e;B('black',.08,3.05,.08,(p[0],1.52,p[2]))
+                p=a+d*(g0+g1)/2;l2=g1-g0;B('black',*((l2,.06,.06) if al else (.06,.06,l2)),(p[0],2.25,p[2]))
+            cu=g1
+    fence(CX1,CZ0,CX1,CZ1,[(z-CZ0-.8,z-CZ0+.8) for z in gt]);fence(CX0,CZ0,CX0,CZ1);fence(CX0,CZ1,CX1,CZ1,scr=False);fence(CX0,CZ0,CX1,CZ0,scr=False)
+    # parking: a lane along the front with marked bays
+    lane=unary_union([quad_(-21.2,14.0,14.7,20.0).buffer(-.6).buffer(.6)]+[quad_(a,b,9.6,14.8) for a,b in((-13.0,-2.6),(2.6,13.0))]).difference(unary_union(drives)).difference(PTHL.buffer(.8,cap_style=2))
+    for a in(-13.0,2.6):
+        for i in range(5):line(a+2.6*i,9.8,a+2.6*i,14.4,.09)
+        for i in range(4):p=w2(a+2.6*(i+.5),9.95);B('stonec',1.7,.12,.16,(p[0],.10,p[1]),ry=0 if abs(R_[0][0])>.5 else pi/2)
+    ln_=unary_union(LN).intersection(lane);flat('courtw',ln_,.045);flat('drive',lane.difference(ln_),.045)
+    # paving round the club house and the pools
+    deck=unary_union([quad_(-15.8,14.6,-25.9,-9.35),quad_(-15.8,-13.1,-25.9,9.2),quad_(13.1,14.6,-10,6.0),quad_(-3.6,14.6,-33.2,-25.8).buffer(-1.).buffer(1.),quad_(-15.8,-2.4,8.1,9.2),quad_(2.4,14.6,8.1,9.2)]).difference(g).difference(unary_union(pads));flat('walk',deck,.05)
+    # hedges and flowers against the building, trees where people like shade
+    for x0,x1 in((-12.6,-4.2),(4.2,12.6)):
+        flat('bed',quad_(x0,x1,5.7,7.3),.045)
+        for i,x_ in enumerate(np.arange(x0+.5,x1-.2,.80)):p=w2(x_,6.25);leaves(('leafB','leafG')[i%2],(p[0],.40,p[1]),(.44,.42,.44),34,.13,h='');leaves('leafP' if i%3 else 'leafF',(p[0],.66,p[1]),(.38,.18,.38),24,.11,h='');SOL.append(['c',float(p[0]),float(p[1]),.35])
+        for i in range(24):p=w2(rnd.uniform(x0+.2,x1-.2),rnd.uniform(6.85,7.2));flower(p[0],p[1],rnd.uniform(.20,.32),('white','leafP','leafY')[i%3] if 0 else ('white','leafP')[i%2])
+    for z_ in np.arange(-33.6,7.6,.82):p=w2(15.35,z_);leaves('leafB',(p[0],.62,p[1]),(.42,.62,.48),36,.14,h='')
+    for x_ in np.arange(-15.0,14.9,.82):p=w2(x_,-33.95);leaves('leafB',(p[0],.62,p[1]),(.48,.62,.42),36,.14,h='')
+    a,b=w2(15.35,-33.6),w2(15.35,7.6);SOL.append(['r',float(a[0]),float((a[1]+b[1])/2),0,-.35,.35,-20.6,20.6]) if abs(a[0]-b[0])<.1 else SOL.append(['r',float((a[0]+b[0])/2),float(a[1]),0,-20.6,20.6,-.35,.35])
+    a,b=w2(-15.0,-33.95),w2(14.9,-33.95);SOL.append(['r',float((a[0]+b[0])/2),float((a[1]+b[1])/2),0,*((-15,15,-.35,.35) if abs(a[1]-b[1])<.1 else (-.35,.35,-15,15))])
+    for x_,z_,h_,r,l_ in((-14.5,11.6,6.2,1.7,'leafA'),(14.3,8.4,6.6,1.8,'leafA'),(-13.2,-31.6,7.2,2.0,'leafA'),(-7.4,-32.2,6.0,1.6,'leafA'),(-48.0,17.0,6.4,1.8,'leafA'),(-36.0,17.6,7.0,2.0,'leafA'),(-25.4,17.2,6.2,1.7,'leafA')):p=w2(x_,z_);tree(p[0],p[1],h_,l_,r)
 def homeyard():
     # low plants all round the house, a few shrubs and flowers by the way in, some trees near the edges; the rest is left free for the player
     cur[:]=['',np.eye(3),np.zeros(3)];e0=EDGE[LOT][0].buffer(.12,join_style=2).exterior;keep=unary_union([pv.buffer(.25)]+[quad_(s[0]-.35,s[1]+.35,s[2]-.6,s[3]+.6) for s in Q['wstep']])
@@ -1594,7 +1649,7 @@ def rowyard():
     for i,z in enumerate(np.arange(-HALF+.7,HALF-.5,.95)):
         if (i*7)%5!=2:p=(SIDE*(bk-.65),z);leaves(('leafB','leafN')[i%2],(p[0],.42,p[1]),(.42,.42,.42),30,.14,h='');leaves(('leafP','leafF','leafY')[i%3],(p[0],.76,p[1]),(.36,.16,.36),16,.11,h='')
     if bk-z1>6:tree(SIDE*(bk-2.2),(-1 if LOT in('brown','jer') else 1)*(HALF-1.9)*.7,min(6.6,3.6+HALF*.35),'leafA' if LOT!='jer' else 'leafB',.75)
-GROUND=dict(row=rowyard,home=homeyard,jer=jeryard,prk=prkyard,grdn=grdnyard,splt=spltyard,van=vanyard,camper=camperyard,tent=tentyard,bunkr=bunkryard,sovi=soviyard,mobil=mobilyard,desert=desert,meadow=meadow,lawn=wallyard,mountain=mountain,school=schoolyard,mill=millyard,barca=patioyard,deco=decoyard,greek=greekyard,glas=glasyard,pomo=pomoyard,shot=shotyard,prair=prairyard,kyoto=kyotoyard,vien=vienyard,brown=brownyard,riad=riadyard,cargo=cargoyard,tudor=tudoryard,treeh=treeyard,seven=sevenyard,castle=castleyard,paris=parisyard,lhouse=lightyard,chalet=alpyard,spanish=missionyard,finca=coffeeyard,palaf=tideyard,swah=swahyard,bauh=bauhyard,eigh=eighyard);
+GROUND=dict(row=rowyard,home=homeyard,jer=jeryard,prk=prkyard,grdn=grdnyard,club=clubyard,splt=spltyard,van=vanyard,camper=camperyard,tent=tentyard,bunkr=bunkryard,sovi=soviyard,mobil=mobilyard,desert=desert,meadow=meadow,lawn=wallyard,mountain=mountain,school=schoolyard,mill=millyard,barca=patioyard,deco=decoyard,greek=greekyard,glas=glasyard,pomo=pomoyard,shot=shotyard,prair=prairyard,kyoto=kyotoyard,vien=vienyard,brown=brownyard,riad=riadyard,cargo=cargoyard,tudor=tudoryard,treeh=treeyard,seven=sevenyard,castle=castleyard,paris=parisyard,lhouse=lightyard,chalet=alpyard,spanish=missionyard,finca=coffeeyard,palaf=tideyard,swah=swahyard,bauh=bauhyard,eigh=eighyard);
 _n0={k:len(v) for k,v in VT.items()};_s0=len(SOL);_fl=flat
 if TP=='s':
     _LR=box(min(SIDE*IN,SIDE*BK),-HALF,max(SIDE*IN,SIDE*BK),HALF).buffer(-.02,join_style=2)

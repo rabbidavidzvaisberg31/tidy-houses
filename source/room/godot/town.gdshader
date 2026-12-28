@@ -35,7 +35,8 @@ void fragment(){
 	else { float w=0.90+0.2*ns(g*0.7); g=g_; dx=dx_; dy=dy_;
 		if(m==2){ a=vec3(0.62,0.63,0.66)*px(t_asph,g,dx,dy,4.0)*w; float r=abs(vc.g-0.5)*7.6; a*=1.0-0.10*vc.b*exp(-pow((min(abs(r-0.95),abs(r-2.6)))*3.0,2.0)); }
 		else if(m==6){ a=vec3(1.0,0.88,0.72)*px(t_grav,g,dx,dy,1.4)*w; }
-		else if(m==8) a=vec3(0.62,0.40,0.26)*px(t_asph,g,dx,dy,1.3)*w;
+		else if(m==11) a=vec3(1.55)*px(t_conc,g,dx,dy,2.2);
+		else if(m>=8) a=(m==8?vec3(0.62,0.40,0.26):m==9?vec3(0.22,0.66,1.55):vec3(0.30,0.92,0.58))*px(t_asph,g,dx,dy,m==8?1.3:2.6)*w;
 		else { a=(m==3?vec3(1.0,0.98,0.94):m==4?vec3(1.05,1.03,0.98):vec3(0.92,0.90,0.86))*px(t_conc,g,dx,dy,2.2)*w; if(m==4&&vc.b>0.5){ float s_=(vc.g*65280.0+vc.a*255.0)/655.35; float j=abs(fract(s_/1.5)-0.5)*1.5; a*=1.0-0.45*(1.0-smoothstep(0.012,0.03,j))*(1.0-far*0.7); } } }
 	if(d_wx.x+d_wx.y+d_wx.z>0.0){ float top=smoothstep(0.35,0.7,n.y); bool hard=m>1&&m!=7;
 		if(d_wx.y>0.0){ float w=d_wx.y*(0.35+0.65*top); a*=1.0-0.42*w; if(hard){ float pu=smoothstep(0.60,0.72,wn_(g*0.55)*0.7+wn_(g*2.1)*0.3); sp=max(sp,w*(0.35+1.05*pu)); a*=1.0-0.35*pu*w; } }

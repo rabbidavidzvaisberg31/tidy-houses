@@ -37,6 +37,6 @@ if ALL:
     if f"ENT={{{h}:" not in s and f",{h}:['" not in s and f',{h}:["' not in s:s=s.replace('ENT={',f"ENT={{{h}:{json.dumps(R['ent'])},",1);open('web/index.html','w').write(s);n+=1;print('+ ENT')
     s=open('publish.sh').read()
     if f'h_{h}.bin' not in s:
-        for t,u in(('start_lhouse.json',f'start_{h}.json'),('h_lhouse.bin',f'h_{h}.bin'),('h_lot_lhouse_L.bin',f'h_lot_{h}_D.bin' if 'dock' in H else f'h_lot_{h}_L.bin h_lot_{h}_R.bin')):assert s.count(t)==1,(t,s.count(t));s=s.replace(t,t+' '+u)
+        for t,u in(('start_lhouse.json',f'start_{h}.json'),('h_lhouse.bin',f'h_{h}.bin')):assert s.count(t)==1,(t,s.count(t));s=s.replace(t,t+' '+u)
         open('publish.sh','w').write(s);n+=1;print('+ publish.sh')
 print(h,n,'places written')

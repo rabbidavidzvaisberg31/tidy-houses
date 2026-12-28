@@ -148,3 +148,22 @@ hb_kr='August 15 celebrates the end of Japanese rule in 1945.',
 hb_cn='October 1 is National Day, for the year 1949. It begins a whole week of holidays.',
 hb_ph='June 12 is Independence Day, for the declaration of 1898.',
 )
+
+# the pool and tennis club
+FS.update(
+tc_p25='Swimming races are held in pools either 25 or 50 meters long. The strings of floats between the lanes do two jobs: they keep swimmers apart and break up the waves they make.',
+tc_kid='A shallow pool where small children can sit, splash and stand under the mushroom’s curtain of water. A grown-up stays within reach the whole time.',
+tc_net='A tennis net is lower in the middle, 91 centimeters, than at the posts, where it stands 107. That is one reason so many players aim across the court.',
+tc_ump='From up here an umpire can see both sides of the net and call the score.',
+tc_can='New tennis balls come in a sealed can under pressure, which keeps them bouncy. The rules allowed yellow balls in 1972, because they were easier to see on television. Wimbledon stayed with white until 1986.',
+tc_str='Rackets lose their snap when the strings go slack. This machine holds the frame still while someone weaves new string through the holes and pulls each one tight. The first tennis strings, in the 1870s, were made from sheep gut.',
+tc_mch='The wide bowl holds the balls, and spinning wheels throw them over the net one at a time. It is a tireless partner for practicing alone.',
+tc_crt='A coach can feed a whole lesson from this basket without bending down for each ball.',
+tc_fen='Tall wire keeps the balls in. The green cloth slows the wind and gives players a plain, dark background, so the ball is easy to see.',
+tc_flo='The lamps hang high and point down, so nobody has to look straight into them when serving.',
+tc_lfg='A lifeguard sits high to see the whole pool, even the bottom. The red float is there to grab and throw in a hurry.',
+tc_kck='Kickboards hold up a swimmer’s arms so the legs do the work. The long foam noodles help people float, and children like to ride them.',
+tc_pmp='A pool’s water goes round and round. Pumps push it through big tanks of sand, which catch the dirt, and it flows back clean.',
+tc_lok='The slats let air through, so damp towels and swimsuits can dry.',
+tc_sho='Rinsing off before a swim keeps the pool cleaner for everyone, and rinsing off afterwards washes the chlorine away.',
+tc_cab='A small tent by the pool with a daybed inside: shade for reading, resting or a nap.')

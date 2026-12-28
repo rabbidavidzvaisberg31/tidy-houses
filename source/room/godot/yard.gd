@@ -137,14 +137,22 @@ func _changed(): _world(); M.emit("ystate", {"h": h, "i": rows(h)})
 func _cells(id) -> Dictionary:   # which bits of a pond or pool lie below the ground
 	if smask.has(id): return smask[id]
 	var a = M.assets[id]; var c = {}; const C = 0.08
-	for i in range(floori(a.lo.x / C), ceili((a.lo.x + a.sp.x) / C)):
-		for j in range(floori(a.lo.z / C), ceili((a.lo.z + a.sp.z) / C)):
-			var r = M.tri(a).intersect_ray(Vector3((i + 0.5) * C, 9.0, (j + 0.5) * C), Vector3.DOWN)
-			if not r.is_empty() and r.position.y < -0.03: c[Vector2i(i, j)] = true
+	var x0 = floori(a.lo.x / C); var x1 = ceili((a.lo.x + a.sp.x) / C); var z0 = floori(a.lo.z / C); var z1 = ceili((a.lo.z + a.sp.z) / C); var st = 4 if (x1 - x0) * (z1 - z0) > 9000 else 1; var T = M.tri(a); var pr = {}
+	var low = func(i, j):   # looked at once each
+		var k = Vector2i(i, j)
+		if not pr.has(k): var r = T.intersect_ray(Vector3((i + 0.5) * C, 9.0, (j + 0.5) * C), Vector3.DOWN); pr[k] = not r.is_empty() and r.position.y < -0.03
+		return pr[k]
+	for i in range(x0, x1, st):   # a big pool: block by block, and closely only along its edge
+		for j in range(z0, z1, st):
+			var all = low.call(i, j); var even = st > 1 and all == low.call(i + st, j) and all == low.call(i, j + st) and all == low.call(i + st, j + st)
+			if even and not all: continue
+			for u in st: for v in st: if even or low.call(i + u, j + v): c[Vector2i(i + u, j + v)] = true
 	smask[id] = c; return c
+var sk = ""; var rad = {}
 func _sol(e, g, y0):   # where it is in the way, remembered by kind, height and tilt
 	var o = g.origin; var gate = M.defs[e.id].g == "Fences" and M.defs.has(e.id + "_o") and M.assets.has(e.id + "_o")
 	var tp = Basis(Vector3.UP, e.yaw).inverse() * e.n.basis; var ck = str([e.id, snappedf(o.y - y0, 0.04), tp.is_equal_approx(Basis.IDENTITY), Vector3i(tp.y * 30.0), Vector3i(tp.x * 30.0)])
+	sk = ck
 	if not cc.has(ck): cc[ck] = M._solid({"k": "f", "id": e.id + "_o" if gate else e.id, "n": _At.new(Vector3(0, o.y, 0), e.n.basis), "tip": tp}, y0)
 	return cc[ck]
 func _y0(e, g) -> float: return hs[e.h].y if e.n.position.y > -0.3 and _deck(e.h, e.n.position) else S.hill(g.origin)
@@ -154,15 +162,17 @@ func _world():
 		var e = it[u]
 		if not M.assets.has(e.id) or e.has("drv"): continue   # (it is being driven)
 		var g = S.loc(e.n.global_transform); var r = hs[e.h]; var y0 = _y0(e, g); var c; var o = g.origin
-		if M.defs[e.id].get("yd", "") == "s": sinks.append(u); c = _cells(e.id)
+		if M.defs[e.id].get("yd", "") == "s": sinks.append(u); c = _cells(e.id); sk = e.id
 		elif M.defs[e.id].g == "Rugs": c = null
 		else:
 			if M.defs[e.id].g == "Fences" and M.defs.has(e.id + "_o") and M.assets.has(e.id + "_o"): gates.append(u)
 			c = _sol(e, g, y0)
 		if c == null or c.is_empty(): continue
-		var r2 = 0.0
-		for k in c: r2 = maxf(r2, Vector2(k).length())
-		boxes.append([Transform3D(Basis(Vector3.UP, r.a + e.yaw), o).affine_inverse(), c, r2 * M.CELL + 0.3, y0])
+		if not rad.has(sk):
+			var r2 = 0
+			for k in c: r2 = maxi(r2, k.length_squared())
+			rad[sk] = sqrt(r2)
+		boxes.append([Transform3D(Basis(Vector3.UP, r.a + e.yaw), o).affine_inverse(), c, rad[sk] * M.CELL + 0.3, y0])
 	_holes(); lamps(true); _sees(); M.wake = 30
 class _At:
 	var position; var basis; var global_basis
@@ -220,7 +230,7 @@ func edit(id):
 	_select(0); h = id; mode = ""; touches = {}
 	if id == "": return
 	if not tri.has(id): tri[id] = S.meshes.filter(func(q): return q[0] == id).map(func(q): return q[2].generate_triangle_mesh())
-	if gtri.is_empty(): gtri = S.meshes.filter(func(q): return q[0] == "" and q[1] in ["lawn", "sand", "walk", "drive", "bed", "road", "desert", "meadow", "alpine", "gravel"]).map(func(q): return q[2].generate_triangle_mesh())
+	if gtri.is_empty(): gtri = S.meshes.filter(func(q): return q[0] == "" and q[1] in ["lawn", "sand", "walk", "drive", "bed", "road", "desert", "meadow", "alpine", "gravel", "courtb", "courtg", "courtw"]).map(func(q): return q[2].generate_triangle_mesh())
 func renew(k):   # the full house has taken the place of the light one
 	tri.erase(k); _holes()
 	if h == k: tri[k] = S.meshes.filter(func(q): return q[0] == k).map(func(q): return q[2].generate_triangle_mesh())

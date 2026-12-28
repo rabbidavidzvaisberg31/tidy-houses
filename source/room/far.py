@@ -75,7 +75,7 @@ def lo(f):   # h_lot_x_L.bin -> h_far_x_L.bin: the same house as seen from down 
     for k,d in(('glight',3),) if pg else(('atlas',4),('glight',3)):
         w,H,o=h[k];im=raw(o,w*H*3,'u1').reshape(H,w,3);W,G=max(1,w//d),max(1,H//d);hd[k]=[W,G,put(cv2.resize(im,(W,G),interpolation=cv2.INTER_AREA) if min(w,H)>=d else im[:G,:W])]
     w,H,o=h['gmask'];hd['gmask']=[w,H,put(raw(o,w*H,'u1'))]
-    GND=dict(lawn=0,meadow=1,road=2,curb=3,walk=4,drive=5,gravel=6,sand=7,bed=8);sets={};t2=0
+    GND=dict(lawn=0,meadow=1,road=2,curb=3,walk=4,drive=5,gravel=6,sand=7,bed=8,courtb=9,courtg=10,courtw=11);sets={};t2=0
     for g in h['groups']:
         k=g['n'];I=raw(g['I'],g['i'],'<u4')
         if 'l' in g:I=raw(g['l'][-1][1],g['l'][-1][2],'<u4')
