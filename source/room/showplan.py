@@ -4,7 +4,7 @@ W=19.5;HT=6.2
 # section: its sign, the two rows of stands it has (x), front or back half, houses
 SECT=[('Classic American',(-3.7,-8.1),0,['vic','craft','prair','greek','spanish','ranch','lodge','shot']),
  ('Modern and retro',(3.7,8.1),0,['beach','bauh','deco','glas','eigh','seven','pomo','splt','cargo']),
- ('City homes',(-12.5,-16.9),0,['brown','montr','paris','barca','vien','factory','sovi']),
+ ('City homes',(-12.5,-16.9),0,['brown','montr','venez','paris','barca','vien','factory','sovi']),
  ('Around the world',(12.5,16.9),0,['villa','jer','riad','swah','kyoto','chalet','finca','palaf','tudor']),
  ('Castles and towers',(-3.7,-8.1),1,['castle','lhouse']),
  ('Small and on wheels',(3.7,8.1),1,['tiny','wald','mobil','camper','van','tent']),

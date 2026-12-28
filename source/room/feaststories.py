@@ -175,3 +175,13 @@ wd_tab='Four legs and a few boards: one of the first things a new carpenter lear
 wd_flu='Before keys were added, a wooden flute had six finger holes, and in-between notes were made by covering some holes and leaving others open.',
 wd_bea='Climbing beans wind around their poles in the same direction every time. Tiny helpers on the roots let them take nitrogen from the air, which feeds the soil.',
 wd_peg='A row of pegs is the simplest closet there is: a coat, a hat, a bag, and nothing on the floor.')
+
+FS.update(
+ve_chd='In 1291 Venice ordered its glassmakers to move to the island of Murano. Their furnaces were a danger in a city with so much wood. Glass is still made there today.',
+ve_mir='The frame is made of small pieces of mirror, cut and set side by side, with twisted rods of glass covering the seams.',
+ve_for='This is an oarlock, the place where the oar of a Venetian boat rests. Each curve gives the oar another spot to push from: forward, backward or slowly around a corner. It is carved from one block of walnut, and some people collect them as sculpture.',
+ve_tab='Chips of stone are pressed into the top, then the whole surface is ground flat and polished until it shines.',
+ve_msk='Masks have been worn at the carnival of Venice for centuries. Behind a mask, nobody could tell who was rich and who was poor.',
+ve_pap='Colors are floated on a bath of thick liquid and combed into swirls. A sheet of paper laid on top picks up the whole pattern at once, so no two sheets are ever the same.',
+ve_prs='After the pages are sewn and glued, the book waits in a press until it is dry, so the covers stay flat.',
+ve_bwl='The stripes are thin canes of colored glass. They are laid side by side, melted together and then shaped into a bowl.')
