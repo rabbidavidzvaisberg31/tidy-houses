@@ -134,7 +134,7 @@ def filt9():   # what keeps a big pool clean: two pumps, two round filters, a tu
     for x in(-.85,.15):cy(m,'plas',.13,.24,(x,.12,.38),DGR,n=24);cy(m,'clear',.115,.03,(x,.36,.38),n=24);cX(m,'enamel',.095,.34,x+.30,.24,.38,PB,n=22);[X(m,'enamel',.30,.006,.012,(x+.31,.24+.097*np.sin(t),.38+.097*np.cos(t)),PB) for t in np.arange(8)*pi/4];X(m,'black',.12,.08,.10,(x+.32,.35,.38),DGR,r=.01)
     P=lambda p,r=.034:T(m,'plas',p,r,12,W,k=8)
     for x in(-.85,.15):P([(x,.42,.38),(x,.62,.38),(x,.80,.40),(x+.02,1.24,.10),(x+.05,1.24,-.12)]);P([(x-.06,1.24,-.12),(x-.30,1.24,-.12),(x-.42,1.30,-.35),(x-.42,1.55,-.46)])
-    P([(-1.30,1.55,-.46),(-.27,1.55,-.46),(.8,1.55,-.46),(1.25,1.55,-.46),(1.30,1.45,-.46),(1.30,.6,-.46),(1.30,.16,-.46)],.042);P([(-1.2,.24,.50) if 0 else (-1.32,.24,.38),(-1.1,.24,.38),(-.98,.24,.38)])
+    P([(-1.30,1.55,-.46),(-.27,1.55,-.46),(.8,1.55,-.46),(1.25,1.55,-.46),(1.30,1.45,-.46),(1.30,.6,-.46),(1.30,.08,-.46)],.042);P([(-1.2,.24,.50) if 0 else (-1.26,.08,.38),(-1.25,.20,.38),(-1.1,.24,.38),(-.98,.24,.38)])
     [(cy(m,'plas',.055,.06,(x,1.52,-.46),PB,n=18),X(m,'plas',.03,.10,.16,(x,1.62,-.46),RED,r=.01)) for x in(-.27,.45)]
     L(m,'plas',[(0,.10),(.25,.10),(.27,.14),(.27,.70),(.25,.74),(.27,.76),(.27,.80),(0,.80)],c=(1.0,0,.12),C=(.86,.88,.90),n=32);cy(m,'plas',.275,.05,(1.0,.80,.12),PB,n=32);X(m,'plas',.30,.38,.12,(.98,1.22,-.44),W,r=.02);X(m,'black',.16,.09,.01,(.98,1.30,-.378),DGR);[cy(m,'gloss',.012,.01,(.92+.06*i,1.18,-.376),c,n=12,rx=pi/2) for i,c in enumerate(((.2,.7,.3),(.9,.7,.2),(.8,.2,.15)))];X(m,'black',.03,.03,.07,(.98,1.0,-.44) if 0 else (.98,1.02,-.44),DGR);return m
 def flood9():
@@ -157,7 +157,7 @@ def bagr():
     for s,c in((-1,RED),(1,(.93,.93,.91))):T(m,'leather',[(s*.07,.66,0),(s*.075,.80,0),(s*.08,.92,0)],.016,10,(.16,.14,.13));S(m,'gloss',.019,(s*.08,.92,0),c,n=10)
     return m
 GRN9=['#ffffff','#26443a','#2f4a66','#7a2f33','#c9a46a']
-add12('Club','Water',[('tc_p25','Pool with six lanes','club swim lap race big in ground 25 metres yard garden',lapp),('tc_kid','Children’s pool with a mushroom fountain','club splash shallow in ground yard garden play',kidp)]);SINK|={'tc_p25','tc_kid'};YARD7.update(tc_p25='s',tc_kid='s') if 'YARD7' in globals() else None
+add12('Club','Water',[('tc_p25','Pool with six lanes','club swim lap race big in ground 25 metres yard garden',lapp),('tc_kid','Children’s pool with a mushroom fountain','club splash shallow in ground yard garden play',kidp)]);SINK|={'tc_p25','tc_kid'};KEEP7|={'tc_p25','tc_kid'};YARD7.update(tc_p25='s',tc_kid='s') if 'YARD7' in globals() else None
 add12('Club','Outdoor sports',[('tc_net','Tennis net, full size','club court posts yard',cnet),('tc_ump','Umpire’s high chair','club tennis court yard seat',umpc),('tc_crt','Cart full of tennis balls','club court basket practice',bcart),('tc_mch','Tennis ball machine','club court practice',bmach),('tc_bag','Racket bag','club tennis sports bag',bagr),('tc_can','Can of tennis balls','club sports',tball,None),('tc_str','Racket stringing machine','club tennis workshop repair',strng),('tc_kck','Kickboards and pool noodles','club swim pool toys rack',kickb),('tc_sli','Curved pool slide','club swim water yard play',slide9,['#ffffff','#f0c8b8','#cfe3d2'])])
 add12('Club','Outdoor sports',[('tc_rck','Five rackets on wooden rails','club tennis wall rack',rrack)],'w')
 add12('Club','Fences',[('tc_fen','Tennis court fence with windbreak','club tall wire green yard',fenc9)])

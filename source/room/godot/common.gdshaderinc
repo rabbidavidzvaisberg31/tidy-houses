@@ -1,9 +1,9 @@
 #include "wx.gdshaderinc"
-uniform int wom=0; uniform int nsm=0; uniform int wcn=0; uniform vec4 wcb[12]; uniform float wch[12];
+uniform ivec2 wom=ivec2(0); uniform ivec2 nsm=ivec2(0); uniform int wcn=0; uniform vec4 wcb[12]; uniform float wch[12];
 uniform sampler3D grid : filter_linear, repeat_disable;
 uniform sampler2D atlas : filter_linear, repeat_disable;
 uniform sampler2D smap : filter_nearest, repeat_disable;
-uniform mat4 sunm; uniform vec3 sund; uniform vec3 sunc; uniform vec3 gdim; uniform int rn=1; uniform vec3 rlo[32]; uniform vec3 rsz[32]; uniform vec3 rc0[32]; uniform vec3 rla[32]; uniform int rfix=-1; uniform int acol=1; uniform vec3 smk=vec3(0.0024,0.0011,0.0); varying flat int rm; uniform float expo=0.43; uniform vec3 wb=vec3(1.0); uniform vec3 dayc=vec3(1.0); uniform int lrm[8];
+uniform mat4 sunm; uniform vec3 sund; uniform vec3 sunc; uniform vec3 gdim; uniform int rn=1; uniform vec3 rlo[48]; uniform vec3 rsz[48]; uniform vec3 rc0[48]; uniform vec3 rla[48]; uniform int rfix=-1; uniform int acol=1; uniform vec3 smk=vec3(0.0024,0.0011,0.0); varying flat int rm; uniform float expo=0.43; uniform vec3 wb=vec3(1.0); uniform vec3 dayc=vec3(1.0); uniform int lrm[8];
 uniform int ln=0; uniform vec4 lpos[8]; uniform vec3 lcol[8]; uniform vec3 ldir[8]; uniform vec3 lrt[4]; uniform vec3 lup[4];
 uniform sampler2D ls0 : filter_nearest, repeat_disable; uniform sampler2D ls1 : filter_nearest, repeat_disable; uniform sampler2D ls2 : filter_nearest, repeat_disable; uniform sampler2D ls3 : filter_nearest, repeat_disable; uniform float bk=1.0;
 vec3 tone(vec3 x){ x*=expo*wb; x=max(mix(vec3(dot(x,vec3(0.3,0.59,0.11))),x,1.10),vec3(0.0)); x=(x*(2.51*x+0.03))/(x*(2.43*x+0.59)+0.14); x=clamp(x,0.0,1.0); return mix(12.92*x,1.055*pow(x,vec3(0.41667))-0.055,step(0.0031308,x)); }
@@ -52,7 +52,7 @@ vec3 lit(vec3 alb, float metal, float rough, float ao, vec3 n, vec3 ng, vec3 p, 
 	ao=pow(ao,1.35); vec3 dif=alb*(1.0-metal)*irr*mix(vec3(ao),vec3(1.0),alb*(1.0-ao)*0.6*(1.0-metal));
 	vec3 sp=refl(p,reflect(-v,n),rough)*fs*so*kspec;
 	dif+=alb*irr*ao*fuzz*pow(1.0-nv,3.0)*0.9;
-	float nl=dot(n,sund); if(ksun>0.0&&((nsm>>rm)&1)==0&&sunc.r>0.0&&nl>0.0&&dot(ng,sund)>-0.1){ float s=shadow(p,ng,fc); if(s>0.0){ vec3 h=normalize(v+sund); float nh=max(dot(n,h),0.0); float al=max(rough*rough,0.02); float dn=nh*nh*(al*al-1.0)+1.0; float D=al*al/(3.1416*dn*dn); vec3 F=f0+(1.0-f0)*pow(1.0-max(dot(v,h),0.0),5.0); dif+=sunc*nl*s*(alb*(1.0-metal)*0.62+min(D*0.25/(max(nl,nv)*(1.0-al*0.5)+al*0.5),6.0)*F*kspec); } }
+	float nl=dot(n,sund); if(ksun>0.0&&((nsm[rm>>5]>>(rm&31))&1)==0&&sunc.r>0.0&&nl>0.0&&dot(ng,sund)>-0.1){ float s=shadow(p,ng,fc); if(s>0.0){ vec3 h=normalize(v+sund); float nh=max(dot(n,h),0.0); float al=max(rough*rough,0.02); float dn=nh*nh*(al*al-1.0)+1.0; float D=al*al/(3.1416*dn*dn); vec3 F=f0+(1.0-f0)*pow(1.0-max(dot(v,h),0.0),5.0); dif+=sunc*nl*s*(alb*(1.0-metal)*0.62+min(D*0.25/(max(nl,nv)*(1.0-al*0.5)+al*0.5),6.0)*F*kspec); } }
 	for(int i=0;i<8;i++){ if(i>=ln) break;   // lamps that are switched on
 		vec3 L=lpos[i].xyz-p; float d2=dot(L,L); L*=inversesqrt(max(d2,1e-6)); float q=dot(n,L); if(q<=0.0||dot(ng,L)<-0.1) continue;
 		float t=dot(-L,ldir[i]); float k=1.0/(d2+0.05); if(lpos[i].w>1.5) k*=mix(0.42,1.0,smoothstep(0.45,0.78,abs(t))); else if(lpos[i].w>0.5) k*=smoothstep(0.12,0.62,t); else if(lpos[i].w<-0.5){ float tq=TIME+float(i)*1.7; k*=0.90+0.07*sin(tq*7.3+sin(tq*3.1)*2.0)+0.05*sin(tq*12.7); }   // firelight wavers
@@ -64,6 +64,6 @@ vec3 lit(vec3 alb, float metal, float rough, float ao, vec3 n, vec3 ng, vec3 p, 
 }
 
 bool wout(vec3 p){   // an outdoor spot with nothing over it
-	if(d_wx.x+d_wx.y+d_wx.z<=0.0||((wom>>rm)&1)==0) return false; for(int i=0;i<wcn;i++) if(p.x>wcb[i].x&&p.z>wcb[i].y&&p.x<wcb[i].z&&p.z<wcb[i].w&&p.y<wch[i]) return false; return true; }
+	if(d_wx.x+d_wx.y+d_wx.z<=0.0||((wom[rm>>5]>>(rm&31))&1)==0) return false; for(int i=0;i<wcn;i++) if(p.x>wcb[i].x&&p.z>wcb[i].y&&p.x<wcb[i].z&&p.z<wcb[i].w&&p.y<wch[i]) return false; return true; }
 void weather(vec3 p, vec3 ng, bool soft, inout vec3 a, inout float r, inout float m){
 	float tp=smoothstep(0.35,0.7,ng.y); float w=d_wx.y*(0.35+0.65*tp); a*=1.0-0.38*w; if(!soft) r=mix(r,min(r,0.16),max(w,d_wx.z*tp*smoothstep(0.38,0.58,wn_(p.xz*0.7+3.0)*0.65+wn_(p.xz*2.9)*0.35))); float s=wsnow(p,ng.y,1.0); a=mix(a,wwhite(p),s); r=mix(r,0.92,s); m*=1.0-s; }

@@ -46,7 +46,7 @@ func covers(m):   # for the house's own porches and decks
 	for q in COV.C.get(M.HN, []): if q[6] == 1 and A.size() < 12: A.append(Vector4(q[0], q[1], q[2], q[3])); B.append(q[5])
 	m.wcn = A.size(); A.resize(12); B.resize(12); m.wcb = A; m.wch = B; var b = 1 << M.RM.size()
 	for i in M.RM.size(): if M.RM[i].out != null: b |= 1 << i
-	m.wom = b; return m
+	m.wom = M.bits(b); return m
 
 var ex = Vector3.ONE   # how bright the picture is now
 func _process(dt): flash(dt)

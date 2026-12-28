@@ -38,14 +38,17 @@ def draw(g,q,ya,yb,hi,on=False):   # g(room, material); hi: the ceiling below; o
     if q.get('void'):round_rail(g(q['b'],q['frame']),q['frame'],q['cx'],q['cz'],q['r1']+.09,yb);ring(g((q['a'],4),'white'),'white',q['cx'],q['cz'],q['r1']+.03,hi-.003,yb-.004);return
     cx,cz,r0,r1,a0,sw,s,n=(q[k] for k in('cx','cz','r0','r1','a0','sw','s','n'));LF=q.get('lift');fr=q.get('frame','black');mt=q.get('mt','oak');ri=(yb-ya)/(n+1);da=sw/n;A=lambda k:a0+s*k*da;at=lambda r,a,y:(cx+r*cos(a),y,cz+r*sin(a))
     f=g(q['a'],fr);t=g(q['a'],mt);b=g(q['b'],fr);end=a0+s*2*pi
-    if not LF:K.cyl(f,fr,r0,yb-ya+(0 if on else 1.02),(cx,ya,cz),n=16);on or vic_ball(b,fr,(cx,yb+1.04,cz))
+    DB=q.get('dbl')   # one of two flights that wind round each other: 1 also draws what they share
+    if DB:pass
+    elif not LF:K.cyl(f,fr,r0,yb-ya+(0 if on else 1.02),(cx,ya,cz),n=16);on or vic_ball(b,fr,(cx,yb+1.04,cz))
     else:
         shaft(g,q,yb,q['top'],0)
         if q['low']:shaft(g,dict(q,b=q['a']),ya,yb,0)
+    BA=q.get('bal')
     for k in range(n):
-        y=ya+ri*(k+1);wedge(t,mt,cx,cz,r0-.005,r1,A(k)-s*.035,A(k+1),y-.034,y);c=A(k)+s*.05   # a tread, and the bracket under its front edge
-        LF or K.cyl(f,fr,r0+.012,.05,(cx,y-.084,cz),n=14);vic.bx(f,fr,r1-r0-.02,.030,.020,at((r0+r1)/2,c,y-.049),ry=-c)
-    wedge(g(q['b'],mt),mt,cx,cz,r0-.005,r1+.032,A(n)-s*.035,end,yb-.05,yb-.001,8);rm,rl=((r0+r1)/2,r1-r0-.02) if LF else (r1/2,r1);vic.bx(f,fr,rl,.045,.025,at(rm,A(n)+s*.03,yb-.073),ry=-A(n)-s*.03);vic.bx(f,fr,rl,.045,.025,at(rm,end-s*.03,yb-.073),ry=-end+s*.03)
+        y=ya+ri*(k+1);wedge(t,mt,cx,cz,r0-.005,r1,A(k)-s*.035,A(k+1),y-(.115 if BA and '#' in mt else .034),y);c=A(k)+s*.05   # a tread, and the bracket under its front edge
+        LF or DB or K.cyl(f,fr,r0+.012,.05,(cx,y-.084,cz),n=14);vic.bx(f,fr,r1-r0-.02,.030,.020,at((r0+r1)/2,c,y-.049),ry=-c)
+    wedge(g(q['b'],mt),mt,cx,cz,r0-.005,r1+.032,A(n)-s*.035,end,yb-.05,yb-.001,8);rm,rl=((r0+r1)/2,r1-r0-.02) if LF or DB else (r1/2,r1);vic.bx(f,fr,rl,.045,.025,at(rm,A(n)+s*.03,yb-.073),ry=-A(n)-s*.03);vic.bx(f,fr,rl,.045,.025,at(rm,end-s*.03,yb-.073),ry=-end+s*.03)
     # spindles, two to a tread, under a rail that winds along
     H=.90;BA=q.get('bal');R=r1-.028;y_=lambda u:ya+ri*(u+.5)   # u: treads from the start; the slope of the rail
     top=n+.02
@@ -58,13 +61,24 @@ def draw(g,q,ya,yb,hi,on=False):   # g(room, material); hi: the ceiling below; o
     for u,room in((.1,'a'),(n,'b')):
         m=g(q[room],fr);y=ya if room=='a' else yb;h=y_(u)+H+ri*.5-y;p=at(R,A(u),y);K.cyl(m,fr,.055 if BA else .022,h+.06 if BA else h+.03,p,n=12);vic_ball(m,fr,(p[0],y+h+(.13 if BA else .055),p[2]),.08 if BA else .032)
     # round the opening upstairs, but for where you step off
-    R=r1+.075;L=abs(sw)*R;w0,w1=a0+s*.03,a0+s*(sw-.02);k=max(3,round(L/(.20 if BA else .115)))
-    for i in range(k+1):
-        c=w0+(w1-w0)*i/k;e=i in(0,k)
-        if BA:K.cyl(b,fr,.055,1.0,at(R,c,yb),n=12) if e else baluster(b,fr,at(R,c,yb),.93)
-        else:vic.bx(b,fr,.030 if e else .013,.96,.030 if e else .013,at(R,c,yb+.48),ry=-c)
-        if e:vic_ball(b,fr,at(R,c,yb+(1.07 if BA else .985)),.08 if BA else .032)
-    for y,r in(((.95,.050),(.02,.055)) if BA else((.94,.020),(.10,.010))):tube(b,fr,[at(R,c,yb+y) for c in np.linspace(w0,w1,40)],r,8)
+    if not on and not LF and yb-ya>1:   # nothing goes on up from here: a rail straight across the end of the landing
+        c=end-s*.02;ra=r0+(.06 if DB else .02);n2=max(2,round((r1-ra)/(.20 if BA else .115)))
+        for i in range(n2):
+            r=ra+(r1-ra)*(i+.5)/n2
+            if BA:baluster(b,fr,at(r,c,yb),.93)
+            else:vic.bx(b,fr,.013,.96,.013,at(r,c,yb+.48),ry=-c)
+        for y,r in(((.95,.050),(.02,.055)) if BA else((.94,.020),(.10,.010))):tube(b,fr,[at(ra,c,yb+y),at((ra+r1)/2,c,yb+y),at(r1+.06,c,yb+y)],r,8)
+    if DB==2:return
+    R=r1+.075;w=[(a0+s*.03,a0+s*(sw-.02))]   # the landing's share of the circle
+    if DB:lan=2*pi-sw;w=[(a0+s*.03,a0+s*(pi-lan-.02)),(a0+s*(pi+.03),a0+s*(sw-.02))]
+    for w0,w1 in w:
+        k=max(3,round(abs(w1-w0)*R/(.20 if BA else .115)))
+        for i in range(k+1):
+            c=w0+(w1-w0)*i/k;e=i in(0,k)
+            if BA:K.cyl(b,fr,.055,1.0,at(R,c,yb),n=12) if e else baluster(b,fr,at(R,c,yb),.93)
+            else:vic.bx(b,fr,.030 if e else .013,.96,.030 if e else .013,at(R,c,yb+.48),ry=-c)
+            if e:vic_ball(b,fr,at(R,c,yb+(1.07 if BA else .985)),.08 if BA else .032)
+        for y,r in(((.95,.050),(.02,.055)) if BA else((.94,.020),(.10,.010))):tube(b,fr,[at(R,c,yb+y) for c in np.linspace(w0,w1,40)],r,8)
     ring(g((q['a'],4),'white'),'white',cx,cz,r1+.03,hi-.003,yb-.004)   # the edge of the floor
 def ring(m,mat,cx,cz,r,y0,y1,n=48):   # a round well seen from inside
     t=np.linspace(0,2*pi,n+1);c,s=np.cos(t),np.sin(t);P=np.r_[np.stack([cx+r*c,0*t+y0,cz+r*s],1),np.stack([cx+r*c,0*t+y1,cz+r*s],1)];N=np.tile(np.stack([-c,0*t,-s],1),(2,1));i=np.arange(n)[:,None];F=np.r_[i+[0,1,n+2],i+[0,n+2,n+1]];k=np.cross(P[F[0,1]]-P[F[0,0]],P[F[0,2]]-P[F[0,0]])@N[0]

@@ -1,7 +1,10 @@
 """Flues, ducts and pipes that the game carries on up to the ceiling of the room.
 item -> [x, z, half width (or radius), half depth (0: round), how far below the item's top it ends, material, tint]; x, z from the middle of the piece, from the wall for wall pieces"""
 CU='#d08a5a'
-UP=dict(furn=[[-.314,-.024,.15,.17,0,'alu',0],[.119,-.024,.2,.2,.23,'alu',0],[.359,.356,.027,0,.03,'plas',0],[.454,.176,.013,0,.19,'black',0]],
+UP=dict(wl_mch=[[-.465,-.115,.015,0,0,'brass',CU],[-.225,-.115,.015,0,0,'brass',CU],[.475,-.035,.015,0,0,'brass',CU]],
+ sp_fir=[[0,-.22,.40,.21,.004,'matte','#f3eee3']],lo_fi2=[[0,-.27,.815,.21,.004,'fstone',0]],wd_hrt=[[0,-.24,.60,.24,.004,'brick',0]],tc_pmp=[[-1.30,-.46,.042,0,.14,'plas','#e6e6e0']],
+ my_sea=[[-.32,.09,.022,0,.002,'black','#26282c'],[.32,.09,.022,0,.002,'black','#26282c']],
+ furn=[[-.314,-.024,.15,.17,0,'alu',0],[.119,-.024,.2,.2,.23,'alu',0],[.359,.356,.027,0,.03,'plas',0],[.454,.176,.013,0,.19,'black',0]],
  wheat1=[[-.022,-.034,.05,0,0,'alu',0],[-.152,-.034,.0115,0,.06,'brass',CU],[.108,-.034,.0115,0,.06,'brass',CU],[.228,.086,.009,0,.31,'brass','#f0d050']],
  wheat2=[[-.152,-.004,.0115,0,0,'brass',CU],[.108,-.004,.0115,0,0,'brass',CU]],
  boilr=[[.047,-.176,.09,0,.02,'alu',0],[.227,.084,.016,0,0,'brass',CU],[.447,.084,.016,0,0,'brass',CU]],

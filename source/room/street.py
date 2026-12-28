@@ -193,6 +193,7 @@ for L in SOIL.values():tr+=[P[F] for P,N,F in L]
 if TOWN:tr+=copies()
 tr=np.concatenate(tr).astype('f4');print('triangles for the light',len(tr));SC=rs.EmbreeScene();TriangleMesh(SC,tr)
 gd=np.array([[(np.sqrt((i+.5)/NS)*cos(2.399963*i)),(np.sqrt((i+.5)/NS)*sin(2.399963*i)),np.sqrt(1-(i+.5)/NS)] for NS in[12 if FAST else 40] for i in range(NS)])
+SPM=2.0 if {'chato','bohem'}&set(sys.argv) else .8
 def split(P,N,F,t,m=.8):   # cut long faces so the light can change along them
     P,N,t=map(list,(P,N,t));F=[tuple(f) for f in F];out=[];mid={}
     while F:
@@ -239,7 +240,7 @@ elif __name__=='__main__':
     X,Y=np.meshgrid(GR[0]+(np.arange(gw)+.5)*gs,GR[1]+(np.arange(gh)+.5)*gs);GO=np.c_[X.ravel(),np.full(gw*gh,.15),Y.ravel()];GN=np.tile([0,1.,0],(len(GO),1))
     if HILL:Y_=HILL(X,Y);GO[:,1]=Y_.ravel()+.12;GN=np.stack([-np.gradient(Y_,gs,axis=1),np.ones_like(Y_),-np.gradient(Y_,gs,axis=0)],-1).reshape(-1,3);GN/=np.linalg.norm(GN,axis=1,keepdims=True)
     for k in VT:
-        if not k[2].startswith('leaf') and k[2] not in('sign','shops','pane','clearp'):VT[k]=[split(*x) for x in VT[k]]
+        if not k[2].startswith('leaf') and k[2] not in('sign','shops','pane','clearp'):VT[k]=[split(*x,m=SPM) for x in VT[k]]
     keys=list(VT);VO=[p[0] if k[2].startswith('leaf') or k[2]=='granr' else pull(p[0],p[2],p[1]) for k in keys for p in VT[k]];VN=[p[1] for k in keys for p in VT[k]];print('patches',sum(cnt),'ground',gw,gh,'corners',sum(map(len,VO)))
     L=run(np.concatenate(O+[GO]+VO),np.concatenate(N+[GN]+VN));i=0
     for q,n in zip(PLN,cnt):q['L']=cv2.GaussianBlur(np.pad(L[i:i+n].reshape(q['hh'],q['w'],3),((1,1),(1,1),(0,0)),'edge'),(3,3),.7);i+=n

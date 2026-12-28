@@ -373,7 +373,7 @@ func _things(L, more_ = false):   # [id, [x, y, z], turn, color] in the street, 
 		if hm != null: var t = w.e[5]; n.transform = Transform3D(Basis(Vector3.UP, hm.a), Vector3(hm.x, hm.y, hm.z)) * Transform3D(Basis(Quaternion(t[0], t[1], t[2], t[3]).normalized()), n.position)
 		var flat = n.basis.y.y > 0.99
 		if on and M.LAMPS.has(q[0]) and M.LAMPS[q[0]][0] != null: var lq = n.transform * M.LAMPS[q[0]][0]; more.append(Vector4(lq.x, lq.y, lq.z, 0.5))
-		var mi = MeshInstance3D.new(); mi.mesh = a.mesh; n.add_child(mi); mi.visibility_range_end = clampf(a.sp.length() * big * 24.0, 14.0, 160.0) if a.sp.length() < 6.0 else 0.0; add_child(n); things.append(n); var mn = M._main(a.mats, q[0])
+		var mi = MeshInstance3D.new(); mi.mesh = a.mesh; n.add_child(mi); mi.visibility_range_end = clampf(a.sp.length() * big * (44.0 if n.has_meta("key") else 24.0), 14.0, 210.0) if a.sp.length() < 6.0 else 0.0; add_child(n); things.append(n); var mn = M._main(a.mats, q[0])
 		for i in a.mats.size():
 			var nm = a.mats[i]; var own = nm.begins_with("@"); var m = _smat(f[nm][0] if f.has(nm) and not own else nm, f[nm][1] if f.has(nm) else q[3] if nm == mn or (own and not nm.ends_with("!") and mn.begins_with("@")) else null)
 			if M.GLOW.has(nm): m.set_shader_parameter("glow", M.GLOW[nm] * 0.6 if on else 0.0)
@@ -383,7 +383,7 @@ func _things(L, more_ = false):   # [id, [x, y, z], turn, color] in the street, 
 			if hm == null and q.size() > 6: m.set_shader_parameter("veh", 1.0)
 		if M.fires.has(q[0]): var bf = M._burn(n, q[0], on, mi, true); if bf: bf.visibility_range_end = 90.0
 		if a.shw != null and (hm == null and q[1][1] < hill(n.position) + 0.15 and flat or hm != null and q[1][1] < 0.1 and flat or tilt):
-			var s = MeshInstance3D.new(); var pm = PlaneMesh.new(); pm.size = Vector2(a.shw[2], a.shw[3]); s.mesh = pm; var m = ShaderMaterial.new(); m.shader = sh("contact"); m.set_shader_parameter("t", a.sh); m.set_shader_parameter("g", 2.0); m.set_shader_parameter("ms_", 1.0); m.render_priority = 1; s.material_override = m; s.position = Vector3(a.shw[0] + a.shw[2] / 2, a.lo.y + 0.02, a.shw[1] + a.shw[3] / 2); n.add_child(s)
+			var s = MeshInstance3D.new(); var pm = PlaneMesh.new(); pm.size = Vector2(a.shw[2], a.shw[3]); s.mesh = pm; var m = ShaderMaterial.new(); m.shader = sh("contact"); m.set_shader_parameter("t", a.sh); m.set_shader_parameter("g", 2.0); m.set_shader_parameter("ms_", 1.0); m.render_priority = 1; s.material_override = m; s.visibility_range_end = mi.visibility_range_end; s.position = Vector3(a.shw[0] + a.shw[2] / 2, a.lo.y + 0.02, a.shw[1] + a.shw[3] / 2); n.add_child(s)
 		if hm != null:   # the same rules as indoors: under a parasol is fine, through a table is not
 			if q[1][1] < 0.5:
 				var tw = hm.a + float(w.e[4]); var cl = M._solid({"k": "f", "id": q[0], "n": n, "tip": Basis(Vector3.UP, tw).inverse() * n.basis}, hm.y)

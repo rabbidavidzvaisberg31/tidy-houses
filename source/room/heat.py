@@ -14,7 +14,7 @@ KIND=dict(barca=rad(),castle=rad(DK),deco=rad(),factory=rad(DK),glas=rad(),greek
  beach=one(('regis',None)),craft=one(('regvi',None),('regis',None)),brown=one(('bs_reg',None)),kyoto=one(('regis',None)),lodge=one(('regvi',None)),pomo=one(('regis',None)),prair=one(('pr_rad',None),('radcs',DK),('regvi',None)),
  ranch=dict(big=[('basel',None),('baseb',None),('regis',None)],mid=[('baseb',None),('regis',None)],small=[('regis',None)]),seven=dict(big=[('basel',None),('baseb',None),('regis',None)],mid=[('baseb',None),('regis',None)],small=[('regis',None)]),
  riad=AC,cargo=AC,shot=dict(big=[('no_htr',None)],mid=[('no_htr',None)],small=[('regvi',None)]),tiny=AC,treeh=one(('baseb',None),('regis',None)),tudor=one(('regvi',None)),vien=one(('regvi',None)))
-SKIP=('closet','cl','closet2','closet3','gcloset','onecl','twocl','threecl','topcl','pantry','foot','stair','box','garage','drive','lamp','watch','cloak','nook','bay')
+SKIP=('closet','cl','closet2','closet3','gcloset','onecl','twocl','threecl','topcl','pantry','foot','stair','box','garage','drive','lamp','watch','cloak','nook','bay','stg','stu','cst')
 YAW=[0,math.pi/2,math.pi,-math.pi/2]
 def hdr(h):b=zlib.decompress(open(f'site/{h}.bin','rb').read());n=int.from_bytes(b[:4],'little');return json.loads(b[4:4+n])
 def run(h,write):

@@ -2,52 +2,106 @@
 from startlib import *
 from math import pi
 import numpy as np
-H=House('chato');a,on,w,c=H.a,H.on,H.w,H.c;U,U2=H.M.U,H.M.U2;CX,CT=H.M.CX,H.M.CT
+H=House('chato');a,on,w,c=H.a,H.on,H.w,H.c;M=H.M;U,U2,U3=M.U,M.U2,M.U3;CX,CT,PX,PZ,HT=M.CX,M.CT,M.PX,M.PZ,M.HT
 BL,GR,RD,GO,CR='#2f4f86','#4a6a4c','#7d2f3a','#c9a24a','#efe6d2'
-top=lambda:len(H.L)
-R0=[r[0] for r in H.M.PLAN['rooms']];r=R0.index
+SZ={e['id']:e['s'] for e in json.load(open('site/catalog.json'))}
+top=lambda:len(H.L);r=[q[0] for q in M.PLAN['rooms']].index
+def ring(cx,cz,g,id,t=None,R=3.40,off=0.):   # against the wall of a round room, g degrees from +x towards +z, turned to the middle
+    s=SZ[id];v=np.radians(g);d=np.sqrt(R*R-(s[0]/2)**2)-s[2]/2-.05-off;return a(id,cx+d*np.cos(v),cz+d*np.sin(v),yaw=float(np.degrees(np.arctan2(-np.cos(v),-np.sin(v)))),t=t)
+def octa(cx,cz,g,id,t=None):s=SZ[id];v=np.radians(g);d=3.10-s[2]/2-.05;return a(id,cx+d*np.cos(v),cz+d*np.sin(v),yaw=float(np.degrees(np.arctan2(-np.cos(v),-np.sin(v)))),t=t)
+def fire(rm,wl,u,y=1.):   # a carved stone fireplace against a wall, burning
+    q=H.R[r(rm)];d=.56;x,z,yw={0:(u,q[4]+d,N),1:(q[2]+d,u,W),2:(u,q[5]-d,D),3:(q[3]-d,u,E)}[wl];return a('ca_fir',x,z,yaw=yw)
+def table(cx,cz,n,rad,id,t=None,g=0.):[a(id,cx+rad*np.sin(v),cz+rad*np.cos(v),yaw=float(np.degrees(v))+180,t=t) for v in np.arange(n)*2*pi/n+np.radians(g)]
 # ---- the great stair hall
-a('dmat',0,4.55);[a('ca_arm',s*1.75,4.45,yaw=D,t=RD) for s in(-1,1)] if 0 else None;a('tu_che',-3.78,1.30,yaw=W);w(0,1,1.30,1.95,'tu_tp2');a('ps_con',3.88,1.30,yaw=E);on(top(),0,.86,0,'ps_clk');w(0,3,1.30,1.95,'ps_mir');[a('ca_arm',s*2.8,4.40,yaw=D,t=BL) for s in(-1,1)];[w(0,1 if s<0 else 3,4.1,1.95,'cs_sco') for s in(-1,1)];[c(0,s*2.85,z,'gr_hal') for s in(-1,1) for z in(-.3,3.3)];a('cs_amr',-1.45,-1.05);a('cs_amr',1.45,-1.05)
-# ---- the library, two rows of shelves
-Y2=2.91
-for y in(0,Y2):a('lb_str',-4.50,-3.34,y=y,yaw=E);a('lb_st2',-4.50,-2.04,y=y,yaw=E);a('lb_str',-8.32,-2.70,y=y,yaw=W)
-a('lb_str',-4.50,-4.92,y=Y2,yaw=E);a('ne_lad',-5.38,-3.34,yaw=E);a('lb_lad',-7.52,-2.70,yaw=W)
-a('rugwr4',-6.45,-2.75,yaw=90);t=a('ne_drm',-6.45,-1.75);on(t,-.2,.755,0,'gr_ast');on(t,.25,.755,.1,'books');[a('tu_wng',-6.45+q,-1.75+.05,yaw=y,t=GR) for q,y in((-1.02,100),(1.05,-100))] if 0 else a('tu_wng',-7.52,-1.05,yaw=125,t=GR);a('tu_wng',-6.45,-2.95,yaw=0,t=GR)
-t=a('gr_lib',-6.40,-4.75);on(t,-.4,.75,0,'gr_ast');on(t,.35,.75,.05,'gr_ink');a('ca_arm',-6.40,-5.40,t=RD);a('ck_glb',-7.95,-5.40);a('ne_atl',-8.15,.12,yaw=125);[c(1,-6.4,z,'ne_chd') for z in(-4.2,-1.4)]
-# ---- the drawing room on the garden
-a('ca_fir',0,-2.16,yaw=D);a('rugwr4',0,-3.95,yaw=90);a('ps_sof',-1.85,-3.70,yaw=W,t=BL);[a('ca_arm',1.75,z,yaw=E,t=GO) for z in(-4.15,-3.25)];t=a('ps_cof',0,-3.75,yaw=90);on(t,.0,.445,0,'gr_tea');[a('ca_sto',x,-5.0,yaw=q,t=BL) for x,q in((-.75,0),(.75,0))] if 0 else a('ca_sto',.0,-4.75,t=BL);a('ca_cab',-3.76,-2.90,yaw=W);a('ca_cab',3.76,-2.90,yaw=E);[a('ps_ort',s*3.65,-5.60) for s in(-1,1)];c(2,0,-4.6,'ne_chd');[w(2,2,s*1.55,1.9,'cs_sco') for s in(-1,1)]
-# ---- the round study, the round dining room
-t=a('gr_ped',-CX-.35,CT+.35,yaw=55) if 0 else a('gr_lib',-CX-.35,CT+.40,yaw=-45);on(t,-.4,.75,0,'gr_ast');on(t,.35,.75,.05,'gr_ink');a('ca_arm',-CX-.88,CT+.93,yaw=135,t=RD);a('ck_sky',-CX-1.15,CT-1.20);a('ps_gue',-CX+1.10,CT+1.35);on(top(),0,.70,0,'ck_orr');a('rugrm',-CX,CT);a('ca_sto',-CX+.55,CT-.62,yaw=-45,t=RD);c(3,-CX,CT,'gr_hal')
-t=a('cs_rnd',CX,CT);on(t,0,.76,0,'gr_app');[on(t,.62*np.cos(v),.76,.62*np.sin(v),'tu_can') for v in(.6,.6+pi)];[a('tu_cha',CX+1.30*np.sin(v),CT+1.30*np.cos(v),yaw=float(np.degrees(v))+180,t=BL) for v in np.arange(6)*pi/3];c(4,CX,CT,'ne_chd')
-# ---- kitchen, washroom, pantry
-K='#d9dfd2'
-a('ps_rng',4.64,-2.98,yaw=W);w(5,1,-2.98,2.08,'tu_hod');[a('ps_bas',4.57,z,yaw=W,t=K) for z in(-3.88,-2.08)];w(5,1,-3.90,1.9,'tu_upr',t=K) if 0 else None;a('ps_snk',6.40,-5.65,t=K);[a('ps_bas',x,-5.65,t=K) for x in(5.62,7.18)];a('ps_bs2',7.80,-5.65,t=K);w(5,0,7.65,1.9,'tu_upr',t=K);a('ps_bas',8.25,-4.75,yaw=E,t=K);a('ps_bs2',8.25,-4.13,yaw=E,t=K);on(top(),0,.92,0,'gr_app');a('ps_frg',8.18,-2.55,yaw=E);w(5,1,-5.62,1.7,'ps_cop') if 0 else w(5,2,5.55,1.75,'ps_cop');t=a('gr_rnd',6.35,-3.75);on(t,0,.745,0,'bread');[a('gr_win',6.35+x,-3.75+z,yaw=y) for x,z,y in((0,-.80,0),(.80,0,E),(0,.80,D))];c(5,6.4,-3.8,'gr_hal')
-a('ps_toi',4.90,.28,yaw=D);a('psink',5.43,-1.15,yaw=E);w(6,3,-1.15,1.6,'gr_mir');w(6,2,5.45,1.2,'towbar') if 0 else None;c(6,4.95,-.6,'ps_cei')
-q=a('washer',8.22,-1.38,yaw=E);a('dryer',8.22,-.68,yaw=E);on(q,0,.85,0,'deterg');a('steelsh',6.10,-1.08,yaw=W);a('hamper',8.25,.22);c(7,7.2,-.6,'flush')
-# ---- upstairs
-H.y=U
-a('cs_bnc',-3.80,1.40,yaw=W);w(8,1,1.40,1.8,'cs_tap');a('gr_pis',3.84,1.35,yaw=E);on(top(),0,1.44,0,'gr_shc') if 0 else None;w(8,3,1.35,2.05,'tu_plt');[a('ca_sto',s*2.8,4.45,yaw=0,t=RD) for s in(-1,1)];a('tu_sid',0,-1.15);on(top(),0,.65,0,'tu_tbl');[c(8,s*2.85,z,'gr_hal') for s in(-1,1) for z in(-.3,3.4)]
-a('ca_bed',.25,-2.83,yaw=D,t=BL);[a('ps_nst',x,-1.86,yaw=D) for x in(-1.10,1.60)];[on(k,0,.70,0,'ps_tbl') for k in(top(),top()-1)];a('ps_com',-3.78,-3.30,yaw=W);w(9,1,-3.30,1.6,'ps_mir');a('rugwr4',-1.1,-4.55);a('ca_arm',-3.35,-5.30,yaw=40,t=GO);a('ca_sto',-2.55,-4.95,yaw=40,t=GO);a('ps_dsk',1.15,-5.62) if 0 else a('ps_vnt',1.18,-5.70);a('ps_ott',1.15,-5.10,t=BL);c(9,-1.1,-4.2,'ne_chd')
-a('ps_war',3.72,-3.25,yaw=E);a('shoer',2.25,-3.55,yaw=W);a('hamper',2.35,-5.70) if 0 else None;c(10,3.05,-3.6,'ps_cei')
-a('ps_tub',6.40,-5.52);a('ps_toi',8.28,-4.60,yaw=E);a('ps_van',7.0,-3.92,yaw=D);w(11,2,7.0,1.65,'gr_mir');a('bmat',6.4,-4.80);w(11,3,-5.45,1.3,'towbar');c(11,6.4,-4.8,'ps_cei')
-a('gr_fou',6.45,-2.34,t=GR);[a('gr_cdl',6.45+q,-3.18) for q in(-1.25,1.25)];on(top(),0,.70,0,'gr_lam');a('gr_war',5.45,.22,yaw=D);a('ps_dsk',7.65,.24,yaw=D);a('ps_din',7.65,-.45,t=GR);a('rugpg2',6.4,-.62);c(12,6.4,-.8,'gr_hal')
-a('tu_bed',-CX-.42,CT,yaw=W,t=RD);a('ps_gue',-CX-.75,CT+1.35);on(top(),0,.70,0,'tu_tbl');a('ca_arm',-CX+.75,CT+1.40,yaw=-150,t=GO);a('tu_nst',-CX-.75,CT-1.35) ;a('ca_sto',-CX+.55,CT-1.35,yaw=30,t=GO);c(13,-CX+.3,CT,'gr_hal')
-a('ps_tub',CX+.45,CT+.80,yaw=-45) if 0 else a('ps_tub',CX+.35,CT+.95,yaw=25);a('ps_toi',CX,1.12);a('psink',CX+1.22,CT-1.38,yaw=-41);a('bmat',CX-.1,CT+.05,yaw=25);c(14,CX,CT,'ps_cei')
-# ---- under the roof
-H.y=U2
-a('grandp',2.95,3.75,yaw=-145,t='#2a211d');a('ca_sto',2.15,2.95,yaw=35,t=RD) if 0 else None;a('cs_hrp',-3.35,4.25,yaw=140);a('ca_sto',-2.75,3.75,yaw=140,t=RD);a('gr_rec',-3.72,1.20,yaw=W,t=BL);a('cs_lut',-3.55,-.55,yaw=W);[a('ps_gil',3.75,z,yaw=E,t=BL) for z in(.35,1.15)];a('tu_sid',0,-1.15);on(top(),0,.65,0,'tu_tbl');[c(15,s*2.85,z,'gr_hal') for s in(-1,1) for z in(-.3,3.4)]
-a('gr_sle',-.35,-2.95,yaw=D,t=GO);[a('gr_cdl',-.35+q,-1.92,yaw=D) for q in(-1.15,1.15)];on(top(),0,.70,0,'gr_lam');a('gr_war',-3.75,-4.55,yaw=W);a('tu_wng',-1.45,-5.40,yaw=20,t=RD);a('gr_chs',.75,-5.68) if 0 else a('tu_drs',1.10,-5.05,yaw=E) if 0 else None;c(16,-1.4,-4.6,'ps_cei')
-a('ps_tub',2.80,-5.52);a('ps_toi',3.78,-4.45,yaw=E);a('psink',3.83,-3.30,yaw=E);w(17,3,-3.30,1.6,'gr_mir');a('bmat',2.8,-4.80);c(17,2.8,-3.9,'ps_cei')
+h=r('hall');a('dmat',0,10.35);a('rugrm4',0,7.4);[fire('hall',k,0) for k in(1,3)]
+for s,k,y in((-1,1,W),(1,3,E)):
+    a('cs_amr',s*5.18,2.6,yaw=y);a('cs_amr',s*5.18,-2.6,yaw=y);a('tu_che' if s<0 else 'ps_con',s*5.20,8.5,yaw=y);s>0 and on(top(),0,.86,0,'ps_clk');a('ca_cab' if s<0 else 'cs_bnc',s*5.17 if s<0 else 5.27,-8.6,yaw=y);[a('ca_org',s*4.0,z) for z in(10.1,-10.1)]
+w(h,1,8.5,1.95,'tu_tap');w(h,3,8.5,1.95,'ps_mir');w(h,3,-8.6,1.95,'cs_tap');a('ca_arm',-3.2,-9.6,yaw=20,t=RD) if 0 else None;a('rugwr4',0,-7.4,yaw=90);[c(h,0,z,'ne_chd') for z in(7.4,-7.4)];[w(h,k,z,2.0,'cs_sco') for k in(1,3) for z in(3.6,-3.6)]
+# ---- the library: three rows of shelves on the long walls, two tall rolling ladders
+L=r('lib');Y2,Y3=2.91,5.82
+for y in(0,Y2,Y3):
+    [a('lb_str',-11+.26,z,y=y,yaw=W) for z in(-6.90,-5.35,-3.80,-2.25)];[a('lb_str',-5.62-.26,z,y=y,yaw=E) for z in(-3.65,-2.10)]
+[a('lb_str',-5.62-.26,z,yaw=E) for z in(-10.05,-8.50,-6.95)];a('lb_str',-9.62,-1.38,yaw=D);a('lb_str',-6.93,-1.38,yaw=D);a('ne_lad',-9.88,-5.35,yaw=W);a('ne_lad',-6.74,-2.95,yaw=E);a('lb_lad',-6.52,-8.5,yaw=E)
+a('rugwr4',-8.30,-5.2);t=a('gr_lib',-8.20,-6.1);on(t,-.4,.75,0,'gr_ast');on(t,.35,.75,.05,'gr_ink');a('ca_arm',-8.20,-6.95,t=RD);t=a('ne_drm',-8.25,-3.75);on(t,-.2,.755,0,'gr_ast');on(t,.25,.755,.1,'books');a('tu_wng',-8.75,-2.75,yaw=155,t=GR) if 0 else a('tu_wng',-8.25,-4.80,t=GR)
+a('ck_glb',-8.30,-10.25);a('ne_atl',-8.1,-8.55,yaw=0);[c(L,-8.3,z,'ne_chd') for z in(-8.2,-3.6)]
+# ---- the room of wonders: a mammoth skeleton among the cabinets
+q=r('wond');a('s_mamb',-8.15,4.9);fire('wond',1,5.6);[a('ck_cur',-11+.27,z,yaw=W) for z in(3.25,7.85)];[a('ck_cur',-5.62-.27,z,yaw=E) for z in(.10,1.65,3.20,7.25,8.80)];a('ck_sky',-10.35,-.35);t=a('ne_drm',-8.3,9.2);on(t,-.25,.755,0,'ck_gem');on(t,.25,.755,.1,'ck_orr');a('ne_ped',-5.95,10.45);on(top(),0,1.05,0,'s_mamm');w(q,0,-6.75,1.75,'ck_clk');a('cs_scr',-7.25,-.60);[c(q,-8.3,z,'gr_hal') for z in(.6,9.2)]
+# ---- dining, for sixteen
+q=r('dining');[a('cs_lng',8.3,z,yaw=90) for z in(3.75,6.15)];[a('tu_cha',8.3+s*.82,z,yaw=W if s<0 else E,t=RD) for s in(-1,1) for z in(2.95,3.75,4.55,5.35,6.15,6.95)];a('ca_arm',8.3,1.95,yaw=0,t=BL);a('ca_arm',8.3,8.0,yaw=180,t=BL)
+i=top()-15;[on(i,x,.77,0,k) for x,k in((-.7,'tu_can'),(0,'gr_app'),(.7,'tu_can'))];[on(i+1,x,.77,0,k) for x,k in((-.7,'tu_can'),(0,'tu_rst'),(.7,'tu_can'))]
+fire('dining',3,5.4);w(q,3,3.35,1.95,'tu_tp2');a('ca_cab',11-.34,7.75,yaw=E);a('tu_crt',5.62+.29,2.6,yaw=W);a('gr_sid',5.62+.32,8.2,yaw=W);on(top(),0,1.03 if 0 else .98,0,'gr_tea') if 0 else None;w(q,1,.4,1.95,'tu_plt');[a('ps_ort',x,10.4) for x in(5.98 if 0 else 8.3,)];[c(q,8.3,z,'ne_chd') for z in(3.3,6.7)]
+# ---- the kitchen with its old hearth, the round pantry
+q=r('kitchen');K='#d9dfd2';a('ps_rng',11-.40,-3.6,yaw=E);w(q,3,-3.6,2.08,'tu_hod');[a('ps_bas',11-.34,z,yaw=E,t=K) for z in(-2.68,-4.52)];a('gr_khe',11-.46,-6.95,yaw=E);a('ps_snk',6.95,-11+.34,t=K);[a('ps_bas' if k%2 else 'ps_bs2',x,-11+.34,t=K) for k,x in enumerate((6.17,7.73,8.34,8.95))];on(top()-1,0,.915,0,'ps_cfe')
+a('ps_frg',5.62+.39,-9.35,yaw=W);a('gr_dre',5.62+.27,-7.75,yaw=W);a('ps_buf',5.62+.29,-3.3,yaw=W);t=a('tu_isl',8.35,-4.0,yaw=90);on(t,.35,.90,0,'mlemb');w(q,1,-1.80 if 0 else -4.45,2.3,'gr_bel') if 0 else w(q,1,-6.40 if 0 else -2.05,1.7,'gr_bel') if 0 else None;t=a('tu_ref',8.05,-7.35,yaw=90);on(t,-.4,.775,0,'ps_bag') if 0 else on(t,-.3,.775,0,'tu_pie');[a('gr_win',8.05+s*.75,z,yaw=W if s<0 else E) for s in(-1,1) for z in(-7.95,-6.75)];w(q,2,6.65,1.75,'ps_cop');[c(q,8.2,z,'gr_hal') for z in(-7.4,-3.6)]
+P=(CX,-CT);ring(*P,90,'tu_crt');ring(*P,50,'gr_pis');ring(*P,130,'tu_wel');ring(*P,20,'steelsh');ring(*P,-135,'gr_dre') if 0 else ring(*P,-130,'mwine');t=a('gr_rnd',*P);on(t,0,.74,0,'gr_app');[a('by_keg',P[0]+x,P[1]+z) for x,z in((1.9,-1.9),)];ring(*P,-90,'gr_jug');c(r('pantry'),*P,'gr_hal')
+# ---- three round rooms
+P=(-CX,-CT);[ring(*P,g,'lb_str') for g in(36,68,100,132)];t=a('cs_dsk' if 0 else 'gr_lib',P[0]-.55,P[1]-.35,yaw=-45);on(t,-.4,.75,0,'gr_ast');on(t,.35,.75,.05,'gr_ink');a('ca_arm',P[0]-1.30,P[1]-1.10,yaw=45,t=RD);ring(*P,-42,'ck_sky',off=.1);a('lb_lad',P[0]-.2,P[1]+2.45-.1,yaw=180) if 0 else None;a('rugrm4',*P);a('th_tel',P[0]-.4,P[1]-2.6,yaw=180);c(r('tnw'),*P,'gr_chd')
+P=(-CX,CT);a('rugrb4',*P);a('ck_glb',*P);ring(*P,-90,'ne_mch');on(top(),0,.94,0,'ck_orr');ring(*P,-45,'tu_bks');ring(*P,-135,'tu_bks');ring(*P,45,'ne_atl');ring(*P,-158,'cs_scr');[a('tu_wng',P[0]+x,P[1]+z,yaw=y,t=GR) for x,z,y in((-1.55,1.55,135),(-.3,2.1,180))];c(r('tsw'),*P,'gr_chd')
+P=(CX,CT);t=a('cs_rnd',*P);on(t,0,.76,0,'gr_app');table(*P,6,1.42,'tu_cha',BL,30);ring(*P,-90,'tu_wel');ring(*P,-40,'gr_cup');ring(*P,-135,'tu_crt');ring(*P,40,'ps_ort');ring(*P,135,'ps_cag');c(r('tse'),*P,'ne_chd')
+# ---- the music room
+q=r('mus');fire('mus',0,-15.0);[a('ps_sof',-15.0+s*1.55,-2.75,yaw=W if s<0 else E,t=RD) for s in(-1,1)];a('rugwr4',-15.0,-2.4,yaw=90);t=a('ps_cof',-15.0,-2.7,yaw=90);on(t,0,.445,0,'gr_tea')
+a('grandp',-18.9,.3,yaw=-150,t='#2a211d');a('pstool',-19.7,1.25) if 0 else None;a('cs_hrp',-21.9,-1.6 if 0 else -3.9,yaw=60);a('ca_sto',-21.2,-3.7,yaw=60,t=RD);a('no_bas',-22.55,1.9,yaw=W);a('no_mus',-20.4,-3.1,yaw=20);a('cs_lut',-12.0,-4.6);a('no_mus',-17.8,-4.4,yaw=0) if 0 else None;[a('ps_gil',x,2.75,yaw=180,t=BL) for x in(-17.3,-18.15,-19.0)];a('gr_rec',-14.2,2.75,yaw=180,t=GO);a('ps_ort',-11.75,3.0-.1) ;a('gr_sid' if 0 else 'ps_con',-13.0 if 0 else -12.45 if 0 else -22.72,3.0 if 0 else -2.6,yaw=W) if 0 else None;w(q,3,-2.6,1.95,'a_gpiano');w(q,2,-18.2,1.95,'a_boating');[c(q,x,-.9,'ne_chd') for x in(-14.6,-19.6)]
+# ---- the garden drawing room
+q=r('salon');fire('salon',0,15.0);[a('ps_sof',15.0+s*1.55,-2.75,yaw=W if s<0 else E,t=BL) for s in(-1,1)];a('rugwr4',15.0,-2.4,yaw=90);t=a('ps_cof',15.0,-2.7,yaw=90);on(t,0,.445,0,'gr_tea');a('ps_tet',19.6,-1.3,yaw=20,t=GO) if 0 else a('ps_tet',18.9,.2,yaw=90,t=GO);a('ps_cab',11.9,-4.92);on(top(),0,1.05,0,'ps_clk');a('ps_con',18.1,3.17,yaw=D);w(q,2,18.1,1.95,'ps_mir');a('ps_dsk',22.58,1.9,yaw=E);a('ps_din',21.9,1.9,yaw=W,t=BL);[a('ve_arm',x,2.6,yaw=180,t=GO) for x in(13.6,14.9)];a('ps_gue',14.25,2.75);on(top(),0,.70,0,'ps_tbl');a('ps_ort',11.8,2.95);a('gr_sec' if 0 else 'ca_cab',17.4 if 0 else 22.58,-3.6,yaw=E);w(q,1,-2.6,1.95,'a_venice');[c(q,x,-.9,'ne_chd') for x in(14.6,19.6)]
+# ---- the ballroom
+q=r('ball');X=-27.03;[c(q,X,z,'ne_chd') for z in(-1.3,5.2,11.7,18.2)];fire('ball',3,6.1);w(q,3,2.9,2.0,'ovmr') if 0 else None;a('ps_con',-23.28,2.4,yaw=E);w(q,3,2.4,1.95,'ps_mir');[a('ps_gil',-30.55,z+o,yaw=W,t=RD) for z in(.4,3.9,7.4,10.9,14.4,17.9) for o in(-.42,.42)];[a('ps_gil',-23.50,z+o,yaw=E,t=RD) for z in(9.4,12.9,16.4,19.9) for o in(-.42,.42)];a('ps_bor',X,15.0,t=RD)
+a('grandp',-28.9,-3.0,yaw=35,t='#2a211d');a('no_bas',-26.6,-4.6);a('no_mus',-25.7,-3.6,yaw=20);a('no_mus',-26.6,-3.4);a('cs_hrp',-24.6,-4.2,yaw=-40);a('ca_sto',-24.9,-3.5,yaw=-40,t=RD);[a('ps_ort',x,21.3) for x in(-30.3,-23.8)]
+# ---- the orangery
+q=r('oran');X=27.03
+for z,k in zip((2.1,5.65,8.6,13.2,16.15,19.65),('ca_org','mlemt','ca_org','ri_org','ca_org','mlemt')):a(k,30.35,z)
+for z,k in zip((1.0,3.6,6.2,11.15,14.65,18.15,21.2),('ca_org','jard','ri_org','ca_org','mlemt','ca_org','bc_pln')):a(k,23.75,z)
+a('tlemo',X,5.2);a('jard',29.9,-4.2);a('ppalm',24.4,-4.3);[a('no_bnc',x,z,yaw=y) for x,z,y in((X,7.2,0),(X,3.2,180))];t=a('ps_cft',X,14.8);table(X,14.8,3,.80,'ps_caf',None,20);on(t,0,.73,0,'ps_mac');a('ps_wat',28.6,8.9,yaw=40);a('potcl',25.0,9.0);a('ps_fwt',X,-4.80);[c(q,X,z,'ps_lan') for z in(-1.2,5.2,11.2,17.6)];[a('polive' if s<0 else 'moliv',X+s*1.9,20.9) for s in(-1,1)]
+# ---- the two pavilions on the ground
+P=(-PX,PZ);t=a('gr_rnd',*P);on(t,0,.74,0,'tu_chs');table(*P,4,.95,'ps_din',GR,45);[octa(*P,g,k) for g,k in((-45,'gr_cup' if 0 else 'ps_cab'),(-135,'tu_grm'),(45,'ps_ott'),(135,'gr_pie'))];on(top(),0,.90,0,'ps_clk');a('rugrm4',*P);c(r('card'),*P,'gr_chd')
+P=(PX,PZ);t=a('ps_cft',P[0],P[1]);on(t,0,.73,0,'ps_cfe');table(*P,4,.82,'ps_caf',None,45);[octa(*P,g,k) for g,k in((-45,'ps_buf' if 0 else 'ps_cag'),(-135,'ferns'),(45,'ps_ort'),(135,'ferns'))];c(r('tea'),*P,'ps_chd')
+P=(-M.SX,M.SZ);ring(*P,55,'ps_toi',R=2.2);ring(*P,-5,'ps_van',R=2.2);ring(*P,125,'gr_cdl',R=2.2);c(r('wash'),*P,'ps_cei');c(r('stg'),20.6,3.95,'ps_cei') if 0 else None
+# ---- upstairs: the hall and the library's gallery
+H.y=U;h=r('land')
+a('rugwr4',0,-7.3,yaw=90);a('ps_tet',0,-7.3,t=RD);a('ca_cab',-5.17,-7.6,yaw=W);a('tu_che',-5.2,-4.6,yaw=W);w(h,1,-4.6,1.95,'a_cypr');a('cs_amr',-5.18,-2.2,yaw=W);a('cs_amr',5.18,-2.2,yaw=E);a('ps_con',5.27,-7.8,yaw=E);on(top(),0,.86,0,'ps_clk');w(h,3,-7.8,1.9,'ps_mir');a('gr_rec',-5.13,8.7,yaw=W,t=BL);w(h,1,8.7,1.9,'a_andes');a('cs_bnc',5.27,8.7,yaw=E);w(h,3,8.7,1.9,'a_hunter');a('ps_gue',-4.9 if 0 else -4.95,7.0) if 0 else None;[a('ps_ort',x,z) for x,z in((-4.9,-10.3),(4.9,-10.3),(-4.9,10.35),(4.9,10.35))];[c(h,0,z,'ne_chd') for z in(-7.3,7.3)];a('rugrm4',0,7.3)
+q=r('libg');[a('lb_str',x,3.4-.26,yaw=D) for x in(-9.95,-8.40,-6.85)];[a('tu_wng',x,.10,yaw=180+y,t=GR) for x,y in((-9.9,-20),(-7.3,20))];a('tu_sid',-8.6,.0);on(top(),0,.65,0,'tu_tbl');c(q,-8.3,1.3,'gr_hal')
+# ---- the two tower bedrooms with their round rooms
+q=r('bed1');a('ca_bed',-11+1.17,6.25,yaw=W,t=RD);[a('ps_nst',-11+.24,z,yaw=W) for z in(4.90,7.60)];[on(top()-k,0,.70,0,'ps_tbl') for k in(0,)];fire('bed1',0,-7.85);a('gr_war',-5.62-.36,8.3,yaw=E);a('ca_arm',-7.2,9.9,yaw=-150,t=GO);a('rugwr',-8.0,7.9,yaw=90);a('ps_dsk',-8.3,10.62,yaw=D);a('ca_sto',-8.3,9.95,t=GO);c(q,-7.9,6.8,'gr_chd')
+q=r('bed2');a('ca_bed',11-1.17,6.25,yaw=E,t=BL);[a('ps_nst',11-.24,z,yaw=E) for z in(4.90,7.60)];on(top(),0,.70,0,'ps_tbl');fire('bed2',0,7.85);a('ps_war',5.62+.38,8.3,yaw=W);a('ca_arm',7.2,9.9,yaw=150,t=BL);a('rugro',8.0,7.9,yaw=90);a('ps_dsk',8.3,10.62,yaw=D);a('ca_sto',8.3,9.95,t=BL);c(q,7.9,6.8,'gr_chd')
+P=(-CX,CT);[ring(*P,g,k) for g,k in((-45,'ps_war'),(-90,'gr_war'),(-135,'ps_war'))];ring(*P,42,'ps_vnt');a('ps_ott',P[0]+1.2,P[1]+1.2,t=RD) if 0 else a('ps_ott',*P,t=RD);ring(*P,-163,'ps_maq');ring(*P,135,'gr_rec',GO);a('rugrm4',*P);c(r('tw1'),*P,'ps_chd')
+P=(CX,CT);a('ps_tub',P[0]+1.0,P[1]+1.0,yaw=45);ring(*P,-90,'ps_van');ring(*P,-135,'ps_toi');ring(*P,-40,'ps_vnt');ring(*P,135,'ps_ort');a('bmat',P[0]+.1,P[1]+.3,yaw=45);c(r('tw2'),*P,'ps_chd')
+# ---- linens and sewing
+q=r('morn');z=-1+.36;t=a('washer',6.1,z);on(t,0,.85,0,'deterg');a('dryer',6.80,z);a('hamper',7.45,z);a('gr_pis',8.5,-1+.26);a('tu_war',10.25,-1+.36);a('gr_chs',6.4,3.4-.31,yaw=D);a('steelsh',7.6,3.4-.3,yaw=D);a('gr_blk',8.9,3.4-.30,yaw=D);on(top(),0,.58,0,'lbask');a('gr_sew',8.3,1.05,yaw=0);a('gr_win',8.3,.45);a('ironb',9.7,2.55,yaw=0) if 0 else None;a('ps_maq',10.55,3.0,yaw=-140);[c(q,x,1.1,'ps_cei') for x in(7.2,9.6)]
+# ---- the bath hall
+q=r('mbath');a('ps_tub',8.3,-8.5,yaw=90);a('bmat',7.35,-8.5,yaw=90);a('ps_toi',11-.34,-1.75,yaw=E);a('shower',10.45,-3.5,yaw=E);[a('ps_van',11-.30,z,yaw=E) for z in(-5.35,-6.75)];[w(q,3,z,1.8,'gr_mir') for z in(-5.35,-6.75)];a('ps_vnt',5.62+.27,-7.6,yaw=W);a('ca_sto',6.6,-7.6,yaw=-90,t=BL);a('gr_rec',7.0,-1.12-.36,yaw=D,t=BL);a('hamper',9.6,-1.45,yaw=D);[a('ps_ort',x,-10.4) for x in(8.3,)];w(q,1,-6.3 if 0 else -9.2,1.3,'towbar');[c(q,8.3,z,'ps_chd') for z in(-8.5,-3.8)]
+# ---- the portrait gallery
+q=r('port')
+for wl,L_ in((0,((-12.6,'a_horses'),(-14.5,'a_mada'),(-15.75,'a_madx'),(-17.05,'a_remb'))),(2,((-17.9,'a_delaw'),(-19.85,'a_pupils'),(-21.0,'a_emmav'),(-22.1,'a_toledo'))),(3,((-3.6,'a_lgeorg'),(-1.6,'a_lilies'),(-.45,'a_vgself'))),(1,((-3.9,'a_merien'),(1.35,'a_harvest')))):
+    for u,k in L_:w(q,wl,u,1.85,k)
+a('ps_bor',-17.1,-.9,t=RD);[a('rugwr5',x,-.9) for x in(-20.6,-13.7)] if 0 else a('rugwr4',-17.1,-.9);[a('gr_rec',x,-.9,yaw=90,t=GO) for x in(-13.3,)];[(a('ne_ped',x,z),on(top(),0,1.05,0,k)) for x,z,k in((-20.2,-4.85,'bust'),(-14.25,3.05,'bust'),(-17.85,-4.85 if 0 else 0.0,'s_garf')) if z];[c(q,x,-.9,'gr_chd') for x in(-13.9,-17.1,-20.4)]
+# ---- the royal rooms
+q=r('ante');fire('ante',3,1.75);[a('ps_sof',-25.4,1.75+s*1.45,yaw=0 if s<0 else 180,t=BL) for s in(-1,1)] if 0 else [a('ve_arm',-25.1,1.75+s*1.05,yaw=E if 0 else (20 if s<0 else 160),t=BL) for s in(-1,1)];a('ps_sof',-27.4,1.0,yaw=W,t=BL) if 0 else None;a('ps_tet',-28.3,-.4,yaw=90,t=GO);a('ps_cab',-27.05,-4.92);on(top(),0,1.05,0,'ps_clk');w(q,0,-27.05,2.25,'tu_plt') if 0 else None;a('ca_cab',-30.2,3.05,yaw=D);a('ps_con',-23.28,-3.3,yaw=E);w(q,3,-3.3,1.85,'ps_mir');[a('ps_gil',x,3.0,yaw=180,t=BL) for x in(-28.8,-26.4)];a('rugwr4',-27.6,-.6,yaw=90);c(q,-27.03,-.9,'ne_chd')
+q=r('state');a('ca_bed',-29.3,3.52+1.17,yaw=0,t=BL);[a('ps_nst',-29.3+s*1.28,3.52+.22) for s in(-1,1)];[on(k,0,.70,0,'ps_tbl') for k in(top(),top()-1)];fire('state',3,5.7);[a('ca_arm',-25.0,5.7+s*1.0,yaw=20 if s<0 else 160,t=RD) for s in(-1,1)];a('rugwr4',-27.4,8.2,yaw=90);a('gr_rec',-29.3,6.45,yaw=0,t=GO);t=a('ps_cof',-27.1,11.6,yaw=90);on(t,0,.445,0,'gr_tea');[a('ps_sof',-27.1+s*1.35,11.6,yaw=W if s<0 else E,t=RD) for s in(-1,1)];a('ps_dsk',-29.6,15.4-.34,yaw=D);a('ps_din',-29.6,14.35,t=RD);a('ca_cab',-24.6,15.4-.34,yaw=D);a('ps_com',-23.36,11.15,yaw=E);on(top(),0,.86,0,'ps_clk');[c(q,-27.03,z,'ne_chd') for z in(7.2,12.0)]
+q=r('sbath');a('ps_tub',-29.4,19.4,yaw=90);a('bmat',-28.4,19.4,yaw=90);[a('ps_van',-23.36,z,yaw=E) for z in(16.4,17.9)];[w(q,3,z,1.75,'gr_mir') for z in(16.4,17.9)];a('ps_toi',-30.3,22-.33,yaw=D);a('shower',-30.42,16.05,yaw=0);a('gr_rec',-24.6,21.6,yaw=D,t=GO);a('ps_ort',-30.4,17.95) if 0 else a('ps_ort',-28.0,21.4);a('hamper',-28.6,15.76);[c(q,-27.03,z,'ps_chd') for z in(18.8,)]
+P=(-PX,PZ);[octa(*P,g,k) for g,k in((-45,'ps_war'),(-135,'ps_war'),(45,'ps_vnt'),(135,'gr_drs'))];a('ps_ott',*P,t=RD);a('rugrm4',*P);a('ps_maq',P[0]-1.0,P[1]+2.4,yaw=160) if 0 else None;c(r('sdres'),*P,'ps_chd')
+# ---- billiards
+q=r('bill');a('gm_pool',17.6,-1.2);w(q,0,17.4,1.75,'gm_cues');fire('bill',0,13.6);[a('tu_wng',13.6+s*1.15,-2.75,yaw=35 if s<0 else -35,t=GR) for s in(-1,1)] if 0 else [a('tu_wng',13.6+s*1.15,-2.55,yaw=180-s*25,t=GR) for s in(-1,1)];a('tu_sid',13.6,-2.35);on(top(),0,.65,0,'tu_tbl');a('rugwr',13.6,-2.6,yaw=0) if 0 else None;a('gr_sof',17.6,2.95,yaw=D,t=GR);w(q,2,17.8,1.9,'a_sculls');a('ps_cab',22.68,.9,yaw=E);a('tu_grm',22.55,2.8,yaw=E) if 0 else a('tu_grm',22.55,-4.3,yaw=E);t=a('gr_rnd' if 0 else 'tu_gat',14.2,1.9);on(t,0,.745,0,'tu_chs');[a('tu_cha',14.2+s*.95,1.9,yaw=W if s<0 else E,t=GR) for s in(-1,1)];w(q,1,-2.6,1.8,'dartb');c(q,17.6,-1.2,'tu_chd');c(q,13.6,-.6,'gr_hal');c(q,21.2,-.4,'gr_hal')
+# ---- the painting studio, the lookout
+q=r('studio');X=27.03;a('st_ozl',29.4,1.9,yaw=-120);a('st_ozb',29.4,6.0,yaw=-110);a('st_stl',28.5,1.5);a('st_stl',28.5,5.7);a('st_shl',23.30,1.2,yaw=W);a('st_shl',23.30,2.3,yaw=W);a('ne_mch',23.54,4.3,yaw=W);on(top(),0,.94,0,'st_tzl');a('gr_chs',23.36,6.2,yaw=W);t=a('tu_ref',X-.6,9.2,yaw=90);on(t,-.5,.775,0,'st_glz');on(t,.4,.775,.1,'st_ctl');[a('tu_stu',X-.6+s*.80,z,yaw=90) for s in(-1,1) for z in(8.7,9.8)]
+a('st_whl',29.6,12.5,yaw=E);a('st_stl',28.85,12.5);a('st_wdg',30.6,9.15,yaw=E) if 0 else a('st_wdg',23.42,11.15,yaw=W);a('st_kil',30.4,-4.6,yaw=-90) if 0 else a('st_kil',23.55,-4.6,yaw=0);a('st_cly',24.7,-4.9);a('gr_rec',X,16.2,yaw=180,t=BL) if 0 else a('gr_rec',X-.8,17.4,yaw=90,t=BL);a('dscren',24.6,20.9,yaw=140);a('st_ozb',28.6,16.4,yaw=-95);a('st_stl',27.7 if 0 else 29.4,16.5) if 0 else None;a('a_x',0,0) if 0 else None;w(q,1,6.2,1.95,'a_apples');a('rugwr4',X-.4,17.2);a('st_ozl',29.6,20.2,yaw=-140);[c(q,X,z,'gr_chd') for z in(-1.2,5.2,11.6,18.0)]
+P=(PX,PZ);a('th_tel',P[0]+.2,P[1]+2.2,yaw=180);a('ck_sky',P[0]+1.75,P[1]-1.75);[a('tu_wng',P[0]+x,P[1]+z,yaw=y,t=BL) for x,z,y in((-1.7,.9,115),(-1.7,-.9,70))];a('tu_sid',P[0]-1.75,P[1]);on(top(),0,.65,0,'tu_tbl');a('rugrm4',*P);octa(*P,45,'ne_atl');c(r('view'),*P,'gr_chd')
+# ---- the gallery under the lantern
+H.y=U2;q=r('top');[a('lb_str',-5.5+.26,z,yaw=W) for z in(-9.9,-8.35,-6.80,-5.25)];a('lb_lad',-4.62,-7.6,yaw=W);t=a('gr_lib',0,-7.9);on(t,-.4,.75,0,'gr_ast');a('ca_arm',0,-8.75,t=RD);a('ck_glb',4.6,-9.9);[a('tu_wng',4.6,z,yaw=E+y,t=GR) for z,y in((-7.8,20),(-5.8,-20))];a('tu_sid',4.9,-6.8);on(top(),0,.65,0,'tu_tbl');a('rugwr4',0,-7.4,yaw=90)
+a('grandp',3.4,8.1,yaw=-140,t='#2a211d');a('cs_hrp',-3.3,8.9,yaw=140);a('ca_sto',-2.6,8.4,yaw=140,t=RD);a('cs_lut',-5.1,6.0,yaw=W);[a('ps_gil',-5.15,z,yaw=W,t=BL) for z in(3.0,3.9,4.8)];[a('ps_gil',5.15,z,yaw=E,t=BL) for z in(2.2,3.1,4.0)];a('gr_rec',5.13,-2.6,yaw=E,t=GO);w(q,3,-2.6,1.9,'a_rocky');w(q,1,-2.2,1.9,'a_rhine');w(q,3,3.1,1.95,'cs_tdr');w(q,1,3.9,1.95,'cs_map');a('rugrm4',0,7.6);[c(q,0,z,'ne_chd') for z in(-7.4,7.4)]
+# ---- the roof terrace, the balcony, the steps
+H.y=U3;[a('ca_org',x,z) for x in(-8.3,8.3) for z in(-8.3,0,8.3)];[a('ps_bch',x,z,yaw=y) for x,z,y in((0,8.55,180),(0,-8.55,0))];t=a('ps_cft',6.0,6.0);table(6.0,6.0,3,.8,'ps_caf',None,10);on(t,0,.73,0,'ps_cfe');a('th_tel',-6.2,6.6,yaw=150);[a('ps_bch',s*8.5,-4.2,yaw=W if s<0 else E) for s in(-1,1)]
+H.y=U;a('ps_cft',1.75,11.95);a('ps_caf',1.75,11.35 if 0 else 11.55,yaw=0) if 0 else a('ps_caf',2.0 if 0 else 1.05,11.95,yaw=90);H.y=0;[a('ca_org',s*3.0,11.75) for s in(-1,1)];a('no_bnc',33.0,5.6);t=a('ps_cft',33.4,8.0);table(33.4,8.0,3,.8,'ps_caf',None,15);[a('ca_org',34.6,z) for z in(6.0,10.9,15.0)]
 # ---- below
-H.y=-2.7;bs,wn,mc=r('base'),r('wine'),r('mech')
-a('steelsh',-3.80,.60,yaw=W);a('steelsh',-3.80,1.80,yaw=W);a('cardb',-3.5,2.9);a('laddr',3.6,3.0);a('tu_che',3.75,1.1,yaw=E);[c(bs,s*2.8,1.0,'flush') for s in(-1,1)]
-[a('mwine',x,-5.40) for x in(-3.4,-2.6,-1.8,1.8,2.6,3.4)];a('by_keg',-.6,-5.2);a('by_keg',.6,-5.2);t=a('refec',.2,-3.35);on(t,-.4,.76,0,'tu_pew');on(t,.5,.76,0,'gr_app');[a('tu_bnc',.2,z) for z in(-4.05,-2.65)];[c(wn,x,-3.6,'ironl') for x in(-1.6,1.8)]
-a('boilr',5.2,-4.80);a('wheat1',6.3,-4.86);a('wsoft',7.15,-4.95);w(mc,3,-2.4,1.45,'epanl');a('ws_ben',7.0,-.02,yaw=D);w(mc,2,7.0,1.5,'ws_pbn');[c(mc,6.4,z,'flush') for z in(-3.4,-1.0)]
-H.y=0
-SD='#5a3a24';WH='#efe9da'
-H.doors(('drtud',SD),('drgla',WH),('drwfou','#a98a66'),extra={(0,18):('drtud',SD),(2,19):('drgla',WH),(8,20):('drgla',WH),(21,22):('drwbrd',SD),(21,23):('drwbrd',SD)})
-H.floor(hall='check',lib=['versail','#d3b48c'],salon=['versail','#d3b48c'],cab=['versail','#d3b48c'],dining=['versail','#d3b48c'],kitchen='kitkat' if 0 else 'terra',powder='check',pantry='terra',land=['versail','#d3b48c'],main=['versail','#d3b48c'],dress=['versail','#d3b48c'],mbath='marbt',three='qoak',two='qoak',rbath='marbt',top='qoak',guest='qoak',gbath='marbt',porch='limest',terr='limest',balc='limest',base='flagt',wine='cobble',mech='concr')
-H.paint('hall',['ashlar','#f4ead6']);H.paint('lib','#5f7466');H.paint('salon',['wdamask','#a9bccb']);H.paint('cab','#7d4a44');H.paint('dining','#c9b27a');H.paint('kitchen pantry','#f1ece0');H.paint('land','#efe6d2');H.paint('main',['wdamask','#8fa9c4']);H.paint('dress','#ded6c4');H.paint('three','#b9c7ae');H.paint('two','#d9b79a');H.paint('top','#e6dcc4');H.paint('guest','#c4b7a0');H.paint('powder mbath rbath gbath',['stonef',None]);H.paint('base wine',['fstone','#e6dcc8']);H.paint('mech','#e9e4d8')
-H.ceil('hall lib salon land main three top guest kitchen',['shiplap','#efe3c8']);H.ceil('cab dining powder pantry dress mbath two rbath gbath',['paint','#faf7f0'])
+H.y=-2.7;bs,wn,mc,cs=(r(k) for k in('base','wine','mech','cst'))
+a('boilr',12.4,-4.55);a('wheat1',13.6,-4.6);a('wsoft',14.5,-4.7);w(mc,0,16.2,1.45,'epanl');a('ws_ben',18.6,-4.85);w(mc,0,18.6,1.5,'ws_pbn');[a('steelsh',x,3.1,yaw=D) for x in(12.2,13.3,14.4)];a('laddr',17.4,3.1,yaw=D);a('cardb',22.2,-4.5);a('cardb',22.2,-3.6,yaw=20);[c(mc,x,-1.0,'flush') for x in(13.5,17.0,20.5)];c(cs,20.6 if 0 else 22.5,6.0,'flush') if 0 else None
+[a('mwine',x,-11+.18) for x in(-4.9,-4.15,-3.4,-2.65,2.0,2.75,3.5,4.25,8.6,9.35,10.1)];[a('by_keg',x,-10.4) for x in(-1.2,-.3,.6)];t=a('refec',2.6,-6.2);on(t,-.4,.76,0,'tu_pew');on(t,.5,.76,0,'gr_app');[a('tu_bnc',2.6,z) for z in(-6.95,-5.45)];[a('by_keg',10.5,z,yaw=E) for z in(-8.0,-7.1,-6.2)];a('cs_che',-5.1,-5.0,yaw=W);[c(wn,x,-6.2,'ironl') for x in(-3.0,2.6,8.0)]
+[a('steelsh',-5.2,z,yaw=W) for z in(.2,1.3,2.4,3.5,4.6)];[a('cardb',x,10.4) for x in(-4.6,-3.6,-2.6)];a('ps_trk',6.0,10.5,yaw=D);a('tu_trk',7.4,10.5,yaw=D);a('medch',-1.0,10.5,yaw=D);a('sofa' if 0 else 'gr_blk',2.0,10.5,yaw=D);a('lf_rck',9.8,8.6,yaw=E);[a('mk_wirn',0,0) for _ in ()];[c(bs,x,z,'flush') for x in(-2.4,3.0,8.0) for z in(2.0,8.0)]
+H.y=0;SD='#5a3a24';WH='#efe9da';I=r
+H.doors(('drtud',SD),('drgla',WH),('drwfou','#a98a66'),only=((I('ante'),I('state')),(I('hall'),I('dining')),(I('hall'),I('lib'))),extra={(I('hall'),I('porch')):('drtud',SD),(I('hall'),I('terr')):('drgla',WH),(I('land'),I('balc')):('drgla',WH),(I('oran'),I('oter')):('drgla',WH),**{(I(p),I(q_)):('drwbrd',SD) for p,q_ in(('cst','mech'),('mech','wine'),('mech','base'),('wine','base'))}})
+VS=['versail','#d3b48c'];ck='check'
+H.floor(hall=ck,lib=VS,wond=VS,dining=VS,kitchen='terra',tnw=VS,tsw=VS,tse=VS,pantry='terra',mus=VS,salon=VS,ball=VS,oran='traver',card=VS,tea=ck,stg='limest',wash=ck,land=VS,libg=VS,bed1=VS,tw1=VS,morn=VS,bed2=VS,tw2=ck,mbath='marbt',port=VS,ante=VS,state=VS,sbath='marbt',sdres=VS,bill=VS,studio=['widep','#d8bb92'],view=VS,stu='limest',top=['widep','#c9a87a'],porch='limest',terr='limest',oter='limest',balc='limest',roof='slate',cst='flagt',mech='concr',wine='flagt',base='flagt')
+ST=['ashlar','#dccaa6']
+for k in('hall','stg','stu','oran','top','cst','base','wine'):H.paint(k,ST if k not in('cst','base','wine') else ['fstone','#e9dcc2'])
+for k,v in dict(lib='#5f7466',wond='#7d4a44',dining=['wdamask','#b7514f'],kitchen='#f1ece0',pantry='#f1ece0',tnw='#4d6276',tsw='#6b7f5e',tse='#d9c08a',mus=['wdamask','#c9ab62'],salon=['wdamask','#a9bccb'],ball='#dccfb2',card='#8a5a52',tea='#cfe0d2',wash='#dfe4e2',land='#cdbb98',libg='#5f7466',bed1=['wdamask','#b8685f'],tw1='#d8b9a8',morn='#e8e2d0',bed2=['wdamask','#8fa9c4'],tw2='#bcd0d6',mbath=['marbt',None],port='#7c3f3c',ante=['wdamask','#7f9a86'],state=['wdamask','#6f8fb8'],sbath=['marbt','#f6e9dc'],sdres='#c9d3dc',bill='#3f5a49',studio='#dcd6c8',view='#33496b',mech='#d8d4ca').items():H.paint(k,v)
+OK=['shiplap','#efe3c8'];H.ceil('hall lib wond dining mus salon land libg bed1 morn bed2 port ante state bill studio top oran kitchen',OK);H.ceil('pantry tnw tsw tse card tea stg wash tw1 tw2 mbath sbath sdres view stu ball',['paint','#faf7f0'])
 H.S['ext.0']=['ashlar','#ffeac4'];H.S['ext.1']=['ashlar','#ffeac4'];H.S['ext.2']=['rslate','#6f7884'];H.S['ext.3']=['ashlar','#d8c9a6'];H.S['ext.4']=['stonef','#f6eedd']
 H.save()

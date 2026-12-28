@@ -3,7 +3,7 @@ shader_type spatial; render_mode unshaded, cull_back, ambient_light_disabled;
 global uniform float d_lit;
 global uniform vec3 d_sky; global uniform vec3 d_out;
 uniform sampler2D t : filter_linear, repeat_enable; uniform float u0; uniform vec3 dayc=vec3(1.0); uniform float nt=0.0; varying vec3 wp; varying vec3 wn; varying float ti;
-uniform sampler2D see : filter_linear_mipmap, repeat_disable; uniform int rn=0; uniform vec3 rlo[32]; uniform vec3 rhi[32]; uniform vec4 at=vec4(0.0);   // the real rooms behind the glass: a strip of six pictures for each (see _peek in main.gd), and where the house stands
+uniform sampler2D see : filter_linear_mipmap, repeat_disable; uniform int rn=0; uniform vec3 rlo[48]; uniform vec3 rhi[48]; uniform vec4 at=vec4(0.0);   // the real rooms behind the glass: a strip of six pictures for each (see _peek in main.gd), and where the house stands
 uniform int on=0; uniform vec3 olo[24]; uniform vec3 ohi[24];   // the parts of windows that stand open: no glass there, so no reflection
 varying flat int rm; varying vec3 lp;
 vec3 turn(vec3 v){ float c=cos(at.w),s=sin(at.w); return vec3(v.x*c-v.z*s,v.y,v.x*s+v.z*c); }

@@ -181,7 +181,7 @@ def trims():
         for q in STR:
             if q.get('own'):continue   # drawn by the house itself
             if 'cx' in q:
-                up=[t for t in STR if t is not q and t['a']==q['b'] and 'cx' in t and abs(t['cx']-q['cx'])<.05];spiral.draw(lambda r,mt:g_(r,mt),dict(q,top=Y0[up[0]['b']] if up else Y0[q['b']]+HH[q['b']],low=not any(t['b']==q['a'] and 'cx' in t and abs(t['cx']-q['cx'])<.05 for t in STR)),Y0[q['a']],Y0[q['b']],Y0[q['a']]+HH[q['a']],bool(up));continue
+                up=[t for t in STR if t is not q and t['a']==q['b'] and 'cx' in t and abs(t['cx']-q['cx'])<.05 and t.get('dbl')==q.get('dbl')];spiral.draw(lambda r,mt:g_(r,mt),dict(q,top=Y0[up[0]['b']] if up else Y0[q['b']]+HH[q['b']],low=not any(t['b']==q['a'] and 'cx' in t and abs(t['cx']-q['cx'])<.05 for t in STR)),Y0[q['a']],Y0[q['b']],Y0[q['a']]+HH[q['a']],bool(up));continue
             if q['ax']==0:
                 if 'well' in q:vic.stairx(g_,q,Y0[q['a']],Y0[q['b']],RMS[q['a']][1:6],RMS[q['b']][1:6]);vic.shaft(g_,q,Y0[q['a']]+HH[q['a']],Y0[q['b']],0)
                 else:vic.stairx(g_,q,*q['ys'])
@@ -365,7 +365,7 @@ if __name__=='__main__':
             ds_=lambda e:e*.45+(e@[.3,.59,.11])[...,None]*np.array([1.03,1,.955])*.55
             E=[ds_(e) if p[1]>=20 or p[0] in OUT else e for e,p in zip(E,PL)]
             for i in OUT:G[i]=ds_(G[i])
-        AT=[a*g for a,g in zip(AT,GA)];AC=2 if NR>12 else 1;AT+=[AT[0]*0]*(-NR%AC);atlas=np.concatenate([np.concatenate(AT[i:i+AC],1) for i in range(0,len(AT),AC)]);AT=AT[:NR]
+        AT=[a*g for a,g in zip(AT,GA)];AC=4 if NR>24 else 2 if NR>12 else 1;AT+=[AT[0]*0]*(-NR%AC);atlas=np.concatenate([np.concatenate(AT[i:i+AC],1) for i in range(0,len(AT),AC)]);AT=AT[:NR]
     parts=[];blob=b'';qz=0xFFF0;hf=lambda a:(np.minimum(a,60000).astype('<f2').view('<u2')&qz).tobytes();lm=[]
     def mesh(P,N,F):
         global blob

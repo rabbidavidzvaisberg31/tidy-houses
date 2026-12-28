@@ -220,6 +220,7 @@ FS.update(
  ck_clk='A clock like this tells more than the hour. A small sun and a small moon travel round it, so you can see where each of them stands in the sky, even on a cloudy day.',
  ck_stv='A short, hot fire warms the thick clay, and the clay gives the heat back slowly for many hours. In great houses such stoves were often fed from a passage behind the wall, so no ash was carried through the room.')
 FS.update(   # the spa and the pickleball courts
+sp_snk='After heat and steam the body wants water first, then something light. The cart has a glass jar with lemon and cucumber in it, fruit, nuts, muffins under a glass cover and a pot of tea. Roll it to wherever people are resting.',
 wl_tub='The jets push air and warm water, and the bubbles rub like many small hands. Around 37 to 40 degrees Celsius feels hot enough; a quarter of an hour is plenty.',
 wl_cld='The baths of ancient Rome ended with a cold room, the frigidarium, and a plunge into an unheated pool. People still go from hot to cold and back, a minute or two at a time.',
 wl_brl='Barrels hold water without glue: the staves swell when they are wet and press against one another, and the hoops keep them from giving way.',
