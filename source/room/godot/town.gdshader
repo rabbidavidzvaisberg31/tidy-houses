@@ -1,5 +1,6 @@
 shader_type spatial; render_mode unshaded, cull_back, ambient_light_disabled;
 #include "wx.gdshaderinc"
+#include "beam.gdshaderinc"
 global uniform vec3 d_sun; global uniform vec3 d_amb; global uniform vec3 d_sky; global uniform vec3 d_hz; global uniform vec3 d_out;
 // all the ground of the town in one go: the color of a corner says what it is (red * 255 / 16: 0 lawn 1 meadow 2 road 3 curb 4 walk 5 drive 6 gravel 7 sand 8 bed), green where across the road and blue that cars pass there; on a walk green and alpha how far along it is, for the joints
 uniform sampler2D t_lawn : filter_linear_mipmap_anisotropic, repeat_enable; uniform sampler2D t_asph : filter_linear_mipmap_anisotropic, repeat_enable; uniform sampler2D t_conc : filter_linear_mipmap_anisotropic, repeat_enable; uniform sampler2D t_grav : filter_linear_mipmap_anisotropic, repeat_enable; uniform sampler2D t_sand : filter_linear_mipmap_anisotropic, repeat_enable;
@@ -41,7 +42,7 @@ void fragment(){
 		if(d_wx.z>0.0&&n.y>0.4){ float ic=d_wx.z*top*smoothstep(0.38,0.58,wn_(g*0.7+3.0)*0.65+wn_(g*2.9)*0.35); if(m<=1) a=mix(a,vec3(0.50,0.58,0.60),d_wx.z*(0.22+0.20*wn_(g*3.0+wp.y))); else { a=mix(a,a*0.45+vec3(0.16,0.20,0.25),ic*0.85); sp=max(sp,ic*1.3); } }
 		if(d_wx.x>0.0){ float s=wsnow(wp,n.y,1.0); if(m==2){ float r=abs(vc.g-0.5)*7.6; float tr=vc.b*(1.0-smoothstep(0.16,0.42,min(abs(r-0.95),abs(r-2.6)))); s*=1.0-0.88*tr*(0.75+0.25*wn_(g*2.0)); } if(m==7) s*=1.0-sp; a=mix(a,wwhite(wp),s); sp*=1.0-s; } }
 	l*=l; vec3 e=vec3(1.0,0.90,0.76)*d_sun*2.25*l.r+vec3(0.62,0.78,1.0)*d_amb*0.95*l.g+mix(vec3(0.40,0.39,0.31),vec3(0.74,0.80,0.90),d_wx.x*0.8)*d_amb*0.85*l.b;
-	if(nt>0.0){ vec3 k=vec3(0.30,0.42,0.80)*0.15*l.g+vec3(0.55,0.68,1.0)*0.20*l.r+vec3(0.35,0.35,0.42)*0.03*l.b+lamps(wp,n)*(0.35+0.65*sqrt(max(l.g+l.b*0.5,0.0)))*1.9; e=mix(e,k,nt); }
+	if(nt>0.0){ vec3 k=vec3(0.30,0.42,0.80)*0.15*l.g+vec3(0.55,0.68,1.0)*0.20*l.r+vec3(0.35,0.35,0.42)*0.03*l.b+lamps(wp,n)*(0.35+0.65*sqrt(max(l.g+l.b*0.5,0.0)))*1.9+beams(wp,n); e=mix(e,k,nt); }
 	vec3 c=a*e*ex; c*=1.0+hi*0.35;
 	if(sp>0.0){ vec3 r=reflect(-v,vec3(0.0,1.0,0.0)); c=mix(c,mix(skyc(vec3(r.x,max(r.y,0.42),r.z)),vec3(0.02,0.03,0.06),nt),sp*(0.03+0.6*pow(1.0-max(v.y,0.0),5.0))); }
 	float hz=smoothstep(140.0,520.0,ds)*0.85*exp(min(-v.y,0.0)*16.0); vec3 s=mix(vec3(0.25,0.36,0.42),vec3(0.27,0.30,0.31),d_cl)*d_sky+d_hz*0.5; s=mix(s,vec3(0.020,0.028,0.058),nt); c=mix(c,s,hz);   // far hills in the haze

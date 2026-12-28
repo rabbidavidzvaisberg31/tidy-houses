@@ -170,4 +170,5 @@ def tag(K):
         elif furn:e['p']='Today'
         for x in r:n[x]=n.get(x,0)+1
     print(n)
+    import fires;fires.run(K)
 

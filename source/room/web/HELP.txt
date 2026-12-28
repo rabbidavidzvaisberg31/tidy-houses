@@ -28,7 +28,13 @@ How do I give a house my own name?
 Tap the house on the map or on the street, open its card and tap Rename.
 
 Can I drive the cars?
-Yes. When you are walking outside, step up to any car, truck, bus or motorcycle and tap Drive. Get out anywhere; it stays where you leave it.
+Yes. When you are walking outside, step up to any car, truck, bus or motorcycle and tap Drive. Get out anywhere; it stays where you leave it. The headlights come on by themselves after dark.
+
+What time is it in the game?
+The same time as where you are, inside and outside: the sun sets when yours does. To choose for yourself, tap Light and pick Morning, Day, Sunset or Night, or move the slider. Tap Real time to go back.
+
+Can I light the fire?
+Yes. Tap a fireplace, stove or candle and choose Light or Put out. The Light menu also turns everything in the house on or off at once.
 
 How do I find a house in the showroom?
 A plan of the floor stands just inside the door, and a sign hangs over every section. Walk up to a model, or tap it, to read about the house, look inside, or put it on your street. When you leave a house you were looking at, you are back where you stood.

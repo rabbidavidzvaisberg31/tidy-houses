@@ -110,6 +110,7 @@ func _js(args):
 			mats = d.mats
 			for c in d.cat:
 				defs[c.id] = c
+				if c.has("fl"): fires[c.id] = c.fl; LAMPS.erase(c.id)
 				if c.has("l") and not LAMPS.has(c.id): LAMPS[c.id] = [Vector3(c.l[0], c.l[1], c.l[2]), float(c.l[3]), float(c.l[4])]
 				if c.has("hs"): HANG[c.id] = _v(c.hs)
 				if c.has("pg"):
@@ -145,8 +146,11 @@ func _js(args):
 		"lamp": _lamp(d)
 		"light":
 			for k in day: day[k] = float(d.get(k, day[k]))
+			if clock >= 0.0: clock = day.t
 			_light()
 			if d.get("done", false): _changed()
+		"clock":   # what time it is, the same in the house and round it
+			clock = float(d.t); day.t = clock; if RM.size(): _light()
 		"tint": _tint(d.c)
 		"copy": _copy()
 		"del": _delete()
@@ -423,6 +427,43 @@ func _new(id, tint, u = 0):
 			if js_g: js_g.need(id)
 		need[id].append(u)
 	return it
+var clock = -1.0
+var fires = {}; var burn = false   # what burns: kind (1 candles, 2 a fire, 3 coals or a pane), its flames, how high the embers reach; and whether any is lit in sight
+var outf = []   # flames burning outdoors
+func _flick() -> bool:
+	if outf.is_empty(): return false
+	outf = outf.filter(func(o): return is_instance_valid(o)); var c = get_viewport().get_camera_3d()
+	return c != null and outf.any(func(o): return o.is_visible_in_tree() and o.global_position.distance_squared_to(c.global_position) < 900.0)
+func _burn(n, id, on, mi, own):   # the flames of a lit fire, or a cold hearth. own: the materials belong to this piece alone (outdoors)
+	var q = fires.get(id); if q == null: return null
+	var L = assets[id].mats
+	for i in L.size():
+		if not L[i] in ["glow", "neon"]: continue
+		var key = "burn|%s|%s|%s|%s" % [id, L[i], on, own]
+		if not mcache.has(key):
+			var m = mi.get_surface_override_material(i)
+			if not own and (int(q[0]) == 3) != on: m = m.duplicate(); allm.append(m); 
+			if on and int(q[0]) == 3:
+				m = ShaderMaterial.new(); m.shader = load("res://hearth.gdshader"); var bx = AABB(); var vs = assets[id].mesh.surface_get_arrays(i)[Mesh.ARRAY_VERTEX]
+				if vs.size(): bx.position = vs[0]
+				for v in vs: bx = bx.expand(v)
+				m.set_shader_parameter("y0", bx.position.y); m.set_shader_parameter("y1", bx.end.y)
+			elif on and int(q[0]) == 2: m.set_shader_parameter("emb", Vector2(float(q[2]), 0.45)); m.set_shader_parameter("col", Vector3(1.0, 0.20, 0.03)); m.set_shader_parameter("glow", GLOW.get(L[i], 1.0) * 0.55)
+			else: m = ShaderMaterial.new(); m.shader = load("res://nil.gdshader")
+			if not on and int(q[0]) == 3: m.set_shader_parameter("col", Vector3(0.05, 0.035, 0.03)); m.set_shader_parameter("glow", 0.0)
+			if own: mi.set_surface_override_material(i, m); continue
+			mcache[key] = m
+		mi.set_surface_override_material(i, mcache[key])
+	if not on or q[1].is_empty(): return null
+	var k = "flame%d" % int(q[0])
+	if not mcache.has(k): mcache[k] = ShaderMaterial.new(); mcache[k].shader = load("res://flame.gdshader"); mcache[k].set_shader_parameter("big", 1.0 if int(q[0]) == 2 else 0.0); mcache[k].render_priority = 3
+	if not mcache.has("mm" + id):
+		var g = QuadMesh.new(); g.size = Vector2.ONE; g.center_offset = Vector3(0, 0.5, 0); var mm = MultiMesh.new(); mm.transform_format = MultiMesh.TRANSFORM_3D; mm.mesh = g; mm.instance_count = q[1].size(); var fk = 1.3 if int(q[0]) == 2 else 1.1
+		for i in q[1].size(): var f = q[1][i]; mm.set_instance_transform(i, Transform3D(Basis.from_scale(Vector3(f[3] * fk, f[4] * (fk if fk > 1.0 else 1.15), 0.01)), Vector3(f[0], f[1], f[2])))
+		mcache["mm" + id] = mm
+	var o = MultiMeshInstance3D.new(); o.multimesh = mcache["mm" + id]; o.material_override = mcache[k]; o.extra_cull_margin = 0.5; n.add_child(o)
+	if own: outf.append(o)
+	return o
 func _dress(it):
 	for c in it.n.get_children(): c.queue_free()
 	for k in ["ly", "fl", "sh", "sh2", "mg"]: it.erase(k)
@@ -447,8 +488,7 @@ func _dress(it):
 		it.z = _depth(mi, lf)
 		if LAMPS.has(it.id): it.z.layers = 2
 	if MIRRORS.has(it.id) and a.mats.has("mirror"): _glass(it, a)
-	if it.on and it.id in ["candle", "candst"]:
-		var f = MeshInstance3D.new(); var fm = SphereMesh.new(); fm.radius = 0.0055; fm.height = 0.03; fm.radial_segments = 12; fm.rings = 8; f.mesh = fm; f.position = LAMPS[it.id][0]; f.layers = 1; f.material_override = _mat("glow", null, true); it.n.add_child(f); it.fl = f
+	if fires.has(it.id): it.fl = _burn(it.n, it.id, it.on, mi, false); if it.fl == null: it.erase("fl")
 	if a.shw != null:
 		var q = MeshInstance3D.new(); var pm = PlaneMesh.new(); pm.size = Vector2(a.shw[2], a.shw[3]); q.mesh = pm; var kk = 0.92 if solid else 0.4
 		if not a.has("shm"): a.shm = ShaderMaterial.new(); a.shm.shader = load("res://contact.gdshader"); a.shm.set_shader_parameter("t", a.sh); a.shm.set_shader_parameter("k", kk); a.shm.render_priority = 1
@@ -1033,6 +1073,7 @@ func _load(d):
 	for u in items: items[u].n.queue_free()
 	items = {}; need = {}; lock = d.get("k", []); _select(0); surf = d.get("s", {}).duplicate(true); _shell_look(); pp = d.get("p", {}).duplicate(true); _murals(); var dl = d.get("l", {"t": 0.3, "b": 0.0, "w": 0.0, "k": 1.0})
 	for k in day: day[k] = float(dl.get(k, day[k]))
+	if clock >= 0.0: day.t = clock
 	_light()
 	for e in d.i: _row(e, d.get("settle", false))
 	if not d.get("settle", false): _mend()
@@ -1686,7 +1727,7 @@ func _process(dt):
 		if late.has(j): lcols[late[j][0]] = late[j][1]; lamp_at[late[j][0]] = late[j][2]; late.erase(j); _push({"lcol": lcols})   # one shadow picture at a time
 	if wake > 0: mir_n = maxi(mir_n, 3)
 	if mir_n > 0: mir_n -= 1; if desk or mir_n < 2 or Engine.get_process_frames() % 2: var mc = _mirrors(); if wake > 0 and mc > 1: mir_n = 2 * mc
-	_calm(dt, wake <= 0); wake -= 1; var wf = WX and WX.follow(cam.global_position, view_out or RM[cur].out != null or vm == "ext"); Engine.max_fps = 0 if wake > 0 else 30 if wf else 12
+	_calm(dt, wake <= 0); wake -= 1; var wf = WX and WX.follow(cam.global_position, view_out or RM[cur].out != null or vm == "ext"); Engine.max_fps = 0 if wake > 0 else 30 if wf or burn or _flick() else 12
 	if wake > 0:
 		tune(dt)
 	else: fpsn = 0; fpst = 0.0
@@ -1778,6 +1819,7 @@ var slants = []; var stroll = 0.0; var held = 0.0; var late = {}; var lcols = Pa
 func _lamps(moved: bool):
 	var L = []
 	for u in items: if items[u].on and items[u].has("mi") and not items[u].has("wait"): L.append(items[u])
+	burn = fires.size() > 0 and L.any(func(a): return fires.has(a.id) and st[a.r] > 0)
 	if L.is_empty() and lit_n == 0: return
 	var all = L.duplicate(); var pr = func(a): return LAMPS[a.id][2] + (20.0 if a.r == cur else 10.0 if st[a.r] == 1 else 0.0)
 	L.sort_custom(func(a, b): return pr.call(a) > pr.call(b) or (pr.call(a) == pr.call(b) and a.u < b.u)); L = L.slice(0, 8); lit_n = L.size()
@@ -1791,12 +1833,13 @@ func _lamps(moved: bool):
 	late = {}; var first = true
 	var pos = PackedVector4Array(); var col = PackedVector3Array(); var dir = PackedVector3Array(); var rt = PackedVector3Array(); var up = PackedVector3Array(); pos.resize(8); col.resize(8); dir.resize(8); rt.resize(4); up.resize(4); var amb = PackedVector3Array(); amb.resize(20); var rms = PackedInt32Array(); rms.resize(8); var o = {"ln": lit_n}
 	for it in all:   # soft light that fills the room, with a little for the rooms next door
-		var c = (Vector3(1.0, 0.52, 0.2) if LAMPS[it.id][2] < 0.3 else Vector3(1.0, 0.78, 0.56)) * LAMPS[it.id][2] * day.k * (0.07 if it in L else 0.2); amb[it.r] += c
+		var c = (Vector3(1.0, 0.52, 0.2) if fires.has(it.id) else Vector3(1.0, 0.78, 0.56)) * LAMPS[it.id][2] * day.k * (0.07 if it in L else 0.2); amb[it.r] += c
 		for q in RM[it.r].dr: amb[q[4]] += c * 0.16
 		for q in RM[it.r].wells: amb[q[5]] += c * 0.3
 	for i in lit_n:
 		var it = L[i]; var l = LAMPS[it.id]; var p = it.n.global_transform * _bulb(it); var dd = (it.n.global_basis * (l[3] if l.size() > 3 else Vector3.DOWN)).normalized(); var small = l[2] < 0.3
-		var c = (Vector3(1.0, 0.52, 0.2) if small else Vector3(1.0, 0.78, 0.56)) * l[2] * day.k * 1.55; pos[i] = Vector4(p.x, p.y, p.z, l[1]); col[i] = c; dir[i] = dd; rms[i] = it.r
+		var c = (Vector3(1.0, 0.52, 0.2) if small else Vector3(1.0, 0.78, 0.56)) * l[2] * day.k * 1.55; if fires.has(it.id): c = Vector3(1.0, 0.56, 0.24) * l[2] * day.k * 1.75
+		pos[i] = Vector4(p.x, p.y, p.z, -1.0 if fires.has(it.id) else l[1]); col[i] = c; dir[i] = dd; rms[i] = it.r
 		if i > 3: continue
 		if small: o["ls%d" % i] = null; continue
 		if lsv.size() <= i:

@@ -21,6 +21,14 @@ textures/default_filters/anisotropic_filtering_level=2
 textures/vram_compression/import_etc2_astc=false
 
 [shader_globals]
+d_hl={
+"type": "vec4",
+"value": Vector4(0, 0, 0, 0)
+}
+d_hf={
+"type": "vec4",
+"value": Vector4(0, 0, 1, 0)
+}
 d_ze={
 "type": "float",
 "value": 146.0

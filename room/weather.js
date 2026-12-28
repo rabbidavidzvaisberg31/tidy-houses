@@ -50,3 +50,11 @@
   };
   addEventListener('visibilitychange', () => { if (!document.hidden && send && pick() === 'auto' && Date.now() - last > 18e5) run() });
 })();
+// what the light outside is like right now at the player's own clock: 0 morning, .3 day, .62 sunset, .8 dusk, 1 night
+window.sunTime = (store, d = new Date()) => {
+  const c = store.get('house.town', null), w = store.get('house.wxnow', null), y = d.getFullYear(), off = -Math.max(new Date(y, 0, 1).getTimezoneOffset(), new Date(y, 6, 1).getTimezoneOffset()) / 60;
+  let la = 40, lo = off * 15; const k = c ? [c.la, c.lo] : w && w.key ? w.key.split(',').map(Number) : null; if (k && isFinite(k[0]) && Math.abs(k[1] - lo) < 24) { la = k[0]; lo = k[1] } la = Math.max(-58, Math.min(58, la));
+  const h = (((d.getUTCHours() + d.getUTCMinutes() / 60 + lo / 15) % 24) + 24) % 24, n = (d - new Date(y, 0, 0)) / 864e5, R = Math.PI / 180, de = -23.44 * Math.cos(2 * Math.PI * (n + 10) / 365) * R, f = la * R;
+  const el = x => Math.asin(Math.sin(f) * Math.sin(de) + Math.cos(f) * Math.cos(de) * Math.cos((x - 12) * 15 * R)) / R, e = el(h), top = Math.min(30, el(12) * .85), am = h < 12, m = (a, b, p, q) => p + (q - p) * Math.max(0, Math.min(1, (e - a) / (b - a)));
+  const r = e >= top ? .3 : e < -5 ? m(-12, -5, 1, .8) : am ? (e < 3 ? m(-5, 3, .8, .62) : m(3, top, 0, .3)) : e < 5 ? m(-5, 5, .8, .62) : m(5, top, .62, .3); return Math.round(r * 1000) / 1000;
+};

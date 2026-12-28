@@ -4,6 +4,7 @@ var S; var M; var on = false; var v = 0.0; var st = 0.0; var a = 0.0; var y = 0.
 const WH = preload("res://wheels.gd").W
 var nd: Node3D = self; var car = {}   # what is being driven: the cart itself, or something else with wheels {n, id, key or u}
 var fast = 9.5; var base = 1.78; var ax = -0.86; var R = PackedVector2Array(); var cuts = {}; var parts = []; var spin = 0.0; var roll = 0.0; var tk = 0.0; var nearby = -1.0; var cand = null; var look_ = 0.0; var grip = {}
+const HB = preload("res://beams.gd").B; var lit = []; var beam = 0.0   # head and tail lights
 const EYE = Vector3(0.27, 1.53, -0.24); const DZ = 0.0855; const BACK = 3.0
 func start(s, d):
 	S = s; M = s.M; var b = Node3D.new(); add_child(b); ms.append_array(S._piece(b, "gc_body", d.get("c"), {}, true))
@@ -69,8 +70,22 @@ func seat():
 		if p.y < S.hill(p) + 0.5 or S._blocked(p, p.y - 1.0): break
 		r += 0.4
 	look_ = lerpf(look_, minf(r, far), 0.12) if look_ > 0.0 else minf(r, far); S.gt = c + d * look_; S.gt.y = maxf(S.gt.y, S.hill(S.gt) + 0.6)
+func _beams(dt: float):   # they come on by themselves when it gets dark
+	var id = car.get("id", "gc_body"); var h = HB.get(id); var to = smoothstep(0.12, 0.5, S.nt) if h != null and on else 0.0; beam = move_toward(beam, to, dt * 2.5)
+	if beam > 0.0 and lit.is_empty():
+		for k in 2:
+			if h[k] == null: continue
+			for s in ([1.0, -1.0] if h[k][0] > 0.0 else [0.0]):
+				var g = MeshInstance3D.new(); var q = QuadMesh.new(); q.size = Vector2.ONE * (1.1 if k == 0 else 0.7); g.mesh = q; var m = S.sm("glow"); m.set_shader_parameter("gc", Vector3(2.6, 2.4, 2.0) if k == 0 else Vector3(1.6, 0.10, 0.05)); g.material_override = m; g.position = Vector3(h[k][0] * s, h[k][1], h[k][2]); nd.add_child(g); lit.append([g, m])
+	for e in lit: if is_instance_valid(e[0]): e[1].set_shader_parameter("nt", beam)
+	if beam <= 0.0: _dark(); return
+	var b = nd.global_basis.orthonormalized(); var p = nd.global_transform * Vector3(0, h[0][1], h[0][2]); var f = b.z
+	RenderingServer.global_shader_parameter_set("d_hl", Vector4(p.x, p.y, p.z, beam)); RenderingServer.global_shader_parameter_set("d_hf", Vector4(f.x, f.y, f.z, h[0][0]))
+func _dark():
+	for e in lit: if is_instance_valid(e[0]): e[0].queue_free()
+	lit = []; beam = 0.0; RenderingServer.global_shader_parameter_set("d_hl", Vector4.ZERO)
 func get_out():
-	_whole(); on = false; v = 0.0; wh.rotation.z = 0.0; st = 0.0; S.goal = null; S.way = []; look_ = 0.0; var c = car; var s = Vector3(1.51, 1.9, 2.98) if c.is_empty() else M.assets[c.id].sp
+	_dark(); _whole(); on = false; v = 0.0; wh.rotation.z = 0.0; st = 0.0; S.goal = null; S.way = []; look_ = 0.0; var c = car; var s = Vector3(1.51, 1.9, 2.98) if c.is_empty() else M.assets[c.id].sp
 	if not c.is_empty():
 		roll = 0.0; _pose(0.0)
 		for w in parts: w[1].rotation.y = 0.0
@@ -185,7 +200,7 @@ func drive(dt: float):
 	var h = maxf(1.0, base * 0.5); var c = at + ahead() * (ax + base * 0.5) if not car.is_empty() else at; var f = S._floor(c + ahead() * h, y - tan(tip) * h); var b = S._floor(c - ahead() * h, y + tan(tip) * h)
 	if f < 90.0 and b < 90.0: tip = lerpf(tip, atan2(b - f, 2.0 * h), 1.0 - exp(-dt * 8.0))
 	if parts.size() == 2: roll = lerpf(roll, 0.08 + clampf(st * v * v * 0.035, -0.45, 0.45) * -1.0, 1.0 - exp(-dt * 6.0))   # a motorcycle comes up off its stand and leans into the bend
-	at.y = lerpf(at.y, y, 1.0 - exp(-dt * 12.0)); nd.global_position = at; _pose(dt); seat()
+	at.y = lerpf(at.y, y, 1.0 - exp(-dt * 12.0)); nd.global_position = at; _pose(dt); seat(); _beams(dt)
 	var hm = snappedf(absf(v) / fast, 0.05)
 	if hm != hum: hum = hm; M.emit("cartgo", {"v": hm})
 var cl = [[], []]; var clt = [-1.0, -1.0]; var org = [{}, {}]
@@ -196,7 +211,7 @@ func _close(L: Array, p: Vector3, k: int) -> Array:   # only what stands near en
 	cl[k] = o; return o
 func step(dt: float):   # on foot: are you standing beside it?
 	if on:
-		if not is_instance_valid(nd): nd = self; car = {}; parts = []; on = false; M.emit("cart", {"on": false, "at": [position.x, position.z], "y": position.y, "yaw": rotation.y}); return
+		if not is_instance_valid(nd): nd = self; car = {}; parts = []; on = false; _dark(); M.emit("cart", {"on": false, "at": [position.x, position.z], "y": position.y, "yaw": rotation.y}); return
 		drive(dt); return
 	var r = S.walk and (S.in_show(S.gt) or absf(S.sl(S.gt).x) < 11.0 and absf(S.sl(S.gt).z - 3.0) < 3.5)   # in the showroom there is no driving
 	if r != room: room = r; M.emit("cartroom", {"on": r})

@@ -55,7 +55,8 @@ vec3 lit(vec3 alb, float metal, float rough, float ao, vec3 n, vec3 ng, vec3 p, 
 	float nl=dot(n,sund); if(ksun>0.0&&((nsm>>rm)&1)==0&&sunc.r>0.0&&nl>0.0&&dot(ng,sund)>-0.1){ float s=shadow(p,ng,fc); if(s>0.0){ vec3 h=normalize(v+sund); float nh=max(dot(n,h),0.0); float al=max(rough*rough,0.02); float dn=nh*nh*(al*al-1.0)+1.0; float D=al*al/(3.1416*dn*dn); vec3 F=f0+(1.0-f0)*pow(1.0-max(dot(v,h),0.0),5.0); dif+=sunc*nl*s*(alb*(1.0-metal)*0.62+min(D*0.25/(max(nl,nv)*(1.0-al*0.5)+al*0.5),6.0)*F*kspec); } }
 	for(int i=0;i<8;i++){ if(i>=ln) break;   // lamps that are switched on
 		vec3 L=lpos[i].xyz-p; float d2=dot(L,L); L*=inversesqrt(max(d2,1e-6)); float q=dot(n,L); if(q<=0.0||dot(ng,L)<-0.1) continue;
-		float t=dot(-L,ldir[i]); float k=1.0/(d2+0.05); if(lpos[i].w>1.5) k*=mix(0.42,1.0,smoothstep(0.45,0.78,abs(t))); else if(lpos[i].w>0.5) k*=smoothstep(0.12,0.62,t);
+		float t=dot(-L,ldir[i]); float k=1.0/(d2+0.05); if(lpos[i].w>1.5) k*=mix(0.42,1.0,smoothstep(0.45,0.78,abs(t))); else if(lpos[i].w>0.5) k*=smoothstep(0.12,0.62,t); else if(lpos[i].w<-0.5){ float tq=TIME+float(i)*1.7; k*=0.90+0.07*sin(tq*7.3+sin(tq*3.1)*2.0)+0.05*sin(tq*12.7); }   // firelight wavers
+
 		if(k*lcol[i].r<0.004||(i>3&&lrm[i]!=rm)) continue; if(i<4) k*=lshadow(i,p+ng*0.02,fc);
 		vec3 h=normalize(v+L); float nh=max(dot(n,h),0.0); float al=max(rough*rough,0.06); float dn=nh*nh*(al*al-1.0)+1.0; float D=al*al/(3.1416*dn*dn); vec3 F=f0+(1.0-f0)*pow(1.0-max(dot(v,h),0.0),5.0);
 		dif+=lcol[i]*k*q*(alb*(1.0-metal)*mix(ao,1.0,0.5)+min(D*0.25/(max(q,nv)*(1.0-al*0.5)+al*0.5),4.0)*F*kspec); }
