@@ -387,6 +387,7 @@ STY=dict(
  riad=dict(tread=('cedar',.045,.020,.010),riser=tiles(('1f6f6b','1b3f7a','c98a2b'),'gloss#f2efe4'),side='mass',mass='white#ecd9bd',inf=lattice('cedar'),rail=('cedar',CAPR(.075,.045)),post=n_box('cedar',.095,.03,.06,pyr=.05),wall='cedar',arch=2),
  cargo=dict(tread=('oak',.045,.0,-.03),riser=None,side='steel',str='black',inf=cables,rail=('oak',CAPR(.055,.032)),post=n_box('black',.045,.0,.0)),
  tudor=dict(tread=('darkw',.036,.028,0),riser=paint('darkw'),side='closed',str='darkw',shoe=.10,inf=splats('darkw',sp_tudor,.155,.030),rail=('darkw',[(a*1.2,b*1.15) for a,b in MOLD]),post=n_turn('darkw',.14,[(.9,0),(.7,.06),(.95,.13),(.6,.2),(.9,.35),(.95,.5),(.7,.66),(.5,.78),(.9,.88),(.9,1)],.12),wall=None),
+ dutch=dict(tread=('oak#6b432a',.036,.028,0),riser=paint('oak#6b432a'),side='closed',str='oak#6b432a',shoe=.10,inf=splats('oak#6b432a',sp_tudor,.155,.030),rail=('oak#6b432a',[(a*1.2,b*1.15) for a,b in MOLD]),post=n_turn('oak#6b432a',.14,[(.9,0),(.7,.06),(.95,.13),(.6,.2),(.9,.35),(.95,.5),(.7,.66),(.5,.78),(.9,.88),(.9,1)],.12),wall=None),
  treeh=dict(tread=('oak',.050,.012,.03),riser=None,side='logs',str='pine',inf=branches,rail=('pine',ROUND(.030,8)),post=n_log(.055)),
  lodge=dict(tread=('pine',.085,.012,.03),riser=None,side='logs',str='pine',inf=poles,rail=('pine',ROUND(.040,10)),post=n_log(.080),logt=1),
  seven=dict(tread=('oak',.060,.0,0),riser=None,side='mono',str='black',inf=boards,rail=('oak',CAPR(.11,.040)),post=n_box('walnut',.075,.0,.0),carpet='b5622e'),
@@ -580,7 +581,7 @@ def draw(g,q,ya,yb,room=None):
             if not wall:p2(B_,*p,H2)
 # which house has which, flight by flight (winding ones not counted)
 STY['tower']={k:v for k,v in STY['castle'].items() if k!='runner'}
-USE=dict(tiny=['tiny'],bunkr=['gate'],sailb=['sail'],yach=['yach','yach'],hbot=['hbot'],vic=['vic','plainw'],craft=['craft'],villa=['villa','cave'],lodge=['lodge','lodge'],school=['school','school'],factory=['factory'],barca=['barca']*3,deco=['deco'],greek=['greek'],glas=['glas'],pomo=['pomo'],prair=['prair'],kyoto=['kyoto'],vien=['vien','vien'],brown=['brown','brown','plaino'],riad=['riad'],cargo=['cargo'],tudor=['tudor','tudor'],treeh=['treeh','treeh'],seven=['seven'],castle=['castle','tower'],paris=['paris','paris'],chalet=['chalet'],spanish=['spanish'],finca=['finca'],palaf=['palaf'],swah=['swah'],bauh=['bauh'],eigh=['eigh'],splt=['splt','splt'],sovi=['sovi','sovi'])
+USE=dict(tiny=['tiny'],bunkr=['gate'],sailb=['sail'],yach=['yach','yach'],hbot=['hbot'],vic=['vic','plainw'],craft=['craft'],villa=['villa','cave'],lodge=['lodge','lodge'],school=['school','school'],factory=['factory'],barca=['barca']*3,deco=['deco'],greek=['greek'],glas=['glas'],pomo=['pomo'],prair=['prair'],kyoto=['kyoto'],vien=['vien','vien'],brown=['brown','brown','plaino'],riad=['riad'],cargo=['cargo'],tudor=['tudor','tudor'],dutch=['dutch']*3,treeh=['treeh','treeh'],seven=['seven'],castle=['castle','tower'],paris=['paris','paris'],chalet=['chalet'],spanish=['spanish'],finca=['finca'],palaf=['palaf'],swah=['swah'],bauh=['bauh'],eigh=['eigh'],splt=['splt','splt'],sovi=['sovi','sovi'])
 def use(h,stairs):
     q=[s for s in stairs if 'cx' not in s and not s.get('own')]
     for s,t in zip(q,USE.get(h,())):s['st']=t
