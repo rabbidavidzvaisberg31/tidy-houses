@@ -1,5 +1,7 @@
 name: TestFlight invite link
 on:
+  workflow_dispatch:
+  workflow_run: {workflows: ['iPhone and iPad app'], types: [completed]}
   push: {branches: [main], paths: ['.github/invite/**']}
 permissions: {contents: read}
 jobs:

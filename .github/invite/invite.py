@@ -1,5 +1,5 @@
 """Looks at (mode "look") or sets up (mode "make") the TestFlight group with an invite link. The log is public: it says only what is there, never a name, an address or the link itself."""
-import os,sys,time,json,subprocess,urllib.request,urllib.error,jwt
+import os,sys,time,json,urllib.request,urllib.error,jwt
 A='https://api.appstoreconnect.apple.com/v1/';B='com.tidyhouses.app';mode=open('.github/invite/mode').read().strip()
 def tok():return jwt.encode(dict(iss=os.environ['ISSUER'].strip(),iat=int(time.time()),exp=int(time.time())+900,aud='appstoreconnect-v1'),os.environ['KEY'],algorithm='ES256',headers=dict(kid=os.environ['KEY_ID'].strip()))
 T=tok()
@@ -43,14 +43,17 @@ if not me:
     if g:
         print('internal group made');u=[x['attributes'] for x in api('GET','users?limit=50',ok=True).get('data',[]) if 'ACCOUNT_HOLDER' in x['attributes'].get('roles',[])]
         if u:print('owner added' if api('POST','betaTesters',dict(data=dict(type='betaTesters',attributes=dict(email=u[0]['username'],firstName=u[0]['firstName'],lastName=u[0]['lastName']),relationships=dict(betaGroups=dict(data=[dict(type='betaGroups',id=g['data']['id'])])))),ok=True) else 'owner not added')
-b=next(b for b in bs if b['pl']=='IOS' and b['attributes']['processingState']=='VALID' and not b['attributes']['expired']);print('build chosen',b['attributes']['version'])
 fr=next((g for g in gs if not g['attributes']['isInternalGroup']),None)
 if not fr:fr=api('POST','betaGroups',dict(data=dict(type='betaGroups',attributes=dict(name='Friends',publicLinkEnabled=True,publicLinkLimitEnabled=True,publicLinkLimit=100,feedbackEnabled=True),relationships=dict(app=R('apps',app)))))['data'];print('friends group made')
-bl=api('GET',f"builds/{b['id']}/betaBuildLocalizations")['data']
-if not bl:api('POST','betaBuildLocalizations',dict(data=dict(type='betaBuildLocalizations',attributes=dict(locale='en-US',whatsNew='Everything: furnish the house, visit the showroom, add homes, walk and drive around.'),relationships=dict(build=R('builds',b['id'])))))
-elif not bl[0]['attributes'].get('whatsNew'):api('PATCH','betaBuildLocalizations/'+bl[0]['id'],dict(data=dict(type='betaBuildLocalizations',id=bl[0]['id'],attributes=dict(whatsNew='Everything: furnish the house, visit the showroom, add homes, walk and drive around.'))))
-api('POST',f"betaGroups/{fr['id']}/relationships/builds",dict(data=[dict(type='builds',id=b['id'])]),ok=True)
-if not b['rv']:print('sent for review' if api('POST','betaAppReviewSubmissions',dict(data=dict(type='betaAppReviewSubmissions',relationships=dict(build=R('builds',b['id'])))),ok=True) else 'not sent for review')
-state();l=api('GET','betaGroups/'+fr['id'])['data']['attributes'].get('publicLink');print('link there',bool(l))
-if l:   # only for the holder of the private key
-    open('/tmp/l','w').write(l);print('SEALED',subprocess.check_output('openssl pkeyutl -encrypt -pubin -inkey .github/invite/pub.pem -pkeyopt rsa_padding_mode:oaep -in /tmp/l | base64 -w0',shell=True).decode())
+NEW='Everything: furnish the house, visit the showroom, add homes, walk and drive around.'
+for pf in('IOS','MAC_OS'):   # the newest build of each kind goes to the friends too; Apple looks at one at a time
+    mine=[b for b in bs if b['pl']==pf]
+    if any(b['rv'] in('WAITING_FOR_REVIEW','IN_REVIEW') for b in mine):print(pf,'one is with Apple already');continue
+    b=next((b for b in mine if b['attributes']['processingState']=='VALID' and not b['attributes']['expired']),None)
+    if not b or b['rv']:print(pf,'nothing newer');continue
+    print(pf,'build chosen',b['attributes']['version']);bl=api('GET',f"builds/{b['id']}/betaBuildLocalizations")['data']
+    if not bl:api('POST','betaBuildLocalizations',dict(data=dict(type='betaBuildLocalizations',attributes=dict(locale='en-US',whatsNew=NEW),relationships=dict(build=R('builds',b['id'])))))
+    elif not bl[0]['attributes'].get('whatsNew'):api('PATCH','betaBuildLocalizations/'+bl[0]['id'],dict(data=dict(type='betaBuildLocalizations',id=bl[0]['id'],attributes=dict(whatsNew=NEW))))
+    api('POST',f"betaGroups/{fr['id']}/relationships/builds",dict(data=[dict(type='builds',id=b['id'])]),ok=True)
+    print(pf,'sent for review' if api('POST','betaAppReviewSubmissions',dict(data=dict(type='betaAppReviewSubmissions',relationships=dict(build=R('builds',b['id'])))),ok=True) else 'not sent for review')
+state();print('link on',bool(api('GET','betaGroups/'+fr['id'])['data']['attributes'].get('publicLink')))
