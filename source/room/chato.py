@@ -39,7 +39,7 @@ for i,s,t in(('tnw',-1,-1),('tsw',-1,1),('tse',1,1),('pantry',1,-1)):tow(i,s,t,.
 for i,s in(('tw1',-1),('tw2',1)):tow(i,s,1,.60,3.40)
 for i,s in(('card',-1),('tea',1)):win(i,2,(s*PX,),.75,.45,4.0);[win(i,w,(PZ,),.75,.45,4.0) for w in(1,3)]
 for i,s in(('sdres',-1),('view',1)):win(i,2,(s*PX,),.75,A3,B3);[win(i,w,(PZ,),.75,A3,B3) for w in(1,3)]
-win('stg',3,(SZ,),.36,1.9,3.6,1);win('wash',1,(SZ,),.36,1.3,3.3,1);win('stu',3,(SZ,),.36,1.2,3.0,1)
+win('stg',2,(SX,),.36,1.9,3.6,1);win('wash',2,(-SX,),.36,1.3,3.3,1);win('stu',2,(SX,),.36,1.2,3.0,1)
 LB=(19.0,21.4);LF=(12.9,15.6);OW=(-3.1,.4,3.9,7.4,10.9,14.4,17.9);IW=(9.4,12.9,16.4,19.9)
 for i,s,y0,y1 in(('mus',-1,A1,B1),('salon',1,A1,B1),('port',-1,A3,B3),('bill',1,A3,B3)):win(i,0,[s*q for q in LB],.65,y0,y1);win(i,2,[s*q for q in LF],.65,y0,y1)
 win('ball',1,OW,.70,A1,B1);win('ball',3,IW,.70,A1,B1);win('oran',3,[q for q in OW if q not in(10.9,)],1.05,.35,4.15);win('oran',1,IW,1.05,.35,4.15)
@@ -55,7 +55,7 @@ door('hall','porch',0,1.05,3.1);door('hall','terr',0,.95,3.0);door('land','balc'
 def _s(a,b,a0,**k):return spiral.plan(r_(a),r_(b),0.,0.,2.60,a0,s=1,n=26,r0=.66,frame='stone#cfc8b8',mt='limest#dcd6c8',hr='stone#cfc8b8',bal=1,**k)
 ST=[q for a,b in(('hall','land'),('land','top'),('top','roof')) for q in(_s(a,b,100,dbl=1),_s(a,b,280,dbl=2))]
 def _w(a,b,n):return spiral.plan(a,b,SX,SZ,1.72,300,s=1,n=n,r0=.13,frame='stone#cfc8b8',mt='limest#dcd6c8',hr='stone#cfc8b8',bal=1)
-PLAN=dict(H=H1,tx=.20,u0=.73,hdri='je_gray_park',style='chato',midrail=False,rail='oak',ground=1,gy=GY,lot=[0,6,38,32],path=[0,0,18.],foot=[0,6.,35.,24.],rooms=RM,win=W,doors=D,over=[(r_('libg'),r_('lib'),-10.7,-5.95,U,U+3.7)],
+PLAN=dict(clip=10.,H=H1,tx=.20,u0=.73,hdri='je_gray_park',style='chato',midrail=False,rail='oak',ground=1,gy=GY,lot=[0,6,38,32],path=[0,0,18.],foot=[0,6.,35.,24.],rooms=RM,win=W,doors=D,over=[(r_('libg'),r_('lib'),-10.7,-5.95,U,U+3.7)],
  out={i:(5,) for i in range(EXT,EXT+5)},bare=[],sky=[],stairs=ST+[_w(r_('stg'),r_('stu'),27)],
  round={**{r_(i):dict(flat=.75) for i in('tnw','tsw','tse','pantry','tw1','tw2','stg','wash','stu')},**{r_(i):dict(flat=.75,kind='oct') for i in('card','tea','sdres','view')}})
 import base as Bs

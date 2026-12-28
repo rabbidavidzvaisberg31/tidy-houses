@@ -65,3 +65,64 @@ class Trim:
     def rakex(s,cz,g,ry,sl,x,w=.22,t=.05):
         a=np.arctan(sl);l=g*np.hypot(1,sl)
         for e in(1,-1):s.B(t,w,l+.06,(x,ry-g*sl/2-w/2*.8,cz+e*g/2),rx=e*a)
+
+def within(P):   # whatever of the outside dress would come through into a room is left away; P['clip']: only for rooms whose floor lies lower than this
+    X=[(q[2],q[3],q[4],q[5],q[8] if len(q)>8 else 0,q[9] if len(q)>9 else P['H']) for k,q in enumerate(P['rooms']) if k not in P['out'] and k not in P.get('round',{})]
+    R=P['rooms']
+    for a,b,p,q,h in [d[:5] for d in P['doors']]:   # nor across an inner doorway
+        if a in P['out'] or b in P['out']:continue
+        A,B=R[a],R[b];f=A[8] if len(A)>8 else 0
+        for lo,hi,ax in((A[3],B[2],0),(B[3],A[2],0),(A[5],B[4],2),(B[5],A[4],2)):
+            if -.02<hi-lo<.45:e=(lo-.25,hi+.25);X.append((*e,p-.03,q+.03,f-.03,h+.05) if ax==0 else (p-.03,q+.03,*e,f-.03,h+.05));break   # a little more than the doorway, so nothing ends flush with its lining
+    def bad(V,F):
+        c=np.asarray(V)[F].mean(1);t=np.asarray(V)[F][:,:,1].max(1);m=np.zeros(len(F),bool)
+        for a,b,c0,d,f,h in X:
+            if f<P['clip']:m|=(c[:,0]>a)&(c[:,0]<b)&(c[:,2]>c0)&(c[:,2]<d)&((c[:,1]>f+.01)&(c[:,1]<f+h-.01)|(t>f+.01)&(t<f+h))
+        return m
+    bad.X=X;return bad
+def carve(A,F,X):   # A: a row per corner, place first; whatever lies within one of the boxes X (x0,x1,z0,z1,y0,y1) is cut out exactly -> A, F, area taken away
+    A=np.asarray(A,float);F=np.asarray(F).reshape(-1,3);gone=0.
+    ar=lambda T:np.linalg.norm(np.cross(T[:,1,:3]-T[:,0,:3],T[:,2,:3]-T[:,0,:3]),axis=1).sum()/2
+    for a,b,c,d,f,h in X:
+        if not len(F):break
+        T=A[F];lo,hi=T[:,:,:3].min(1),T[:,:,:3].max(1);e=.004
+        k=(hi[:,0]>a+e)&(lo[:,0]<b-e)&(hi[:,2]>c+e)&(lo[:,2]<d-e)&(hi[:,1]>f+e)&(lo[:,1]<h-e)
+        if not k.any():continue
+        new=[];gone+=ar(T[k])
+        for t in T[k]:
+            poly=t
+            for ax,v,sg in((0,a,-1),(0,b,1),(2,c,-1),(2,d,1),(1,f,-1),(1,h,1)):   # what lies beyond each side stays, the rest goes on to the next
+                s=(poly[:,ax]-v)*sg;out,inn=[],[];n=len(poly)
+                for i in range(n):
+                    p,q,u,w=poly[i],poly[(i+1)%n],s[i],s[(i+1)%n]
+                    if u>=0:out.append(p)
+                    if u<=0:inn.append(p)
+                    if u*w<0:x=p+(q-p)*(u/(u-w));out.append(x);inn.append(x)
+                if len(out)>2 and max(s)>1e-6:new+=[np.array((out[0],out[i],out[i+1])) for i in range(1,len(out)-1)]
+                if len(inn)<3 or min(s)>-1e-6:break
+                poly=np.array(inn)
+        if new:
+            N=np.array(new);l=np.linalg.norm(np.cross(N[:,1,:3]-N[:,0,:3],N[:,2,:3]-N[:,0,:3]),axis=1)>1e-7;N=N[l];gone-=ar(N) if len(N) else 0
+            F=np.vstack([F[~k],np.arange(len(N)*3).reshape(-1,3)+len(A)]);A=np.vstack([A,N.reshape(-1,A.shape[1])])
+        else:F=F[~k]
+    return A,F,gone
+def boxes(P):return [(a,b,c,d,f+.004,f+h-.01) for a,b,c,d,f,h in within(P).X if f<P['clip']]
+def clip(M_,P):
+    X=boxes(P)
+    for m in M_:
+        for mt,L in m.p.items():
+            for j,(V,F,U,C,N) in enumerate(L):
+                V=np.asarray(V,float);F=np.asarray(F);lo,hi=V.min(0),V.max(0)
+                if not any(hi[0]>q[0] and lo[0]<q[1] and hi[2]>q[2] and lo[2]<q[3] and hi[1]>q[4] and lo[1]<q[5] for q in X):continue
+                N=np.asarray(K.smooth(V,F) if N is None else N,float);A,F2,g=carve(np.hstack([V,np.asarray(U,float).reshape(len(V),-1),np.broadcast_to(np.asarray(C,float),V.shape),N]),F,X)
+                if g>1e-6:n=A.shape[1];L[j]=(A[:,:3],F2.astype(int),A[:,3:n-6],A[:,n-6:n-3],A[:,n-3:]/np.maximum(np.linalg.norm(A[:,n-3:],axis=1),1e-9)[:,None])
+            m.p[mt]=[q for q in L if len(q[1])]
+
+def cutpl(PL,P,EXT):   # the same for the flat outside walls: one that stands wholly inside a room is left away
+    X=[(q[2],q[3],q[4],q[5],q[8] if len(q)>8 else 0,q[9] if len(q)>9 else P['H']) for k,q in enumerate(P['rooms']) if k not in P['out'] and k not in P.get('round',{})];out=[]
+    for p in PL:
+        if p[0]==EXT and p[1] in(20,21,23):
+            o,u,v=(np.asarray(x,float) for x in p[2:5]);e=[o+u*i*p[5]+v*j*p[6] for i in(0,1) for j in(0,1)];y=sum(q[1] for q in e)/4
+            if any(all(a<q[0]<b and c<q[2]<d for q in e) and f<y<f+h for a,b,c,d,f,h in X):continue
+        out.append(p)
+    return out

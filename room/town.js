@@ -31,6 +31,8 @@ const load=(store,HS)=>{let q=store.get('house.land',null);
  const b=new Set([...M.c,...(q.b||[]).filter(u=>M.u[u])]),n0=(q.b||[]).length;let mv=b.size!==n0;RO=q.r||{};
  for(const k of Object.keys(q.l)){const h=q.l[k],x=HS[KD(h)];if(!x||isLot(k)&&fits(x,k))continue;const o={...q.l};delete o[k];const t=x.dock||ORDER.filter(a=>l(a)[2]!=='R'&&!o[a]&&fits(x,a)).sort((a,c)=>(b.has(M.l[a][0])?0:1)-(b.has(M.l[c][0])?0:1))[0];if(!t||o[t]){if(isLot(k))continue;delete q.l[k];mv=true;continue}
   delete q.l[k];q.l[t]=h;for(const u of way(b,(M.l[t]||[])[0]))b.add(u);mv=true}
+ /* a house in a row that has become wider since (the Montreal pair): it takes a new place in a row, or a lot of its own */
+ for(const k of Object.keys(RO)){const h=q.l[k],x=h&&HS[KD(h)];if(!x||!x.rw||Math.abs(RO[k][1]-x.rw/2)<.02)continue;const o={...q.l};delete o[k];const near1=a=>(b.has(M.l[a][0])?0:1),t=[base(k),...ORDER.filter(a=>l(a)[2]==='R'),...ORDER.filter(a=>l(a)[2]!=='R')].filter(a=>fits(x,a)&&(l(a)[2]==='R'||!o[a])).sort((a,c)=>near1(a)-near1(c));for(const a of t){delete q.l[k];delete q.r[k];if(put(q,h,a,x)){for(const u of way(b,M.l[a][0]))b.add(u);mv=true;break}}}
  if(mv){q.b=[...b];store.set('house.land',q)}
  return q};
 /* the packs come small; the engine wants plain numbers. Opened up here, where that is quick */

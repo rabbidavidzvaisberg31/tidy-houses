@@ -112,7 +112,18 @@ class Tower:   # the outside of round rooms, for a house's planes()
         rn=run([s.SIDE(r,k,out).L for k in range(4)])
         for w in sides:
             sd=s.SIDE(r,w,out);p=sd.at([0,sd.L])[0];ch=(p[1]-p[0])/hypot(*(p[1]-p[0]));y1_,y0_=y1+.004,y0-.004;hs=[(float(sd.len(a)[0]),float(sd.len(b)[0]),y1_-hi,y1_-lo) for a,b,lo,hi in s.ops(r,w) if lo<y1 and hi>y0]
+            hs=s.inrooms(sd,y0_,y1_,hs)
             s.PL.append((s.r,20+mat,(p[0][0],y1_,p[0][1]),(ch[0],0,ch[1]),(0,-1,0),sd.L,y1_-y0_,NW[w],col,hs,None,(sd,-1,rn[w])))
+    def inrooms(s,sd,y0,y1,hs):   # no outside wall where it would stand inside an ordinary room (PLAN['clip'])
+        P=s.Hs
+        if not P.get('clip'):return hs
+        l=np.linspace(0,sd.L,max(8,int(sd.L/.03)));q=np.asarray(sd.at(l)[0])
+        for k,r in enumerate(P['rooms']):
+            if k in P['out'] or k in P['round']:continue
+            f=r[8] if len(r)>8 else 0;lo,hi=max(y0,f-.13),min(y1,f+(r[9] if len(r)>9 else P['H'])+.13);m=(q[:,0]>r[2]-.02)&(q[:,0]<r[3]+.02)&(q[:,1]>r[4]-.02)&(q[:,1]<r[5]+.02)
+            if hi-lo<.05 or m.sum()<2:continue
+            a,b=float(l[m][0]),float(l[m][-1]);hs=[h for h in hs if h[1]<=a or h[0]>=b or y1-h[2]<=lo or y1-h[3]>=hi]+[(a,b,y1-hi,y1-lo)]
+        return hs
     def cone(s,cx,cz,r,y,sl,n=16):   # a pointed roof over it: eaves at height y
         k=r*sl
         for i in range(n):

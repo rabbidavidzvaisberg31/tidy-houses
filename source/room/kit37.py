@@ -2,7 +2,7 @@
 import pickle,json as _j,os,cv2
 from meshoptimizer import simplify as _sm
 _S='/tmp/claude-0/s/865137171667/scratchpad/';_R=os.path.dirname(os.path.abspath(__file__))+'/site/'
-TC7=dict(white=(.80,.79,.76),black=(.05,.05,.055),oak=(.50,.33,.18),walnut=(.25,.14,.08),stonef=(.52,.49,.44),brass=(.72,.52,.22),pine=(.56,.40,.24),cactus=(.22,.33,.14),brickt=(.38,.17,.12),clear=(.10,.13,.16),copper=(.6,.35,.2),steel=(.55,.56,.58),cedar=(.45,.28,.16),carglass=(.045,.055,.065),mirror=(.72,.74,.77),alu=(.60,.61,.63),cream=(.80,.76,.68),lampg=(.85,.70,.45),mblue=(.12,.20,.32),slate=(.20,.22,.26),pgre=(.30,.42,.29),pflo=(.80,.16,.15),poch=(.79,.62,.33),pred=(.58,.27,.18),terra=(.58,.25,.15),stonec=(.66,.62,.54))
+TC7=dict(pcop=(.36,.56,.48),sgra=(.44,.39,.34),pblu=(.42,.55,.66),ppin=(.80,.57,.50),white=(.80,.79,.76),black=(.05,.05,.055),oak=(.50,.33,.18),walnut=(.25,.14,.08),stonef=(.52,.49,.44),brass=(.72,.52,.22),pine=(.56,.40,.24),cactus=(.22,.33,.14),brickt=(.38,.17,.12),clear=(.10,.13,.16),copper=(.6,.35,.2),steel=(.55,.56,.58),cedar=(.45,.28,.16),carglass=(.045,.055,.065),mirror=(.72,.74,.77),alu=(.60,.61,.63),cream=(.80,.76,.68),lampg=(.85,.70,.45),mblue=(.12,.20,.32),slate=(.20,.22,.26),pgre=(.30,.42,.29),pflo=(.80,.16,.15),poch=(.79,.62,.33),pred=(.58,.27,.18),terra=(.58,.25,.15),stonec=(.66,.62,.54))
 _M7=_j.load(open(_R+'mats.json'))
 def fin7(id,hx):   # the middle color of a finish as it is painted on that house
     m=_M7.get(id,{});c=np.array(m.get('c',(1,1,1)),float);t=m.get('t');f=next((_R+f'mats/{t}{e}' for e in('_d.jpg','.jpg','_d.webp','.webp','.png') if t and os.path.exists(_R+f'mats/{t}{e}')),None)

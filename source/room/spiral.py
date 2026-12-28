@@ -39,7 +39,8 @@ def draw(g,q,ya,yb,hi,on=False):   # g(room, material); hi: the ceiling below; o
     cx,cz,r0,r1,a0,sw,s,n=(q[k] for k in('cx','cz','r0','r1','a0','sw','s','n'));LF=q.get('lift');fr=q.get('frame','black');mt=q.get('mt','oak');ri=(yb-ya)/(n+1);da=sw/n;A=lambda k:a0+s*k*da;at=lambda r,a,y:(cx+r*cos(a),y,cz+r*sin(a))
     f=g(q['a'],fr);t=g(q['a'],mt);b=g(q['b'],fr);end=a0+s*2*pi
     DB=q.get('dbl')   # one of two flights that wind round each other: 1 also draws what they share
-    if DB:pass
+    EY=q.get('eye')   # a wide open middle with a rail of its own, instead of a pole
+    if DB or EY:pass
     elif not LF:K.cyl(f,fr,r0,yb-ya+(0 if on else 1.02),(cx,ya,cz),n=16);on or vic_ball(b,fr,(cx,yb+1.04,cz))
     else:
         shaft(g,q,yb,q['top'],0)
@@ -47,8 +48,8 @@ def draw(g,q,ya,yb,hi,on=False):   # g(room, material); hi: the ceiling below; o
     BA=q.get('bal')
     for k in range(n):
         y=ya+ri*(k+1);wedge(t,mt,cx,cz,r0-.005,r1,A(k)-s*.035,A(k+1),y-(.115 if BA and '#' in mt else .034),y);c=A(k)+s*.05   # a tread, and the bracket under its front edge
-        LF or DB or K.cyl(f,fr,r0+.012,.05,(cx,y-.084,cz),n=14);vic.bx(f,fr,r1-r0-.02,.030,.020,at((r0+r1)/2,c,y-.049),ry=-c)
-    wedge(g(q['b'],mt),mt,cx,cz,r0-.005,r1+.032,A(n)-s*.035,end,yb-.05,yb-.001,8);rm,rl=((r0+r1)/2,r1-r0-.02) if LF or DB else (r1/2,r1);vic.bx(f,fr,rl,.045,.025,at(rm,A(n)+s*.03,yb-.073),ry=-A(n)-s*.03);vic.bx(f,fr,rl,.045,.025,at(rm,end-s*.03,yb-.073),ry=-end+s*.03)
+        LF or DB or EY or K.cyl(f,fr,r0+.012,.05,(cx,y-.084,cz),n=14);vic.bx(f,fr,r1-r0-.02,.030,.020,at((r0+r1)/2,c,y-.049),ry=-c)
+    wedge(g(q['b'],mt),mt,cx,cz,r0-.005,r1+.032,A(n)-s*.035,end,yb-.05,yb-.001,8);rm,rl=((r0+r1)/2,r1-r0-.02) if LF or DB or EY else (r1/2,r1);vic.bx(f,fr,rl,.045,.025,at(rm,A(n)+s*.03,yb-.073),ry=-A(n)-s*.03);vic.bx(f,fr,rl,.045,.025,at(rm,end-s*.03,yb-.073),ry=-end+s*.03)
     # spindles, two to a tread, under a rail that winds along
     H=.90;BA=q.get('bal');R=r1-.028;y_=lambda u:ya+ri*(u+.5)   # u: treads from the start; the slope of the rail
     top=n+.02
@@ -60,9 +61,16 @@ def draw(g,q,ya,yb,hi,on=False):   # g(room, material); hi: the ceiling below; o
     U=np.linspace(.1,n,max(12,int(n*2.2)));hr=q.get('hr',fr);tube(g(q['a'],hr),hr,[at(R,A(u),y_(u)+H+ri*.5) for u in U],.046 if BA else .019,8);BA or tube(f,fr,[at(R,A(u),y_(u)+ri*.5+.45) for u in U],.008,6)
     for u,room in((.1,'a'),(n,'b')):
         m=g(q[room],fr);y=ya if room=='a' else yb;h=y_(u)+H+ri*.5-y;p=at(R,A(u),y);K.cyl(m,fr,.055 if BA else .022,h+.06 if BA else h+.03,p,n=12);vic_ball(m,fr,(p[0],y+h+(.13 if BA else .055),p[2]),.08 if BA else .032)
+    if EY:   # the same rail along the inner side, and round the inner edge of the landing
+        Q=r0+.045;m=g(q['a'],hr);tube(m,hr,[at(Q,A(u),y_(u)+H+ri*.5) for u in U],.046 if BA else .019,8);BA or tube(f,fr,[at(Q,A(u),y_(u)+ri*.5+.45) for u in U],.008,6)
+        for k in range(n):y=ya+ri*(k+1);u=k+.5;h=y_(u)+H+ri*.5-y-.02;baluster(f,fr,at(Q,A(u),y),h) if BA else vic.bx(f,fr,.013,h,.013,at(Q,A(u),y+h/2),ry=-A(u))
+        c0,c1=A(n),end-s*.02;k=max(2,round(abs(c1-c0)*Q/(.16 if BA else .11)))
+        for i in range(k+1):c=c0+(c1-c0)*i/k;baluster(b,fr,at(Q,c,yb),.93) if BA else vic.bx(b,fr,.013,.96,.013,at(Q,c,yb+.48),ry=-c)
+        for y,r in(((.95,.050),(.02,.055)) if BA else((.94,.020),(.10,.010))):tube(b,fr,[at(Q,c,yb+y) for c in np.linspace(c0,c1,14)],r,8)
+        p=at(Q,A(.1),ya);K.cyl(f,fr,.055 if BA else .022,H+ri+.02,p,n=12);vic_ball(f,fr,(p[0],ya+H+ri+.08,p[2]),.08 if BA else .032)
     # round the opening upstairs, but for where you step off
     if not on and not LF and yb-ya>1:   # nothing goes on up from here: a rail straight across the end of the landing
-        c=end-s*.02;ra=r0+(.06 if DB else .02);n2=max(2,round((r1-ra)/(.20 if BA else .115)))
+        c=end-s*.02;ra=r0+(.06 if DB or EY else .02);n2=max(2,round((r1-ra)/(.20 if BA else .115)))
         for i in range(n2):
             r=ra+(r1-ra)*(i+.5)/n2
             if BA:baluster(b,fr,at(r,c,yb),.93)

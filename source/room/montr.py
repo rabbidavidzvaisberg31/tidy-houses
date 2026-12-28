@@ -20,16 +20,37 @@ import base as Bs
 Bs.cellar(PLAN,[('base','Family room',-1.18,3.3,-.9,6.0,Bs.WD,.5,'fin'),('stair','Basement hall',-3.3,-1.30,-2.8,6.0,Bs.CO,.2,'fin'),('mech','Furnace room and laundry',-3.3,3.3,-6.5,-2.92,Bs.CO,.5,'plain'),('stor','Storage room',-1.18,3.3,-2.8,-1.02,Bs.CO,.3,'plain')],[(1,0,1.0,1.9,2.05),(1,2,-2.2,-1.40,2.05),(1,3,-2.3,-1.5,2.05)],Bs.below(0,-3.3,-2.36,-1.98,rail=1))
 PLAN['stairs'][-1]['a']+=1
 PLAN['win']+=[(17,2,*q,1.62,2.18,2) for q in((-.45,.35),(1.65,2.45))]
+# the twin next door: the same house in a mirror, wall to wall with the first, so that the two front galleries meet and the two stairs sweep apart
+ZW=-2*X;mx=lambda x:ZW-x;N1=len(PLAN['rooms'])
+def _twin():
+    RM=PLAN['rooms'];side=lambda n,t:(n.replace(', lower flat',', lower '+t).replace(', upper flat',', upper '+t) if ' flat' in n else n+', '+t)
+    beside=lambda a,b:min(abs(RM[a][3]-RM[b][2]),abs(RM[b][3]-RM[a][2]))<.4   # the two rooms lie side by side, so their door is measured from front to back
+    ds=[(a+N1,b+N1,*((p,q) if beside(a,b) else (mx(q),mx(p))),*k) for a,b,p,q,*k in PLAN['doors']]
+    PLAN['win']+=[(r+N1,{1:3,3:1}.get(w,w),*((a,b) if w in(1,3) else (mx(b),mx(a))),*k) for r,w,a,b,*k in PLAN['win']]
+    PLAN['doors']+=ds;PLAN['out'].update({k+N1:v for k,v in list(PLAN['out'].items())});PLAN['under'].update({k+N1:v for k,v in list(PLAN['under'].items())})
+    for q in list(PLAN['stairs']):
+        q={**q,'a':q['a']+N1,'b':q['b']+N1,'x0':mx(q['x1']),'x1':mx(q['x0'])}
+        if 'well' in q:w=q['well'];q['well']=[mx(w[1]),mx(w[0]),*w[2:]]
+        PLAN['stairs'].append(q)
+    PLAN['rooms']=[(q[0],side(q[1],'right'),*q[2:]) for q in RM]+[(q[0]+'2',side(q[1],'left'),mx(q[3]),mx(q[2]),*q[4:7],-q[7],*q[8:]) for q in RM]
+_twin();PLAN.update(tx=.09,lot=[-X,0,14,12],foot=[-X,0,7.3,6.6])
 EV=6.40;RF=6.62;CX,CZ,R0,R1=-.15,8.85,1.47,2.43;NS=22;RI=(U-GY)/(NS+1);TR=.255;ZS=CZ+10*TR   # the stair: ten steps straight, twelve round the bend
 def planes(PL,wins,doors):
     s=Shell(PL,wins,doors,EXT);W=s.wall
-    W(2,3,-X,X,GY,-.12,ZF);W(2,0,-X,X,-.12,RF,ZF);W(0,3,-X,X,GY,-.12,ZB);W(0,1,-X,X,-.12,RF,ZB)
-    for w,at in((1,-X),(3,X)):W(w,3,ZB,ZF,GY,-.12,at);W(w,1,ZB,ZF,-.12,RF,at)
+    L=mx(X);W(2,3,L,X,GY,-.12,ZF);W(2,0,L,X,-.12,RF,ZF);W(0,3,L,X,GY,-.12,ZB);W(0,1,L,X,-.12,RF,ZB)
+    for w,at in((1,L),(3,X)):W(w,3,ZB,ZF,GY,-.12,at);W(w,1,ZB,ZF,-.12,RF,at)
     # the steep little slate roof that hides the flat one
-    a,b=(RF+.12,ZF+.02),(RF+1.16,ZF-.42);s.slope((-X+.02,b[0],b[1]),(1,0,0),2*X-.04,(0,a[0]-b[0],a[1]-b[1]),np.hypot(1.04,.44),(0,.39,.92))
-    for w,at in((1,-X+.02),(3,X-.02)):W(w,1,ZF-.42-.3,ZF+.02,RF,RF+1.16,at,[(0,1.16),(.74,1.16),(.74,1.06),(.30,0),(0,0)])
-    W(0,1,-X,X,RF-.05,RF+1.16,ZF-.72)
+    a,b=(RF+.12,ZF+.02),(RF+1.16,ZF-.42);s.slope((L+.02,b[0],b[1]),(1,0,0),4*X-.04,(0,a[0]-b[0],a[1]-b[1]),np.hypot(1.04,.44),(0,.39,.92))
+    for w,at in((1,L+.02),(3,X-.02)):W(w,1,ZF-.42-.3,ZF+.02,RF,RF+1.16,at,[(0,1.16),(.74,1.16),(.74,1.06),(.30,0),(0,0)])
+    W(0,1,L,X,RF-.05,RF+1.16,ZF-.72)
 def outside(g,wins,doors,glass):
+    _openings(g,wins,doors,glass);_whole(g);D={};_half(lambda k,m:D.setdefault((k,m),K.M()))
+    for (k,m),h in D.items():
+        o=g(k,m)
+        for n,L in h.p.items():
+            for P,F,U_,C_,N_ in L:
+                P,F=np.array(P,float),np.array(F);o.p.setdefault(n,[]).append((P,F,U_,C_,N_));Q=P.copy();Q[:,0]=ZW-Q[:,0];M_=None if N_ is None else np.array(N_)*[-1,1,1];o.p[n].append((Q,F[:,::-1],U_,C_,M_))
+def _openings(g,wins,doors,glass):
     t=Trim(g,EXT,GY);B,bar=t.B,t.bar;IR=g(EXT,'black');ST='ext'
     for w,a,b,lo,hi,at in wins:
         c=(a+b)/2;W=b-a;m=(lo+hi)/2;h=hi-lo;t.sash(glass,w,a,b,lo,hi,at)
@@ -44,14 +65,22 @@ def outside(g,wins,doors,glass):
     for w,a,b,lo,hi,at in doors:
         for q in(a-.07,b+.07):bar(w,q,(lo+hi)/2,at,.02,.14,hi-lo,.06,'white')
         bar(w,(a+b)/2,hi+.10,at,.03,b-a+.42,.20,.08,'white');bar(w,(a+b)/2,lo-.021,at,-.07,b-a+.02,.05,.17,'traver')
-    # belt of stone between the floors, corner stones, the cornice of pressed metal
-    for y,h,d in((-.10,.12,.10),(U-.12,.20,.06)):B(2*X+.02,h,d,(0,y,ZF+d/2),'traver')
+def _whole(g):   # what runs across both houses in one piece
+    t=Trim(g,EXT,GY);B=t.B;y=RF-.32
+    for q,h,d in((-.10,.12,.10),(U-.12,.20,.06)):B(4*X+.02,h,d,(-X,q,ZF+d/2),'traver')
+    for h,d,yy in((.10,.12,y),(.26,.06,y+.18),(.07,.34,y+.345),(.09,.44,y+.42),(.05,.50,y+.485)):B(4*X+.06,h,d,(-X,yy,ZF+d/2),'ext')
+    B(.16,.30,.30,(-X,y+.17,ZF+.15),'ext')
+    B(.30,.80,.24,(-X,RF+.55,ZF+.08),'ext');t.lathe([(0,0),(.12,0),(.07,.07),(.06,.12),(.15,.24),(.16,.33),(.10,.43),(.04,.47),(.04,.54),(0,.58)],(-X,RF+.95,ZF+.08),12)
+    B(4*X-.5,.03,.03,(-X,RF+1.46,ZF-.42),'black');[B(.018,.30 if i%3 else .42,.018,(x,RF+1.31+(.0 if i%3 else .06),ZF-.42),'black') for i,x in enumerate(np.linspace(mx(X)+.3,X-.3,97))]
+    B(4*X-.02,.10,ZF-ZB-.72,(-X,RF-.06,(ZF+ZB-.70)/2),'concr');B(4*X,.24,.22,(-X,RF+.08,ZB+.10),'traver');B(.34,.42,ZF-ZB-.8,(-X,RF+.17,(ZF+ZB-.8)/2),'brick');B(.42,.06,ZF-ZB-.8,(-X,RF+.41,(ZF+ZB-.8)/2),'traver')
+    for y0,y1 in((GY,-.2),(0,U-.2)):B(.16,y1-y0,.12,(-X,(y0+y1)/2,7.35),'white');[B(.23,.07,.19,(-X,q,7.35),'white') for q in(y0+.05,y1-.05)]
+def _half(g):   # one house; the other is its mirror image
+    t=Trim(g,EXT,GY);B,bar=t.B,t.bar;IR=g(EXT,'black');ST='ext'
     for i in range(14):
         y=.12+.46*i
         for x in(-X+.14,X-.14):B(.28 if i%2 else .20,.40,.035,(x,y+.18,ZF+.016),'traver')
     y=RF-.32;CO='ext'
-    for h,d,yy in((.10,.12,y),(.26,.06,y+.18),(.07,.34,y+.345),(.09,.44,y+.42),(.05,.50,y+.485)):B(2*X+.06,h,d,(0,yy,ZF+d/2),CO)
-    for x in np.linspace(-X+.16,X-.16,9):
+    for x in np.linspace(-X+.16,X-.16,9)[1:]:
         for k,(dy,d,h) in enumerate(((.02,.14,.12),(.13,.22,.12),(.24,.30,.12))):B(.13,h,d,(x,y+dy,ZF+d/2),CO)
     for x in np.linspace(-X+.16,X-.16,9)[:-1]+.41:B(.46,.13,.02,(x,y+.17,ZF+.07),CO)
     # over the middle a small gable with a round window, urns at the ends, a crest of iron
@@ -60,12 +89,9 @@ def outside(g,wins,doors,glass):
     for i in range(6):f=1-(i+.5)/6;B(1.36*f,.066,.09,(1.0,yb+.92+.062*i,ZF+.12),CO)
     ring=[(1.0+.27*cos(a),yb+.55+.27*sin(a),ZF+.185) for a in np.linspace(0,2*pi,25)];K.tube(t.m,'ext',np.array(ring),.035,6)
     P,F,U_=K.lathe([(0,0),(.25,0),(.25,.006),(0,.006)],24);P=np.array(P);t.g(EXT,'black').add('black',P[:,[0,2,1]]*[1,1,1]+np.array((1.0,yb+.55,ZF+.172)),F,U_)
-    for x in(-X+.14,X-.14):B(.24,.80,.24,(x,RF+.55,ZF+.08),CO);t.lathe([(0,0),(.10,0),(.06,.06),(.05,.10),(.12,.20),(.13,.28),(.08,.36),(.03,.40),(.03,.46),(0,.50)],(x,RF+.95,ZF+.08),12)
-    B(2*X-.5,.03,.03,(0,RF+1.46,ZF-.42),'black');[B(.018,.30 if i%3 else .42,.018,(x,RF+1.31+(.0 if i%3 else .06),ZF-.42),'black') for i,x in enumerate(np.linspace(-X+.3,X-.3,49))]
+    for x in(X-.14,):B(.24,.80,.24,(x,RF+.55,ZF+.08),CO);t.lathe([(0,0),(.10,0),(.06,.06),(.05,.10),(.12,.20),(.13,.28),(.08,.36),(.03,.40),(.03,.46),(0,.50)],(x,RF+.95,ZF+.08),12)
     # flat roof behind it, a brick chimney, a hatch
-    B(2*X,.06,ZF-ZB-.7,(0,RF+.0,(ZF+ZB)/2-.35),'stonef') if 0 else B(2*X-.02,.10,ZF-ZB-.72,(0,RF-.06,(ZF+ZB-.70)/2),'concr')
-    for a_,b_,z_ in((-X,X,ZB+.10),):B(b_-a_,.24,.22,(0,RF+.08,z_),'traver')
-    for x in(-X+.11,X-.11):B(.22,.24,ZF-ZB-.8,(x,RF+.08,(ZF+ZB-.8)/2),'traver')
+    for x in(X-.11,):B(.22,.24,ZF-ZB-.8,(x,RF+.08,(ZF+ZB-.8)/2),'traver')
     B(.62,1.25,.46,(2.6,RF+.6,-2.0),'brick');B(.72,.09,.56,(2.6,RF+1.26,-2.0),'traver');[t.lathe([(0,0),(.10,0),(.085,.30),(.10,.32),(0,.32)],(2.6+q*.15,RF+1.30,-2.0),10,'terra') for q in(-1,1)]
     # galleries, front and back: floors of boards on beams, posts, iron rails
     def rail(p,q,y,step=.115):
@@ -80,7 +106,7 @@ def outside(g,wins,doors,glass):
         for x in(x0+.03,x1-.03):B(.06,.18,z1-z0-.02,(x,y-.15,(z0+z1)/2),'white')
         for x,yb_,yt in post:zz=(z1-.10) if z1>0 else (z0+.10);B(.12,yt-yb_,.12,(x,(yb_+yt)/2,zz),'white');[B(.19,.07,.19,(x,q,zz),'white') for q in(yb_+.05,yt-.05)]
     xa=A-.1;zf=7.45
-    gallery(xa,-1.25,ZF,zf,0,[(xa+.08,GY,0-.2),(-1.33,GY,-.2)]);gallery(xa,-.15,ZF,zf,U,[(xa+.08,0,U-.2),(-.24,GY,U-.2)])
+    gallery(-X,-1.25,ZF,zf,0,[(-1.33,GY,-.2)]);gallery(-X,-.15,ZF,zf,U,[(-.24,GY,U-.2)])
     rail((xa+.05,zf-.05),(-3.02,zf-.05),0);rail((-1.60,zf-.05),(-1.30,zf-.05),0);rail((-1.30,ZF+.06),(-1.30,zf-.05),0);rail((xa+.05,ZF+.06),(xa+.05,zf-.05),0)
     rail((xa+.05,zf-.05),(-.20,zf-.05),U);rail((xa+.05,ZF+.06),(xa+.05,zf-.05),U);rail((-.20,ZF+.06),(-.20,6.40),U)
     n=4;ri=-GY/(n+1)
@@ -120,7 +146,7 @@ def outside(g,wins,doors,glass):
     for x,y in((-1.66,1.85),(-1.60,U+1.85)):B(.13,.24,.13,(x,y,ZF+.12),'black');B(.19,.03,.19,(x,y+.14,ZF+.12),'black')
 def inside(put,g,RMS,OUT,Y0,HH,cuts):
     for r,q in enumerate(RMS):
-        if r in OUT or q[0] in('mech','stor'):continue
+        if r in OUT or q[0] in('mech','stor','mech2','stor2'):continue
         x0,x1,z0,z1=q[2:6]
         for w in range(4):
             al=w in(0,2);x,hi=(x0,x1) if al else (z0,z1)
@@ -129,10 +155,10 @@ def inside(put,g,RMS,OUT,Y0,HH,cuts):
                 x=k
 REG=dict(n='Montreal duplex',model='Montreal duplex',style='Montreal',look=3,after='brown',heat='rad()',tp="[('bt_wood',None)]",ent=['hall',-2.35,5.0,0],
  note='In Montreal, stairs were moved outside to the front. That left more room inside for two or three families, one above the other, and the hallways did not have to be heated. Everyone also gets a front door of their own.',
- hs=dict(sky='sky2',yr=1910,sz='Large',d='Two flats in one house: one behind the front gallery, the other up a winding iron stair. Limestone front, a gray slate edge to the roof, dark wood, colored glass, books to the ceiling upstairs and a family room in the basement.'),
+ hs=dict(sky='sky2',yr=1910,sz='Large',d='A pair of houses in a mirror, four flats in all: two behind the front galleries, two up the winding iron stairs that sweep apart to left and right. Limestone front, a gray slate edge to the roof, dark wood, colored glass, books to the ceiling upstairs, and in the basements a family room and a music room.'),
  lot="""n='Montreal duplex',D=20.9,gy=.95,dx=9.6,px=1.8,front=(1.8,12.0),drive=(-1.6,1.4),ground='lawn',yard='montr',lab=9.4,letter='mblack',
   body=[(-3.5,3.5,-6.7,6.2)],flat=[(-3.4,-1.25,6.1,7.47),(-3.4,-.2,-8.1,-6.6)],step=[(-3.0,-1.62,7.45,8.80,-.02,-.95),(-2.4,-1.2,-9.55,-8.1,-.95,-.02),(1.32,2.28,8.85,11.42,.88,-.95),(-3.4,-.1,6.1,7.47,3.25,3.251),(-3.4,-.2,-8.1,-6.6,3.25,3.251)]
-    +[(x-.13,x+.13,z-.13,z+.13,y,y+.001) for x,z,y in [(-.15+r*cos(a),8.85-r*sin(a),.876+2.19*a/(pi/2)+.06) for a in np.linspace(.05,pi/2+.06,15) for r in(1.6,1.82,2.05,2.3)]],
+    +[(x-.16,x+.16,z-.16,z+.16,y,y+.001) for x,z,y in [(-.15+r*cos(a),8.85-r*sin(a),.876+2.19*a/(pi/2)+.06) for a in np.linspace(.05,pi/2+.06,20) for r in(1.6,1.83,2.06,2.3)]],
   low=[(-.15+r*cos(a)-.05,-.15+r*cos(a)+.05,8.85-r*sin(a)-.05,8.85-r*sin(a)+.05,.62+2.19*a/(pi/2),1.95+2.19*a/(pi/2)) for a in np.linspace(0,pi/2,27) for r in(1.44,2.47)]
     +[(-.15+r-.05,-.15+r+.05,8.85+.255*k,8.85+.255*(k+1),.6-.1826*k,1.85-.1826*k) for k in range(10) for r in(1.44,2.47)]
     +[(1.4,2.2,8.85+.255*k,9.1+.255*k,-.95,.45-.1826*k) for k in range(5)]+[(-3.45,-3.35,6.2,7.45,0,1),(-1.33,-1.23,6.2,7.45,0,1),(-1.62,-1.25,7.37,7.47,0,1),(-3.4,-3.0,7.37,7.47,0,1),(-3.45,-3.35,6.2,7.45,3.2,4.3),(-3.4,-.15,7.40,7.50,3.2,4.3),(-.25,-.12,6.1,6.42,3.2,4.3),(-3.45,-3.35,-8.1,-6.7,0,1),(-.25,-.15,-8.1,-6.7,0,1),(-3.4,-2.42,-8.1,-8.0,0,1),(-1.18,-.2,-8.1,-8.0,0,1),(-3.45,-3.35,-8.1,-6.7,3.2,4.3),(-.25,-.15,-8.1,-6.7,3.2,4.3),(-3.4,-.2,-8.15,-8.02,3.2,4.3),(-.30,-.18,7.29,7.41,-.95,3.1)],

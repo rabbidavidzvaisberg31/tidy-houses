@@ -392,7 +392,7 @@ func _room(d):
 		elif p.m == "cap": var m = ShaderMaterial.new(); m.shader = load("res://cap.gdshader"); allm.append(m); mi.material_override = m
 		elif p.m == "pane":
 			var m = ShaderMaterial.new(); m.shader = load("res://pane.gdshader"); m.set_shader_parameter("u0", R.u0); m.set_shader_parameter("t", tex.sky.d); allm.append(m); mi.material_override = m
-		else: var tmn = {"ext": "white", "brickt": "brick", "skin": "white", "trenc": "white", "pflo": "white#d0302c", "pgre": "white#4d6b4b", "poch": "white#c99f55", "pred": "white#94452f", "stonec": "white#b5aa97", "slate": "white#5a606c", "terra": "white#b0593a", "copper": "white#9a6a4a"}.get(p.get("mat", "white"), p.get("mat", "white")); var tmt = _mat(tmn.get_slice("#", 0), "#" + tmn.get_slice("#", 1) if "#" in tmn else null).duplicate(); tmt.set_shader_parameter("bk", 0.3); tmt.set_shader_parameter("box", SKIN.has(p.get("mat", ""))); tmt.set_shader_parameter("rfix", int(p.r)); allm.append(tmt); mi.material_override = tmt
+		else: var tmn = {"pcop": "white#6d9c8a", "sgra": "white#7c7167", "pblu": "white#7c9cb3", "ppin": "white#d29f90", "ext": "white", "brickt": "brick", "skin": "white", "trenc": "white", "pflo": "white#d0302c", "pgre": "white#4d6b4b", "poch": "white#c99f55", "pred": "white#94452f", "stonec": "white#b5aa97", "slate": "white#5a606c", "terra": "white#b0593a", "copper": "white#9a6a4a"}.get(p.get("mat", "white"), p.get("mat", "white")); var tmt = _mat(tmn.get_slice("#", 0), "#" + tmn.get_slice("#", 1) if "#" in tmn else null).duplicate(); tmt.set_shader_parameter("bk", 0.3); tmt.set_shader_parameter("box", SKIN.has(p.get("mat", ""))); tmt.set_shader_parameter("rfix", int(p.r)); allm.append(tmt); mi.material_override = tmt
 	sky = MeshInstance3D.new(); var sp = SphereMesh.new(); sp.radius = 60; sp.height = 120; sky.mesh = sp; var km = ShaderMaterial.new(); km.shader = load("res://sky.gdshader"); km.set_shader_parameter("u0", R.u0); km.set_shader_parameter("gk", int(R.get("ground", 0))); var gr = R.get("lot", [0.5, 3.0, 9.6, 8.0]); km.set_shader_parameter("lot", Vector4(gr[0], gr[1], gr[2], gr[3])); km.set_shader_parameter("gy", R.get("gy", -0.45)); var pt = R.get("path", [0, -1, 9]); km.set_shader_parameter("path", Vector3(pt[0], pt[1], pt[2])); var dv = R.get("drive", [0, -1, 9]); km.set_shader_parameter("drive", Vector3(dv[0], dv[1], dv[2])); var ft = R.get("foot", [0, 0, 6, 6]); km.set_shader_parameter("foot", Vector4(ft[0], ft[1], ft[2], ft[3]))
 	if tex.has("sky"): km.set_shader_parameter("t", tex.sky.d)
 	sky.material_override = km; add_child(sky); _light()
@@ -1913,6 +1913,7 @@ func _process(dt):
 	if sash and sash.tick(dt): wake = 20
 	if lift: lift.tick(dt)
 	tgt = tgt.lerp(gt, k); _cam()
+	if sunat != null and sunat.distance_to(Vector2(gt.x, gt.z)) > 8.0: sm_dirty = 1
 	if plan and plan.on: plan.tick()
 	if sel or ghosts.size(): _aura(); if wake > 0 and Engine.get_process_frames() % 6 == 0: _ghosts()
 	if absf(yaw - gy) + absf(pitch - gp) + absf(dist - gd) + tgt.distance_to(gt) > 0.001: wake = 20; if not drag_uid and touches.size(): stroll = maxf(stroll, 0.25)
@@ -1926,7 +1927,8 @@ func _process(dt):
 	if sm_left > 0 and sm_wait <= 0.0 and jobs.is_empty() and stroll <= 0.0:   # (never in mid-step)
 		held = 0.0   # a thing carried about has its shadow follow at a pace the device can keep; things arriving wait for each other
 		sm_wait = clampf(slow * 3.0, 0.03, 0.12) if drag_uid else 1.0 if got_at > 0.0 else 0.1
-		sm_left = 0 if drag_uid or got_at > 0.0 else sm_left - 1; _casters(drag_uid != 0); jobs = [svp]; lamp_dirty = false; _lamps(true); _blobs(); _ups(); mir_n = maxi(mir_n, 7)
+		sm_left = 0 if drag_uid or got_at > 0.0 else sm_left - 1; if sunbig: _sunfit()
+		_casters(drag_uid != 0); jobs = [svp]; lamp_dirty = false; _lamps(true); _blobs(); _ups(); mir_n = maxi(mir_n, 7)
 	elif lamp_dirty: lamp_dirty = false; _lamps(false)
 	if jobs.size():
 		var j = jobs.pop_front(); j.render_target_update_mode = SubViewport.UPDATE_ONCE; wake = maxi(wake, 3)
@@ -1994,20 +1996,29 @@ func _light():
 	while i < DAY.size() - 2 and t > DAY[i + 1][0]: i += 1
 	var a = DAY[i]; var b = DAY[i + 1]; var f = clampf((t - a[0]) / (b[0] - a[0]), 0.0, 1.0); var v = []
 	for k in 8: v.append(lerp(a[k], b[k], f))
-	var el = deg_to_rad(v[5]); var az = deg_to_rad(v[6]); var sd = Vector3(-sin(az) * cos(el), sin(el), -cos(az) * cos(el)); var c = HB.get_center(); if not tall: c.y = 1.2
+	var el = deg_to_rad(v[5]); var az = deg_to_rad(v[6]); var sd = Vector3(-sin(az) * cos(el), sin(el), -cos(az) * cos(el)); sund = sd; _sunfit()
+	var ex = pow(2.0, day.b * 1.3)
+	_push({"sund": sd, "sunc": Vector3(R.sunc[0], R.sunc[1], R.sunc[2]) * v[2] * (WX.sun() if WX else 1.0), "dayc": v[1] * (WX.shade() if WX else Vector3.ONE), "expo": 0.43 * v[7] * ex, "wb": Vector3(1.0 + 0.16 * day.w, 1.0 + 0.01 * day.w, 1.0 - 0.26 * day.w)})
+	if hood and hood.up: hood._light(day); RenderingServer.global_shader_parameter_set("d_bg", Vector3(0.914, 0.902, 0.882) * pow(clampf(v[1].x, 0.12, 1.0), 0.6))
+	var g = clampf(v[1].x, 0.12, 1.0); var km = sky.material_override; km.set_shader_parameter("skc", v[3] * pow(ex, 0.6)); km.set_shader_parameter("hzc", v[4]); km.set_shader_parameter("bgc", Vector3(0.914, 0.902, 0.882) * pow(g, 0.6)); env.background_color = Color(0.914, 0.902, 0.882) * pow(g, 0.6)
+	sm_dirty = 3; wake = 30
+var sund = Vector3.UP; var sunbig = false; var sunat = null   # sunat: where the sun's shadow picture is centred, in homes too big for one picture (null: the whole house fits)
+func _sunfit():
+	var c = HB.get_center(); if not tall: c.y = 1.2
 	var one = RM.size() == 1; var far = 20.0 if one else 44.0 if tall else 32.0
-	scam.look_at_from_position(c + sd * far * 0.5, c); ssz = 9.4
+	scam.look_at_from_position(c + sund * far * 0.5, c); ssz = 9.4; sunat = null; sunbig = false
 	if not one:
 		var ex2 = 0.0; var B = HB.grow(0.3)
 		for k in 8: var q = scam.global_transform.affine_inverse() * B.get_endpoint(k); ex2 = maxf(ex2, maxf(absf(q.x), absf(q.y)))
 		ssz = ex2 * 2.0
+		if ssz > 56.0:   # a castle: fine shadows round the player, moved along as they go
+			sunbig = true; far = B.size.length() + 4.0
+			if vm in ["over", "ext"]: scam.look_at_from_position(c + sund * far * 0.5, c)
+			else: sunat = Vector2(gt.x, gt.z); var w = Vector3(gt.x, c.y, gt.z); far += (w - c).length() * 2.0; ssz = minf(ssz, 84.0 if RM[cur].out != null else 48.0); scam.look_at_from_position(w + sund * far * 0.5, w)
 	scam.size = ssz; scam.far = far; var fit = Transform3D(Basis(Vector3(1.0 / ssz, 0, 0), Vector3(0, -1.0 / ssz, 0), Vector3(0, 0, -1.0 / far)), Vector3(0.5, 0.5, 0))
-	var sm = Projection(fit * scam.global_transform.affine_inverse()); var ex = pow(2.0, day.b * 1.3)
-	_push({"sunm": sm, "sund": sd, "smk": Vector3(0.0024 * 9.4 / ssz, 0.022 / far * (1.0 if one else 1.3), 0), "sunc": Vector3(R.sunc[0], R.sunc[1], R.sunc[2]) * v[2] * (WX.sun() if WX else 1.0), "dayc": v[1] * (WX.shade() if WX else Vector3.ONE), "expo": 0.43 * v[7] * ex, "wb": Vector3(1.0 + 0.16 * day.w, 1.0 + 0.01 * day.w, 1.0 - 0.26 * day.w)})
+	var sm = Projection(fit * scam.global_transform.affine_inverse())
+	_push({"sunm": sm, "smk": Vector3(maxf(0.0024 * 9.4 / ssz, 0.8 / svp.size.x if ssz > 40.0 else 0.0), maxf(0.022 * (1.0 if one else 1.3), 1.7 * ssz / svp.size.x if ssz > 40.0 else 0.0) / far, 0)})
 	for m in sunmats: m.set_shader_parameter("sunm", sm)
-	if hood and hood.up: hood._light(day); RenderingServer.global_shader_parameter_set("d_bg", Vector3(0.914, 0.902, 0.882) * pow(clampf(v[1].x, 0.12, 1.0), 0.6))
-	var g = clampf(v[1].x, 0.12, 1.0); var km = sky.material_override; km.set_shader_parameter("skc", v[3] * pow(ex, 0.6)); km.set_shader_parameter("hzc", v[4]); km.set_shader_parameter("bgc", Vector3(0.914, 0.902, 0.882) * pow(g, 0.6)); env.background_color = Color(0.914, 0.902, 0.882) * pow(g, 0.6)
-	sm_dirty = 3; wake = 30
 func _push(d):
 	for k in d: com[k] = d[k]
 	for m in allm: for k in d: m.set_shader_parameter(k, d[k])

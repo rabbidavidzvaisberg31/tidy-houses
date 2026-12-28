@@ -68,6 +68,7 @@ for r,R in enumerate(RMS):
 for r,w,a,b,z in Hs.get('skin',[]):PL.append((r,w,(a,H,z),(1,0,0),(0,-1,0),b-a,H,(0,0,1),(.80,.79,.76),[(p-a,q-a,H-t,H-s_) for q0,k,p,q,s_,t,n in Hs['win'] if k==2 and abs(RMS[q0][5]+.14-z)<.02]))
 if VIC:   # windows and doors as the outside walls see them: side, from, to, bottom, top, where
     AT=lambda r,w:(RMS[r][4]-.14,RMS[r][2]-.14,RMS[r][5]+.14,RMS[r][3]+.14)[w];XW=[(w,a,b,Y0[r]+s_,Y0[r]+t,AT(r,w)) for r,w,a,b,s_,t,n in Hs['win'] if r not in RND];XD=[(d['wa'],d['p'],d['q'],Y0[d['a']],Y0[d['a']]+d['h'],AT(d['a'],d['wa'])) for d in doors if d['b'] in OUT and not(d['way'] and d['a'] in OUT)];ST.planes(PL,XW,XD,*((ringw.Tower(PL,Hs,SIDE,doors,Y0,EXT),) if RND else ()))
+    if Hs.get('clip'):PL[:]=__import__('ext').cutpl(PL,Hs,EXT)
 GLASS=[]
 def slab(m,p,t=.05):   # the underside and the edges of a roof face; cloth is thin, and its strips run on into each other
     cl=p[12] if len(p)>12 else None;t=.016 if cl else t;on=cl and any(len(q)>12 and q[12] and q[12][2]>0 and np.linalg.norm(np.array(p[2])+np.array(p[4])*p[6]-np.array(q[2]))<.02 for q in PL)   # another strip follows below
@@ -166,7 +167,7 @@ def trims():
                 put(r,w,W+.26,.12,.03,c,y1+.06,.014)
                 if y0>.1:put(r,w,W+.26,.05,.07,c,y0-.025,.035)
     if VIC:
-        ST.outside(lambda r,mt:g_(r if isinstance(r,tuple) else (r,27 if r==EXT else 5),mt),XW,XD,GLASS);[slab(g_((EXT,27),'ext'),p) for p in PL if p[1]==22 and p[5]>.05];G_=lambda r,w:G.setdefault((r,w,WR(r)),K.M());skirt(ST,put,g_,cuts,G_);base.draw(Hs,g_,Y0,HH)
+        ST.outside(lambda r,mt:g_(r if isinstance(r,tuple) else (r,27 if r==EXT else 5),mt),XW,XD,GLASS);[slab(g_((EXT,27),'ext'),p) for p in PL if p[1]==22 and p[5]>.05];G_=lambda r,w:G.setdefault((r,w,WR(r)),K.M());skirt(ST,put,g_,cuts,G_);Hs.get('clip') and __import__('ext').clip([m for k,m in G.items() if k[:2]==(EXT,27)],Hs);base.draw(Hs,g_,Y0,HH)
         for x0,x1,za,zb,yb,mt,*sd in STEPR.get(nm,()):   # a rail on both sides of every flight outside that climbs more than half a metre: from, to, top edge, foot, how far down
             m=g_((EXT,27),mt);e=np.sign(zb-za);za+=e*.06;zb-=e*.10;L=abs(zb-za);n=max(1,round(L/.125))
             for x in[x0+.05,x1-.05] if not sd else [(x0+.05,x1-.05)[k] for k in sd[0]]:
@@ -278,6 +279,11 @@ if RND:   # bend the trim of the round rooms into place, and what hangs on the o
             m=len(o['P']);m2=len(b_['P']);lf0,lf1=o.get('lf') or [],b_.get('lf') or [];v0=lf0[0][1] if lf0 else m;v1=lf1[0][1] if lf1 else m2   # what stands still first, then the leaves of both
             j2=lambda x,y:np.concatenate([x[:v0],y[:v1],x[v0:],y[v1:]]);sh0=lambda f:np.where(f<v0,f,f+v1);sh1=lambda f:np.where(f<v1,f+v0,f+m);F0,F1=np.asarray(o['F']),np.asarray(b_['F']);a_=F0[:,0]<v0;c_=F1[:,0]<v1
             T[r,27,mt]=dict(P=j2(o['P'],b_['P']),N=j2(o['N'],b_['N']),F=np.concatenate([sh0(F0[a_]),sh1(F1[c_]),sh0(F0[~a_]),sh1(F1[~c_])]),**({'C':j2(o['C'],b_['C'])} if o.get('C') is not None and b_.get('C') is not None else {}),**({'lf':[[j,a+v1,b+v1] for j,a,b in lf0]+[[j,a+m,b+m] for j,a,b in lf1]} if lf0 or lf1 else {}))
+    if Hs.get('clip'):   # what was bent into place last must not stand in a room or a doorway either
+        bad_=__import__('ext').within(Hs)
+        for (r,w,mt),t in T.items():
+            if r!=EXT or w!=27:continue
+            F0=np.asarray(t['F']);v0=t['lf'][0][1] if t.get('lf') else len(t['P']);t['F']=F0[~(bad_(t['P'],F0)&(F0[:,0]<v0))]
     for i,q in enumerate(GLASS):
         if q[0]!='r':continue
         _,r,w,a,b,lo,hi,at_=q;c=np.array([(x,y,at_) if w in(0,2) else (at_,y,x) for x,y in((a,lo),(b,lo),(b,hi),(a,hi))],float);c=ringw.bend(c,np.zeros((4,3)),SDW[r,w],w,BASEW(r,w),1 if w<2 else -1)[0];n_=np.cross(c[1]-c[0],c[2]-c[0]);m_=c.mean(0)-[(RMS[r][2]+RMS[r][3])/2,0,(RMS[r][4]+RMS[r][5])/2];GLASS[i]=('q',c if n_@(m_*[1,0,1])>0 else c[::-1])
