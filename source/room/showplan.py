@@ -6,7 +6,7 @@ SECT=[('Classic American',(-3.7,-8.1),0,['vic','craft','prair','greek','farmh','
  ('Modern and retro',(3.7,8.1),0,['beach','calco','bauh','deco','glas','eigh','seven','pomo','splt','cargo']),
  ('City homes',(-12.5,-16.9),0,['brown','montr','venez','paris','barca','vien','factory','sovi']),
  ('Around the world',(12.5,16.9),0,['villa','spanish','jer','riad','swah','kyoto','chalet','bavar','finca','palaf']),
- ('Castles and manors',(-3.7,-8.1),1,['castle','bohem','tudor']),
+ ('Castles and manors',(-3.7,-8.1),1,['castle','bohem','chato','tudor']),
  ('Small and on wheels',(3.7,8.1),1,['tiny','wald','mobil','camper','van','tent']),
  ('One of a kind',(-12.5,-16.9),1,['treeh','bunkr','school','lhouse']),
  ('Community goods',(12.5,16.9),2,['prk','grdn','club'])]

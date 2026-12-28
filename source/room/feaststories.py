@@ -197,6 +197,13 @@ ne_atl='The islands on these pages are made up. Where would you put the harbor?'
 ne_chd='Each cut face of the glass bends the light a little differently. That is where the small rainbows come from.',
 ne_rou='Plaster can be poured into a mold while it is wet, so a craftsman could make one wreath and repeat it all over a house.')
 FS.update(
+ ca_fir='A stone fireplace like this was the grandest thing in the room, and often the only heat. The shells and leaves were cut by carvers who had seen the new Italian fashion.',
+ ca_bed='Heavy curtains kept out drafts in big, cold rooms. They also gave a little privacy, because people walked from one room to the next through the bedrooms.',
+ ca_cab='This cabinet is really two cupboards, one on top of the other, so it could be taken apart and carried. In France it is called a cabinet of two bodies.',
+ ca_arm='The arms and legs curl like a bone at the end of a leg of lamb, and that is what French furniture makers call this shape: sheep’s bone.',
+ ca_sto='At the French royal court, who was allowed to sit was a serious matter. Being given a stool while the queen was in the room was a great honor.',
+ ca_org='Orange trees cannot stand frost. In France they lived outdoors in boxes all summer and were wheeled into a bright hall, the orangery, for the winter. The sides of the box open so the gardener can look after the roots.',
+ ca_spi='Clipping bushes into shapes is called topiary. A spiral starts as a plain cone. The gardener winds a ribbon round it as a guide and cuts along it, and needs years of patience.',
  by_cup='In the farmhouses of the Alps a painted cupboard was often part of what a couple brought to their new home. Simple pine was covered with color, and flowers, vines and sometimes a year were painted on the doors.',
  by_bed='Painted beds were made of plain softwood, and the paint made them grand. A thick quilt full of feathers kept people warm in bedrooms that had no stove.',
  by_zit='A zither lies flat on a table. One hand presses a few strings against the frets to play the tune while the other plucks the rest for the chords. It is one of the best-loved instruments of the Alps.',

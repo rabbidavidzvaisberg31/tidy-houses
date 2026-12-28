@@ -1,8 +1,8 @@
 LICENSES.txt 48d57bd9c
 PRIVACY.txt adbf9be45
-build.js 2c46e53f5
+build.js d6d4c32f7
 cab.js cad51bbcf
-catalog.json 4db1b6fc8
+catalog.json c67d6da5e
 drape.js ae9eff63e
 engine.js 1d30aa0a9
 engine.wasm 82821da3a
@@ -23,6 +23,7 @@ h_camper.bin 57505a67b
 h_cargo.bin 87b014bf2
 h_castle.bin 7d8b09926
 h_chalet.bin 2fa369355
+h_chato.bin 09d1b81ac
 h_club.bin 379c87c4c
 h_craft.bin 9dc2f3007
 h_deco.bin edccff085
@@ -64,6 +65,8 @@ h_far_chalet_L.bin e4661f805
 h_far_chalet_Ls.bin c24f43071
 h_far_chalet_R.bin ee9673ac8
 h_far_chalet_Rs.bin 83b23b4d3
+h_far_chato_L.bin 3617b6d44
+h_far_chato_R.bin 3742915c5
 h_far_club_R.bin 1de115ae1
 h_far_craft_L.bin f3822d4c3
 h_far_craft_R.bin 606226d8c
@@ -226,6 +229,8 @@ h_lot_chalet_L.bin 431fcfcfe
 h_lot_chalet_Ls.bin cc8cd5e4d
 h_lot_chalet_R.bin fff343079
 h_lot_chalet_Rs.bin 86e03b5dc
+h_lot_chato_L.bin ac41e109f
+h_lot_chato_R.bin 5b6206042
 h_lot_club_R.bin 0c109e492
 h_lot_craft_L.bin 5b93b086c
 h_lot_craft_R.bin 2a7c14f1f
@@ -364,7 +369,7 @@ h_swah.bin 09656af06
 h_tail.bin 15143b858
 h_tent.bin ae3fc1949
 h_tiny.bin 1f7a2b77e
-h_town.bin d9eff61a0
+h_town.bin 55d35996d
 h_treeh.bin 3d393e6ce
 h_tudor.bin 6aa3ae479
 h_van.bin 5bd47fefc
@@ -374,7 +379,7 @@ h_vien.bin 83c44d286
 h_villa.bin 95d1d701c
 h_wald.bin 570e70d45
 h_yach.bin 95d423f4a
-houses.json 38f1ec68a
+houses.json 6fc873ee7
 kinds.js 53c7c5f3e
 made.js 7f4384a03
 mats.json e163d727b
@@ -394,6 +399,7 @@ start_camper.json 4e2a20f80
 start_cargo.json ebb834d2b
 start_castle.json 5ff7644c2
 start_chalet.json 00dadb454
+start_chato.json 5acce34b6
 start_club.json d87200f07
 start_craft.json 3704fd7fe
 start_deco.json 874eb24c4
@@ -439,13 +445,13 @@ start_vien.json 0771e5efe
 start_villa.json 7a640dd95
 start_wald.json b6e961a94
 start_yach.json b04ba955e
-stories.json 90d53b962
+stories.json 56fd0063a
 town.js 621b4ae1f
 townmap.js e2d0fcbe3
 towns.txt 0450b9db3
 tutor.js e3230d231
 weather.js f28a99a8e
-yards.json 0b2fb5e28
+yards.json cff0bb68c
 zones.txt 269ce41b3
 items/a_andes.bin 985707163
 items/a_apples.bin f5f1c856c
@@ -1055,6 +1061,13 @@ items/by_may.bin 3de7aa823
 items/by_mug.bin 63cf25c15
 items/by_prz.bin 1584bfb72
 items/by_zit.bin e36fa7e97
+items/ca_arm.bin 6ec51badf
+items/ca_bed.bin 642cdd966
+items/ca_cab.bin 68b694f34
+items/ca_fir.bin 075926f72
+items/ca_org.bin a557c1e37
+items/ca_spi.bin e86061220
+items/ca_sto.bin 28fc6ea9f
 items/cage.bin 8ab4a30be
 items/cake.bin 867420701
 items/cake0_d.jpg 3b5f0600f
@@ -3559,6 +3572,7 @@ items/mod_camper.bin 2a667e972
 items/mod_cargo.bin 764864dfe
 items/mod_castle.bin 703ae9c4e
 items/mod_chalet.bin b9fe6b1b5
+items/mod_chato.bin 9ab88b2f5
 items/mod_church.bin 8b39981ae
 items/mod_club.bin 857e0a5c7
 items/mod_craft.bin ebfe17ea8
@@ -6590,6 +6604,13 @@ thumbs/by_may.jpg d83dcdac6
 thumbs/by_mug.jpg 6c07ce83b
 thumbs/by_prz.jpg c6fd4b8ca
 thumbs/by_zit.jpg 03da527fd
+thumbs/ca_arm.jpg 0af309fbc
+thumbs/ca_bed.jpg 2690a0b2c
+thumbs/ca_cab.jpg d105b7d9c
+thumbs/ca_fir.jpg ac8632e2a
+thumbs/ca_org.jpg f601780ea
+thumbs/ca_spi.jpg a729cbeda
+thumbs/ca_sto.jpg 7fedb6af8
 thumbs/cage.jpg 6c83f6f68
 thumbs/cake.jpg 4cf08cceb
 thumbs/calen.jpg 1b813d302
@@ -8608,6 +8629,7 @@ thumbs/mod_camper.jpg 3c36a053f
 thumbs/mod_cargo.jpg 3df3582d3
 thumbs/mod_castle.jpg c87afc90c
 thumbs/mod_chalet.jpg b78971936
+thumbs/mod_chato.jpg aeb84b3af
 thumbs/mod_club.jpg cf367f120
 thumbs/mod_craft.jpg c1417ef16
 thumbs/mod_deco.jpg fd7fd7867
@@ -11624,6 +11646,7 @@ shop/camper.jpg 9a973cb3c
 shop/cargo.jpg e8a77890d
 shop/castle.jpg 9327cf987
 shop/chalet.jpg a2df03b3d
+shop/chato.jpg 941136681
 shop/club.jpg 49b42da99
 shop/craft.jpg 0aea787c9
 shop/deco.jpg 5d6cbf6f7
