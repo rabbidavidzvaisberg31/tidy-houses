@@ -244,6 +244,7 @@ def bridge(d):
     a_,b_=P-S_*7.08,P+S_*7.08;Q=np.stack([np.c_[a_[:,0],arch,a_[:,1]],np.c_[b_[:,0],arch,b_[:,1]]],1).reshape(-1,3);i=np.arange(n_-1)*2;F=np.r_[np.c_[i,i+1,i+3],np.c_[i,i+3,i+2]];g=np.gradient(arch,L);N=np.repeat(np.c_[T[:,0]*g,-np.ones(n_),T[:,1]*g],2,0);N/=np.linalg.norm(N,axis=1,keepdims=True);c=np.cross(Q[F[0,1]]-Q[F[0,0]],Q[F[0,2]]-Q[F[0,0]]);F=F if c[1]<0 else F[:,::-1];W_('stoneb',Q,N,F,h)
     for i in range(0,n_-1,3):
         j=min(n_-1,i+3);m=(P[i]+P[j])/2;a=float(np.arctan2(*(P[j]-P[i])));l=float(np.hypot(*(P[j]-P[i])))/2+.02;FLR.append([float(m[0]),float(m[1]),a,-6.6,6.6,-l,l,float(y[i]),float(y[j]),d['id']])
+exec(compile(open('bench.py').read(),'bench.py','exec'))
 def box_(h,m,w,hh,d,c,ry=0.):
     k=cur[0];cur[0]=h;B(m,w,hh,d,c,ry=ry);cur[0]=k
 for d in DECKS:bridge(d)
@@ -255,7 +256,7 @@ for q in(-1,1):
     for x in np.arange(6.2,19.,.8):p=loc((q*x+rnd.uniform(-.1,.1),0,7.5+rnd.uniform(-.1,.1)));r=rnd.uniform(.36,.5);leaves('leafB',(p[0],LEVEL+r*.8,p[2]),(r,r*.9,r),44,.17,h='')
 cur[:]=['',np.eye(3),np.zeros(3)]
 for q in(-1,1):
-    x,_,z=spot('show',q*4.8,5.0);a=pi;box_('','cedarc',1.6,.07,.45,(x,LEVEL+.5,z),a);box_('','cedarc',1.6,.4,.05,(x-sin(a)*.24,LEVEL+.8,z-cos(a)*.24),a);[box_('','black',.06,.5,.42,(x+e*.65*cos(a),LEVEL+.25,z-e*.65*sin(a)),a) for e in(-1,1)];SOL.append(['c',x,z,.75])
+    x,_,z=spot('show',q*4.8,5.0);a=pi;seat_(x,LEVEL,z,a);SOL.append(['c',x,z,.75])
 x,z,a,_=H['show'];SHR=[l_ for l_ in _s.split('\n') if l_.startswith("x,z,a,_=H['show'];SOL+=")][0];exec(SHR);_f=[l_ for l_ in _s.split('\n') if l_.startswith("FLR.append([x,z,a*pi/180,-W-.4")][0];exec(_f)
 # its parking lot: painted bays, stops and the cars that anyone may take for a drive
 PARKED=[];_px,_pz=_x+10,_z-31.

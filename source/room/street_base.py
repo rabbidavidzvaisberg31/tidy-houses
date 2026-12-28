@@ -205,7 +205,7 @@ for x,z in((-7.4,70.2+SH),(7.4,70.2+SH),(5.9,ZT+1.45),(-5.9,ZT-14),(5.9,ZB+2*PIT
 for h,m in(('beach','black'),('vic','mred'),('villa','mterra'),('craft','mgreen')):   # letter boxes by the walk
     at(h);x,z=FRONT[h];p=loc((x+1.7,0,z));f=loc((x+1.7,0,z+60));n=np.array([p[0],p[2]]);L=LineString([n,(f[0],f[2])]).intersection(road.buffer(1.1));c=np.array(L.coords[0]) if L.geom_type=='LineString' else np.array(L.geoms[0].coords[0]);a=H[h][2]*pi/180;cur[:]=['',np.eye(3),np.zeros(3)];B('white',.09,1.05,.09,(c[0],.52,c[1]),ry=a);B(m,.22,.24,.48,(c[0],1.16,c[1]),ry=a);SOL.append(['c',float(c[0]),float(c[1]),.2])
 for (x,_,z),a in((spot('show',-4.8,5.4),pi),(spot('show',4.8,5.4),pi)):   # benches
-    B('cedarc',1.6,.07,.45,(x,.5,z),ry=a);B('cedarc',1.6,.4,.05,(x-sin(a)*.24,.8,z-cos(a)*.24),ry=a);[B('black',.06,.5,.42,(x+q*.65*cos(a),.25,z-q*.65*sin(a)),ry=a) for q in(-1,1)];SOL.append(['c',x,z,.75])
+    seat_(x,0,z,a);SOL.append(['c',x,z,.75])
 # what a walker meets, in house terms. body: walls to the sky; low: rails, posts and low walls [x0,x1,z0,z1,from,to]; flat: floors [x0,x1,z0,z1]; step: [x0,x1,z0,z1, height at z0, height at z1]
 A=99
 WK=dict(

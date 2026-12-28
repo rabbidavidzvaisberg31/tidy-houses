@@ -455,8 +455,8 @@ func _ups():
 		if not it.has("up") or it.r >= RM.size(): continue
 		var r = RM[it.r]; var ok = r.out == null and it.tip.is_equal_approx(Basis.IDENTITY)
 		for q in it.up:
-			var h = r.hi.y - it.n.position.y - q[1]; q[0].visible = ok and h > 0.012 and h < 12.0
-			if q[0].visible: q[0].scale.y = h; q[0].position.y = q[1] + h * 0.5
+			var h = r.hi.y - it.n.position.y - q[1] * it.n.scale.y; q[0].visible = ok and h > 0.012 and h < 12.0
+			if q[0].visible: h /= it.n.scale.y; q[0].scale.y = h; q[0].position.y = q[1] + h * 0.5
 func _main(ms, id):
 	if defs[id].has("mm") and defs[id].mm in ms: return defs[id].mm
 	for m in ["front", "linen", "velvet", "teddy", "knit", "cotton", "cord", "terry", "denim", "wool", "canvas", "enamel", "card", "ceramic", "white", "shade", "oak"]: if m in ms: return m
@@ -1155,10 +1155,13 @@ func _dw(it) -> Variant:   # the doorway this door stands in
 		var al = int(q.wa) in [0, 2]; if Vector2((p.x if al else p.z) - (q.p + q.q) * 0.5, (p.z if al else p.x) - q.at).length() < 0.1 and absf(p.y - RM[int(q.a)].lo.y) < 0.6: return q
 	return null
 func _gar(it) -> bool: return it.id.begins_with("drga")   # a garage door
-func _fits(q) -> int: return 0 if q.q - q.p < 1.3 else 1 if q.q - q.p < 2.5 else 2 if q.q - q.p < 4.0 else 3
+func _fits(q) -> int: return 0 if q.q - q.p < 1.3 else 1 if q.q - q.p < 2.5 else 3 if q.q - q.p >= 4.0 or RM[int(q.a)].id == "garage" and RM[int(q.b)].out != null else 2   # one leaf, two, four, or a garage door
 func _dscale(it) -> Vector3:
 	var q = _dw(it); if q == null: return Vector3.ONE
-	var n = _fits(q); return Vector3((q.q - q.p - 0.01) / [0.92, 1.7, 3.4, 4.7][n], (q.h - 0.004) / [2.12, 2.45, 2.45, 2.2][n], 1)
+	var id = it.id.trim_suffix("_o")
+	if _gar(it): return Vector3((q.q - q.p + 0.05) / (3.02 if id.begins_with("drgas") else 4.68), (q.h + 0.025) / 2.2, 1)   # it laps over the opening a little, all round
+	var b = id.left(5); var tall = b in ["drpan", "drfla", "drgla", "drlou"]; var n = 0 if defs[id].s[0] < 1.5 else 1 if defs[id].s[0] < 2.6 else 2   # the size the door itself was made in
+	return Vector3((q.q - q.p - 0.01) / ([0.92, 1.7, 3.4] if tall or b in ["drsho", "drplm"] else [0.92, 1.62, 2.72])[n], (q.h - 0.004) / (2.45 if tall and n else 2.12), 1)
 func _shut(it) -> bool: return it.k == "d" and not it.id.ends_with("_o") and not it.id.begins_with("drgla") and not it.id.begins_with("drysg") and assets.has(it.id) and it.get("rl", 0.0) < 0.05
 func _hang_door(it, q):
 	var al = int(q.wa) in [0, 2]; var f = [q.a, q.wa, q.b, q.wb]
@@ -1211,7 +1214,8 @@ func _walk_doors():   # closed doors open as you come up to them, and close behi
 const ROLL = 2.385   # how far a garage door travels
 func _roll(it, up: bool):   # a garage door on its way up along the ceiling, or down again
 	var id = it.id.trim_suffix("_o")
-	if not assets.has(id) or not assets.has(id + "_o"): 
+	if not assets.has(id + "_o") and not need.has(id + "_o"): need[id + "_o"] = []; js_g.need(id + "_o")
+	if not assets.has(id):
 		_swap_to(it, id + ("_o" if up else "")); emit("opened", {"o": up}); seen_key = null; sm_dirty = 2; wake = 20
 		if it.get("rs", false): it.erase("rs"); _changed()
 		if sel == it.u: _select(it.u)
@@ -1227,7 +1231,7 @@ func _rolls(dt):
 		var it = items[u]
 		if not it.has("rl"): continue
 		rolling = true; it.rl = move_toward(it.rl, it.rd, dt * 1.5); wake = 20
-		if it.rl == it.rd:
+		if it.rl == it.rd and (it.rd == 0.0 or assets.has(it.id.trim_suffix("_o") + "_o")):   # what it looks like rolled up may still be on its way
 			var up = it.rd > 0.0; it.erase("rl"); it.erase("rd"); _swap_to(it, it.id.trim_suffix("_o") + ("_o" if up else "")); seen_key = null; sm_dirty = 2
 			if it.get("rs", false): it.erase("rs"); _changed()
 			if sel == u: _select(u)

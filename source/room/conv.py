@@ -229,6 +229,7 @@ def simp(P,N,U,A,F,target):
     if len(F)<=target:return P,N,U,A,F
     idx=F.astype(np.uint32).ravel();V=P.astype('f4').copy(order='C');dst=np.zeros_like(idx);n=mo.simplify(dst,idx,V,target_index_count=target*3,target_error=.02);n=n[0] if isinstance(n,tuple) else n;f=dst[:n].reshape(-1,3)
     k,inv=np.unique(f,return_inverse=True);return P[k],N[k],U[k],A[k],inv.reshape(-1,3)
+from lean import LEAN,lean
 import kit;KID={k[0] for k in kit.KIT}|{'ts_'+i+o for i in('dr1','dr2','cu1','cu2','cu3') for o in('','_o')};C+=kit.KIT+[('bedt','Twin bed','single bed teen kid','f','Beds',lambda:K.bed(1.05),['#8f9a8b','#d9d2c5','#6d7f92','#c79a96','#b38a45','#57524e'])]
 G_={'glass':'clear'}
 C+=[
@@ -308,6 +309,7 @@ def build(c):
         if id=='mirg':   # the glass becomes a real mirror
             p=src[0];F=p['F'];P=p['P'];n=np.cross(P[F[:,1]]-P[F[:,0]],P[F[:,2]]-P[F[:,0]]);ar=np.linalg.norm(n,axis=1);n/=ar[:,None]+1e-12;z=P[F][:,:,2].mean(1);fr=n[:,2]>.99;z0=z[fr][np.argmax(ar[fr])];gl=fr&(abs(z-z0)<.0012)&(ar>.0004);print('glass faces',gl.sum(),'area',ar[gl].sum()/2)
             f=F[gl];use,inv=np.unique(f,return_inverse=True);N=np.zeros((len(use),3));N[:,2]=1;src=[dict(p,F=F[~gl]),dict(mat='mirror',F=inv.reshape(-1,3),P=P[use],N=N,U=P[use][:,:2],C=np.ones((len(use),3)))]
+    if id in LEAN:src=lean(id,src)
     P=np.concatenate([p['P'] for p in src]);lo,hi=P.min(0),P.max(0);sh=np.zeros(3)
     if kind=='d':sh=np.zeros(3)
     elif kind=='w':sh=-np.array([(lo[0]+hi[0])/2,(lo[1]+hi[1])/2,lo[2]])
@@ -319,7 +321,7 @@ def build(c):
     P=P+sh;lo,hi=lo+sh,hi+sh;o=0;Fa=[];PRE[id]=sh
     kept=[{k:(v.copy() if hasattr(v,'copy') else v) for k,v in p.items()} for p in src] if id in SETS else None
     for p in src:Fa.append(p['F']+o);o+=len(p['P'])
-    Fa=np.concatenate(Fa);N=np.concatenate([p['N'] for p in src]);occ=ao(P,N,Fa,kind in 'wc');soft=grp in('Seating','Beds') and id not in('barst','stool')
+    Fa=np.concatenate(Fa);N=np.concatenate([p['N'] for p in src]);occ=ao(P,N,Fa,kind in 'wc') if id[:4]!='drga' else np.ones(len(P));soft=grp in('Seating','Beds') and id not in('barst','stool')
     pl=id[0]=='p' and grp=='Plants';lv=[] if kind in 'dh' and grp in('Clothes','Doors') or grp in('Soft things','Plants','Lamps','Rugs','Fences','Outdoor lights','Roof') and id not in('throw',) or id in kit2.TREES7 or id in kit2.SINK else levels(P,Fa,soft);blob=b'';meta=[];o=0;span=np.maximum(hi-lo,1e-5)
     for p in src:
         n=len(p['P']);U=p['U'];ulo,uhi=U.min(0),U.max(0);us=np.maximum(uhi-ulo,1e-6);nn=np.where(np.linalg.norm(p['N'],axis=1,keepdims=True)<.5,[[0,1.,0]],p['N']);l1=np.abs(nn).sum(1,keepdims=True)+1e-9;q=nn/l1;e=q[:,[0,2]].copy();neg=q[:,1]<0;e[neg]=((1-np.abs(q[:,[2,0]]))*np.where(q[:,[0,2]]>=0,1,-1))[neg]

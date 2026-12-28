@@ -1,5 +1,6 @@
 """The trails: out of the turning circle into the woods, over a brook by a wooden bridge, up through the fields behind the houses, and down along the beach; wide enough for the golf cart. Part of street_base.py"""
 import ast as _ast
+exec(compile(open('bench.py').read(),'bench.py','exec'))
 def borrow(*names):   # a few plants and stones made for the lots
     t=_ast.parse(open('street_lot.py').read());m=_ast.Module([n for n in t.body if isinstance(n,_ast.FunctionDef) and n.name in names],[]);exec(compile(m,'street_lot.py','exec'),globals())
 borrow('tris','pine','birch','rock','fan','flower')
@@ -59,7 +60,7 @@ def trail_things():
     # benches along the way: x, z, the way they face
     for x_,z_,t in((9.6,-33.4,.9),(bx_(-20)+2.1,-20,-pi/2),(bx_(ZB+20)+2.1,ZB+20,-pi/2),(ex_(ZB+7)-2.3,ZB+7,pi/2),(ex_(ZB+35)-2.3,ZB+35,pi/2),(ex_(ZB+63)-2.3,ZB+63,pi/2),(ex_(-20)-2.3,-20,pi/2)):
         PZ[0]=z_
-        B('cedarc',1.6,.07,.45,(x_,.5,z_),ry=t);B('cedarc',1.6,.4,.05,(x_-sin(t)*.24,.8,z_-cos(t)*.24),ry=t);[B('black',.06,.5,.42,(x_+q*.65*cos(t),.25,z_-q*.65*sin(t)),ry=t) for q in(-1,1)];SOL.append(['c',x_,z_,.75]);PZ[0]=None
+        seat_(x_,0,z_,t);SOL.append(['c',x_,z_,.75]);PZ[0]=None
     # a post at every fork, with a green cap and an arm for each way
     for x_,z_,arms in((2.6,-28.4,(pi,)),(1.6,wz_(1.6)+2.0,(0,pi)),(-11.4,-11.6,(-2.4,)),(bx_(-1.5)+2.4,-5.4,(0.3,pi,)),(43.6,-41.4,(0,-pi/2)),(ex_(ZT+2)-2.2,ZT+2.5,(pi,)),(-32,115.6,(-pi/2,)),(-12.6,wz_(-12.6)-1.9,(pi,))):
         cyl('cedarc',[(x_,-.1,z_,.07),(x_,1.7,z_,.065)],8,local=False,h='');B('mgreen',.17,.05,.17,(x_,1.72,z_));SOL.append(['c',x_,z_,.10])

@@ -5,7 +5,7 @@ import kit2
 M,B,T,cy,OO=kit2.M,kit2.B,kit2.T,kit2.cy,lambda f,*a,**k:lambda:f(*a,**k)
 W,H,N=4.70,2.20,4
 def section(st,k):   # one of the four sections, lying in x-y with its middle at the origin, outside towards -z
-    m=M();h=H/N-.001;F_='front';C=(1,1,1)
+    m=M();h=H/N;F_='front';C=(1,1,1)
     if st=='m':   # flush frames with frosted panes
         n=4;s=.05
         for y in(-1,1):B(m,F_,W-.02,s,.045,(0,y*(h-s)/2,0),C,r=.003,seg=.2)
@@ -15,8 +15,8 @@ def section(st,k):   # one of the four sections, lying in x-y with its middle at
         t=k==N-1;q=(W-.02)/3
         if not t:
             B(m,F_,W-.02,h,.026,(0,0,.004),C,r=.002,seg=.10)
-            for i in range(3):[B(m,F_,q-.14,.022,.014,((i-1)*q,y,-.014),C,r=.003,seg=.2) for y in(-.14,0,.14)]
-            if k==1:T(m,'steel',[(-.11,.0,-.02),(-.09,0,-.055),(.09,0,-.055),(.11,0,-.02)],.010,k=6)
+            for i in range(3):[B(m,F_,q-.16,.085,.026,((i-1)*q,y,-.012),C,r=.008,seg=.2) for y in(-.125,.125)]
+            if k==1:T(m,'carsil',[(-.11,.0,-.005),(-.09,0,-.055),(.09,0,-.055),(.11,0,-.005)],.010,k=8)
         else:
             for i in range(3):   # a square pane stood on its corner, filled in round about
                 x=(i-1)*q;e=.19
@@ -43,6 +43,7 @@ def section(st,k):   # one of the four sections, lying in x-y with its middle at
             if k==1 and i in(1,2):T(m,'black',[(x+(.42 if i==1 else -.42),-.09,-.028),(x+(.42 if i==1 else -.42),-.07,-.062),(x+(.42 if i==1 else -.42),.07,-.062),(x+(.42 if i==1 else -.42),.09,-.028)],.009,k=6)
             if i in(0,3) and k in(0,2):B(m,'black',.36,.035,.008,(x+(-1 if i==0 else 1)*(q/2-.20),0,-.030),r=.002)
     return m
+SP=lambda st:(H+.13,2.50) if st=='s' else (H+.30,.075)   # the springs: over the opening, or behind the rails where the ceiling is low
 def door(st,o=False):
     global W;W=3.04 if st=='s' else 4.70;m=M();yo=H+.115
     for k in range(N):
@@ -51,9 +52,8 @@ def door(st,o=False):
         else:m.merge(l,(0,yo,.17+H/N*(k+.5)),rx=pi/2)
     for s in(-1,1):   # the tracks, rollers' brackets and the spring bar
         x=s*(W/2+.035);pts=[(x,.05,.055),(x,H-.10,.055),(x,H+.05,.10),(x,H+.115,.24),(x,H+.115,1.3),(x,H+.115,2.5)];T(m,'steel',pts,.013,n=26)
-        B(m,'alu',.03,.42,.03,(x,H+.32,2.40),r=.002)
-        cy(m,'black',.045,.86,(s*.62-.43,H+.30,.075),rz=-pi/2,n=20)
-    T(m,'alu',[(-W/2,H+.30,.075),(0,H+.30,.075),(W/2,H+.30,.075)],.013,n=8)
+        cy(m,'black',.045,.86,(s*.62-.43,*SP(st)),rz=-pi/2,n=20)
+    y,z=SP(st);T(m,'alu',[(-W/2-.035,y,z),(0,y,z),(W/2+.035,y,z)],.013,n=8)
     return m
 CT=['#f4f2ec','#d8cfc0','#26374a','#5d7468','#8fb8c4','#c8453c','#35373a','#17171a','#6b4a33','#a97b52']
 GAR=[(i+('_o' if o else ''),n if not o else '',w+' garage door overhead roll up car' if not o else '','d','Doors',OO(door,s,bool(o)),CT) for i,n,w,s in(('drgar','Carriage garage door','classic craftsman farmhouse','c'),('drgam','Glass-panel garage door','modern aluminium window','m'),('drgas','Single garage door with diamond windows','1950s fifties ranch split level narrow','s')) for o in(0,1)]
