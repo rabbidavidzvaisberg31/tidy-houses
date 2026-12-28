@@ -196,3 +196,11 @@ ne_urn='The shape was borrowed from ancient vases, which people were digging up 
 ne_atl='The islands on these pages are made up. Where would you put the harbor?',
 ne_chd='Each cut face of the glass bends the light a little differently. That is where the small rainbows come from.',
 ne_rou='Plaster can be poured into a mold while it is wet, so a craftsman could make one wreath and repeat it all over a house.')
+FS.update(
+ ck_cur='Long before there were museums, rulers and scholars filled a cabinet or a whole room with curious things from nature and from far away. Visitors came to look, to handle the pieces and to argue about what they were.',
+ ck_orr='The planets are not shown at their true distances. If they were, a model with a sun this size would not fit in the house.',
+ ck_gem='Many crystals of one kind grow in the same shape again and again, because the tiny parts inside them stack in the same orderly way.',
+ ck_glb='A globe is the only map that shows the shapes and the sizes of the lands right at the same time. Every flat map has to stretch something.',
+ ck_sky='A star globe shows the sky as if you stood outside it and looked in. That is why its patterns are the mirror image of the ones you see from the ground.',
+ ck_clk='A clock like this tells more than the hour. A small sun and a small moon travel round it, so you can see where each of them stands in the sky, even on a cloudy day.',
+ ck_stv='A short, hot fire warms the thick clay, and the clay gives the heat back slowly for many hours. In great houses such stoves were often fed from a passage behind the wall, so no ash was carried through the room.')
