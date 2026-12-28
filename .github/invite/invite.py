@@ -8,7 +8,7 @@ def api(m,p,d=None,ok=False):
     try:
         r=urllib.request.urlopen(q,timeout=60).read();return json.loads(r) if r else {}
     except urllib.error.HTTPError as e:
-        x=json.loads(e.read() or b'{}');print('refused',m,p.split('?')[0].split('/')[0],e.code,[(i.get('code'),i.get('title')) for i in x.get('errors',[])])
+        x=json.loads(e.read() or b'{}');print('refused',m,p.split('?')[0].split('/')[0],e.code,[(i.get('code'),i.get('title'),'' if '@' in str(i.get('detail')) else str(i.get('detail'))[:200]) for i in x.get('errors',[])])
         if ok:return None
         sys.exit(1)
 app=api('GET','apps?filter[bundleId]='+B)['data'][0]['id']
@@ -30,3 +30,27 @@ for o in api('GET','apps?limit=50')['data']:   # the same owner's other apps: is
     if x and all(x['data']['attributes'].get(k) for k in CT):src=src or (x['data']['attributes'],[l['attributes'].get('feedbackEmail') for l in (y or {}).get('data',[]) if l['attributes'].get('feedbackEmail')])
 print('contact known from another app of this account',bool(src),'feedback address too',bool(src and src[1]))
 if mode!='make':sys.exit(0)
+
+# ---- set up: what is missing is added, what is there stays as it is
+R=lambda t,i:dict(data=dict(type=t,id=i));TXT='Decorate and organize beautiful homes in 3D. Walk around, open things, move anything anywhere. Please tell us what you like and what does not work.'
+if not all(rd['attributes'].get(k) for k in CT) and src:
+    api('PATCH','betaAppReviewDetails/'+rd['id'],dict(data=dict(type='betaAppReviewDetails',id=rd['id'],attributes=dict({k:src[0][k] for k in CT},demoAccountRequired=False,notes='No account is needed. The game opens on a street; tap the house to go in.'))));print('contact copied from the other app')
+if not lo:
+    a=dict(locale='en-US',description=TXT);a.update(dict(feedbackEmail=src[1][0]) if src and src[1] else {});api('POST','betaAppLocalizations',dict(data=dict(type='betaAppLocalizations',attributes=a,relationships=dict(app=R('apps',app)))));print('description added')
+me=[g for g in gs if g['attributes']['isInternalGroup']]
+if not me:
+    g=api('POST','betaGroups',dict(data=dict(type='betaGroups',attributes=dict(name='Me',isInternalGroup=True,hasAccessToAllBuilds=True),relationships=dict(app=R('apps',app)))),ok=True)
+    if g:
+        print('internal group made');u=[x['attributes'] for x in api('GET','users?limit=50',ok=True).get('data',[]) if 'ACCOUNT_HOLDER' in x['attributes'].get('roles',[])]
+        if u:print('owner added' if api('POST','betaTesters',dict(data=dict(type='betaTesters',attributes=dict(email=u[0]['username'],firstName=u[0]['firstName'],lastName=u[0]['lastName']),relationships=dict(betaGroups=dict(data=[dict(type='betaGroups',id=g['data']['id'])])))),ok=True) else 'owner not added')
+b=next(b for b in bs if b['pl']=='IOS' and b['attributes']['processingState']=='VALID' and not b['attributes']['expired']);print('build chosen',b['attributes']['version'])
+fr=next((g for g in gs if not g['attributes']['isInternalGroup']),None)
+if not fr:fr=api('POST','betaGroups',dict(data=dict(type='betaGroups',attributes=dict(name='Friends',publicLinkEnabled=True,publicLinkLimitEnabled=True,publicLinkLimit=100,feedbackEnabled=True),relationships=dict(app=R('apps',app)))))['data'];print('friends group made')
+bl=api('GET',f"builds/{b['id']}/betaBuildLocalizations")['data']
+if not bl:api('POST','betaBuildLocalizations',dict(data=dict(type='betaBuildLocalizations',attributes=dict(locale='en-US',whatsNew='Everything: furnish the house, visit the showroom, add homes, walk and drive around.'),relationships=dict(build=R('builds',b['id'])))))
+elif not bl[0]['attributes'].get('whatsNew'):api('PATCH','betaBuildLocalizations/'+bl[0]['id'],dict(data=dict(type='betaBuildLocalizations',id=bl[0]['id'],attributes=dict(whatsNew='Everything: furnish the house, visit the showroom, add homes, walk and drive around.'))))
+api('POST',f"betaGroups/{fr['id']}/relationships/builds",dict(data=[dict(type='builds',id=b['id'])]),ok=True)
+if not b['rv']:print('sent for review' if api('POST','betaAppReviewSubmissions',dict(data=dict(type='betaAppReviewSubmissions',relationships=dict(build=R('builds',b['id'])))),ok=True) else 'not sent for review')
+state();l=api('GET','betaGroups/'+fr['id'])['data']['attributes'].get('publicLink');print('link there',bool(l))
+if l:   # only for the holder of the private key
+    open('/tmp/l','w').write(l);print('SEALED',subprocess.check_output('openssl pkeyutl -encrypt -pubin -inkey .github/invite/pub.pem -pkeyopt rsa_padding_mode:oaep -in /tmp/l | base64 -w0',shell=True).decode())
