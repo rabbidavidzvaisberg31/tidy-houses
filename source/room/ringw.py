@@ -8,6 +8,13 @@ CAS=.13   # flat wall left on either side of an opening, for its casing
 def stations(R,w,ops,out=0.,flat=.58,kind='round',step=6.):   # R: a row of rooms; ops: (from, to, wall left on either side) of the openings; out: how far outside the room's face
     x0,x1,z0,z1=R[2:6];C=np.array([(x0+x1)/2,(z0+z1)/2]);lo,hi=(x0,x1) if w in(0,2) else (z0,z1);half=(hi-lo)/2;mid=(lo+hi)/2;d,e=np.array(DIR[w],float),np.array(ALO[w],float);Q=[]
     def add(c,p,n):Q.append([c,*p,*(np.asarray(n)/np.linalg.norm(n))])
+    if isinstance(kind,(tuple,list)):   # ('bay', d): a bay window; its front (side 2) is shorter by d at either end, so its cheeks slant
+        c_=kind[1];V=[np.array(v,float) for v in((x0,z0),(x1,z0),(x1-c_,z1),(x0+c_,z1))];nn=[]
+        for i in range(4):t=V[(i+1)%4]-V[i];t/=hypot(*t);nn.append(np.array([t[1],-t[0]]))   # away from the room
+        o=[V[i]+(nn[i-1]+nn[i])/(1+nn[i-1]@nn[i])*out for i in range(4)];cot=[]
+        for i in range(4):co=-(nn[i-1]@nn[i]);cot.append(np.sqrt((1+co)/(1-co)))   # how far along the wall a corner of a trim lies from the turn, for each unit it stands off
+        i,j,k={0:(0,1,0),1:(0,3,3),2:(3,2,2),3:(1,2,1)}[w];n=-nn[k];R_=[[lo,*o[i],*n]]+([[lo+c_,*o[i],*n],[hi-c_,*o[j],*n]] if w==2 else [])+[[hi,*o[j],*n]]
+        Q=np.array(R_);l=np.concatenate([[0],np.cumsum(np.hypot(np.diff(Q[:,1]),np.diff(Q[:,2])))]);m=np.zeros(len(Q));m[0],m[-1]=cot[i],cot[j];return np.c_[Q,l,m]
     if kind=='oct':   # eight straight sides; the slanting ones belong half to either neighbor
         k=half*(np.sqrt(2)-1);m=half*np.sqrt(2)/2;h=half+out;ko=h*(np.sqrt(2)-1);v=lambda s,o:C+d*(half*np.sqrt(2)/2+o*np.sqrt(2)/2)*1.+e*s*(half*np.sqrt(2)/2+o*np.sqrt(2)/2)
         for s in(-1,1):
@@ -29,7 +36,7 @@ def stations(R,w,ops,out=0.,flat=.58,kind='round',step=6.):   # R: a row of room
         arc(T,pi/4,c_,hi,r_,Rc+out)
     Q=np.array(Q);l=np.concatenate([[0],np.cumsum(np.hypot(np.diff(Q[:,1]),np.diff(Q[:,2])))]);return np.c_[Q,l]
 class Side:
-    def __init__(s,Q):s.Q=np.asarray(Q,float);s.L=s.Q[-1,5]
+    def __init__(s,Q):s.Q=np.asarray(Q,float);s.L=s.Q[-1,5];s.mit=(s.Q[0,6],s.Q[-1,6]) if s.Q.shape[1]>6 else None
     def _i(s,col,v):   # which stretch, and how far along it
         k=s.Q[:,col];i=np.clip(np.searchsorted(k,v,'right')-1,0,len(k)-2);w=k[i+1]-k[i]
         i=np.where((w<1e-9)&(i>0),i-1,i);w=k[i+1]-k[i];return i,np.clip((v-k[i])/np.maximum(w,1e-9),0,1)
@@ -46,6 +53,9 @@ class Side:
 def bend(P,N,side,w,base,sg):   # corners built against the straight side w (standing at base, room on the side sg), moved to the real wall
     al=w in(0,2);c=P[:,0] if al else P[:,2];o=((P[:,2] if al else P[:,0])-base)*sg;e=np.array(ALO[w],float);d=-np.array(DIR[w],float)
     lo,hi=side.Q[0,0],side.Q[-1,0];p,n=side.at(np.clip(c,lo,hi),0);t=np.stack([n[:,1],-n[:,0]],1);t*=np.sign(t@e)[:,None];p=p+n*o[:,None]+t*(c-np.clip(c,lo,hi))[:,None]
+    if side.mit:   # the ends of a molding meet in the corner, whatever its angle
+        for q,k,sg_ in((0,side.mit[0],1),(-1,side.mit[1],-1)):
+            r=(c-side.Q[q,0])*sg_;f=np.clip(1-np.abs(r-o)/.03,0,1)*(o>1e-4)*(o<.3);p0=side.Q[q,1:3];h=((p-n*o[:,None]-p0)*t).sum(1)*sg_;p=p+t*(sg_*f*(o*k-h))[:,None]
     nc=N[:,0] if al else N[:,2];no=(N[:,2] if al else N[:,0])*sg;q=t*nc[:,None]+n*no[:,None];return np.stack([p[:,0],P[:,1],p[:,1]],1),np.stack([q[:,0],N[:,1],q[:,1]],1)
 def slice_(V,ax,cs):   # triangles (m,3,k) cut at each of the places cs along an axis
     out=[]

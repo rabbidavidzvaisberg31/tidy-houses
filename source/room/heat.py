@@ -10,18 +10,18 @@ def rad(t=None):return dict(big=[(i,t) for i in RAD],mid=[('radc',t),('radcs',t)
 def one(*i):return dict(big=list(i),mid=list(i),small=list(i))
 IV,DK,SV,BZ='#f2efe6','#2b2c2e','#8d9a8c','#b58a4a'
 AC=dict(big=[('minis',None),('baseb',None)],mid=[('minis',None),('baseb',None),('regis',None)],small=[('minis',None),('regvi',None),('regis',None)])
-KIND=dict(barca=rad(),castle=rad(DK),deco=rad(),factory=rad(DK),glas=rad(),greek=rad(),lhouse=rad(),earth=one(('regis',None)),dome=one(('regis',None)),dutch=rad(),cresc=rad(),chato=rad(),bavar=rad(),bohem=rad(),calco=one(('regis',None)),neco=rad(),farmh=rad(),neocl=rad(),venez=rad(),montr=rad(),wald=one(('wd_hrt',None)),club=one(('regis',None)),sailb=one(('regis',None)),jer=rad(),grdn=one(('regis',None)),prk=one(('regis',None)),splt=one(('regis',None)),yach=one(('regis',None)),van=one(('regis',None)),camper=one(('regis',None)),tent=None,hbot=rad(),bunkr=None,sovi=rad(),mobil=one(('regis',None)),eigh=one(('regis',None)),bauh=rad(),swah=AC,palaf=rad(),finca=AC,spanish=rad(BZ),chalet=rad(),paris=rad(),school=rad(),vic=rad(BZ),villa=rad(),
+KIND=dict(barca=rad(),castle=rad(DK),deco=rad(),factory=rad(DK),glas=rad(),greek=rad(),lhouse=rad(),sanfr=rad(),earth=one(('regis',None)),dome=one(('regis',None)),dutch=rad(),cresc=rad(),chato=rad(),bavar=rad(),bohem=rad(),calco=one(('regis',None)),neco=rad(),farmh=rad(),neocl=rad(),venez=rad(),montr=rad(),wald=one(('wd_hrt',None)),club=one(('regis',None)),sailb=one(('regis',None)),jer=rad(),grdn=one(('regis',None)),prk=one(('regis',None)),splt=one(('regis',None)),yach=one(('regis',None)),van=one(('regis',None)),camper=one(('regis',None)),tent=None,hbot=rad(),bunkr=None,sovi=rad(),mobil=one(('regis',None)),eigh=one(('regis',None)),bauh=rad(),swah=AC,palaf=rad(),finca=AC,spanish=rad(BZ),chalet=rad(),paris=rad(),school=rad(),vic=rad(BZ),villa=rad(),
  beach=one(('regis',None)),craft=one(('regvi',None),('regis',None)),brown=one(('bs_reg',None)),kyoto=one(('regis',None)),lodge=one(('regvi',None)),pomo=one(('regis',None)),prair=one(('pr_rad',None),('radcs',DK),('regvi',None)),
  ranch=dict(big=[('basel',None),('baseb',None),('regis',None)],mid=[('baseb',None),('regis',None)],small=[('regis',None)]),seven=dict(big=[('basel',None),('baseb',None),('regis',None)],mid=[('baseb',None),('regis',None)],small=[('regis',None)]),
  riad=AC,cargo=AC,shot=dict(big=[('no_htr',None)],mid=[('no_htr',None)],small=[('regvi',None)]),tiny=AC,treeh=one(('baseb',None),('regis',None)),tudor=one(('regvi',None)),vien=one(('regvi',None)))
-SKIP=('closet','cl','closet2','closet3','gcloset','onecl','twocl','threecl','topcl','pantry','foot','stair','box','garage','drive','lamp','watch','cloak','nook','bay','stg','stu','cst')
+SKIP=('closet','cl','closet2','closet3','gcloset','onecl','twocl','threecl','topcl','pantry','foot','stair','box','garage','drive','lamp','watch','cloak','nook','bay','bayu','bayb','stg','stu','cst')
 YAW=[0,math.pi/2,math.pi,-math.pi/2]
 def hdr(h):b=zlib.decompress(open(f'site/{h}.bin','rb').read());n=int.from_bytes(b[:4],'little');return json.loads(b[4:4+n])
 def run(h,write):
     f=f'site/start_{h}.json';J=json.load(open(f));J['i']=[r for r in J['i'] if not 70000<r[0]<71001];I=J['i'];H=hdr(h);R=H['rooms'];uid=70000;note=[]
     B=[(r,box(r)) for r in I if r[1] in C]
     for k,r in enumerate(R):
-        if r.get('out') or r['id'] in SKIP or (h=='dome' and r['id'] in('great','main','loft','two','green')) or (h,r['id'])==('castle','cellar'):continue   # wine likes the cold
+        if r.get('out') or r['id'] in SKIP or (h=='dome' and r['id'] in('great','main','loft','two','green')) or (h,r['id']) in(('castle','cellar'),('sanfr','landv')):continue   # wine likes the cold
         lo,hi=r['lo'],r['hi'];w,d=hi[0]-lo[0],hi[2]-lo[2];area=w*d
         inr=[(a,b) for a,b in B if lo[0]-.3<=a[3][0]<=hi[0]+.3 and lo[2]-.3<=a[3][2]<=hi[2]+.3 and lo[1]-.2<=a[3][1]<=hi[1]+.3]
         if any(C[a[1]]['g']=='Heating and cooling' and a[1] not in NOT for a,b in inr) and area<45:continue

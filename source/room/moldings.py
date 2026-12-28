@@ -40,7 +40,7 @@ def base(k,h):
 # house: casing, how it is put together (mitred, corner blocks, a head board), baseboard
 S=dict(beach=('flat','m','flat'),vic=('vict','b','tall'),craft=('flat','h','cap'),villa=('stucco','m','tile'),ranch=('clam','m','clam'),tiny=('flat','h','flat'),lodge=('rust','h','rust'),school=('band','m','cap'),
  factory=('angle','m','flat'),barca=('wave','m','round'),deco=('deco','m','deco'),greek=('flute','b','fascia'),glas=('bead','m','cap'),pomo=('torus','b','round'),shot=('vict','b','tall'),prair=('band','h','cap'),
- kyoto=('flat','p','thin'),vien=('groove','b','groove'),brown=('vict','b','tall'),riad=('stone','m','tile'),cargo=('angle','m','thin'),tudor=('rust','m','cap'),earth=('flat','p','thin'),treeh=('rust','h','flat'),seven=('clam','m','clam'),dome=('clam','m','clam'),
+ kyoto=('flat','p','thin'),vien=('groove','b','groove'),brown=('vict','b','tall'),riad=('stone','m','tile'),cargo=('angle','m','thin'),tudor=('rust','m','cap'),earth=('flat','p','thin'),sanfr=('vict','b','tall'),treeh=('rust','h','flat'),seven=('clam','m','clam'),dome=('clam','m','clam'),
  castle=('rust','m','rust'),paris=('french','m','tall'),lhouse=('bead','h','tall'),chalet=('rust','h','rust'),spanish=('rust','m','tile'),finca=('rust','h','rust'),palaf=('flat','h','flat'),swah=('bead','m','tile'),
  dutch=('groove','m','tile'),bauh=('angle','m','cove'),eigh=('ogee','m','ogee'),mobil=('strip','m','thin'),sovi=('boat','p','plint'),jer=('stone','m','tile'),grdn=('flat','h','flat'),club=('ogee','m','cove'),montr=('vict','m','cove'),neocl=('ogee','p','tall'),cresc=('ogee','m','tall'),farmh=('flat','p','cap'),neco=('bead','p','cap'),calco=('angle','m','thin'),chato=('stone','m','plint'),bohem=('ogee','p','tall'),bavar=('rust','m','rust'),venez=('stone','m','tall'),wald=('flat','p','flat'),prk=('flat','h','flat'),splt=('clam','m','clam'),
  sailb=('boat','m','thin'),yach=('thin','m','thin'),hbot=('boat','m','flat'),van=('boat','m','thin'),camper=('boat','m','thin'),bunkr=('angle','m','cove'))
@@ -106,7 +106,7 @@ def crown(h,g,RMS,OUT,Y0,HH,H,stairs,mold):
             al=w in(0,2);b=(z0,x0,z1,x1)[w];s=1 if w<2 else -1;lo,hi=(x0,x1) if al else (z0,z1);mold(g((r,w),c[1]),c[1],c[0],lo,hi,(lambda u,v,o:(u,y+v,b+s*o)) if al else (lambda u,v,o:(b+s*o,y+v,u)))
 
 # rooms whose woodwork differs from the rest of the house: the good rooms dark, the back rooms painted, or the other way round
-WOODS=dict(glas=(('hall','landing','dining','library'),'walnut',None),brown=(('hall','parlor','dining','hallu','lib','main','den','hallg'),None,'white'))
+WOODS=dict(sanfr=(('hall','parlor','bay','lib','dining','landu'),'oak#8a5a34',None),glas=(('hall','landing','dining','library'),'walnut',None),brown=(('hall','parlor','dining','hallu','lib','main','den','hallg'),None,'white'))
 def wood(h,room,usual):
     q=WOODS.get(h)
     return usual if not q else (q[1] or usual) if room in q[0] else (q[2] or usual)
