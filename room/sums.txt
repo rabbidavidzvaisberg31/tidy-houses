@@ -1,8 +1,8 @@
 LICENSES.txt 48d57bd9c
 PRIVACY.txt adbf9be45
-build.js 797da2ada
+build.js f08568c55
 cab.js cad51bbcf
-catalog.json 0c1d7cfe6
+catalog.json 52ac9d249
 drape.js ae9eff63e
 engine.js 1d30aa0a9
 engine.wasm 82821da3a
@@ -64,6 +64,8 @@ h_far_eigh_L.bin ba4ee415b
 h_far_eigh_R.bin 0773c31ce
 h_far_factory_L.bin 9e79c1f65
 h_far_factory_R.bin 9be83460e
+h_far_farmh_L.bin b21651412
+h_far_farmh_R.bin d84e320aa
 h_far_finca_L.bin 595d00df4
 h_far_finca_R.bin 5025312ac
 h_far_glas_L.bin de5f64ffc
@@ -167,6 +169,7 @@ h_far_wald_Ls.bin 7bfdd20dd
 h_far_wald_R.bin 35d00f5e8
 h_far_wald_Rs.bin 237672fa3
 h_far_yach_D.bin abcb42b22
+h_farmh.bin c5903c317
 h_finca.bin 67fecb107
 h_glas.bin 6a526bbc5
 h_grdn.bin 9cf3dfb82
@@ -215,6 +218,8 @@ h_lot_eigh_L.bin c7a802caa
 h_lot_eigh_R.bin eb4d365e8
 h_lot_factory_L.bin 7009772a8
 h_lot_factory_R.bin 29f8b7dc8
+h_lot_farmh_L.bin d4549aeac
+h_lot_farmh_R.bin 45ad3b5e9
 h_lot_finca_L.bin 133065ee0
 h_lot_finca_R.bin 3554feabf
 h_lot_glas_L.bin 696322506
@@ -339,7 +344,7 @@ h_swah.bin 09656af06
 h_tail.bin 15143b858
 h_tent.bin ae3fc1949
 h_tiny.bin 1f7a2b77e
-h_town.bin c4e538bbd
+h_town.bin f0e6d9b5a
 h_treeh.bin 3d393e6ce
 h_tudor.bin 6aa3ae479
 h_van.bin 5bd47fefc
@@ -349,7 +354,7 @@ h_vien.bin 83c44d286
 h_villa.bin 95d1d701c
 h_wald.bin 570e70d45
 h_yach.bin 95d423f4a
-houses.json 0a709b0b7
+houses.json b88cf0590
 kinds.js 53c7c5f3e
 made.js 7f4384a03
 mats.json e163d727b
@@ -371,6 +376,7 @@ start_craft.json 3704fd7fe
 start_deco.json 874eb24c4
 start_eigh.json 785313128
 start_factory.json 9635ce9b9
+start_farmh.json 1c777cc4b
 start_finca.json b0bca449a
 start_glas.json e7690c3d6
 start_grdn.json 0651371c4
@@ -409,13 +415,13 @@ start_vien.json 0771e5efe
 start_villa.json 7a640dd95
 start_wald.json b6e961a94
 start_yach.json b04ba955e
-stories.json 444712116
+stories.json 3689e245b
 town.js 621b4ae1f
 townmap.js e2d0fcbe3
 towns.txt 0450b9db3
 tutor.js e3230d231
 weather.js f28a99a8e
-yards.json 1e450f64a
+yards.json 9dcc82f7e
 zones.txt 269ce41b3
 items/a_andes.bin 985707163
 items/a_apples.bin f5f1c856c
@@ -3517,6 +3523,7 @@ items/mod_craft.bin ebfe17ea8
 items/mod_deco.bin a30c5862d
 items/mod_eigh.bin c78c2b0c9
 items/mod_factory.bin 65b586aad
+items/mod_farmh.bin e60ebd604
 items/mod_finca.bin fcc2ee191
 items/mod_glas.bin 684685f15
 items/mod_grdn.bin 03cb3a4b5
@@ -8524,6 +8531,7 @@ thumbs/mod_craft.jpg c1417ef16
 thumbs/mod_deco.jpg fd7fd7867
 thumbs/mod_eigh.jpg 087f425c9
 thumbs/mod_factory.jpg 656380928
+thumbs/mod_farmh.jpg ad38e7ec5
 thumbs/mod_finca.jpg 5282c93ab
 thumbs/mod_glas.jpg 9961811bf
 thumbs/mod_grdn.jpg 4f4637a54
@@ -11535,6 +11543,7 @@ shop/craft.jpg 0aea787c9
 shop/deco.jpg 5d6cbf6f7
 shop/eigh.jpg 6ead10589
 shop/factory.jpg 5c618085d
+shop/farmh.jpg fa0035344
 shop/finca.jpg e4de29ca6
 shop/glas.jpg 74331efb7
 shop/grdn.jpg 546c59fa9
