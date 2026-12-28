@@ -1,0 +1,14 @@
+name: TestFlight invite link
+on:
+  push: {branches: [main], paths: ['.github/invite/**']}
+permissions: {contents: read}
+jobs:
+  invite:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with: {sparse-checkout: .github}
+      - run: pip install -q pyjwt cryptography
+      - env: {KEY: '${{ secrets.ASC_KEY }}', KEY_ID: '${{ secrets.ASC_KEY_ID }}', ISSUER: '${{ secrets.ASC_ISSUER_ID }}'}
+        run: python3 .github/invite/invite.py
