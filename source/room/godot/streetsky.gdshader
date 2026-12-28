@@ -8,7 +8,7 @@ float h2(vec2 p){ p=fract(p*vec2(123.34,456.21)); p+=dot(p,p+45.32); return frac
 float ns(vec2 p){ vec2 i=floor(p),f=fract(p); f=f*f*(3.0-2.0*f); return mix(mix(h2(i),h2(i+vec2(1,0)),f.x),mix(h2(i+vec2(0,1)),h2(i+vec2(1,1)),f.x),f.y); }
 vec3 land(vec2 g,float k){   // meadow and woods beyond the lawns, seen from above
 	float a=ns(g*0.018)*0.6+ns(g*0.06+7.0)*0.4; float m=ns(g*0.22)*0.5+ns(g*0.7)*0.3+ns(g*1.9)*0.2; vec3 c=vec3(0.165,0.285,0.052)*mix(1.0,0.72+0.56*m,k); c=mix(c,vec3(0.235,0.285,0.085),k*0.55*smoothstep(0.50,0.72,a));
-	float ed=max(max(g.x-412.0,-330.0-g.y),g.y-414.0); float wood=smoothstep(0.0,14.0,ed+10.0*(ns(g*0.05+3.0)-0.5))*smoothstep(0.46,0.56,ns(g*0.024+11.0)*0.65+ns(g*0.09)*0.35);
+	float ed=max(max(g.x-512.0,-330.0-g.y),g.y-414.0); float wood=smoothstep(0.0,14.0,ed+10.0*(ns(g*0.05+3.0)-0.5))*smoothstep(0.46,0.56,ns(g*0.024+11.0)*0.65+ns(g*0.09)*0.35);
 	vec2 q=g/5.5; vec2 i=floor(q); float cr=9.0; for(int x=-1;x<2;x++) for(int y=-1;y<2;y++){ vec2 o=i+vec2(float(x),float(y)); vec2 e=q-o-vec2(h2(o),h2(o+17.0)); cr=min(cr,dot(e,e)); } float cn=1.0-clamp(cr*1.3,0.0,1.0); vec3 tr=vec3(0.045,0.095,0.026)*(0.45+1.25*cn)*(0.75+0.5*ns(g*1.3));
 	return mix(mix(c,tr,wood*k),vec3(0.78,0.82,0.88)*(1.0-0.45*wood*k),d_wx.x*0.92); }
 vec3 pic(vec3 e){ return pow(textureLod(t,vec2(u0+atan(e.x,-e.z)/6.2831853,acos(clamp(e.y,-1.0,1.0))/3.14159265),0.0).rgb,vec3(2.2))*1.9; }

@@ -78,7 +78,7 @@ func follow(vm):
 	if mine.size() and mine[0][0].visible != e: for q in mine: q[0].visible = e
 var packs = []; var t_ms = 0; var lots = []; var hills = []; var packs_at = {}
 var solb = {}; var flrb = {}; var lotn = {}; var queue = []; var busy = false; var asked = {}; var full = 6; var gdat = {}; var grow = null
-const LD = {"M": [13.4, 35.4], "S": [8.95, 27.0], "L": [20.9, 43.0], "R": [28.4, 38.0], "X": [33.0, 62.0]}   # half as long, how deep
+const LD = {"M": [13.4, 35.4], "S": [8.95, 27.0], "L": [20.9, 43.0], "R": [28.4, 38.0], "X": [48.0, 78.0], "K": [48.0, 78.0]}   # half as long, how deep
 var TOWN = {}; var hb: PackedByteArray; var wb: PackedByteArray; var hw = 0; var hh = 0; var built = {}; var tn = []; var tmt = null; var tmw = null; var LT = {}; var show_h = null; var pz = 0.0; var flora = null; var lamps0 = []
 func _town(q):   # what the file of the town says about the land and its lots
 	TOWN = q.R; var e = TOWN.bin.h; hw = int(e[0]); hh = int(e[1]); hb = q.b.slice(q.o + int(e[2]), q.o + int(e[2]) + hw * hh * 2); e = TOWN.bin.wet; wb = q.b.slice(q.o + int(e[2]), q.o + int(e[2]) + hw * hh); pz = float(TOWN.pier[2])
@@ -760,7 +760,7 @@ func _round(a: Vector3, g: Vector3) -> Array:   # a way round whatever is standi
 	return out
 func _blocked(p: Vector3, y: float) -> bool:
 	if cart and not cart.on and cart.inside(p): return true
-	if p.x > 408.0 or p.x < TOWN.pier[0] + 0.4 or p.z < -326.0 or p.z > 410.0 or (wet(p) and y < hill(p) + 0.25): return true
+	if p.x > 508.0 or p.x < TOWN.pier[0] + 0.4 or p.z < -326.0 or p.z > 410.0 or (wet(p) and y < hill(p) + 0.25): return true
 	for s in solb.get(cell(p), []):
 		if s[0] == "c":
 			if Vector2(p.x - s[1], p.z - s[2]).length() < s[3] + 0.3: return true

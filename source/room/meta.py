@@ -76,7 +76,7 @@ ST['Cabin']='mladd gr_lad ky_chr cp_wsh rugrb ct_rug firwd lantn'
 ST["Neoclassical"]="gr_man gr_urn gr_bkc gr_lib gr_ped gr_cha gr_arm gr_mir lb_str lb_st2 lb_lad"
 ST["Venetian"]="medbk savon frcar refec a_venice a_marco mamph ironl chan3"
 ST['Montreal']='bs_sof bs_bd1 bs_bd2 no_fir gr_chd bistro foch no_nst ct_enam'
-ST['Club']='tennn slounge umbp poolr pooll mirw bistro foch'
+ST['Spa']='gym_mas gym_sna hottub poolp towlw';ST['Club']='tennn slounge umbp poolr pooll mirw bistro foch'
 ST['Community garden']='raisedb plntb plntb2 potcl barro wcan rakel raked shovl hosrl beehv coop greeh pherb mherb'
 ST['Camping']='ct_camp lantn cooler th_tnt th_cfr th_mug kayak canoe picnic th_fen lo_cht pmat fsto tn_bed tn_lan tn_lit tn_lic tn_skn tn_bun drcnv drcnvw drcnvq drlin drlinw drlinq'
 ST['Underground']='platf cofm sofac egg arc drblst rn_bed rn_sc1 lb_crv lb_lad mushl kdraw2 kbase2 island closet hottub gym_sna pscreen projc solr4 wheat1 fridge'

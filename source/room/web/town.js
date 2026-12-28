@@ -10,7 +10,7 @@ const way=(have,u)=>{if(!u||have.has(u))return[];const from=new Map([[u,null]]),
 /* lots in the order they are offered: near the start of the road first */
 const rank=(()=>{const d={},Q=[...M.c];for(const u of Q)d[u]=0;for(let i=0;i<Q.length;i++)for(const v of near[Q[i]]||[])if(!(v in d)){d[v]=d[Q[i]]+1;Q.push(v)}return d})(),
  ORDER=Object.keys(M.l).sort((a,b)=>rank[M.l[a][0]]-rank[M.l[b][0]]||(a<b?-1:1));
-const at=k=>{if(DOCK.test(k))return[-74,M.p[2]];const[,s,t,x,z,a]=l(k),o=s*({S:16,L:25,X:36}[t]||20),q=RO[k]?RO[k][0]:0;return[x+o*Math.cos(a)+q*Math.sin(a),z-o*Math.sin(a)+q*Math.cos(a)]};
+const at=k=>{if(DOCK.test(k))return[-74,M.p[2]];const[,s,t,x,z,a]=l(k),o=s*({S:16,L:25,X:42,K:42}[t]||20),q=RO[k]?RO[k][0]:0;return[x+o*Math.cos(a)+q*Math.sin(a),z-o*Math.sin(a)+q*Math.cos(a)]};
 /* an address for every lot: odd numbers on the left, even ones on the right */
 const ADR=(()=>{const o={},c={};for(const k of Object.keys(M.l).sort((a,b)=>M.l[b][4]-M.l[a][4]||(a<b?-1:1))){const st=M.u[M.l[k][0]][1],q=st+M.l[k][1];c[q]=(c[q]||0)+1;o[k]=2*c[q]-(M.l[k][1]<0?1:0)+' '+M.n[st]}return o})();
 const name=k=>{const n=+String(k).split('.')[1];return DOCK.test(k)?'The pier':(ADR[base(k)]||'').replace(' ',(n?String.fromCharCode(64+n):'')+' ')};
@@ -27,7 +27,12 @@ const load=(store,HS)=>{let q=store.get('house.land',null);
  if(!q||!q.l){const old=store.get('house.lots',{}),seen=['house.seen','house.street','house.lots','house.mine','house.beach'].some(k=>store.get(k,null)!=null),b=new Set(M.c);q={l:{},b:[]};const set=(h,k)=>{if(!k||q.l[k])return;q.l[k]=h;for(const u of way(b,(M.l[k]||[])[0]))b.add(u)};
   if(seen){for(const h in START)set(h,START[h]);const L=Object.entries(old).filter(e=>HS[e[1]]&&!START[e[1]]).sort((x,y)=>x[0].slice(1)-y[0].slice(1)).map(e=>e[1]);for(const h of[...new Set([...L,...store.get('house.mine',[])])])if(HS[h]&&!START[h]&&!Object.values(q.l).includes(h))set(h,HS[h].dock||ORDER.find(k=>l(k)[2]!=='R'&&!q.l[k]&&fits(HS[h],k)))}else set('beach','A1L');
   q.b=[...b];store.set('house.land',q);if(seen)store.set('house.mine',[...new Set([...Object.keys(START),...store.get('house.mine',[])])]);else store.set('house.mine',['beach'])}
- RO=q.r||{}; return q};
+ /* the map has changed since: the roads that are always there are there, and a house whose lot is gone or too small now moves to one that suits it */
+ const b=new Set([...M.c,...(q.b||[]).filter(u=>M.u[u])]),n0=(q.b||[]).length;let mv=b.size!==n0;RO=q.r||{};
+ for(const k of Object.keys(q.l)){const h=q.l[k],x=HS[KD(h)];if(!x||isLot(k)&&fits(x,k))continue;const o={...q.l};delete o[k];const t=x.dock||ORDER.filter(a=>l(a)[2]!=='R'&&!o[a]&&fits(x,a)).sort((a,c)=>(b.has(M.l[a][0])?0:1)-(b.has(M.l[c][0])?0:1))[0];if(!t||o[t]){if(isLot(k))continue;delete q.l[k];mv=true;continue}
+  delete q.l[k];q.l[t]=h;for(const u of way(b,(M.l[t]||[])[0]))b.add(u);mv=true}
+ if(mv){q.b=[...b];store.set('house.land',q)}
+ return q};
 /* the packs come small; the engine wants plain numbers. Opened up here, where that is quick */
 const open=u=>{const v=new DataView(u.buffer,u.byteOffset,u.byteLength),hl=v.getUint32(0,true),R=JSON.parse(new TextDecoder().decode(u.subarray(4,4+hl))),o=u.byteOffset+4+hl,J=[];let n=0;
  const src=(T,off,len)=>(o+off)%T.BYTES_PER_ELEMENT?new T(u.buffer.slice(o+off,o+off+len*T.BYTES_PER_ELEMENT)):new T(u.buffer,o+off,len),room=(T,len,f)=>{const a=n;J.push([T,a,len,f]);n+=len*T.BYTES_PER_ELEMENT;n+=(4-n%4)%4;return a},same=(off,len)=>room(Uint8Array,len,d=>d.set(src(Uint8Array,off,len)));
@@ -41,7 +46,7 @@ const open=u=>{const v=new DataView(u.buffer,u.byteOffset,u.byteLength),hl=v.get
 /* the map. on(k) says how a lot looks: {c: class, t: words, p: may be pressed} */
 const line=l=>'M'+l.map(p=>p.join(' ')).join('L'),
  map=(have,on,more='')=>{const all=Object.entries(M.u),rd=(c,f)=>`<path class="${c}" d="${all.filter(([u])=>f(u)).flatMap(([,q])=>q[2]).map(line).join('')}"/>`,sh=M.p[1],W=`M-150 -340H${sh}`;
- const lots=Object.entries(M.l).map(([k,[u,s,t,x,z,a]])=>{const q=on(k);if(!q)return'';const w={S:17,L:41,R:56,X:62}[t]||26,d={S:19,L:35,R:23,X:54}[t]||28;return`<g class="lt ${q.c}" transform="translate(${x} ${z}) rotate(${-a*180/Math.PI})"${q.p?` role="button" tabindex="0" data-k="${k}" aria-label="${q.a||q.t||name(k)}"`:''}><rect x="${s>0?7.5:-7.5-d}" y="${-w/2+.6}" width="${d}" height="${w-1.2}" rx="2.5"/></g>`}).join('');
+ const lots=Object.entries(M.l).map(([k,[u,s,t,x,z,a]])=>{const q=on(k);if(!q)return'';const w={S:17,L:41,R:56,X:95,K:95}[t]||26,d={S:19,L:35,R:23,X:69,K:69}[t]||28;return`<g class="lt ${q.c}" transform="translate(${x} ${z}) rotate(${-a*180/Math.PI})"${q.p?` role="button" tabindex="0" data-k="${k}" aria-label="${q.a||q.t||name(k)}"`:''}><rect x="${s>0?7.5:-7.5-d}" y="${-w/2+.6}" width="${d}" height="${w-1.2}" rx="2.5"/></g>`}).join('');
  const names=Object.keys(M.l).map(k=>{const q=on(k);if(!q||!q.t)return'';const[x,z]=at(k);return`<text x="${x}" y="${z+1.8}">${q.t}</text>`}).join('');
- return`<svg viewBox="-140 -322 552 650" role="group" aria-label="Map of the neighborhood"><rect x="-140" y="-322" width="552" height="650" class="gr"/><path class="sea" d="M-140 -322H-52C-44 -240 -58 -160 -48 -80S-56 80 -46 160S-54 260 -44 328H-140Z"/><path class="riv" d="${line(M.r)}"/>${Object.values(M.t).map(l=>`<path class="trl" d="${line(l)}"/>`).join('')}<path class="pr" d="M${M.p[0]} ${M.p[2]}H${M.p[1]+4}"/>${rd('rno',u=>!have.has(u))}${rd('rda',u=>have.has(u))}${rd('rdc',u=>have.has(u))}${lots}${names}${more}</svg>`};
+ return`<svg viewBox="-140 -322 630 650" role="group" aria-label="Map of the neighborhood"><rect x="-140" y="-322" width="630" height="650" class="gr"/><path class="sea" d="M-140 -322H-52C-44 -240 -58 -160 -48 -80S-56 80 -46 160S-54 260 -44 328H-140Z"/><path class="riv" d="${line(M.r)}"/>${Object.values(M.t).map(l=>`<path class="trl" d="${line(l)}"/>`).join('')}<path class="pr" d="M${M.p[0]} ${M.p[2]}H${M.p[1]+4}"/>${rd('rno',u=>!have.has(u))}${rd('rda',u=>have.has(u))}${rd('rdc',u=>have.has(u))}${lots}${names}${more}</svg>`};
 return{M,KD,DOCK,isLot,l,base,row:k=>RO[k],way,ORDER,at,name,fits,free,put,load,open,map}})();

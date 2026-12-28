@@ -1,6 +1,6 @@
 # a showroom house on its own piece of land, laid down between the sidewalk and the back of an empty lot; run by street.py --lot <house>
 from ext import unit
-import importlib
+import importlib,shapely
 W_=[1.70,1.0]
 # off: how far the house stands along the lot so that its drive (local x of dx) meets the driveway; D: from the middle of the road to the middle of the house
 LOTS=dict(
@@ -154,11 +154,11 @@ LOTS=dict(
   low=[(-5.6,4.9,2.65,2.75,0,1.),(5.9,7.8,2.55,2.75,0,1.),(-5.6,7.8,-2.75,-2.55,0,1.),(7.7,7.8,1.74,2.6,0,1.),(7.7,7.8,-2.6,-1.74,0,1.),(7.8,9.8,1.74,1.84,0,1.),(7.8,9.8,-1.84,-1.74,0,1.),(9.7,9.8,-1.74,1.74,0,1.),(-7.0,-6.9,-1.7,1.7,0,1.),(-6.9,-5.6,1.75,1.85,0,1.),(-6.9,-5.6,-1.85,-1.75,0,1.),(4.86,4.94,2.75,3.9,-.78,1.),(5.86,5.94,2.75,3.9,-.78,1.),(-4.8,-1.3,-1.3,1.3,0,1.)],
   path=[(5.4,3.3),(5.4,.40)],back=[],wstep=[],edge=[(-3.2,6.0,-2.75,2.75)],
   lamps=[(4.3,1.9,1.0,.5),(4.3,1.9,-1.0,.4)],park=[]),
- club=dict(n='Pool and tennis club',big=1,D=28.0,gy=.15,dx=-18.0,px=0,front=(0,8.6),drive=(19.0,3.2),ground='lawn',yard='club',lab=9.6,letter='mgreen',
-  body=[(-13.0,13.0,-5.5,5.5)],flat=[(-3.7,3.7,5.4,8.0),(-13.0,13.0,-9.4,-5.4)],step=[],
-  low=[(x-.13,x+.13,7.65,7.91,0,2.4) for x in(-3.45,-1.75,1.75,3.45)]+[(-12.75+3.1875*i-.13,-12.75+3.1875*i+.13,-9.31,-9.05,0,2.4) for i in range(9)],
-  path=[(0,8.6),(0,6.8)],back=[(-2.7,-10.6),(-2.7,-8.6),(-2.7,-6.6)],wstep=[(-3.7,3.7,7.95,8.35),(-13.0,13.0,-9.8,-9.35)],edge=[(-13.0,13.0,-5.5,5.5),(-3.72,3.72,5.4,8.02),(-13.02,13.02,-9.42,-5.4)],
-  lamps=[(0,6.8,2.5,.8),(-8,-7.2,2.4,.7),(0,-7.2,2.4,.7),(8,-7.2,2.4,.7)],park=[('car_suv',-9.1,12.2,'#33533f',0,.0),('car_hatch',6.5,12.2,'#c9483c',0,.0),('car_sedan',11.7,12.2,'#e9e6de',0,.0)]),
+ club=dict(n='Pool and tennis club',big=1,D=28.0,gy=.15,dx=-6.0,px=0,front=(0,8.6),drive=(19.0,3.2),ground='lawn',yard='club',lab=9.8,letter='mgreen',
+  body=[(-13.0,13.0,-5.5,5.5),(12.9,16.7,1.76,3.64),(16.6,34.2,-5.5,5.5),(34.2,39.6,-1.9,1.9),(35.0,38.7,-2.8,2.8)],flat=[(-3.7,3.7,5.4,8.0),(-13.0,13.0,-9.4,-5.4),(17.0,21.4,5.4,7.6),(18.9,34.1,-12.2,-5.4)],step=[],
+  low=[(x-.13,x+.13,7.65,7.91,0,2.4) for x in(-3.45,-1.75,1.75,3.45)]+[(-12.75+3.1875*i-.13,-12.75+3.1875*i+.13,-9.31,-9.05,0,2.4) for i in range(9)]+[(x-.13,x+.13,7.25,7.51,0,2.4) for x in(17.2,21.2)]+[(x-.07,x+.07,-8.57,-8.43,0,2.4) for x in(22.0,24.3,26.6,28.9,31.2)],
+  path=[(0,8.6),(0,6.8)],back=[(-2.7,-10.6),(-2.7,-8.6),(-2.7,-6.6)],wstep=[(-3.7,3.7,7.95,8.35),(-13.0,13.0,-9.8,-9.35),(17.0,21.4,7.55,7.95),(18.9,34.1,-12.6,-12.15)],edge=[(-13.0,13.0,-5.5,5.5),(-3.72,3.72,5.4,8.02),(-13.02,13.02,-9.42,-5.4),(12.9,16.7,1.76,3.64),(16.6,34.2,-5.5,5.5),(16.98,21.42,5.4,7.62),(18.88,34.12,-12.22,-5.4),(34.1,39.7,-1.6,1.6),(35.2,38.5,-2.85,2.85)],
+  lamps=[(0,6.8,2.5,.8),(-8,-7.2,2.4,.7),(0,-7.2,2.4,.7),(8,-7.2,2.4,.7),(19.2,6.6,2.5,.7),(26.6,-7.2,2.4,.7)],park=[('car_suv',-9.1,12.2,'#33533f',0,.0),('car_hatch',6.5,12.2,'#c9483c',0,.0),('car_sedan',11.7,12.2,'#e9e6de',0,.0),('car_esedan',26.5,12.2,'#b9c4c9',0,.0)]),
  wald=dict(n='Cabin in the woods',D=17.4,gy=.30,dx=8.2,px=0,front=(0,5.3),drive=(-1.6,1.4),ground='lawn',yard='wald',lab=6.6,letter='bark',
   body=[(-1.84,1.84,-3.89,3.79)],flat=[(-.95,.95,3.75,4.75),(1.8,2.75,-3.75,-2.54)],step=[(-.62,.62,4.72,5.05,-.02,-.30),(2.72,3.1,-3.6,-2.7,-.3,-.02)],low=[],
   path=[(0,5.6),(0,4.2)],back=[(3.9,-3.14),(2.4,-3.14),(1.2,-3.14)],wstep=[(-.8,.8,4.7,5.15),(2.6,3.2,-3.7,-2.6)],edge=[(-1.84,1.84,-3.89,3.79),(-.95,.95,3.75,4.77),(1.8,2.77,-3.77,-2.52)],
@@ -291,7 +291,7 @@ LOTS.update(
   lamps=[(.7,4.6,2.8,.8),(0,-7.0,2.6,.8)],park=[('car_sedan',8.85,5.0,'#f3f2ee',0,.0)]))
 Q=dict(LOTS[LOT]);HALF=13.32;IN,BK=6.83,35.4;TP=sys.argv[sys.argv.index('--type')+1] if '--type' in sys.argv else ''   # '' a lot of medium width (it does for a large one too), s a small one, r a place in a row of houses that stand wall to wall
 _e=Q['edge'] or [(-5,5,-5,5)];_x0,_x1=min(e_[0] for e_ in _e),max(e_[1] for e_ in _e);_z0=min(e_[2] for e_ in _e)
-if 'big' in Q:HALF,BK,DRV=32.9,61.8,0.   # the one very large lot
+if 'big' in Q:HALF,BK,DRV=47.9,77.8,0.   # the one very large lot
 if TP=='s':HALF,BK,DRV=8.87,27.,5.9;Q['D']=min(Q['D'],round(BK-1.+_z0,2))
 if TP=='r':HALF,BK,DRV=round((_x1-_x0)/2,3),38.,-(_x0+_x1)/2;Q.update(dx=0.,D=round(IN+.9+Q['front'][1],2),yard='row',ground='lawn')
 OFF=DRV-Q['dx'];Z0_=SIDE*OFF   # the lot runs along the road; the house's own x runs the same way on the right and the other way on the left
@@ -1826,24 +1826,39 @@ def clubyard():
                 p=a+d*(g0+g1)/2;l2=g1-g0;B('black',*((l2,.06,.06) if al else (.06,.06,l2)),(p[0],2.25,p[2]))
             cu=g1
     fence(CX1,CZ0,CX1,CZ1,[(z-CZ0-.8,z-CZ0+.8) for z in gt]);fence(CX0,CZ0,CX0,CZ1);fence(CX0,CZ1,CX1,CZ1,scr=False);fence(CX0,CZ0,CX1,CZ0,scr=False)
+    # two pickleball courts behind them: short courts, the strip along the net in another color
+    PZ0,PZ1=-48.4,-37.4;pz=(PZ0+PZ1)/2;PX=((-50.4,-31.4),(-31.4,-12.4));play=[];kit=[]
+    for a,b in PX:
+        c=(a+b)/2;play.append(quad_(c-6.73,c+6.73,pz-3.08,pz+3.08));kit.append(quad_(c-2.13,c+2.13,pz-3.05,pz+3.05))
+        for q in(-1,1):line(c-6.705,pz+q*3.05,c+6.705,pz+q*3.05,.06);line(c+q*6.705,pz-3.05,c+q*6.705,pz+3.05,.06);line(c+q*2.13,pz-3.05,c+q*2.13,pz+3.05,.06);line(c+q*2.13,pz,c+q*6.705,pz,.06)
+    ln_=unary_union(LN);LN.clear();play=unary_union(play).union(ln_);kit=unary_union(kit).difference(ln_);flat('courtw',ln_,.045);flat('drive',kit,.045);flat('courtb',play.difference(ln_).difference(kit),.045);flat('courtg',quad_(PX[0][0],PX[1][1],PZ0,PZ1).difference(play),.045)
+    fence(PX[0][0],PZ1,PX[1][1],PZ1,[(c-PX[0][0]-.8,c-PX[0][0]+.8) for c in(-44.0,-19.0)],scr=False);fence(PX[0][0],PZ0,PX[1][1],PZ0,scr=False);fence(PX[0][0],PZ0,PX[0][0],PZ1);fence(PX[1][1],PZ0,PX[1][1],PZ1)
     # parking: a lane along the front with marked bays
-    lane=unary_union([quad_(-21.2,14.0,14.7,20.0).buffer(-.6).buffer(.6)]+[quad_(a,b,9.6,14.8) for a,b in((-13.0,-2.6),(2.6,13.0))]).difference(unary_union(drives)).difference(PTHL.buffer(.8,cap_style=2))
-    for a in(-13.0,2.6):
+    lane=unary_union([quad_(-21.2,36.0,14.7,20.0).buffer(-.6).buffer(.6)]+[quad_(a,b,9.6,14.8) for a,b in((-13.0,-2.6),(2.6,13.0),(22.6,33.0))]).difference(unary_union(drives)).difference(PTHL.buffer(.8,cap_style=2))
+    for a in(-13.0,2.6,22.6):
         for i in range(5):line(a+2.6*i,9.8,a+2.6*i,14.4,.09)
         for i in range(4):p=w2(a+2.6*(i+.5),9.95);B('stonec',1.7,.12,.16,(p[0],.10,p[1]),ry=0 if abs(R_[0][0])>.5 else pi/2)
     ln_=unary_union(LN).intersection(lane);flat('courtw',ln_,.045);flat('drive',lane.difference(ln_),.045)
     # paving round the club house and the pools
-    deck=unary_union([quad_(-15.8,14.6,-25.9,-9.35),quad_(-15.8,-13.1,-25.9,9.2),quad_(13.1,14.6,-10,6.0),quad_(-3.6,14.6,-33.2,-25.8).buffer(-1.).buffer(1.),quad_(-15.8,-2.4,8.1,9.2),quad_(2.4,14.6,8.1,9.2)]).difference(g).difference(unary_union(pads));flat('walk',deck,.05)
+    deck=unary_union([quad_(-15.8,14.6,-25.9,-9.35),quad_(-15.8,-13.1,-25.9,9.2),quad_(13.1,14.6,-10,6.0),quad_(-3.6,14.6,-33.2,-25.8).buffer(-1.).buffer(1.),quad_(-15.8,-2.4,8.1,9.2),quad_(2.4,18.5,8.1,9.2),quad_(18.3,20.1,7.5,14.9),quad_(-15.8,-13.1,-36.4,-25.8),quad_(-50.4,-13.1,-36.9,-34.6),quad_(14.4,19.0,-11.7,-9.7),quad_(14.4,16.3,-10,-6.5).buffer(0)]).difference(g).difference(unary_union(pads));flat('walk',deck,.05)
     # hedges and flowers against the building, trees where people like shade
-    for x0,x1 in((-12.6,-4.2),(4.2,12.6)):
+    for x0,x1 in((-12.6,-4.2),(4.2,12.6),(21.9,33.9)):
         flat('bed',quad_(x0,x1,5.7,7.3),.045)
         for i,x_ in enumerate(np.arange(x0+.5,x1-.2,.80)):p=w2(x_,6.25);leaves(('leafB','leafG')[i%2],(p[0],.40,p[1]),(.44,.42,.44),34,.13,h='');leaves('leafP' if i%3 else 'leafF',(p[0],.66,p[1]),(.38,.18,.38),24,.11,h='');SOL.append(['c',float(p[0]),float(p[1]),.35])
         for i in range(24):p=w2(rnd.uniform(x0+.2,x1-.2),rnd.uniform(6.85,7.2));flower(p[0],p[1],rnd.uniform(.20,.32),('white','leafP','leafY')[i%3] if 0 else ('white','leafP')[i%2])
-    for z_ in np.arange(-33.6,7.6,.82):p=w2(15.35,z_);leaves('leafB',(p[0],.62,p[1]),(.42,.62,.48),36,.14,h='')
-    for x_ in np.arange(-15.0,14.9,.82):p=w2(x_,-33.95);leaves('leafB',(p[0],.62,p[1]),(.48,.62,.42),36,.14,h='')
-    a,b=w2(15.35,-33.6),w2(15.35,7.6);SOL.append(['r',float(a[0]),float((a[1]+b[1])/2),0,-.35,.35,-20.6,20.6]) if abs(a[0]-b[0])<.1 else SOL.append(['r',float((a[0]+b[0])/2),float(a[1]),0,-20.6,20.6,-.35,.35])
-    a,b=w2(-15.0,-33.95),w2(14.9,-33.95);SOL.append(['r',float((a[0]+b[0])/2),float((a[1]+b[1])/2),0,*((-15,15,-.35,.35) if abs(a[1]-b[1])<.1 else (-.35,.35,-15,15))])
-    for x_,z_,h_,r,l_ in((-14.5,11.6,6.2,1.7,'leafA'),(14.3,8.4,6.6,1.8,'leafA'),(-13.2,-31.6,7.2,2.0,'leafA'),(-7.4,-32.2,6.0,1.6,'leafA'),(-48.0,17.0,6.4,1.8,'leafA'),(-36.0,17.6,7.0,2.0,'leafA'),(-25.4,17.2,6.2,1.7,'leafA')):p=w2(x_,z_);tree(p[0],p[1],h_,l_,r)
+    def hedge(ax,az,bx_,bz):
+        L_=max(abs(bx_-ax),abs(bz-az));al=abs(bx_-ax)>abs(bz-az);n=int(L_/.82);h_=n*.41+.05
+        for i in range(n+1):p=w2(ax+(bx_-ax)*i/n,az+(bz-az)*i/n);leaves('leafB',(p[0],.62,p[1]),(.48,.62,.42) if al else (.42,.62,.48),30,.15,h='')
+        a,b=w2(ax,az),w2(bx_,bz);SOL.append(['r',float((a[0]+b[0])/2),float((a[1]+b[1])/2),0,*((-L_/2,L_/2,-.35,.35) if abs(a[1]-b[1])<.1 else (-.35,.35,-L_/2,L_/2))])
+    hedge(-12.4,-33.95,12.6,-33.95);hedge(41.2,-49.0,41.2,10.4);hedge(-11.0,-49.1,40.6,-49.1)
+    # the quiet garden behind the spa: a gravel walk in a loop, round beds, shade
+    t_=np.linspace(0,2*pi,60);lp=LineString([(28.2+8.2*np.cos(q)*(1+.10*np.cos(2*q)),-26.4+7.6*np.sin(q)) for q in t_]);wk=unary_union([lp.buffer(.85),LineString([(26.4,-12.1),(27.0,-15.5),(28.0,-18.9)]).buffer(.85),LineString([(28.4,-34.0),(24.0,-39.5),(12.0,-41.5),(-2.0,-40.0),(-10.6,-36.6),(-13.4,-35.6)]).buffer(.85,join_style=1)])
+    wk=shapely.transform(wk,lambda P_:np.array([w2(*q) for q in P_]));flat('gravel',wk.difference(deck),.04)
+    for x_,z_,r_ in((28.2,-26.4,2.6),(35.0,-36.6,1.7),(6.0,-45.4,1.7),(18.6,-45.0,1.5)):
+        flat('bed',shapely.transform(Point(x_,z_).buffer(r_),lambda P_:np.array([w2(*q) for q in P_])),.045);p=w2(x_,z_);n=int(r_*r_*6)
+        for i in range(n):a_=i*2.4;d_=(r_-.25)*np.sqrt((i+.5)/n);q=(p[0]+d_*np.cos(a_),p[1]+d_*np.sin(a_));(flower(q[0],q[1],rnd.uniform(.24,.42),('leafP','white')[i%2]) if d_>r_*.55 else leaves(('leafB','leafG')[i%2],(q[0],.34,q[1]),(.34,.36,.34),16,.13,h=''))
+        SOL.append(['c',float(p[0]),float(p[1]),r_*.62])
+    for x_,z_,h_,r,l_ in((-14.5,11.6,6.2,1.7,'leafA'),(14.3,8.4,6.6,1.8,'leafA'),(-13.2,-31.6,7.2,2.0,'leafA'),(-7.4,-32.2,6.0,1.6,'leafA'),(-48.0,17.0,6.4,1.8,'leafA'),(-36.0,17.6,7.0,2.0,'leafA'),(-25.4,17.2,6.2,1.7,'leafA'),(39.0,-15.6,6.8,1.9,'leafA'),(38.6,-30.0,7.4,2.0,'leafA'),(18.0,-20.6,6.4,1.8,'leafA'),(17.6,-32.8,7.0,1.9,'leafP'),(31.6,-44.6,7.4,2.1,'leafA'),(11.8,-46.4,6.6,1.8,'leafA'),(-4.6,-45.4,7.2,2.0,'leafA'),(1.6,-36.6,6.0,1.6,'leafP'),(24.6,-46.0,6.4,1.7,'leafA'),(38.6,8.6,6.4,1.7,'leafA'),(38.4,16.6,6.8,1.9,'leafA')):p=w2(x_,z_);tree(p[0],p[1],h_,l_,r)
 def homeyard():
     # low plants all round the house, a few shrubs and flowers by the way in, some trees near the edges; the rest is left free for the player
     cur[:]=['',np.eye(3),np.zeros(3)];e0=EDGE[LOT][0].buffer(.12,join_style=2).exterior;keep=unary_union([pv.buffer(.25)]+[quad_(s[0]-.35,s[1]+.35,s[2]-.6,s[3]+.6) for s in Q['wstep']])

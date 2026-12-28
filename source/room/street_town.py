@@ -41,8 +41,10 @@ def tail_(id,P,k,st,a=None,arm=True):   # a road that begins at a corner (or at 
     T=float(np.hypot(*np.diff(P,axis=0).T).sum())
     if arm:ARM['Hn0'].append(cutl(P,0,AR));P=cutl(P,AR,T)
     UNITS[id]=dict(k=k,L=[P],st=st);EDGES.append((a or 'Hn0',id,P[0],P[1]-P[0]))
-ZID=gapid['A',-1,1];tail_(ZID,sid[ZID]['P'],'gap','A');tail_('H1',sid['H1']['P'],'link','H');tail_('H2',sid['H2']['P'],'link','H');tail_('H3',sid['H3']['P'],'open','H','H2',False)
-CORE=[k for k in ('Hn0',ZID,'H1','H2','H3')]
+ZID=gapid['A',-1,1];tail_(ZID,sid[ZID]['P'],'gap','A');tail_('H1',sid['H1']['P'],'link','H');tail_('H2',sid['H2']['P'],'link','H');tail_('E1',sid['E1']['P'],'bay','E','H2',False);tail_('H3',sid['H3']['P'],'open','H','E1',False)
+NODE['K',0]='Kn0';ARM['Kn0']=[];_P=sid['KW']['P'];_T=sid['KW']['len'];ARM[NODE['D',1]].append(cutl(_P,0,AR));ARM['Kn0'].append(cutl(_P,_T-AR,_T)[::-1]);_Q=cutl(_P,AR,_T-AR);UNITS['KW']=dict(k='link',L=[_Q],st='K');EDGES+=[(NODE['D',1],'KW',_Q[0],_Q[1]-_Q[0]),('KW','Kn0',_Q[-1],_Q[-1]-_Q[-2])]   # the way up to the castles
+for _k in('K1','K2'):_P=sid[_k]['P'];_T=sid[_k]['len'];ARM['Kn0'].append(cutl(_P,0,AR));_Q=cutl(_P,AR,_T);UNITS[_k]=dict(k='bay',L=[_Q],st='K',turn=G_.TURNS[_k]);EDGES.append(('Kn0',_k,_Q[0],_Q[1]-_Q[0]))
+CORE=[k for k in ('Hn0',ZID,'H1','H2','E1','H3')]
 for k,a in ARM.items():UNITS[k]=dict(k='node',L=a,st=k[0])
 DECKS=[]
 for s,i0,i1,lv in G_.DECK:
@@ -57,13 +59,15 @@ DRVS=5.9;unitof=lambda l:l['id'].rstrip('ab')[:-1]
 for l in lots:
     z=l['s']*(DRVS if l['t']=='S' else DRV)
     if l['t']=='R':continue
-    openG.setdefault(unitof(l),[]).append(inlot(l,RW-.05,6.9,z-1.7,z+1.7) if l['t']!='X' else inlot(l,RW-.05,6.9,-3.4,3.4))
+    openG.setdefault(unitof(l),[]).append(inlot(l,RW-.05,6.9,z-1.7,z+1.7) if l['t'] not in 'XK' else inlot(l,RW-.05,6.9,-3.4,3.4))
 TRL=unary_union([LineString(T[:,:2]).buffer(1.25,quad_segs=4) for k,T in G_.TL.items()]);TRL=fil(TRL,1.)
 REG=[]   # (group, material, how much above the land, shape)
 corrA=[]
 _x,_z=H['show'][:2];FORE=box(_x-20,_z-9.6,_x+20,_z-1.9);PLOT=G_.PARKLOT;PDR=box(_x+RW-.2,_z-22.4,_x+10.2,_z-16.4);import showplan as SP_;HALL=box(_x-SP_.W+.2,_z-1.9,_x+SP_.W-.2,_z+SP_.D-.2)
 for k,u in UNITS.items():
     lines=unary_union([flat2(L,RW) for L in u['L']]);road=fil(lines,5.) if u['k']=='node' else lines;cor=unary_union([flat2(L,IN_) for L in u['L']]);cor=(fil(cor,3.) if u['k']=='node' else cor).intersection(box(-200,G_.Z_0,G_.X1,G_.Z_1));road=road.intersection(cor)
+    if 'turn' in u:   # room to turn round at the end
+        _c=Point(u['turn']);road=fil(road.union(_c.buffer(G_.TURNR,quad_segs=16)),4.);cor=fil(cor.union(_c.buffer(G_.TURNR+IN_-RW,quad_segs=16)),2.).difference(lotsU)
     if u['k']=='node':cor=cor.difference(lotsU).difference(unary_union([v for v in corrA]) if corrA else Polygon());
     corrA.append(cor);u['cor']=cor;u['road']=road
 # where one stretch meets the next at a slight angle a thin wedge stays open: it goes to one of the two
@@ -102,7 +106,7 @@ for k,u in UNITS.items():
 corrA=[u['cor'] for u in UNITS.values()];corU=unary_union(corrA);ROADS=unary_union([u['road'] for u in UNITS.values()]).buffer(.012)
 REG=[(h,m,up,g if h[:1]!='s' or m=='road' else g.difference(ROADS)) for h,m,up,g in REG]
 for l in lots:   # the lawn that a house brings its own for, and the rest, which always stays
-    g=LOTG[l['id']].difference(corU);k=l['t'];i_=g if k in 'RX' else g.intersection(inlot(l,6.83,27.,-8.87,8.87) if k=='S' else inlot(l,6.83,35.4,-13.32,13.32));REG.append(('lot'+l['id'],'lawn',0.,i_));r_=g.difference(i_)
+    g=LOTG[l['id']].difference(corU);k=l['t'];i_=g if k in 'RXK' else g.intersection(inlot(l,6.83,27.,-8.87,8.87) if k=='S' else inlot(l,6.83,35.4,-13.32,13.32));REG.append(('lot'+l['id'],'lawn',0.,i_));r_=g.difference(i_)
     if r_.area>.05:REG.append(('ring'+l['id'],'lawn',0.,r_))
 gxs=lambda z:-37.4+.9*sin(z*2*pi/28)+.4*sin(z*4*pi/28+1);SANDG=Polygon([(G_.X0,G_.Z_0),(G_.X0,G_.Z_1)]+[(gxs(z),z) for z in np.arange(G_.Z_1,G_.Z_0-1,-2.)]).difference(BANK)
 WORLD=box(G_.X0,G_.Z_0,G_.X1,G_.Z_1);taken=unary_union([corU,lotsU])
@@ -384,8 +388,8 @@ def room_(x,z,d):
 def take(x,z,d):CELL.setdefault((int(x//8),int(z//8)),[]).append((x,z,d))
 r_=np.random.default_rng(5);TREES_=('lf1','lf2','lf3','pn1','pn2','br1','pl1','pl2');cnt2=[0,0];SHAD=unary_union([l_ for l_ in LOTG.values()]).buffer(2.4);shapely.prepare(SHAD)
 for _ in range(60000):
-    x,z=r_.uniform(-33,404),r_.uniform(-322,406);far_=x>352 or z<-262 or z>172;n=noise(x,z)
-    if cnt2[far_]>=(250,215)[far_]:continue
+    x,z=r_.uniform(-33,504),r_.uniform(-322,406);far_=x>352 or z<-262 or z>172;n=noise(x,z)
+    if cnt2[far_]>=(250,265)[far_]:continue
     if not far_ and n<-.1 and r_.random()>.30:continue
     if far_ and n<-.4 and r_.random()>.25:continue
     q=Point(x,z);d=5.2 if n>.6 else 7.0
@@ -394,7 +398,7 @@ for _ in range(60000):
     kind='pl1' if x<-14 and k<.6 else 'pl2' if x<-14 else ('pn1' if k<.45 else 'pn2') if up>13 and noise(z,x)>-.1 or up>22 else 'br1' if noise(x*.7+40,z*.7)>.7 else ('lf1','lf2','lf3')[0 if k<.5 else 1 if k<.88 else 2]
     setd(kind,x,z,r_.uniform(-.55,.55),r_.uniform(.82,1.18));take(x,z,d);cnt2[far_]+=1
 for _ in range(9000):   # bushes, flowers, stones in the meadows
-    x,z=r_.uniform(-33,380),r_.uniform(-300,380);q=Point(x,z);k=('bs1','bs2','fl','bs1','rk2','rk1')[int(r_.integers(6))]
+    x,z=r_.uniform(-33,490),r_.uniform(-300,380);q=Point(x,z);k=('bs1','bs2','fl','bs1','rk2','rk1')[int(r_.integers(6))]
     if noise(z,x)<.35 or bad.intersects(q) or not room_(x,z,2.6):continue
     setd(k,x,z,r_.uniform(-3,3) if k[0]=='r' else r_.uniform(-.5,.5),r_.uniform(.7,1.25));take(x,z,1.6)
     if sum(len(PLACE[k]) for k in('bs1','bs2','fl','rk1','rk2'))>=420:break
@@ -431,7 +435,7 @@ for x in np.arange(-126,-46,19.5):
     for q in(-1,1):setd('lamp',x+(q>0)*9.75,PIER[2]+q*5.0,y=PIER[4]);LAMPS.append([round(float(x+(q>0)*9.75),2),round(PIER[4]+3.56,2),round(PIER[2]+q*5.,2),1.5,1,''])
 for x in(-7.4,7.4):setd('lamp',_x+x,_z-9.9);LAMPS.append([_x+x,round(LEVEL+3.56,2),_z-9.9,1.5,1,''])
 for l in lots:
-    if l['t']=='X':zs=5.4
+    if l['t'] in 'XK':zs=5.4
     else:zs=l['s']*2.07
     c_,s_=cos(l['a']),sin(l['a']);X=l['s']*8.6;x,z=l['x']+X*c_+zs*s_,l['z']-X*s_+zs*c_;setd('sign',x,z,l['a']-l['s']*pi/2,1.,('row' if l['t']=='R' else 'lot')+l['id'],l['y'])
 for a,b,p,d in EDGES:
