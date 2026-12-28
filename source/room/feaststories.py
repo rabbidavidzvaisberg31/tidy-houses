@@ -167,3 +167,11 @@ tc_pmp='A pool’s water goes round and round. Pumps push it through big tanks o
 tc_lok='The slats let air through, so damp towels and swimsuits can dry.',
 tc_sho='Rinsing off before a swim keeps the pool cleaner for everyone, and rinsing off afterwards washes the chlorine away.',
 tc_cab='A small tent by the pool with a daybed inside: shade for reading, resting or a nap.')
+FS.update(
+wd_hrt='An open fire sends most of its heat straight up the chimney. That is why people sat close, and why many later put in an iron stove instead.',
+wd_cot='Under the mattress is a web of cord instead of a bottom of boards. The cords go slack with time and have to be pulled tight again.',
+wd_dsk='The sloping top keeps the page at a comfortable angle, and it lifts, so paper and pens can go inside.',
+wd_tab='Four legs and a few boards: one of the first things a new carpenter learns to make.',
+wd_flu='Before keys were added, a wooden flute had six finger holes, and in-between notes were made by covering some holes and leaving others open.',
+wd_bea='Climbing beans wind around their poles in the same direction every time. Tiny helpers on the roots let them take nitrogen from the air, which feeds the soil.',
+wd_peg='A row of pegs is the simplest closet there is: a coat, a hat, a bag, and nothing on the floor.')

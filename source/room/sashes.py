@@ -4,7 +4,7 @@ import numpy as np
 from math import pi,cos,sin
 from scipy.sparse import coo_matrix
 from scipy.sparse.csgraph import connected_components as cc
-HUNG={'vic','craft','lodge','school','shot','brown','treeh','lhouse','ranch','grdn','prk','club','palaf','splt'}   # the lower half lifts
+HUNG={'montr','wald','vic','craft','lodge','school','shot','brown','treeh','lhouse','ranch','grdn','prk','club','palaf','splt'}   # the lower half lifts
 SLIDE={'beach','seven','eigh','cargo','mobil','bunkr','camper','van','yach','hbot','glas','kyoto'}   # one pane slides behind its neighbor
 INWARD={'vien','barca','paris','sovi'}   # everything else swings out, unless a grille stands in front
 def kind(nm,W,H,n):
