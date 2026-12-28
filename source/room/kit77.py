@@ -442,4 +442,6 @@ _d7='closet dressing room clothes store display ';FUR7=[('dr_wal','Shoe wall wit
 for G_ in(HAT7,):add12('Classic','Clothes',[r[:5] for r in G_],'h')
 add12('Classic','Clothes',[r[:5] for r in SHO7],'f')
 for r in ACC7+FUR7:add12('Classic','Seating' if r[0]=='dr_ott' else 'Clothes',[r[:5]],r[5] if len(r)>5 else 'f')
+HPEG['h'].update({i:(y,-(HB-.014),t) for i,y,t in(('cl_fed',.045,.078),('cl_tri',.045,.072),('cl_hom',.045,.080),('cl_bow',.050,.108),('cl_top',.055,.150),('cl_boa',.040,.070),('cl_pan',.045,.078),('cl_shs',.045,.092),('cl_wes',.045,.084),('cl_fla',.026,.040),('cl_new',.034,.066),('cl_ber',.022,.040),('cl_bea',.050,.128),('cl_buc',.040,.080),('cl_snp',.050,.108),('cl_clo',.050,.124),('cl_crn',.012,.068))})
+HPEG['k']['dr_hts']=(.022,[(-.45+.18*i,.077,.072) for i in range(6)]);HPEG['s']['dr_hst']=(0,.284,0)
 KIT2+=KIT12[K77:]

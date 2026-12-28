@@ -157,6 +157,7 @@ def tag(K):
         if e['g']=='Stuff' and not r:r=['Kids','Living']
         if e['g'] in('Organizers','Electronics') and not r:r=['Living','Office'] if e['g']=='Electronics' else ['Closet','Kitchen','Office']
         if e['g']=='Clothes':r=['Closet']+[x for x in('Bedroom','Entry','Kids') if (x=='Bedroom' and e['k']=='h') or (x=='Entry' and e['id'] in('hdenj','hblaz','hgwood')) or (x=='Kids' and e['id'] in('hkid','hgplas'))]
+        if e['g']=='Personal care':r=['Bathroom','Bedroom']
         if e['g']=='Doors':r=['Living','Bedroom','Entry','Closet','Bathroom']
         e['r']=r;e.pop('b',None);b=[k for k,l in PILE.items() if e['id'] in l.split()]
         if b:e['b']=b

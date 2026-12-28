@@ -451,5 +451,6 @@ exec(open(__file__.replace('kit2.py','kit76.py')).read())
 exec(open(__file__.replace('kit2.py','kit78.py')).read())
 exec(open(__file__.replace('kit2.py','kit79.py')).read())
 exec(open(__file__.replace('kit2.py','kit80.py')).read())
-KM70={};N7=dict(globals());exec('\n'.join(open(__file__.replace('kit2.py','kit6.py')).read().split('def gshirt')[0].split('\n')[1:]),N7);N7['HSPOT']=HSPOT;exec(open(__file__.replace('kit2.py','kit70.py')).read(),N7)   # the clothes keep kit6's own helpers
+HPEG={'h':{},'k':{},'s':{}};KM70={};N7=dict(globals());exec('\n'.join(open(__file__.replace('kit2.py','kit6.py')).read().split('def gshirt')[0].split('\n')[1:]),N7);N7['HSPOT']=HSPOT;exec(open(__file__.replace('kit2.py','kit70.py')).read(),N7)   # the clothes keep kit6's own helpers
 exec(open(__file__.replace("kit2.py","kit77.py")).read(),N7)
+exec(open(__file__.replace("kit2.py","kit81.py")).read(),N7)

@@ -361,6 +361,10 @@ def build(c):
     if id in MM:e['mm']=MM[id]
     if id in kit2.HSPOT:e['hs']=[round(float(x),4) for x in np.array(kit2.HSPOT[id])+PRE[id]]
     if id in kit2.RODS:e['pg']=[round(float(x),4) for q in kit2.RODS[id] for x in np.array(q)+PRE[id]]
+    H_=kit2.HPEG;sh_=lambda q:[round(float(x),4) for x in np.array(q)+PRE[id]]
+    if id in H_['h']:a,b,c=H_['h'][id];e['ph']=[round(float(a+PRE[id][1]),4),round(float(b+PRE[id][2]),4),round(float(c+PRE[id][1]),4)]   # a hat: where a peg and where a stand holds it
+    if id in H_['k']:e['pk']=[round(float(H_['k'][id][0]+PRE[id][2]),4)]+[x for q in H_['k'][id][1] for x in sh_(q)]
+    if id in H_['s']:e['pt']=sh_(H_['s'][id])
     if id in kit2.MIRR:e['mi']=kit2.MIRR[id]
     if kept:
         import split;e['sp']=[];ch=[];done=[]

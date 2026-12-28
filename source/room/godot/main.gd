@@ -117,6 +117,12 @@ func _js(args):
 					var q = []
 					for j in range(0, c.pg.size(), 3): q.append(Vector3(c.pg[j], c.pg[j + 1], c.pg[j + 2]))
 					PEGS[c.id] = [q, -9.0]; RAILS.append(c.id)
+				if c.has("ph"): HATS[c.id] = _v(c.ph)
+				if c.has("pt"): PEGS[c.id] = [[_v(c.pt)], -9.0]; STANDS[c.id] = true
+				if c.has("pk"):
+					var q = []
+					for j in range(1, c.pk.size(), 3): q.append(Vector3(c.pk[j], c.pk[j + 1], c.pk[j + 2]))
+					PEGS[c.id] = [q, c.pk[0]]
 				if c.has("mi"): MIRRORS[c.id] = Vector3(c.mi[0], c.mi[1], c.mi[2])
 		"room": _room(d)
 		"street": strt = Node3D.new(); strt.set_script(load("res://street.gd")); add_child(strt); strt.build(self, buf(d.b), d.look, d.get("from"), "", _lots(d), d.get("built", []))
@@ -285,6 +291,8 @@ func _asset(d):
 	for u in w:
 		if not items.has(u): continue
 		_dress(items[u])
+		var i7 = items[u]
+		if i7.k == "h" and i7.wl >= 0 and i7.p == 0 and i7.tip == Basis.IDENTITY: i7.tip = _hang(i7)[0]; _place(i7)   # let go on a wall before it had arrived
 	if need.is_empty():   # everything is here: let the unsettled things down, lowest first, so each finds its shelf
 		var q = items.values().filter(func(i): return i.has("settle")); q.sort_custom(func(a, b): return a.n.position.y < b.n.position.y)
 		for i in q: _settle(i)
@@ -962,7 +970,7 @@ func _straight():
 	var it = items.get(sel)
 	if it == null: return
 	var g = _grip(it); var foot = it.n.position.y + ext(it).position.y; var pg = _peg_of(it)
-	if pg != null: it.tip = _hang(it)[0]
+	if pg != null: it.tip = _hang(it, items[it.p])[0]
 	else:
 		it.tip = Basis.IDENTITY
 		if it.wl < 0: it.yaw = roundf(it.yaw / (PI / 2)) * PI / 2
@@ -1950,6 +1958,8 @@ func _mirrors() -> int:   # one looking glass a picture, in turn: each is a seco
 
 # ---------- pegs: things turn themselves to hang properly
 var HANG = {}
+var HATS = {}      # hats: [height and depth of the spot a peg holds, inside top of the crown]
+var STANDS = {}    # things a hat sits on
 var RAILS = ["rail", "wardr", "wardr_o", "closet"]
 var PEGS = {"wardr": [[Vector3(-0.4, 1.79, 0), Vector3(-0.27, 1.79, 0), Vector3(-0.14, 1.79, 0), Vector3(0, 1.79, 0), Vector3(0.13, 1.79, 0), Vector3(0.26, 1.79, 0), Vector3(0.39, 1.79, 0)], -9.0], "wardr_o": [[Vector3(-0.4, 1.79, 0), Vector3(-0.27, 1.79, 0), Vector3(-0.14, 1.79, 0), Vector3(0, 1.79, 0), Vector3(0.13, 1.79, 0), Vector3(0.26, 1.79, 0), Vector3(0.39, 1.79, 0)], -9.0],
 	"closet": [[Vector3(-0.78, 1.71, 0), Vector3(-0.67, 1.71, 0), Vector3(-0.56, 1.71, 0), Vector3(-0.45, 1.71, 0), Vector3(-0.36, 1.71, 0), Vector3(0.36, 1.71, 0), Vector3(0.45, 1.71, 0), Vector3(0.56, 1.71, 0), Vector3(0.67, 1.71, 0), Vector3(0.78, 1.71, 0)], -9.0], "hook": [[Vector3(0, 0.006, 0.04)], 0.0], "hooks": [[Vector3(-0.28, 0.006, 0.058), Vector3(-0.14, 0.006, 0.058), Vector3(0, 0.006, 0.058), Vector3(0.14, 0.006, 0.058), Vector3(0.28, 0.006, 0.058)], 0.018],
@@ -1960,9 +1970,10 @@ func _strap(it, s: Vector3):   # hang by the far end of a strap that lies in dir
 	var e = -s
 	for v in assets[it.id].hull: if v.dot(s) > e.dot(s): e = v
 	return [Basis(Vector3.UP, Vector3.BACK, Vector3.RIGHT) * Basis(s, Vector3.UP, s.cross(Vector3.UP)).inverse(), e - s * 0.007]
-func _hang(it):   # [how it is turned against the wall, the spot on it that rests on the peg]
+func _hang(it, host = null):   # [how it is turned against the wall, the spot on it that rests on the peg]
 	var flat = Basis(Vector3.RIGHT, PI / 2)
 	if HANG.has(it.id): return [flat, HANG[it.id]]
+	if HATS.has(it.id): var h = HATS[it.id]; return [Basis.IDENTITY, Vector3(0, h.z, 0)] if host != null and STANDS.has(host.id) else [flat, Vector3(0, h.x, h.y)]
 	match it.id:
 		"hat": return [flat, Vector3(0, 0.035, -0.078)]
 		"tote": return [Basis.IDENTITY, Vector3(0, 0.592, 0)]
@@ -1988,7 +1999,7 @@ func _hang(it):   # [how it is turned against the wall, the spot on it that rest
 	return [Basis(Vector3.UP, Vector3.BACK, Vector3.RIGHT) * Basis(va, vb, va.cross(vb)).inverse(), c + va * (z[tall] / 2.0 - 0.015)]
 func _peg_of(it) -> Variant:   # the peg this is hanging on: [peg spot, spot on the thing, hook piece]
 	if it.p == 0 or not items.has(it.p) or not PEGS.has(items[it.p].id) or not assets.has(it.id): return null
-	var host = items[it.p]; var s = _hang(it)[1]; var n = host.n.global_basis.z; var g = it.n.transform * s
+	var host = items[it.p]; var s = _hang(it, host)[1]; var n = host.n.global_basis.z; var g = it.n.transform * s
 	for q in PEGS[host.id][0]:
 		var w = host.n.global_transform * q; var d = g - w; d -= n * d.dot(n)
 		if d.length() < 0.03: return [w, s, host]
@@ -2009,10 +2020,10 @@ func _to_peg(it, sp, skip) -> bool:
 			var host = items[u]
 			if not PEGS.has(host.id) or u in skip or not host.has("mi") or host.mi.layers != 1: continue
 			var rail = host.id in RAILS; var n = host.n.global_basis.z
-			if (rail and not it.id in ["coat", "tote", "dress"] and not HANG.has(it.id) and fo == "") or (not rail and (n.dot(r[1]) > -0.05 or absf(n.y) > 0.6)): continue
+			if (rail and not it.id in ["coat", "tote", "dress"] and not HANG.has(it.id) and fo == "") or (not rail and not STANDS.has(host.id) and (n.dot(r[1]) > -0.05 or absf(n.y) > 0.6)): continue
 			for q in PEGS[host.id][0]:
 				var g = host.n.global_transform * q; var t = (g - r[0]).dot(r[1]); var d = (g - r[0] - r[1] * t).length()
-				if t < 0.0 or d >= best: continue
+				if t < 0.0 or d >= best or (STANDS.has(host.id) and not HATS.has(it.id)): continue
 				if not looked: looked = true; h = _hit(r[0], r[1], skip)
 				if h != null and h.t < t - 0.4 and h.u != u: continue
 				var taken = false
@@ -2021,7 +2032,7 @@ func _to_peg(it, sp, skip) -> bool:
 	if pick.is_empty(): return false
 	if fo != "" and pick[0].id in RAILS: it.fold = it.id; it.k = "h"; _swap_to(it, fo)   # a folded shirt goes onto a hanger
 	if _peg_of(it) == null and not it.has("pre"): it.pre = [it.tip, it.yaw]
-	var host = pick[0]; var H = _hang(it); var b = host.n.global_basis * (Basis(Vector3.UP, PI / 2) if host.id in RAILS else Basis.IDENTITY) * H[0]
+	var host = pick[0]; var H = _hang(it, host); var b = host.n.global_basis * (Basis(Vector3.UP, PI / 2) if host.id in RAILS else Basis.IDENTITY) * H[0]
 	it.p = host.u; it.r = host.r; it.wl = host.wl; it.yaw = host.yaw; it.tip = (Basis(Vector3.UP, it.yaw).inverse() * b).orthonormalized(); _place(it); it.n.position = pick[1] - it.n.basis * H[1]; _off_wall(it, host); return true
 
 # ---------- paint: any finish on any surface
