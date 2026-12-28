@@ -7,7 +7,7 @@ brew list xcodegen >/dev/null 2>&1 || brew install -q xcodegen
 D='generic/platform=macOS,variant=Mac Catalyst'
 if [ "$1" = check ]; then
   mkdir -p "$2"; O=$(cd "$2" && pwd)
-  xcodebuild -project MyHouse.xcodeproj -scheme MyHouse -configuration Debug -destination "$D" -derivedDataPath /tmp/ddm CODE_SIGNING_ALLOWED=NO build > "$O/build.txt" 2>&1 || { grep -A3 "error:" "$O/build.txt" | tee "$O/errors.txt"; exit 1; }
+  xcodebuild -project MyHouse.xcodeproj -scheme MyHouse -configuration Debug -destination "$D" -derivedDataPath /tmp/ddm CODE_SIGNING_ALLOWED=NO ENABLE_DEBUG_DYLIB=NO build > "$O/build.txt" 2>&1 || { grep -A3 "error:" "$O/build.txt" | tee "$O/errors.txt"; exit 1; }
   A=$(ls -d /tmp/ddm/Build/Products/Debug-maccatalyst/*.app); codesign -f -s - "$A"
   "$A/Contents/MacOS/MyHouse" -quiet -open "?house=craft" > "$O/say.txt" 2>&1 & P=$!
   for i in $(seq 1 60); do grep -q "READY" "$O/say.txt" && break; kill -0 $P 2>/dev/null || break; sleep 2; done
