@@ -1411,9 +1411,16 @@ func _bump(p) -> int:   # how much furniture is where someone at p would stand
 		var it = items[u]; var o = it.n.position; var e = ext(it)
 		if p.x < o.x + e.position.x - 0.2 or p.x > o.x + e.end.x + 0.2 or p.z < o.z + e.position.z - 0.2 or p.z > o.z + e.end.z + 0.2: continue
 		var c = _solid(it, fy)
-		if c == null or c.is_empty(): continue
+		if c == null or c.is_empty() or _under(it, p): continue
 		n += _bump_one(it, c, p)
 	return n
+func _under(it, p) -> bool:   # a cupboard or drawer that fits below the steps does not bar the way to someone who is on them, or in front of the first one
+	for q in stairs:
+		if q.has("cx") or not _along(q, p): continue
+		var o = it.n.position; var t = _tread(q, o)
+		if t != null and o.y + ext(it).end.y < _step_y(q, mini(int(t * q.n + 0.02), q.n - 1)) + 0.03: return true
+	return false
+func _along(q, p) -> bool: return (p.z > q.z0 and p.z < q.z1) if int(q.ax) == 0 else (p.x > q.x0 and p.x < q.x1)
 func _bump_one(it, c, p) -> int:
 	var n = 0; var q = Basis(Vector3.UP, -it.yaw) * (p - it.n.position); var ix = floori(q.x / CELL); var iz = floori(q.z / CELL)
 	for a in range(-3, 4):
