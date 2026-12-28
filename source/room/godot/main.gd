@@ -152,6 +152,8 @@ func _js(args):
 		"clock":   # what time it is, the same in the house and round it
 			clock = float(d.t); day.t = clock; if RM.size(): _light()
 		"tint": _tint(d.c)
+		"cloth": _cloth(d)
+		"glim": _glim(d)
 		"copy": _copy()
 		"del": _delete()
 		"desel": _select(0)
@@ -464,12 +466,42 @@ func _burn(n, id, on, mi, own):   # the flames of a lit fire, or a cold hearth. 
 	var o = MultiMeshInstance3D.new(); o.multimesh = mcache["mm" + id]; o.material_override = mcache[k]; o.extra_cull_margin = 0.5; n.add_child(o)
 	if own: outf.append(o)
 	return o
+func _lit(it, nm, t):   # a lamp with a color of its own: its shade and bulb glow in it
+	if not it.on or not GLOW.has(nm) or not it.f.has("@lc"): return t
+	var s = str(t) if t != null else "#ffffff"; var a = Color(s.trim_prefix("=")); var b = Color(it.f["@lc"][1]); return ("=" if s.begins_with("=") else "") + "#" + (a * b).to_html(false)
+func _lcv(it):   # the color of its light, a deep one made a little stronger so that the room does not go dark
+	if not it.f.has("@lc"): return null
+	var c = Color(it.f["@lc"][1]).srgb_to_linear(); var v = Vector3(c.r, c.g, c.b); return v * clampf(0.8 / maxf(v.x * 0.3 + v.y * 0.6 + v.z * 0.1, 0.05), 1.0, 2.4)
+func _glim(d):
+	var it = items.get(sel); if it == null: return
+	for u in items:
+		var o = items[u]
+		if not LAMPS.has(o.id) or fires.has(o.id) or (u != sel and not (d.get("room", false) and o.r == it.r)): continue
+		if d.get("c") == null: o.f.erase("@lc")
+		else:
+			o.f["@lc"] = ["", d.c]
+			if u == sel: o.on = true
+		if assets.has(o.id): _dress(o)
+	lamp_key = []; sm_dirty = 3; _changed(); _emit_sel()
+func _cloths(it):   # the parts of a piece made of cloth, the main one first
+	if not assets.has(it.id): return []
+	var ms = assets[it.id].mats; var o = []; var mm = _main(ms, it.id)
+	for m in ms: if not m.begins_with("@") and mats.has(m) and mats[m].get("fab", 0) and m != "leather" and not mats[m].has("pic"): o.append(m)
+	if mm in o: return [mm, "velvet"] if it.id in ["bed", "bedt", "canop"] and mm == "linen" and "velvet" in o else [mm]
+	return [] if o.is_empty() else [o[0]]
+func _cloth(d):
+	var it = items.get(sel); if it == null: return
+	for m in _cloths(it):
+		var t = it.f[m][1] if it.f.has(m) else it.t if m == _main(assets[it.id].mats, it.id) else null
+		if d.get("m") == null: it.f.erase(m)
+		else: it.f[m] = [d.m, d.t if d.has("t") else t]
+	_dress(it); _changed(); _emit_sel()
 func _dress(it):
 	for c in it.n.get_children(): c.queue_free()
 	for k in ["ly", "fl", "sh", "sh2", "mg"]: it.erase(k)
 	var a = assets[it.id]; var mi = MeshInstance3D.new(); mi.mesh = a.mesh; var lf = []; it.n.add_child(mi); var solid = false
 	for i in a.mats.size():
-		var nm = a.mats[i]; var main = nm == _main(a.mats, it.id) or (nm.begins_with("@") and not nm.ends_with("!") and _main(a.mats, it.id).begins_with("@")); mi.set_surface_override_material(i, _mat(it.f[nm][0] if it.f.has(nm) and not nm.begins_with("@") else nm, it.f[nm][1] if it.f.has(nm) else it.t if main or (it.id in ["bed", "bedt", "canop"] and nm in ["linen", "velvet"]) else null, it.on)); lf.append(nm.trim_prefix("@").trim_suffix("!") if nm.ends_with("!") else null)
+		var nm = a.mats[i]; var main = nm == _main(a.mats, it.id) or (nm.begins_with("@") and not nm.ends_with("!") and _main(a.mats, it.id).begins_with("@")); mi.set_surface_override_material(i, _mat(it.f[nm][0] if it.f.has(nm) and not nm.begins_with("@") else nm, _lit(it, nm, it.f[nm][1] if it.f.has(nm) else it.t if main or (it.id in ["bed", "bedt", "canop"] and nm in ["linen", "velvet"]) else null), it.on)); lf.append(nm.trim_prefix("@").trim_suffix("!") if nm.ends_with("!") else null)
 		if not (mats.has(nm) and mats[nm].has("glass")): solid = true
 	it.mi = mi
 	it.erase("up")
@@ -938,7 +970,13 @@ func _straight():
 func _tip():
 	_rot({"ax": "tip", "a": PI / 2, "s": 1, "e": 1})
 func _tint(c):
-	var it = items.get(sel); if it: it.t = c; it.f.erase(_main(assets[it.id].mats, it.id)); _dress(it); _changed()
+	var it = items.get(sel)
+	if it:
+		var mm = _main(assets[it.id].mats, it.id); it.t = c; var cl = _cloths(it)
+		if it.f.has(mm) and mats.has(it.f[mm][0]) and mats[it.f[mm][0]].get("fab", 0): it.f[mm][1] = c
+		else: it.f.erase(mm)
+		for m in cl: if m != mm and it.f.has(m): it.f[m][1] = c
+		_dress(it); _changed()
 func _copy():
 	var it = items.get(sel)
 	if it == null: return
@@ -997,7 +1035,9 @@ func _select(u):
 	sel = u; _sel_box(); _emit_sel(); _where()
 func _emit_sel():
 	var it = items.get(sel); var mv = [] if it == null else movers(sel); var w = [] if it == null else kids(sel).map(func(k): return [k, items[k].id, items[k].t, k in mv])
-	emit("sel", {} if it == null else {"w": w, "u": it.u, "id": it.id, "t": it.t, "k": it.k, "lamp": LAMPS.has(it.id), "on": it.on, "pk": it.get("pk", false), "open": 2 if it.id.ends_with("_o") else 1 if defs.has(it.id + "_o") or (assets.has(it.id) and assets[it.id].get("op", false)) else 0})
+	emit("sel", {} if it == null else {"w": w, "u": it.u, "id": it.id, "t": it.t, "k": it.k, "lamp": LAMPS.has(it.id), "on": it.on, "lc": null if not LAMPS.has(it.id) or fires.has(it.id) else it.f["@lc"][1] if it.f.has("@lc") else "", "cl": _clo(it), "pk": it.get("pk", false), "open": 2 if it.id.ends_with("_o") else 1 if defs.has(it.id + "_o") or (assets.has(it.id) and assets[it.id].get("op", false)) else 0})
+func _clo(it):   # null: no cloth on it; otherwise the cloth picked for it
+	var c = _cloths(it); return null if c.is_empty() else it.f[c[0]][0] if it.f.has(c[0]) else ""
 func _where():   # lets the page keep its buttons off the selected piece
 	var it = items.get(sel)
 	if it == null: return
@@ -1833,12 +1873,12 @@ func _lamps(moved: bool):
 	late = {}; var first = true
 	var pos = PackedVector4Array(); var col = PackedVector3Array(); var dir = PackedVector3Array(); var rt = PackedVector3Array(); var up = PackedVector3Array(); pos.resize(8); col.resize(8); dir.resize(8); rt.resize(4); up.resize(4); var amb = PackedVector3Array(); amb.resize(20); var rms = PackedInt32Array(); rms.resize(8); var o = {"ln": lit_n}
 	for it in all:   # soft light that fills the room, with a little for the rooms next door
-		var c = (Vector3(1.0, 0.52, 0.2) if fires.has(it.id) else Vector3(1.0, 0.78, 0.56)) * LAMPS[it.id][2] * day.k * (0.07 if it in L else 0.2); amb[it.r] += c
+		var lv = _lcv(it); var c = (lv if lv != null else Vector3(1.0, 0.52, 0.2) if fires.has(it.id) else Vector3(1.0, 0.78, 0.56)) * LAMPS[it.id][2] * day.k * (0.07 if it in L else 0.2); amb[it.r] += c
 		for q in RM[it.r].dr: amb[q[4]] += c * 0.16
 		for q in RM[it.r].wells: amb[q[5]] += c * 0.3
 	for i in lit_n:
 		var it = L[i]; var l = LAMPS[it.id]; var p = it.n.global_transform * _bulb(it); var dd = (it.n.global_basis * (l[3] if l.size() > 3 else Vector3.DOWN)).normalized(); var small = l[2] < 0.3
-		var c = (Vector3(1.0, 0.52, 0.2) if small else Vector3(1.0, 0.78, 0.56)) * l[2] * day.k * 1.55; if fires.has(it.id): c = Vector3(1.0, 0.56, 0.24) * l[2] * day.k * 1.75
+		var lv = _lcv(it); var c = (lv if lv != null else Vector3(1.0, 0.52, 0.2) if small else Vector3(1.0, 0.78, 0.56)) * l[2] * day.k * 1.55; if fires.has(it.id): c = Vector3(1.0, 0.56, 0.24) * l[2] * day.k * 1.75
 		pos[i] = Vector4(p.x, p.y, p.z, -1.0 if fires.has(it.id) else l[1]); col[i] = c; dir[i] = dd; rms[i] = it.r
 		if i > 3: continue
 		if small: o["ls%d" % i] = null; continue
