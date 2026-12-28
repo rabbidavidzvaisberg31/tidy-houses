@@ -185,3 +185,14 @@ ve_msk='Masks have been worn at the carnival of Venice for centuries. Behind a m
 ve_pap='Colors are floated on a bath of thick liquid and combed into swirls. A sheet of paper laid on top picks up the whole pattern at once, so no two sheets are ever the same.',
 ve_prs='After the pages are sewn and glued, the book waits in a press until it is dry, so the covers stay flat.',
 ve_bwl='The stripes are thin canes of colored glass. They are laid side by side, melted together and then shaped into a bowl.')
+
+FS.update(
+ne_lad='The wheels run along the floor and the hooks slide on a rail, so one ladder can serve a whole wall. In a two-story library it saves a walk up to the gallery.',
+ne_stp='Before there were ladders on rails, a good library had a small set of steps that could be carried from shelf to shelf.',
+ne_mch='Maps and drawings last longest when they lie flat and in the dark. That is why the drawers are so wide and so shallow.',
+ne_drm='A drum table turns: whoever is sitting there can bring any drawer around without getting up.',
+ne_ped='A column does not have to hold up a roof. A short one was a favorite way to lift a vase or a plant to eye level.',
+ne_urn='The shape was borrowed from ancient vases, which people were digging up and admiring in the 1700s.',
+ne_atl='The islands on these pages are made up. Where would you put the harbor?',
+ne_chd='Each cut face of the glass bends the light a little differently. That is where the small rainbows come from.',
+ne_rou='Plaster can be poured into a mold while it is wet, so a craftsman could make one wreath and repeat it all over a house.')
