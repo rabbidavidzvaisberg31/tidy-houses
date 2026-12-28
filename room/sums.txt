@@ -1,14 +1,14 @@
 LICENSES.txt 48d57bd9c
 PRIVACY.txt adbf9be45
-build.js e3ed04ce2
+build.js ce8f6265f
 cab.js cad51bbcf
-catalog.json 657390a23
+catalog.json 7c9a07fc2
 drape.js ae9eff63e
 engine.js 1d30aa0a9
 engine.wasm 82821da3a
 feast.js 948101427
 finishes.json 409fb7bf9
-game-f971bff5.pck f971bff53
+game-6e320ed5.pck 6e320ed5f
 h_barca.bin 5e538e0b5
 h_bauh.bin 291e15b58
 h_bay_a.bin a965384e4
@@ -16,6 +16,7 @@ h_bay_b.bin d388584ae
 h_beach.bin c3ff26b9a
 h_brown.bin e9af24af2
 h_bunkr.bin 1525e5869
+h_calco.bin ae2c28e82
 h_camper.bin 57505a67b
 h_cargo.bin 87b014bf2
 h_castle.bin 7d8b09926
@@ -41,6 +42,8 @@ h_far_bunkr_L.bin d4451a8ee
 h_far_bunkr_Ls.bin c036a3df7
 h_far_bunkr_R.bin db308353d
 h_far_bunkr_Rs.bin 9e1e3aee3
+h_far_calco_L.bin 20806c5bb
+h_far_calco_R.bin 7a7efeeb0
 h_far_camper_L.bin 06f0b0835
 h_far_camper_Ls.bin 7a0e01b43
 h_far_camper_R.bin 47a99fd0e
@@ -197,6 +200,8 @@ h_lot_bunkr_L.bin c4ff3755a
 h_lot_bunkr_Ls.bin d5140ec58
 h_lot_bunkr_R.bin 4a2fffc99
 h_lot_bunkr_Rs.bin bc481f492
+h_lot_calco_L.bin 9ddb6bd07
+h_lot_calco_R.bin 851ac0929
 h_lot_camper_L.bin ee8822b14
 h_lot_camper_Ls.bin 7585fa42d
 h_lot_camper_R.bin 1812838c2
@@ -349,7 +354,7 @@ h_swah.bin 09656af06
 h_tail.bin 15143b858
 h_tent.bin ae3fc1949
 h_tiny.bin 1f7a2b77e
-h_town.bin 4ed0819df
+h_town.bin dc8d07e6a
 h_treeh.bin 3d393e6ce
 h_tudor.bin 6aa3ae479
 h_van.bin 5bd47fefc
@@ -359,7 +364,7 @@ h_vien.bin 83c44d286
 h_villa.bin 95d1d701c
 h_wald.bin 570e70d45
 h_yach.bin 95d423f4a
-houses.json fde4bb28e
+houses.json 3c92e203a
 kinds.js 53c7c5f3e
 made.js 7f4384a03
 mats.json e163d727b
@@ -372,6 +377,7 @@ start_bauh.json e81ba0a72
 start_beach.json 7d63ce800
 start_brown.json f752dbcdc
 start_bunkr.json 428031822
+start_calco.json 52f3f8532
 start_camper.json 4e2a20f80
 start_cargo.json ebb834d2b
 start_castle.json 5ff7644c2
@@ -421,13 +427,13 @@ start_vien.json 0771e5efe
 start_villa.json 7a640dd95
 start_wald.json b6e961a94
 start_yach.json b04ba955e
-stories.json e4e9d7e65
+stories.json c05eafc16
 town.js 621b4ae1f
 townmap.js e2d0fcbe3
 towns.txt 0450b9db3
 tutor.js e3230d231
 weather.js f28a99a8e
-yards.json 732b72ea5
+yards.json fcae4b1c2
 zones.txt 269ce41b3
 items/a_andes.bin 985707163
 items/a_apples.bin f5f1c856c
@@ -3519,6 +3525,7 @@ items/mod_bauh.bin 0c2a4f21c
 items/mod_beach.bin 4977a52f0
 items/mod_brown.bin 2a23a0337
 items/mod_bunkr.bin 7fd850e74
+items/mod_calco.bin 0491d04cc
 items/mod_camper.bin 2a667e972
 items/mod_cargo.bin 764864dfe
 items/mod_castle.bin 703ae9c4e
@@ -8529,6 +8536,7 @@ thumbs/mod_bauh.jpg 2914d25b2
 thumbs/mod_beach.jpg 1ff9e07fc
 thumbs/mod_brown.jpg 0af497fba
 thumbs/mod_bunkr.jpg a2ba87466
+thumbs/mod_calco.jpg 211da7f76
 thumbs/mod_camper.jpg 3c36a053f
 thumbs/mod_cargo.jpg 3df3582d3
 thumbs/mod_castle.jpg c87afc90c
@@ -11542,6 +11550,7 @@ shop/bauh.jpg e8177337a
 shop/beach.jpg 3930a4631
 shop/brown.jpg 0d5f1e505
 shop/bunkr.jpg 23b3376ee
+shop/calco.jpg beed5e49c
 shop/camper.jpg 9a973cb3c
 shop/cargo.jpg e8a77890d
 shop/castle.jpg 9327cf987

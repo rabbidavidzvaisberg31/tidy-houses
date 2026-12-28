@@ -469,7 +469,7 @@ func _burn(n, id, on, mi, own):   # the flames of a lit fire, or a cold hearth. 
 	if not mcache.has(k): mcache[k] = ShaderMaterial.new(); mcache[k].shader = load("res://flame.gdshader"); mcache[k].set_shader_parameter("big", 1.0 if int(q[0]) == 2 else 0.0); mcache[k].render_priority = 3
 	if not mcache.has("mm" + id):
 		var g = QuadMesh.new(); g.size = Vector2.ONE; g.center_offset = Vector3(0, 0.5, 0); var mm = MultiMesh.new(); mm.transform_format = MultiMesh.TRANSFORM_3D; mm.mesh = g; mm.instance_count = q[1].size(); var fk = 1.3 if int(q[0]) == 2 else 1.1
-		for i in q[1].size(): var f = q[1][i]; mm.set_instance_transform(i, Transform3D(Basis.from_scale(Vector3(f[3] * fk, f[4] * (fk if fk > 1.0 else 1.15), 0.01)), Vector3(f[0], f[1], f[2])))
+		for i in q[1].size(): var f = q[1][i]; mm.set_instance_transform(i, Transform3D(Basis.from_scale(Vector3(f[3] * (1.0 if f[3] > f[4] * 2.4 else fk), f[4] * (fk if fk > 1.0 else 1.15), 0.01)), Vector3(f[0], f[1], f[2])))
 		mcache["mm" + id] = mm
 	var o = MultiMeshInstance3D.new(); o.multimesh = mcache["mm" + id]; o.material_override = mcache[k]; o.extra_cull_margin = 0.5; n.add_child(o)
 	if own: outf.append(o)

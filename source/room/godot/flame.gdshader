@@ -5,7 +5,8 @@ float h1(vec2 p){ p=fract(p*vec2(123.34,456.21)); p+=dot(p,p+45.32); return frac
 float ns(vec2 p){ vec2 i=floor(p),f=fract(p); f=f*f*(3.0-2.0*f); return mix(mix(h1(i),h1(i+vec2(1.0,0.0)),f.x),mix(h1(i+vec2(0.0,1.0)),h1(i+vec2(1.0,1.0)),f.x),f.y); }
 void vertex(){
 	vec3 o=(MODEL_MATRIX*vec4(0.0,0.0,0.0,1.0)).xyz; float w=length(MODEL_MATRIX[0].xyz),h=length(MODEL_MATRIX[1].xyz); vec3 c=CAMERA_POSITION_WORLD-o; vec2 d=normalize(c.xz+vec2(1e-4)); vec3 up=normalize(vec3(0.0,1.0,0.0)+vec3(-d.x,0.0,-d.y)*clamp(c.y/max(length(c.xz),0.05),0.0,1.6)*0.55);
-	q=vec2(VERTEX.x*2.0,VERTEX.y); asp=max(w/h,0.2); sd=fract(o.x*3.17+o.z*7.31)*40.0; vec3 p=o+vec3(d.y,0.0,-d.x)*VERTEX.x*w+up*VERTEX.y*h; POSITION=PROJECTION_MATRIX*VIEW_MATRIX*vec4(p,1.0);
+	q=vec2(VERTEX.x*2.0,VERTEX.y); asp=max(w/h,0.2); sd=fract(o.x*3.17+o.z*7.31)*40.0; vec3 rt=vec3(d.y,0.0,-d.x),ax=normalize(MODEL_MATRIX[0].xyz); rt=normalize(mix(rt,ax*(dot(ax,rt)<0.0?-1.0:1.0),smoothstep(1.5,2.6,asp)));   // a wide, flat fire stays in its frame
+	vec3 p=o+rt*VERTEX.x*w+up*VERTEX.y*h; POSITION=PROJECTION_MATRIX*VIEW_MATRIX*vec4(p,1.0);
 }
 void fragment(){
 	float t=TIME+sd; vec3 c; float a;
