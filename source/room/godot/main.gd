@@ -490,7 +490,7 @@ func _cloths(it):   # the parts of a piece made of cloth, the main one first
 	if mm in o: return [mm, "velvet"] if it.id in ["bed", "bedt", "canop"] and mm == "linen" and "velvet" in o else [mm]
 	return [] if o.is_empty() else [o[0]]
 func _cloth(d):
-	var it = items.get(sel); if it == null: return
+	var it = items.get(int(d.u) if d.has("u") else sel); if it == null: return
 	for m in _cloths(it):
 		var t = it.f[m][1] if it.f.has(m) else it.t if m == _main(assets[it.id].mats, it.id) else null
 		if d.get("m") == null: it.f.erase(m)
