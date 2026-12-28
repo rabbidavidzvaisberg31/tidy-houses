@@ -76,7 +76,9 @@ h_far_deco_R.bin 939686e94
 h_far_eigh_L.bin ba4ee415b
 h_far_eigh_R.bin 0773c31ce
 h_far_factory_L.bin 9e79c1f65
+h_far_factory_Lr.bin 6ccbf159e
 h_far_factory_R.bin 9be83460e
+h_far_factory_Rr.bin 06ce8aadc
 h_far_farmh_L.bin b21651412
 h_far_farmh_R.bin d84e320aa
 h_far_finca_L.bin 595d00df4
@@ -93,7 +95,9 @@ h_far_jer_Lr.bin ab2b7317f
 h_far_jer_R.bin cbddfec0f
 h_far_jer_Rr.bin 38eea096e
 h_far_kyoto_L.bin 99c57d51e
+h_far_kyoto_Lr.bin fb0d11ec5
 h_far_kyoto_R.bin 75eb90f2a
+h_far_kyoto_Rr.bin 08e80edea
 h_far_lhouse_L.bin 8aa410fc9
 h_far_lhouse_R.bin 1bbfb4cca
 h_far_lodge_L.bin 28272a4ed
@@ -140,7 +144,9 @@ h_far_seven_R.bin e2c902206
 h_far_shot_L.bin 2b5e29289
 h_far_shot_R.bin 7b142b68d
 h_far_sovi_L.bin 8921b0eda
+h_far_sovi_Lr.bin ba0d7916a
 h_far_sovi_R.bin 17135bd36
+h_far_sovi_Rr.bin 572a053ff
 h_far_spanish_L.bin b76fa24ba
 h_far_spanish_R.bin 05f8ecbd1
 h_far_splt_L.bin eb5a42fbe
@@ -242,7 +248,9 @@ h_lot_deco_R.bin ef43298d0
 h_lot_eigh_L.bin c7a802caa
 h_lot_eigh_R.bin eb4d365e8
 h_lot_factory_L.bin 7009772a8
+h_lot_factory_Lr.bin 85c2ced2d
 h_lot_factory_R.bin 29f8b7dc8
+h_lot_factory_Rr.bin fca9cffc4
 h_lot_farmh_L.bin d4549aeac
 h_lot_farmh_R.bin 45ad3b5e9
 h_lot_finca_L.bin 133065ee0
@@ -259,7 +267,9 @@ h_lot_jer_Lr.bin c71abadda
 h_lot_jer_R.bin 2c2bbbadd
 h_lot_jer_Rr.bin 2e4ef6ccb
 h_lot_kyoto_L.bin aa135cd94
+h_lot_kyoto_Lr.bin d3dc21e81
 h_lot_kyoto_R.bin f2badfbfc
+h_lot_kyoto_Rr.bin b676c4bb4
 h_lot_lhouse_L.bin fb75037bf
 h_lot_lhouse_R.bin 7abb5d8b7
 h_lot_lodge_L.bin 17db09e74
@@ -304,7 +314,9 @@ h_lot_seven_R.bin 87a113193
 h_lot_shot_L.bin 775fd7063
 h_lot_shot_R.bin b89cdb6cb
 h_lot_sovi_L.bin 6b329b616
+h_lot_sovi_Lr.bin 7210a56ea
 h_lot_sovi_R.bin 1c1cba3c8
+h_lot_sovi_Rr.bin d6c84818f
 h_lot_spanish_L.bin aa38d3165
 h_lot_spanish_R.bin d594a4583
 h_lot_splt_L.bin c4ff5916a
