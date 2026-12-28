@@ -23,13 +23,13 @@ q=a('washer',6.06,3.62,yaw=W);a('dryer',6.06,2.98,yaw=W);on(q,0,.85,0,'deterg');
 # ---- upstairs
 H.y=U
 a('ys_orb',-1.05,.6);w(6,1,.6,1.5,'art0');a('ubench',-.3,3.55,yaw=D) ;c(6,-.5,2.6,'ys_hal');c(6,-.6,-2.9,'flush')
-b=a('ys_bed',-6.85,-1.25,yaw=W);a('rugb',-5.6,-1.2,yaw=90);a('ys_arm',-2.45,-.3,yaw=-130);a('ys_flo',-1.95,-1.3 if 0 else .1,yaw=E) if 0 else None;a('ys_con',-4.6 if 0 else -4.6,.12,yaw=D);w(7,2,-4.6,1.5,'tvart');c(7,-4.6,-1.7,'globe')
+b=a('ys_bed',-6.85,-2.38,yaw=W);a('rugb',-5.6,-2.3,yaw=90);a('ys_arm',-2.45,-.3,yaw=-130);a('ys_flo',-1.95,-1.3 if 0 else .1,yaw=E) if 0 else None;a('ys_con',-4.6 if 0 else -4.6,.12,yaw=D);w(7,2,-4.6,1.5,'tvart');c(7,-4.6,-1.7,'globe')
 [a('ys_war',-7.67,z,yaw=W) for z in(1.55,)];a('ys_war',-6.6,3.65,yaw=D) if 0 else None;a('dr_isl',-6.3,2.35,yaw=90);a('rackd',-5.8,3.72,yaw=D);a('mirf',-5.12,2.0,yaw=E);a('shoecb',-7.86,3.2,yaw=W);c(8,-6.4,2.2,'track')
 a('ys_tub',-3.25,3.42);a('ys_van',-1.89,2.15,yaw=E);a('shower',-4.26,1.05,yaw=W);a('ys_toi',-4.42,2.35,yaw=W);a('bmat',-3.2,2.6);c(9,-3.2,2.2,'flush')
-a('platf',6.85,-1.75 if 0 else -1.95,yaw=E);[a('cornt',7.7,z,yaw=E) for z in(-.78,-3.2)];[on(last()-k,0,.54,0,'tlamp') for k in(0,1)] if 0 else None;a('rugg',5.4,-1.95,yaw=90);a('desk',4.4,-.95,yaw=D) ;a('officec',4.4,-1.55);c(10,4.6,-2.2,'globe')
+a('platf',6.85,-2.40,yaw=E);[a('cornt',7.7,z,yaw=E) for z in(-1.2,-3.62)];[on(last()-k,0,.54,0,'tlamp') for k in(0,1)] if 0 else None;a('rugg',5.4,-1.95,yaw=90);a('desk',4.4,-.95,yaw=D) ;a('officec',4.4,-1.55);c(10,4.6,-2.2,'globe')
 a('rackd',2.55 if 0 else 2.45,.62,yaw=D);c(11,2.45,.2,'flush');a('rackd',4.2,-.2);c(12,4.2,.2,'flush')
 a('toilet',5.5,-.12,yaw=W);a('psink',5.38,.52,yaw=W);w(13,1,.52,1.55,'mirr');a('shower',7.46,.37,yaw=E);c(13,6.4,.2,'flush')
-a('platf',6.85,2.35,yaw=E);a('cornt',7.7,3.55,yaw=E);a('rugg',5.3,2.4,yaw=90);a('teddy',2.3,3.3,yaw=150);full(a('bookw',2.45,1.24));a('beanb',3.6,3.35 if 0 else 3.3,yaw=170);c(18,4.6,2.5,'globe')
+a('platf',6.85,2.95,yaw=E);a('cornt',7.7,1.72,yaw=E);a('rugg',5.3,2.4,yaw=90);a('teddy',4.95,3.40,yaw=190);full(a('bookw',2.45,1.24));a('beanb',3.55,3.35,yaw=170);c(18,4.6,2.5,'globe')
 # ---- below: movie room with a wine wall, machine room
 H.y=-2.7
 w(19,0,4.6,1.45,'pscreen');[a('recln',x,-.6,yaw=D) for x in(3.4,4.6,5.8)];a('ys_sf2',4.6,1.0,yaw=D);a('rugb',4.6,-1.6);c(19,4.6,-1.2,'projc');a('ys_bar',3.2,3.0,yaw=D) if 0 else None;[a('mwine',1.82,z,yaw=W) for z in(1.6,2.35,3.1)];c(19,3.0,2.6,'track');c(19,6.5,-2.8,'flush');c(19,3.0,-3.0,'flush')

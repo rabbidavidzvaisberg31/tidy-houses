@@ -17,7 +17,7 @@ PLAN=dict(H=H1,tx=.05,u0=.73,hdri='je_gray_park',style='calco',rail='black',midr
   (6,7,-3.6,-2.7,2.2),(7,8,-7.0,-6.1,2.2),(7,9,-3.6,-2.7,2.2),(6,10,-3.6,-2.7,2.2),(10,11,2.0,2.85,2.15),(10,13,6.0,6.85,2.15),(18,13,6.0,6.85,2.15),(18,12,3.75,4.6,2.15),(6,18,2.7,3.6,2.2),(7,16,-5.3,-3.3,2.5),(10,16,3.5,5.5,2.5),(6,16,.45,1.4,2.4)],
  out={14:(5,),15:(5,),16:(5,),17:(5,)},bare=[],sky=[],stairs=[dict(a=0,b=6,x0=S0,x1=1.5,z0=-2.2,z1=2.2,ax=1,s=-1,n=17,well=[S0,1.5,-2.2,1.75],iron=1,rail=1,mt='black',frame='black',glass=1)])
 import base as Bs
-Bs.cellar(PLAN,[('base','Movie room and wine cellar',1.62,8.0,-4.0,4.0,Bs.CO,-.5,'fin'),('mech','Machine room',-4.4,1.5,-3.0,1.2,Bs.CO,.5,'plain')],[(0,1,-1.2,-.3,2.05)],spiral.plan(0,5,7.02,3.08,.80,60,s=1,sw=300.,n=14,frame='black',mt='black'))
+Bs.cellar(PLAN,[('base','Movie room and wine cellar',1.62,8.0,-4.0,4.0,Bs.CO,-.5,'fin'),('mech','Machine room',-4.4,1.5,-3.0,1.2,Bs.CO,.5,'plain')],[(0,1,-1.2,-.3,2.05)],spiral.plan(0,5,7.02,3.08,.80,300,s=1,sw=300.,n=14,frame='black',mt='black'))
 XA=8.14;ZB,ZF=-4.14,4.14;TOP=6.18;RF=6.60;S1=U-.38
 def planes(PL,wins,doors):
     s=Shell(PL,wins,doors,EXT);W=s.wall

@@ -28,7 +28,7 @@ a('rackd',-4.7,-1.2);a('rackd',-2.6,-1.2) if 0 else a('ps_war',-2.5,-1.25);a('sh
 a('lh_tub',-5.19,-2.72,yaw=W);a('lh_van',-3.35,-1.98,yaw=D);w(12,2,-3.35,1.60,'gr_mir') if 0 else w(12,2,-3.35,1.62,'ky_mir');a('lh_toi',-3.05,-3.46);a('bmat',-4.3,-2.7,yaw=90);a('ct_ladd',-1.95,-2.05,yaw=D);w(12,0,-2.35,1.3,'towbar');c(12,-3.6,-2.75,'flush')
 [a('ps_irn',4.53,z,yaw=E,t=t_) for z,t_ in((.92,RD),(3.16,BL))];n=a('pnnig',5.30,2.02,yaw=E);on(n,0,.62,0,'gr_lam');a('pncab',1.95,1.4,yaw=W,t=BL) if 0 else a('gr_blk',1.92,1.45,yaw=W,t=GN);a('rugrb',2.95,2.05);c(13,3.4,2.0,'no_bul')
 a('rackd',2.45,-.60);c(14,2.45,-.3,'flush');a('gr_blk',5.2,-.4,yaw=E,t=CR) if 0 else a('ct_shlf',5.40,-.35,yaw=E);a('hamper',3.75,-.6);c(15,4.5,-.4,'flush')
-a('ch_bd2',3.15,-2.70);n=a('pnnig',4.05,-3.5);on(n,0,.62,0,'gr_lam');a('cdesk',5.15,-3.3,yaw=E) if 0 else a('tu_dsk',5.2,-1.45,yaw=E);a('pnch2',4.55,-1.45,yaw=W);a('pnshe',1.86,-1.5,yaw=W) if 0 else None;a('ct_rug',4.3,-2.5,yaw=90);c(16,3.6,-2.4,'no_bul')
+a('ch_bd2',3.15,-2.70);n=a('pnnig',4.05,-3.5);on(n,0,.62,0,'gr_lam');a('cdesk',5.15,-3.3,yaw=E) if 0 else a('tu_dsk',5.2,-2.40,yaw=E);a('pnch2',4.55,-2.40,yaw=W);a('pnshe',1.86,-1.5,yaw=W) if 0 else None;a('ct_rug',4.3,-2.5,yaw=90);c(16,3.6,-2.4,'no_bul')
 # ---- the cellar
 H.y=-2.7
 [a('gm_jars',x,-3.42) for x in(2.4,3.6,4.8)];a('steelsh',5.32,-1.4,yaw=E);[a('crate',x,2.2,yaw=D) for x in(2.4,3.7)];a('barrl' if 0 else 'gr_chn',4.9,2.2);a('ladder',-1.2,2.35,yaw=D) if 0 else None;a('ct_crat',-1.3,1.6,yaw=W);c(19,3.3,-1.0,'flush');c(19,-.5,-2.6,'flush');c(19,.0,1.9,'flush')

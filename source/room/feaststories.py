@@ -197,6 +197,14 @@ ne_atl='The islands on these pages are made up. Where would you put the harbor?'
 ne_chd='Each cut face of the glass bends the light a little differently. That is where the small rainbows come from.',
 ne_rou='Plaster can be poured into a mold while it is wet, so a craftsman could make one wreath and repeat it all over a house.')
 FS.update(
+ by_cup='In the farmhouses of the Alps a painted cupboard was often part of what a couple brought to their new home. Simple pine was covered with color, and flowers, vines and sometimes a year were painted on the doors.',
+ by_bed='Painted beds were made of plain softwood, and the paint made them grand. A thick quilt full of feathers kept people warm in bedrooms that had no stove.',
+ by_zit='A zither lies flat on a table. One hand presses a few strings against the frets to play the tune while the other plucks the rest for the chords. It is one of the best-loved instruments of the Alps.',
+ by_prz='Pretzels get their shiny brown skin from a quick dip in an alkaline bath before they are baked. In southern Germany the thin arms are crisp and the thick belly is soft.',
+ by_mug='Gray stoneware painted with blue is an old craft of the Rhineland. The lid is worked with the thumb, so a drink can be covered again with one hand.',
+ by_keg='The curved boards of a barrel are called staves. No glue holds them: the iron hoops press them together, and the wood swells when it is wet and closes the last gaps.',
+ by_gar='These narrow folding tables and benches stand in rows under the trees in the garden restaurants of Bavaria. Strangers share a table, and many people bring their own food.',
+ by_may='Many Bavarian villages raise a tall painted pole for the first of May. The little boards show the trades of the village. By custom the next village may try to steal the pole before the day, and it is given back for a good meal and drinks.',
  ck_cur='Long before there were museums, rulers and scholars filled a cabinet or a whole room with curious things from nature and from far away. Visitors came to look, to handle the pieces and to argue about what they were.',
  ck_orr='The planets are not shown at their true distances. If they were, a model with a sun this size would not fit in the house.',
  ck_gem='Many crystals of one kind grow in the same shape again and again, because the tiny parts inside them stack in the same orderly way.',

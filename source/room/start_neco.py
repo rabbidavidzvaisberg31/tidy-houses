@@ -19,7 +19,7 @@ t=a('farmt',3.55,-2.7) ;[a('lh_win',3.55+x,-2.7+q*.80,yaw=N if q<0 else D) for q
 [a(i,x,z,yaw=y) for i,x,z,y in(('sofar',-8.42,-.8,90),('wingr',-6.6,-2.5,-50))] if 0 else None
 a('no_rok',-8.25,-2.3,yaw=70,t=WH);a('no_rok',-8.25,.55,yaw=110,t=WH);a('lh_sid',-8.35,-.85);on(last(),0,.56,0,'lh_bot');a('ppalm',-6.35,-2.75) if 0 else a('lh_hyd',-6.15,-2.8);a('lh_tel',-7.35,-.95,yaw=90);a('lh_grs',-8.5,1.2) if 0 else None;a('ruglc',-7.4,-.8,yaw=90) if 0 else a('rugj',-7.4,-.9,yaw=90);c(5,-7.4,-.8,'fanrat')
 # mudroom and washroom
-q=a('washer',6.12,-1.06);a('dryer',6.76,-1.06);on(q,0,.85,0,'deterg');a('usink',7.55,-1.1);a('boots',7.7,1.05,yaw=E);w(6,3,.95,1.55,'ct_pegr');a('dmat',6.8,.95);c(6,6.9,.2,'flush')
+q=a('washer',7.64,-1.04,yaw=E);a('dryer',7.64,-.38,yaw=E);on(q,0,.85,0,'deterg');a('usink',6.04,-1.1);a('boots',7.7,1.05,yaw=E);w(6,3,.95,1.55,'ct_pegr');a('dmat',6.8,.95);c(6,6.9,.2,'flush')
 a('lh_toi',7.45,-4.05) if 0 else a('lh_toi',7.62,-4.05);a('lh_van',6.0,-3.3,yaw=W);w(7,1,-3.3,1.62,'ky_mir');w(7,3,-2.1,1.35,'towbar');c(7,6.9,-3.0,'flush')
 # ---- upstairs
 H.y=U
@@ -27,7 +27,7 @@ a('rugrr',-.55,.6,yaw=90);a('lh_drw',-1.22,-1.3,yaw=W);on(last(),0,.92,0,'lh_bot
 a('lh_bed',-3.72,2.75,yaw=W,t=NV);[(a('lh_nst',-4.6,z,yaw=W),on(last(),0,.60,0,'lh_tbl')) for z in(1.72,3.78)];a('lh_drw',-2.35,1.08);w(9,0,-2.35,1.5,'ky_mir');a('lh_arm',-2.3,4.0,yaw=-150);a('rugrb',-2.95,2.75);c(9,-3.2,2.7,'no_bul')
 a('rackd',-3.1 if 0 else -2.6,-.2);a('shoer',-4.45,.4 if 0 else -.25);c(10,-3.2,.1,'flush')
 a('lh_tub',-3.35,-4.18);a('lh_van',-4.56,-1.7,yaw=W);w(11,1,-1.7,1.62,'ky_mir');a('lh_toi',-1.98,-1.65,yaw=E);a('ct_ladd',-1.8,-2.6,yaw=E);a('bmat',-3.3,-3.3);w(11,2,-3.2,1.35,'towbar');c(11,-3.2,-2.5,'flush')
-[a('bunk',x,3.42,yaw=D) for x in(2.35,4.15)];a('lh_drw',4.0,1.1);on(last(),0,.92,0,'lh_gul');a('rugrb',2.9,1.65);w(12,0,3.35 if 0 else 4.0,1.55,'lh_wpr') if 0 else w(12,3,1.7,1.5,'lh_wha');c(12,3.2,2.2,'no_bul')
+a('bunk',2.76,3.97,yaw=W);a('bunk',4.22,2.26,yaw=D);a('lh_drw',1.92,1.80,yaw=W);on(last(),0,.92,0,'lh_gul');a('rugrb',2.9,1.65);w(12,0,3.35 if 0 else 4.0,1.55,'lh_wpr') if 0 else w(12,1,1.80,1.6,'lh_wha');c(12,3.2,2.2,'no_bul')
 a('rackd',2.4,-.2);c(13,2.4,.2,'flush');a('hamper',4.5,.35 if 0 else -.15);a('ct_shlf',4.62,.38 if 0 else .25,yaw=E) if 0 else a('shoer',3.75,-.25) if 0 else None;c(14,4.05,.2,'flush')
 a('lh_bed',3.55 if 0 else 3.72,-2.6 if 0 else -2.0,yaw=E,t=SG) if 0 else a('lh_bed',3.70,-2.55,yaw=E,t=SG);[(a('lh_nst',4.6,z,yaw=E),on(last(),0,.60,0,'lh_tbl')) for z in(-3.62,-1.48)];a('lh_arm',2.2,-1.3 if 0 else -1.25,yaw=140) if 0 else a('lh_win',2.05,-1.15,yaw=130);a('lh_drw',2.35,-4.32);w(15,1,-1.9 if 0 else -2.3,1.5,'a_boating' if 0 else 'lh_sea');a('rugrb',2.7,-2.9);c(15,3.2,-2.6,'no_bul')
 # ---- cellar

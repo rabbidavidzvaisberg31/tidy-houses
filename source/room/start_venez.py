@@ -19,7 +19,7 @@ a('ps_fir',-4.24,3.55,yaw=W);a('ve_sof',-3.05,6.06,yaw=D,t=GN);a('ve_arm',-4.10,
 a('lb_str',-3.80,-2.24);a('lb_str',-2.22,-2.24) if 0 else a('lb_st2',-2.50,-2.24);a('lb_lad',-3.3,-1.62);a('lb_st2',-4.34,.42,yaw=W);a('lb_st2',-1.88,.44,yaw=E);d=a('ps_dsk',-3.1,-.35,yaw=D) if 0 else a('gr_lib',-3.2,-.30,yaw=0,t='#7a4e30');on(d,-.4,.75,0,'ve_pap');on(d,.42,.75,0,'gr_ast');a('frcar',-3.2,-.92 if 0 else .33,yaw=D);a('rugpr2',-3.1,-.4);c(9,-3.1,-.3,'gr_hal')
 a('bc_snk',-3.10,-6.17);a('ps_bas',-3.87,-6.17,t='#ffffff');a('ps_bas',-2.33,-6.17);a('mrang',-4.22,-4.45,yaw=W);w(10,1,-4.45,2.04,'hoodc');b=a('ps_bs2',-4.27,-5.36,yaw=W);on(b,0,.91,0,'mmoka');b=a('ps_bs2',-4.27,-3.53,yaw=W);on(b,0,.91,0,'mlemb');w(10,1,-5.45,1.98,'ps_upr');a('ps_frg',-3.35,-3.03,yaw=D);t=a('ps_cft',-2.75,-4.60);[a('ps_caf',-2.75,-4.60+s*.62,yaw=0 if s<0 else 180) for s in(-1,1)];on(t,0,.73,0,'ps_cfe');w(10,3,-5.5,1.75,'ps_cop');c(10,-3.0,-4.6,'ps_lan')
 t=a('ve_tab',3.25,5.0);on(t,0,.75,0,'ps_bqt') if 0 else on(t,0,.75,0,'mlemb');[a('ve_chr',3.25+.86*math.sin(r),5.0+.86*math.cos(r),yaw=math.degrees(r)+180,t=GO) for r in(math.pi/4,3*math.pi/4,5*math.pi/4,7*math.pi/4)];k=a('ve_com',3.4,3.72,t='#f6e3b8');on(k,0,.88,0,'gr_tea');w(11,0,3.4,2.05,'ve_mir');c(11,3.25,5.0,'ve_ch2');[w(11,3,z,1.95,'ve_sco') for z in(4.2,5.8)]
-a('ps_ort',2.0,-2.55);c(12,2.6,2.75,'ps_lan');c(12,2.55,-1.4,'ps_lan');w(12,1,-.4,1.8,'a_pitcher')
+a('ps_ort',2.05,2.85);c(12,2.6,2.75,'ps_lan');c(12,2.55,-1.4,'ps_lan');w(12,1,-.4,1.8,'a_pitcher')
 a('ps_tub',4.17,-4.65,yaw=E);a('ps_van',2.25,-6.18);w(13,0,2.0 if 0 else 2.2,1.85,'ps_mir') if 0 else None;a('ps_toi',1.93,-4.75,yaw=W);a('bmat',3.4,-4.65,yaw=90);w(13,3,-5.9,1.3,'towbar');c(13,3.1,-4.8,'ps_cei')
 # ---- the top floor
 H.y=V

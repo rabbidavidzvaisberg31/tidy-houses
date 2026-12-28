@@ -5,10 +5,10 @@ W=19.5;HT=6.2
 SECT=[('Classic American',(-3.7,-8.1),0,['vic','craft','prair','greek','farmh','neocl','neco','ranch','lodge','shot']),
  ('Modern and retro',(3.7,8.1),0,['beach','calco','bauh','deco','glas','eigh','seven','pomo','splt','cargo']),
  ('City homes',(-12.5,-16.9),0,['brown','montr','venez','paris','barca','vien','factory','sovi']),
- ('Around the world',(12.5,16.9),0,['villa','spanish','jer','riad','swah','kyoto','chalet','finca','palaf','tudor']),
- ('Castles and towers',(-3.7,-8.1),1,['castle','bohem','lhouse']),
+ ('Around the world',(12.5,16.9),0,['villa','spanish','jer','riad','swah','kyoto','chalet','bavar','finca','palaf']),
+ ('Castles and manors',(-3.7,-8.1),1,['castle','bohem','tudor']),
  ('Small and on wheels',(3.7,8.1),1,['tiny','wald','mobil','camper','van','tent']),
- ('One of a kind',(-12.5,-16.9),1,['treeh','bunkr','school']),
+ ('One of a kind',(-12.5,-16.9),1,['treeh','bunkr','school','lhouse']),
  ('Community goods',(12.5,16.9),2,['prk','grdn','club'])]
 BOATS=['hbot','yach','sailb']
 DZ=4.3;Z0=-5.2;NF=max(math.ceil(len(s[3])/2) for s in SECT if s[2]==0);ZL=Z0-DZ*(NF-1)-1.2   # the lounge begins behind the front half
