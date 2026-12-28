@@ -13,7 +13,7 @@ func setup(s):
 		if q.has("lot"): LOT[q.id] = q.lot.yard; FY[q.id] = q.lot.fence
 	ring = load("res://aura.gd").new(); add_child(ring)
 func fl() -> float: return -hs[h].up   # the lawn, seen from the house
-func land(p: Vector3) -> float: return S.hill(root[h].global_transform * p) - hs[h].y   # and the ground at one spot, which may slope
+func land(p: Vector3) -> float: return S.top(root[h].global_transform * p) - hs[h].y   # and the ground at one spot, which may slope
 
 # ---------- pieces
 func _new(id, tint, hh, f = {}, on = null):
@@ -155,7 +155,7 @@ func _sol(e, g, y0):   # where it is in the way, remembered by kind, height and 
 	sk = ck
 	if not cc.has(ck): cc[ck] = M._solid({"k": "f", "id": e.id + "_o" if gate else e.id, "n": _At.new(Vector3(0, o.y, 0), e.n.basis), "tip": tp}, y0)
 	return cc[ck]
-func _y0(e, g) -> float: return hs[e.h].y if e.n.position.y > -0.3 and _deck(e.h, e.n.position) else S.hill(g.origin)
+func _y0(e, g) -> float: return hs[e.h].y if e.n.position.y > -0.3 and _deck(e.h, e.n.position) else S.top(g.origin)
 func _world():
 	boxes = []; sinks = []; gates = []
 	for u in it:
@@ -548,5 +548,5 @@ func _fence(id):   # all the way round, with a gate on the path and the drive le
 		if _keep(p).distance_to(p) > 0.05: continue
 		for u in it: if it[u].h == h and M.defs[it[u].id].has("fn") and it[u].n.position.distance_to(p) < 0.6: bad = true
 		if bad: continue
-		var e = _new(q[0], t if q[0] == pid or M.defs[q[0]].has("t") else null, h); e.yaw = q[2]; _place(e); e.n.position = Vector3(p.x, _down(Vector3(p.x, S.hill(w) - hs[h].y + 0.5, p.z), [e.u]).y, p.z); cnt += 1
+		var e = _new(q[0], t if q[0] == pid or M.defs[q[0]].has("t") else null, h); e.yaw = q[2]; _place(e); e.n.position = Vector3(p.x, _down(Vector3(p.x, S.top(w) - hs[h].y + 0.5, p.z), [e.u]).y, p.z); cnt += 1
 	M.emit("fenced", {"n": cnt}); _changed()

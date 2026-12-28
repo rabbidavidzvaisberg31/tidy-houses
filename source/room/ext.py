@@ -111,6 +111,7 @@ def clip(M_,P):
     X=boxes(P)
     for m in M_:
         for mt,L in m.p.items():
+            if mt=='turf':continue   # earth that dips between two vaults lies lower than their crowns
             for j,(V,F,U,C,N) in enumerate(L):
                 V=np.asarray(V,float);F=np.asarray(F);lo,hi=V.min(0),V.max(0)
                 if not any(hi[0]>q[0] and lo[0]<q[1] and hi[2]>q[2] and lo[2]<q[3] and hi[1]>q[4] and lo[1]<q[5] for q in X):continue

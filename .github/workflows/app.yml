@@ -6,7 +6,7 @@ permissions: {contents: write}
 concurrency: {group: app, cancel-in-progress: false}
 jobs:
   check:   # builds it, opens it on a simulated iPhone and iPad, and keeps pictures on the branch app-check
-    runs-on: macos-26
+    runs-on: xcode-27
     timeout-minutes: 100
     steps:
       - uses: actions/checkout@v4
@@ -44,7 +44,7 @@ jobs:
         if: '!cancelled()'
         continue-on-error: true
         run: |
-          mkdir -p macout; cd macout; git init -q -b mac-check; git add -A
+          mkdir -p ios/macout; cd ios/macout; git init -q -b mac-check; git add -A
           git -c user.name=build -c user.email=build@users.noreply.github.com commit -qm "Mac check for ${GITHUB_SHA::7}" --allow-empty
           git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" mac-check
       - name: Mac version to TestFlight

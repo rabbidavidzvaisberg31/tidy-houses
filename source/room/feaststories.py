@@ -319,3 +319,14 @@ du_pic='Forty-eight tiles that make one picture. The painter laid them out toget
 du_mir='The frame is made of rippled strips, cut by a machine that moved a blade up and down as the wood slid past. Black wood was the fashion of the 1600s: real ebony for the rich, stained pear wood for others.',
 du_snk='A stone or ceramic sink under a pump was a luxury once: it meant that you no longer had to carry the water in. The tiles behind it do the same job as they did three hundred years ago. They keep the splashes off the wall.',
 du_plt='Pewter is a soft metal, mostly tin. Spoons wore out and bent, and were melted down and cast again in a mold, so old ones are rarer than you would think. The strip along the shelf keeps the plates from sliding off.')
+
+FS.update(eh_stv='A small, hot fire burns for an hour or two and the smoke winds through passages inside before it leaves. The heavy walls soak up the heat and give it back slowly, long after the fire is out. The bench is warm for the same reason: smoke passes through it.',
+eh_tab='A live edge is the outline the tree had, left as it grew. To show it, the board is cut from the full width of the trunk and only the bark is taken off.',
+eh_dch='The seat is wound by hand from one long cord, over and under the four rails. When it wears out, the frame stays and a new cord goes on.',
+eh_drs='The front is made of narrow rounded strips set side by side. Cabinet makers call this reeding. The light catches every strip, so the wood looks different all day long.',
+eh_nic='In houses with thick walls of earth or stone, a hollow in the wall was the simplest shelf there was. The rounded top is a small arch, which holds up the wall above it.',
+eh_lib='A straight bookcase in a round room leaves a wedge of empty space behind it. This one is bent to the curve of the wall, so its shelves are cut like slices of a ring.',
+eh_soi='The dark layer on top is topsoil, where nearly all roots and small creatures live. Below it lies paler subsoil, then broken stone. It can take hundreds of years for nature to make an inch of topsoil.',
+eh_cut='Cut a hill house in half and this is what you see: rooms at the bottom, a strong curved roof, then soil, then grass. The earth keeps the rooms from getting very hot or very cold.',
+eh_tub='The shape keeps the water deep where you sit and wastes little of it at the ends. Tubs like this stand free of the wall, so the whole form can be seen.',
+eh_pnd='The shade is a shell of white plaster, thin enough to hang from a cord. Light bounces off the inside, so you never look straight into the bulb.')

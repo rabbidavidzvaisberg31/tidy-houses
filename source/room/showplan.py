@@ -8,7 +8,7 @@ SECT=[('Classic American',(-3.7,-8.1),0,['vic','craft','prair','greek','farmh','
  ('Around the world',(12.5,16.9),0,['villa','spanish','jer','riad','swah','kyoto','chalet','bavar','finca','palaf']),
  ('Castles and manors',(-3.7,-8.1),1,['castle','bohem','chato','tudor']),
  ('Small and on wheels',(3.7,8.1),1,['tiny','wald','mobil','camper','van','tent']),
- ('One of a kind',(-12.5,-16.9),1,['treeh','bunkr','dome','school','lhouse']),
+ ('One of a kind',(-12.5,-16.9),1,['treeh','bunkr','dome','earth','school','lhouse']),
  ('Community goods',(12.5,16.9),2,['prk','grdn','club'])]
 BOATS=['hbot','yach','sailb']
 DZ=4.3;Z0=-5.2;NF=max(math.ceil(len(s[3])/2) for s in SECT if s[2]==0);ZL=Z0-DZ*(NF-1)-1.2   # the lounge begins behind the front half

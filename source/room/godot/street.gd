@@ -4,7 +4,7 @@ const WXS = preload("res://weather.gd")
 var M; var cam: Camera3D; var H = []; var sol = []; var gr = [] ; var grp = []; var sun = Vector3.UP; var look = {}; var b: PackedByteArray; var o0 = 0
 var walk = false; var yaw = 0.0; var pitch = 0.50; var dist = 74.0; var tgt = Vector3(0, 2, -10); var gy = 0.0; var gp = 0.50; var gd = 74.0; var gt = Vector3(0, 2, -10); var goal = null; var near = ""; var picked = ""; var lastk = null
 var touches = {}; var pinch = 0.0; var mid = Vector2(); var moved = false; var start = Vector2(); var many = false; var dome; var blades; var flr = []; var fy = 0.0; var way = []; var nd = 0; var nt = 0.0; var nt2 = 0.0; var lps = []; var glow; var sea; var gb = INF; var gl = null; var gs = 0.0; var rnd = false; var things = []; var tmat = []; var tbox = []; var base = {}; var yd = null; var meshes = []; var gmats = []; var lampk = 1.0; var lamp_all = []
-const COL = {"pcop": [0.150, 0.330, 0.255], "sgra": [0.200, 0.165, 0.130], "pblu": [0.200, 0.330, 0.450], "ppin": [0.660, 0.360, 0.290], "pflo": [0.62, 0.030, 0.026], "pgre": [0.074, 0.147, 0.070], "poch": [0.584, 0.347, 0.091], "pred": [0.296, 0.060, 0.028], "oak": [0.40, 0.255, 0.14], "alu": [0.52, 0.53, 0.55], "mirror": [0.62, 0.64, 0.67], "carglass": [0.016, 0.020, 0.023], "cream": [0.74, 0.70, 0.62], "pool": [0.030, 0.165, 0.190], "palmt": [0.30, 0.225, 0.155], "palmf": [0.115, 0.215, 0.050], "duneg": [0.36, 0.38, 0.17], "white": [0.80, 0.79, 0.76], "black": [0.030, 0.031, 0.034], "walnut": [0.20, 0.105, 0.055], "doorw": [0.23, 0.105, 0.050], "brickt": [0.36, 0.17, 0.12], "brass": [0.62, 0.45, 0.20], "bark": [0.16, 0.115, 0.080], "curbc": [0.50, 0.49, 0.46], "stonec": [0.52, 0.50, 0.46], "cedarc": [0.42, 0.22, 0.115], "cord": [0.50, 0.39, 0.25], "ropeb": [0.40, 0.28, 0.16], "footg": [0.30, 0.29, 0.27], "modgrass": [0.12, 0.24, 0.05], "mred": [0.50, 0.07, 0.05], "mblue": [0.10, 0.22, 0.36], "mstone": [0.68, 0.55, 0.36], "mgreen": [0.12, 0.24, 0.16], "mslate": [0.09, 0.10, 0.12], "mterra": [0.52, 0.19, 0.09], "lampg": [1.6, 1.35, 0.95], "copper": [0.5, 0.25, 0.14], "cactus": [0.150, 0.235, 0.105], "agave": [0.235, 0.330, 0.255], "pearc": [0.210, 0.320, 0.150], "ocot": [0.250, 0.215, 0.145], "packed": [0.30, 0.255, 0.195], "granr": [0.330, 0.325, 0.310], "cedar": [0.30, 0.165, 0.080], "pine": [0.30, 0.165, 0.080], "rock": [0.480, 0.345, 0.245], "verde": [0.300, 0.340, 0.130], "mgrass": [0.205, 0.290, 0.075], "birch": [0.66, 0.64, 0.58], "steel": [0.42, 0.43, 0.45], "flowW": [0.82, 0.81, 0.74], "flowB": [0.20, 0.20, 0.66], "flowL": [0.42, 0.27, 0.56], "flowP": [0.62, 0.12, 0.33], "flowR": [0.70, 0.12, 0.09], "flowY": [0.84, 0.55, 0.06], "soil": [0.075, 0.050, 0.035], "slate": [0.095, 0.105, 0.125], "terra": [0.47, 0.17, 0.085], "iron": [0.035, 0.035, 0.038], "tide": [0.045, 0.085, 0.085]}
+const COL = {"pcop": [0.150, 0.330, 0.255], "sgra": [0.200, 0.165, 0.130], "pblu": [0.200, 0.330, 0.450], "ppin": [0.660, 0.360, 0.290], "pflo": [0.62, 0.030, 0.026], "pgre": [0.074, 0.147, 0.070], "poch": [0.584, 0.347, 0.091], "pred": [0.296, 0.060, 0.028], "oak": [0.40, 0.255, 0.14], "alu": [0.52, 0.53, 0.55], "mirror": [0.62, 0.64, 0.67], "carglass": [0.016, 0.020, 0.023], "cream": [0.74, 0.70, 0.62], "pool": [0.030, 0.165, 0.190], "palmt": [0.30, 0.225, 0.155], "palmf": [0.115, 0.215, 0.050], "duneg": [0.36, 0.38, 0.17], "white": [0.80, 0.79, 0.76], "black": [0.030, 0.031, 0.034], "walnut": [0.20, 0.105, 0.055], "doorw": [0.23, 0.105, 0.050], "brickt": [0.36, 0.17, 0.12], "brass": [0.62, 0.45, 0.20], "bark": [0.16, 0.115, 0.080], "curbc": [0.50, 0.49, 0.46], "stonec": [0.52, 0.50, 0.46], "cedarc": [0.42, 0.22, 0.115], "cord": [0.50, 0.39, 0.25], "ropeb": [0.40, 0.28, 0.16], "footg": [0.30, 0.29, 0.27], "modgrass": [0.12, 0.24, 0.05], "mred": [0.50, 0.07, 0.05], "mblue": [0.10, 0.22, 0.36], "mstone": [0.68, 0.55, 0.36], "mgreen": [0.12, 0.24, 0.16], "mslate": [0.09, 0.10, 0.12], "mterra": [0.52, 0.19, 0.09], "lampg": [1.6, 1.35, 0.95], "copper": [0.5, 0.25, 0.14], "cactus": [0.150, 0.235, 0.105], "agave": [0.235, 0.330, 0.255], "pearc": [0.210, 0.320, 0.150], "ocot": [0.250, 0.215, 0.145], "packed": [0.30, 0.255, 0.195], "granr": [0.330, 0.325, 0.310], "cedar": [0.30, 0.165, 0.080], "pine": [0.30, 0.165, 0.080], "rock": [0.480, 0.345, 0.245], "verde": [0.300, 0.340, 0.130], "turf": [0.165, 0.225, 0.060], "mgrass": [0.205, 0.290, 0.075], "birch": [0.66, 0.64, 0.58], "steel": [0.42, 0.43, 0.45], "flowW": [0.82, 0.81, 0.74], "flowB": [0.20, 0.20, 0.66], "flowL": [0.42, 0.27, 0.56], "flowP": [0.62, 0.12, 0.33], "flowR": [0.70, 0.12, 0.09], "flowY": [0.84, 0.55, 0.06], "soil": [0.075, 0.050, 0.035], "slate": [0.095, 0.105, 0.125], "terra": [0.47, 0.17, 0.085], "iron": [0.035, 0.035, 0.038], "tide": [0.045, 0.085, 0.085]}
 const DEC = ["leafA", "leafY", "leafC", "leafP"]   # trees that turn in the fall
 const LEAF = {"leafN": [[0.016, 0.050, 0.022], [0.070, 0.130, 0.050]], "leafA": [[0.050, 0.110, 0.018], [0.155, 0.235, 0.045]], "leafB": [[0.026, 0.075, 0.022], [0.080, 0.150, 0.040]], "leafG": [[0.070, 0.130, 0.055], [0.200, 0.270, 0.120]], "leafP": [[0.60, 0.30, 0.36], [0.86, 0.62, 0.66]], "leafY": [[0.200, 0.240, 0.050], [0.640, 0.540, 0.090]], "leafC": [[0.70, 0.10, 0.05], [0.95, 0.42, 0.10]], "leafF": [[0.10, 0.19, 0.04], [0.92, 0.42, 0.50]]}
 const FIXED = {"white": ["paint", "#f1efe9"], "sfloor": ["polconc", null], "stoneb": ["concr", null], "roofw": ["concr", null], "cedars": ["cedar", null]}
@@ -76,7 +76,7 @@ func follow(vm):
 	dome.position = OX * M.cam.global_position; var e = vm == "ext"
 	if flora and visible: flora.follow(M.cam)
 	if mine.size() and mine[0][0].visible != e: for q in mine: q[0].visible = e
-var packs = []; var t_ms = 0; var lots = []; var hills = []; var packs_at = {}
+var packs = []; var t_ms = 0; var lots = []; var hills = []; var mounds = []; var packs_at = {}
 var solb = {}; var flrb = {}; var lotn = {}; var queue = []; var busy = false; var asked = {}; var full = 6; var gdat = {}; var grow = null
 const LD = {"M": [13.4, 35.4], "S": [8.95, 27.0], "L": [20.9, 43.0], "R": [28.4, 38.0], "X": [48.0, 78.0], "K": [48.0, 78.0]}   # half as long, how deep
 var TOWN = {}; var hb: PackedByteArray; var wb: PackedByteArray; var hw = 0; var hh = 0; var built = {}; var tn = []; var tmt = null; var tmw = null; var LT = {}; var show_h = null; var pz = 0.0; var flora = null; var lamps0 = []
@@ -222,6 +222,7 @@ func _groups(q, at, gl, sk, u0, S, taken, into = null):
 				if g.k == "" and g.m in ["mirror", "carglass"]: mt.set_shader_parameter("shine", 0.8 if g.m == "mirror" else 0.4)
 				if g.m == "tide": mt.set_shader_parameter("pond", 1.6)
 				if g.m == "pool": mt.set_shader_parameter("pond", 1.1); mt.set_shader_parameter("room", 0.7)
+				if g.m == "turf": mt.set_shader_parameter("tex", true); mt.set_shader_parameter("td", M.tex["pic_lawn"].d); mt.set_shader_parameter("rep", 1.35); mt.set_shader_parameter("col", Vector3(1.46, 1.22, 1.75))
 				if g.m == "brickt": mt.set_shader_parameter("tex", true); mt.set_shader_parameter("td", M.tex["pic_brick"].d); mt.set_shader_parameter("rep", 1.05); mt.set_shader_parameter("col", Vector3(1.15, 1.05, 1.0))
 			if g.k.begins_with("garage."): mt.set_shader_parameter("ex", 0.9)
 			if g.h == "show" and g.k in ["white", "sfloor"]: mt.set_shader_parameter("ex", 1.55 if g.k == "white" else 1.2); mt.set_shader_parameter("room", 0.7)
@@ -251,6 +252,7 @@ func build(m, bytes, lk, pos = null, hood = "", more = [], blt = []):   # more: 
 		for k in ["sol", "floor", "lamps", "park"]: R[k].append_array(q.R[k])
 		if q.R.has("models"): R.models.append_array(q.R.models)
 		if q.R.has("hill"): hills.append([q.R.hill, q.T.affine_inverse(), q.T.origin.y])
+		if q.R.has("mound"): mounds.append([q.R.mound, q.T.affine_inverse(), q.T.origin.y])
 	b = packs[0].b; o0 = packs[0].o
 	if own != "":
 		visible = false; set_process(false)
@@ -504,6 +506,16 @@ func start_at(f):   # where you came out of the house, or by the front path look
 				var p = _wd(h, Vector3(f.p[0], 0, f.p[1])); var y = _floor(p, h.y + 0.05)
 				if not _blocked(p, y): gt = Vector3(p.x, y + 1.62, p.z); fy = y; gy = h.a + f.yaw
 			tgt = gt; yaw = gy; walk = true; M.pose.reset(); gp = 0.0; pitch = 0.0; return
+func mound(p: Vector3) -> float:   # how high the earth lies over a house that is built into a hill; far down where there is none
+	for e in mounds:
+		var q = e[0]; var l = e[1] * Vector3(p.x, 0, p.z); var x = (l.x - q[0]) / q[2]; var z = (l.z - q[1]) / q[2]
+		if x < 0.0 or z < 0.0 or x >= q[3] - 1 or z >= q[4] - 1: continue
+		var w = int(q[3]); var n = q[5][roundi(z) * w + roundi(x)]
+		if n < -900: continue
+		var i = int(x); var j = int(z); var k = j * w + i; x -= i; z -= j; var v = [q[5][k], q[5][k + 1], q[5][k + w], q[5][k + w + 1]].map(func(u): return n if u < -900 else u)
+		return e[2] + lerpf(lerpf(v[0], v[1], x), lerpf(v[2], v[3], x), z) * 0.01
+	return -99.0
+func top(p: Vector3) -> float: return maxf(hill(p), mound(p))   # the ground, or the grass on such a house
 func hill(p: Vector3) -> float:   # how high the ground is, on the hilly lots too
 	var h0 = ht(p.x, p.z)
 	for e in hills:
@@ -513,6 +525,11 @@ func hill(p: Vector3) -> float:   # how high the ground is, on the hilly lots to
 	return h0
 func _floor(p: Vector3, y: float) -> float:   # what is underfoot, no more than a step up from height y
 	var best = hill(p)
+	if mounds.size():
+		var mo = mound(p)
+		if mo > best:
+			if mo > y + 0.36: return 99.0
+			best = mo
 	for s in flrb.get(cell(p), []):
 		if s.size() > 9 and not built.has(s[9]): continue   # a bridge that is not there yet
 		var x = p.x - s[0]; var z = p.z - s[1]; var c = cos(s[2]); var q = sin(s[2]); var lx = x * c - z * q; var lz = x * q + z * c
@@ -864,9 +881,9 @@ func _cam():
 	cam.set_perspective(cam.fov, 0.2 if walk else 0.5, 1000.0)
 	if walk: cam.position = M.pose.at(tgt); cam.look_at(cam.position - dir)
 	else:
-		cam.position = tgt + dir * dist * tall; cam.position.y = maxf(cam.position.y, hill(cam.position) + 1.3); cam.look_at(tgt)
+		cam.position = tgt + dir * dist * tall; cam.position.y = maxf(cam.position.y, top(cam.position) + 1.3); cam.look_at(tgt)
 		if yd and yd.h != "":   # keep clear of the menu, and above the ground
-			cam.position -= cam.global_basis.y * (M.low * dist * tall * tan(deg_to_rad(cam.fov / 2.0)) * 0.9); cam.position.y = maxf(cam.position.y, hill(cam.position) + 0.35)
+			cam.position -= cam.global_basis.y * (M.low * dist * tall * tan(deg_to_rad(cam.fov / 2.0)) * 0.9); cam.position.y = maxf(cam.position.y, top(cam.position) + 0.35)
 	dome.position = cam.position
 	if blades: blades.visible = walk
 func _ground(p: Vector2): return _ray(cam.project_ray_origin(p), cam.project_ray_normal(p))
