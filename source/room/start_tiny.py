@@ -17,6 +17,14 @@ a('ct_enam',.75,1.86,3.7,t=BL);a('fan3' if 0 else 'ct_enam',-.45,2.75,3.7,t=BL)
 f=a('ct_frig',1.20,.60,yaw=E,t=CR);w=a('ct_drw',1.20,.105,yaw=E,t=BL);k=a('ct_sink',1.20,-.505,yaw=E,t=BL);r=a('ct_rang',1.21,-1.14,yaw=E,t=CR)
 a('ct_plat',1.5,-1.27,1.62,E,CR,3);on(f,.0,.85,.0,'ct_bred',t=SG);on(w,-.08,.905,-.12,'ct_crok');on(w,.10,.905,.06,'mug');on(r,0,.92,.12,'kettle')
 a('flush',.35,-.45,2.2);a('rugs1' if 0 else 'ct_rug',.45,-.55,yaw=W)
+# under the steps: what a small house has to hide
+T_=[a(i,-1.152,.46-.48*n,yaw=W) for n,i in enumerate(('ts_dr1','ts_dr2','ts_cu1','ts_cu2','ts_cu3'))]
+def inn(k,lx,ly,lz,id,yaw=0,t=None):u=on(T_[k],lx,ly-.01,lz,id,yaw,t);L[u-1][6]=T_[k];return u
+inn(0,0,.031,-.02,'jeans',0,BL);inn(1,0,.041,-.02,'throw',90,SG);inn(1,0,.361,.05,'tee',0,RU);inn(1,0,.405,.05,'tee',0,CR)
+inn(2,0,.014,.04,'basket');inn(2,0,.508,.04,'sweat',0,YE);inn(2,0,.581,.04,'sweat',0,BL)
+inn(3,-.08,.014,.12,'flour');inn(3,.10,.014,.10,'jarl');[inn(3,x,.368,.14,i) for x,i in((-.13,'jarp'),(0,'jarc'),(.13,'jarr'))];inn(3,-.10,.728,.10,'pasta');inn(3,.02,.728,.10,'pasta',12);inn(3,.13,.728,.10,'honey');inn(3,0,1.088,.05,'th_gor');inn(3,.14,1.088,.09,'tunac')
+inn(4,0,.014,.02,'suitcase',90) if 0 else inn(4,0,.014,.0,'basket');inn(4,0,1.628,.0,'throw',90,RU)
+PIN=[r[0] for r in L if r[1][:3]=='ts_']
 # bathroom and the little room for the machines
 a('ct_shwr',-.07,-3.78,yaw=N,t=CR);a('ct_toil',-1.17,-3.90,yaw=N);a('ct_basn',-1.30,-3.02,yaw=W,t=SG);a('mirr',-1.5,-2.42,1.55,W,wl=1) if 0 else None
 h=a('ct_shlf',.21,-2.92,yaw=E,t=CR);[on(h,0,y,.01,i,0,c) for y,i,c in((.09,'basket',None),(.40,'towel',SG),(.71,'towel',CR),(1.02,'towelr',RU),(1.33,'ct_jarf',None))]
@@ -31,6 +39,7 @@ NR0=len(L)
 a('ct_camp',-.35,5.35,yaw=-8,t=RU);a('ct_camp',-1.08,5.30,yaw=14,t=SG);a('ct_wood',-1.28,4.56);a('ct_wbox',-.57,4.34,.62,N,CR,0);a('ct_lant',1.42,4.34,1.75,N,wl=0) if 0 else a('ct_lant',.2,4.34,1.80,N,wl=0);a('dmat',.8,4.72)
 NR1=len(L)
 for r in L:
+    if r[0] in PIN:r+=[0,None,0,1]   # built in: they open, but do not slide about
     if r[1] in('ct_lamp','ct_strg','flush') and r[3][2]<-1:r.append(1)   # lamps on in the back rooms
 H9={0:0,1:90,2:180,3:-90}
 def dr(id,x,z,w,t='#ffffff'):a(id,x,z,yaw=H9[w],wl=w,t=t)

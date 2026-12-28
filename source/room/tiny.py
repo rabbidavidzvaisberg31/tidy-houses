@@ -79,10 +79,4 @@ def inside(put,g,RMS,OUT,Y0,HH,cuts):
     for r,n in((0,4),(1,4),(4,6)):   # beams across the ceilings
         x0,x1,z0,z1=RMS[r][2:6];m=g((r,4),'oak')
         for i in range(n):vic.bx(m,'oak',x1-x0,.10,.08,((x0+x1)/2,Y0[r]+HH[r]-.05,z0+(z1-z0)*(i+.5)/n)) if not(r==1 and i<n) else None
-    # the wall of drawers and doors under the steps
-    m=g((1,5),'oak');k=g((1,5),'black')
-    n=10;ri=U/(n+1);td=2.4/n
-    for i in range(0,n,2):
-        z=.7-td*(i+1);h=ri*(i+1)-.03
-        if h<.12:continue
-        vic.bx(m,'oak',.022,h-.02,td*2-.012,(-.835,h/2,z));vic.bx(k,'black',.014,.012 if h<.7 else .14,.10 if h<.7 else .012,(-.815,h-.10 if h<.7 else h*.55,z if h<.7 else z+.18))
+    # under the steps: five boxes open to the kitchen, with drawers and cupboards in them (kit79.py)
