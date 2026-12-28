@@ -308,6 +308,7 @@ func _room(d):
 	HN = str(d.get("h", ""))
 	var b = buf(d.b); var hl = b.decode_u32(0); R = JSON.parse_string(b.slice(4, 4 + hl).get_string_from_utf8()); var o = 4 + hl; var raw = []
 	for q in R.rooms: RM.append({"id": q.id, "lo": _v(q.lo), "hi": _v(q.hi), "yaw": q.yaw, "dr": [], "wn": [], "wells": [], "out": q.get("out"), "rd": null}); st.append(1); HB = AABB(_v(q.lo), _v(q.hi) - _v(q.lo)) if RM.size() == 1 else HB.merge(AABB(_v(q.lo), _v(q.hi) - _v(q.lo)))
+	for i in R.rooms.size(): if R.rooms[i].has("vault"): RM[i].vt = R.rooms[i].vault.map(func(q): return _v(q))   # a ceiling of many planes
 	for i in R.rooms.size(): if R.rooms[i].has("sides"): RM[i].rd = load("res://ring.gd").new(); RM[i].rd.setup(R.rooms[i])
 	for q in R.doors: RM[int(q.a)].dr.append([int(q.wa), q.p, q.q, q.h + RM[int(q.a)].lo.y, int(q.b), int(q.get("way", 0))]); RM[int(q.b)].dr.append([int(q.wb), q.p, q.q, q.h + RM[int(q.a)].lo.y, int(q.a), int(q.get("way", 0))])
 	for q in R.get("over", []): RM[int(q.a)].dr.append([int(q.wa), q.p, q.q, q.hi, int(q.b), 0, q.at, q.lo]); RM[int(q.b)].dr.append([int(q.wb), q.p, q.q, q.hi, int(q.a), 0, q.at, q.lo])   # high in the wall, where a loft looks down
@@ -388,7 +389,7 @@ func _room(d):
 		if p.get("mat", "") == "stain": var gm = ShaderMaterial.new(); gm.shader = load("res://stain.gdshader"); gm.render_priority = 4; mi.material_override = gm; allm.append(gm); continue
 		if not p.m in ["cap", "pane"]: _depth(mi, null)
 		if p.m == "plane":
-			var m = ShaderMaterial.new(); m.shader = load("res://shell.gdshader"); _sp(m, {"rfix": int(p.r), "lm": lms[k], "o": _v(p.o), "ua": _v(p.ua), "va": _v(p.va), "sz": Vector2(p.sz[0], p.sz[1]), "crv": p.has("crv"), "crn": _v(p.crv) if p.get("crv") is Array else Vector3(0, 1, 1)}); mi.material_override = m
+			var m = ShaderMaterial.new(); m.shader = load("res://shell.gdshader"); _sp(m, {"rfix": int(p.r), "lm": lms[k], "o": _v(p.o), "ua": _v(p.ua), "va": _v(p.va), "sz": Vector2(p.sz[0], p.sz[1]), "crv": p.has("crv"), "vlt": p.has("vlt"), "crn": _v(p.crv) if p.get("crv") is Array else Vector3(0, 1, 1)}); mi.material_override = m
 		elif p.m == "cap": var m = ShaderMaterial.new(); m.shader = load("res://cap.gdshader"); allm.append(m); mi.material_override = m
 		elif p.m == "pane":
 			var m = ShaderMaterial.new(); m.shader = load("res://pane.gdshader"); m.set_shader_parameter("u0", R.u0); m.set_shader_parameter("t", tex.sky.d); allm.append(m); mi.material_override = m
@@ -549,7 +550,7 @@ func _ups():
 		if not it.has("up") or it.r >= RM.size(): continue
 		var r = RM[it.r]; var ok = r.out == null and it.tip.is_equal_approx(Basis.IDENTITY)
 		for q in it.up:
-			var h = r.hi.y - it.n.position.y - q[1] * it.n.scale.y; q[0].visible = ok and h > 0.012 and h < 12.0
+			var u_ = it.n.position + it.n.basis * Vector3(q[0].position.x, 0, q[0].position.z); var h = _top_y(it.r, u_.x, u_.z) - it.n.position.y - q[1] * it.n.scale.y; q[0].visible = ok and h > 0.012 and h < 12.0
 			if q[0].visible: h /= it.n.scale.y; q[0].scale.y = h; q[0].position.y = q[1] + h * 0.5
 func _main(ms, id):
 	if defs[id].has("mm") and defs[id].mm in ms: return defs[id].mm
@@ -678,6 +679,14 @@ func _base(i, p) -> float:   # the same, within one room
 	return y
 func _down(p: Vector3, skip):
 	var g = _ground(p); var h = _hit(p, Vector3.DOWN, skip, p.y - g + 0.01, false); return h if h != null else {"u": 0, "p": Vector3(p.x, g, p.z), "n": Vector3.UP}
+func _top_y(i, x, z) -> float:   # how high the ceiling is over a spot
+	var y = RM[i].hi.y
+	if RM[i].has("vt"): for v in RM[i].vt: y = minf(y, v.x * x + v.y * z + v.z)
+	return y
+func _lid(it, p: Vector3) -> float:   # the same for a whole piece on a wall: the lowest spot over it
+	var y = RM[it.r].hi.y
+	if RM[it.r].has("vt"): for c in _corners(it, p): y = minf(y, _top_y(it.r, c.x, c.y))
+	return y
 func _near(p: Vector3) -> int:   # the room a spot belongs to
 	var b = 0; var d = 1e9
 	for i in RM.size():
@@ -702,14 +711,21 @@ func _walls(o, d):   # where a ray meets the house: 0 back 1 left 2 front 3 righ
 			if RM[i].rd != null and w[0] < 4:
 				var c = RM[i].rd.hit(o, d, w[0]); if c == null or c[0] >= best: continue
 				var p = o + d * c[0]; var pc = Vector3(c[2], p.y, 0) if w[0] in [0, 2] else Vector3(0, p.y, c[2])
-				if p.y > l.y - 0.01 and p.y < h.y + 0.01 and (pin >= 0 or not _hole(i, w[0], pc)): best = c[0]; res = {"w": w[0], "p": p, "t": best, "n": c[1], "r": i, "l": c[3]}
+				if p.y > l.y - 0.01 and p.y < _top_y(i, p.x, p.z) + 0.01 and (pin >= 0 or not _hole(i, w[0], pc)): best = c[0]; res = {"w": w[0], "p": p, "t": best, "n": c[1], "r": i, "l": c[3]}
+				continue
+			if w[0] == 4 and RM[i].has("vt"):   # out through the first of its planes
+				for v in RM[i].vt:
+					var n = Vector3(v.x, -1, v.y); var f = d.dot(n); if f > -0.0001: continue
+					var t = -(o.dot(n) + v.z) / f; if t <= 0.0 or t >= best: continue
+					var p = o + d * t
+					if p.x > l.x - 0.01 and p.x < h.x + 0.01 and p.z > l.z - 0.01 and p.z < h.z + 0.01 and p.y > l.y and absf(p.y - _top_y(i, p.x, p.z)) < 0.02 and (RM[i].rd == null or RM[i].rd.depth(Vector2(p.x, p.z)) > -0.01): best = t; res = {"w": 4, "p": p, "t": t, "n": n.normalized(), "r": i}
 				continue
 			var dn = d.dot(w[1]); if dn > -0.0001: continue
 			var t = (w[2] - o.dot(w[1])) / dn
 			if t > 0.0 and t < best:
 				var p = o + d * t
 				if RM[i].rd != null and RM[i].rd.depth(Vector2(p.x, p.z)) < -0.01: continue
-				if p.x > l.x - 0.01 and p.x < h.x + 0.01 and p.z > l.z - 0.01 and p.z < h.z + 0.01 and p.y > l.y - 0.01 and p.y < h.y + 0.01 and ((pin >= 0 and w[0] < 5) or not (R.doors.size() and _hole(i, w[0], p))): best = t; res = {"w": w[0], "p": p, "t": t, "n": w[1], "r": i}
+				if p.x > l.x - 0.01 and p.x < h.x + 0.01 and p.z > l.z - 0.01 and p.z < h.z + 0.01 and p.y > l.y - 0.01 and p.y < (h.y if w[0] > 3 else _top_y(i, p.x, p.z)) + 0.01 and ((pin >= 0 and w[0] < 5) or not (R.doors.size() and _hole(i, w[0], p))): best = t; res = {"w": w[0], "p": p, "t": t, "n": w[1], "r": i}
 	for q in stairs:
 		if (st[q.a] != 1 and q.a != pin) or (pin >= 0 and q.a != pin) or d.y > -0.001: continue
 		for k in q.n:
@@ -756,6 +772,12 @@ func _clamp(it, p: Vector3):
 		if q[4] > l.y + 0.1 or p.x + e.position.x > q[1] or p.x + e.end.x < q[0] or p.z + e.position.z > q[3] or p.z + e.end.z < q[2]: continue
 		var c = [[q[0] - e.end.x - 0.05, 0], [q[1] - e.position.x + 0.05, 0], [q[2] - e.end.z - 0.05, 2], [q[3] - e.position.z + 0.05, 2]].filter(func(v): return v[0] + e.position[v[1]] >= l[v[1]] and v[0] + e.end[v[1]] <= h[v[1]])
 		if c.size(): c.sort_custom(func(a, b): return absf(a[0] - p[a[1]]) < absf(b[0] - p[b[1]])); p[c[0][1]] = c[0][0]
+	if RM[it.r].has("vt") and it.k == "f" and it.p == 0 and defs[it.id].g != "Rugs":   # tall things stand where there is room for them
+		for n in 3: for v in RM[it.r].vt:
+			var over = 0.0; var y = l.y + e.size.y + 0.02; var g = Vector2(v.x, v.y); if y > h.y - 0.05 or g.length() < 0.05: continue
+			for c in _corners(it, p): over = maxf(over, y - (v.x * c.x + v.y * c.y + v.z))
+			if over > 0.0: g *= over / g.length_squared(); p.x += g.x; p.z += g.y
+		p = _ringed(it, p, 0.017)
 	p.y = clampf(p.y, l.y, maxf(l.y, h.y - e.end.y)); return p
 func _aim(it, sp: Vector2):   # put a piece where the finger points
 	if it.k == "d": _to_door(it, sp); return
@@ -782,7 +804,7 @@ func _aim_in(it, sp, o, d, skip):
 		else: p.y = rl.y - ext(it).position.y
 		it.n.position = p; return
 	if it.k == "c":
-		var y = hh.y; var t = (y - o.y) / d.y if d.y > 0.03 else 5.0; var p = o + d * clampf(t, 0.5, 7.0); _place(it); p = _clamp(it, p); p.y = y - ext(it).end.y; it.n.position = _to_mid(it, p, 0.3, 0.1); return
+		var y = hh.y; var t = (y - o.y) / d.y if d.y > 0.03 else 5.0; var p = o + d * clampf(t, 0.5, 7.0) if w.w != 4 or not RM[it.r].has("vt") else w.p; _place(it); p = _clamp(it, p); p = _to_mid(it, p, 0.3, 0.1); p.y = _top_y(it.r, p.x, p.z) - ext(it).end.y; it.n.position = p; return
 	var h = _hit(o, d, skip, w.get("t", 60.0) + 0.01)
 	if it.k == "f" and str(it.id).begins_with("cb_") and not str(it.id).substr(0, 4) in ["cb_k", "cb_w"]: h = null   # fitted cabinets stand on the floor, never on something
 	if it.k == "w" or (it.k == "h" and w.w < 4 and (h == null or items[h.u].k == "w")):
@@ -946,12 +968,12 @@ func _turn(a):
 func _fit(it, foot, pg = null):   # after turning: stay on the peg, flat to the wall, up at the ceiling, or resting where it stood
 	var e = ext(it); var p = it.n.position; var l = RM[it.r].lo; var h = RM[it.r].hi
 	if pg != null: it.n.position = pg[0] - it.n.basis * pg[1]; _off_wall(it, pg[2]); return
-	if it.wl >= 0 and RM[it.r].rd != null: p = _curve(it, p); e = ext(it); p.y = clampf(p.y, l.y - e.position.y, maxf(l.y - e.position.y, h.y - e.end.y))
+	if it.wl >= 0 and RM[it.r].rd != null: p = _curve(it, p); e = ext(it); p.y = clampf(p.y, l.y - e.position.y, maxf(l.y - e.position.y, _lid(it, p) - e.end.y))
 	elif it.wl >= 0:
 		var ax = 0 if it.wl % 2 == 0 else 2; var bx = 2 - ax
 		p[bx] = l[bx] - e.position[bx] if it.wl < 2 else h[bx] - e.end[bx]
-		var md = (l[ax] + h[ax]) * 0.5; p[ax] = clampf(p[ax], minf(l[ax] - e.position[ax], md), maxf(h[ax] - e.end[ax], md)); p.y = clampf(p.y, l.y - e.position.y, maxf(l.y - e.position.y, h.y - e.end.y))
-	elif it.k == "c" and _side(it.r, 4): p = _clamp(it, p); p.y = h.y - e.end.y
+		var md = (l[ax] + h[ax]) * 0.5; p[ax] = clampf(p[ax], minf(l[ax] - e.position[ax], md), maxf(h[ax] - e.end[ax], md)); p.y = clampf(p.y, l.y - e.position.y, maxf(l.y - e.position.y, _lid(it, p) - e.end.y))
+	elif it.k == "c" and _side(it.r, 4): p = _clamp(it, p); p.y = _top_y(it.r, p.x, p.z) - e.end.y
 	else: p = _clamp(it, p); p.y = foot - e.position.y
 	it.n.position = p
 func _snap(b: Basis) -> Basis:   # click into place when nearly square
@@ -1069,7 +1091,7 @@ func _where():   # lets the page keep its buttons off the selected piece
 func _sel_box():
 	var it = items.get(sel); cen_q.visible = it != null and it.k == "c" and _side(it.r, 4) and vm != "over"; _aura()
 	if it == null: return
-	if cen_q.visible: var c = _mid(it.r); var o = it.n.position + ext(it).get_center(); cen_q.position = Vector3(c.x, RM[it.r].hi.y - 0.012, c.y); cen_q.material_override.set_shader_parameter("hit", 1.0 if Vector2(o.x, o.z).distance_to(c) < 0.01 else 0.0)
+	if cen_q.visible: var c = _mid(it.r); var o = it.n.position + ext(it).get_center(); cen_q.position = Vector3(c.x, _top_y(it.r, c.x, c.y) - 0.012, c.y); cen_q.material_override.set_shader_parameter("hit", 1.0 if Vector2(o.x, o.z).distance_to(c) < 0.01 else 0.0)
 func _aura():   # the glow follows the thing you have picked
 	var it = items.get(sel)
 	if it == null or not it.has("mi") or not is_instance_valid(it.mi): aura.put(null, Transform3D.IDENTITY, 1.0); return
@@ -1501,7 +1523,7 @@ func _to_mid(it, p: Vector3, near: float, line: float) -> Vector3:   # what hang
 func _center():
 	var it = items.get(sel)
 	if it == null or it.k != "c" or _lk(it.r) or not _side(it.r, 4): return
-	var p = _to_mid(it, it.n.position, 1e3, 0.0); p.y = RM[it.r].hi.y - ext(it).end.y; it.p = 0; it.n.position = p; sm_dirty = 2; _sel_box(); emit("drop", {"n": 0}); _changed()
+	var p = _to_mid(it, it.n.position, 1e3, 0.0); p.y = _top_y(it.r, p.x, p.z) - ext(it).end.y; it.p = 0; it.n.position = p; sm_dirty = 2; _sel_box(); emit("drop", {"n": 0}); _changed()
 func _tap(sp):
 	var hu = get_meta("hu"); var ry = ray(sp); var w = _walls(ry[0], ry[1])
 	if vm == "ext":
@@ -1622,6 +1644,7 @@ func _foot(p) -> Variant:   # the floor to stand on here, no more than a step up
 		var q = RM[i]
 		if p.x < q.lo.x + 0.25 or p.x > q.hi.x - 0.25 or p.z < q.lo.z + 0.25 or p.z > q.hi.z - 0.25: continue
 		if q.rd != null and q.rd.depth(Vector2(p.x, p.z)) < 0.24: continue
+		if q.has("vt") and _top_y(i, p.x, p.z) < q.lo.y + 1.62: continue   # no headroom under the slope
 		if absf(q.lo.y - y) < 0.5 and _landing(i, p, 0.16): c.append(q.lo.y); continue
 		if i in on: continue
 		if q.wells.any(func(w): return w[4] < q.lo.y + 0.1 and w[6] != null and _in_well(w, p, 0.2)): continue
@@ -1825,7 +1848,7 @@ func _see():
 	var k0 = hash([vm, roam.on, cur, items.size(), need.size(), sel != 0, seen_key == null]); see_n += 1
 	if k0 == see_k and not see_all and seen_key != null and see_n % 3: return   # while only the view turns, every third picture is plenty
 	see_k = k0; edge = {}
-	var c = cam.position; var q0 = RM[cur]; inside = not roam.on and not vm in ["over", "ext"] and c.x > q0.lo.x and c.x < q0.hi.x and c.z > q0.lo.z and c.z < q0.hi.z and c.y < q0.hi.y and c.y > q0.lo.y and (q0.rd == null or q0.rd.depth(Vector2(c.x, c.z)) > 0.0); var n = RM.size(); var now = []; now.resize(n); now.fill(1)
+	var c = cam.position; var q0 = RM[cur]; inside = not roam.on and not vm in ["over", "ext"] and c.x > q0.lo.x and c.x < q0.hi.x and c.z > q0.lo.z and c.z < q0.hi.z and c.y < _top_y(cur, c.x, c.z) and c.y > q0.lo.y and (q0.rd == null or q0.rd.depth(Vector2(c.x, c.z)) > 0.0); var n = RM.size(); var now = []; now.resize(n); now.fill(1)
 	if tall and vm == "over": for i in n: now[i] = int(absf(RM[i].lo.y - q0.lo.y) < 0.6)
 	if n > 1 and not vm in ["over", "ext"]:
 		if inside or vm == "walk":
@@ -1858,7 +1881,7 @@ func _see():
 	for i in n:
 		var l = RM[i].lo; var h = RM[i].hi; var o = [false, false, false, false, false, false, false, false, true]
 		if not inside and not vm in ["walk", "ext"]:
-			o[4] = c.y > h.y
+			o[4] = c.y > h.y or (RM[i].has("vt") and not inside and vm != "walk" and c.y > _top_y(i, c.x, c.z))
 			if vm == "over" or not (h.y < RM[cur].lo.y + 0.2 and c.y > h.y or l.y > RM[cur].hi.y - 0.2 and c.y < l.y): o[0] = c.z < l.z; o[1] = c.x < l.x; o[2] = c.z > h.z; o[3] = c.x > h.x; if RM[i].rd != null and RM[i].rd.hole == null: for w in 4: var k = RM[i].rd.at(w, (RM[i].lo[w % 2 * 2] + RM[i].hi[w % 2 * 2]) * 0.5); o[w] = (Vector2(c.x, c.z) - k[0]).dot(k[1]) < 0.0   # another floor, seen through the stairwell, keeps its walls
 		o[8] = vm == "over" or not (inside or vm == "walk" or (i == cur and RM[i].out != null and not o[int(RM[i].out[0])] and c.y < h.y - 0.1))
 		outs.append(o); hides.append(now[i])
@@ -2369,7 +2392,7 @@ func _known(id) -> bool:   # a piece from the menu, or one made to measure: its 
 func _span_fit(d):   # wall to wall, or floor to ceiling: how much room there is, and stand in the middle of it
 	var it = items.get(sel); if it == null or RM[it.r].out != null and d.has("h"): return
 	var r = RM[it.r]; var p = it.n.position; var e = ext(it)
-	if d.has("h"): emit("fit", {"h": r.hi.y - p.y - 0.004}); return
+	if d.has("h"): emit("fit", {"h": _lid(it, p) - p.y - 0.004}); return
 	var ax = 0 if absf(cos(it.yaw)) > 0.7 else 2; var o = 2 - ax
 	if it.k == "f" and _side(it.r, (0 if cos(it.yaw) > 0 else 2) if ax == 0 else (1 if sin(it.yaw) > 0 else 3)):   # with its back to the wall
 		var bk = (cos(it.yaw) if ax == 0 else sin(it.yaw)) > 0; p[o] = r.lo[o] - e.position[o] + 0.002 if bk else r.hi[o] - e.end[o] - 0.002

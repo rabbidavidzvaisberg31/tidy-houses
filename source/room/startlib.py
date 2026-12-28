@@ -11,7 +11,7 @@ class House:
     def w(s,r,wall,u,y,id,t=None):   # on a wall of room r, u along it, its middle y above the floor
         q=s.R[r];at=(q[4],q[2],q[5],q[3])[wall];x,z=(u,at) if wall in(0,2) else (at,u);return s.a(id,x,z,(q[8] if len(q)>8 else 0)+y,YAW[wall],t,wl=wall,ab=True)
     def c(s,r,x,z,id,t=None,on=1):   # hangs from the ceiling of room r
-        q=s.R[r];k=s.a(id,x,z,(q[8] if len(q)>8 else 0)+(q[9] if len(q)>9 else s.P['H']),t=t,ab=True);on and s.L[k-1].append(1);return k
+        q=s.R[r];v=s.P.get('vault',{}).get(r);k=s.a(id,x,z,float(__import__('vault').top(v['p'],x,z)) if v else (q[8] if len(q)>8 else 0)+(q[9] if len(q)>9 else s.P['H']),t=t,ab=True);on and s.L[k-1].append(1);return k
     def doors(s,front,back,inner,only=(),skip=(),extra={}):   # (model,color) each; doors swing into the room they serve
         EX=s.M.EXT
         for d in s.P['doors']:

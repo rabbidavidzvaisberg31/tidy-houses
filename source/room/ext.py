@@ -106,7 +106,7 @@ def carve(A,F,X):   # A: a row per corner, place first; whatever lies within one
             F=np.vstack([F[~k],np.arange(len(N)*3).reshape(-1,3)+len(A)]);A=np.vstack([A,N.reshape(-1,A.shape[1])])
         else:F=F[~k]
     return A,F,gone
-def boxes(P):return [(a,b,c,d,f+.004,f+h-.01) for a,b,c,d,f,h in within(P).X if f<P['clip']]
+def boxes(P):return [(a,b,c,d,f+.004,f+h+P.get('cliptop',-.01)) for a,b,c,d,f,h in within(P).X if f<P['clip']]
 def clip(M_,P):
     X=boxes(P)
     for m in M_:

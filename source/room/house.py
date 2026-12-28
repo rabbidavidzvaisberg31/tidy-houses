@@ -1,6 +1,6 @@
 """Builds a house shell from a plan and bakes its daylight: lightmaps, light grids, reflections -> site/<out>.bin
 python3 house.py room|beach|vic [--fast]"""
-import numpy as np,json,struct,zlib,sys,make as K,base,ringw,spiral,vic,craft,villa,ranch,tiny,lodge,school,factory,barca,deco,greek,glas,pomo,shot,prair,kyoto,vien,brown,riad,cargo,tudor,treeh,seven,castle,paris,lhouse,dutch,cresc,chato,bavar,bohem,calco,neco,farmh,neocl,venez,montr,wald,club,sailb,jer,grdn,prk,splt,yach,van,camper,tent,hbot,bunkr,sovi,mobil,eigh,bauh,swah,palaf,finca,spanish,chalet; from math import pi; from embreex import rtcore_scene as rs; from embreex.mesh_construction import TriangleMesh; import cv2; from scipy.ndimage import gaussian_filter,zoom; from multiprocessing import Pool
+import numpy as np,json,struct,zlib,sys,make as K,base,ringw,spiral,vic,craft,villa,ranch,tiny,lodge,school,factory,barca,deco,greek,glas,pomo,shot,prair,kyoto,vien,brown,riad,cargo,tudor,treeh,seven,castle,paris,lhouse,dome,dutch,cresc,chato,bavar,bohem,calco,neco,farmh,neocl,venez,montr,wald,club,sailb,jer,grdn,prk,splt,yach,van,camper,tent,hbot,bunkr,sovi,mobil,eigh,bauh,swah,palaf,finca,spanish,chalet; from math import pi; from embreex import rtcore_scene as rs; from embreex.mesh_construction import TriangleMesh; import cv2; from scipy.ndimage import gaussian_filter,zoom; from multiprocessing import Pool
 QF=.12 if '--fast' in sys.argv else 1; NM=['back','left','front','right','ceil','floor']; NN=[(0,0,1),(1,0,0),(0,0,-1),(-1,0,0),(0,-1,0),(0,1,0)]
 WHT=(.76,.74,.70);OAK=(.42,.31,.21);TIL=(.72,.71,.69)
 # rooms: id, name, x0,x1,z0,z1, floor colour, first view direction. windows: room, wall, from, to, sill, top, panes. doors: room, room, from, to, height. sky: room, x0,x1,z0,z1
@@ -15,8 +15,8 @@ HOUSES=dict(
   doors=[(0,1,-4.1,-.7,2.45),(0,2,-1.35,-.4,2.12),(0,8,-2.35,-.65,2.45),(2,3,-7.2,-6.25,2.12),(2,4,-5.1,-4.15,2.12),(8,5,-2.35,-.65,2.45),(4,8,.55,1.4,2.12),(5,6,4.2,5.15,2.12),(1,8,6.6,7.6,2.12),(8,7,6.6,7.6,2.12),(8,6,4.0,4.78,2.12),(6,7,2.2,3.1,2.12),(10,5,4.55,5.5,2.12),(7,11,3.2,4.15,2.12)],
   way=[(0,9,-1.475,1.275,2.4),(2,9,-6.4,-5.2,2.4)],out={9:(2,5),10:(0,3,5)},bare=[(10,3,5.94,8.8)],skin=[(10,8,-2.9,9.14,5.94)],
   sky=[(3,-7.2,-6.3,1.9,3.2),(4,-4.7,-3.7,1.2,2.4),(5,-1.95,-1.05,2.9,4.2),(8,1.0,2.2,.5,1.2),(8,5.0,6.2,.5,1.2)]))
-HOUSES['vic']=vic.PLAN;HOUSES['craft']=craft.PLAN;HOUSES['villa']=villa.PLAN;HOUSES['ranch']=ranch.PLAN;HOUSES['tiny']=tiny.PLAN;HOUSES["lodge"]=lodge.PLAN;HOUSES["school"]=school.PLAN;HOUSES["factory"]=factory.PLAN;HOUSES["barca"]=barca.PLAN;HOUSES["deco"]=deco.PLAN;HOUSES["greek"]=greek.PLAN;HOUSES["glas"]=glas.PLAN;HOUSES["pomo"]=pomo.PLAN;HOUSES["shot"]=shot.PLAN;HOUSES["prair"]=prair.PLAN;HOUSES["kyoto"]=kyoto.PLAN;HOUSES["vien"]=vien.PLAN;HOUSES["brown"]=brown.PLAN;HOUSES["riad"]=riad.PLAN;HOUSES["cargo"]=cargo.PLAN;HOUSES["tudor"]=tudor.PLAN;HOUSES["treeh"]=treeh.PLAN;HOUSES["seven"]=seven.PLAN;HOUSES["castle"]=castle.PLAN;HOUSES["paris"]=paris.PLAN;HOUSES["chalet"]=chalet.PLAN;HOUSES["spanish"]=spanish.PLAN;HOUSES["finca"]=finca.PLAN;HOUSES["palaf"]=palaf.PLAN;HOUSES["swah"]=swah.PLAN;HOUSES["bauh"]=bauh.PLAN;HOUSES["eigh"]=eigh.PLAN;HOUSES["mobil"]=mobil.PLAN;HOUSES["sovi"]=sovi.PLAN;HOUSES["bunkr"]=bunkr.PLAN;HOUSES["hbot"]=hbot.PLAN;HOUSES["tent"]=tent.PLAN;HOUSES["camper"]=camper.PLAN;HOUSES["van"]=van.PLAN;HOUSES["yach"]=yach.PLAN;HOUSES["splt"]=splt.PLAN;HOUSES["prk"]=prk.PLAN;HOUSES["grdn"]=grdn.PLAN;HOUSES["jer"]=jer.PLAN;HOUSES["sailb"]=sailb.PLAN;HOUSES["club"]=club.PLAN;HOUSES["wald"]=wald.PLAN;HOUSES["montr"]=montr.PLAN;HOUSES["venez"]=venez.PLAN;HOUSES["neocl"]=neocl.PLAN;HOUSES["farmh"]=farmh.PLAN;HOUSES["neco"]=neco.PLAN;HOUSES["calco"]=calco.PLAN;HOUSES["bohem"]=bohem.PLAN;HOUSES["bavar"]=bavar.PLAN;HOUSES["chato"]=chato.PLAN;HOUSES["cresc"]=cresc.PLAN;HOUSES["dutch"]=dutch.PLAN;HOUSES["lhouse"]=lhouse.PLAN
-nm=[a for a in sys.argv[1:] if a in HOUSES][0];Hs=HOUSES[nm];H=Hs['H'];TX=Hs['tx']*(2 if QF<1 else 1);import flight;flight.use(nm,Hs.get('stairs',[]));RMS=Hs['rooms'];NR=len(RMS);U0=Hs['u0'];T2=.06;OUT=Hs.get('out',{});INR=[R for i,R in enumerate(RMS) if i not in OUT];ST={'vic':vic,'craft':craft,'villa':villa,'ranch':ranch,'tiny':tiny,'lodge':lodge,"school":school,"factory":factory,"barca":barca,"deco":deco,"greek":greek,"glas":glas,"pomo":pomo,"shot":shot,"prair":prair,"kyoto":kyoto,"vien":vien,"brown":brown,"riad":riad,"cargo":cargo,"tudor":tudor,"treeh":treeh,"seven":seven,"castle":castle,"paris":paris,"lhouse":lhouse,"dutch":dutch,"cresc":cresc,"chato":chato,"bavar":bavar,"bohem":bohem,"calco":calco,"neco":neco,"farmh":farmh,"neocl":neocl,"venez":venez,"montr":montr,"wald":wald,"club":club,"sailb":sailb,"jer":jer,"grdn":grdn,"prk":prk,"splt":splt,"yach":yach,"van":van,"camper":camper,"tent":tent,"hbot":hbot,"bunkr":bunkr,"sovi":sovi,"mobil":mobil,"eigh":eigh,"bauh":bauh,"swah":swah,"palaf":palaf,"finca":finca,"spanish":spanish,"chalet":chalet}.get(Hs.get('style'));VIC=ST is not None;EXT=getattr(ST,'EXT',7);WD=getattr(ST,'WOOD','white');FANCY=getattr(ST,'BLOCKS',ST is vic);Y0=[R[8] if len(R)>8 else 0 for R in RMS];HH=[R[9] if len(R)>9 else H for R in RMS];STR=Hs.get('stairs',[])
+HOUSES['vic']=vic.PLAN;HOUSES['craft']=craft.PLAN;HOUSES['villa']=villa.PLAN;HOUSES['ranch']=ranch.PLAN;HOUSES['tiny']=tiny.PLAN;HOUSES["lodge"]=lodge.PLAN;HOUSES["school"]=school.PLAN;HOUSES["factory"]=factory.PLAN;HOUSES["barca"]=barca.PLAN;HOUSES["deco"]=deco.PLAN;HOUSES["greek"]=greek.PLAN;HOUSES["glas"]=glas.PLAN;HOUSES["pomo"]=pomo.PLAN;HOUSES["shot"]=shot.PLAN;HOUSES["prair"]=prair.PLAN;HOUSES["kyoto"]=kyoto.PLAN;HOUSES["vien"]=vien.PLAN;HOUSES["brown"]=brown.PLAN;HOUSES["riad"]=riad.PLAN;HOUSES["cargo"]=cargo.PLAN;HOUSES["tudor"]=tudor.PLAN;HOUSES["treeh"]=treeh.PLAN;HOUSES["seven"]=seven.PLAN;HOUSES["castle"]=castle.PLAN;HOUSES["paris"]=paris.PLAN;HOUSES["chalet"]=chalet.PLAN;HOUSES["spanish"]=spanish.PLAN;HOUSES["finca"]=finca.PLAN;HOUSES["palaf"]=palaf.PLAN;HOUSES["swah"]=swah.PLAN;HOUSES["bauh"]=bauh.PLAN;HOUSES["eigh"]=eigh.PLAN;HOUSES["mobil"]=mobil.PLAN;HOUSES["sovi"]=sovi.PLAN;HOUSES["bunkr"]=bunkr.PLAN;HOUSES["hbot"]=hbot.PLAN;HOUSES["tent"]=tent.PLAN;HOUSES["camper"]=camper.PLAN;HOUSES["van"]=van.PLAN;HOUSES["yach"]=yach.PLAN;HOUSES["splt"]=splt.PLAN;HOUSES["prk"]=prk.PLAN;HOUSES["grdn"]=grdn.PLAN;HOUSES["jer"]=jer.PLAN;HOUSES["sailb"]=sailb.PLAN;HOUSES["club"]=club.PLAN;HOUSES["wald"]=wald.PLAN;HOUSES["montr"]=montr.PLAN;HOUSES["venez"]=venez.PLAN;HOUSES["neocl"]=neocl.PLAN;HOUSES["farmh"]=farmh.PLAN;HOUSES["neco"]=neco.PLAN;HOUSES["calco"]=calco.PLAN;HOUSES["bohem"]=bohem.PLAN;HOUSES["bavar"]=bavar.PLAN;HOUSES["chato"]=chato.PLAN;HOUSES["cresc"]=cresc.PLAN;HOUSES["dutch"]=dutch.PLAN;HOUSES["dome"]=dome.PLAN;HOUSES["lhouse"]=lhouse.PLAN
+nm=[a for a in sys.argv[1:] if a in HOUSES][0];Hs=HOUSES[nm];H=Hs['H'];TX=Hs['tx']*(2 if QF<1 else 1);import flight;flight.use(nm,Hs.get('stairs',[]));RMS=Hs['rooms'];NR=len(RMS);U0=Hs['u0'];T2=.06;OUT=Hs.get('out',{});INR=[R for i,R in enumerate(RMS) if i not in OUT];ST={'vic':vic,'craft':craft,'villa':villa,'ranch':ranch,'tiny':tiny,'lodge':lodge,"school":school,"factory":factory,"barca":barca,"deco":deco,"greek":greek,"glas":glas,"pomo":pomo,"shot":shot,"prair":prair,"kyoto":kyoto,"vien":vien,"brown":brown,"riad":riad,"cargo":cargo,"tudor":tudor,"treeh":treeh,"seven":seven,"castle":castle,"paris":paris,"lhouse":lhouse,"dome":dome,"dutch":dutch,"cresc":cresc,"chato":chato,"bavar":bavar,"bohem":bohem,"calco":calco,"neco":neco,"farmh":farmh,"neocl":neocl,"venez":venez,"montr":montr,"wald":wald,"club":club,"sailb":sailb,"jer":jer,"grdn":grdn,"prk":prk,"splt":splt,"yach":yach,"van":van,"camper":camper,"tent":tent,"hbot":hbot,"bunkr":bunkr,"sovi":sovi,"mobil":mobil,"eigh":eigh,"bauh":bauh,"swah":swah,"palaf":palaf,"finca":finca,"spanish":spanish,"chalet":chalet}.get(Hs.get('style'));VIC=ST is not None;EXT=getattr(ST,'EXT',7);WD=getattr(ST,'WOOD','white');FANCY=getattr(ST,'BLOCKS',ST is vic);Y0=[R[8] if len(R)>8 else 0 for R in RMS];HH=[R[9] if len(R)>9 else H for R in RMS];STR=Hs.get('stairs',[])
 STEPR=dict(vic=[(-.75,.95,7.40,8.32,-.75,'white'),(-.95,.95,-10.6,-11.52,-.75,'black')],craft=[(-2.15,-.65,7.62,8.54,-.75,'white'),(-.8,1.0,-8.5,-9.44,-.75,'white')],school=[(-.9,1.1,-7.7,-9.2,-.9,'black')],factory=[(-1.25,-.05,-7.3,-8.8,-.9,'black')],
  greek=[(-1.55,1.55,8.25,9.2,-.62,'black'),(-3.5,-1.9,-12.25,-13.2,-.62,'black')],shot=[(-2.45,-.5,-10.2,-11.12,-.75,'white')],lhouse=[(1.0,2.2,-6.4,-7.36,-.6,'white')],tiny=[(.28,1.32,6.1,7.05,-.62,'white')])
 EDGER=dict(greek=[(1,7.90,-5.70,-4.29,'white'),(1,7.90,-3.19,-2.24,'white'),(1,7.90,2.26,3.16,'white'),(1,7.90,4.26,5.66,'white'),(0,-6.10,5.24,7.55,'white'),(0,6.10,5.24,7.55,'white')],lhouse=[(0,2.94,4.14,5.56,'white')])   # ax 1: along x at z=at
@@ -39,6 +39,7 @@ for a,b,p,q,h,way in [(*d,0) for d in Hs['doors']]+[(*d,1) for d in Hs.get('way'
 CUT=[d for d in doors if not d['way']]
 HG=lambda d:max(T2,abs((RMS[d['a']][4],RMS[d['a']][2],RMS[d['a']][5],RMS[d['a']][3])[d['wa']]-(RMS[d['b']][4],RMS[d['b']][2],RMS[d['b']][5],RMS[d['b']][3])[d['wb']])/2) if d['a'] not in OUT and d['b'] not in OUT else T2   # half the thickness of the wall a doorway goes through
 # round and many-sided rooms: {room: dict(kind='round'|'oct', flat=half the flat stretch at a doorway, hole=(x,z,r) for a deck round something)}
+VLT={k:np.array(v['p'],float) for k,v in Hs.get('vault',{}).items()};VOP={k:set(v.get('open',())) for k,v in Hs.get('vault',{}).items()};import vault
 RND=Hs.get('round',{});OPW=lambda r,w:[] if 'hole' in RND[r] else [(a,b,RND[r].get('cas',ringw.CAS)) for q,k,a,b,*_ in Hs['win'] if (q,k)==(r,w)]+[(d['p'],d['q'],ringw.CAS) for d in doors if (d['a'],d['wa'])==(r,w) or (d['b'],d['wb'])==(r,w)]+[(a,b,ringw.CAS) for k,a,b in RND[r].get('chords',()) if k==w]
 SIDE=lambda r,w,out=0.:ringw.Side(ringw.stations(RMS[r],w,OPW(r,w),out,RND[r].get('flat',.58),RND[r].get('kind','round')))
 SDW={(r,w):SIDE(r,w) for r in RND for w in range(4)};BASEW=lambda r,w:(RMS[r][4],RMS[r][2],RMS[r][5],RMS[r][3])[w]
@@ -100,7 +101,7 @@ def skirt(ST,put,g_,cuts,G_):   # the house's own interior trim, with every plai
     vic.bx=bx_
     try:ST.inside(put_,g_,RMS,OU,Y0,HH,cuts)
     finally:vic.bx=bx0
-    ML.crown(nm,g_,RMS,OU,Y0,HH,H,Hs.get('stairs',[]),vic.mold)
+    ML.crown(nm,g_,RMS,{**OU,**{k:() for k in VLT}},Y0,HH,H,Hs.get('stairs',[]),vic.mold)
 def trims():
     WR=lambda r:ML.wood(nm,RMS[r][0],getattr(ST,'WOOD','white')) if r not in OUT else getattr(ST,'WOOD','white')
     G={};g_=lambda k,mt:G.setdefault((*(k if isinstance(k,tuple) else (k,4 if k in OUT else 5)),mt),K.M())
@@ -236,7 +237,23 @@ def holes_(r,w):   # openings in the floor or ceiling of a round room
     R=RMS[r];h=[[(q['well'][i],q['well'][j]) for i,j in((0,2),(1,2),(1,3),(0,3))] if 'cx' not in q else ringw.circ(q['cx'],q['cz'],q['r1']+.03,48) for q in STR if ('well' in q or 'cx' in q) and ((q['a'],4)==(r,w) or (q['b'],5)==(r,w))]
     if 'hole' in RND.get(r,{}):h.append(ringw.circ(*RND[r]['hole']))
     return h
-def quads(p):
+def quads(p):   # a wall under a slanting ceiling ends where it meets it; the ceiling is as many flat faces as it has planes
+    if p[1]<6 and p[1]!=5 and p[0] in VLT:
+        V=VLT[p[0]]
+        if p[1]<4:return vault.under(*quads0(p),V)
+        r=p[0];R=RMS[r];Q=ringw.ring([ringw.Side(ringw.stations(R,k,OPW(r,k),.03,RND[r].get('flat',.58),RND[r].get('kind','round'))) for k in range(4)]) if r in RND else np.array([(R[2]-.03,R[4]-.03),(R[3]+.03,R[4]-.03),(R[3]+.03,R[5]+.03),(R[2]-.03,R[5]+.03)]);P=[];F=[]
+        for k,c in vault.faces(V,Q):
+            if k in VOP[r]:continue
+            b=len(P);n=vault.normal(V,k);P+=list(c);f=[[b,b+i,b+i+1] for i in range(1,len(c)-1)];F+=f if vault.newell(c)@n>0 else [q[::-1] for q in f]
+        if not P:c=vault.faces(V,Q)[0][1][:3];P=list(c.mean(0)+(c-c.mean(0))*.01);F=[[0,1,2]]   # all of glass
+        return np.array(P),np.array(F)
+    if p[1] in(20,21) and len(p)>11 and p[11] and Hs.get('xvault'):   # the outside of a round wall ends under its dome
+        P,F=quads0(p)
+        for x,z,R_,y0,V in Hs['xvault']:
+            if len(P) and np.hypot(P[:,0]-x,P[:,2]-z).max()<R_ and P[:,1].max()>y0+.02 and P[:,1].min()<y0+9:P,F=vault.under(P,F,V,-.03)
+        return P,F
+    return quads0(p)
+def quads0(p):
     if len(p)>11 and p[11]:   # a wall that bends
         sd,sg=p[11][:2];y=p[2][1];sw,sh,hs=p[5],p[6],p[9];inn=p[1]<6;e=.03 if inn else 0;us=sorted({0.,sw,*[float(np.clip(x,0,sw)) for h in hs for x in h[:2]],*[float(l) for l in sd.Q[:,5]]});us=[u for i,u in enumerate(us) if not i or u-us[i-1]>1e-4];vs=sorted({-e,sh+e,*[(sh+e if x>sh-.01 else -e if x<.01 else x) for h in hs for x in h[2:]]});P=[];F=[]
         for a,b in zip(us,us[1:]):
@@ -254,7 +271,7 @@ def quads(p):
                     s=1 if k>1 else -1;t0=BASEW(r,k)+s*.03;lo,hi=sorted((t0,BASEW(r,k)+s*HG(d)));b=len(P);c=[(d['p'],lo),(d['p'],hi),(d['q'],hi),(d['q'],lo)] if k in(0,2) else [(lo,d['p']),(lo,d['q']),(hi,d['q']),(hi,d['p'])];P=np.r_[P,[(x,y,z) for x,z in c]];F=np.r_[F,[[b,b+1,b+2],[b,b+2,b+3]]]
         return P,F
     if len(p)>10 and p[10]:   # a gable or a hip: any shape, no openings
-        o,u,v=map(np.array,p[2:5]);P=np.array([o+u*a+v*b for a,b in p[10]]);F=np.array([[0,i,i+1] for i in range(1,len(P)-1)]);N=np.cross(P[1]-P[0],P[2]-P[0]);return P,(F[:,::-1] if N@np.array(p[7])<0 else F)
+        o,u,v=map(np.array,p[2:5]);q_=np.array(p[10],float);e_=np.roll(q_,-1,0)-q_;c_=e_[:,0]*np.roll(e_[:,1],-1)-e_[:,1]*np.roll(e_[:,0],-1);cc_=c_.min()<-1e-6 and c_.max()>1e-6;q_,F=ringw.fill(q_,[]) if cc_ else (q_,np.array([[0,i,i+1] for i in range(1,len(q_)-1)]));P=np.array([o+u*a+v*b for a,b in q_]);N=np.cross(P[F[0][1]]-P[F[0][0]],P[F[0][2]]-P[F[0][0]]);return P,(F[:,::-1] if N@np.array(p[7])<0 else F)
     r,w,o,u,v,sw,sh,nn,al,hs=p[:10];o,u,v=map(np.array,(o,u,v));e=.03 if w<6 and r not in OUT else 0;fix=lambda a,s:-e if a<.01 else s+e if a>s-.01 else a
     hs=[(fix(a,sw),fix(b,sw),fix(c,sh),fix(d,sh)) for a,b,c,d in hs];us=sorted({-e,sw+e,*[h[0] for h in hs],*[h[1] for h in hs]});vs=sorted({-e,sh+e,*[h[2] for h in hs],*[h[3] for h in hs]});P=[]
     for i in range(len(us)-1):
@@ -311,6 +328,7 @@ S=rs.EmbreeScene();TriangleMesh(S,P[F].astype('f4'));A_=lambda i:np.array([p[i] 
 shape=lambda p:(max(2,int(round(p[6]/TX))),max(2,int(round(p[5]/TX))));SH=np.array([shape(p) for p in PL]);OF=np.concatenate([[0],np.cumsum(SH[:,0]*SH[:,1])]);RAD=None;TRIM=np.tile([1.2,1.15,1.05],(NR,1))
 CRV={i:p[11] for i,p in enumerate(PL) if len(p)>11 and p[11]}
 def norms(p):   # which way each spot of a wall faces: one direction, or one for every spot
+    if p[1]==4 and p[0] in VLT:q=texels(p);return vault.normal(VLT[p[0]],vault.which(VLT[p[0]],q[:,0],q[:,2]))
     if not(len(p)>11 and p[11]):return np.array(p[7],float)
     h,w=shape(p);n=p[11][0].at((np.arange(w)+.5)*p[5]/w)[1]*p[11][1];return np.tile(np.stack([n[:,0],np.zeros(w),n[:,1]],1),(h,1))
 def within(P,r):   # spots of a round room's floor that lie behind its walls: just inside instead
@@ -321,6 +339,10 @@ def within(P,r):   # spots of a round room's floor that lie behind its walls: ju
     if 'hole' in RND[r]:x,z,c=RND[r]['hole'];d=np.hypot(P[:,0]-x,P[:,2]-z);k=np.maximum(1,(c+.03)/np.maximum(d,1e-3));P[:,0]=x+(P[:,0]-x)*k;P[:,2]=z+(P[:,2]-z)*k
     return P
 def texels(p):
+    q=texels0(p)
+    if p[1]<5 and p[0] in VLT:q=np.array(q);t=vault.top(VLT[p[0]],q[:,0],q[:,2]);q[:,1]=t if p[1]==4 else np.minimum(q[:,1],t-.03)
+    return q
+def texels0(p):
     h,w=shape(p);u,v=np.meshgrid((np.arange(w)+.5)*p[5]/w,(np.arange(h)+.5)*p[6]/h)
     if len(p)>11 and p[11]:q=p[11][0].at(u.ravel())[0];return np.stack([q[:,0],p[2][1]-v.ravel(),q[:,1]],1)
     if p[0] in RND and p[1] in(4,5):return within(np.array(p[2])+u.reshape(-1,1)*np.array(p[3])+v.reshape(-1,1)*np.array(p[4]),p[0])
@@ -355,7 +377,7 @@ if __name__=='__main__':
             for it in range(5):
                 np.savez(tmp,r=flat(rad),t=TR);n=max(8,int((64,64,80,110,420 if NR==1 else 300)[it]*QF));E=pool.map(job,[(i,tmp,n,it*7+i) for i in np.argsort(-SH.prod(1))],chunksize=1);E=dict(zip(np.argsort(-SH.prod(1)),E));E=[np.stack([gaussian_filter(E[i][:,:,c],(5. if PL[i][0] not in OUT and Y0[PL[i][0]]<-1.5 else 4. if PL[i][0] not in OUT and all(w_[0]!=PL[i][0] for w_ in Hs['win']) else 1.0) if it==4 else 1.5,mode='nearest') for c in range(3)],2) for i in range(NP)];rad=[(s+e)*np.array(p[8]) for s,e,p in zip(sun,E,PL)]
                 TR=np.array([np.mean([E[i].mean((0,1)) for i,p in enumerate(PL) if p[0]==r and p[1]<4 or p[0]==r and r in OUT and p[1]<20],0)*.8 for r in range(NR)]);print(it,TR.mean(1).round(2),flush=True)
-            np.savez(tmp,r=flat(rad),t=TR);g0=(14,6,12) if NR==1 else (12,6,10);gx,gy,gz=g0;gr=np.stack(np.meshgrid(np.arange(gx),np.arange(gy),np.arange(gz),indexing='ij'),-1).reshape(-1,3);O=np.concatenate([(lambda q:within(q,i) if i in RND else q)(np.array([R[2],Y0[i],R[4]])+(gr+.5)/g0*[R[3]-R[2],HH[i],R[5]-R[4]]) for i,R in enumerate(RMS)]);A=pool.map(job2,[(O,n,tmp,max(20,int(500*QF)),k) for k,n in enumerate([(1,0,0),(-1,0,0),(0,1,0),(0,-1,0),(0,0,1),(0,0,-1)])])
+            np.savez(tmp,r=flat(rad),t=TR);g0=(14,6,12) if NR==1 else (12,6,10);gx,gy,gz=g0;gr=np.stack(np.meshgrid(np.arange(gx),np.arange(gy),np.arange(gz),indexing='ij'),-1).reshape(-1,3);O=np.concatenate([(lambda q:np.c_[q[:,0],np.minimum(q[:,1],vault.top(VLT[i],q[:,0],q[:,2])-.06),q[:,2]] if i in VLT else q)((lambda q:within(q,i) if i in RND else q)(np.array([R[2],Y0[i],R[4]])+(gr+.5)/g0*[R[3]-R[2],HH[i],R[5]-R[4]])) for i,R in enumerate(RMS)]);A=pool.map(job2,[(O,n,tmp,max(20,int(500*QF)),k) for k,n in enumerate([(1,0,0),(-1,0,0),(0,1,0),(0,-1,0),(0,0,1),(0,0,-1)])])
         RAD,TRIM=flat(rad),TR
         def dirs(w,h):u,v=np.meshgrid((np.arange(w)+.5)/w,(np.arange(h)+.5)/h);t=v*pi;p=(u-.5)*2*pi;return np.stack([np.sin(t)*np.sin(p),np.cos(t),-np.sin(t)*np.cos(p)],2).reshape(-1,3),np.sin(t).ravel()
         ds,sa=dirs(128,64);KS=[]
@@ -378,13 +400,14 @@ if __name__=='__main__':
         return P.astype('<f4').tobytes()+N.astype('<f4').tobytes()+F[:,::-1].astype('<u4').tobytes()
     for p,e in zip(PL,E):
         a,f=quads(p);N_=np.tile(np.array(p[7],float),(len(a),1));cv={}
+        if p[1]==4 and p[0] in VLT:cv=dict(vlt=1);n_=np.cross(a[f[:,1]]-a[f[:,0]],a[f[:,2]]-a[f[:,0]]);n_/=np.linalg.norm(n_,axis=1,keepdims=True)+1e-12;N_=np.zeros_like(a);[np.add.at(N_,f[:,k_],n_) for k_ in range(3)];N_/=np.linalg.norm(N_,axis=1,keepdims=True)+1e-12
         if len(p)>12:f_=np.clip((a-np.array(p[2]))@np.array(p[4])/p[6],0,1)[:,None];N_=np.array(p[12][0])*(1-f_)+np.array(p[12][1])*f_;N_/=np.linalg.norm(N_,axis=1,keepdims=True)
         if len(p)>11 and p[11]:N_,l_=ringw.along(a,f,*p[11]);N_[:,1]=l_;cv=dict(crv=[round(v,5) for v in p[11][2]])   # where the height of its normal would be (always nothing) a bent wall carries the length along it
         parts.append(dict(n='plane',r=p[0],w=p[1],m='plane',v=len(a),i=int(f.size),o=p[2],ua=p[3],va=p[4],sz=[p[5],p[6]],lm=[e.shape[1],e.shape[0]],**cv));blob+=mesh(a,N_,f);RT or lm.append(hf(e))
     for (r,w,mt),t in T.items():parts.append(dict(n='trim',r=r,w=w,m='trim',mat=mt,v=len(t['P']),i=int(t['F'].size),**({'lf':t['lf']} if t.get('lf') else {})));blob+=mesh(t['P'],t['N'] if mt!='stain' else np.array(t['C'],float)[:,:3],t['F'])   # colored glass carries its color where its normals would be
     if NR>1:   # tops of the walls, for looking down into the house
         for lv in sorted(set(Y0)):
-            I_=[R for R in INR if (R[8] if len(R)>8 else 0)==lv];
+            I_=[R for R in INR if (R[8] if len(R)>8 else 0)==lv and RMS.index(R) not in VLT];
             if not I_:continue
             r0=RMS.index(I_[0]);yt=max(Y0[RMS.index(R)]+HH[RMS.index(R)] for R in I_)
             X=sorted({v for R in I_ for v in(R[2]-.14,R[2],R[3],R[3]+.14)});Z=sorted({v for R in I_ for v in(R[4]-.14,R[4],R[5],R[5]+.14)});Q=[]
@@ -400,6 +423,16 @@ if __name__=='__main__':
                             c_=[a_[i],a_[i+1],b_[i+1],b_[i]];s_=sum(c_[j][0]*c_[(j+1)%4][1]-c_[(j+1)%4][0]*c_[j][1] for j in range(4))
                             if abs(s_)>1e-7:Q+=[(x,yt,z) for x,z in(c_[::-1] if s_>0 else c_)]
             Q=np.array(Q);k=np.arange(0,len(Q),4)[:,None];f=np.concatenate([k+[0,1,2],k+[0,2,3]]);parts.append(dict(n='cap',r=r0,w=7,m='cap',top=yt,v=len(Q),i=int(f.size)));blob+=mesh(Q,np.tile([0,1.,0],(len(Q),1)),f)
+        for i in VLT:   # and of those under slanting ceilings, following the slant
+            R=RMS[i];Q=[]
+            if i in RND:sd=[(SIDE(i,w,0.).Q[:,1:3],SIDE(i,w,.14).Q[:,1:3]) for w in range(4)]
+            else:
+                e=.14;C_=lambda e_:[(R[2]-e_,R[4]-e_),(R[3]+e_,R[4]-e_),(R[3]+e_,R[5]+e_),(R[2]-e_,R[5]+e_)];a0,b0=C_(0),C_(e);ln=lambda p,q:np.linspace(p,q,12);sd=[(ln(a0[k_],a0[(k_+1)%4]),ln(b0[k_],b0[(k_+1)%4])) for k_ in range(4)]
+            for a_,b_ in sd:
+                for j in range(len(a_)-1):
+                    y_=[float(vault.top(VLT[i],*a_[j+d_])) for d_ in(0,1)];c_=[(*a_[j],y_[0]),(*a_[j+1],y_[1]),(*b_[j+1],y_[1]),(*b_[j],y_[0])];s_=sum(c_[k_][0]*c_[(k_+1)%4][1]-c_[(k_+1)%4][0]*c_[k_][1] for k_ in range(4))
+                    if abs(s_)>1e-7:Q+=[(x,y,z) for x,z,y in(c_[::-1] if s_>0 else c_)]
+            Q=np.array(Q);k=np.arange(0,len(Q),4)[:,None];f=np.concatenate([k+[0,1,2],k+[0,2,3]]);parts.append(dict(n='cap',r=i,w=7,m='cap',top=float(Q[:,1].max()),v=len(Q),i=int(f.size)));blob+=mesh(Q,np.tile([0,1.,0],(len(Q),1)),f)
     if GLASS:   # panes that show the sky when the house is seen from outside
         Q=[];N_=[]
         for q_ in [g for g in GLASS if g[0]=='q']:c=np.array(q_[1],float);n_=np.cross(c[1]-c[0],c[2]-c[0]);Q+=list(c);N_+=[(n_/np.linalg.norm(n_)).tolist()]*4
@@ -408,7 +441,7 @@ if __name__=='__main__':
             if np.cross(c[1]-c[0],c[2]-c[0])@np.array(nn)<0:c=c[::-1]
             Q+=list(c);N_+=[nn]*4
         Q=np.array(Q);k=np.arange(0,len(Q),4)[:,None];f=np.concatenate([k+[0,1,2],k+[0,2,3]]);parts.append(dict(n='pane',r=EXT,w=25,m='pane',v=len(Q),i=int(f.size)));blob+=mesh(Q,np.array(N_,float),f)
-    hdr=json.dumps(dict(name=nm,parts=parts,H=H,rooms=[dict(id=R[0],n=R[1],lo=[R[2],Y0[i],R[4]],hi=[R[3],Y0[i]+HH[i],R[5]],c0=c,yaw=R[7],out=sorted(OUT[i]) if i in OUT else None,**({'sides':[SDW[i,w].Q.round(4).tolist() for w in range(4)],**({'hole':RND[i]['hole']} if 'hole' in RND[i] else {})} if i in RND else {})) for i,(R,c) in enumerate(zip(RMS,C0))],doors=doors,over=OVR,sky=Hs['sky'],bare=Hs.get('bare',[]),win=[[r,w,a,b,s_,t,[q for q in OUT if w<4 and any(o[0]==r and o[1]==w and o[2]==a for k in OUT[q] if k<4 for o in outwin(q,k))]] for r,w,a,b,s_,t,n in Hs['win']],leaf=LV,lw=LW,grid=[gx,gy,gz],atlas=[512*AC,320*((NR+AC-1)//AC)],stairs=STR,ext=VIC,**({k:Hs[k] for k in('lift','ground','gy','lot','path','foot','drive') if k in Hs} if VIC else {}),sun=SUN.tolist(),sunc=SC.tolist(),u0=U0),default=float).encode();hdr+=b' '*(-len(hdr)%4)
+    hdr=json.dumps(dict(name=nm,parts=parts,H=H,rooms=[dict(id=R[0],n=R[1],lo=[R[2],Y0[i],R[4]],hi=[R[3],Y0[i]+HH[i],R[5]],c0=c,yaw=R[7],out=sorted(OUT[i]) if i in OUT else None,**({'vault':[[round(float(c_),5) for c_ in q_] for q_ in VLT[i]]} if i in VLT else {}),**({'sides':[SDW[i,w].Q.round(4).tolist() for w in range(4)],**({'hole':RND[i]['hole']} if 'hole' in RND[i] else {})} if i in RND else {})) for i,(R,c) in enumerate(zip(RMS,C0))],doors=doors,over=OVR,sky=Hs['sky'],bare=Hs.get('bare',[]),win=[[r,w,a,b,s_,t,[q for q in OUT if w<4 and any(o[0]==r and o[1]==w and o[2]==a for k in OUT[q] if k<4 for o in outwin(q,k))]] for r,w,a,b,s_,t,n in Hs['win']],leaf=LV,lw=LW,grid=[gx,gy,gz],atlas=[512*AC,320*((NR+AC-1)//AC)],stairs=STR,ext=VIC,**({k:Hs[k] for k in('lift','ground','gy','lot','path','foot','drive') if k in Hs} if VIC else {}),sun=SUN.tolist(),sunc=SC.tolist(),u0=U0),default=float).encode();hdr+=b' '*(-len(hdr)%4)
     raw=struct.pack('<I',len(hdr))+hdr+blob+(tail if RT else b''.join(lm)+hf(G.transpose(4,3,2,0,1,5))+hf(atlas));open(f'site/{nm}.bin','wb').write(zlib.compress(raw,9));print(len(raw)>>10,'K',len(zlib.compress(raw,9))>>10,'K packed')
     if RT:sys.exit()
     from PIL import Image

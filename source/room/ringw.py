@@ -131,4 +131,6 @@ class Tower:   # the outside of round rooms, for a house's planes()
             s.PL.append((s.r,22,tuple(o),tuple(u),tuple(dn/d),L,d,tuple(nn),(.3,.3,.3),[],[(0,d),(L,d),(L/2,0)]))
 
 def along(P,F,sd,sg,rn=None):   # for the corners of a bent wall (four to a piece, two triangles each): the way they face and how far along the wall they lie
-    m=np.concatenate([np.repeat(sd.near(P[F[i:i+2]].reshape(-1,3).mean(0)[None][:,[0,2]]),4) for i in range(0,len(F),2)]);l=sd.near(P[:,[0,2]]);n=sd.at(l+np.sign(m-l)*2e-4)[1]*sg;return np.stack([n[:,0],0*l,n[:,1]],1),l
+    if len(F)*2==len(P):m=np.concatenate([np.repeat(sd.near(P[F[i:i+2]].reshape(-1,3).mean(0)[None][:,[0,2]]),4) for i in range(0,len(F),2)])
+    else:m=np.zeros(len(P));k=sd.near(P[F].mean(1)[:,[0,2]]);[m.__setitem__(F[:,j],k) for j in range(3)]   # cut to a slanting ceiling: any number of corners
+    l=sd.near(P[:,[0,2]]);n=sd.at(l+np.sign(m-l)*2e-4)[1]*sg;return np.stack([n[:,0],0*l,n[:,1]],1),l
