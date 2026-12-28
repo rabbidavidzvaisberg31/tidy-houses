@@ -15,6 +15,10 @@ final class SceneDelegate: UIResponder, UIWindowSceneDelegate {
     var window: UIWindow?
     func scene(_ scene: UIScene, willConnectTo session: UISceneSession, options: UIScene.ConnectionOptions) {
         guard let s = scene as? UIWindowScene else { return }
+        #if targetEnvironment(macCatalyst)
+        s.title = "!HOME!"
+        s.sizeRestrictions?.minimumSize = CGSize(width: 900, height: 600)
+        #endif
         let w = UIWindow(windowScene: s)
         w.rootViewController = GameViewController()
         w.makeKeyAndVisible()
