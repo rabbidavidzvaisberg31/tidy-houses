@@ -24,6 +24,9 @@ PLAN=dict(H=2.75,tx=.09,u0=.73,hdri='lakeside',style='lhouse',ground=1,gy=GY,lot
   (7,8,-.17,.67,2.05),(8,9,.30,1.15,2.05),(8,10,-2.70,-1.85,2.05),(8,11,-4.65,-3.80,2.05),(8,12,.30,1.15,2.05),(8,13,-4.10,-3.25,2.05),(9,10,-2.70,-1.85,2.05),(16,18,5.03,5.87,2.12)],
  out={17:(5,),18:(5,),19:(5,)},bare=[],sky=[],stairs=[_st(0,7),_st(7,14),_st(14,15),spiral.plan(15,16,CX-.764,CT-.764,.62,145,frame='black',mt='oak',hr='brass')],
  round={0:dict(flat=.55),7:dict(flat=.55),14:dict(flat=.55),15:dict(flat=.55),16:dict(flat=.55,cas=.05),18:dict(flat=.5,hole=(CX,CT,RL),dw=2)})
+# the basement
+import base as Bs
+Bs.cellar(PLAN,[('base','Stores cellar',1.2,7.6,-1.9,2.4,Bs.ST,-.4,'plain'),('mech','Boiler room',-4.0,1.08,-1.9,2.4,Bs.CO,.6,'plain')],[(0,1,.6,1.5,2.05)],{k:v for k,v in PLAN['stairs'][0].items()}|dict(b=0,n=15),('mech','stor','Pantry'),y=-3.10)
 X0,X1,ZB,ZF=-6.34,3.26,-4.54,4.04;EV=5.62;SL=.62;OV=.40;TT=11.28;LT=13.98;CZ=(ZB+ZF)/2;RY=EV+(ZF-ZB)/2*SL;XE=X1+OV;DZ=float(np.sqrt(RO**2-(CX-XE)**2))   # the roof stops where it meets the tower: DZ either side of the tower's middle
 PZ=5.98;PY0,PY1=3.30,2.74   # the porch roof: outer edge, height at the house, height at the edge
 def planes(PL,wins,doors,tw):

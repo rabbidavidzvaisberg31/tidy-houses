@@ -23,7 +23,7 @@ func _make():
 	drops = MeshInstance3D.new(); drops.mesh = me; drops.material_override = mt; drops.extra_cull_margin = 9999; drops.layers = 1; add_child(drops); near = null
 func _boxes(id):
 	var A = PackedVector4Array(); var B = PackedVector2Array()
-	for q in COV.C.get(id, []): A.append(Vector4(q[0], q[1], q[2], q[3])); B.append(Vector2(q[4], q[5]))
+	for q in COV.C.get(str(id).get_slice("~", 0), []): A.append(Vector4(q[0], q[1], q[2], q[3])); B.append(Vector2(q[4], q[5]))
 	mt.set_shader_parameter("bn", A.size()); A.resize(24); B.resize(24); mt.set_shader_parameter("bx", A); mt.set_shader_parameter("by", B)
 func follow(p: Vector3, seen: bool) -> bool:   # once a frame; says whether something is falling in sight
 	if not drops: return false
@@ -37,7 +37,7 @@ func follow(p: Vector3, seen: bool) -> bool:   # once a frame; says whether some
 	elif near == null: near = M.HN; _boxes(near); mt.set_shader_parameter("gy", float(M.R.get("gy", -0.45)))
 	return true
 static func dry(id, p: Vector3) -> bool:   # is this spot, in the house's own frame, under a roof
-	for q in COV.C.get(id, []): if p.x > q[0] and p.x < q[2] and p.z > q[1] and p.z < q[3] and p.y > q[4] - 0.2 and p.y < q[5]: return true
+	for q in COV.C.get(str(id).get_slice("~", 0), []): if p.x > q[0] and p.x < q[2] and p.z > q[1] and p.z < q[3] and p.y > q[4] - 0.2 and p.y < q[5]: return true
 	return false
 func covers(m):   # for the house's own porches and decks
 	var A = PackedVector4Array(); var B = PackedFloat32Array()

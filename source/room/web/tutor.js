@@ -22,8 +22,8 @@ gear:['Settings','The gear in the corner is always there. Picture quality, sound
 walk:['Walk','Tap Walk, then push the round pad. Drag anywhere else to look. Doors open as you reach them.'],
 street:['The street','The plan also has a button to the street. The arrows go from house to house.'],
 yard:['Decorate outside','Tap Decorate outside. Trees, pools, cars and lights can go on the lawn, the driveway and the roof.'],
-cart:['The golf cart','When you are walking outside, tap Golf cart and drive with the round pad.'],
-shop:['More houses','The showroom is at the end of the street. Walk through any house, then choose a lot for it.']};
+cart:['Drive','When you are walking outside, tap Golf cart and drive with the round pad. Step up to any car, truck or motorcycle to drive that instead.'],
+shop:['More houses','The showroom is down the main road; its name is always on the map. Walk through any house, then choose a lot for it.']};
 const T={short:['look','rooms','add','move','tools','undo','paint','walk','street'],full:['look','rooms','cats','search','filter','add','move','tools','tip','size','open','lock','undo','paint','light','pile','more','gear','walk','street','yard','cart','shop']};
 const HAND='<g class="hd"><path d="M-1.500 1.500c-2-.6-3.800 1.500-2.600 3.200L1.800 14l-3.400-1.300c-2.400-.8-4 2-2 3.500l7.800 6.100c1.700 1.300 3.700 1.900 5.700 1.700l2.800-.2c3.300-.3 6-2.800 6.500-6l.8-5.500c.3-2.100-2.600-3.200-3.800-1.500.1-2.200-3-3.100-4.200-1.200-.2-2-3.200-2.600-4.200-.7L2.500 2.600C1.600 1.200-.2 1-1.500 1.500z" fill="#ffd23f" stroke="#1d1b18" stroke-width="1.300" stroke-linejoin="round" transform="translate(1.500 -1)"/></g>';
 let P=null,L=[],i=0,kind='',J=null,done=null;const $=s=>P.querySelector(s);

@@ -9,7 +9,7 @@ A,B_=-8.2,7.7;ZA,ZC=-4.2,4.0;ZD,ZE=-4.6,4.5;S0,S1=.06,1.96
 PLAN=dict(H=H1,tx=.08,u0=.73,hdri='je_gray_park',style='splt',rail='black',ground=1,gy=GY,lot=[0,0,10.6,9.4],path=[-1.5,0,8.4],foot=[0,0,9.0,6.6],rooms=[
  R('living','Living room',A,-.06,-1.16,ZC,OAK,.5),R('kitchen','Kitchen',-4.0,-.06,ZA,-1.28,TIL,0),R('dining','Dining room',A,-4.12,ZA,-1.28,OAK,.3),
  R('stairs','Stairs',S0,S1,-1.1,1.1,OAK,-pi/2,L_,U+HU-L_),
- R('lower','Lower hall',S1+.12,3.88,-1.1,1.1,TIL,0,L_,HL),R('rec','Family room',S0,B_,ZD,-1.22,TIL,.4,L_,HL),R('mech','Furnace and laundry room',S0,3.88,1.22,ZE,CON,.3,L_,HL),R('garage','Garage',4.0,B_,-1.1,ZE,CON,pi,L_,HL),
+ R('lower','Lower hall',S1+.12,3.88,-1.1,1.1,TIL,0,L_,HL),R('rec','Family room',S0,B_,ZD,-1.22,TIL,.4,L_,HL),R('mech','Laundry room',S0,3.88,1.22,ZE,CON,.3,L_,HL),R('garage','Garage',4.0,B_,-1.1,ZE,CON,pi,L_,HL),
  R('landing','Upstairs hall',S1+.12,5.0,-1.1,1.1,OAK,pi/2,U,HU),R('main','Main bedroom',S0,4.06,1.22,ZE,OAK,.4,U,HU),R('two','Second bedroom',4.18,B_,1.22,ZE,OAK,-.4,U,HU),R('three','Third bedroom',3.9,B_,ZD,-1.22,OAK,pi-.4,U,HU),R('bath','Pink bathroom',S0,3.78,ZD,-1.22,TIL,pi+.4,U,HU),R('closet','Walk-in closet',5.12,B_,-1.1,1.1,OAK,-pi/2,U,HU),
  R('stoop','Front step',-3.0,-.2,ZC+.14,5.5,CON,.1,G,2.4),R('patio','Patio',.4,7.4,-8.2,ZD-.14,DRC,pi-.3,L_,2.3),R('apron','Driveway',4.1,7.6,ZE+.14,6.1,DRC,.1,L_,2.3)],
  win=[(0,2,-7.5,-3.9,.45,2.25,3),(0,1,.6,2.6,.95,2.25,2),(1,0,-2.9,-1.3,1.12,2.1,2),(2,0,-7.2,-5.1,.85,2.2,2),(2,1,-3.4,-2.0,.95,2.2,1),
@@ -19,6 +19,10 @@ PLAN=dict(H=H1,tx=.08,u0=.73,hdri='je_gray_park',style='splt',rail='black',groun
   (8,9,3.0,3.8,2.05),(8,10,4.22,4.95,2.05),(8,11,4.1,4.9,2.05),(8,12,2.3,3.05,2.05),(8,13,-.4,.4,2.05),(0,14,-1.95,-1.0,2.12),(5,15,2.2,4.0,2.05),(7,16,4.35,7.35,2.1)],
  over=[(0,3,-1.04,1.04,G,2.28,1),(3,8,-1.04,-.05,U,U+2.05,1)],out={14:(5,),15:(5,),16:(5,)},bare=[],sky=[],
  stairs=[dict(a=3,b=8,x0=S0,x1=S1,z0=-1.09,z1=-.02,ax=0,s=1,n=7,ys=[G,U],frame='black',mt='oak'),dict(a=3,b=0,x0=S0,x1=1.32,z0=.02,z1=1.09,ax=0,s=-1,n=5,ys=[L_,G],frame='black',mt='oak')])
+# an unfinished basement under the living room, the dining room and the kitchen: bare concrete, open joists
+BY,BH=-2.78,2.50
+PLAN['rooms'].append(R('base','Unfinished basement',A,-.06,ZA,ZC,CON,-.6,BY,BH))
+PLAN['stairs'].append(dict(a=17,b=0,x0=-4.60,x1=-1.50,z0=-1.16,z1=-.20,ax=0,s=1,n=12,well=[-4.18,-1.50,-1.16,-.20],rail=1,frame='pine',tread='pine'))
 XA,XB=A-.14,B_+.14;ZF1,ZB1=ZC+.14,ZA-.14;ZF2,ZB2=ZE+.14,ZD-.14;EV1,EV2=H1+.14,U+HU+.14;SG1,SG2=.20,.26;OV=.55;YM=U-.13
 def planes(PL,wins,doors):
     s=Shell(PL,wins,doors,EXT);W=s.wall;b=-.06
@@ -79,8 +83,18 @@ def outside(g,wins,doors,glass):
     t.lathe([(0,0),(.04,0),(.04,EV2-GY),(0,EV2-GY)],(XB+.055,GY,ZF2-.25),8,'white');t.lathe([(0,0),(.04,0),(.04,EV1-GY),(0,EV1-GY)],(XA-.055,GY,ZF1-.25),8,'white')
 b0=-.06
 def inside(put,g,RMS,OUT,Y0,HH,cuts):
+    m=g((17,4),'pine');wx0,wx1,wz0,wz1=PLAN['stairs'][-1]['well'];top=BY+BH   # the joists of the floor above, the beam they rest on and its posts
+    for x in np.arange(A+.20,-.10,.406):
+        for a,b in([(ZA,ZC)] if not wx0-.03<x<wx1+.03 else [(ZA,wz0-.05),(wz1+.05,ZC)]):vic.bx(m,'pine',.04,.20,b-a,(x,top-.10,(a+b)/2),r=.002,seg=.5)
+    for x in(wx0-.04,wx1+.04):vic.bx(m,'pine',.08,.20,wz1-wz0+.18,(x,top-.10,(wz0+wz1)/2),r=.002,seg=.5)
+    for z in(wz0-.03,wz1+.03):vic.bx(m,'pine',wx1-wx0,.20,.04,((wx0+wx1)/2,top-.10,z),r=.002,seg=.5)
+    k=g((17,4),'steel');zb=1.35
+    for y,w,h in((-.206,.12,.012),(-.394,.12,.012),(-.30,.010,.19)):vic.bx(k,'steel',-.06-A-.02,h,w,((A-.06)/2,top+y,zb),r=.002,seg=.5)
+    for x in(-6.2,-4.1,-2.0):
+        P,F,U_=K.lathe([(.045,.012),(.045,BH-.405)],20);k.add('steel',P+np.array([x,BY,zb]),F,U_)
+        for y in(BY+.006,top-.404):vic.bx(k,'steel',.20,.012,.20,(x,y,zb),r=.002,seg=.5)
     for r,q in enumerate(RMS):
-        if r in OUT or q[0] in('garage','stairs','mech'):continue
+        if r in OUT or q[0] in('garage','stairs','mech','base'):continue
         x0,x1,z0,z1=q[2:6]
         for w in range(4):
             al=w in(0,2);x,hi=(x0,x1) if al else (z0,z1)

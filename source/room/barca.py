@@ -19,6 +19,9 @@ PLAN=dict(H=HA,tx=.10,u0=.73,hdri='lakeside',style='barca',rail='black',ground=1
  doors=[(0,1,2.9,4.2,2.3),(0,4,2.9,4.2,2.3),(0,5,-4.6,-3.6,2.15),(1,2,-7.0,-6.0,2.15),(1,3,-3.8,-2.9,2.15),(6,7,2.9,4.2,2.3),(6,8,-4.5,-3.2,2.3),(7,8,-6.2,-4.4,2.4),(6,9,2.9,3.9,2.15),(6,12,-4.6,-3.6,2.15),(9,10,2.5,3.4,2.15),(9,11,6.0,6.9,2.15),(13,14,2.9,4.2,2.3),(13,15,2.9,3.9,2.15),(15,16,2.6,3.5,2.1),(15,17,6.0,6.9,2.1),(0,19,-.85,.85,2.35),(7,20,-4.35,-2.65,2.70),(9,21,2.65,4.35,2.70),(14,22,-4.35,-2.65,2.45),(15,23,2.65,4.35,2.45)],
  out={18:(5,),19:(0,5),20:(0,5),21:(0,5),22:(0,5),23:(0,5)},bare=[],sky=[],stairs=[dict(a=0,b=6,x0=.65,x1=1.75,z0=-2.4,z1=2.4,ax=1,s=-1,n=20,well=[.65,1.75,-2.4,2.0],rail=1,frame='black'),
   dict(a=6,b=13,x0=-1.75,x1=-.65,z0=-2.4,z1=2.4,ax=1,s=-1,n=20,well=[-1.75,-.65,-2.4,2.0],rail=1,sides=1,frame='black'),dict(a=13,b=18,x0=.65,x1=1.75,z0=-2.4,z1=2.0,ax=1,s=-1,n=17,well=[.65,1.75,-2.4,1.6],rail=1,frame='black')])
+# the basement
+import base as Bs
+Bs.cellar(PLAN,[('base','Storage cellar',-1.75,7.0,-5.76,2.6,Bs.CO,-.4,'plain'),('mech','Boiler room',-8.0,-1.87,-5.76,-1.32,Bs.CO,.5,'plain')],[(0,1,-4.6,-3.7,2.05)],Bs.below(0,.65,1.75,-2.4,rail=1,under=1,frame='black'),('mech','stor','Laundry and bicycles'))
 X0,X1,Z0,Z1=-8.8,8.8,-5.9,5.9;O=.50;RC=.50;FX,FZ=X1-RC,Z1-RC   # the stone stands O out from the wall behind it, more or less; round corners
 SEG=[2*FX,pi/2*(RC+O),2*FZ,pi/2*(RC+O)]*2;CUM=np.r_[0,np.cumsum(SEG)];LL=CUM[-1]
 YF=[-.06,U-.06,V-.06,RY-.02]   # the ledges at each floor

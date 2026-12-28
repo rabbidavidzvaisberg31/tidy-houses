@@ -94,7 +94,7 @@ async function start(u){if(on)return;r=X.here();const R=X.RMS()[r];if(!R)return;
  on=true;let d;for(let i=0;;i++){d=await new Promise(z=>{wallsBack=z;X.send('plan',{walls:r});setTimeout(()=>z(null),5000)});wallsBack=null;if(!d){on=false;return}if(!d.need||i>60)break;if(i===2)X.hint('One moment, the furniture is still coming in.');await new Promise(z=>setTimeout(z,350))}
  S0=X.cur();S=d.st;S.i=cp(S.i);I0=S.i;
  Rm=Planner.room(d,null,null,{stairs:X.STS()});Out=new Map(S.i.map(q=>[q[0],q]));uid=S.i.reduce((a,q)=>Math.max(a,q[0]),0)+1000;Dpool=[];hist=[];fut=[];sel=0;one=false;last='';told='';swept=clear=false;L=[];li=0;
- lk=LK[X.HN]??0;kind=guess(R.n);if(kind==='Workshop')lk=15;St=look(lk);const mine=S.i.filter(q=>isC(q[1])&&X.nearR(q[3])===r);ctx=new Map(S.i.filter(q=>!mine.includes(q)).map(q=>[q[0],q]));
+ lk=LK[X.HN.split('~')[0]]??0;kind=guess(R.n);if(kind==='Workshop')lk=15;St=look(lk);const mine=S.i.filter(q=>isC(q[1])&&X.nearR(q[3])===r);ctx=new Map(S.i.filter(q=>!mine.includes(q)).map(q=>[q[0],q]));
  parse(mine);keepers();facing=[0,1,2,3].filter(w=>Rm.F[w].ok).sort((a,b)=>Rm.F[b].L-Rm.F[a].L)[0]??0;
  document.body.classList.add('plan');$('bl').hidden=false;t0=0;fold(false);X.quiet();X.send('desel',{});X.send('plan',{on:1,r});fitView();
  const dr=X.store.get('house.draft.'+X.HN,null);if(dr&&!dr.x&&dr.r===r&&dr.b===sum(S0)){back(dr.s);tab=P.length?'Pieces':'Ideas';note('Here is the plan you were working on.');await show()}
@@ -200,7 +200,7 @@ const cyc=(k,l,n,m)=>`<div class="bly" role="group" aria-label="${l}"><button da
 const done=()=>{sel=0;one=false;tab='Pieces';X.send('select',{u:0});marks();draw()};
 function click(e){const b=e.target.closest('button');if(!b||!b.dataset.a)return;X.S.play('tick');act({...b.dataset})}
 async function act(d){const p=P.find(p=>p.u===sel),v=+d.v,cabs=()=>one&&p?[p]:P.filter(p=>CABS.includes(p.b)||p.b==='cb_d'||p.b==='cb_p');
- if(d.a==='kind'){kind=d.v;li=0;if(kind==='Workshop'&&lk!==15){lk=15;St=look(15)}else if(kind!=='Workshop'&&lk===15){lk=LK[X.HN]??0;St=look(lk)}clear=false;await idea(0,true);return view(mainWall())}
+ if(d.a==='kind'){kind=d.v;li=0;if(kind==='Workshop'&&lk!==15){lk=15;St=look(15)}else if(kind!=='Workshop'&&lk===15){lk=LK[X.HN.split('~')[0]]??0;St=look(lk)}clear=false;await idea(0,true);return view(mainWall())}
  if(d.a==='lay'){if(!L.length)get();const n=L.length;await idea(n&&!hist.length&&!P.length?0:v);return}
  if(d.a==='look')return newLook(v);
  if(d.a==='mix'){lk=Math.floor(Math.random()*(LOOKS.length-1));St=look(lk);get();if(L.length)li=Math.floor(Math.random()*L.length);await idea(0);return view(mainWall())}

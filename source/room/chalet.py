@@ -16,6 +16,9 @@ PLAN=dict(H=H1,tx=.08,u0=.73,hdri='je_gray_park',style='chalet',rail='pine',grou
  doors=[(0,1,1.7,2.55,2.05),(1,2,-4.6,-3.5,2.1),(0,2,-4.35,-3.5,2.05),(0,3,3.1,3.95,2.05),(0,4,.4,1.2,2.05),(0,5,-4.4,-3.55,2.05),(0,14,-.25,.65,2.08),(2,16,-5.05,-4.1,2.05),
   (6,7,3.0,3.8,2.05),(7,8,-4.9,-4.1,2.05),(6,9,-.7,.1,2.05),(6,10,-4.3,-3.5,2.05),(6,11,3.0,3.8,2.05),(11,12,2.95,3.75,2.05),(6,13,-4.3,-3.5,2.05),(6,15,-.25,.65,2.08),(7,15,-3.5,-2.65,2.05),(11,15,2.85,3.7,2.05)],
  out={14:(5,),15:(5,),16:(5,)},bare=[],sky=[],stairs=[dict(a=0,b=6,x0=.32,x1=HR,z0=-2.9,z1=1.0,ax=1,s=-1,n=15,well=[.32,HR,-2.9,.65],rail=1)])
+# the basement
+import base as Bs
+Bs.cellar(PLAN,[('base','Stone cellar',-5.4,1.3,-4.6,1.6,Bs.ST,.5,'plain'),('mech','Furnace room',1.42,5.4,-4.6,-.42,Bs.CO,-.5,'plain')],[(0,1,-4.4,-3.55,2.05)],Bs.below(0,.32,1.3,-2.9,rail=1,under=1),('mech','stor','Laundry and pantry'))
 X=5.54;ZB,ZF=-4.74,4.74;EV=U+H2+.10;SL=.36;OV=1.15;OF=1.75;RY=EV+X*SL;TY=U-.16   # where the stone stops and the timber begins
 def planes(PL,wins,doors):
     s=Shell(PL,wins,doors,EXT);W=s.wall

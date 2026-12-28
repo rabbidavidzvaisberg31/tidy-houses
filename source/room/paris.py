@@ -20,6 +20,9 @@ PLAN=dict(H=H0,tx=.09,u0=.73,hdri='lakeside',style='paris',midrail=False,ground=
  doors=[(0,1,-1.2,.40,2.55),(0,2,2.2,3.1,2.1),(0,4,2.2,3.1,2.1),(1,3,-4.3,-3.45,2.1),(4,5,3.2,4.1,2.1),(1,19,-1.45,-.55,2.3),(0,17,-.80,.80,2.75),
   (6,7,-1.3,-.2,2.35),(6,10,-1.5,-.6,2.15),(7,8,1.9,3.5,2.45),(8,9,3.2,4.1,2.15),(10,11,-3.0,-2.15,2.1),(7,18,-.55,.55,2.60),(12,13,-1.35,-.45,2.05),(12,15,-3.0,-2.15,2.05),(13,14,1.2,2.05,2.05),(14,16,3.2,4.05,2.05)],
  out={17:(5,),18:(5,),19:(5,)},bare=[],sky=[],stairs=[dict(a=1,b=6,x0=.70,x1=1.70,z0=-5.2,z1=-.9,ax=1,s=-1,n=20,well=[.70,1.70,-5.2,-1.3],main=1,flip=1,iron=1,cap=3.26),dict(a=6,b=12,x0=.70,x1=1.70,z0=-5.2,z1=-.9,ax=1,s=-1,n=19,well=[.70,1.70,-5.2,-1.3],main=1,flip=1,iron=1,cap=3.06)])
+# the basement
+import base as Bs
+Bs.cellar(PLAN,[('base','Wine cellar',-1.7,5.4,-6.2,1.2,Bs.ST,-.4,'plain'),('mech','Boiler room',-5.4,-1.82,-6.2,-1.4,Bs.CO,.6,'plain')],[(0,1,-3.0,-2.1,2.05)],Bs.below(1,.7,1.7,-5.2,frame='black'),('mech','stor','Bicycle room'))
 X=5.54;ZF=5.54;ZB=-6.34;EV=7.16;BR=9.98;RG=11.0;OV=.50;TP=.16;ZR=(ZF+ZB)/2;NS=2
 def dorm(wins):return {w:[(a-.20,b+.20,hi+.20) for ww,a,b,lo,hi,at in wins if ww==w and lo>V+.1] for w in(0,2)}
 def planes(PL,wins,doors):

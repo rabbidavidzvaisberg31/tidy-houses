@@ -19,6 +19,9 @@ PLAN=dict(H=H1,tx=.085,u0=.73,hdri='je_gray_park',style='jer',rail='black',midra
  doors=[(0,1,4.85,5.75,2.2),(0,2,4.85,5.75,2.2),(0,15,-.80,.80,2.6),(0,18,-.62,.62,2.45),(1,3,-5.1,-4.2,2.15),(2,5,3.4,4.2,2.1),(3,15,1.45,2.35,2.35),(3,6,-5.1,-4.2,2.15),(4,15,-2.5,-1.7,2.15),(6,7,-5.7,-4.8,2.15),(6,15,-1.15,.25,2.6),
   (8,9,-3.6,-2.7,2.15),(8,11,.64,1.44,2.1),(8,12,2.7,3.6,2.15),(8,13,-5.7,-4.8,2.15),(8,16,4.75,5.75,2.35),(8,17,-1.55,-.55,2.35),(9,10,-5.55,-4.75,2.1),(13,14,-5.1,-4.2,2.15),(14,16,4.85,5.75,2.3)],
  way=[(17,16,-2.6,-1.5,2.2)],out={15:(5,),16:(5,),17:(5,),18:(5,)},bare=[],sky=[],stairs=[dict(a=15,b=17,x0=SX0,x1=SX1,z0=GAL,z1=SZ1,ax=1,s=-1,n=NT,well=[SX0,SX1,GAL,SZ1],own=1,lo=2,mt='black')])
+# the basement
+import base as Bs
+Bs.cellar(PLAN,[('base','Cool cellar',1.5,6.3,-2.7,4.7,Bs.ST,-.4,'plain'),('mech','Boiler room',-4.6,1.38,-2.7,2.0,Bs.CO,.6,'plain')],[(0,1,-1.6,-.7,2.05)],dict(b=5,x0=5.30,x1=6.30,z0=.35,z1=3.65,ax=1,s=-1,n=12,well=[5.30,6.30,.35,3.25],rail=1,frame='black',tread='oak'),('mech','stor','Pantry'))
 BAYS=dict(kitchen=(1,1),study=(1,1),salon=(2,1),dining=(1,2),hall=(6,1),closet=(1,2),three=(1,2),upper=(3,1))   # how many vaults cover a room, across and deep
 X=6.44;ZB,ZF=-7.74,7.14;XU=3.04;RY=U+H2+.30;RT=RY+.50;PT=U+1.02
 def planes(PL,wins,doors):

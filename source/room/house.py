@@ -1,6 +1,6 @@
 """Builds a house shell from a plan and bakes its daylight: lightmaps, light grids, reflections -> site/<out>.bin
 python3 house.py room|beach|vic [--fast]"""
-import numpy as np,json,struct,zlib,sys,make as K,ringw,spiral,vic,craft,villa,ranch,tiny,lodge,school,factory,barca,deco,greek,glas,pomo,shot,prair,kyoto,vien,brown,riad,cargo,tudor,treeh,seven,castle,paris,lhouse,sailb,jer,grdn,prk,splt,yach,van,camper,tent,hbot,bunkr,sovi,mobil,eigh,bauh,swah,palaf,finca,spanish,chalet; from math import pi; from embreex import rtcore_scene as rs; from embreex.mesh_construction import TriangleMesh; import cv2; from scipy.ndimage import gaussian_filter,zoom; from multiprocessing import Pool
+import numpy as np,json,struct,zlib,sys,make as K,base,ringw,spiral,vic,craft,villa,ranch,tiny,lodge,school,factory,barca,deco,greek,glas,pomo,shot,prair,kyoto,vien,brown,riad,cargo,tudor,treeh,seven,castle,paris,lhouse,sailb,jer,grdn,prk,splt,yach,van,camper,tent,hbot,bunkr,sovi,mobil,eigh,bauh,swah,palaf,finca,spanish,chalet; from math import pi; from embreex import rtcore_scene as rs; from embreex.mesh_construction import TriangleMesh; import cv2; from scipy.ndimage import gaussian_filter,zoom; from multiprocessing import Pool
 QF=.12 if '--fast' in sys.argv else 1; NM=['back','left','front','right','ceil','floor']; NN=[(0,0,1),(1,0,0),(0,0,-1),(-1,0,0),(0,-1,0),(0,1,0)]
 WHT=(.76,.74,.70);OAK=(.42,.31,.21);TIL=(.72,.71,.69)
 # rooms: id, name, x0,x1,z0,z1, floor colour, first view direction. windows: room, wall, from, to, sill, top, panes. doors: room, room, from, to, height. sky: room, x0,x1,z0,z1
@@ -134,7 +134,7 @@ def trims():
                 put(r,w,W+.26,.12,.03,c,y1+.06,.014)
                 if y0>.1:put(r,w,W+.26,.05,.07,c,y0-.025,.035)
     if VIC:
-        ST.outside(lambda r,mt:g_(r if isinstance(r,tuple) else (r,27 if r==EXT else 5),mt),XW,XD,GLASS);[slab(g_((EXT,27),'ext'),p) for p in PL if p[1]==22 and p[5]>.05];ST.inside(put,g_,RMS,OUT,Y0,HH,cuts)
+        ST.outside(lambda r,mt:g_(r if isinstance(r,tuple) else (r,27 if r==EXT else 5),mt),XW,XD,GLASS);[slab(g_((EXT,27),'ext'),p) for p in PL if p[1]==22 and p[5]>.05];ST.inside(put,g_,RMS,{**OUT,**base.quiet(Hs)},Y0,HH,cuts);base.draw(Hs,g_,Y0,HH)
         for x0,x1,za,zb,yb,mt,*sd in STEPR.get(nm,()):   # a rail on both sides of every flight outside that climbs more than half a metre: from, to, top edge, foot, how far down
             m=g_((EXT,27),mt);e=np.sign(zb-za);za+=e*.06;zb-=e*.10;L=abs(zb-za);n=max(1,round(L/.125))
             for x in[x0+.05,x1-.05] if not sd else [(x0+.05,x1-.05)[k] for k in sd[0]]:
@@ -150,7 +150,10 @@ def trims():
             if q.get('own'):continue   # drawn by the house itself
             if 'cx' in q:
                 up=[t for t in STR if t is not q and t['a']==q['b'] and 'cx' in t and abs(t['cx']-q['cx'])<.05];spiral.draw(lambda r,mt:g_(r,mt),dict(q,top=Y0[up[0]['b']] if up else Y0[q['b']]+HH[q['b']],low=not any(t['b']==q['a'] and 'cx' in t and abs(t['cx']-q['cx'])<.05 for t in STR)),Y0[q['a']],Y0[q['b']],Y0[q['a']]+HH[q['a']],bool(up));continue
-            if q['ax']==0:vic.stairx(g_,q,*q['ys']);continue
+            if q['ax']==0:
+                if 'well' in q:vic.stairx(g_,q,Y0[q['a']],Y0[q['b']],RMS[q['a']][1:6],RMS[q['b']][1:6]);vic.shaft(g_,q,Y0[q['a']]+HH[q['a']],Y0[q['b']],0)
+                else:vic.stairx(g_,q,*q['ys'])
+                continue
             vic.stair(g_,dict(q,ra=RMS[q['a']][1:6],Ha=HH[q['a']],cov=any(t is not q and t['a']==q['b'] and (t.get('main') or t.get('sq')) and t['x0']<q['x1'] and t['x1']>q['x0'] and t['z0']<q['z1'] and t['z1']>q['z0'] for t in STR),over=any(t is not q and t['b']==q['a'] and t['well'][0]<q['x1'] and t['well'][1]>q['x0'] and t['well'][2]<q['z1'] and t['well'][3]>q['z0'] for t in STR)),Y0[q['a']],Y0[q['b']],RMS[q['b']][1:6]);vic.shaft(g_,q,Y0[q['a']]+HH[q['a']],Y0[q['b']],0)
     elif OUT:outside(G)
     for r,R in enumerate(RMS):

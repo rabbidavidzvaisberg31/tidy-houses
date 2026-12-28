@@ -1,30 +1,42 @@
 extends Node3D
-# the golf cart: stands where it was left; get in and it drives like walking, only faster
+# driving: the golf cart, which stands where it was left, and every car, truck and motorcycle in the street or a yard
 var S; var M; var on = false; var v = 0.0; var st = 0.0; var a = 0.0; var y = 0.0; var tip = 0.0; var wh: Node3D; var near = false; var stuck = 0.0; var hum = -1.0
-const EYE = Vector3(0.27, 1.53, -0.24); const DZ = 0.0855; const FAST = 9.5; const BACK = 3.0; const BASE = 1.78
+const WH = preload("res://wheels.gd").W
+var nd: Node3D = self; var car = {}   # what is being driven: the cart itself, or something else with wheels {n, id, key or u}
+var fast = 9.5; var base = 1.78; var ax = -0.86; var R = PackedVector2Array(); var cuts = {}; var parts = []; var spin = 0.0; var roll = 0.0; var tk = 0.0; var nearby = -1.0; var cand = null; var look_ = 0.0; var grip = {}
+const EYE = Vector3(0.27, 1.53, -0.24); const DZ = 0.0855; const BACK = 3.0
 func start(s, d):
 	S = s; M = s.M; var b = Node3D.new(); add_child(b); ms.append_array(S._piece(b, "gc_body", d.get("c"), {}, true))
 	wh = Node3D.new(); var h = Node3D.new(); h.position = Vector3(0.27, 0.97, 0.32 + DZ); h.rotation.x = 0.62; add_child(h); h.add_child(wh)
 	var w = Node3D.new(); w.position = Vector3(0, -0.179, 0.102); wh.add_child(w); ms.append_array(S._piece(w, "gc_whl", null, {}, false)); if w.get_child_count() > 1: w.get_child(1).queue_free()   # no shadow of its own
-	keep(); put(Vector3(d.at[0], 0, d.at[1]), d.yaw)
+	keep(); put(Vector3(d.at[0], d.get("y", -99.0), d.at[1]), d.yaw)
 	on = true; var stay = may_stay(); on = false   # (standing, it would count as in its own way)
-	if not stay: put(Vector3(2.3, 0, 19.0), PI)   # something was built there since
+	if not stay: home(position)   # something was built there since
 	S.relight()
 var ms = []; var room = false
 func keep(): S.tmat.append_array(ms)   # the street's things were laid out anew: stay among those that are lit
 func put(p: Vector3, turn: float):
-	a = turn; y = S._floor(p, 0.4); if y > 90.0: y = 0.0
+	a = turn; var g = S.hill(p); y = S._floor(p, maxf(g, p.y) + 0.4); if y > 90.0: y = g
 	position = Vector3(p.x, y, p.z); rotation = Vector3(0, a, 0)
+func home(p: Vector3):   # to the side of the nearest road
+	var r = S._road(p); var d = S._along(r); var q = r + d.cross(Vector3.UP) * 2.3; put(q, atan2(d.x, d.z))
 func ahead() -> Vector3: return Vector3(sin(a), 0, cos(a))
-func inside(p: Vector3) -> bool: var l = (p - position).rotated(Vector3.UP, -a); return absf(l.x) < 0.95 and l.z < 1.75 and l.z > -1.75
+func inside(p: Vector3) -> bool: var l = (p - position).rotated(Vector3.UP, -rotation.y); return absf(l.x) < 0.95 and l.z < 1.75 and l.z > -1.75
 func hit(o: Vector3, d: Vector3) -> bool: var i = global_transform.affine_inverse(); return AABB(Vector3(-0.7, 0, -1.5), Vector3(1.4, 2.0, 3.0)).intersects_ray(i * o, i.basis * d) != null
+func _foot():   # the points underneath that must stand free on fairly level ground
+	R = PackedVector2Array([Vector2(0, 0), Vector2(0.42, 1.2), Vector2(-0.42, 1.2), Vector2(0.42, -1.2), Vector2(-0.42, -1.2), Vector2(0.45, 0), Vector2(-0.45, 0)])
+	if car.is_empty(): return
+	var s = M.assets[car.id]; var x = maxf(s.sp.x * 0.5 - 0.42, 0.04); var z0 = s.lo.z + 0.32; var z1 = s.lo.z + s.sp.z - 0.32; R.resize(1); var n = maxi(1, ceili((z1 - z0) / 1.3))
+	for i in n + 1: var z = lerpf(z0, z1, float(i) / n); R.append(Vector2(x, z)); R.append(Vector2(-x, z))
+	if x > 0.7: R.append(Vector2(0, z0)); R.append(Vector2(0, z1))
 func free_at(p: Vector3, turn: float, from: float) -> bool:   # every corner on level ground, and nothing in the way
-	var lo = 99.0; var hi = -99.0
-	for q in [Vector2(0, 0), Vector2(0.42, 1.2), Vector2(-0.42, 1.2), Vector2(0.42, -1.2), Vector2(-0.42, -1.2), Vector2(0.45, 0), Vector2(-0.45, 0)]:
-		var w = p + Vector3(q.x, 0, q.y).rotated(Vector3.UP, turn); var f = S._floor(w, from)
-		if f > 90.0 or absf(f - from) > 0.32 or S._blocked(w, f): return false
-		lo = minf(lo, f); hi = maxf(hi, f)
-	return hi - lo < 0.55
+	var lo = 99.0; var hi = -99.0; var sl = -tan(tip) if on else 0.0
+	if R.is_empty(): _foot()
+	for q in R:
+		var w = p + Vector3(q.x, 0, q.y).rotated(Vector3.UP, turn); var g = from + sl * q.y; var f = S._floor(w, g)
+		if f > 90.0 or absf(f - g) > 0.32 + 0.12 * maxf(0.0, absf(q.y) - 1.2) or S._blocked(w, f): return false
+		f -= sl * q.y; lo = minf(lo, f); hi = maxf(hi, f)
+	return hi - lo < 0.55 + 0.1 * maxf(0.0, R[R.size() - 1].y - 1.2)
 func may_stay() -> bool:   # where it was driven to is good enough, tight or not, unless it now stands inside something
 	var n = 0
 	for q in [Vector3(0, 0, 0), Vector3(0, 0, 0.8), Vector3(0, 0, -0.8), Vector3(0.4, 0, 0), Vector3(-0.4, 0, 0)]:
@@ -34,47 +46,167 @@ func may_stay() -> bool:   # where it was driven to is good enough, tight or not
 func come():   # called from afar: it draws up beside you
 	for r in 60:
 		for j in 12:
-			var p = Vector3(S.gt.x, 0, S.gt.z) + Vector3(0, 0, 0.3 * r).rotated(Vector3.UP, j * TAU / 12.0)
+			var p = Vector3(S.gt.x, S.fy, S.gt.z) + Vector3(0, 0, 0.3 * r).rotated(Vector3.UP, j * TAU / 12.0)
 			for t in [S.gy + PI, S.gy + PI * 0.5, S.gy]:
 				if free_at(p, t, S.fy): y = S.fy; put(p, t); return
 			if r == 0: break
-func get_in():
-	if Vector2(S.gt.x - position.x, S.gt.z - position.z).length() > 14.0: on = true; come(); on = false
-	on = true; v = 0.0; st = 0.0; S.goal = null; S.way = []; S.face = null; S.gy = a + PI; S.gp = 0.16; seat(); M.emit("cart", {"on": true, "at": [position.x, position.z], "yaw": a})
-func seat(): S.fy = y; S.gt = global_transform * EYE
+func get_in(c = null):   # c: something other than the golf cart
+	car = {} if c == null else c; R.clear(); fast = 9.5; base = 1.78; ax = -0.86; parts = []; roll = 0.0; tip = 0.0; grip = {}; nd = self if c == null else c.n
+	if c == null:
+		a = rotation.y; y = position.y
+		if Vector2(S.gt.x - position.x, S.gt.z - position.z).length() > 14.0: on = true; come(); on = false
+	else:
+		_foot(); _wheels(); var f = nd.global_basis.z; a = atan2(f.x, f.z); y = nd.global_position.y; tip = -asin(clampf(f.y, -0.5, 0.5))
+		if nd.has_meta("tb"): S.tbox.erase(nd.get_meta("tb"))
+		if c.has("u"): S.yd.it[c.u].drv = true; grip = S.yd._grip(c.u); S.yd._world()
+	clt = [-1.0, -1.0]; on = true; v = 0.0; st = 0.0; S.goal = null; S.way = []; S.face = null; S.gy = a + PI; S.gp = 0.16 if c == null else 0.24; near = false; seat(); M.emit("cart", {"on": true, "at": [position.x, position.z], "y": position.y, "yaw": rotation.y, "id": car.get("id", "")})
+func seat():
+	S.fy = y
+	if car.is_empty(): S.gt = global_transform * EYE; return
+	var s = M.assets[car.id].sp; var c = nd.global_position + Vector3(0, s.y * 0.7 + 0.5, 0); var d = Vector3(sin(S.gy) * cos(S.gp), sin(S.gp), cos(S.gy) * cos(S.gp)); var far = s.z * 0.75 + 3.0; var r = s.z * 0.5 + 0.2
+	while r < far:   # from behind, as far back as nothing stands between
+		var p = c + d * (r + 0.4)
+		if p.y < S.hill(p) + 0.5 or S._blocked(p, p.y - 1.0): break
+		r += 0.4
+	look_ = lerpf(look_, minf(r, far), 0.12) if look_ > 0.0 else minf(r, far); S.gt = c + d * look_; S.gt.y = maxf(S.gt.y, S.hill(S.gt) + 0.6)
 func get_out():
-	on = false; v = 0.0; wh.rotation.z = 0.0; st = 0.0; S.goal = null; S.way = []
-	for q in [Vector3(1.35, 0, 0), Vector3(-1.35, 0, 0), Vector3(1.3, 0, -1.0), Vector3(-1.3, 0, -1.0), Vector3(0, 0, -2.2), Vector3(0, 0, 2.2)]:
-		var p = position + q.rotated(Vector3.UP, a); var f = S._floor(p, y)
-		if f < 90.0 and absf(f - y) < 0.4 and not S._blocked(p, f): S.fy = f; S.gt = Vector3(p.x, f + 1.62, p.z); break
-	S.gp = 0.0; M.emit("cart", {"on": false, "at": [position.x, position.z], "yaw": a}); near = false
+	_whole(); on = false; v = 0.0; wh.rotation.z = 0.0; st = 0.0; S.goal = null; S.way = []; look_ = 0.0; var c = car; var s = Vector3(1.51, 1.9, 2.98) if c.is_empty() else M.assets[c.id].sp
+	if not c.is_empty():
+		roll = 0.0; _pose(0.0)
+		for w in parts: w[1].rotation.y = 0.0
+		if nd.has_meta("tb"): var e = nd.get_meta("tb"); e[0] = nd.global_transform.affine_inverse(); S.tbox.append(e)
+		if c.has("u"): S.yd.it[c.u].erase("drv"); S.yd._world()
+	var o = nd.global_position; var x = s.x * 0.5 + 0.6; var z = s.z * 0.5 + 0.7; car = {}; nd = self; R.clear()
+	for q in [Vector3(x, 0, 0), Vector3(-x, 0, 0), Vector3(x, 0, -1.0), Vector3(-x, 0, -1.0), Vector3(x, 0, 1.0), Vector3(-x, 0, 1.0), Vector3(0, 0, -z), Vector3(0, 0, z)]:
+		var p = o + q.rotated(Vector3.UP, a); var f = S._floor(p, y)
+		if f < 90.0 and absf(f - y) < 0.5 and not S._blocked(p, f): S.fy = f; S.gt = Vector3(p.x, f + 1.62, p.z); break
+	if not c.is_empty() and S.gt.distance_to(o) > z + 2.5: S.gt = o + Vector3(x, 0, 0).rotated(Vector3.UP, a); S.fy = y; S.gt.y = y + 1.62
+	S.tgt = S.gt; S.gp = 0.0; var d = {"on": false, "at": [position.x, position.z], "y": position.y, "yaw": rotation.y}
+	if c.has("u"): var h = S.yd.it[c.u].h; d.yard = h; d.i = S.yd.rows(h)
+	elif c.has("key"): d.key = c.key; d.to = [o.x, o.y, o.z, a, tip]
+	M.emit("cart", d); near = false; cand = null; a = rotation.y; y = position.y
+
+# ---------- cars, trucks and motorcycles
+func cars() -> Array:   # everything with wheels that stands about
+	var o = []
+	for n in S.things: if is_instance_valid(n) and n.has_meta("key") and WH.has(n.get_meta("id")): o.append({"n": n, "id": n.get_meta("id"), "key": n.get_meta("key")})
+	for u in S.yd.it: var e = S.yd.it[u]; if WH.has(e.id) and M.assets.has(e.id) and e.n.get_child_count(): o.append({"n": e.n, "id": e.id, "u": u})
+	return o
+func gap(c, p: Vector3) -> float:   # how far p is from its sides
+	var s = M.assets[c.id]; var l = c.n.global_transform.affine_inverse() * p
+	return Vector2(maxf(0.0, absf(l.x - s.lo.x - s.sp.x * 0.5) - s.sp.x * 0.5), maxf(0.0, absf(l.z - s.lo.z - s.sp.z * 0.5) - s.sp.z * 0.5)).length() if absf(l.y - 1.6) < 1.6 else 99.0
+func tapped(o: Vector3, d: Vector3):   # a vehicle under the finger, close enough to get into
+	for c in cars():
+		var s = M.assets[c.id]; var i = c.n.global_transform.affine_inverse()
+		if gap(c, S.gt) < 3.5 and AABB(s.lo, s.sp).intersects_ray(i * o, i.basis * d) != null: return c
+	return null
+func _wheels():   # take the wheels off the model, so that they can turn
+	var id = car.id; var w = WH[id][1]; fast = WH[id][0]; ax = w[0][2]; base = maxf(0.8, w[-1][2] - ax); var mi = nd.get_child(0)
+	if not mi is MeshInstance3D: mi = mi.get_child(0)
+	if not cuts.has(id): cuts[id] = _cut(M.assets[id].mesh, w)
+	var q = cuts[id]; if q == null: return
+	car.mi = mi; car.old = mi.mesh; var mats = []
+	for i in mi.mesh.get_surface_count(): mats.append(mi.get_surface_override_material(i))
+	mi.mesh = q[0]
+	for i in mats.size(): mi.set_surface_override_material(i, mats[i])
+	for i in w.size():
+		var p = Node3D.new(); mi.add_child(p); p.position = Vector3(w[i][0], w[i][1], w[i][2]); var m = MeshInstance3D.new(); m.mesh = q[1][i][0]; p.add_child(m); parts.append([m, p, w[i][3], w[i][2] > ax + base * 0.6])
+		for j in q[1][i][1].size(): m.set_surface_override_material(j, mats[q[1][i][1][j]])
+func _whole():   # and put them back
+	if not car.has("mi") or not is_instance_valid(car.mi): return
+	var mats = []; for i in car.mi.mesh.get_surface_count(): mats.append(car.mi.get_surface_override_material(i))
+	car.mi.mesh = car.old
+	for i in mats.size(): car.mi.set_surface_override_material(i, mats[i])
+	for w in parts: w[1].queue_free()
+	parts = []
+func _cut(mesh, W):
+	var body = ArrayMesh.new(); var o = []; for w in W: o.append([ArrayMesh.new(), []])
+	for s in mesh.get_surface_count():
+		var A = mesh.surface_get_arrays(s); var P = A[Mesh.ARRAY_VERTEX]; var I = A[Mesh.ARRAY_INDEX]; var at = PackedByteArray(); at.resize(P.size()); var any = false
+		for k in W.size():
+			var w = W[k]; var hw = w[4] * 0.5 + 0.025; var r2 = (w[3] + 0.012) * (w[3] + 0.012)
+			for i in P.size():
+				var p = P[i]
+				if absf(p.x - w[0]) < hw:
+					var dy = p.y - w[1]; var dz = p.z - w[2]
+					if dy * dy + dz * dz < r2: at[i] = k + 1; any = true
+		if not any: body.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, A); continue
+		var L = []; for k in W.size() + 1: L.append(PackedInt32Array())
+		for i in range(0, I.size(), 3):
+			var k = at[I[i]]
+			if at[I[i + 1]] != k or at[I[i + 2]] != k: k = 0
+			L[k].append(I[i]); L[k].append(I[i + 1]); L[k].append(I[i + 2])
+		if L[0].is_empty(): L[0] = PackedInt32Array([0, 0, 0])   # a part keeps its place in the list
+		A[Mesh.ARRAY_INDEX] = L[0]; body.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, A)
+		for k in W.size():
+			if L[k + 1].is_empty(): continue
+			var B = A.duplicate(); var c = Vector3(W[k][0], W[k][1], W[k][2]); var m = {}; var Q = PackedVector3Array(); var J = PackedInt32Array(); var from = PackedInt32Array()
+			for i in L[k + 1]:
+				if not m.has(i): m[i] = Q.size(); Q.append(P[i] - c); from.append(i)
+				J.append(m[i])
+			for t in B.size():
+				if B[t] == null or t == Mesh.ARRAY_VERTEX or t == Mesh.ARRAY_INDEX: continue
+				var n = B[t].size() / P.size(); var D = B[t].duplicate(); D.resize(from.size() * n)
+				for i in from.size(): for j in n: D[i * n + j] = B[t][from[i] * n + j]
+				B[t] = D
+			B[Mesh.ARRAY_VERTEX] = Q; B[Mesh.ARRAY_INDEX] = J; o[k][0].add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, B); o[k][1].append(s)
+	return [body, o]
+func _pose(dt: float):   # the thing itself, and what lies on it
+	if car.is_empty(): rotation = Vector3(tip, a, 0); return
+	nd.global_basis = Basis.from_euler(Vector3(tip, a, roll))
+	if car.has("u"):
+		var e = S.yd.it[car.u]; var b = nd.basis; e.sl = Basis.IDENTITY; e.yaw = atan2(b.z.x, b.z.z); e.tip = Basis(Vector3.UP, -e.yaw) * b; e.p = 0; e.wl = -1
+		if not grip.is_empty(): S.yd._carry(car.u, grip)
+	spin += v * dt
+	for w in parts: w[0].rotation.x = spin / w[2]; w[1].rotation.y = st * 0.9 if w[3] else 0.0
 func drive(dt: float):
-	var thr = -M.stick.y; var turn = -M.stick.x; dt = minf(dt, 0.1)
+	var thr = -M.stick.y; var turn = -M.stick.x; dt = minf(dt, 0.1); tk += dt; var at = nd.global_position
 	if M.stick.length() > 0.05: S.goal = null; S.way = []
 	elif S.goal != null:   # tapped somewhere: steer there
-		var d = S.goal - position; d.y = 0; var l = d.length(); var e = angle_difference(a, atan2(d.x, d.z))
-		if l < 1.6 or stuck > 0.6: S.goal = null; stuck = 0.0
-		else: turn = clampf(e * 1.6, -1.0, 1.0); thr = clampf(l / 7.0, 0.22, 1.0) * clampf(1.25 - absf(e), 0.3, 1.0)
+		var d = S.goal - at; d.y = 0; var l = d.length(); var e = angle_difference(a, atan2(d.x, d.z))
+		if l < maxf(1.6, base * 0.8) or stuck > 0.6:
+			S.goal = null; stuck = 0.0
+			if S.way.size(): S.goal = S.way.pop_front()
+		else: turn = clampf(e * 1.6, -1.0, 1.0); thr = clampf(l / 7.0, 0.22, 1.0) * clampf(1.25 - absf(e), 0.3, 1.0) if S.way.is_empty() else clampf(1.25 - absf(e), 0.25, 0.8)
 	else: thr = 0.0
-	var to = thr * (FAST if thr > 0.0 else BACK); v = move_toward(v, to, dt * (4.5 if absf(to) > absf(v) else 9.0))
-	st = move_toward(st, turn * lerpf(0.62, 0.20, clampf(absf(v) / FAST, 0.0, 1.0)), dt * 1.7); wh.rotation.z = -st * 3.2
+	var to = thr * (fast if thr > 0.0 else BACK); v = move_toward(v, to, dt * ((4.5 if fast < 13.0 else 6.0) if absf(to) > absf(v) else 9.0))
+	st = move_toward(st, turn * lerpf(0.62, 0.20, clampf(absf(v) / 9.5, 0.0, 1.0)), dt * 1.7); wh.rotation.z = -st * 3.2 if car.is_empty() else 0.0
 	if absf(v) > 0.01:
-		M.wake = 30; var n = maxi(1, ceili(absf(v) * dt / 0.12)); var ok = true
+		var B = S.tbox; var D = S.yd.boxes; S.tbox = _close(B, at, 0); S.yd.boxes = _close(D, at, 1)
+		M.wake = 30; var n = maxi(1, ceili(absf(v) * dt / (0.12 if car.is_empty() else 0.2))); var ok = true; var p0 = at
 		for i in n:
-			var a2 = a + v * tan(st) / BASE * dt / n; var mid = position - ahead() * 0.86; var p = mid + Vector3(sin(a2), 0, cos(a2)) * (v * dt / n + 0.86); p.y = 0.0   # it turns about the back axle
-			if free_at(p, a2, y) or (not free_at(position, a, y) and not S._blocked(p, S._floor(p, y))): a = wrapf(a2, -PI, PI); y = S._floor(p, y); position = Vector3(p.x, position.y, p.z)
+			var a2 = a + v * tan(st) / base * dt / n; var mid = p0 + ahead() * ax; var p = mid + Vector3(sin(a2), 0, cos(a2)) * (v * dt / n - ax); p.y = y   # it turns about the back axle
+			if free_at(p, a2, y) or (not free_at(p0, a, y) and not S._blocked(p, S._floor(p, y))): a = wrapf(a2, -PI, PI); var f = S._floor(p, y); y = f if f < 90.0 else y; p0 = p
 			else: ok = false; break
+		S.tbox = B; S.yd.boxes = D; at = Vector3(p0.x, at.y, p0.z)
 		if ok: stuck = 0.0
 		else: v = 0.0; stuck += dt
-		if S.touches.is_empty(): S.gy = lerp_angle(S.gy, a + PI, 1.0 - exp(-dt * 5.0)); S.gp = lerpf(S.gp, 0.16, 1.0 - exp(-dt * 2.0))
-	var f = S._floor(position + ahead() * 1.0, y); var b = S._floor(position - ahead() * 1.0, y)
-	if f < 90.0 and b < 90.0: tip = lerpf(tip, atan2(b - f, 2.0), 1.0 - exp(-dt * 8.0))
-	position.y = lerpf(position.y, y, 1.0 - exp(-dt * 12.0)); rotation = Vector3(tip, a, 0); seat()
-	var h = snappedf(absf(v) / FAST, 0.05)
-	if h != hum: hum = h; M.emit("cartgo", {"v": h})
+		if S.touches.is_empty(): S.gy = lerp_angle(S.gy, a + PI, 1.0 - exp(-dt * (5.0 if car.is_empty() else 2.6))); S.gp = lerpf(S.gp, 0.16 if car.is_empty() else 0.24, 1.0 - exp(-dt * 2.0))
+	var h = maxf(1.0, base * 0.5); var c = at + ahead() * (ax + base * 0.5) if not car.is_empty() else at; var f = S._floor(c + ahead() * h, y - tan(tip) * h); var b = S._floor(c - ahead() * h, y + tan(tip) * h)
+	if f < 90.0 and b < 90.0: tip = lerpf(tip, atan2(b - f, 2.0 * h), 1.0 - exp(-dt * 8.0))
+	if parts.size() == 2: roll = lerpf(roll, 0.08 + clampf(st * v * v * 0.035, -0.45, 0.45) * -1.0, 1.0 - exp(-dt * 6.0))   # a motorcycle comes up off its stand and leans into the bend
+	at.y = lerpf(at.y, y, 1.0 - exp(-dt * 12.0)); nd.global_position = at; _pose(dt); seat()
+	var hm = snappedf(absf(v) / fast, 0.05)
+	if hm != hum: hum = hm; M.emit("cartgo", {"v": hm})
+var cl = [[], []]; var clt = [-1.0, -1.0]; var org = [{}, {}]
+func _close(L: Array, p: Vector3, k: int) -> Array:   # only what stands near enough to matter
+	if tk < clt[k]: return cl[k]
+	clt[k] = tk + 0.35; var o = []
+	for q in L: var i = q[0].affine_inverse().origin; if absf(i.x - p.x) < 16.0 and absf(i.z - p.z) < 16.0: o.append(q)
+	cl[k] = o; return o
 func step(dt: float):   # on foot: are you standing beside it?
-	if on: drive(dt); return
-	var r = S.walk and (S.gt.z > S.zt + 15.0 and absf(S.gt.x) < 11.0 or S.gt.z > S.zt + 21.2 and absf(S.gt.x) < 19.8)   # in the showroom there is no driving
+	if on:
+		if not is_instance_valid(nd): nd = self; car = {}; parts = []; on = false; M.emit("cart", {"on": false, "at": [position.x, position.z], "y": position.y, "yaw": rotation.y}); return
+		drive(dt); return
+	var r = S.walk and (S.in_show(S.gt) or absf(S.sl(S.gt).x) < 11.0 and absf(S.sl(S.gt).z - 3.0) < 3.5)   # in the showroom there is no driving
 	if r != room: room = r; M.emit("cartroom", {"on": r})
 	var d = Vector2(S.gt.x - position.x, S.gt.z - position.z).length(); var n = S.walk and d < (3.2 if near else 2.7)
 	if n != near: near = n; M.emit("cartnear", {"on": n})
+	nearby -= dt
+	if nearby > 0.0: return
+	nearby = 0.25; var bd = 1.9; var b = null
+	if S.walk and not r and not n:
+		for c in cars(): var g = gap(c, Vector3(S.gt.x, S.gt.y, S.gt.z)); if g < bd: bd = g; b = c
+	var k0 = null if cand == null or not is_instance_valid(cand.n) else cand.n; var k1 = null if b == null else b.n; var lost = cand != null and b == null
+	cand = b
+	if k1 != k0 or lost: M.emit("carnear", {"id": b.id} if b != null else {})

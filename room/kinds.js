@@ -272,9 +272,9 @@ Doors:{
  'Wood stoves':['stove|range|brazier',''],
  'Fire tools and firewood':['fender|tools|logs|bellows|firewood|andirons|cradle|hearth ring',''],
  'Air conditioners and fans':['conditioner|fan|split|cooler|humidifier|dehumidifier|purifier',''],
- 'Kitchen hoods':['hood',''],
+ 'Kitchen hoods':['hood|extractor',''],
  'Vents and ducts':['vent|grate|grille|duct',''],
- 'Alarms and safety':['detector|extinguisher','']},
+ 'Alarms and safety':['detector|extinguisher|alarm|sprinkler|fire blanket','']},
 Garden:{
  'Trees':['tree|maple|spruce|cypress|willow|birch|ash|topiary|palm|pinyon|juniper|orchard|espaliered',''],
  'Bushes and grasses':['shrub|hedge|azalea|forsythia|hydrangea|rose bush|grass|boxwood|bush',''],

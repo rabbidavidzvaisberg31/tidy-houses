@@ -17,6 +17,9 @@ PLAN=dict(H=H1,tx=.09,u0=.73,hdri='je_gray_park',style='spanish',rail='black',gr
   (7,8,-.45,.45,2.1),(7,9,.1,.95,2.1),(7,12,-2.2,-1.35,2.1),(9,10,-.35,.45,2.1),(9,11,1.9,2.7,2.1),(12,13,2.1,2.9,2.1),(12,14,-2.15,-1.35,2.1),(9,18,3.4,4.5,2.15)],
  out={15:(5,),16:(4,5),17:(5,),18:(5,)},bare=[],sky=[],stairs=[dict(a=1,b=7,x0=-1.3,x1=-.32,z0=-3.7,z1=.6,ax=1,s=-1,n=17,well=[-1.3,-.32,-3.7,.2],iron=1,rail=1)])
 PLAN['rooms'].append(R('balc','Terrace over the porch',1.56,7.04,3.54,5.5,TER,-.3,U,H2))
+# the basement
+import base as Bs
+Bs.cellar(PLAN,[('base','Wine cellar',-1.3,4.6,-5.0,1.4,Bs.ST,-.4,'plain'),('mech','Boiler room',-6.9,-1.42,-5.0,-1.02,Bs.CO,.6,'plain')],[(0,1,-4.7,-3.85,2.05)],Bs.below(1,-1.3,-.32,-3.7,rail=1,under=1,frame='black'),('mech','stor','Sewing and laundry'))
 XL,XM,XT,XR=-7.02,-1.42,1.42,7.02;ZB,ZM,ZT,ZL=-5.12,3.52,4.02,5.02;ZP=5.62   # living wing | tower | two floors; back, front of the high part, of the tower, of the living room, of the porch
 EV=U+H2+.12;E1=3.42;SL=.36;ET=EV+1.05
 def planes(PL,wins,doors):

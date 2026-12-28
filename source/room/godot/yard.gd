@@ -12,7 +12,8 @@ func setup(s):
 		var n = Node3D.new(); n.transform = Transform3D(Basis(Vector3.UP, q.a), Vector3(q.x, q.y, q.z)); add_child(n); root[q.id] = n; hs[q.id] = q
 		if q.has("lot"): LOT[q.id] = q.lot.yard; FY[q.id] = q.lot.fence
 	ring = load("res://aura.gd").new(); add_child(ring)
-func fl() -> float: return -hs[h].y   # the lawn, seen from the house
+func fl() -> float: return -hs[h].up   # the lawn, seen from the house
+func land(p: Vector3) -> float: return S.hill(root[h].global_transform * p) - hs[h].y   # and the ground at one spot, which may slope
 
 # ---------- pieces
 func _new(id, tint, hh, f = {}, on = null):
@@ -63,7 +64,7 @@ func _shade(e):   # the shadow it throws on the ground
 func _basis(e) -> Basis: return e.sl * Basis(Vector3.UP, e.yaw) * e.tip
 func _place(e): e.n.basis = _basis(e)
 func _sees():   # only what stands on the ground throws its shadow there
-	for u in it: var e = it[u]; if e.get("shn"): e.shn.visible = e.n.global_position.y < 0.3 and e.wl < 0
+	for u in it: var e = it[u]; if e.get("shn"): e.shn.visible = e.n.global_position.y - hs[e.h].get("g", 0.0) < 0.3 and e.wl < 0
 func ext(e) -> AABB: return M.ext(e)
 func _erase(u):
 	var e = it[u]; e.n.free(); it.erase(u)
@@ -94,14 +95,34 @@ func rows(hh) -> Array:
 		var q = e.n.basis.get_rotation_quaternion(); var p = e.n.position
 		o.append([u, e.id, e.t, [snappedf(p.x, 0.001), snappedf(p.y, 0.001), snappedf(p.z, 0.001)], snappedf(e.yaw, 0.0001), [snappedf(q.x, 0.0001), snappedf(q.y, 0.0001), snappedf(q.z, 0.0001), snappedf(q.w, 0.0001)], e.p, e.wl, 1 if e.on else 0, e.f if e.f.size() else null, 1 if e.get("lo", false) else 0, 1 if e.get("pk", false) else 0])
 	return o
+func _fit(hh, L) -> Dictionary:   # things that would stand outside a smaller lot than the one they were set up on: how far each has to come in
+	var o = {}; if not hs[hh].has("lot") or not hs[hh].lot.has("bb"): return o
+	var Y = LOT[hh]; var B = hs[hh].lot.bb; var low = 0.3 - hs[hh].up; var at = []; var out = []
+	var inn = func(p, g): return p.x > B[0] - g and p.x < B[1] + g and p.z > B[2] - g and p.z < B[3] + g
+	for r in L:
+		if int(r[6]) or int(r[7]) >= 0 or r[3][1] > low or not M.defs.has(r[1]): continue
+		var p = M._v(r[3])
+		if p.x < Y[0] or p.x > Y[1] or p.z < Y[2] or p.z > Y[3]: out.append(r)
+		else: at.append(p)
+	for r in out:
+		var a = M._v(r[3]); var p = Vector3(clampf(a.x, Y[0] + 0.7, Y[1] - 0.7), a.y, clampf(a.z, Y[2] + 0.7, Y[3] - 0.7))
+		if inn.call(p, 0.3): p.z = maxf(B[2] - 0.7, Y[2] + 0.6)   # no room beside the house: behind it
+		var s = -0.95 if p.x > (Y[0] + Y[1]) * 0.5 else 0.95; var n = 0
+		while n < 40 and (at.any(func(q): return Vector2(q.x - p.x, q.z - p.z).length() < 0.9) or inn.call(p, 0.2)):
+			p.x += s; n += 1
+			if p.x < Y[0] + 0.6 or p.x > Y[1] - 0.6: p.x = clampf(p.x, Y[0] + 0.7, Y[1] - 0.7); s = -s; p.z = maxf(p.z - 1.0, Y[2] + 0.6)
+		at.append(p); o[int(r[0])] = p - a
+	for k in 6:   # what stands on them comes along
+		for r in L: if o.has(int(r[6])) and not o.has(int(r[0])): o[int(r[0])] = o[int(r[6])]
+	return o
 func load_rows(hh, L):
 	for u in it.keys(): if it[u].h == hh: it[u].n.free(); it.erase(u)
 	if sel and not it.has(sel): _select(0)
-	var m = {}; var mine = []; fresh = true
+	var m = {}; var mine = []; fresh = true; var shf = _fit(hh, L)
 	for r in L:
 		if not M.defs.has(r[1]) or M.defs[r[1]].k == "d": continue
 		var e = _new(r[1], r[2], hh, r[9] if r.size() > 9 and r[9] != null else {}, r.size() > 8 and int(r[8]) == 1); m[int(r[0])] = e.u; mine.append([e, int(r[6])]); var q = Basis(Quaternion(r[5][0], r[5][1], r[5][2], r[5][3]).normalized())
-		e.yaw = float(r[4]); e.wl = int(r[7]); e.n.position = M._v(r[3])
+		e.yaw = float(r[4]); e.wl = int(r[7]); e.n.position = M._v(r[3]) + shf.get(int(r[0]), Vector3())
 		if e.wl == 9: e.sl = q * Basis(Vector3.UP, -e.yaw)
 		else: e.tip = Basis(Vector3.UP, -e.yaw) * q
 		if r.size() > 10 and r[10]: e.lo = true
@@ -131,7 +152,7 @@ func _world():
 	boxes = []; sinks = []; gates = []
 	for u in it:
 		var e = it[u]
-		if not M.assets.has(e.id): continue
+		if not M.assets.has(e.id) or e.has("drv"): continue   # (it is being driven)
 		var g = S.loc(e.n.global_transform); var r = hs[e.h]; var y0 = _y0(e, g); var c; var o = g.origin
 		if M.defs[e.id].get("yd", "") == "s": sinks.append(u); c = _cells(e.id)
 		elif M.defs[e.id].g == "Rugs": c = null
@@ -261,7 +282,7 @@ func _put(e, q, sk) -> bool:
 		_place(e); var x = ext(e); var nf = Vector3(n.x, 0, n.z).normalized(); var c = x.get_center(); var half = absf(nf.x) * x.size.x / 2 + absf(nf.z) * x.size.z / 2; p = p + nf * (half + 0.03) - Vector3(c.x, 0, c.z); var g = _down(p + Vector3(0, 0.25, 0), sk); p.y = g.y; e.p = g.u
 	if q.w == "g" or p.y < fl() + 0.2:
 		var k = _keep(p)
-		if k.distance_to(p) > 0.01: p = k; p.y = maxf(p.y, fl() + S.hill(root[h].global_transform * p)); var g = _down(p + Vector3(0, 0.6, 0), sk); p.y = g.y; e.p = g.u
+		if k.distance_to(p) > 0.01: p = k; p.y = maxf(p.y, land(p)); var g = _down(p + Vector3(0, 0.6, 0), sk); p.y = g.y; e.p = g.u
 	_place(e)
 	if df.g == "Fences": p = _snap(e, p, sk)
 	var bot = 0.0 if yd != "" or not M.assets.has(e.id) else ext(e).position.y
@@ -324,7 +345,7 @@ func _near(sp) -> int:   # thin things are hard to hit: take one whose middle is
 			if q == null or q.t > o.distance_to(w) - 0.6: b = l; r = u
 	return r
 func _zoom(k): S.gd = clampf(S.gd * k, 3.5, 55.0)
-func _pan(): var l = root[h].global_transform.affine_inverse() * S.gt; var L = LOT[h]; l.x = clampf(l.x, L[0], L[1]); l.z = clampf(l.z, L[2], L[3]); S.gt = root[h].global_transform * l; S.gt.y = clampf(S.gt.y, 0.5, 9.0)
+func _pan(): var l = root[h].global_transform.affine_inverse() * S.gt; var L = LOT[h]; l.x = clampf(l.x, L[0], L[1]); l.z = clampf(l.z, L[2], L[3]); S.gt = root[h].global_transform * l; S.gt.y = clampf(S.gt.y, hs[h].g + 0.5, hs[h].g + 9.0)
 func _lift(u):
 	mode = "move"; drag = u; kidsT = _grip(u); _select(u); var e = it[u]; e.erase("new"); M.emit("dragging", {"on": 1}); var c = e.n.position + (ext(e).get_center() if e.k == "w" and e.wl >= 0 else Vector3.ZERO); grab = M.cam.unproject_position(root[h].global_transform * c) - start
 func _drag(sp):
@@ -479,7 +500,7 @@ func _add(id, t):   # a tap on the picture: somewhere sensible in view
 		if pas == 0 and e.k != "w" and yd in ["", "s"]:   # the view is full: look further round the yard
 			var q0 = _hit(M.ray(c)[0], M.ray(c)[1], [], "g"); var m = q0.p if q0 != null else Vector3(0, fl(), 11.0)
 			for i in range(1, 200):
-				var p = m + Vector3(cos(i * 2.39996), 0, sin(i * 2.39996)) * sqrt(i) * 1.1; p.y = fl() + S.hill(root[h].global_transform * p)
+				var p = m + Vector3(cos(i * 2.39996), 0, sin(i * 2.39996)) * sqrt(i) * 1.1; p.y = land(p)
 				if _keep(p).distance_to(p) > 0.05 or _hit(root[h].global_transform * Vector3(p.x, 30, p.z), Vector3.DOWN, [], "h") != null or (yd == "s" and not _lawn(e, p)): continue
 				p.y = _down(p + Vector3(0, 0.6, 0), [e.u]).y
 				if _put(e, {"p": p, "n": Vector3.UP, "u": 0, "w": "g"}, [e.u]) and _free(e): ok = true; break
@@ -489,7 +510,7 @@ func _add(id, t):   # a tap on the picture: somewhere sensible in view
 		if not _aim(e, c): e.n.position = _keep(Vector3(0, fl(), 12.0))
 	e.erase("new"); _note(e); _select(e.u); M.emit("drop", {"n": 0}); _changed()
 func _look(e):   # turn the view to where it went
-	S.gt = root[h].global_transform * e.n.position; S.gt.y = clampf(S.gt.y + 1.0, 0.5, 9.0)
+	S.gt = root[h].global_transform * e.n.position; S.gt.y = clampf(S.gt.y + 1.0, hs[h].g + 0.5, hs[h].g + 9.0)
 func _lawn(e, p) -> bool:   # room for the whole pool, clear of the house and the drive
 	var a = M.assets[e.id]; var b = Basis(Vector3.UP, e.yaw)
 	for x in [0.0, 0.5, 1.0]:
@@ -505,7 +526,7 @@ func _fence(id):   # all the way round, with a gate on the path and the drive le
 	var gid = id if id.ends_with("g") and M.defs.has(id + "_o") else (id + "g" if M.defs.has(id + "g") else ""); var pid = id.trim_suffix("g") if gid == id else id; var F = FY[h]; var fn = float(M.defs[pid].fn); var t = it[sel].t if it.has(sel) else null; var L = []
 	var run = func(a: Vector2, d: Vector2, l: float, yaw):   # whole panels only, so that every post is shared
 		for n in floori(l / fn + 0.02): L.append([pid, a + d * fn * (n + 0.5), yaw])
-	var g2 = (float(M.defs[gid].fn) if gid != "" else 1.4) / 2.0; var s = -signf(F[5] - F[4]); var X = Vector2(s, 0); var Z = Vector2(0, -1); var z = F[3]; var gap = 2.6 if h == "craft" else F[6] if F.size() > 6 else 1.8
+	var g2 = (float(M.defs[gid].fn) if gid != "" else 1.4) / 2.0; var s = -signf(F[5] - F[4]); var X = Vector2(s, 0); var Z = Vector2(0, -1); var z = F[3]; var gap = 2.6 if h.begins_with("craft") else F[6] if F.size() > 6 else 1.8
 	var c1 = F[4] + s * (g2 + floorf((absf((F[1] if s > 0 else F[0]) - F[4]) - g2) / fn) * fn); var wd = floorf(absf(c1 - (F[0] if s > 0 else F[1])) / fn) * fn; var c2 = c1 - s * wd; var dp = floorf((F[3] - F[2]) / fn) * fn
 	run.call(Vector2(F[4] + s * g2, z), X, absf(c1 - F[4]) - g2, 0.0); run.call(Vector2(F[4] - s * g2, z), -X, absf(F[5] - F[4]) - gap - g2, 0.0); run.call(Vector2(c2, z), X, absf(F[5] - c2) - gap, 0.0); run.call(Vector2(c1, z), Z, dp, PI / 2); run.call(Vector2(c2, z), Z, dp, PI / 2); run.call(Vector2(c2, z - dp), X, wd, 0.0)
 	if gid != "": L.append([gid, Vector2(F[4], z), 0.0])
@@ -517,5 +538,5 @@ func _fence(id):   # all the way round, with a gate on the path and the drive le
 		if _keep(p).distance_to(p) > 0.05: continue
 		for u in it: if it[u].h == h and M.defs[it[u].id].has("fn") and it[u].n.position.distance_to(p) < 0.6: bad = true
 		if bad: continue
-		var e = _new(q[0], t if q[0] == pid or M.defs[q[0]].has("t") else null, h); e.yaw = q[2]; _place(e); e.n.position = Vector3(p.x, _down(p + Vector3(0, 0.5 + S.hill(w), 0), [e.u]).y, p.z); cnt += 1
+		var e = _new(q[0], t if q[0] == pid or M.defs[q[0]].has("t") else null, h); e.yaw = q[2]; _place(e); e.n.position = Vector3(p.x, _down(Vector3(p.x, S.hill(w) - hs[h].y + 0.5, p.z), [e.u]).y, p.z); cnt += 1
 	M.emit("fenced", {"n": cnt}); _changed()

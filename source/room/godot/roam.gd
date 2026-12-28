@@ -1,11 +1,13 @@
 extends RefCounted
 # walking out of the house onto the real street round it, and back in, without a stop: the street is already there, seen from the house
 var M; var on = false; var lk = false; var asked = ""; var tell = 0.0
+var cart = null; var cand = null; var look = 0.0   # a car, truck or motorcycle you stand beside
 func setup(m): M = m; return self
 func ready() -> bool: return M.hood != null and M.hood.up and M.vm == "walk"
 func off():
 	if on: _turn(false)
 func _turn(v):
+	if not v and cand != null: cand = null; M.emit("carnear", {})
 	on = v; M.seen_key = null; M.sm_dirty = 2; M.wake = 30; asked = ""; if M.hood: M.hood.walk = v
 	M.emit("outside", {"on": v}); if not v: M.emit("room", {"r": M.cur})
 var ks = 0; var kd = []; var kw = []
@@ -74,7 +76,8 @@ func _in(q) -> bool: return M.RM.any(func(r): return q.x > r.lo.x and q.x < r.hi
 func tick(dt, v: Vector3, moved: bool):   # what is close: another house's door you walk up to, the showroom, the golf cart
 	if not on: return
 	var H = M.hood; var w = H.OX * M.gt; H.gt = Vector3(w.x, w.y + 0.07, w.z); H.tgt = H.gt; H.fy = w.y - 1.55; H.dist = 1.0; H._stream(dt); H.yd.walk_gates(M.gt)
-	tell -= dt
+	tell -= dt; look -= dt
+	if look < 0.0: _car()
 	if v.length() < 0.0005 or tell > 0.0: return
 	tell = 0.1; var hd = (H.OX.basis * v).normalized(); var got = ""; var dk = 0
 	for h in H.H:
@@ -85,21 +88,45 @@ func tick(dt, v: Vector3, moved: bool):   # what is close: another house's door 
 		if h.id == "show" and Vector2(w.x - h.door[0], w.z - h.door[1]).length() < 7.0: got = "show"
 	if got != asked and got != "": M.emit("enter", {"h": got, "d": dk, "p": [M.gt.x, M.gt.z], "yaw": M.yaw, "j": M.still()})
 	asked = got
-func survey():   # for the tests: everywhere that can be reached on foot from here, indoors and out, and where the way leads outside
+func _car():
+	look = 0.25; var H = M.hood
+	if cart == null: cart = load("res://cart.gd").new(); cart.S = H; cart.M = M
+	var bd = 1.9; var b = null
+	for c in cart.cars():
+		var g = cart.gap(c, Vector3(M.gt.x, M.gt.y, M.gt.z))
+		if g < bd: bd = g; b = c
+	var a = cand.n if cand != null and is_instance_valid(cand.n) else null; var z = b.n if b != null else null; var lost = cand != null and b == null
+	cand = b
+	if a != z or lost: M.emit("carnear", {"id": b.id} if b != null else {})
+func drive():   # over to the street, in that very car
+	if not on or cand == null or not is_instance_valid(cand.n): return
+	var o = M.hood.OX * cand.n.global_position; M.emit("enter", {"h": "street", "p": [M.gt.x, M.gt.z], "yaw": M.yaw, "car": [o.x, o.y, o.z], "j": M.still()})
+func survey(d = {}):   # for the tests: everywhere that can be reached on foot from here, indoors and out, and where the way leads outside
+	if d.has("p"):   # what is there at these spots of the house, coming from height y
+		var o2 = []
+		for q in d.p:
+			var p = Vector3(q[0], q[1] + 1.55, q[2]); var w = M.hood.OX * Vector3(q[0], 0, q[2]); var y0 = M.hood.OX.origin.y; var T0 = Time.get_ticks_usec()
+			var f = M.hood._floor(w, q[1] + y0); var T1 = Time.get_ticks_usec(); var b = M.hood._blocked(w, f); var T2 = Time.get_ticks_usec(); var g = M._foot(p); var T3 = Time.get_ticks_usec(); var h = M._bump(p); var T4 = Time.get_ticks_usec()
+			o2.append([q, w, f, b, g, h, [T1 - T0, T2 - T1, T3 - T2, T4 - T3]])
+		M.emit("survey", {"p": o2, "y0": M.hood.OX.origin.y, "tb": M.hood.tbox.size(), "yb": M.hood.yd.boxes.size()}); return
 	var C = 0.24; var a = M.gt; var at = {Vector3i.ZERO: [a, false]}; var open = [Vector3i.ZERO]; var n = 0; var rooms = {}; var outs = {}; var road = false; var H = M.hood; var back = {}
 	while n < open.size() and n < 60000:
 		var k = open[n]; n += 1; var e = at[k]; var p = e[0]; var w = H.OX * p
 		if not e[1]: rooms[M.RM[M._near(p - Vector3(0, 1.0, 0))].id] = 1
-		elif absf(w.x) < 4.0: road = true; continue
+		elif n % 5 == 0:
+			var r = H._road(w)
+			if Vector2(r.x - w.x, r.z - w.z).length() < 3.6: road = true; continue
 		for m in [Vector2i(1, 0), Vector2i(-1, 0), Vector2i(0, 1), Vector2i(0, -1)]:
 			var o = Vector3(a.x + (k.x + m.x) * C, p.y, a.z + (k.y + m.y) * C); var f = null; var g = false
+			var c0 = Vector3i(k.x + m.x, k.y + m.y, roundi((p.y - 1.55) / 1.2))
+			if at.has(c0) and at[c0][1] == e[1] and absf(at[c0][0].y - p.y) < 0.3: continue   # been there
 			for h in 2:   # in two half steps, as feet go
 				var q = Vector3(lerpf(p.x, o.x, (h + 1) * 0.5), o.y, lerpf(p.z, o.z, (h + 1) * 0.5)); f = M._foot(q); g = false
 				if f == null: f = _ground(q, o.y - 1.55); g = f != null
 				if f == null or M._bump(Vector3(q.x, f + 1.55, q.z)) > 0: f = null; break
 				o.y = f + 1.55
 			if f == null: continue
-			if g and not M.HB.grow(6.0).has_point(o) and (absf(o.x) > 5.0 or o.z < 0.0 or o.z > 34.0): continue
+			if g and not M.HB.grow(6.0).has_point(o) and (absf(o.x) > 5.0 or o.z < 0.0 or o.z > 34.0 or road): continue
 			var c = Vector3i(k.x + m.x, k.y + m.y, roundi(f / 1.2))
 			if g != e[1]: var id = M.RM[M._near((p if g else o) - Vector3(0, 1.0, 0))].id; var dd = outs if g else back; dd[id] = dd.get(id, 0) + 1
 			if at.has(c): continue

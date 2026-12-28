@@ -14,6 +14,9 @@ PLAN=dict(H=H1,tx=.085,u0=.73,hdri='je_gray_park',style='bauh',rail='black',midr
  doors=[(0,1,3.1,4.05,2.2),(0,3,-1.1,-.2,2.15),(0,4,1.5,2.4,2.2),(0,6,-1.18,-.42,2.1),(1,2,2.4,5.2,2.45),(2,3,-3.9,-3.0,2.15),(4,5,-5.5,-4.65,2.1),(0,15,-.95,.05,2.3),(2,14,2.4,3.8,2.35),(3,14,-1.05,-.2,2.15),
   (7,8,3.0,3.85,2.1),(7,9,-2.25,-1.4,2.1),(7,12,-.95,-.15,2.1),(8,10,2.2,3.0,2.1),(8,11,4.0,5.8,2.25),(7,13,1.4,2.3,2.15),(8,16,1.9,2.75,2.15)],
  out={13:(5,),14:(5,),15:(5,),16:(5,)},bare=[],sky=[],stairs=[dict(a=0,b=7,x0=.52,x1=HR,z0=-1.15,z1=2.85,ax=1,s=-1,n=15,well=[.52,HR,-1.15,2.35],iron=1,rail=1,mt='black',frame='black')])
+# the basement
+import base as Bs,spiral
+Bs.cellar(PLAN,[('base','Wash cellar and workshop',-6.0,1.5,-3.0,2.6,Bs.CO,.4,'plain'),('mech','Boiler room',1.62,6.0,-3.0,1.2,Bs.CO,-.5,'plain')],[(0,1,-1.2,-.3,2.05)],spiral.plan(0,5,-4.75,-1.95,.80,60,s=1,sw=300.,n=14,frame='black',mt='black'),('mech','stor','Cellar stair'))
 XL,XR=A-.14,B_+.14;ZB,ZF=ZB_-.14,ZF_+.14;XM=HL-.14;RT=U+H2+.52;RY=U+H2+.18;PT=U+.22;ZW=-3.14   # XM where the tall box begins, ZW the back of the low one
 RISE=dict()
 def planes(PL,wins,doors):

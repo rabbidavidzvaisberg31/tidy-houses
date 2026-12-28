@@ -18,6 +18,9 @@ PLAN=dict(H=H1,tx=.085,u0=.73,hdri='je_gray_park',style='eigh',rail='oak',ground
   (0,16,-.95,.0,2.15),(2,17,-6.3,-3.9,2.25),(7,18,2.55,7.25,2.2),(8,9,3.0,3.85,2.08),(8,12,-2.1,-1.3,2.08),(8,13,-1.0,-.15,2.08),(9,10,2.8,3.6,2.08),(9,11,5.2,6.0,2.08),(12,14,3.7,4.5,2.08),(12,15,5.9,6.7,2.08)],
  over=[(8,1,.0,3.4,U,H0-.25)],out={16:(5,),17:(5,),18:(5,)},bare=[],sky=[],stairs=[dict(a=0,b=8,x0=1.0,x1=XC-.06,z0=ZM+.11,z1=3.05,ax=1,s=-1,n=15,well=[1.0,XC-.06,ZM+.11,2.62],rail=1,mt='oak',frame='white')])
 PLAN['win']=[w for w in PLAN['win'] if w[3]>w[2]]
+# the basement
+import base as Bs,spiral
+Bs.cellar(PLAN,[('base','Basement movie room',-1.2,7.6,-4.8,.48,Bs.WD,-.5,'fin'),('mech','Furnace room',-7.4,-1.32,-4.8,-.52,Bs.CO,.6,'raw')],[(0,1,-2.4,-1.5,2.05)],spiral.plan(0,6,5.05,-.80,.80,-60,s=1,sw=300.,n=13,frame='white',mt='oak'),('mech','stor','Laundry room'))
 XL,XR=A-.14,B_+.14;ZB,ZF,ZP=ZB_-.14,ZF_+.14,ZG+.14;EV=H0+.16;SF,SK,SG,SL_=.28,.20,.52,.27;YF=EV+SF*(ZF-ZM);YK=EV+SK*(ZM-ZB);FY=3.05;YL=FY+SL_*(ZM-ZB);OV=.34;HR=(1,2,-5.85,-2.85,2.75,4.85)
 def planes(PL,wins,doors):
     s=Shell(PL,wins,doors,EXT);W=s.wall;b=-.06

@@ -118,14 +118,15 @@ func _js(args):
 					PEGS[c.id] = [q, -9.0]; RAILS.append(c.id)
 				if c.has("mi"): MIRRORS[c.id] = Vector3(c.mi[0], c.mi[1], c.mi[2])
 		"room": _room(d)
-		"street": strt = Node3D.new(); strt.set_script(load("res://street.gd")); add_child(strt); strt.build(self, buf(d.b), d.look, d.get("from"), "", _lots(d), int(d.get("n", 3)))
+		"street": strt = Node3D.new(); strt.set_script(load("res://street.gd")); add_child(strt); strt.build(self, buf(d.b), d.look, d.get("from"), "", _lots(d), d.get("built", []))
 		"hood":
-			if d.has("b"): hood = Node3D.new(); hood.set_script(load("res://street.gd")); add_child(hood); hood.build(self, buf(d.b), d.look, null, d.h, _lots(d), int(d.get("n", 3)))
+			if d.has("b"): hood = Node3D.new(); hood.set_script(load("res://street.gd")); add_child(hood); hood.build(self, buf(d.b), d.look, null, d.h, _lots(d), d.get("built", []))
 			elif hood: hood.cmd(d)
 		"st":
 			if strt: strt.cmd(d)
 			elif hood and d.has("lot"): d.lot.b = buf(d.lot.b); hood.queue.append(d.lot)
 			elif hood and d.has("peek"): hood._peek(d.peek); wake = 20
+			elif hood and d.has("drive"): roam.drive()
 		"weather":
 			if not WX: WX = Node3D.new(); WX.set_script(load("res://weather.gd")); add_child(WX); WX.setup(self)
 			WX.set_to(d); if strt: strt._light(strt.day2)
@@ -156,7 +157,7 @@ func _js(args):
 		"center": _center()
 		"pin": _pin(d)
 		"reach": _reach(d)
-		"survey": roam.survey()
+		"survey": roam.survey(d)
 		"tapfirst": tap1 = d.on
 		"size": _resize(d.id)
 		"fit": _span_fit(d)
@@ -201,7 +202,14 @@ func _js(args):
 		"debug": hold = d.get("hold", hold); lite = lite and not hold; emit("debug", _debug())
 		"pick": emit("pick", {"u": _pick(Vector2(d.x, d.y) * px), "g": ghosts.keys()})
 		"cost": emit("cost", _cost())
-		"perf": var ri = RenderingServer; emit("perf", {"draws": ri.get_rendering_info(ri.RENDERING_INFO_TOTAL_DRAW_CALLS_IN_FRAME), "tris": ri.get_rendering_info(ri.RENDERING_INFO_TOTAL_PRIMITIVES_IN_FRAME), "objs": ri.get_rendering_info(ri.RENDERING_INFO_TOTAL_OBJECTS_IN_FRAME), "tex": ri.get_rendering_info(ri.RENDERING_INFO_TEXTURE_MEM_USED) / 1048576.0, "buf": ri.get_rendering_info(ri.RENDERING_INFO_BUFFER_MEM_USED) / 1048576.0, "proc": Performance.get_monitor(Performance.TIME_PROCESS) * 1000.0, "nodes": Performance.get_monitor(Performance.OBJECT_NODE_COUNT), "ram": OS.get_static_memory_usage() / 1048576.0, "size": [get_viewport().get_visible_rect().size.x, get_viewport().get_visible_rect().size.y], "scale": scale3, "frames": Engine.get_process_frames(), "sd": sm_left, "sun": vdraws(svp), "main": vdraws(get_viewport()), "lamps": lsv.map(func(q): return vdraws(q[0])), "mir": items.values().filter(func(i): return i.has("mv")).map(func(i): return vdraws(i.mv))})
+		"perf":
+			if d.get("tx"):   # what fills the memory for pictures
+				var o = {}
+				for k in tex: if tex[k] is Texture2D: o[k] = [tex[k].get_width(), tex[k].get_height(), tex[k].get_format() if tex[k] is ImageTexture else -1]
+				if strt != null:
+					for k in strt.peeps: o["peep " + k] = [strt.peeps[k].t.get_width(), strt.peeps[k].t.get_height(), 4]
+				emit("texs", o); return
+			var ri = RenderingServer; emit("perf", {"draws": ri.get_rendering_info(ri.RENDERING_INFO_TOTAL_DRAW_CALLS_IN_FRAME), "tris": ri.get_rendering_info(ri.RENDERING_INFO_TOTAL_PRIMITIVES_IN_FRAME), "objs": ri.get_rendering_info(ri.RENDERING_INFO_TOTAL_OBJECTS_IN_FRAME), "tex": ri.get_rendering_info(ri.RENDERING_INFO_TEXTURE_MEM_USED) / 1048576.0, "buf": ri.get_rendering_info(ri.RENDERING_INFO_BUFFER_MEM_USED) / 1048576.0, "proc": Performance.get_monitor(Performance.TIME_PROCESS) * 1000.0, "nodes": Performance.get_monitor(Performance.OBJECT_NODE_COUNT), "ram": OS.get_static_memory_usage() / 1048576.0, "size": [get_viewport().get_visible_rect().size.x, get_viewport().get_visible_rect().size.y], "scale": scale3, "frames": Engine.get_process_frames(), "sd": sm_left, "sun": vdraws(svp), "main": vdraws(get_viewport()), "lamps": lsv.map(func(q): return vdraws(q[0])), "mir": items.values().filter(func(i): return i.has("mv")).map(func(i): return vdraws(i.mv))})
 		"spot": var q = cam.unproject_position(Vector3(d.p[0], d.p[1], d.p[2])) / px; emit("spot", {"x": q.x, "y": q.y})
 
 # ---------- pictures and models arriving from the page
@@ -291,7 +299,7 @@ func _room(d):
 		q.a = int(q.a); q.b = int(q.b); q.y0 = RM[q.a].lo.y; q.y1 = RM[q.b].lo.y; q.n = int(q.n)
 		if q.has("ys"): q.y0 = q.ys[0]; q.y1 = q.ys[1]   # half a flight, inside a stairwell that is a room of its own
 		if not q.has("well"): continue
-		var w = q.well; var cw = Vector3(q.cx, q.cz, q.r1 + 0.03) if q.has("cx") else null; RM[q.a].wells.append([w[0], w[1], w[2], w[3], RM[q.a].hi.y, q.b, cw]); RM[q.b].wells.append([w[0], w[1], w[2], w[3], RM[q.b].lo.y, q.a, cw])   # cw: a round opening
+		var w = q.well; var cw = Vector3(q.cx, q.cz, q.r1 + 0.03) if q.has("cx") else null; var wx = int(q.get("ax", 1)) == 0 and cw == null; RM[q.a].wells.append([w[0], w[1], w[2], w[3], RM[q.a].hi.y, q.b, cw, wx, q.get("s", -1)]); RM[q.b].wells.append([w[0], w[1], w[2], w[3], RM[q.b].lo.y, q.a, cw, wx, q.get("s", -1)])   # cw: a round opening
 	for q in R.get("win", []):   # windows that look out on a deck or patio, seen from both sides
 		var a = int(q[0]); var w = int(q[1]); var ax = [2, 0, 2, 0][w]; var at = RM[a].lo[ax] if w < 2 else RM[a].hi[ax]
 		for i in RM.size():
@@ -431,7 +439,7 @@ func _dress(it):
 			var c = MeshInstance3D.new(); var me
 			if q[3] > 0.0: me = BoxMesh.new(); me.size = Vector3(q[2] * 2.0, 1, q[3] * 2.0)
 			else: me = CylinderMesh.new(); me.top_radius = q[2]; me.bottom_radius = q[2]; me.height = 1.0; me.radial_segments = 24 if q[2] > 0.03 else 10; me.rings = 1; me.cap_top = false; me.cap_bottom = false
-			c.mesh = me; c.position = Vector3(q[0], 0, q[1]); c.visible = false; c.material_override = _mat(q[5], q[6] if q[6] else null); it.n.add_child(c); it.up.append([c, top - q[4] - 0.004])
+			c.mesh = me; c.position = Vector3(q[0], 0, q[1]); c.visible = false; var um = _main(a.mats, it.id); c.material_override = _mat(q[5], q[6] if q[6] else null) if q.size() < 8 or (it.t == null and not it.f.has(um)) else _mat(it.f[um][0] if it.f.has(um) else q[5], it.f[um][1] if it.f.has(um) else it.t); it.n.add_child(c); it.up.append([c, top - q[4] - 0.004])
 	if _gar(it):   # its own copies, so that it can roll up by itself
 		for i in a.mats.size(): mi.set_surface_override_material(i, mi.get_surface_override_material(i).duplicate())
 		for i in a.mats.size(): mi.get_surface_override_material(i).set_shader_parameter("twos", true)
@@ -1328,9 +1336,9 @@ func _outside(on):   # the whole house from the street, roof and all
 		yaw = gy; pitch = gp; dist = gd; tgt = gt
 	else: vm = "orbit"; _frame(cur); yaw = gy; pitch = gp; dist = gd; tgt = gt
 	seen_key = null; sm_dirty = 3; wake = 30; emit("mode", {"m": vm})
-func _lots(d): return d.get("lots", []).map(func(l): return {"id": l.id, "z": l.z, "b": buf(l.b), "far": l.get("far", false)})
+func _lots(d): return d.get("lots", []).map(func(l): return {"id": l.id, "h": l.get("h", ""), "b": buf(l.b), "far": l.get("far", false)}.merged({"on": l.on, "off": l.off, "hw": l.hw} if l.has("on") else {}))
 func hood_up():   # the painted backdrop makes way for the real street
-	sky.visible = false; cam.far = 400; seen_key = null; _shell_look(); _light()
+	sky.visible = false; cam.far = 1000; seen_key = null; _shell_look(); _light()
 func _paint_ext(ry):
 	var best = 1e9; var pick = null
 	for e in SH:
@@ -1372,7 +1380,8 @@ func _foot(p) -> Variant:   # the floor to stand on here, no more than a step up
 		if q.rd != null and q.rd.depth(Vector2(p.x, p.z)) < 0.24: continue
 		if absf(q.lo.y - y) < 0.5 and _landing(i, p, 0.16): c.append(q.lo.y); continue
 		if q.wells.any(func(w): return w[4] < q.lo.y + 0.1 and w[6] != null and _in_well(w, p, 0.2)): continue
-		if q.wells.any(func(w): return w[4] < q.lo.y + 0.1 and w[6] == null and p.x > w[0] - 0.15 and p.x < w[1] + 0.15 and p.z > w[2] + 0.02 and p.z < w[3] + 0.05): continue
+		if q.wells.any(func(w): return w[4] < q.lo.y + 0.1 and w[6] == null and not w[7] and p.x > w[0] - 0.15 and p.x < w[1] + 0.15 and p.z > w[2] + 0.02 and p.z < w[3] + 0.05): continue
+		if q.wells.any(func(w): return w[4] < q.lo.y + 0.1 and w[6] == null and w[7] and p.z > w[2] - 0.15 and p.z < w[3] + 0.15 and p.x > w[0] + (0.02 if w[8] < 0 else -0.05) and p.x < w[1] + (0.05 if w[8] < 0 else -0.02)): continue
 		c.append(q.lo.y)
 	for q in R.doors:
 		var al = p.x if int(q.wa) in [0, 2] else p.z; var ac = p.z if int(q.wa) in [0, 2] else p.x
@@ -1711,7 +1720,8 @@ func _thumb(d):
 	var big = Vector3(defs[d.id].s[0], defs[d.id].s[1], defs[d.id].s[2]).length()
 	if big > 2.4: it.n.basis = it.n.basis.scaled(Vector3.ONE * 1.5 / big); it.eb = null; it.n.position.y = 1.2   # small enough for the room it is pictured in
 	var e = ext(it); var c = it.n.position + e.get_center(); var r = e.size.length() / 2.0; cam.fov = 24.0; var dir = Vector3(0.45, 0.32, 1.0) if it.k != "w" else Vector3(0.3, 0.08, 1.0)
-	if e.size.y < 0.06: dir.y = 0.9
+	if it.k == "c" and e.size.y < 0.18: dir.y = -0.7   # flat pieces on the ceiling are seen from below
+	elif e.size.y < 0.06: dir.y = 0.9
 	cam.position = c + dir.normalized() * r / sin(deg_to_rad(12.0)) * (1.05 if e.size.y > maxf(e.size.x, e.size.z) * 1.4 else 0.95); cam.near = maxf(0.01, r); cam.look_at(c); svp.render_target_update_mode = SubViewport.UPDATE_ONCE
 	for i in 3: await get_tree().process_frame
 	emit("thumbok", {"id": d.id})

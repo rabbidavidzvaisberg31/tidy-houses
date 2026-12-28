@@ -10,7 +10,7 @@ float wv(vec2 p,float T){ return ns(p*0.28+vec2(T*0.32,T*0.05))*1.0+ns(p*mat2(ve
 vec3 skyc(vec3 d){ vec3 e=normalize(vec3(d.x,0.25+0.75*max(d.y,0.0),d.z)); return wsky(mix(pow(textureLod(t,vec2(u0+atan(e.x,-e.z)/6.2831853,acos(clamp(e.y,-1.0,1.0))/3.14159265),2.0).rgb,vec3(2.2))*1.9,vec3(0.62,0.80,1.02),0.55*exp(-max(d.y,0.0)*14.0)),e); }
 vec3 rim(vec3 d){ d=normalize(d); vec3 e=normalize(vec3(d.x,0.52,d.z)); return wsky(mix(pow(textureLod(t,vec2(u0+atan(e.x,-e.z)/6.2831853,acos(e.y)/3.14159265),0.0).rgb,vec3(2.2))*1.9,vec3(0.62,0.80,1.02),0.55),d); }   // the sky just above the horizon, exactly as it is painted there
 global uniform float d_ze; uniform float zo=0.0;
-float coast(float z){ float q=max(0.0,max(-60.0-z,z-d_ze-zo)); return (1.0-exp(-q/30.0))*(8.0*sin(q*0.027)+3.2*sin(q*0.081+0.6)+1.1*sin(q*0.23)); }   // the shoreline beyond the street, as in street.py
+float coast(float z){ float q=max(0.0,max(-330.0-z,z-d_ze-zo)); return (1.0-exp(-q/30.0))*(8.0*sin(q*0.027)+3.2*sin(q*0.081+0.6)+1.1*sin(q*0.23)); }   // the shoreline beyond the street, as in street.py
 vec3 tone(vec3 c){ return pow(clamp(c*d_out/(1.0+c*d_out*0.45)*1.15,0.0,1.0),vec3(0.4545)); }
 void vertex(){ wp=VERTEX; }
 void fragment(){

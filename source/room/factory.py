@@ -16,6 +16,9 @@ PLAN=dict(H=H1,tx=.10,u0=.73,hdri='je_gray_park',style='factory',rail='black',gr
  doors=[(0,4,2.7,4.1,2.4),(4,5,2.7,4.1,2.4),(0,1,-7.3,-6.2,2.3),(0,2,-3.7,-2.8,2.2),(1,3,-4.9,-4.0,2.2),(5,6,6.3,7.4,2.3),(5,8,2.2,3.1,2.2),(6,7,-3.9,-3.0,2.2),(4,9,-5.1,-4.2,2.2),
   (10,11,2.7,4.1,2.4),(10,12,2.7,3.6,2.2),(10,15,-5.05,-4.15,2.2),(12,13,2.3,3.2,2.2),(12,14,6.3,7.2,2.2),(4,16,-.75,.75,2.4),(4,17,-1.25,-.35,2.2)],
  out={16:(0,5),17:(2,5)},bare=[],sky=[],stairs=[dict(a=4,b=10,x0=.45,x1=1.55,z0=-3.7,z1=2.02,ax=1,s=-1,n=23,well=[.45,1.55,-3.7,1.6],rail=1,frame='black')])
+# the basement
+import base as Bs
+Bs.cellar(PLAN,[('base','Building workshop',-1.55,8.66,-5.76,2.4,Bs.CO,-.4,'plain'),('mech','Old boiler room',-8.66,-1.67,-5.76,-.4,Bs.CO,.5,'plain')],[(0,1,-5.0,-4.1,2.05)],Bs.below(4,.45,1.55,-3.7,rail=1,under=1,frame='black'),('mech','stor','Parcel room'))
 X0,X1,Z0,Z1=-8.8,8.8,-5.9,5.9;GY=-.9;EV=8.3;PP=.55;TW=(X0+.25,2.2);TN=3;TH=1.55
 TB=[(Z1-.45-(i+1)*3.55,Z1-.45-i*3.55) for i in range(TN)]   # the teeth of the roof, from the front back: glass faces the street, slate runs down behind
 WT=(5.7,-1.6);CH=(5.0,-7.05);BY=8.72

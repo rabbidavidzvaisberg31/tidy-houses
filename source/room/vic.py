@@ -76,9 +76,10 @@ def belly(g,q,x0,x1,z0,z1,ya,yb,CAP,W='white',O='walnut',panels=1):   # the clos
             h=so(a+.46)-ya-.42
             if h>.3:bx(w,W,.014,min(h,2.3),.46,(xb-.004,ya+.24+min(h,2.3)/2,a+.23),r=.006,seg=.4)
     bx(o,O,.018,.13,z1-.16-zk-.06,(x+.009,ya+.065,(z1-.14+zk)/2+.02),r=.004,seg=.5)
-def stairx(g,q,ya,yb):   # a flight that climbs along x: built along z, then turned
-    t={};x0,x1=q['x0'],q['x1'];stair(lambda r,m:t.setdefault((r,m),K.M()),dict(q,ax=1,s=-1,x0=q['z0'],x1=q['z1'],z0=x0,z1=x1,ra=None,well=[q["z0"],q["z1"],x0,x1]),ya,yb)
-    up=q['s']>0;o=[0,0,0] if not up else [x0+x1,0,0];sg=-1 if up else 1
+def stairx(g,q,ya,yb,ra=None,room=None):   # a flight that climbs along x: built along z, then turned
+    t={};x0,x1=q['x0'],q['x1'];up=q['s']>0;tz=(lambda a,b:(x0+x1-b,x0+x1-a)) if up else (lambda a,b:(a,b));R=lambda k:k and [k[0],k[3],k[4],*tz(k[1],k[2])];w_=q.get('well')
+    stair(lambda r,m:t.setdefault((r,m),K.M()),dict(q,ax=1,s=-1,x0=q['z0'],x1=q['z1'],z0=x0,z1=x1,ra=R(ra),well=[w_[2],w_[3],*tz(w_[0],w_[1])] if w_ else [q["z0"],q["z1"],x0,x1]),ya,yb,R(room))
+    o=[0,0,0] if not up else [x0+x1,0,0];sg=-1 if up else 1
     for (r,mt),m in t.items():
         for k,l in m.p.items():
             for P,F,U,C,N in l:
