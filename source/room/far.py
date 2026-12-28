@@ -52,6 +52,17 @@ def parts(I,P,area,big,mid):   # leaves out faces nobody sees from far away: und
         for j in range(3):M[:,i,j]=np.bincount(cu,d[:,i]*d[:,j],k)/cnt
     _,V=np.linalg.eigh(M);r=np.einsum('ni,nij->nj',d,V[cu]);lo_=np.full((k,3),9e9);hi_=-lo_;np.minimum.at(lo_,cu,r);np.maximum.at(hi_,cu,r);e=np.sort(np.maximum(hi_-lo_,0),1)
     ok=(e[:,2]>big)&(e[:,1]>mid);low=(ny>.8)&(P[F].mean(1)[:,1]<me[cf,1]-1e-3)&(e[cf,0]>.01)&(e[cf,1]<.6)&(np.bincount(cf,minlength=k)[cf]<60);return F[ok[cf]&(ar>area)&~low].ravel()
+def comps(I,P):   # which piece every triangle belongs to
+    from scipy.sparse import coo_matrix;from scipy.sparse.csgraph import connected_components as cc
+    F=I.reshape(-1,3);_,w=np.unique(np.round(P*500).astype(int),axis=0,return_inverse=True);w=w.ravel();J=w[F];m=w.max()+1;_,c=cc(coo_matrix((np.ones(len(J)*2),(np.r_[J[:,0],J[:,1]],np.r_[J[:,1],J[:,2]])),(m,m)),False);u,q=np.unique(c[J[:,0]],return_inverse=True);return q.ravel(),len(u)
+def blades(I,P):
+    u,c=comps(I,P)
+    if c<40:n=len(I)//3;return np.arange(n)//2,n//2+1   # one connected piece: by pairs of triangles
+    return u,c
+def poles(I,P):   # triangles of pieces that are tall and thin
+    u,c=comps(I,P);F=I.reshape(-1,3);lo_=np.full((c,3),9e9);hi_=-lo_
+    for i in range(3):np.minimum.at(lo_,u,P[F[:,i]]);np.maximum.at(hi_,u,P[F[:,i]])
+    e=hi_-lo_;y=e[:,1];w=np.maximum(e[:,0],e[:,2]);return((y>2.2)&(w<np.maximum(.5,y*.30))&(w<2.2)&(np.minimum(e[:,0],e[:,2])>.03))[u]
 def lo(f):   # h_lot_x_L.bin -> h_far_x_L.bin: the same house as seen from down the street, with few triangles and small light pictures
     import cv2
     b=zlib.decompress(open(f,'rb').read());n=struct.unpack('<I',b[:4])[0];h=json.loads(b[4:4+n]);o0=4+n;out=[];pos=0;t=0
@@ -77,13 +88,20 @@ def lo(f):   # h_lot_x_L.bin -> h_far_x_L.bin: the same house as seen from down 
             X_=raw(g['X'],k*4,'<f4').reshape(-1,4) if 'X' in g else None
             if g['t']=='corner' and len(I)>300 and g['m'] not in THIN and C_ is not None:
                 PP=np.ascontiguousarray((P_/65535*sp).astype('f4'));AA=np.ascontiguousarray(np.c_[N_/127,C_/255].astype('f4'));pr=8 if g['m'] not in('skin',) else 0
+                po=poles(I,PP) if g['m'] not in('skin','ext') else None;keep=None   # trunks, masts and posts: they carry something, so they stay whole
+                if po is not None and po.any():T_=I.reshape(-1,3);keep=T_[po].ravel();I=T_[~po].ravel()
                 if g['m'] not in('skin','ext'):I=parts(I,PP,.0025,.16,.012)
                 elif g['m']=='ext':I=parts(I,PP,.004,.2,.02)
                 for er,wn,wc in((.10,.9,.12),(.18,1.4,.2)):
                     J=go(np.ascontiguousarray(I),PP,AA,er,wn,wc,pr)
                     if len(J)>30:I=J
                 J=parts(I,PP,.02,.5,.09);J=go(np.ascontiguousarray(J),PP,AA,.45,3.,.5,8) if len(J) else J;I2=J if len(J)<len(I)*.8 else None
-            elif g['m'] in THIN and len(I)>2400:I=I.reshape(-1,3)[:len(I)//3//2].ravel();I2=I[:len(I)//9*3]
+                if keep is not None:
+                    K1=go(np.ascontiguousarray(keep),PP,AA,.03,1.2,.3);K2=go(np.ascontiguousarray(K1),PP,AA,.06,3.,.6);K2=K2 if len(K2) else K1;I2=np.r_[I if I2 is None else I2,K2];I=np.r_[I,K1]
+            elif g['m'] in THIN and len(I)>2400:
+                if g['m']=='palmf':u,c=blades(I,P_/65535*sp);I2=I.reshape(-1,3)[u%4==0].ravel();I=I.reshape(-1,3)[u%2==0].ravel()   # every other leaflet, all round every crown
+                else:u,c=blades(I,P_/65535*sp);rk=np.random.default_rng(3).permutation(c)[u];I2=I.reshape(-1,3)[rk<c/6].ravel();I=I.reshape(-1,3)[rk<c/2].ravel()
+                if not len(I2):I2=I
         kind='leaf' if g['t']=='leaf' and g['m']!='leafN' else 'gnd' if g['t']=='ground' and g['m'] in GND and 'gr2' not in g else 'many' if g['t']=='corner' and g['m'] not in('skin','trenc','brickt','granr','pane','clearp','pool','tide','sign','shops','river') else g['m']+'|'+g['k']+'|'+g['t']+'|'+str(len(sets))
         PW=P_/65535*sp+np.array(g['lo']);q=sets.setdefault((g['h'],kind),dict(g=g,P=[],N=[],C=[],X=[],I=[],J=[],n=0,pal=[]))
         C2=None if C_ is None else C_.copy()

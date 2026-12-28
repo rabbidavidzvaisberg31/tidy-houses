@@ -18,7 +18,7 @@ PLAN=dict(H=H1,tx=.085,u0=.73,hdri='je_gray_park',style='jer',rail='black',midra
   *pair(14,2,-4.77,.8,2.25),(14,2,-2.5,-.9,.62,2.42,1),*pair(14,2,1.37,.8,2.25),(14,0,-2.05,-1.35,.8,2.3,1),(14,0,1.02,1.72,.8,2.3,1)],
  doors=[(0,1,4.85,5.75,2.2),(0,2,4.85,5.75,2.2),(0,15,-.80,.80,2.6),(0,18,-.62,.62,2.45),(1,3,-5.1,-4.2,2.15),(2,5,3.4,4.2,2.1),(3,15,1.45,2.35,2.35),(3,6,-5.1,-4.2,2.15),(4,15,-2.5,-1.7,2.15),(6,7,-5.7,-4.8,2.15),(6,15,-1.15,.25,2.6),
   (8,9,-3.6,-2.7,2.15),(8,11,.64,1.44,2.1),(8,12,2.7,3.6,2.15),(8,13,-5.7,-4.8,2.15),(8,16,4.75,5.75,2.35),(8,17,-1.55,-.55,2.35),(9,10,-5.55,-4.75,2.1),(13,14,-5.1,-4.2,2.15),(14,16,4.85,5.75,2.3)],
- way=[(17,16,-2.6,-1.5,2.2)],out={15:(5,),16:(5,),17:(5,),18:(5,)},bare=[],sky=[],stairs=[dict(a=15,b=17,x0=SX0,x1=SX1,z0=GAL,z1=SZ1,ax=1,s=-1,n=NT,well=[SX0,SX1,GAL,SZ1],own=1,mt='black')])
+ way=[(17,16,-2.6,-1.5,2.2)],out={15:(5,),16:(5,),17:(5,),18:(5,)},bare=[],sky=[],stairs=[dict(a=15,b=17,x0=SX0,x1=SX1,z0=GAL,z1=SZ1,ax=1,s=-1,n=NT,well=[SX0,SX1,GAL,SZ1],own=1,lo=2,mt='black')])
 BAYS=dict(kitchen=(1,1),study=(1,1),salon=(2,1),dining=(1,2),hall=(6,1),closet=(1,2),three=(1,2),upper=(3,1))   # how many vaults cover a room, across and deep
 X=6.44;ZB,ZF=-7.74,7.14;XU=3.04;RY=U+H2+.30;RT=RY+.50;PT=U+1.02
 def planes(PL,wins,doors):
@@ -170,7 +170,7 @@ def outside(g,wins,doors,glass):
     for k in range(NT):
         y=ri*(k+1);zc=SZ1-td*(k+.5);B(w,y-.05,td+.002,(SX0+w/2,(y-.05)/2,zc),ST);B(w+.05,.05,td+.03,(SX0+w/2-.02,y-.025,zc+.015),'stonef')
     B(w+.05,.05,.08,(SX0+w/2-.02,U-.027,GAL-.01),'stonef')
-    rail((SX0+.03,ri,SZ1-td/2),(SX0+.03,U-ri+ri,GAL+td/2-td*.0),NT*2)
+    rail((SX0+.03,ri*3,SZ1-td*2.5),(SX0+.03,U-ri+ri,GAL+td/2-td*.0),NT*2-4)
     # the cistern in the court: a carved stone wellhead with a wooden lid, a bucket on an iron arch
     cx,cz=-1.75,.85;t.lathe([(0,0),(.52,0),(.52,.10),(.44,.13),(.40,.22),(.42,.62),(.48,.70),(.48,.80),(.30,.80),(.30,.70),(0,.70)],(cx,0,cz),20,ST);t.lathe([(0,.70),(.31,.70),(.31,.83),(0,.83)],(cx,0,cz),20,'oak');B(.62,.03,.09,(cx,.845,cz),'walnut');B(.03,.05,.16,(cx,.875,cz),'black')
     for i in range(8):q=i*pi/4;B(.10,.30,.03,(cx+.425*np.sin(q),.42,cz+.425*np.cos(q)),'stonef',ry=q)

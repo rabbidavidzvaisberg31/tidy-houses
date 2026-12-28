@@ -50,7 +50,7 @@ def draw(g,q,ya,yb,hi,on=False):   # g(room, material); hi: the ceiling below; o
     for k in range(n):
         for d in(.22,.72):
             u=k+d;y=ya+ri*(k+1);vic.bx(f,fr,.013,y_(u)+H+ri*.5-y,.013,at(R,A(u),(y+y_(u)+H+ri*.5)/2),ry=-A(u))
-    U=np.linspace(.1,n,max(12,int(n*2.2)));tube(f,fr,[at(R,A(u),y_(u)+H+ri*.5) for u in U],.019,8);tube(f,fr,[at(R,A(u),y_(u)+ri*.5+.45) for u in U],.008,6)
+    U=np.linspace(.1,n,max(12,int(n*2.2)));hr=q.get('hr',fr);tube(g(q['a'],hr),hr,[at(R,A(u),y_(u)+H+ri*.5) for u in U],.019,8);tube(f,fr,[at(R,A(u),y_(u)+ri*.5+.45) for u in U],.008,6)
     for u,room in((.1,'a'),(n,'b')):
         m=g(q[room],fr);y=ya if room=='a' else yb;h=y_(u)+H+ri*.5-y;p=at(R,A(u),y);K.cyl(m,fr,.022,h+.03,p,n=12);vic_ball(m,fr,(p[0],y+h+.055,p[2]),.032)
     # round the opening upstairs, but for where you step off

@@ -6,7 +6,7 @@ from arches import arcy,fill,hood,lancet,rod
 import spiral
 OAK=(.40,.28,.18);TIL=(.50,.36,.26);STO=(.55,.52,.46);G=0;EXT=16;WOOD='walnut';U=2.9;H0=5.6;H2=2.7;GY=-.45
 CX,CT,HT=6.28,2.76,2.5;RI=float(np.hypot(HT,.75));RO=RI+.14;W0=((-1.5556-.35,-1.5556+.35),(-.475,.475))   # the round tower: its middle, half its width at the doorways, its radius inside and out; two windows to a side
-_st=lambda a,b:spiral.plan(a,b,CX+1.05,CT+1.05,.85,255,frame='black',mt='oak')
+_st=lambda a,b:spiral.plan(a,b,CX+1.05,CT+1.05,.85,255,frame='black',mt='limest',hr='brass')
 R=lambda i,n,x0,x1,z0,z1,fc,yaw,y=G,h=2.7:(i,n,x0,x1,z0,z1,fc,yaw,y,h)
 PLAN=dict(H=H0,tx=.085,u0=.73,hdri='je_gray_park',style='castle',ground=1,gy=GY,lot=[.1,-.8,11.4,10.6],path=[0,0,9.2],foot=[.15,-.9,8.9,7.6],rooms=[
  R('hall','Great hall',-3.6,3.6,-.60,4.60,STO,.35,G,H0),R('library','Library',-7.6,-3.72,-.60,4.60,OAK,.5),R('dining','Round-table room',CX-HT,CX+HT,CT-HT,CT+HT,OAK,-.5),R('stair','Stair hall',1.02,3.6,-5.8,-.72,STO,-.3),

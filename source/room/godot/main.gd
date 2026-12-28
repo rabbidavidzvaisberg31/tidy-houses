@@ -303,7 +303,7 @@ func _room(d):
 		var v = int(p.v) * 12; var P = b.slice(o, o + v).to_vector3_array(); var N = b.slice(o + v, o + 2 * v).to_vector3_array(); var I = b.slice(o + 2 * v, o + 2 * v + int(p.i) * 4).to_int32_array(); o += 2 * v + int(p.i) * 4
 		var am = ArrayMesh.new(); var C = PackedColorArray(); C.resize(P.size()); C.fill(Color.WHITE); if p.get("mat", "") == "stain": for j in N.size(): C[j] = Color(N[j].x, N[j].y, N[j].z); N[j] = Vector3.UP
 		var U = PackedVector2Array(); U.resize(P.size())
-		if p.m == "trim" and mats.get({"brickt": "brick"}.get(p.get("mat", ""), p.get("mat", "")), {}).has("t"): for j in P.size(): var q = P[j]; var nn = N[j].abs(); U[j] = Vector2(q.x, q.z) if nn.y > 0.7 else Vector2(q.z, q.y) if nn.x > 0.7 else Vector2(q.x, q.y)
+		if p.m == "trim" and mats.get({"brickt": "brick"}.get(p.get("mat", ""), p.get("mat", "")).get_slice("#", 0), {}).has("t"): for j in P.size(): var q = P[j]; var nn = N[j].abs(); U[j] = Vector2(q.x, q.z) if nn.y > 0.7 else Vector2(q.z, q.y) if nn.x > 0.7 else Vector2(q.x, q.y)
 		if p.get("mat", "") == "pine":   # round timbers: the grain runs along each log
 			for j in range(0, I.size(), 3):
 				var q = [P[I[j]], P[I[j + 1]], P[I[j + 2]]]; var dr = Vector3.ZERO
@@ -364,7 +364,7 @@ func _room(d):
 		elif p.m == "cap": var m = ShaderMaterial.new(); m.shader = load("res://cap.gdshader"); allm.append(m); mi.material_override = m
 		elif p.m == "pane":
 			var m = ShaderMaterial.new(); m.shader = load("res://pane.gdshader"); m.set_shader_parameter("u0", R.u0); m.set_shader_parameter("t", tex.sky.d); allm.append(m); mi.material_override = m
-		else: var tmt = _mat({"ext": "white", "brickt": "brick", "skin": "white", "trenc": "white"}.get(p.get("mat", "white"), p.get("mat", "white")), null).duplicate(); tmt.set_shader_parameter("bk", 0.3); tmt.set_shader_parameter("box", SKIN.has(p.get("mat", ""))); tmt.set_shader_parameter("rfix", int(p.r)); allm.append(tmt); mi.material_override = tmt
+		else: var tmn = {"ext": "white", "brickt": "brick", "skin": "white", "trenc": "white"}.get(p.get("mat", "white"), p.get("mat", "white")); var tmt = _mat(tmn.get_slice("#", 0), "#" + tmn.get_slice("#", 1) if "#" in tmn else null).duplicate(); tmt.set_shader_parameter("bk", 0.3); tmt.set_shader_parameter("box", SKIN.has(p.get("mat", ""))); tmt.set_shader_parameter("rfix", int(p.r)); allm.append(tmt); mi.material_override = tmt
 	sky = MeshInstance3D.new(); var sp = SphereMesh.new(); sp.radius = 60; sp.height = 120; sky.mesh = sp; var km = ShaderMaterial.new(); km.shader = load("res://sky.gdshader"); km.set_shader_parameter("u0", R.u0); km.set_shader_parameter("gk", int(R.get("ground", 0))); var gr = R.get("lot", [0.5, 3.0, 9.6, 8.0]); km.set_shader_parameter("lot", Vector4(gr[0], gr[1], gr[2], gr[3])); km.set_shader_parameter("gy", R.get("gy", -0.45)); var pt = R.get("path", [0, -1, 9]); km.set_shader_parameter("path", Vector3(pt[0], pt[1], pt[2])); var dv = R.get("drive", [0, -1, 9]); km.set_shader_parameter("drive", Vector3(dv[0], dv[1], dv[2])); var ft = R.get("foot", [0, 0, 6, 6]); km.set_shader_parameter("foot", Vector4(ft[0], ft[1], ft[2], ft[3]))
 	if tex.has("sky"): km.set_shader_parameter("t", tex.sky.d)
 	sky.material_override = km; add_child(sky); _light()
@@ -1350,12 +1350,18 @@ func _foot(p) -> Variant:   # the floor to stand on here, no more than a step up
 	var y = p.y - 1.55; var c = []; var on = []
 	for q in stairs:
 		var g = 0.2 if int(q.ax) == 0 else 0.0; var f = 0.2 - g; var t = _tread(q, p)
-		if t == null: continue
+		if t == null:   # just past either end of a straight flight, where it meets the edge of the room it leads to
+			if q.has("cx"): continue
+			var al = p.x if int(q.ax) == 0 else p.z; var ac = p.z if int(q.ax) == 0 else p.x; var lo = q.x0 if int(q.ax) == 0 else q.z0; var hi = q.x1 if int(q.ax) == 0 else q.z1
+			var e = lo - al if al < lo else al - hi; if e > 0.45 or ac < (q.z0 if int(q.ax) == 0 else q.x0) + 0.2 or ac > (q.z1 if int(q.ax) == 0 else q.x1) - 0.2: continue
+			var upper = (al > hi) == (q.s > 0); var rm = RM[int(q.b if upper else q.a)]; if p.x > rm.lo.x and p.x < rm.hi.x and p.z > rm.lo.z and p.z < rm.hi.z: c.append(q.y1 if upper else q.y0)
+			continue
 		on.append(q.a)
 		if q.has("cx"):   # a winding stair: step on and off where it is low, and keep off its edge higher up
 			var r = Vector2(p.x - q.cx, p.z - q.cz).length(); if r > q.r0 + 0.1 and (r < q.r1 - 0.14 or t * (q.y1 - q.y0) < 0.4 and not _landing(q.a, p, 0.1)): c.append(lerpf(q.y0, q.y1, t))
 			continue
 		if p.z > q.z0 + g and p.z < q.z1 - g and p.x > q.x0 + f and p.x < q.x1 - f: c.append(lerpf(q.y0, q.y1, t))
+		elif q.has("lo") and t * (int(q.n) + 1) < q.lo + 0.2 and p.x < RM[int(q.a)].hi.x - 0.25 and p.x > RM[int(q.a)].lo.x + 0.25: c.append(lerpf(q.y0, q.y1, t))   # its first steps are open at the side
 	for i in RM.size():
 		var q = RM[i]
 		if i in on or p.x < q.lo.x + 0.25 or p.x > q.hi.x - 0.25 or p.z < q.lo.z + 0.25 or p.z > q.hi.z - 0.25: continue
@@ -1806,7 +1812,16 @@ func _glass(it, a):
 		var mm = ArrayMesh.new(); mm.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, _arr(P, N, I)); a.mm = mm; var c = (lo + hi) / 2.0; a.mc = r * c.x + up * c.y + n0 * top; a.mr = r; a.mup = up; a.mn = n0; a.ms = hi - lo
 	var vp = SubViewport.new(); vp.size = Vector2i(256, 256); vp.msaa_3d = Viewport.MSAA_2X if px > 1.5 else Viewport.MSAA_4X; vp.render_target_update_mode = SubViewport.UPDATE_DISABLED; it.n.add_child(vp); var c2 = Camera3D.new(); c2.cull_mask = 17; vp.add_child(c2)
 	var mg = MeshInstance3D.new(); mg.mesh = a.mm; mg.layers = 4; var m = ShaderMaterial.new(); m.shader = load("res://mirror.gdshader"); m.set_shader_parameter("mt", vp.get_texture()); mg.material_override = m; it.n.add_child(mg); it.mg = mg; it.mv = vp; it.mcam = c2
-var mir_at = 0
+var mir_at = 0; var me = null
+func _me():   # what the mirrors show of you: wisps of cloud in the shape of a person
+	if vm != "walk" or roam.on:
+		if me != null: me.visible = false
+		return
+	if me == null: me = preload("res://wisp.gd").new().setup(self, 16); add_child(me)
+	var s = pose.seat if pose.am > 0.5 else null; var h = 1.55 + pose.eye; var up = pose.at(gt) - gt - Vector3(0, pose.eye, 0) if s == null else Vector3.ZERO
+	if s == null: me.show_at(gt + up - Vector3(0, 1.55, 0), yaw, false, h / 1.55, 0.016)
+	elif s.k == 2: me.lie(s.p, s.yaw)
+	else: me.show_at(s.p - Vector3(0, 0.74, 0), s.yaw, true, 1.0, 0.016)
 func _mirrors() -> int:   # one looking glass a picture, in turn: each is a second look at the whole room. Says how many are in view
 	var eye = cam.global_position; var vs = get_viewport().get_visible_rect().size; var L = []
 	for u in items:
@@ -1818,7 +1833,7 @@ func _mirrors() -> int:   # one looking glass a picture, in turn: each is a seco
 		for q in [Vector2.ZERO, Vector2(-0.5, -0.5), Vector2(0.5, -0.5), Vector2(-0.5, 0.5), Vector2(0.5, 0.5)]: seen = seen or cam.is_position_in_frustum(c + r * a.ms.x * q.x + up * a.ms.y * q.y)
 		if seen: L.append([it, a, c, n, up, r, d])
 	if L.is_empty(): return 0
-	mir_at = (mir_at + 1) % L.size()
+	_me(); mir_at = (mir_at + 1) % L.size()
 	for z in [L[mir_at]]:
 		var it = z[0]; var a = z[1]; var c = z[2]; var n = z[3]; var up = z[4]; var r = z[5]; var d = z[6]
 		var far = maxf((eye - c).length() - 0.3 * a.ms.length(), 0.15); var want = maxf(a.ms.x, a.ms.y) / far / (2.0 * tan(deg_to_rad(cam.fov * 0.5))) * vs.y * (fine if crisp else scale3); var px2 = 1536

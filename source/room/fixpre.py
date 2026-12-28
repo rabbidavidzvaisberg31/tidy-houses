@@ -5,7 +5,7 @@ for f in sorted(glob.glob('site/h_*.bin')):
     h=os.path.basename(f)[2:-4];b=zlib.decompress(open(f,'rb').read());n=struct.unpack('<I',b[:4])[0];R=json.loads(b[4:4+n])
     if 'parts' not in R:continue
     need={}
-    for m in sorted({p['mat'] for p in R['parts'] if p.get('m')=='trim' and 'mat' in p}):
+    for m in sorted({p['mat'].split('#')[0] for p in R['parts'] if p.get('m')=='trim' and 'mat' in p}):
         if K.get(m,{}).get('t'):need.setdefault(K[m]['t'],m)
     m=re.search(r"[{,]"+h+r":\{n:'[^}]*?\}",s)
     if not m:print(h,'no entry');continue
@@ -26,7 +26,7 @@ for h in re.findall(r"(\w+):\{n:'[^']*',key:'house",s):
     if h not in('beach','vic','craft','villa') and not os.path.exists(f'site/shop/{h}.jpg'):bad+=1;print(h,'has no picture in the showroom list')
 import glob   # and nothing may be made of a material the game does not know: it would come out black
 for f in sorted(glob.glob('site/h_*.bin')):
-    b=zlib.decompress(open(f,'rb').read());n=struct.unpack('<I',b[:4])[0];x={p['mat'] for p in json.loads(b[4:4+n]).get('parts',[]) if 'mat' in p}-set(K)-{'ext','brickt','skin','trenc','stain'} if '_lot_' not in f and 'bay' not in f else set()
+    b=zlib.decompress(open(f,'rb').read());n=struct.unpack('<I',b[:4])[0];x={p['mat'].split('#')[0] for p in json.loads(b[4:4+n]).get('parts',[]) if 'mat' in p}-set(K)-{'ext','brickt','skin','trenc','stain'} if '_lot_' not in f and 'bay' not in f else set()
     if x:bad+=1;print(f,'unknown materials',x)
 L=open('street_lot.py').read();GR=set(re.findall(r'"(\w+)": \[',open('godot/street.gd').read()))
 for h,g in re.findall(r"(?m)^ (\w+)=dict\(n=.*?ground='(\w+)'",L):   # a lawn of an unknown kind would come out white

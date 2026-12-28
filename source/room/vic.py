@@ -48,6 +48,34 @@ def _turn(h,r,mat='white',n=8):   # a turned post
 def step_(b,x0,x1,zc,d,top,nxt,gy):   # one solid step: its face as far down as the next tread, its cheeks down to the ground. b(w,h,d,centre) draws a box
     b(x1-x0-.06,top-nxt,d,((x0+x1)/2,(top+nxt)/2,zc))
     for x in(x0+.015,x1-.015):b(.03,top-gy,d-.004,(x,(top+gy)/2,zc))
+def belly(g,q,x0,x1,z0,z1,ya,yb,CAP,W='white',O='walnut',panels=1):   # the closed side below a flight, and the nook behind it. W: paint, O: wood
+    w=g(q['a'],W);o=g(q['a'],O);L=z1-z0
+    P=[];F=[];N=[];e=.13;x=x1+.06;xb=x1-.034   # the wall below the flight, as thick as a wall, open at the back where the cellar steps go down
+    zf=z1-.14;zk=z1-L*.985;top_=lambda z:min(ya+(yb-ya)*(z1-z)/L-e+.06,ya+CAP);zs=np.linspace(zf,zk,13)
+    def quad(p,nn):
+        k=len(P);P.extend(p);N.extend([nn]*4);a_,b_,c_=map(np.array,p[:3]);o_=np.dot(np.cross(b_-a_,c_-a_),nn)>0;F.extend([[k,k+1,k+2],[k,k+2,k+3]] if o_ else [[k,k+2,k+1],[k,k+3,k+2]])
+    for za_,zb_ in zip(zs,zs[1:]):
+        ta,tb=max(top_(za_),ya+.02),max(top_(zb_),ya+.02)
+        for v0,v1 in((0,.34),(.34,.67),(.67,1)):
+            for sx,s in((x,1),(xb,-1)):quad([(sx,ya+(ta-ya)*v0,za_),(sx,ya+(tb-ya)*v0,zb_),(sx,ya+(tb-ya)*v1,zb_),(sx,ya+(ta-ya)*v1,za_)],(s,0,0))
+        nn=np.array([0,za_-zb_,tb-ta]);quad([(x,ta,za_),(x,tb,zb_),(xb,tb,zb_),(xb,ta,za_)],tuple(nn/np.linalg.norm(nn)))
+    tk=top_(zk)
+    for v0 in np.linspace(0,1,7)[:-1]:quad([(x,ya+(tk-ya)*v0,zk),(xb,ya+(tk-ya)*v0,zk),(xb,ya+(tk-ya)*(v0+1/6),zk),(x,ya+(tk-ya)*(v0+1/6),zk)],(0,0,-1))
+    w.add(W,np.array(P,float),np.array(F),np.zeros((len(P),2)),N=np.array(N,float))
+    for a in np.arange(z0+.35,z1-1.1,.62):   # raised panels
+        h=(z1-a-.55)*(yb-ya)/L-.42
+        if h>.3 and panels==1:bx(w,W,.016,min(h,2.5),.46,(x+.004,ya+.14+min(h,2.5)/2,a+.25),r=.007,seg=.4)
+    # the space below, finished as a nook: a cased opening at the tall end, panels and a skirting inside, and a low wall where nobody can stand any more
+    g_=(yb-ya)/L;so=lambda z:ya+g_*(z1-z)-.19;hk=tk-ya;zn=z1-1.34/g_;xm=(x+xb)/2
+    bx(o,O,x-xb+.05,hk,.13,(xm,ya+hk/2,zk-.01),r=.006,seg=.5);bx(o,O,x-xb+.08,.16,.16,(xm,ya+.08,zk-.01),r=.006,seg=.5)
+    bx(o,O,.022,hk-.06,.13,(x0+.011,ya+hk/2-.03,zk-.01),r=.004,seg=.5);bx(o,O,xb-x0,.17,.13,((xb+x0)/2,so(zk)-.075,zk-.01),r=.006,seg=.5)
+    if not q.get('over'):
+        bx(w,W,xb-x0,1.17,.04,((xb+x0)/2,ya+.585,zn-.02),r=.002,seg=.4);bx(w,W,xb-x0-.34,.62,.014,((xb+x0)/2,ya+.60,zn-.047),r=.006,seg=.4);bx(o,O,xb-x0,.13,.018,((xb+x0)/2,ya+.065,zn-.049),r=.004,seg=.5)
+        bx(o,O,.018,.13,zn-zk-.06,(xb-.009,ya+.065,(zn+zk)/2+.03),r=.004,seg=.5)
+        for a in np.arange(zk+.22,zn-.5,.62):
+            h=so(a+.46)-ya-.42
+            if h>.3:bx(w,W,.014,min(h,2.3),.46,(xb-.004,ya+.24+min(h,2.3)/2,a+.23),r=.006,seg=.4)
+    bx(o,O,.018,.13,z1-.16-zk-.06,(x+.009,ya+.065,(z1-.14+zk)/2+.02),r=.004,seg=.5)
 def stairx(g,q,ya,yb):   # a flight that climbs along x: built along z, then turned
     t={};x0,x1=q['x0'],q['x1'];stair(lambda r,m:t.setdefault((r,m),K.M()),dict(q,ax=1,s=-1,x0=q['z0'],x1=q['z1'],z0=x0,z1=x1,ra=None,well=[q["z0"],q["z1"],x0,x1]),ya,yb)
     up=q['s']>0;o=[0,0,0] if not up else [x0+x1,0,0];sg=-1 if up else 1
@@ -64,6 +92,14 @@ def stair(g,q,ya,yb,room=None):   # g(room, material) gives the mesh to add to
             for k,l in m.p.items():
                 for P,F,U,C,N in l:N=K.smooth(P,F) if N is None else np.asarray(N);g(r,nm(mt)).p.setdefault(nm(k),[]).append((np.asarray(P)*[-1,1,1]+[c,0,0],np.asarray(F)[:,::-1],U,C,N*[-1,1,1]))
         return
+    if q['s']>0 and q['ax']:   # one that climbs the other way: the same stair seen in a mirror across its length
+        t={};c=q['z0']+q['z1'];w=q.get('well');stair(lambda r,m:t.setdefault((r,m),K.M()),dict(q,s=-1,ra=q.get('ra') and [*q['ra'][:3],c-q['ra'][4],c-q['ra'][3]],well=w and [w[0],w[1],c-w[3],c-w[2]]),ya,yb,room and [*room[:3],c-room[4],c-room[3]])
+        for (r,mt),m in t.items():
+            for k,l in m.p.items():
+                for P,F,U,C,N in l:N=K.smooth(P,F) if N is None else np.asarray(N);g(r,mt).p.setdefault(k,[]).append((np.asarray(P)*[1,1,-1]+[0,0,c],np.asarray(F)[:,::-1],U,C,N*[1,1,-1]))
+        return
+    if q.get('st'):   # in the manner of its house
+        import flight;flight.draw(g,q,ya,yb,room);return
     CAP=q.get('cap',3.0);n=q['n'];x0,x1,z0,z1=q['x0'],q['x1'],q['z0'],q['z1'];L=z1-z0;ri=(yb-ya)/(n+1);td=L/n;main=(q['b']==9 or bool(q.get('sq')) or bool(q.get('main'))) and not q.get('rail');wd=x1-x0;xc=(x0+x1)/2
     zt=lambda k:z1-td*(k+.5);w=g(q['a'],'white');o=g(q['a'],'walnut' if main else 'oak');fr=q.get('frame','oak');of=g(q['a'],fr) if not main else o   # frame: what the sides and the rails are made of
     for k in range(n):
@@ -75,32 +111,7 @@ def stair(g,q,ya,yb,room=None):   # g(room, material) gives the mesh to add to
     for x in(x0+.012,x1-.012):bx(w if main else of,'white' if main else fr,.024,.30 if main else .24,ln,(x,(ya+yb)/2-.02 if main else (ya+yb)/2-.06,(z0+z1)/2),rx=sl,r=.003,seg=.5)
     if main:
         bx(w,'white',wd-.03,.03,ln-.1,(xc,(ya+yb)/2-.17,(z0+z1)/2),rx=sl,r=.003,seg=.6)
-        P=[];F=[];N=[];e=.13;x=x1+.06;xb=x1-.034   # the wall below the flight, as thick as a wall, open at the back where the cellar steps go down
-        zf=z1-.14;zk=z1-L*.985;top_=lambda z:min(ya+(yb-ya)*(z1-z)/L-e+.06,ya+CAP);zs=np.linspace(zf,zk,13)
-        def quad(p,nn):
-            k=len(P);P.extend(p);N.extend([nn]*4);a_,b_,c_=map(np.array,p[:3]);o_=np.dot(np.cross(b_-a_,c_-a_),nn)>0;F.extend([[k,k+1,k+2],[k,k+2,k+3]] if o_ else [[k,k+2,k+1],[k,k+3,k+2]])
-        for za_,zb_ in zip(zs,zs[1:]):
-            ta,tb=max(top_(za_),ya+.02),max(top_(zb_),ya+.02)
-            for v0,v1 in((0,.34),(.34,.67),(.67,1)):
-                for sx,s in((x,1),(xb,-1)):quad([(sx,ya+(ta-ya)*v0,za_),(sx,ya+(tb-ya)*v0,zb_),(sx,ya+(tb-ya)*v1,zb_),(sx,ya+(ta-ya)*v1,za_)],(s,0,0))
-            nn=np.array([0,za_-zb_,tb-ta]);quad([(x,ta,za_),(x,tb,zb_),(xb,tb,zb_),(xb,ta,za_)],tuple(nn/np.linalg.norm(nn)))
-        tk=top_(zk)
-        for v0 in np.linspace(0,1,7)[:-1]:quad([(x,ya+(tk-ya)*v0,zk),(xb,ya+(tk-ya)*v0,zk),(xb,ya+(tk-ya)*(v0+1/6),zk),(x,ya+(tk-ya)*(v0+1/6),zk)],(0,0,-1))
-        w.add('white',np.array(P,float),np.array(F),np.zeros((len(P),2)),N=np.array(N,float))
-        for a in np.arange(z0+.35,z1-1.1,.62):   # raised panels
-            h=(z1-a-.55)*(yb-ya)/L-.42
-            if h>.3:bx(w,'white',.016,min(h,2.5),.46,(x+.004,ya+.14+min(h,2.5)/2,a+.25),r=.007,seg=.4)
-        # the space below, finished as a nook: a cased opening at the tall end, panels and a skirting inside, and a low wall where nobody can stand any more
-        g_=(yb-ya)/L;so=lambda z:ya+g_*(z1-z)-.19;hk=tk-ya;zn=z1-1.34/g_;xm=(x+xb)/2
-        bx(o,'walnut',x-xb+.05,hk,.13,(xm,ya+hk/2,zk-.01),r=.006,seg=.5);bx(o,'walnut',x-xb+.08,.16,.16,(xm,ya+.08,zk-.01),r=.006,seg=.5)
-        bx(o,'walnut',.022,hk-.06,.13,(x0+.011,ya+hk/2-.03,zk-.01),r=.004,seg=.5);bx(o,'walnut',xb-x0,.17,.13,((xb+x0)/2,so(zk)-.075,zk-.01),r=.006,seg=.5)
-        if not q.get('over'):
-            bx(w,'white',xb-x0,1.17,.04,((xb+x0)/2,ya+.585,zn-.02),r=.002,seg=.4);bx(w,'white',xb-x0-.34,.62,.014,((xb+x0)/2,ya+.60,zn-.047),r=.006,seg=.4);bx(o,'walnut',xb-x0,.13,.018,((xb+x0)/2,ya+.065,zn-.049),r=.004,seg=.5)
-            bx(o,'walnut',.018,.13,zn-zk-.06,(xb-.009,ya+.065,(zn+zk)/2+.03),r=.004,seg=.5)
-            for a in np.arange(zk+.22,zn-.5,.62):
-                h=so(a+.46)-ya-.42
-                if h>.3:bx(w,'white',.014,min(h,2.3),.46,(xb-.004,ya+.24+min(h,2.3)/2,a+.23),r=.006,seg=.4)
-        bx(o,'walnut',.018,.13,z1-.16-zk-.06,(x+.009,ya+.065,(z1-.14+zk)/2+.02),r=.004,seg=.5)
+        belly(g,q,x0,x1,z0,z1,ya,yb,CAP)
     # balusters and rail on the open side
     x=x1-.05;hr=.88;ir=q.get('iron')
     def nw(m,x,y,z,h=1.12,s=.10):   # the post at the end of a rail

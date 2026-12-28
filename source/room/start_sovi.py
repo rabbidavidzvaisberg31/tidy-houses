@@ -33,7 +33,7 @@ c(16,-.55,3.6,'vn_bul');a('prubber',-.98,3.5);a('shoer',-1.08,2.2,yaw=W)
 a('sb_wal',-1.62,2.62,yaw=E,t=None);a('sb_sof',-5.05,.52+.50,yaw=W);a('sb_run',-3.55,2.1);t=a('sv_cof',-4.05,1.02,yaw=W);on(t,0,.37,0,'sb_tea',70);[a('sb_arm',-3.55,3.85,yaw=D,t='#c87a70')];a('no_acc',-4.95,2.55,yaw=60);w(17,0,-4.45,1.45,'sb_crp');c(17,-3.5,2.0,'sb_lmp')
 a('sb_frg',-5.16,-1.42,yaw=W);a('sb_stv',-5.20,-2.12,yaw=W);b=a('ct_drw',-5.17,-2.66,yaw=W,t='#b8ccd8');on(b,0,.91,0,'sv_can');s=a('ct_sink',-5.16,-3.34,yaw=W,t='#b8ccd8');t=a('sb_tbl',-3.35,-3.75);on(t,-.45,.76,0,'sb_jar');on(t,.30,.76,0,'sb_tea',10);[a('sv_chr',x,z,yaw=y,t='#e0c8a0') for x,z,y in((-3.85,-3.02,D),(-2.85,-3.02,D))];w(18,3,-3.45,1.55,'sb_rad');c(18,-3.4,-2.7,'vn_bul')
 a('tub',.32,-4.10);a('toilet',-.95,-4.22);a('psink',.90,-2.02,yaw=D);w(19,2,.90,1.55,'sv_mir');a('washer',-.05,-2.08,yaw=D);a('bmat',.25,-3.10);c(19,0,-3.1,'vn_bul')
-a('sb_run',3.6,1.9);a('platf',3.55,3.40,yaw=D);a('sv_war',1.70,.55,yaw=W);a('sv_war',1.70,1.70,yaw=W);n=a('sv_nst',4.84,4.34,yaw=D);on(n,0,.55,0,'vn_tb2');w(20,3,-.55,1.5,'sv_btf');a('sv_drs',4.6,-1.32);on(len(H.L),.3,.79,0,'globew');c(20,3.4,1.6,'sb_lmp')
+a('sb_run',3.6,1.9);a('platf',3.55,3.40,yaw=D);a('sv_war',1.70,.55,yaw=W);a('sv_war',1.70,1.70,yaw=W);n=a('sv_nst',4.84,4.34,yaw=D);on(n,0,.55,0,'vn_tb2');w(20,3,-.55,1.5,'sv_btf');a('sv_drs',5.24,-.55,yaw=E);on(len(H.L),.3,.79,0,'globew');c(20,3.4,1.6,'sb_lmp')
 a('bunk',4.86,-3.45,yaw=N);a('schd',3.45,-4.20);a('blocks',3.7,-2.9);a('duck',3.95,-2.55,yaw=40);w(21,1,-3.2,1.5,'sv_stg');c(21,4.0,-3.1,'vn_bul')
 a('rackd',2.12,-4.28);a('hamper',2.55,-2.2);c(22,2.1,-3.2,'vn_bul')
 # ---- balconies: jars, skis, a folding chair

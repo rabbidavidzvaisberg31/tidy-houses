@@ -17,9 +17,9 @@ a('shower',.86,-1.57);a('sv_toi',1.62,-1.75);v=a('sv_van',.62,-.30,yaw=W);w(3,1,
 # furnace and laundry closet
 q=a('rv_fur',2.42,-1.42,yaw=W);on(q,.25,.33,0,'rv_wh');q=a('washer',2.40,-.32,yaw=W);on(q,0,.85,0,'dryer');w(4,3,.30,1.5,'epanl');c(4,2.75,.2,'sv_cei')
 # bedroom
-b=a('sv_wbd',5.0,.44,yaw=E);q=a('sv_drs',4.75,1.83,yaw=D);on(q,-.4,.78,0,'jewel');on(q,.35,.78,0,'sv_msh');w(5,0,3.80,1.5,'sv_mac');c(5,4.1,.3,'sv_cei');a('sv_fls',3.62,-.62)
+b=a('sv_wbd',5.035,.44,yaw=E);q=a('sv_drs',4.75,1.83,yaw=D);on(q,-.4,.78,0,'jewel');on(q,.35,.78,0,'sv_msh');w(5,0,3.80,1.5,'sv_mac');c(5,4.1,.3,'sv_cei');a('sv_fls',2.75,1.72) if 0 else None
 # closet
-a('rackd',3.98,-1.72);a('shoer',5.80,-1.75);c(6,4.8,-1.6,'sv_cei')
+a('rackd',3.93,-1.83);a('shoer',5.90,-1.90);c(6,4.8,-1.6,'sv_cei')
 # sunroom
 q=a('sv_str',.75,-2.50,yaw=D);on(q,-.35,1.06,0,'sv_grp') if 0 else None;a('sv_org',-2.34,-2.78,yaw=D);a('sv_hng',1.02,-4.75,yaw=-35);a('sv_lou',-2.30,-4.55,yaw=60);a('sv_bag',-.45,-4.55,yaw=170,t=None);t=a('sv_otm',-1.35,-4.75);c(7,-2.45,-5.0,'sv_frn');c(7,-.7,-3.8,'sv_bal');c(7,.6,-3.6,'sv_cei')
 a('sv_crt',-.32,-2.56,yaw=D);w(7,3,-4.75,1.5,'sv_stp') if 0 else None;a('rugr' if 0 else 'sv_fls',-.1,-3.6)

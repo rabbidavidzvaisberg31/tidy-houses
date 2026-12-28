@@ -8,7 +8,7 @@ OAK=(.50,.38,.25);TIL=(.62,.62,.60);STO=(.52,.51,.48);G=0;EXT=17;WOOD='white';GY
 U,T2,T3,T4=2.9,5.75,8.6,11.4
 R=lambda i,n,x0,x1,z0,z1,fc,yaw,y=G,h=2.75:(i,n,x0,x1,z0,z1,fc,yaw,y,h)
 A,B_,C_,D_=-6.2,3.12,-4.4,3.9;CX,CT=5.45,.25;TX0,TX1,TZ0,TZ1=CX-2.15,CX+2.15,CT-2.15,CT+2.15;LX0,LX1,LZ0,LZ1=CX-1.65,CX+1.65,CT-1.65,CT+1.65;GX=2.653;RO=float(np.hypot(2.15,.55))+.14;RL=float(np.hypot(1.65,.55))+.14;LW=((-1.1-.395,-1.1+.395),(-.395,.395),(1.1-.395,1.1+.395))   # the tower's middle; its outer radius and the lantern's; the lantern's panes
-_st=lambda a,b:spiral.plan(a,b,CX+.905,CT-.905,.80,165,frame='black',mt='oak')   # each flight goes once round, but for its landing
+_st=lambda a,b:spiral.plan(a,b,CX+.905,CT-.905,.80,165,frame='black',mt='oak',hr='brass')   # each flight goes once round, but for its landing
 PLAN=dict(H=2.75,tx=.09,u0=.73,hdri='lakeside',style='lhouse',ground=1,gy=GY,lot=[.6,-.3,14.6,11.6],path=[-2.26,0,9.6],foot=[.6,-.2,14.0,9.4],rooms=[
  R('foot','Foot of the tower',TX0,TX1,TZ0,TZ1,STO,-.5),R('entry','Entry',-3.0,-1.52,-.30,D_,OAK,.2),R('parlor','Parlor',-1.40,B_,-.30,D_,OAK,.5),R('office','Keeper’s office',A,-3.12,-.30,D_,OAK,.4),
  R('kitchen','Kitchen',-1.40,B_,C_,-.42,OAK,-.4),R('bath','Washroom and laundry',-3.90,-1.52,C_,-.42,TIL,.3),R('mech','Boiler room',A,-4.02,C_,-.42,STO,.3),
@@ -22,7 +22,7 @@ PLAN=dict(H=2.75,tx=.09,u0=.73,hdri='lakeside',style='lhouse',ground=1,gy=GY,lot
   *[(16,0,CX+a,CX+b,.72,2.20,1) for a,b in LW],*[(16,w,CT+a,CT+b,.72,2.20,1) for w in(1,3) for a,b in LW],(16,2,CX-1.162-.33,CX-1.162+.33,.72,2.20,1),(16,2,CX+1.162-.33,CX+1.162+.33,.72,2.20,1)],
  doors=[(0,2,-.17,.67,2.1),(1,2,1.50,2.90,2.2),(1,3,.55,1.45,2.1),(1,5,-2.70,-1.85,2.08),(2,4,.15,1.65,2.2),(3,6,-5.55,-4.70,2.08),(1,17,-2.72,-1.80,2.2),(4,19,1.15,2.05,2.15),
   (7,8,-.17,.67,2.05),(8,9,.30,1.15,2.05),(8,10,-2.70,-1.85,2.05),(8,11,-4.65,-3.80,2.05),(8,12,.30,1.15,2.05),(8,13,-4.10,-3.25,2.05),(9,10,-2.70,-1.85,2.05),(16,18,5.03,5.87,2.12)],
- out={17:(5,),18:(5,),19:(5,)},bare=[],sky=[],stairs=[_st(0,7),_st(7,14),_st(14,15),spiral.plan(15,16,CX-.764,CT-.764,.62,145,frame='black',mt='oak')],
+ out={17:(5,),18:(5,),19:(5,)},bare=[],sky=[],stairs=[_st(0,7),_st(7,14),_st(14,15),spiral.plan(15,16,CX-.764,CT-.764,.62,145,frame='black',mt='oak',hr='brass')],
  round={0:dict(flat=.55),7:dict(flat=.55),14:dict(flat=.55),15:dict(flat=.55),16:dict(flat=.55,cas=.05),18:dict(flat=.5,hole=(CX,CT,RL),dw=2)})
 X0,X1,ZB,ZF=-6.34,3.26,-4.54,4.04;EV=5.62;SL=.62;OV=.40;TT=11.28;LT=13.98;CZ=(ZB+ZF)/2;RY=EV+(ZF-ZB)/2*SL;XE=X1+OV;DZ=float(np.sqrt(RO**2-(CX-XE)**2))   # the roof stops where it meets the tower: DZ either side of the tower's middle
 PZ=5.98;PY0,PY1=3.30,2.74   # the porch roof: outer edge, height at the house, height at the edge
