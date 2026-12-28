@@ -76,6 +76,7 @@ ST['Cabin']='mladd gr_lad ky_chr cp_wsh rugrb ct_rug firwd lantn'
 ST["Neoclassical"]="gr_man gr_urn gr_bkc gr_lib gr_ped gr_cha gr_arm gr_mir lb_str lb_st2 lb_lad"
 ST["Venetian"]="medbk savon frcar refec a_venice a_marco mamph ironl chan3"
 ST['Montreal']='bs_sof bs_bd1 bs_bd2 no_fir gr_chd bistro foch no_nst ct_enam'
+ST['Orchestra']='or_vio or_vla or_cel or_flu or_obo or_eng or_bcl or_bsn or_rec or_hrn or_flg or_eup or_tim or_bdr or_snr or_cym or_tam or_mar or_xyl or_vib or_glo or_chm or_trp or_cst or_hps or_org or_pod or_std or_chr no_fid no_bas no_cla no_sax no_tru no_tro no_tub cs_hrp grandp no_mus';ST['Band and studio']='el_gtr el_hol el_bas el_vio el_amp el_stk el_ped el_kit el_edr el_syn el_2ti el_ktr el_mod el_drm el_smp el_the el_dj el_con el_mon el_mic el_cnd el_foa keybd digpi speak turnt';
 ST['Spa']='gym_mas gym_sna hottub poolp towlw';ST['Club']='tennn slounge umbp poolr pooll mirw bistro foch'
 ST['Community garden']='raisedb plntb plntb2 potcl barro wcan rakel raked shovl hosrl beehv coop greeh pherb mherb'
 ST['Camping']='ct_camp lantn cooler th_tnt th_cfr th_mug kayak canoe picnic th_fen lo_cht pmat fsto tn_bed tn_lan tn_lit tn_lic tn_skn tn_bun drcnv drcnvw drcnvq drlin drlinw drlinq'

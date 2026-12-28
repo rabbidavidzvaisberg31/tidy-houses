@@ -52,9 +52,9 @@ door('mus','ball',-1.2,.80,2.9);door('salon','oran',-1.2,.80,2.9);door('ball','c
 door('land','libg',.9,.65,2.5);door('land','bed1',5.6,.50,2.5);door('land','morn',.9,.65,2.5);door('land','bed2',5.6,.50,2.5);door('land','mbath',-4.6,.50,2.5);door('bed1','tw1',CT,.50,2.4);door('bed2','tw2',CT,.50,2.4)
 door('libg','port',1.7,.65,2.5);door('morn','bill',1.7,.65,2.5);door('port','ante',-1.2,.65,2.6);door('ante','state',-PX,.60,2.5);door('state','sbath',-PX,.50,2.4);door('sbath','sdres',-PX,.50,2.4);door('bill','studio',-1.2,.65,2.6);door('studio','view',PX,.60,2.5);door('bill','stu',SX,.45,2.3)
 door('hall','porch',0,1.05,3.1);door('hall','terr',0,.95,3.0);door('land','balc',0,.75,2.8);door('oran','oter',10.9,1.0,3.0)
-def _s(a,b,a0,**k):return spiral.plan(r_(a),r_(b),0.,0.,2.60,a0,s=1,n=26,r0=.66,frame='stone#cdb98f',mt='limest#d9c69c',hr='stone#cdb98f',bal=1,**k)
+def _s(a,b,a0,**k):return spiral.plan(r_(a),r_(b),0.,0.,2.60,a0,s=1,n=26,r0=.66,frame='stone#cfc8b8',mt='limest#dcd6c8',hr='stone#cfc8b8',bal=1,**k)
 ST=[q for a,b in(('hall','land'),('land','top'),('top','roof')) for q in(_s(a,b,100,dbl=1),_s(a,b,280,dbl=2))]
-def _w(a,b,n):return spiral.plan(a,b,SX,SZ,1.72,300,s=1,n=n,r0=.13,frame='stone#cdb98f',mt='limest#d9c69c',hr='stone#cdb98f',bal=1)
+def _w(a,b,n):return spiral.plan(a,b,SX,SZ,1.72,300,s=1,n=n,r0=.13,frame='stone#cfc8b8',mt='limest#dcd6c8',hr='stone#cfc8b8',bal=1)
 PLAN=dict(H=H1,tx=.20,u0=.73,hdri='je_gray_park',style='chato',midrail=False,rail='oak',ground=1,gy=GY,lot=[0,6,38,32],path=[0,0,18.],foot=[0,6.,35.,24.],rooms=RM,win=W,doors=D,over=[(r_('libg'),r_('lib'),-10.7,-5.95,U,U+3.7)],
  out={i:(5,) for i in range(EXT,EXT+5)},bare=[],sky=[],stairs=ST+[_w(r_('stg'),r_('stu'),27)],
  round={**{r_(i):dict(flat=.75) for i in('tnw','tsw','tse','pantry','tw1','tw2','stg','wash','stu')},**{r_(i):dict(flat=.75,kind='oct') for i in('card','tea','sdres','view')}})
@@ -271,10 +271,10 @@ def outside(g,wins,doors,glass):
         zz=z+s*.30;B(.035,.035,.32,(x,y+.02,z+s*.15),'black');t.lathe([(0,.30),(.02,.30),(.15,.15),(.15,.12),(0,.12)],(x,y-.30,zz),6,'black');t.lathe([(0,.12),(.11,.12),(.08,-.18),(0,-.18)],(x,y-.30,zz),6,'white');t.lathe([(0,-.18),(.10,-.18),(.04,-.26),(0,-.28)],(x,y-.30,zz),6,'black')
 COVE=[(0,-.30),(.018,-.30),(.018,-.25),(.040,-.23),(.040,-.17),(.10,-.105),(.10,-.06),(.155,-.06),(.155,0)]
 def core(put_g,y0,y1,i):   # the open middle of the double stair: eight posts and rings, so that whoever climbs one side sees whoever comes down the other
-    m=put_g((i,5),'stone#cdb98f')
-    for k in range(8):a=2*pi*k/8;spiral.wedge(m,'stone#cdb98f',0,0,.50,.655,a-.15,a+.15,y0,y1,2)
+    m=put_g((i,5),'stone#cfc8b8')
+    for k in range(8):a=2*pi*k/8;spiral.wedge(m,'stone#cfc8b8',0,0,.50,.655,a-.15,a+.15,y0,y1,2)
     n=max(1,round((y1-y0)/1.28))
-    for k in range(n+1):y=y0+(y1-y0)*k/n;spiral.wedge(m,'stone#cdb98f',0,0,.49,.665,0,2*pi,max(y0,y-.17),min(y1,y+.17),32)
+    for k in range(n+1):y=y0+(y1-y0)*k/n;spiral.wedge(m,'stone#cfc8b8',0,0,.49,.665,0,2*pi,max(y0,y-.17),min(y1,y+.17),32)
 def inside(put,g,RMS,OUT,Y0,HH,cuts):
     beam={r_(i) for i in('hall','lib','wond','dining','land','libg','bed1','morn','bed2','top','mus','salon','port','ante','state','bill','studio','oran')};plain={r_(i) for i in('kitchen','pantry','mbath','sbath','oran','studio')}
     for r,q in enumerate(RMS):
