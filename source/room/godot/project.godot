@@ -37,6 +37,14 @@ d_wx={
 "type": "vec4",
 "value": Vector4(0, 0, 0, 0)
 }
+d_ws={
+"type": "vec4",
+"value": Vector4(1, 1, 0, 0)
+}
+d_wt={
+"type": "vec4",
+"value": Vector4(1, 1, 1, 0)
+}
 d_cl={
 "type": "float",
 "value": 0.0

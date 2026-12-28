@@ -5,6 +5,7 @@ var M; var cam: Camera3D; var H = []; var sol = []; var gr = [] ; var grp = []; 
 var walk = false; var yaw = 0.0; var pitch = 0.50; var dist = 74.0; var tgt = Vector3(0, 2, -10); var gy = 0.0; var gp = 0.50; var gd = 74.0; var gt = Vector3(0, 2, -10); var goal = null; var near = ""; var picked = ""; var lastk = null
 var touches = {}; var pinch = 0.0; var mid = Vector2(); var moved = false; var start = Vector2(); var many = false; var dome; var blades; var flr = []; var fy = 0.0; var way = []; var nd = 0; var nt = 0.0; var nt2 = 0.0; var lps = []; var glow; var sea; var gb = INF; var gl = null; var gs = 0.0; var rnd = false; var things = []; var tmat = []; var tbox = []; var base = {}; var yd = null; var meshes = []; var gmats = []; var lampk = 1.0; var lamp_all = []
 const COL = {"oak": [0.40, 0.255, 0.14], "alu": [0.52, 0.53, 0.55], "mirror": [0.62, 0.64, 0.67], "carglass": [0.016, 0.020, 0.023], "cream": [0.74, 0.70, 0.62], "pool": [0.030, 0.165, 0.190], "palmt": [0.30, 0.225, 0.155], "palmf": [0.115, 0.215, 0.050], "duneg": [0.36, 0.38, 0.17], "white": [0.80, 0.79, 0.76], "black": [0.030, 0.031, 0.034], "walnut": [0.20, 0.105, 0.055], "doorw": [0.23, 0.105, 0.050], "brickt": [0.36, 0.17, 0.12], "brass": [0.62, 0.45, 0.20], "bark": [0.16, 0.115, 0.080], "curbc": [0.50, 0.49, 0.46], "stonec": [0.52, 0.50, 0.46], "cedarc": [0.42, 0.22, 0.115], "cord": [0.50, 0.39, 0.25], "ropeb": [0.40, 0.28, 0.16], "footg": [0.30, 0.29, 0.27], "modgrass": [0.12, 0.24, 0.05], "mred": [0.50, 0.07, 0.05], "mblue": [0.10, 0.22, 0.36], "mstone": [0.68, 0.55, 0.36], "mgreen": [0.12, 0.24, 0.16], "mslate": [0.09, 0.10, 0.12], "mterra": [0.52, 0.19, 0.09], "lampg": [1.6, 1.35, 0.95], "copper": [0.5, 0.25, 0.14], "cactus": [0.150, 0.235, 0.105], "agave": [0.235, 0.330, 0.255], "pearc": [0.210, 0.320, 0.150], "ocot": [0.250, 0.215, 0.145], "packed": [0.30, 0.255, 0.195], "granr": [0.330, 0.325, 0.310], "cedar": [0.30, 0.165, 0.080], "pine": [0.30, 0.165, 0.080], "rock": [0.480, 0.345, 0.245], "verde": [0.300, 0.340, 0.130], "mgrass": [0.205, 0.290, 0.075], "birch": [0.66, 0.64, 0.58], "steel": [0.42, 0.43, 0.45], "flowW": [0.82, 0.81, 0.74], "flowB": [0.20, 0.20, 0.66], "flowL": [0.42, 0.27, 0.56], "flowP": [0.62, 0.12, 0.33], "flowR": [0.70, 0.12, 0.09], "flowY": [0.84, 0.55, 0.06], "soil": [0.075, 0.050, 0.035], "iron": [0.035, 0.035, 0.038], "tide": [0.045, 0.085, 0.085]}
+const DEC = ["leafA", "leafY", "leafC", "leafP"]   # trees that turn in the fall
 const LEAF = {"leafN": [[0.016, 0.050, 0.022], [0.070, 0.130, 0.050]], "leafA": [[0.050, 0.110, 0.018], [0.155, 0.235, 0.045]], "leafB": [[0.026, 0.075, 0.022], [0.080, 0.150, 0.040]], "leafG": [[0.070, 0.130, 0.055], [0.200, 0.270, 0.120]], "leafP": [[0.60, 0.30, 0.36], [0.86, 0.62, 0.66]], "leafY": [[0.200, 0.240, 0.050], [0.640, 0.540, 0.090]], "leafC": [[0.70, 0.10, 0.05], [0.95, 0.42, 0.10]], "leafF": [[0.10, 0.19, 0.04], [0.92, 0.42, 0.50]]}
 const FIXED = {"white": ["paint", "#f1efe9"], "sfloor": ["polconc", null], "stoneb": ["concr", null], "roofw": ["concr", null], "cedars": ["cedar", null]}
 func _arr(k, n, t): var s = b.slice(o0 + k, o0 + k + n); return s
@@ -204,15 +205,15 @@ func _groups(q, at, gl, sk, u0, S, taken, into = null):
 				var L = PackedVector4Array(); L.resize(32); mt.set_shader_parameter("pn_", g.pal.size()); mt.set_shader_parameter("kind", 2 if g.t == "leaf" else 1)
 				for i in g.pal.size():
 					var e = {"m": g.pal[i][0], "k": g.pal[i][1], "h": g.h}
-					if g.t == "leaf": var c1 = LEAF[e.m][0]; var c2 = LEAF[e.m][1]; L[i] = Vector4(c1[0], c1[1], c1[2], 0); L[i + 16] = Vector4(c2[0], c2[1], c2[2], 0)
+					if g.t == "leaf": var c1 = LEAF[e.m][0]; var c2 = LEAF[e.m][1]; L[i] = Vector4(c1[0], c1[1], c1[2], 1.0 if e.m in DEC else 0.0); L[i + 16] = Vector4(c2[0], c2[1], c2[2], 0)
 					else: var c1 = _plain(e); L[i] = Vector4(c1.x, c1.y, c1.z, 1.0 if e.m == "lampg" else 0.0)
 				mt.set_shader_parameter("pal_", L)
 				if g.t == "leaf": mt.set_shader_parameter("td", M.tex["pic_leaf"].d)
-			elif g.t == "leaf": mt.set_shader_parameter("kind", 2); mt.set_shader_parameter("col", M._v(LEAF[g.m][0])); mt.set_shader_parameter("col2", M._v(LEAF[g.m][1])); mt.set_shader_parameter("td", M.tex["pic_fir" if g.m == "leafN" and M.tex.has("pic_fir") else "pic_leaf"].d)
+			elif g.t == "leaf": mt.set_shader_parameter("kind", 2); mt.set_shader_parameter("dec", 1.0 if g.m in DEC else 0.0); mt.set_shader_parameter("col", M._v(LEAF[g.m][0])); mt.set_shader_parameter("col2", M._v(LEAF[g.m][1])); mt.set_shader_parameter("td", M.tex["pic_fir" if g.m == "leafN" and M.tex.has("pic_fir") else "pic_leaf"].d)
 			elif g.m in ["sign", "shops"]: mt.set_shader_parameter("kind", 5); mt.set_shader_parameter("td", M.tex["pic_sign" if g.m == "sign" else "pic_shop"].d); mt.set_shader_parameter("room", 0.7 if g.m == "shops" else 0.0); mt.set_shader_parameter("ex", 1.8 if g.m == "shops" else 1.0)
 			elif g.t == "ground":
-				mt.set_shader_parameter("kind", 3); var k = {"lawn": ["pic_lawn", 0, 1.0], "sand": ["pic_sand", 3, 1.0], "grav": ["pic_grav", 1, 1.4], "road": ["pic_asph", 1, 4.0], "walk": ["concr", 2, 2.2], "drive": ["concr", 2, 2.2], "curb": ["concr", 1, 2.2], "bed": ["pic_asph", 1, 1.3], "desert": ["pic_grav", 1, 1.9], "meadow": ["pic_lawn", 0, 1.0], "alpine": ["pic_lawn", 4, 1.0], "gravel": ["pic_grav", 1, 1.4], "courtb": ["pic_asph", 1, 2.6], "courtg": ["pic_asph", 1, 2.6], "courtw": ["pic_conc", 1, 2.2]}[g.m]; mt.set_shader_parameter("tex", true); mt.set_shader_parameter("td", M.tex[k[0]].d); mt.set_shader_parameter("gk", k[1]); mt.set_shader_parameter("rep", k[2]); mt.set_shader_parameter("col", {"courtw": Vector3(1.55, 1.55, 1.55), "courtb": Vector3(0.22, 0.66, 1.55), "courtg": Vector3(0.30, 0.92, 0.58), "road": Vector3(0.62, 0.63, 0.66), "gravel": Vector3(1.0, 0.88, 0.72), "walk": Vector3(1.05, 1.03, 0.98), "drive": Vector3(0.92, 0.90, 0.86), "curb": Vector3(1.0, 0.98, 0.94), "bed": Vector3(0.62, 0.40, 0.26), "desert": Vector3(1.16, 0.93, 0.70), "meadow": Vector3(1.32, 1.08, 0.74)}.get(g.m, Vector3.ONE))
-			elif g.t == "plane": mt.set_shader_parameter("kind", 0); _finish(mt, look.get(g.h, {}).get(g.k, FIXED.get(g.k, ["paint", "#f1efe9"])))
+				mt.set_shader_parameter("kind", 3); mt.set_shader_parameter("shov", 0.0 if g.m in ["lawn", "sand", "bed", "desert", "meadow", "alpine"] else 1.0); var k = {"lawn": ["pic_lawn", 0, 1.0], "sand": ["pic_sand", 3, 1.0], "grav": ["pic_grav", 1, 1.4], "road": ["pic_asph", 1, 4.0], "walk": ["concr", 2, 2.2], "drive": ["concr", 2, 2.2], "curb": ["concr", 1, 2.2], "bed": ["pic_asph", 1, 1.3], "desert": ["pic_grav", 1, 1.9], "meadow": ["pic_lawn", 0, 1.0], "alpine": ["pic_lawn", 4, 1.0], "gravel": ["pic_grav", 1, 1.4], "courtb": ["pic_asph", 1, 2.6], "courtg": ["pic_asph", 1, 2.6], "courtw": ["pic_conc", 1, 2.2]}[g.m]; mt.set_shader_parameter("tex", true); mt.set_shader_parameter("td", M.tex[k[0]].d); mt.set_shader_parameter("gk", k[1]); mt.set_shader_parameter("rep", k[2]); mt.set_shader_parameter("col", {"courtw": Vector3(1.55, 1.55, 1.55), "courtb": Vector3(0.22, 0.66, 1.55), "courtg": Vector3(0.30, 0.92, 0.58), "road": Vector3(0.62, 0.63, 0.66), "gravel": Vector3(1.0, 0.88, 0.72), "walk": Vector3(1.05, 1.03, 0.98), "drive": Vector3(0.92, 0.90, 0.86), "curb": Vector3(1.0, 0.98, 0.94), "bed": Vector3(0.62, 0.40, 0.26), "desert": Vector3(1.16, 0.93, 0.70), "meadow": Vector3(1.32, 1.08, 0.74)}.get(g.m, Vector3.ONE))
+			elif g.t == "plane": mt.set_shader_parameter("kind", 0); mt.set_shader_parameter("shov", 1.0 if g.k.ends_with(".5") or g.k == "ext.3" else 0.0); _finish(mt, look.get(g.h, {}).get(g.k, FIXED.get(g.k, ["paint", "#f1efe9"])))
 			else:
 				var c = _plain(g)
 				mt.set_shader_parameter("kind", 4 if g.h == "show" and g.k == "" else 6 if g.m == "granr" else 1); mt.set_shader_parameter("col", c)
@@ -319,7 +320,7 @@ func _piece(n, id, tint, f, on) -> Array:   # a thing standing outdoors, put tog
 		mi.set_surface_override_material(i, m); ms.append(m)
 	if M.fires.has(id): var bf = M._burn(n, id, on, mi, true); if bf: bf.visibility_range_end = 90.0
 	if a.shw != null:
-		var s = MeshInstance3D.new(); var pm = PlaneMesh.new(); pm.size = Vector2(a.shw[2], a.shw[3]); s.mesh = pm; var m = ShaderMaterial.new(); m.shader = sh("contact"); m.set_shader_parameter("t", a.sh); m.set_shader_parameter("g", 2.0); m.render_priority = 1; s.material_override = m; s.position = Vector3(a.shw[0] + a.shw[2] / 2, a.lo.y + 0.02, a.shw[1] + a.shw[3] / 2); n.add_child(s); s.visibility_range_end = mi.visibility_range_end if mi.visibility_range_end > 0.0 else 90.0
+		var s = MeshInstance3D.new(); var pm = PlaneMesh.new(); pm.size = Vector2(a.shw[2], a.shw[3]); s.mesh = pm; var m = ShaderMaterial.new(); m.shader = sh("contact"); m.set_shader_parameter("t", a.sh); m.set_shader_parameter("g", 2.0); m.set_shader_parameter("ms_", 1.0); m.render_priority = 1; s.material_override = m; s.position = Vector3(a.shw[0] + a.shw[2] / 2, a.lo.y + 0.02, a.shw[1] + a.shw[3] / 2); n.add_child(s); s.visibility_range_end = mi.visibility_range_end if mi.visibility_range_end > 0.0 else 90.0
 	return ms
 var face = null   # after walking up to a model: turn to it and look down a little
 var cart = null   # the golf cart
@@ -379,9 +380,10 @@ func _things(L, more_ = false):   # [id, [x, y, z], turn, color] in the street, 
 			mi.set_surface_override_material(i, m); tmat.append(m)
 			if hm != null and WXS.dry(w.h, M._v(w.e[3])): m.set_shader_parameter("cov", 1.0)
 			if hm == null and q.size() == 6: m.set_shader_parameter("cov", 1.0); m.set_shader_parameter("room", 1.0)
+			if hm == null and q.size() > 6: m.set_shader_parameter("veh", 1.0)
 		if M.fires.has(q[0]): var bf = M._burn(n, q[0], on, mi, true); if bf: bf.visibility_range_end = 90.0
 		if a.shw != null and (hm == null and q[1][1] < hill(n.position) + 0.15 and flat or hm != null and q[1][1] < 0.1 and flat or tilt):
-			var s = MeshInstance3D.new(); var pm = PlaneMesh.new(); pm.size = Vector2(a.shw[2], a.shw[3]); s.mesh = pm; var m = ShaderMaterial.new(); m.shader = sh("contact"); m.set_shader_parameter("t", a.sh); m.set_shader_parameter("g", 2.0); m.render_priority = 1; s.material_override = m; s.position = Vector3(a.shw[0] + a.shw[2] / 2, a.lo.y + 0.02, a.shw[1] + a.shw[3] / 2); n.add_child(s)
+			var s = MeshInstance3D.new(); var pm = PlaneMesh.new(); pm.size = Vector2(a.shw[2], a.shw[3]); s.mesh = pm; var m = ShaderMaterial.new(); m.shader = sh("contact"); m.set_shader_parameter("t", a.sh); m.set_shader_parameter("g", 2.0); m.set_shader_parameter("ms_", 1.0); m.render_priority = 1; s.material_override = m; s.position = Vector3(a.shw[0] + a.shw[2] / 2, a.lo.y + 0.02, a.shw[1] + a.shw[3] / 2); n.add_child(s)
 		if hm != null:   # the same rules as indoors: under a parasol is fine, through a table is not
 			if q[1][1] < 0.5:
 				var tw = hm.a + float(w.e[4]); var cl = M._solid({"k": "f", "id": q[0], "n": n, "tip": Basis(Vector3.UP, tw).inverse() * n.basis}, hm.y)
@@ -408,7 +410,9 @@ func _light(d):   # the same sliders as indoors: time of day, brightness, warmth
 	var a = HOURS[i]; var c = HOURS[i + 1]; var f = clampf((t - a[0]) / (c[0] - a[0]), 0.0, 1.0); var nm = ["", "d_sun", "d_amb", "d_sky", "d_hz"]; var w = float(d.w)
 	for k in range(1, 5): RenderingServer.global_shader_parameter_set(nm[k], a[k].lerp(c[k], f))
 	if M.WX: for q in [["d_sun", 1, Vector3.ONE * M.WX.sun()], ["d_amb", 2, M.WX.open_sky()], ["d_hz", 4, Vector3.ONE * (1.0 - M.WX.cl)]]: RenderingServer.global_shader_parameter_set(q[0], a[q[1]].lerp(c[q[1]], f) * q[2])
-	RenderingServer.global_shader_parameter_set("d_out", Vector3(1.0 + 0.16 * w, 1.0 + 0.01 * w, 1.0 - 0.26 * w) * pow(2.0, float(d.b) * 1.3)); day2 = d; lampk = 0.0 if d.get("off") else float(d.k); RenderingServer.global_shader_parameter_set("d_lit", minf(lampk, 1.3)); nt2 = smoothstep(0.62, 0.94, t); nt = nt2; _night(nt); yd.lamps(true)
+	var ox = Vector3(1.0 + 0.16 * w, 1.0 + 0.01 * w, 1.0 - 0.26 * w) * pow(2.0, float(d.b) * 1.3); RenderingServer.global_shader_parameter_set("d_out", ox)
+	if M.WX: M.WX.ex = ox
+	day2 = d; lampk = 0.0 if d.get("off") else float(d.k); RenderingServer.global_shader_parameter_set("d_lit", minf(lampk, 1.3)); nt2 = smoothstep(0.62, 0.94, t); nt = nt2; _night(nt); yd.lamps(true)
 func _night(v):
 	nt = v; var m = [dome.material_override, glow.material_override] + ([blades.material_override] if blades else []) + grp.map(func(e): return e[1]) + tmat
 	for e in m: e.set_shader_parameter("nt", v)
@@ -517,7 +521,7 @@ func _floor(p: Vector3, y: float) -> float:   # what is underfoot, no more than 
 			if h <= y + 0.36: best = maxf(best, h)
 			elif h < y + 1.7: return 99.0   # the side of a porch: no way through
 	return best
-var push = 0.0
+var push = 0.0; var prn = null   # footprints and tracks in the snow
 var pmat = {}; var peeps = {}
 func _peep(id):   # the rooms of one house, put behind its windows
 	if not peeps.has(id) or not pmat.has(id): return
@@ -793,6 +797,11 @@ func _process(dt):
 	if not mask and mods.size() and Vector2(gt.x - show_h.x, gt.z - show_h.z).length() < 46.0: mask = true; M.emit("mnear", {})   # they are fetched when someone comes near
 	var k = 1.0 - exp(-dt * (14.0 if walk or not touches.is_empty() else 5.0))
 	if cart: cart.step(dt)
+	if walk and M.WX and M.WX.snow > 0.3:
+		if not prn: prn = MultiMeshInstance3D.new(); prn.set_script(load("res://prints.gd")); add_child(prn); prn.setup(self)
+		if not (cart and cart.on): prn.foot(gt, fy)
+		elif absf(cart.v) > 0.1: var wide = cart.track(); prn.roll(cart.nd.global_position + cart.ahead() * cart.ax, cart.a, wide[0], wide[1], cart.y)
+	elif prn and prn.n and M.WX and M.WX.snow <= 0.05: prn.clear()
 	if walk:
 		var v = Vector3()
 		if M.pose.step(dt): M.wake = 30

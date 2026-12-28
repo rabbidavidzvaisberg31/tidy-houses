@@ -55,6 +55,11 @@
       const s = ac.createBufferSource(), f = ac.createBiquadFilter(), g = ac.createGain(); s.buffer = b; s.loop = true; s.loopEnd = (len - 4000) / ac.sampleRate; f.type = 'lowpass'; f.frequency.value = 5200; g.gain.value = 0; s.connect(f); f.connect(g); g.connect(out); s.start(); rn = { f, g }; }
     const inn = !/[?&]house=street/.test(location.search); rn.f.frequency.setTargetAtTime(inn ? (air_ ? 3400 : 1100) : 5200, ac.currentTime, .4); rn.g.gain.setTargetAtTime(v * (inn ? (air_ ? .15 : .10) : .16), ac.currentTime, .8);
   }
+  function thunder(t0) {   // a low, soft roll some seconds after the light
+    if (!ac || !on) return; const t = ac.currentTime + (t0 || 1), d = 4.2, len = Math.floor(ac.sampleRate * d), b = ac.createBuffer(1, len, ac.sampleRate), x = b.getChannelData(0); let p = 0;
+    for (let i = 0; i < len; i++) { const u = i / len; p = p * .985 + (Math.random() * 2 - 1) * .015; x[i] = p * 9 * Math.min(1, u * 14) * Math.pow(1 - u, 1.8) * (.6 + .4 * Math.sin(u * 23 + 3 * Math.sin(u * 9))); }
+    const s = ac.createBufferSource(), f = ac.createBiquadFilter(), g = ac.createGain(); s.buffer = b; f.type = 'lowpass'; f.frequency.value = 260; g.gain.value = air_ || /[?&]house=street/.test(location.search) ? .5 : .28; s.connect(f); f.connect(g); g.connect(out); s.start(t);
+  }
   let mo;   // the golf cart's electric hum, higher as it goes faster
   function motor(v) {
     if (!ac) return; if (!mo) { if (!v) return; const a = ac.createOscillator(), b = ac.createOscillator(), f = ac.createBiquadFilter(), g = ac.createGain(); a.type = 'triangle'; b.type = 'sawtooth'; f.type = 'lowpass'; f.frequency.value = 520; g.gain.value = 0; a.connect(f); b.connect(f); f.connect(g); g.connect(out); a.start(); b.start(); mo = { a, b, f, g }; }
@@ -63,5 +68,5 @@
   const mute = v => { on = !v; if (ac) out.gain.setTargetAtTime(on ? .8 : 0, ac.currentTime, .05); };
   const wakeup = () => { init(); if (rv && !rn) rain(rv); }; addEventListener('pointerdown', wakeup, true); addEventListener('touchend', wakeup, true);
   document.addEventListener('visibilitychange', () => { if (ac) document.hidden ? ac.suspend() : ac.resume(); });
-  window.Sound = { play(n, p = 0) { if (!ac || !on || !S[n]) return; try { S[n](ac.currentTime + .004, +p || 0); } catch (e) {} }, music, mute, rain, motor, air };
+  window.Sound = { play(n, p = 0) { if (!ac || !on || !S[n]) return; try { S[n](ac.currentTime + .004, +p || 0); } catch (e) {} }, music, mute, rain, thunder, motor, air };
 })();

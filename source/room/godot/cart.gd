@@ -174,6 +174,7 @@ func _pose(dt: float):   # the thing itself, and what lies on it
 		if not grip.is_empty(): S.yd._carry(car.u, grip)
 	spin += v * dt
 	for w in parts: w[0].rotation.x = spin / w[2]; w[1].rotation.y = st * 0.9 if w[3] else 0.0
+func track() -> Array: return [0.44, 0.15] if car.is_empty() else [0.0, 0.13] if parts.size() == 2 else [maxf(0.5, (R[0].x if R.size() else 0.9) * 0.84), 0.20]   # half the way between the wheels, and how wide they are
 func drive(dt: float):
 	var thr = -M.stick.y; var turn = -M.stick.x; dt = minf(dt, 0.1); tk += dt; var at = nd.global_position
 	if M.stick.length() > 0.05: S.goal = null; S.way = []
