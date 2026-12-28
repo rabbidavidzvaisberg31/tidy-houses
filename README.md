@@ -1,4 +1,4 @@
-# Tidy Houses
+# !HOME!
 
 A 3D organizing game to try in the browser on iPhone and iPad. Four houses, three ways to play each, and a short survey after every one. Made with Godot 4.5.
 

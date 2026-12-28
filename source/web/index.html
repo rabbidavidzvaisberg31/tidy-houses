@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8">
-<title>Tidy Houses</title>
+<title>!HOME!</title>
 <meta name="claude:search" content="A bright 3D home-organizing game to playtest in the browser on iPhone and iPad. Four houses (beach house, penthouse, treehouse, castle) each play in three rule styles, twelve versions in all. After each one there is a short survey, and a results page ranks the favorites. Also known as: organizing game, unpacking game, restocking game, tidy up game.">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;600;700;800&display=swap">
@@ -72,7 +72,7 @@ textarea{width:100%;min-height:84px;border:0;border-radius:18px;padding:12px 16p
 </style></head><body>
 <canvas id="canvas" tabindex="-1" hidden></canvas>
 <main id="hub" class="page">
- <header><div><h1>Tidy Houses</h1><p id="sub">Four houses, three ways to play each. No timers, no mini-games, nothing to buy. Play one, answer a quick survey, then try the next.</p><button id="sw"></button></div><button class="btn" id="toRes">See results</button></header>
+ <header><div><h1>!HOME!</h1><p id="sub">Four houses, three ways to play each. No timers, no mini-games, nothing to buy. Play one, answer a quick survey, then try the next.</p><button id="sw"></button></div><button class="btn" id="toRes">See results</button></header>
  <div id="houses"></div>
  <footer>Your answers are saved only on this device. Best with sound on.</footer>
 </main>
@@ -163,7 +163,7 @@ function results(){cur=null;const{L,h,r}=tally(),n=L.length;show('results');if(!
  <p class="d">Scores are out of 5. Overall liking counts double, along with satisfaction, looks and wanting to play again.</p>
  <button class="btn" id="cp">Copy results to send</button><textarea id="txt" readonly aria-label="Results as text" hidden></textarea><button class="btn alt" id="bk">${n<12?'Try another house':'Back to the houses'}</button>`;
  $('bk').onclick=hub;$('cp').onclick=async()=>{const s=text();try{await navigator.clipboard.writeText(s);$('cp').textContent='Copied. Paste it in a message';}catch(e){$('txt').hidden=false;$('txt').value=s;$('txt').style.minHeight='200px';$('txt').focus();$('txt').select();$('cp').textContent='Copy the text below'}}}
-function text(){const{L,h,r}=tally();return['Tidy Houses results from '+me.n+' ('+L.length+' of 12 played)','','Ranking (out of 5):',...L.map((a,i)=>`${i+1}. ${nm(a)}: ${a.s.toFixed(1)}`),'','Houses: '+h.map(x=>`${H[x.k].n} ${x.s.toFixed(1)}`).join(', '),'Rules: '+r.map(x=>`${R[x.k].n} ${x.s.toFixed(1)}`).join(', '),'','Details:',...L.map(a=>`${nm(a)}: liked ${a.overall}/5, satisfying ${a.sat}/5, looks ${a.look}/5, ${a.hard.toLowerCase()}, play again: ${a.again.toLowerCase()}, tidied ${a.done||0} of ${a.total||0}${a.best&&a.best.length?'. Best: '+a.best.join(', '):''}${a.note?'. Note: '+a.note:''}`)].join('\n')}
+function text(){const{L,h,r}=tally();return['!HOME! results from '+me.n+' ('+L.length+' of 12 played)','','Ranking (out of 5):',...L.map((a,i)=>`${i+1}. ${nm(a)}: ${a.s.toFixed(1)}`),'','Houses: '+h.map(x=>`${H[x.k].n} ${x.s.toFixed(1)}`).join(', '),'Rules: '+r.map(x=>`${R[x.k].n} ${x.s.toFixed(1)}`).join(', '),'','Details:',...L.map(a=>`${nm(a)}: liked ${a.overall}/5, satisfying ${a.sat}/5, looks ${a.look}/5, ${a.hard.toLowerCase()}, play again: ${a.again.toLowerCase()}, tidied ${a.done||0} of ${a.total||0}${a.best&&a.best.length?'. Best: '+a.best.join(', '):''}${a.note?'. Note: '+a.note:''}`)].join('\n')}
 $('toRes').onclick=results;
 document.addEventListener('gesturestart',e=>e.preventDefault());
 if(men.length===1)pick(men[0]);else who();
