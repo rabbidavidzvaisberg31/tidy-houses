@@ -414,6 +414,8 @@ def build(met):
     for k,(b,_,t,src) in S.items():R[k]=[b,t,src]
     for k,t in O.items():
         if t:R[k]=['',t,'']
+    import feaststories
+    for k,t in feaststories.FS.items():R[k]=['',t,'']
     return R
 if __name__=='__main__':
     R=build(sys.argv[1]);ids={x['id'] for x in json.load(open('site/catalog.json'))};print(len(R),'stories; not in the catalogue:',[k for k in R if k not in ids]);json.dump(R,open('site/stories.json','w'),ensure_ascii=False,separators=(',',':'))

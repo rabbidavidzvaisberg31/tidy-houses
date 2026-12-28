@@ -583,6 +583,7 @@ func _fall(k, skip = []):   # nothing holds this up any more: down it goes, with
 	_settle(q, skip); _carry(q, g)
 	if _holds(q.p): q.erase("lo")
 	else: q.lo = true
+	if _rt(q) == 1 and _misfit(q): _go_back.call_deferred(k)
 func _shed(u):   # leave behind what is not coming along
 	var mv = [u] + movers(u); var L = []
 	for k in items: if items[k].p in mv and items[k].get("lo", false): L.append(k)
@@ -752,11 +753,12 @@ func _clamp(it, p: Vector3):
 	p.y = clampf(p.y, l.y, maxf(l.y, h.y - e.end.y)); return p
 func _aim(it, sp: Vector2):   # put a piece where the finger points
 	if it.k == "d": _to_door(it, sp); return
+	if _rt(it) == 2: _to_post(it, sp); return
 	var r = ray(sp); var o = r[0]; var d = r[1]; var skip = [it.u] + kids(it.u); pin = cur if vm != "over" else -1
 	for u in items: if items[u].k == "d" or (pin >= 0 and items[u].r != pin): skip.append(u)   # only this room counts, never the ones you can see from it
 	_aim_in(it, sp, o, d, skip); pin = -1
 func _aim_in(it, sp, o, d, skip):
-	if it.k != "c": for u in items: if items[u].id in ["pergo", "umbp", "umbb", "spole"]: skip.append(u)   # things go under these, not on them
+	if it.k != "c": for u in items: if items[u].id in ["pergo", "umbp", "umbb", "spole", "hj_suk", "hj_su2"]: skip.append(u)   # things go under these, not on them
 	var w = _walls(o, d); var hung = it.has("pre") or _peg_of(it) != null; var was = it.wl; var was0 = it.wl
 	if _to_peg(it, sp, skip): return
 	if it.has("fold"): it.k = "f"; it.tip = Basis.IDENTITY; it.erase("pre"); it.wl = -1; hung = false; _swap_to(it, it.fold); it.erase("fold")
@@ -916,11 +918,14 @@ func _end_drag(cancel):
 	if it == null: return
 	if cancel: _erase(it.u); _select(0); return
 	if _lk(it.r): _select(0); emit("revert", {}); return
+	var why = _misfit(it); if why: _select(0); emit("rest", {"why": why}); emit("revert", {}); return
 	if it.k == "d": _one_door(it)
+	if _rt(it) == 2: _one_post(it)
 	emit("drop", {"n": 1 if it.p else 0}); _emit_sel(); _where(); _changed()
 func _add_center(id, t):
 	var it = _new(id, t); it.fresh = true; last_wall = -1; var vs = get_viewport().get_visible_rect().size; var y = {"w": 0.42, "c": 0.12}.get(it.k, 0.8) * (1.0 - low); _aim(it, vs * Vector2(0.5 + randf_range(-0.12, 0.12), y))
 	if _lk(it.r): _erase(it.u); return
+	if not _find_rest(it, vs): return
 	if it.k == "d": it.erase("fresh"); _one_door(it)
 	if it.k == "c" and _side(it.r, 4) and not items.values().any(func(o): return o.u != it.u and o.k == "c" and o.r == it.r and Vector2(o.n.position.x, o.n.position.z).distance_to(_mid(it.r)) < 0.6): it.n.position = _to_mid(it, it.n.position, 1e3, 0.0)   # the first one goes in the middle
 	_select(it.u); emit("drop", {"n": 0}); _changed()
@@ -994,6 +999,7 @@ func _copy():
 	if it.wl >= 0: var ax = [Vector3(1, 0, 0), Vector3(0, 0, 1)][it.wl % 2]; s = ax * signf(ax.dot(cam.global_basis.x)) * (absf(e.size.dot(ax)) + 0.03)
 	var p = _clamp(n, it.n.position + s); p.y = it.n.position.y; n.n.position = p
 	if n.wl < 0 and n.k != "c": _settle(n)
+	if not _find_rest(n, get_viewport().get_visible_rect().size): return
 	_select(n.u); emit("drop", {"n": 0}); _changed()
 func _erase(u):
 	var ks = []
@@ -1240,10 +1246,86 @@ func _mine(u) -> bool:   # in the room you are in; a door belongs to both of its
 func _send(i):   # to another room, with everything on it
 	var it = items.get(sel)
 	if it == null or it.k == "d" or i == it.r or _lk(i) or _lk(it.r): return
+	if _rt(it) == 2: emit("rest", {"why": 5}); return
+	if _wash(i) and ([it.u] + movers(it.u)).any(func(k): return _rt(items[k])): emit("rest", {"why": 2}); return
 	var u = it.u; _shed(u); it.erase("lo"); var g = _grip(it); _hop(i); _cam(); _see()
 	if vm == "walk": pin = i
-	it.r = i; last_wall = -1; finger = Vector2(-9e3, -9e3); var vs = get_viewport().get_visible_rect().size; _aim(it, vs * Vector2(0.5, {"w": 0.4, "c": 0.12}.get(it.k, 0.62) * (1.0 - low))); pin = -1; _carry(it, g); seen_key = null; sm_dirty = 3
+	it.r = i; last_wall = -1; finger = Vector2(-9e3, -9e3); var vs = get_viewport().get_visible_rect().size; _aim(it, vs * Vector2(0.5, {"w": 0.4, "c": 0.12}.get(it.k, 0.62) * (1.0 - low)))
+	if _misfit(it) and not _find_rest(it, vs, false): pin = -1; _select(0); emit("revert", {}); return
+	pin = -1; _carry(it, g); seen_key = null; sm_dirty = 3
 	_select(u); emit("drop", {"n": 0}); _changed()
+# ---------- things used in a ritual: they rest on a table, a shelf or a wall, never on a floor or in a bathroom; a mezuzah goes on a doorpost
+func _rt(it) -> int: return int(defs[it.id].get("rt", 0)) if defs.has(it.id) else 0
+func _wash(i: int) -> bool: return RM[i].id in ["wc", "powder", "wash"] or RM[i].id.contains("bath")
+func _misfit(it) -> int:   # 0 = it may stay here
+	var b = _rt(it)
+	if b == 2: return 0
+	if _wash(it.r) and ([it.u] + movers(it.u)).any(func(k): return _rt(items[k]) == 1): return 2
+	if b == 0 or it.wl >= 0: return 0
+	if it.p and items.has(it.p) and defs[items[it.p].id].g == "Rugs": return 1
+	return 0 if it.n.position.y + ext(it).position.y > RM[it.r].lo.y + 0.24 else 1
+func _find_rest(it, vs: Vector2, fresh = true) -> bool:   # look for a tabletop or a shelf in view, nearest the middle first
+	if _rt(it) == 2:
+		if it.has("post"): _one_post(it); return true
+		if fresh: _erase(it.u); _select(0); emit("rest", {"why": 5})
+		return false
+	var why = _misfit(it)
+	if why == 0 and (_rt(it) == 0 or not fresh or it.wl >= 0 or not items.has(it.p) or not defs[items[it.p].id].g in ["Seating", "Beds"]): return true
+	if why < 2:   # a table is better than a chair
+		var pts = []
+		for i in 9: for j in 8: pts.append(Vector2(0.1 + 0.1 * i, (0.2 + 0.1 * j) * (1.0 - low)))
+		pts.sort_custom(func(a, b): return a.distance_squared_to(Vector2(0.5, 0.5)) < b.distance_squared_to(Vector2(0.5, 0.5)))
+		for q in pts:
+			_aim(it, vs * q)
+			if it.p and items.has(it.p) and defs[items[it.p].id].g in ["Tables", "Storage", "Kitchen", "Music"] and _misfit(it) == 0: return true
+		for q in pts:
+			_aim(it, vs * q)
+			if _misfit(it) == 0: return true
+		why = 3
+	if fresh: _erase(it.u); _select(0)
+	emit("rest", {"why": why}); return false
+func _go_back(k):   # what it stood on was taken away: it does not end up on the floor
+	if not items.has(k) or drag_uid == k or _misfit(items[k]) == 0: return
+	if sel == k: _select(0)
+	_erase(k); emit("rest", {"why": 4}); _changed()
+const SMALL = ["closet", "dress", "cloak", "mech", "boiler", "store", "pantry", "threecl"]
+const WAYS = ["hall", "hway", "landing", "stair", "entry", "foyer", "gallery", "pass", "over", "mud"]
+func _named(i: int, l) -> bool:
+	for w in l: if RM[i].id.contains(w): return true
+	return false
+func _inner(q) -> int:   # the room this doorway leads into, -1 when none
+	var a = int(q.a); var b = int(q.b)
+	if RM[a].out != null or RM[b].out != null: return -1 if RM[a].out != null and RM[b].out != null else (b if RM[a].out != null else a)
+	if _named(a, SMALL) or _named(b, SMALL) or _wash(a) or _wash(b): return -1
+	if _named(a, WAYS) != _named(b, WAYS): return b if _named(a, WAYS) else a
+	var u = RM[a].hi - RM[a].lo; var v = RM[b].hi - RM[b].lo
+	return a if u.x * u.z < v.x * v.z else b
+func _to_post(it, sp):   # the right-hand doorpost as you go in, on the side you come from, a third of the way down, its top leaning in
+	var best = 1e9; var pick = null; it.erase("post")
+	for ps in 2:
+		for q in R.doors:
+			var n = _inner(q)
+			if int(q.way) or n < 0 or _fits(q) == 3 or (ps == 0 and vm != "over" and int(q.a) != cur and int(q.b) != cur): continue
+			var al = int(q.wa) in [0, 2]; var m = (q.p + q.q) * 0.5; var y = RM[int(q.a)].lo.y + q.h * 0.5; var c = Vector3(m, y, q.at) if al else Vector3(q.at, y, m)
+			var d = 9e4 + c.distance_to(cam.position) if cam.is_position_behind(c) else cam.unproject_position(c).distance_to(sp)
+			if it.has("fresh") and _posted(q, it.u): d += 5e4
+			if d < best: best = d; pick = [q, n]
+		if pick != null: break
+	if pick == null: return
+	var s = _post(pick[0], pick[1]); it.r = s[0]; it.wl = s[1]; it.p = 0; it.yaw = WY[s[1]]; it.tip = Basis(Vector3(0, 0, 1), 0.33); it.post = [pick[1], pick[0]]; _place(it); it.n.position = s[2]
+func _post(q, n: int) -> Array:   # [room it hangs in, wall, spot]
+	var out = int(q.b) if n == int(q.a) else int(q.a); var w = int(q.wb) if out == int(q.b) else int(q.wa); var x = q.q + 0.05 if w in [0, 3] else q.p - 0.05; var y = RM[int(q.a)].lo.y + q.h * 0.68; var l = RM[out].lo; var h = RM[out].hi; var g = 0.021
+	return [out, w, Vector3(x, y, l.z + g) if w == 0 else Vector3(l.x + g, y, x) if w == 1 else Vector3(x, y, h.z - g) if w == 2 else Vector3(h.x - g, y, x)]
+func _posted(q, but) -> int:
+	var c = _post(q, _inner(q))[2]
+	for u in items:
+		if u != but and _rt(items[u]) == 2 and items[u].n.position.distance_to(c) < 0.12: return u
+	return 0
+func _one_post(it):   # one to a doorway
+	it.erase("fresh")
+	if not it.has("post"): return
+	var u = _posted(it.post[1], it.u); if u: _erase(u)
+	emit("rest", {"why": 6, "r": it.post[0]})
 # ---------- doors fill the doorway they are put in
 func _dw(it) -> Variant:   # the doorway this door stands in
 	var p = it.n.position

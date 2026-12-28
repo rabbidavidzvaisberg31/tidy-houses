@@ -159,6 +159,8 @@ def tag(K):
         if e['g']=='Clothes':r=['Closet']+[x for x in('Bedroom','Entry','Kids') if (x=='Bedroom' and e['k']=='h') or (x=='Entry' and e['id'] in('hdenj','hblaz','hgwood')) or (x=='Kids' and e['id'] in('hkid','hgplas'))]
         if e['g']=='Personal care':r=['Bathroom','Bedroom']
         if e['g']=='Doors':r=['Living','Bedroom','Entry','Closet','Bathroom']
+        if e.get('fe'):   # holiday things: where people really put them
+            t2=t+' '+e['n'].lower();r=['Dining','Kitchen','Living'] if e.get('rt')==1 or re.search(r'food|dessert|sweet|drink|plate|tray|dumpling|bread|cookies|bun',t2) else ['Entry','Living','Bedroom'] if e.get('rt')==2 else ['Outdoors'] if e['id'] in('hj_suk','hj_su2','hc_snm','hc_dee','hc_ico','hx_hay','ha_koi','hc_hun') else ['Living','Entry','Dining']
         e['r']=r;e.pop('b',None);b=[k for k,l in PILE.items() if e['id'] in l.split()]
         if b:e['b']=b
         if st[e['id']]:e['y']=st[e['id']]

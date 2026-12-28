@@ -365,6 +365,8 @@ def build(c):
     if id in H_['h']:a,b,c=H_['h'][id];e['ph']=[round(float(a+PRE[id][1]),4),round(float(b+PRE[id][2]),4),round(float(c+PRE[id][1]),4)]   # a hat: where a peg and where a stand holds it
     if id in H_['k']:e['pk']=[round(float(H_['k'][id][0]+PRE[id][2]),4)]+[x for q in H_['k'][id][1] for x in sh_(q)]
     if id in H_['s']:e['pt']=sh_(H_['s'][id])
+    if id in kit2.FEAST_:e['fe']=kit2.FEAST_[id]   # belongs to a holiday or tradition
+    if id in kit2.RIT_:e['rt']=2 if id=='hj_mez' else 1   # used in a ritual: never on the floor; 2 on a doorpost
     if id in kit2.MIRR:e['mi']=kit2.MIRR[id]
     if kept:
         import split;e['sp']=[];ch=[];done=[]
