@@ -12,7 +12,8 @@ float wsnow(vec3 p, float up, float open){   // how much of a spot is white
 	if(d_wx.x<=0.0) return 0.0; float n=wn_(p.xz*0.9)*0.45+wn_(p.xz*3.7+p.y)*0.35+wn_(p.xz*17.0)*0.20; return smoothstep(0.0,mix(0.50,0.22,d_wx.x),d_wx.x*1.35-n)*smoothstep(0.30,0.62,up)*smoothstep(0.22,0.50,open); }
 vec3 wwhite(vec3 p){ return mix(vec3(0.80,0.84,0.90),vec3(0.52,0.36,0.20),d_wt.w)*(0.90+0.10*wn_(p.xz*1.3)); }
 float wfar(float ds){ return ds<50.0?ds:50.0+(ds-50.0)*mix(0.22,0.80,smoothstep(0.35,0.9,d_wx.w)); }   // rain and snow leave the far side of the street in sight, fog does not
-vec3 wmist(vec3 c, float ds, vec3 sk, float nt){ float k=min(1.0-exp(-wfar(ds)*d_wx.w*0.030),mix(0.68,1.0,smoothstep(110.0,340.0,ds))); return mix(c,mix(mix(vec3(0.66,0.70,0.75),vec3(0.98,1.03,1.09),d_wx.x*(1.0-d_wt.w))*d_wt.rgb*sk,vec3(0.030,0.036,0.055),nt),k); }
+vec3 wmist(vec3 c, float ds, vec3 sk, float nt){ float k=min(1.0-exp(-wfar(ds)*d_wx.w*0.018),mix(0.46,0.90,smoothstep(130.0,420.0,ds)));   // a thin veil: what lies behind it stays clear
+	vec3 m=mix(mix(vec3(0.66,0.70,0.75)*mix(0.52,0.92,smoothstep(0.15,0.8,d_wx.w)),vec3(0.98,1.03,1.09),d_wx.x*(1.0-d_wt.w))*d_wt.rgb*sk,vec3(0.030,0.036,0.055),nt); vec3 q=mix(sqrt(max(c,vec3(0.0))),sqrt(max(m,vec3(0.0))),k); return q*q; }
 
 float wpave(vec2 p){ return d_ws.x>=1.0?1.0:mix(smoothstep(0.60,0.98,wn_(p*0.6)*0.55+wn_(p*2.7)*0.25+wn_(p*11.0)*0.20)*0.45,1.0,d_ws.x); }   // shoveled: only thin leftovers here and there
 vec3 wleaf(vec3 a, vec2 p, float k){   // a tree in the fall: each its own color, some still green

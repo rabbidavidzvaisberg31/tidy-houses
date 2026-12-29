@@ -326,7 +326,9 @@ func input(ev):
 				mode = "pinch"; var v = touches.values(); pinch = v[0].distance_to(v[1]); mid = (v[0] + v[1]) / 2.0
 		else:
 			touches.erase(ev.index)
-			if mode == "tap" and not moved: _select(hu if hu != sel else 0)
+			if mode == "tap" and not moved and M.brush != null:
+				var r = M.ray(ev.position); var k = S.coat_at(r[0], r[1], h, [M.brush.f, M.brush.get("c")]); M.emit("coated", {"h": h, "k": k, "v": [M.brush.f, M.brush.get("c")]})
+			elif mode == "tap" and not moved: _select(hu if hu != sel else 0)
 			elif mode == "move": _drop()
 			mode = "" if touches.is_empty() else "done"
 	elif ev is InputEventScreenDrag and touches.has(ev.index):
@@ -375,6 +377,7 @@ func _note(e): if M.defs[e.id].has("fn"): lastf = e.yaw
 # ---------- buttons
 func cmd(n, d) -> bool:
 	if h == "": return false
+	if n == "coat": S.coat(h, d.s); return true
 	if n in ["turn", "tip", "rot", "straight", "del", "size"] and it.has(sel) and it[sel].get("pk", false): return true
 	match n:
 		"down": 
@@ -406,7 +409,7 @@ func cmd(n, d) -> bool:
 		"fence": _fence(d.id)
 		"spot": return false
 		"sheet": return false
-		"debug", "show", "tex", "asset", "st", "stick": return false
+		"debug", "show", "tex", "asset", "st", "stick", "brush", "pen", "weather", "clock", "light", "glim", "quality", "perf", "cost", "defs": return false
 		_: pass
 	return true
 func _select(u):

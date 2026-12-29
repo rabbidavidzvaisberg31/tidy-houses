@@ -180,6 +180,7 @@ if '--check' in sys.argv:
 tr=[];BASE=[]
 for q in PLN:tr.append(q['P'][q['F']])
 for (h,k,m),L in VT.items():
+    if m in('sailw','saild','sailr'):continue   # they turn, so they leave no fixed shadow
     if m in('pane','clearp','sign','shops'):
         if m=='pane':tr+=[P[F] for P,N,F,t in L]
         continue

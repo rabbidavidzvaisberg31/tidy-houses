@@ -104,7 +104,7 @@ def lo(f):   # h_lot_x_L.bin -> h_far_x_L.bin: the same house as seen from down 
                 if g['m']=='palmf':u,c=blades(I,P_/65535*sp);I2=I.reshape(-1,3)[u%4==0].ravel();I=I.reshape(-1,3)[u%2==0].ravel()   # every other leaflet, all round every crown
                 else:u,c=blades(I,P_/65535*sp);rk=np.random.default_rng(3).permutation(c)[u];I2=I.reshape(-1,3)[rk<c/6].ravel();I=I.reshape(-1,3)[rk<c/2].ravel()
                 if not len(I2):I2=I
-        kind='leaf' if g['t']=='leaf' and g['m']!='leafN' else 'gnd' if g['t']=='ground' and g['m'] in GND and 'gr2' not in g else 'many' if g['t']=='corner' and g['m'] not in('skin','trenc','brickt','granr','pane','clearp','pool','tide','sign','shops','river') else g['m']+'|'+g['k']+'|'+g['t']+'|'+str(len(sets))
+        kind='leaf' if g['t']=='leaf' and g['m']!='leafN' else 'gnd' if g['t']=='ground' and g['m'] in GND and 'gr2' not in g else 'many' if g['t']=='corner' and g['m'] not in('sailw','saild','sailr','skin','trenc','brickt','granr','pane','clearp','pool','tide','sign','shops','river') else g['m']+'|'+g['k']+'|'+g['t']+'|'+str(len(sets))
         PW=P_/65535*sp+np.array(g['lo']);q=sets.setdefault((g['h'],kind),dict(g=g,P=[],N=[],C=[],X=[],I=[],J=[],n=0,pal=[]))
         C2=None if C_ is None else C_.copy()
         if kind in('many','leaf'):

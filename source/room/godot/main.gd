@@ -385,7 +385,8 @@ func _room(d):
 		if RM[i].out == null and RM[i].hi.y < -0.1 and not R.get("win", []).any(func(q): return int(q[0]) == i): ns |= 1 << i
 	com = {"nsm": bits(ns), "grid": t3, "atlas": at, "smap": svp.get_texture(), "rn": rn, "rlo": lo, "rsz": sz, "rc0": c0, "rla": la, "gdim": Vector3(g[0], g[1], g[2]), "acol": int(R.atlas[0]) / 512}
 	for k in raw.size():
-		var p = raw[k][0]; var mi = MeshInstance3D.new(); mi.mesh = raw[k][1]; add_child(mi); var e = {"r": int(p.r), "w": int(p.w), "m": p.m, "n": mi, "top": p.get("top", HB.end.y), "x": int(p.w) >= 20, "mat": p.get("mat", ""), "sl": p.get("sl"), "sec": p.get("sec", -1)}; SH.append(e); if p.has("sl"): slants.append(e)
+		var p = raw[k][0]; var mi = MeshInstance3D.new(); mi.mesh = raw[k][1]; add_child(mi); var e = {"r": int(p.r), "w": int(p.w), "m": p.m, "n": mi, "top": p.get("top", HB.end.y), "x": int(p.w) >= 20, "mat": p.get("mat", ""), "sl": p.get("sl"), "sec": p.get("sec", -1)}; SH.append(e); if p.get("mat", "") in ["sailw", "saild", "sailr"]: turns.append(mi)
+		if p.has("sl"): slants.append(e)
 		if p.get("mat", "") == "stain": var gm = ShaderMaterial.new(); gm.shader = load("res://stain.gdshader"); gm.render_priority = 4; mi.material_override = gm; allm.append(gm); continue
 		if not p.m in ["cap", "pane"]: _depth(mi, null)
 		if p.m == "plane":
@@ -393,7 +394,7 @@ func _room(d):
 		elif p.m == "cap": var m = ShaderMaterial.new(); m.shader = load("res://cap.gdshader"); allm.append(m); mi.material_override = m
 		elif p.m == "pane":
 			var m = ShaderMaterial.new(); m.shader = load("res://pane.gdshader"); m.set_shader_parameter("u0", R.u0); m.set_shader_parameter("t", tex.sky.d); allm.append(m); mi.material_override = m
-		else: var tmn = {"pcop": "white#6d9c8a", "sgra": "white#7c7167", "pblu": "white#7c9cb3", "ppin": "white#d29f90", "ext": "white", "brickt": "brick", "skin": "white", "trenc": "white", "pflo": "white#d0302c", "pgre": "white#4d6b4b", "poch": "white#c99f55", "pred": "white#94452f", "stonec": "white#b5aa97", "slate": "white#5a606c", "terra": "white#b0593a", "copper": "white#9a6a4a", "turf": "mgrass"}.get(p.get("mat", "white"), p.get("mat", "white")); var tmt = _mat(tmn.get_slice("#", 0), "#" + tmn.get_slice("#", 1) if "#" in tmn else null).duplicate(); tmt.set_shader_parameter("bk", 0.3); tmt.set_shader_parameter("box", SKIN.has(p.get("mat", ""))); tmt.set_shader_parameter("rfix", int(p.r)); allm.append(tmt); mi.material_override = tmt
+		else: var tmn = {"sailw": "white#e6e1d4", "saild": "white#3d5043", "sailr": "white#a83a2c", "pcop": "white#6d9c8a", "sgra": "white#7c7167", "pblu": "white#7c9cb3", "ppin": "white#d29f90", "ext": "white", "brickt": "brick", "skin": "white", "trenc": "white", "pflo": "white#d0302c", "pgre": "white#4d6b4b", "poch": "white#c99f55", "pred": "white#94452f", "stonec": "white#b5aa97", "slate": "white#5a606c", "terra": "white#b0593a", "copper": "white#9a6a4a", "turf": "mgrass"}.get(p.get("mat", "white"), p.get("mat", "white")); var tmt = _mat(tmn.get_slice("#", 0), "#" + tmn.get_slice("#", 1) if "#" in tmn else null).duplicate(); tmt.set_shader_parameter("bk", 0.3); tmt.set_shader_parameter("box", SKIN.has(p.get("mat", ""))); tmt.set_shader_parameter("rfix", int(p.r)); allm.append(tmt); mi.material_override = tmt
 	sky = MeshInstance3D.new(); var sp = SphereMesh.new(); sp.radius = 60; sp.height = 120; sky.mesh = sp; var km = ShaderMaterial.new(); km.shader = load("res://sky.gdshader"); km.set_shader_parameter("u0", R.u0); km.set_shader_parameter("gk", int(R.get("ground", 0))); var gr = R.get("lot", [0.5, 3.0, 9.6, 8.0]); km.set_shader_parameter("lot", Vector4(gr[0], gr[1], gr[2], gr[3])); km.set_shader_parameter("gy", R.get("gy", -0.45)); var pt = R.get("path", [0, -1, 9]); km.set_shader_parameter("path", Vector3(pt[0], pt[1], pt[2])); var dv = R.get("drive", [0, -1, 9]); km.set_shader_parameter("drive", Vector3(dv[0], dv[1], dv[2])); var ft = R.get("foot", [0, 0, 6, 6]); km.set_shader_parameter("foot", Vector4(ft[0], ft[1], ft[2], ft[3]))
 	if tex.has("sky"): km.set_shader_parameter("t", tex.sky.d)
 	sky.material_override = km; add_child(sky); _light()
@@ -419,8 +420,12 @@ const SKIN = {"skin": "ext.0", "trenc": "ext.1"}   # curved walls and mosaics th
 func _shell_look():   # put the chosen finish on every wall, floor and ceiling
 	for e in SH:
 		if e.mat == "ext": var tc = Color(surf.get("ext.4", ["paint", "#f4f3f0"])[1]).srgb_to_linear(); e.n.material_override.set_shader_parameter("col", Vector3(tc.r, tc.g, tc.b) * 0.95); continue
-		if e.m != "plane" and not SKIN.has(e.mat): continue
-		var f = surf.get(SKIN.get(e.mat, _key(e.r, 0 if e.w == 8 else e.w)), ["paint", "#f4f3f0"])
+		if e.m == "trim" and e.mat != "" and not SKIN.has(e.mat) and (e.x or RM[e.r].out != null) and (e.has("mo") or surf.has("ext." + e.mat)):   # posts, logs, stone and the like that got a color of their own
+			var g = surf.get("ext." + e.mat)
+			if g == null: e.n.material_override = e.mo; e.erase("mo"); continue
+			if not e.has("mo"): e.mo = e.n.material_override; e.n.material_override = e.mo.duplicate(); e.n.material_override.set_shader_parameter("box", true); allm.append(e.n.material_override)
+		elif e.m != "plane" and not SKIN.has(e.mat): continue
+		var f = surf.get("ext." + e.mat if e.has("mo") else SKIN.get(e.mat, _key(e.r, 0 if e.w == 8 else e.w)), ["paint", "#f4f3f0"])
 		if not mats.has(f[0]) or not tex.has(mats[f[0]].t): f = ["paint", f[1]]
 		var d = mats[f[0]]; var m = e.n.material_override; var c = Color(f[1]).srgb_to_linear() if f[1] != null else Color.WHITE; var fl = e.w == 5
 		m.set_shader_parameter("td", tex[d.t].d); m.set_shader_parameter("tn", tex[d.t].n); m.set_shader_parameter("rep", d.rep); m.set_shader_parameter("col", Vector3(c.r * d.c[0], c.g * d.c[1], c.b * d.c[2])); m.set_shader_parameter("wood", fl)
@@ -1604,6 +1609,10 @@ func _lots(d): return d.get("lots", []).map(func(l): return {"id": l.id, "h": l.
 func hood_up():   # the painted backdrop makes way for the real street
 	sky.visible = false; cam.far = 1000; seen_key = null; _shell_look(); _light()
 func _paint_ext(ry):
+	if hood and hood.up:   # the house as it stands in the street
+		var kk = hood.coat_at(hood.OX * ry[0], hood.OX.basis * ry[1], hood.own, [brush.f, brush.get("c")])
+		if kk == "": emit("painted", {"no": 1}); return
+		surf[kk] = [brush.f, brush.get("c")]; _shell_look(); emit("painted", {}); sm_dirty = 2; _changed(); return
 	var best = 1e9; var pick = null
 	for e in SH:
 		if not e.x or e.m == "pane": continue
@@ -1612,6 +1621,7 @@ func _paint_ext(ry):
 		if not h.is_empty() and ry[0].distance_to(h.position) < best: best = ry[0].distance_to(h.position); pick = e
 	if pick == null: return
 	if SKIN.has(pick.mat): surf[SKIN[pick.mat]] = [brush.f, brush.get("c")]
+	elif pick.m == "trim" and pick.mat != "ext": surf["ext." + pick.mat] = [brush.f, brush.get("c")]
 	elif pick.m == "trim": surf["ext.4"] = ["paint", brush.get("c") if brush.get("c") != null else brush.a]
 	else: surf[_key(pick.r, pick.w)] = [brush.f, brush.get("c")]
 	_shell_look(); emit("painted", {}); sm_dirty = 2; _changed()
@@ -1927,6 +1937,7 @@ func _see():
 		if it.has("mg"): it.mg.layers = 4 if ly == 1 else 0
 		if it.has("up"): for q in it.up: q[0].layers = ly
 		if it.has("sh"): it.sh.layers = ly; it.sh2.layers = ly
+var turns = []; var sa = 0.0   # the sails of a mill
 func _process(dt):
 	if R.is_empty() or thumb: return
 	if drag_uid == 0: _swings()
@@ -1935,6 +1946,7 @@ func _process(dt):
 	_rolls(dt)
 	if sash and sash.tick(dt): wake = 20
 	if lift: lift.tick(dt)
+	if turns.size() and view_out: sa = wrapf(sa + dt * (0.30 + 0.55 * absf(WX.wind if WX else 0.0)), 0.0, TAU); var hu = load("res://street.gd").SPIN[HN.get_slice("~", 0)]; var bz = Basis(Vector3.BACK, sa); for s in turns: s.transform = Transform3D(bz, hu - bz * hu)
 	tgt = tgt.lerp(gt, k); _cam()
 	if sunat != null and sunat.distance_to(Vector2(gt.x, gt.z)) > 8.0: sm_dirty = 1
 	if plan and plan.on: plan.tick()

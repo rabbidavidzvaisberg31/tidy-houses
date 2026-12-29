@@ -4,7 +4,12 @@ const WXS = preload("res://weather.gd")
 var M; var cam: Camera3D; var H = []; var sol = []; var gr = [] ; var grp = []; var sun = Vector3.UP; var look = {}; var b: PackedByteArray; var o0 = 0
 var walk = false; var yaw = 0.0; var pitch = 0.50; var dist = 74.0; var tgt = Vector3(0, 2, -10); var gy = 0.0; var gp = 0.50; var gd = 74.0; var gt = Vector3(0, 2, -10); var goal = null; var near = ""; var picked = ""; var lastk = null
 var touches = {}; var pinch = 0.0; var mid = Vector2(); var moved = false; var start = Vector2(); var many = false; var dome; var blades; var flr = []; var fy = 0.0; var way = []; var nd = 0; var nt = 0.0; var nt2 = 0.0; var lps = []; var glow; var sea; var gb = INF; var gl = null; var gs = 0.0; var rnd = false; var things = []; var tmat = []; var tbox = []; var base = {}; var yd = null; var meshes = []; var gmats = []; var lampk = 1.0; var lamp_all = []
-const COL = {"pcop": [0.150, 0.330, 0.255], "sgra": [0.200, 0.165, 0.130], "pblu": [0.200, 0.330, 0.450], "ppin": [0.660, 0.360, 0.290], "pflo": [0.62, 0.030, 0.026], "pgre": [0.074, 0.147, 0.070], "poch": [0.584, 0.347, 0.091], "pred": [0.296, 0.060, 0.028], "oak": [0.40, 0.255, 0.14], "alu": [0.52, 0.53, 0.55], "mirror": [0.62, 0.64, 0.67], "carglass": [0.016, 0.020, 0.023], "cream": [0.74, 0.70, 0.62], "pool": [0.030, 0.165, 0.190], "palmt": [0.30, 0.225, 0.155], "palmf": [0.115, 0.215, 0.050], "duneg": [0.36, 0.38, 0.17], "white": [0.80, 0.79, 0.76], "black": [0.030, 0.031, 0.034], "walnut": [0.20, 0.105, 0.055], "doorw": [0.23, 0.105, 0.050], "brickt": [0.36, 0.17, 0.12], "brass": [0.62, 0.45, 0.20], "bark": [0.16, 0.115, 0.080], "curbc": [0.50, 0.49, 0.46], "stonec": [0.52, 0.50, 0.46], "cedarc": [0.42, 0.22, 0.115], "cord": [0.50, 0.39, 0.25], "ropeb": [0.40, 0.28, 0.16], "footg": [0.30, 0.29, 0.27], "modgrass": [0.12, 0.24, 0.05], "mred": [0.50, 0.07, 0.05], "mblue": [0.10, 0.22, 0.36], "mstone": [0.68, 0.55, 0.36], "mgreen": [0.12, 0.24, 0.16], "mslate": [0.09, 0.10, 0.12], "mterra": [0.52, 0.19, 0.09], "lampg": [1.6, 1.35, 0.95], "copper": [0.5, 0.25, 0.14], "cactus": [0.150, 0.235, 0.105], "agave": [0.235, 0.330, 0.255], "pearc": [0.210, 0.320, 0.150], "ocot": [0.250, 0.215, 0.145], "packed": [0.30, 0.255, 0.195], "granr": [0.330, 0.325, 0.310], "cedar": [0.30, 0.165, 0.080], "pine": [0.30, 0.165, 0.080], "rock": [0.480, 0.345, 0.245], "verde": [0.300, 0.340, 0.130], "turf": [0.165, 0.225, 0.060], "mgrass": [0.205, 0.290, 0.075], "birch": [0.66, 0.64, 0.58], "steel": [0.42, 0.43, 0.45], "flowW": [0.82, 0.81, 0.74], "flowB": [0.20, 0.20, 0.66], "flowL": [0.42, 0.27, 0.56], "flowP": [0.62, 0.12, 0.33], "flowR": [0.70, 0.12, 0.09], "flowY": [0.84, 0.55, 0.06], "soil": [0.075, 0.050, 0.035], "slate": [0.095, 0.105, 0.125], "terra": [0.47, 0.17, 0.085], "iron": [0.035, 0.035, 0.038], "tide": [0.045, 0.085, 0.085]}
+const SPIN = {"mill": Vector3(0.0, 14.75, 5.42)}   # houses with sails: where these turn
+var spins = []; var sa = 0.0
+func _spin(dt):
+	sa = wrapf(sa + dt * (0.30 + 0.55 * absf(M.WX.wind if M.WX else 0.0)), 0.0, TAU); spins = spins.filter(func(s): return is_instance_valid(s[0]))
+	for s in spins: var b = Basis(s[2], sa); s[0].transform = Transform3D(b, s[1] - b * s[1])
+const COL = {"sailw": [0.74, 0.72, 0.66], "saild": [0.10, 0.17, 0.12], "sailr": [0.44, 0.075, 0.045], "pcop": [0.150, 0.330, 0.255], "sgra": [0.200, 0.165, 0.130], "pblu": [0.200, 0.330, 0.450], "ppin": [0.660, 0.360, 0.290], "pflo": [0.62, 0.030, 0.026], "pgre": [0.074, 0.147, 0.070], "poch": [0.584, 0.347, 0.091], "pred": [0.296, 0.060, 0.028], "oak": [0.40, 0.255, 0.14], "alu": [0.52, 0.53, 0.55], "mirror": [0.62, 0.64, 0.67], "carglass": [0.016, 0.020, 0.023], "cream": [0.74, 0.70, 0.62], "pool": [0.030, 0.165, 0.190], "palmt": [0.30, 0.225, 0.155], "palmf": [0.115, 0.215, 0.050], "duneg": [0.36, 0.38, 0.17], "white": [0.80, 0.79, 0.76], "black": [0.030, 0.031, 0.034], "walnut": [0.20, 0.105, 0.055], "doorw": [0.23, 0.105, 0.050], "brickt": [0.36, 0.17, 0.12], "brass": [0.62, 0.45, 0.20], "bark": [0.16, 0.115, 0.080], "curbc": [0.50, 0.49, 0.46], "stonec": [0.52, 0.50, 0.46], "cedarc": [0.42, 0.22, 0.115], "cord": [0.50, 0.39, 0.25], "ropeb": [0.40, 0.28, 0.16], "footg": [0.30, 0.29, 0.27], "modgrass": [0.12, 0.24, 0.05], "mred": [0.50, 0.07, 0.05], "mblue": [0.10, 0.22, 0.36], "mstone": [0.68, 0.55, 0.36], "mgreen": [0.12, 0.24, 0.16], "mslate": [0.09, 0.10, 0.12], "mterra": [0.52, 0.19, 0.09], "lampg": [1.6, 1.35, 0.95], "copper": [0.5, 0.25, 0.14], "cactus": [0.150, 0.235, 0.105], "agave": [0.235, 0.330, 0.255], "pearc": [0.210, 0.320, 0.150], "ocot": [0.250, 0.215, 0.145], "packed": [0.30, 0.255, 0.195], "granr": [0.330, 0.325, 0.310], "cedar": [0.30, 0.165, 0.080], "pine": [0.30, 0.165, 0.080], "rock": [0.480, 0.345, 0.245], "verde": [0.300, 0.340, 0.130], "turf": [0.165, 0.225, 0.060], "mgrass": [0.205, 0.290, 0.075], "birch": [0.66, 0.64, 0.58], "steel": [0.42, 0.43, 0.45], "flowW": [0.82, 0.81, 0.74], "flowB": [0.20, 0.20, 0.66], "flowL": [0.42, 0.27, 0.56], "flowP": [0.62, 0.12, 0.33], "flowR": [0.70, 0.12, 0.09], "flowY": [0.84, 0.55, 0.06], "soil": [0.075, 0.050, 0.035], "slate": [0.095, 0.105, 0.125], "terra": [0.47, 0.17, 0.085], "iron": [0.035, 0.035, 0.038], "tide": [0.045, 0.085, 0.085]}
 const DEC = ["leafA", "leafY", "leafC", "leafP"]   # trees that turn in the fall
 const LEAF = {"leafN": [[0.016, 0.050, 0.022], [0.070, 0.130, 0.050]], "leafA": [[0.050, 0.110, 0.018], [0.155, 0.235, 0.045]], "leafB": [[0.026, 0.075, 0.022], [0.080, 0.150, 0.040]], "leafG": [[0.070, 0.130, 0.055], [0.200, 0.270, 0.120]], "leafP": [[0.60, 0.30, 0.36], [0.86, 0.62, 0.66]], "leafY": [[0.200, 0.240, 0.050], [0.640, 0.540, 0.090]], "leafC": [[0.70, 0.10, 0.05], [0.95, 0.42, 0.10]], "leafF": [[0.10, 0.19, 0.04], [0.92, 0.42, 0.50]]}
 const FIXED = {"white": ["paint", "#f1efe9"], "sfloor": ["polconc", null], "stoneb": ["concr", null], "roofw": ["concr", null], "cedars": ["cedar", null]}
@@ -56,13 +61,45 @@ func _opens(h):   # an open window has no glass to mirror the sky
 	if not sash.has(h) or not omat.has(h): return
 	var B = sash[h].holes().slice(0, 24)
 	for m in omat[h]: m.set_shader_parameter("on", B.size()); m.set_shader_parameter("olo", B.map(func(b): return b.position)); m.set_shader_parameter("ohi", B.map(func(b): return b.end))
+const NOCOAT = ["pane", "clearp", "clear", "carglass", "mirror", "lampg", "glow", "brass", "doorw", "pool", "tide", "sign", "shops", "soil", "mgrass", "cord", "ropeb"]
+var coats = []   # every part of a house that takes a color outside: [house, name, material, part, node, how it was]
+func ckey(g) -> String:   # the name its color is kept under
+	if g.k != "": return g.k
+	return "" if g.t != "corner" or g.m in NOCOAT or g.m.begins_with("#") or g.m.begins_with("flow") else "ext." + g.m
+func _coat(q):   # its color as it is now chosen
+	var g = q[3]; var mt = q[2]; var f = look.get(q[0], {}).get(q[1])
+	if g.has("pal"):   # the light version from afar: all plain parts in one
+		if g.t == "leaf": return
+		var L = mt.get_shader_parameter("pal_")
+		for i in g.pal.size(): var c1 = _plain({"m": g.pal[i][0], "k": g.pal[i][1], "h": g.h}); L[i] = Vector4(c1.x, c1.y, c1.z, L[i].w)
+		mt.set_shader_parameter("pal_", L)
+	elif g.t == "plane" or g.m in ["skin", "trenc"]: _finish(mt, f if f != null else FIXED.get(g.k, ["paint", "#f1efe9"]))
+	elif g.k != "":
+		if f != null and f[0] != "paint": _finish(mt, f)
+		else: mt.set_shader_parameter("tex", false); mt.set_shader_parameter("col", _plain(g))
+	elif f != null: _finish(mt, f)
+	else: for k in q[5]: mt.set_shader_parameter(k, q[5][k])
+func coat(h, l):   # all colors of one house at once, as when a step is taken back
+	look[h] = l.duplicate(); coats = coats.filter(func(q): return is_instance_valid(q[4]))
+	for q in coats: if q[0] == h: _coat(q)
+	M.wake = 30
+func coat_at(o, d, h, f) -> String:   # paint what the finger points at; "" where nothing takes paint
+	var best = 1e9; var hit = ""
+	coats = coats.filter(func(q): return is_instance_valid(q[4]))
+	for g in find_children("*", "MeshInstance3D", false, false):
+		if not g.visible or not g.has_meta("g") or g.get_meta("g").h != h: continue
+		if not g.has_meta("tri"): g.set_meta("tri", g.mesh.generate_triangle_mesh())
+		var r = g.get_meta("tri").intersect_ray(o, d)
+		if not r.is_empty() and o.distance_to(r.position) < best: best = o.distance_to(r.position); hit = g.get_meta("g").get("c", "")
+	if hit == "": return ""
+	if not look.has(h): look[h] = {}
+	look[h][hit] = f
+	for q in coats: if q[0] == h and (q[1] == hit or q[1] == "*"): _coat(q)
+	M.wake = 30; return hit
 func relook(l):   # the house you are in has new colors outside
+	for k in look[own].keys(): if k.begins_with("ext.") and not k.substr(4).is_valid_int() and not l.has(k): look[own].erase(k)
 	look[own].merge(l, true)
-	for q in mine:
-		var g = q[1]
-		if g.k == "": continue
-		if g.t == "plane" or g.m in ["skin", "trenc"]: _finish(q[2], look[own].get(g.k, FIXED.get(g.k, ["paint", "#f1efe9"])))
-		else: var f = look[own].get(g.k, ["paint", "#f1efe9"]); var tc = Color(f[1] if f[1] != null else "#b08a6a").srgb_to_linear(); q[2].set_shader_parameter("col", Vector3(tc.r, tc.g, tc.b) * 0.92)
+	for q in coats: if q[0] == own and is_instance_valid(q[4]): _coat(q)
 func front(asp: float) -> float:   # the side to stand on to have the house in front of you and the neighbors behind it
 	var best = 0.42; var bs = -1.0
 	for i in range(-13, 14):
@@ -229,8 +266,17 @@ func _groups(q, at, gl, sk, u0, S, taken, into = null):
 			elif g.k == "cedars": mt.set_shader_parameter("ex", 0.95); mt.set_shader_parameter("room", 0.8)
 		if q.id == "" and (g.h.begins_with("p_") or g.h.begins_with("q1_") or g.h.begins_with("q2_")):
 			var sn = "m_" + mt.get_meta("sn"); mt.shader = sh(sn); mt.set_meta("sn", sn); mt.set_meta("leaf", g.t == "leaf"); flora.take(g.h, me, mt); grp.append(["", mt]); continue
-		mi.material_override = mt; mi.layers = 1; mi.set_meta("g", {"h": g.h, "t": g.t, "m": g.m}); add_child(mi); grp.append([g.h, mt]); if own != "" and g.h == own: mine.append([mi, g, mt]); mi.visible = false
+		mi.material_override = mt; mi.layers = 1; mi.set_meta("g", {"h": g.h, "t": g.t, "m": g.m, "c": ckey(g) if g.h != "" and not g.has("pal") else ""}); add_child(mi)
+		if g.h != "" and g.h != "show" and not g.h.begins_with("mod_") and not g.m in ["pane", "clearp"]:
+			var ck = "*" if g.has("pal") else ckey(g)
+			if ck != "":
+				var q0 = [g.h, ck, mt, g, mi, {}]; for k in ["tex", "td", "tn", "rep", "col"]: q0[5][k] = mt.get_shader_parameter(k)
+				coats.append(q0)
+				if g.k == "" and not g.has("pal") and look.get(g.h, {}).has(ck): _coat(q0)
+		grp.append([g.h, mt]); if own != "" and g.h == own: mine.append([mi, g, mt]); mi.visible = false
 		if q.id == "" and g.h != "" and g.h != "show": tn.append([mi, g.h])
+		if g.m in ["sailw", "saild", "sailr"]:
+			for h in q.R.houses: if h.id == g.h: spins.append([mi, Vector3(h.x, h.y, h.z) + SPIN[str(h.get("kind", h.id)).get_slice("~", 0)].rotated(Vector3.UP, h.a), Vector3(0, 0, 1).rotated(Vector3.UP, h.a)])
 		if into != null: into.append(mi); mi.visible = false
 		if holes.size() and g.t == "ground": mt.set_shader_parameter("fn_", holes.size()); mt.set_shader_parameter("fr_", holes)
 		meshes.append([g.h, g.m, me])
@@ -238,7 +284,8 @@ func _groups(q, at, gl, sk, u0, S, taken, into = null):
 func _plain(g) -> Vector3:   # the color of a plain part
 	var c = M._v(COL.get(g.m, [0.7, 0.69, 0.66]))
 	if g.m.begins_with("#"): var hc = Color(g.m).srgb_to_linear(); c = Vector3(hc.r, hc.g, hc.b) * 0.92
-	if g.k != "": var f = look.get(g.h, {}).get(g.k, ["paint", "#f1efe9"]); var tc = Color(f[1] if f[1] != null else "#b08a6a").srgb_to_linear(); c = Vector3(tc.r, tc.g, tc.b) * 0.92
+	var lk_ = look.get(g.h, {})
+	if g.k != "" or lk_.has("ext." + g.m): var f = lk_.get(g.k if g.k != "" else "ext." + g.m, ["paint", "#f1efe9"]); var tc = Color(f[1] if f[1] != null else "#b08a6a").srgb_to_linear(); c = Vector3(tc.r, tc.g, tc.b) * 0.92
 	return c
 func sm(n: String) -> ShaderMaterial:   # a material that can change over when you walk into a house or out of it
 	var m = ShaderMaterial.new(); m.shader = sh(n); m.set_meta("sn", n); return m
@@ -825,6 +872,7 @@ func _process(dt):
 	if not mask and mods.size() and Vector2(gt.x - show_h.x, gt.z - show_h.z).length() < 46.0: mask = true; M.emit("mnear", {})   # they are fetched when someone comes near
 	var k = 1.0 - exp(-dt * (14.0 if walk or not touches.is_empty() else 5.0))
 	if cart: cart.step(dt)
+	if spins.size(): _spin(dt)
 	if walk and M.WX and M.WX.snow > 0.3:
 		if not prn: prn = MultiMeshInstance3D.new(); prn.set_script(load("res://prints.gd")); add_child(prn); prn.setup(self)
 		if not (cart and cart.on): prn.foot(gt, fy)

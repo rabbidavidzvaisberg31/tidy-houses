@@ -73,13 +73,18 @@ def outside(g,wins,doors,glass):
         for th,h,lo,hi in holes:
             yy=np.linspace(lo,hi,5)
             for k in(-2*pi,0,2*pi):hs.append(Polygon([(th+k-asin(h/RO(y)),y) for y in yy]+[(th+k+asin(h/RO(y)),y) for y in yy[::-1]]))
+        rings=[h.buffer(.035,join_style=2) for h in hs]   # a narrow band round every opening, so that its shadow stays close to it
+        def flatp(q):return [q] if q.geom_type=='Polygon' else [z for p in getattr(q,'geoms',[]) for z in flatp(p)]
         for i in range(n):
             a,b=-pi+2*pi*i/n,-pi+2*pi*(i+1)/n;near=[h for h in hs if h.bounds[0]<b and h.bounds[2]>a]
             for c,d in zip(ys,ys[1:]):
                 q=box(a,c,b,d)
                 for h in near:q=q.difference(h)
                 if q.is_empty or q.area<1e-6:continue
-                T_=[np.array([(a,c),(b,c),(b,d)]),np.array([(a,c),(b,d),(a,d)])] if abs(q.area-(b-a)*(d-c))<1e-9 else [z for p in getattr(q,'geoms',[q]) if p.geom_type=='Polygon' for z in tri(p)]
+                rg=[k_ for k_ in rings if k_.intersects(q)]
+                if rg:
+                    k_=shapely.union_all(rg);q=shapely.GeometryCollection([z for z in(q.intersection(k_),q.difference(k_)) if z.area>1e-7])
+                T_=[np.array([(a,c),(b,c),(b,d)]),np.array([(a,c),(b,d),(a,d)])] if q.geom_type=='Polygon' and abs(q.area-(b-a)*(d-c))<1e-9 else [z for p in flatp(q) for z in tri(p)]
                 for z in T_:
                     p=np.array([P_(u,RO(y)+off,y) for u,y in z]);nn=np.array([(cos(u),-DR(y),sin(u)) for u,y in z]);nn/=np.linalg.norm(nn,axis=1,keepdims=True)
                     if np.cross(p[1]-p[0],p[2]-p[0])@nn[0]<0:p,nn=p[::-1],nn[::-1]
@@ -90,10 +95,10 @@ def outside(g,wins,doors,glass):
     REC={(I['living'],2):(.95,2.55),(I['hall'],0):(.95,2.50)}   # the two outer doors stand back in a wide niche
     holes=[]
     for r,w,th,h,lo,hi,d,door in OPN:
-        hh,top=(REC[(r,w)] if (r,w) in REC else (h+.02,hi-lo+.02));holes.append((th,hh,lo-(.10 if door else .02),lo+top))
+        hh,top=(REC[(r,w)] if door and (r,w) in REC else (h+.02,hi-lo+.02));holes.append((th,hh,lo-(.10 if door else .02),lo+top))
     shell('skin',GY-.05,TOP,holes);shell('black',GY-.05,.10,[q for q in holes if q[2]<.05],.018,dy=.5)
     for r,w,th,h,lo,hi,d,door in OPN:
-        n=np.array([cos(th),0,sin(th)]);u=np.array([-sin(th),0,cos(th)]);hh,top=(REC[(r,w)] if (r,w) in REC else (h+.02,hi-lo+.02));y0,y1=lo-(.0 if door else .02),lo+top;d0=d+.13
+        n=np.array([cos(th),0,sin(th)]);u=np.array([-sin(th),0,cos(th)]);hh,top=(REC[(r,w)] if door and (r,w) in REC else (h+.02,hi-lo+.02));y0,y1=lo-(.0 if door else .02),lo+top;d0=d+.13
         f=lambda s,y,o=0.:n*(sqrt(RO(y)**2-s*s)+o)+u*s+np.array([0,y,0]);g_=lambda s,y:n*d0+u*s+np.array([0,y,0]);mt='ext'
         ys=np.linspace(y0,y1,5)
         for e in(-1,1):
@@ -112,10 +117,10 @@ def outside(g,wins,doors,glass):
             quad('stonec',[g_(-hh,y0),f(-hh,y0,.03),f(0,y0,.03),f(hh,y0,.03),g_(hh,y0)],(0,1,0))
         else:
             if (r,w) in REC:   # panels beside and over the door, at the back of the niche
-                for s0,s1,a,b in((-hh,-h,y0,y1),(h,hh,y0,y1),(-h,h,hi,y1)):quad('mgreen',[g_(s0,a),g_(s1,a),g_(s1,b),g_(s0,b)],n)
+                for s0,s1,a,b in((-hh,-h,y0,y1),(h,hh,y0,y1),(-h,h,hi,y1)):quad('ext',[g_(s0,a),g_(s1,a),g_(s1,b),g_(s0,b)],n)
                 for e in(-1,1):
-                    s=e*(h+hh)/2;rp(s,lo+1.60,hh-h-.18,1.10,.03,d0+.006,'cream');rp(s,lo+.55,hh-h-.18,.60,.03,d0+.006,'cream');rp(e*(h+.045),lo+1.10,.09,2.24,.05,d0+.02,'ext')
-                rp(0,hi+.045,2*h+.18,.09,.05,d0+.02,'ext');rp(0,(hi+.09+y1)/2,2*h-.10,y1-hi-.16,.03,d0+.006,'cream')
+                    s=e*(h+hh)/2;rp(s,lo+1.60,hh-h-.18,1.10,.03,d0+.006,'mgreen');rp(s,lo+.55,hh-h-.18,.60,.03,d0+.006,'mgreen');rp(e*(h+.045),lo+1.10,.09,2.24,.05,d0+.02,'ext')
+                rp(0,hi+.045,2*h+.18,.09,.05,d0+.02,'ext');rp(0,(hi+.09+y1)/2,2*h-.10,y1-hi-.16,.03,d0+.006,'mgreen')
                 c=n*(d0+.30)+u*0+np.array([0,y1-.02,0]);t.lathe([(0,0),(.02,0),(.02,-.10),(0,-.10)],tuple(c),8,'black');t.lathe([(0,-.38),(.05,-.38),(.075,-.34),(.075,-.16),(.10,-.15),(.03,-.09),(0,-.09)],tuple(c),8,'lampg')
             else:
                 for e in(-1,1):rp(e*(h+.0),(lo+hi)/2,.03,hi-lo,.06,d0+.02,'ext')
@@ -215,7 +220,7 @@ def inside(put,g,RMS,OUT,Y0,HH,cuts):   # under the cap: ribs of oak; oak beams 
 REG=dict(n='Windmill home',model='Windmill home',style='Windmill',look=0,after='octa',heat='rad()',tp="[('bt_porc','#f4efe4')]",ent=['porch',0,6.2,0],
  note='In towns the wind blows above the rooftops, so town millers built their mills tall, with a deck partway up to reach the sails from. Millers also spoke with their sails: how they were left standing could tell the whole neighborhood of a wedding, a birth or a time of mourning.',
  hs=dict(sky='sky2',yr=1800,sz='Large',r0=0,d='A round brick tower with a deck all the way round, a thatched cap and four sails that turn in the wind. Living room and kitchen below, two bedrooms, a main bedroom that opens onto the deck, a round library, and a room under the cap beside the old wooden gear.'),
- lot="""n='Windmill home',D=17.0,gy=.45,dx=9.6,px=0,front=(0,7.6),drive=(1.0,1.4),ground='lawn',yard='mill',lab=18.6,letter='mblack',
+ lot="""n='Windmill home',D=17.0,gy=.45,dx=9.6,px=0,front=(0,7.6),drive=(1.0,1.4),ground='lawn',yard='wmill',edger=5.72,lab=18.6,letter='mblack',
   body=[(-5.4,5.4,-1.6,1.6),(-4.95,4.95,-2.7,2.7),(-4.1,4.1,-3.8,3.8),(-3.1,-.95,-4.65,4.65),(.95,3.1,-4.65,4.65),(-2.0,-.95,-5.2,5.2),(.95,2.0,-5.2,5.2)],flat=[(-.93,.93,4.8,6.85),(-.93,.93,-6.65,-4.8)],
   step=[(-.93,.93,6.85,7.45,-.02,-.45),(-.93,.93,-7.25,-6.65,-.45,-.02)],
   low=[],path=[(0,9.6),(0,8.6),(0,7.4)],back=[(0,-9.6),(0,-8.4),(0,-7.2)],wstep=[(-.93,.93,6.7,9.0),(-.93,.93,-8.8,-6.5)],edge=[(-5.4,5.4,-1.6,1.6),(-4.95,4.95,-2.7,2.7),(-4.1,4.1,-3.8,3.8),(-3.1,3.1,-4.65,4.65),(-.93,.93,4.8,6.85),(-.93,.93,-6.65,-4.8)],
