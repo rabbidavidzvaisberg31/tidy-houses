@@ -69,7 +69,7 @@ def draw(g,q,ya,yb,hi,on=False):   # g(room, material); hi: the ceiling below; o
         for y,r in(((.95,.050),(.02,.055)) if BA else((.94,.020),(.10,.010))):tube(b,fr,[at(Q,c,yb+y) for c in np.linspace(c0,c1,14)],r,8)
         p=at(Q,A(.1),ya);K.cyl(f,fr,.055 if BA else .022,H+ri+.02,p,n=12);vic_ball(f,fr,(p[0],ya+H+ri+.08,p[2]),.08 if BA else .032)
     # round the opening upstairs, but for where you step off
-    if not on and not LF and yb-ya>1:   # nothing goes on up from here: a rail straight across the end of the landing
+    if not on and yb-ya>1:   # nothing goes on up from here: a rail straight across the end of the landing
         c=end-s*.02;ra=r0+(.06 if DB or EY else .02);n2=max(2,round((r1-ra)/(.20 if BA else .115)))
         for i in range(n2):
             r=ra+(r1-ra)*(i+.5)/n2

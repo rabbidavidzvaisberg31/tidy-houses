@@ -81,13 +81,14 @@ func _go(p, v) -> Vector3:
 		o.y = f + 1.55
 		if M._bump(o) == 0: return o
 	return p
-func tap(sp) -> bool:   # a tap on the ground outside: go there
+func tap(sp, far = 60.0) -> bool:   # a tap on the ground outside: go there; far: how far off the wall of the room stands
 	if not ready(): return false
 	var o = M.cam.project_ray_origin(sp); var d = M.cam.project_ray_normal(sp); var y = M.gt.y - 1.55
 	if d.y > -0.03: return on
 	var t = 0.0; var H = M.hood
 	while t < 45.0:   # along the ray until it meets the ground
-		t += 0.2; var q = o + d * t; var g = H._floor(H.OX * q, y + H.OX.origin.y + 0.3); g = y if g > 90.0 else g - H.OX.origin.y
+		t += 0.2; if not on and t > far: return false
+		var q = o + d * t; var g = H._floor(H.OX * q, y + H.OX.origin.y + 0.3); g = y if g > 90.0 else g - H.OX.origin.y
 		if q.y <= g + 0.02:
 			if not on and _in(q): return false
 			M.goal = [Vector3(q.x, g + 1.55, q.z)]; M.stuck = 0.0; M.emit("goal", {}); return true

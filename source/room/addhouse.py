@@ -18,7 +18,7 @@ def rx(f,pat,add,mark,cnt=1):   # put text right after the one place the pattern
 rx('house.py',r'castle,paris,lhouse(?=[,;])',f',{h}',f',{h}',2) if 0 else None
 s=open('house.py').read()
 if f'"{h}":{h}' not in s:
-    s=s.replace(',lhouse,lhouse;',',lhouse;');a=s.index('castle,paris,lhouse')+len('castle,paris,lhouse');s=s[:a]+','+h+s[a:]
+    s=s.replace(',lhouse,lhouse;',',lhouse;');a=s.index(',lhouse,')+len(',lhouse');s=s[:a]+','+h+s[a:]
     m=re.search(r'HOUSES\["lhouse"\]=lhouse\.PLAN;?',s);s=s[:m.start()]+f'HOUSES["{h}"]={h}.PLAN;'+s[m.start():]
     assert s.count('"lhouse":lhouse')==1;s=s.replace('"lhouse":lhouse',f'"lhouse":lhouse,"{h}":{h}');open('house.py','w').write(s);n+=1;print('+ house.py')
 rx('street_lot.py',r'(?=\n lhouse=dict\()',f"\n {h}=dict({R['lot'].strip()}),",f'\n {h}=dict(')

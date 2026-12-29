@@ -6,7 +6,7 @@ from fixlib import C
 from alarms import mesh,hit
 NO={'wald','tent','prk','grdn'}
 EU={'svalb','torf','dacha','villa','paris','vien','barca','venez','dutch','chalet','bavar','chato','bohem','finca','bauh','sovi','jer','riad','castle','greekx','mill'};UK={'cresc','cotta','sheph'}
-MAT={'brass':'vic brown paris vien barca neocl greek chato bohem castle cresc sanfr octa tudor montr venez','steel':'glas calco factory yach sailb bunkr camper','black':'cargo pomo'}
+MAT={'brass':'vic brown paris vien barca neocl greek chato bohem castle cresc sanfr octa tudor montr venez libr','steel':'glas calco factory yach sailb bunkr camper','black':'cargo pomo'}
 FIN={h:m for m,L in MAT.items() for h in L.split()}
 SKIP=re.compile(r'elevator|closet|dress|wardrobe|pantry|cupboard|lamp room|lantern|cap$|root|wine|passage|crawl',re.I);WET=re.compile(r'bath|powder|toilet|wash|shower|sauna|steam|plunge|pool',re.I);KIT=re.compile(r'kitch|galley',re.I)
 N=((0,1),(1,0),(0,-1),(-1,0))

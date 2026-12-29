@@ -10,7 +10,7 @@ SECT=[('Classic American',(-3.7,-8.1),0,['vic','craft','prair','greek','farmh','
  ('Small and on wheels',(3.7,8.1),1,['tiny','wald','cabo','sheph','mobil','camper','van','tent']),
  ('One of a kind',(-12.5,-16.9),1,['treeh','bunkr','dome','octa','mill','earth','school','lhouse']),
  ('Snow country',(-3.7,-8.1),3,['lodge','chalet','afram','torf','svalb']),
- ('Community goods',(12.5,16.9),2,['prk','grdn','club'])]
+ ('Community goods',(12.5,16.9),2,['prk','grdn','club','libr'])]
 BOATS=['hbot','yach','sailb']
 DZ=4.3;Z0=-5.2;NF=max(math.ceil(len(s[3])/2) for s in SECT if s[2]==0);ZL=Z0-DZ*(NF-1)-1.2   # the lounge begins behind the front half
 LD=10.4;Z1=ZL-LD-1.6;NB=max(math.ceil(len(s[3])/2) for s in SECT if s[2]==1);PL_=(10.9,W-.2,ZL-16.4,ZL-1.6)   # the pool: x from, to, z back, front

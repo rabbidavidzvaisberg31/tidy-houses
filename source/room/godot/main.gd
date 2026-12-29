@@ -150,6 +150,7 @@ func _js(args):
 		"rot": _rot(d)
 		"straight": _straight()
 		"lamp": _lamp(d)
+		"dusk": _dusk(d)
 		"plates":
 			if plates: plates.queue_free()
 			plates = null
@@ -1170,7 +1171,9 @@ func state():
 	if pp.size(): s.p = pp.duplicate(true)
 	if sash and sash.all().size(): s.w = sash.all()
 	return s
-func _changed(): _ask_swings(); emit("state", state())
+func _changed(auto_ = false):   # auto_: nothing the player did, so nothing to save or to undo
+	_ask_swings(); var s = state(); if auto_: s.auto = true
+	emit("state", s)
 func _load(d):
 	for u in items: items[u].n.queue_free()
 	items = {}; need = {}; lock = d.get("k", []); _select(0); surf = d.get("s", {}).duplicate(true); _shell_look(); pp = d.get("p", {}).duplicate(true); _murals(); var dl = d.get("l", {"t": 0.3, "b": 0.0, "w": 0.0, "k": 1.0})
@@ -1180,7 +1183,7 @@ func _load(d):
 	for e in d.i: _row(e, d.get("settle", false))
 	if not d.get("settle", false): _mend()
 	if sash: sash.put(d.get("w", [])); _air()
-	sm_dirty = 3; seen_key = null; _ask_swings()
+	sm_dirty = 3; seen_key = null; at_r = -1; _ask_swings(); if dark: _evening()
 func _mend():   # a home furnished before some of its walls became round: whatever would stand in a wall or in the winding stairs steps aside, and doors go to the nearest doorway
 	if not RM.any(func(q): return q.rd != null): return
 	for u in items.keys():
@@ -1567,10 +1570,10 @@ func _tap(sp):
 	if vm == "over": _hop(w.r if not w.has("miss") else cur); return
 	if pen != null: return
 	if brush != null: _paint(sp); return
-	if vm == "walk" and (roam.on or not hu and not sel) and roam.tap(sp): return
-	if lift and not hu and not sel and lift.hit(ry[0], ry[1]) < (60.0 if w.has("miss") else w.t): lift.ask(); return
-	var sr = plates.at(ry[0], ry[1], 60.0 if w.has("miss") else w.t, st) if plates and not hu and not sel and not looking else -1
+	var sr = plates.at(ry[0], ry[1], 60.0 if w.has("miss") else w.t, st) if plates and not sel and not looking and not roam.on and (not hu or vm == "walk") else -1
 	if sr >= 0: _room_lamps(sr); return
+	if vm == "walk" and (roam.on or not hu and not sel) and roam.tap(sp, 60.0 if w.has("miss") or w.w == 5 or _win_at(ry[0], ry[1], w.t + 0.3) >= 0 else w.t): return
+	if lift and not hu and not sel and lift.hit(ry[0], ry[1]) < (60.0 if w.has("miss") else w.t): lift.ask(); return
 	if vm == "walk" and not hu and not sel and w.w == 5 and not w.has("miss") and _win_at(ry[0], ry[1], w.t) < 0: goal = _path(gt, w.p); stuck = 0.0; emit("goal", {}); return
 	if not hu and not sel:
 		var q = _win_at(ry[0], ry[1], (60.0 if w.has("miss") else w.t) + 0.3)
@@ -2000,6 +2003,7 @@ func _process(dt):
 	if drag_uid == 0: _swings()
 	var k = 1.0 - exp(-dt * 14.0); yaw = lerpf(yaw, gy, k); pitch = lerpf(pitch, gp, k); dist = lerpf(dist, gd, k)
 	if vm == "walk" and not (lift and lift.busy): _stroll(dt)
+	if cur != at_r and items.size() and not roam.on and vm in ["orbit", "walk"] and not (plan and plan.on): _enter(cur)
 	_rolls(dt)
 	if sash and sash.tick(dt): wake = 20
 	if lift: lift.tick(dt)
@@ -2161,19 +2165,41 @@ func _lamps(moved: bool):
 		else: jobs.append(q[0]); late[q[0]] = [i, col[i], at]; col[i] = Vector3.ZERO; at = null   # lamps of a room just entered come one a picture
 		lamp_at[i] = at; o["ls%d" % i] = q[0].get_texture()
 	lcols = col; o.merge({"lpos": pos, "lcol": col, "ldir": dir, "lrt": rt, "lup": up, "rla": amb, "lrm": rms}); _push(o)
+var dark = false; var put_out = {}; var at_r = -1   # after sunset; the lamps the player has put out by hand; the room the lamps were last chosen for
 func _lamp(d):   # one switch, or all of them
 	for u in items:
 		var it = items[u]
 		if not LAMPS.has(it.id) or (not d.has("all") and u != sel): continue   # a switch works in a locked room too
-		it.on = bool(d.all) if d.has("all") else not it.on
-		if assets.has(it.id): _dress(it)
+		_put(it, bool(d.all) if d.has("all") else not it.on, true)
 	sm_dirty = 3; _changed()
 	if items.has(sel): _select(sel)
 func _room_lamps(r: int):   # the switch on the wall
 	var L = items.keys().filter(func(u): return items[u].r == r and LAMPS.has(items[u].id) and not fires.has(items[u].id)); var on = not L.any(func(u): return items[u].on)
-	for u in L: items[u].on = on; if assets.has(items[u].id): _dress(items[u])
+	for u in L: _put(items[u], on, true)
 	if L.size(): sm_dirty = 3; _changed()
 	emit("switch", {"r": r, "on": on, "n": L.size()})
+func _put(it, on: bool, hand: bool):
+	if hand and not fires.has(it.id):
+		if on: put_out.erase(it.u)
+		else: put_out[it.u] = true
+		emit("putout", {"u": put_out.keys()})
+	if it.on == on: return
+	it.on = on; if assets.has(it.id): _dress(it)
+func _dusk(d):   # after sunset the lamps are lit, but for those the player has put out
+	put_out = {}; at_r = -1; dark = bool(d.dark)
+	for u in d.get("out", []): put_out[int(u)] = true
+	if dark: _evening()
+func _evening():
+	var n = 0
+	for u in items: var it = items[u]; if LAMPS.has(it.id) and not it.on and not fires.has(it.id) and not put_out.has(u): _put(it, true, false); n += 1
+	if n: sm_dirty = 3; _changed(true)
+func _enter(r: int):   # into a room: the lamps there come first, and where no daylight reaches somebody has left a light on
+	at_r = r; lamp_dirty = true; lamp_key = null
+	if RM[r].out != null or winr.has(r) and not dark: return
+	var L = items.values().filter(func(it): return it.r == r and LAMPS.has(it.id) and not fires.has(it.id)); if L.any(func(it): return it.on): return
+	L = L.filter(func(it): return not put_out.has(it.u)); if L.is_empty(): return
+	for it in L: _put(it, true, false)
+	sm_dirty = 3; _changed(true)
 func _blobs():   # soft shadow under anything that lies tilted
 	for u in items:
 		var it = items[u]

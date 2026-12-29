@@ -3,7 +3,7 @@ so that the rooms, and everything in them, stay where they are. Used by house.py
 import numpy as np
 BASE=.14
 # whole thickness in meters
-T=dict(pent=.36,penta=.36,pentb=.36,pentc=.36,pentd=.36,cotta=.60,villa=.50,brown=.36,paris=.50,dutch=.36,school=.46,factory=.50,vien=.55,venez=.46,neocl=.40,montr=.36,cresc=.42,riad=.50,jer=.70,swah=.50,
+T=dict(libr=.42,pent=.36,penta=.36,pentb=.36,pentc=.36,pentd=.36,cotta=.60,villa=.50,brown=.36,paris=.50,dutch=.36,school=.46,factory=.50,vien=.55,venez=.46,neocl=.40,montr=.36,cresc=.42,riad=.50,jer=.70,swah=.50,
  bavar=.46,bauh=.30,sovi=.32,lodge=.30,octa=.40,castle=.80,lhouse=.60,chato=.80,bohem=.90,earth=.28)
 PARTY={'brown','paris','dutch','vien','venez','cresc','riad','swah','montr','sovi','barca','jer','sanfr','factory'}   # stand wall to wall with their neighbors: the walls between them keep their place
 THINR={'octa':('cup',),'lhouse':('lamp',)}   # light lookouts on top: wood, iron and glass, as thin as ever
@@ -26,6 +26,19 @@ class Thick:
         if s.on:
             for k in s.out:
                 if s.nm not in TOWER and s.nm not in OWN:s._outdoor(k)
+            K=[k for k in s.out if k in s.s]
+            for a in K:   # two courts that moved into one another: the paving of the one that moved ends where the other begins
+                for b in K:
+                    A,B=s.new[a],s.new[b]
+                    if a==b or abs(s.y[a]-s.y[b])>.05:continue
+                    o=[min(A[i+1],B[i+1])-max(A[i],B[i]) for i in(2,4)]
+                    if min(o)<.01:continue
+                    j=int(o[1]<o[0])
+                    if not s.s[a][0][j]:continue
+                    r=list(A);i=2+2*j
+                    if r[i]+r[i+1]>B[i]+B[i+1]:r[i]=B[i+1]
+                    else:r[i+1]=B[i]
+                    s.new[a]=tuple(r)
             if s.nm in STOOP:   # counted as one more porch, after all the rooms
                 q=STOOP[s.nm];k=next(i for i in s.out if s.R[i][0]==q[0]);a=list(s.new[k]);a[5]+=s.d;s.new[k]=tuple(a);s.s[len(s.R)]=([0.,s.d],{'z'});s.R=s.R+[('stoop','',*q[1:],0,0,s.y[k],1.2)];s.y=s.y+[s.y[k]];s.h=s.h+[1.2]
     def _outdoor(s,k):   # a porch moves out with the wall it stands against; a court between walls grows smaller

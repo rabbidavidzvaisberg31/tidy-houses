@@ -66,10 +66,10 @@ def outside(g,wins,doors,glass):
         for i in range(k):spiral.wedge(m,mat,CX,CZ,r0,r1,a0+(a1-a0)*i/k,a0+(a1-a0)*(i+1)/k,y0,y1,1)
     # the lid of the shaft: a thick ring of concrete just above the lawn, a mound of meadow inside it, and two quiet air pipes
     zc=CZ-.35;RC=2.35
-    for i in range(48):
-        for r0,r1,y0,y1,mt in((RC,RC+.34,GY,GY+.30,'ext'),(RC+.05,RC+.09,GY+.30,GY+.315,'steel')):spiral.wedge(t.m if mt=='ext' else t.g(EXT,mt),mt,CX,zc,r0,r1,2*pi*i/48,2*pi*(i+1)/48,y0,y1,1)
+    t.lathe([(RC+.34,GY+.01),(RC+.34,GY+.30),(RC,GY+.30),(RC,GY+.01)],(CX,0,zc),48,'ext')   # open below: its underside would lie in the very ceiling of the first landing
+    for i in range(48):spiral.wedge(t.g(EXT,'steel'),'steel',CX,zc,RC+.05,RC+.09,2*pi*i/48,2*pi*(i+1)/48,GY+.30,GY+.315,1)
     dome=lambda r:GY+.20+.52*(1-(r/RC)**2)
-    t.lathe([(RC+.01,GY),(RC+.01,GY+.20)]+[(RC*k/7,dome(RC*k/7)) for k in range(6,-1,-1)],(CX,0,zc),40,'mgrass')
+    t.lathe([(RC+.01,GY+.01),(RC+.01,GY+.20)]+[(RC*k/7,dome(RC*k/7)) for k in range(6,-1,-1)],(CX,0,zc),40,'mgrass')
     for i in range(300):
         q=RC*.95*rnd.uniform(0,1)**.5;v=rnd.uniform(0,2*pi);h=rnd.uniform(.10,.34);k=i%9;x,z=CX+q*np.cos(v),zc+q*np.sin(v);y=dome(q)-.03;B(.012,h,.012,(x,y+h/2,z),'mgreen',ry=rnd.uniform(0,3));k in(0,4,7) and B(.05,.03,.05,(x,y+h,z),('mred','white','brass')[(k>0)+(k>4)],ry=rnd.uniform(0,1.5))
     for v,h in((2.5,.95),(3.3,.70)):

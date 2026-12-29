@@ -305,7 +305,8 @@ func build(m, bytes, lk, pos = null, hood = "", more = [], blt = []):   # more: 
 		visible = false; set_process(false)
 		for h in H: if h.id == own: OX = Transform3D(Basis(Vector3.UP, h.a), Vector3(h.x, h.y, h.z))
 		transform = OX.affine_inverse(); RenderingServer.global_shader_parameter_set("d_w", Projection(OX)); RenderingServer.global_shader_parameter_set("d_iw", Projection(transform))
-		for q in M.RM: if q.lo.y < -0.6 and holes.size() < 8: holes.append(Vector4(q.lo.x, q.lo.z, q.hi.x, q.hi.z))
+		var gy = float(M.R.get("gy", -9.0)) + 0.03   # rooms that lie wholly below the lawn leave it as it is
+		for q in M.RM: if q.lo.y < -0.6 and q.hi.y > gy and holes.size() < 8: holes.append(Vector4(q.lo.x, q.lo.z, q.hi.x, q.hi.z))
 	for k in R.get("gate", {}): if not packs_at.has(k): R.sol.append_array(R.gate[k])   # an empty berth keeps its gate shut
 	flr = R.get("floor", []); sun = M._v(R.sun); gr = R.ground
 	var u0 = 0.604 - atan2(sun.x, -sun.z) / TAU; var sk = (M.tex["sky2"] if M.tex.has("sky2") else M.tex["sky"]).d; var S = sh("street")
