@@ -291,6 +291,7 @@ mod_mill='In towns the wind blows above the rooftops, so town millers built thei
 mod_dacha='The white lace on this house is wood, sawn from flat boards. Behind the main house stands the bathhouse, joined to it by a boardwalk.',
  mod_cotta='Look at the roof from the street: the thatch lifts over each bedroom window like an eyelid. The ridge on top is a separate block of straw with a scalloped edge, pinned down with split hazel rods.',
 mod_pent='After 1916 New York City made tall buildings step back as they rose, so that daylight could reach the street. The steps became terraces, and rooms on the roof that had been for staff turned into the most wanted apartments in town.',
+mod_torf='Under the grass stands a house of timber: the walls of cut turf, a meter thick, only keep the wind and the cold out. Look at how the blocks lie, slanting one way and then the other, with a flat strip between the rows.',
 mod_lhouse='Families lived at lighthouses for years at a time. The keeper lit the lamp every evening, climbed up at night to trim the wicks and wind the clockwork, and polished the glass each morning. In thick weather someone had to ring a bell by hand.',
 lh_len='A lens like this is really hundreds of glass prisms, each bending the light the same way. The first one was lit in France in 1823. With it, the light of a single lamp could be seen many miles out at sea.',
 lh_log='Keepers had to write in the logbook every day: the weather, the ships that passed, the oil they burned and anything that broke.',

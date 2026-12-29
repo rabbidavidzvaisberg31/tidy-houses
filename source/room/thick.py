@@ -13,7 +13,7 @@ STOOP={'bohem':('porch',-2.5,2.5,16.14,17.70)}   # a landing in front of a gatew
 COURT={'riad','jer','swah'}   # houses round a court: only the walls to the street and the back grow, the court keeps its size
 THATCH={'cotta':('trenc','pine')}
 MANSARD={'paris'}   # steep attic roofs move out whole, with their dormers
-MAPONLY=dict(barca=.60,deco=.26,mill=.60,bunkr=.60,glas=.24,calco=.22,spanish=.24,greek=.18,tudor=.20,finca=.22,kyoto=.14,dacha=.20)   # only drawn so on the floor map: earth all round, or a light wall that is right as it is
+MAPONLY=dict(barca=.60,deco=.26,mill=.60,bunkr=.60,glas=.24,calco=.22,spanish=.24,greek=.18,tudor=.20,finca=.22,kyoto=.14,dacha=.20,torf=1.0)   # only drawn so on the floor map: earth all round, or a light wall that is right as it is
 def total(nm):return T.get(nm,MAPONLY.get(nm,.16))
 def comps(P,F):
     from scipy.sparse import coo_matrix;from scipy.sparse.csgraph import connected_components as cc
@@ -21,7 +21,7 @@ def comps(P,F):
     return cc(coo_matrix((np.ones(len(J)*2),(np.r_[J[:,0],J[:,1]],np.r_[J[:,1],J[:,2]])),(k,k)),False)[1][w]
 class Thick:
     def __init__(s,nm,Hs):
-        s.nm=nm;s.d=max(0.,T.get(nm,BASE)-BASE);s.H=Hs['H'];s.R=[tuple(r) for r in Hs['rooms']];s.out=Hs.get('out',{});s.on=s.d>.02;s.party=nm in PARTY;s.y=[r[8] if len(r)>8 else 0. for r in s.R];s.h=[r[9] if len(r)>9 else s.H for r in s.R];s.rnd=Hs.get('round',{})
+        s.nm=nm;s.d=max(0.,T.get(nm,BASE)-BASE);s.H=Hs['H'];s.R=[tuple(r) for r in Hs['rooms']];s.out=Hs.get('out',{});s.on=s.d>.02;s.party=nm in PARTY;s.y=[r[8] if len(r)>8 else 0. for r in s.R];s.h=[r[9] if len(r)>9 else s.H for r in s.R];s.rnd=Hs.get('round',{});s.tw=Hs.get('thin',())
         s.thin={i for i,r in enumerate(s.R) if r[0] in THINR.get(nm,())};ins=[i for i in range(len(s.R)) if i not in s.out];s.ins=ins;s.ytop=min(s.y[i] for i in s.thin) if s.thin else None;s.xm=(min(s.R[i][2] for i in ins),max(s.R[i][3] for i in ins));s.W=[];s.s={};s.new=list(s.R);s.zm=(min(s.R[i][4] for i in ins),max(s.R[i][5] for i in ins)) if s.nm in COURT else None
         if s.on:
             for k in s.out:
@@ -79,7 +79,7 @@ class Thick:
                 if s.zm and w in(0,2) or s.zm and not(abs(f-s.xm[0])<.05 or abs(f-s.xm[1])<.05):v=max(v,min(t,.34))
                 v=max(v,(BASE+(s.at(w,u,s.y[i]+1.2,f+g*BASE) if i not in s.rnd else s.d) if s.on else t),max(.30,t) if cel else 0)
                 if s.party and w in(1,3) and s.on and not cel:v=max(v,round(min(.32,.7*t),2))   # half of the wall it shares with the neighbor
-            o.append(v)
+            o.append(BASE if (i,w) in s.tw else v)   # a wooden gable among walls of turf
         return o
     # ---- the outside walls as drawn
     def _in(s,x,z,y,tol=0.):return any(s.R[i][2]-tol<x<s.R[i][3]+tol and s.R[i][4]-tol<z<s.R[i][5]+tol and s.y[i]-.4<y<s.y[i]+s.h[i]+.25 for i in s.ins)
