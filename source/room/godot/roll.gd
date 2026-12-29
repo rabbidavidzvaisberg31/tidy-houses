@@ -116,7 +116,8 @@ func _way():
 	P = PackedVector3Array(); D = PackedFloat32Array(); var n = 0
 	for p in Q:
 		if P.size() and Vector2(p.x - P[-1].x, p.z - P[-1].z).length() < 0.02: n += 1; continue
-		p.y = S.hill(p); D.append(0.0 if P.is_empty() else D[-1] + Vector2(p.x - P[-1].x, p.z - P[-1].z).length()); P.append(p)
+		p.y = S.hill(p); var ir = _near(L, p); if L[ir].y > p.y + 0.12 and Vector2(L[ir].x - p.x, L[ir].z - p.z).length() < 5.5: p.y = L[ir].y
+		D.append(0.0 if P.is_empty() else D[-1] + Vector2(p.x - P[-1].x, p.z - P[-1].z).length()); P.append(p)
 		if n == ie: dE = D[-1]
 		n += 1
 	for k in 2:   # no jolt at the curb

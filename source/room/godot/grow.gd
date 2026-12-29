@@ -86,6 +86,7 @@ func _team():   # the crew: wisps of cloud like everyone here, in hard hats, at 
 	for r in L:
 		for i in 6: var f = (i + 0.5) / 6.0; spots.append([Vector3(lerpf(r[0], r[1], f), 0, r[3] + o), 0.0]); spots.append([Vector3(r[0] - o, 0, lerpf(r[2], r[3], f)), PI * 0.5 * -1.0]); spots.append([Vector3(r[1] + o, 0, lerpf(r[2], r[3], f)), PI * 0.5])
 	if roll: spots = spots.filter(func(p): return p[0].x < x[0] - 0.6 or p[0].x > x[1] + 0.6 or p[0].z > x[3] or p[0].z < x[2] - 0.6)
+	if rz: for s in rz.shafts: spots = spots.filter(func(p): return Vector2(s[2].x, s[2].y).distance_to(Vector2(rz.w3(p[0]).x, rz.w3(p[0]).z)) > s[2].z + 0.7)
 	if spots.is_empty(): return
 	var m0 = way.get("m", ["wwwcs", "ws_hat"]); var np = 0
 	for i in m0[0].length():
@@ -160,6 +161,7 @@ func film(x):   # one picture of a film: go on to this moment, the view with it
 func _dig(v):   # no meadow in the pit
 	var a = Vector2(1e6, 1e6); var b = -a; for p in rz.geo.get("g", []) + rz.geo.get("e", []): for q in p: a = a.min(Vector2(q[0], q[1])); b = b.max(Vector2(q[0], q[1]))
 	if a.x > b.x or not (rz.pit or rz.cover): return
+	for s in rz.q.get("sh", []): a = a.min(Vector2(s[0] - s[2], s[1] - s[2])); b = b.max(Vector2(s[0] + s[2], s[1] + s[2]))
 	var c = rz.w3(Vector3((a.x + b.x) * 0.5, 0, (a.y + b.y) * 0.5)); for m in [S.tmt, S.tmw]: m.set_shader_parameter("pt_", Vector4(c.x, c.z, cos(hs.a), sin(hs.a))); m.set_shader_parameter("ps_", (b - a) * 0.5 if v else Vector2())
 func _open(v):   # the lawn of the lot without the shadow of what is not there yet
 	open_ = v; var l = S.LT[id]

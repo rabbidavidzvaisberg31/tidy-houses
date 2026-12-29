@@ -31,7 +31,16 @@ lot=set()
 for f in('L','R'):
     b=rd(S_+f'h_lot_{HK}_{f}.bin');h=json.loads(b[4:4+struct.unpack('<I',b[:4])[0]]);lot|=set(re.findall(r'car_\w+|trk_\w+|mot_\w+',json.dumps(h)))
 keep|={i for i in named|lot if i in B and i not in LIVING and not i.startswith('mod_') and not B[i].get('fe')}
-C2=[q for q in C if q['id'] in keep];D(C2,'catalog.json')
+SHOWY={'Victorian','Eastlake','Classic','Modern','Industrial','Cottage','Farmhouse','Glam','Upcycled'};TELL=re.compile(r'\b(bunker|underground|yacht|caboose|lighthouse|dacha|windmill|chateau|château|castle|treehouse|showroom|houseboat|sailboat|chalet|riad|geodesic)\b ?',re.I)
+C2=[]
+for q in C:
+    if q['id'] not in keep:continue
+    q=dict(q);y=[v for v in q.get('y',[]) if v in SHOWY];q.pop('y',None)
+    if y:q['y']=y
+    if q.get('w'):q['w']=TELL.sub('',q['w']).strip()
+    if TELL.search(q['n']) and q['id'] not in use:keep.discard(q['id']);continue
+    C2.append(q)
+D(C2,'catalog.json')
 T=J('stories.json');D({k:v for k,v in T.items() if k in keep},'stories.json');D({HK:J('houses.json')[HK]},'houses.json');D({HK:yd[HK]},'yards.json')
 R=J('raise.json');D({HK:R[HK]} if HK in R else {},'raise.json')
 # ---- finishes and their pictures
@@ -107,10 +116,22 @@ def sub(s,a,b,n=1):
     assert s.count(a)==n,(a[:60],s.count(a));return s.replace(a,b)
 s=open(S_+'index.html').read()
 s=only(s,'const HS={');i=s.index('FITS=(()=>{')+11;e=s.index('})(),KD=',i);s=s[:i]+f"HS.{HK}.f='ML'"+s[e:]
-s=only(s,'ENT={');s=only(s,'hsty=()=>({');s=only(s,'EX={');s=only(s,'const q={beach:[' [:9]) if False else s
+s=only(s,'ENT={');s=only(s,'hsty=()=>({');s=only(s,'EX={');
+Y0=s.index("YH={'Old houses'");Y1=braces(s,Y0+3);s=s[:Y0]+"YH={'Styles':"+json.dumps([v for v in('Victorian','Eastlake','Classic','Cottage','Farmhouse','Modern','Industrial','Glam','Upcycled')],ensure_ascii=False)+'}'+s[Y1:]
+s=sub(s,"const q={beach:['tblue',11.6,11.5,13.5],villa:['flbdl',9.4,9,12],vic:['roser',7.2,8.2,6.5],bohem:['ca_org',-4.4,25.3,-5.9]}","const q={vic:['roser',7.2,8.2,6.5]}")
+i=s.index('COAT={');s=s[:i+5]+'{}'+s[braces(s,i+5):]
+s=sub(s,'<button data-h="show">Showroom</button>','',2);s=sub(s,'<button id="hsh">Showroom</button>','<button id="hsh" hidden></button>')
+s=sub(s,"h==='show'?'Showroom':","");s=sub(s,"on?'Leave the showroom':'Houses'","'Houses'")
+i=s.index('signs=()=>{');s=s[:i]+"signs=()=>''"+s[braces(s,i+10):]
+s=re.sub(r'(<div class="panel" id="shw" hidden>).*?</div></div>\n',r'\1<p id="shs"></p><div id="shl"></div><button id="shx"></button></div>\n',s,1,re.S)
+s=re.sub(r'<div role="dialog" aria-label="Start from scratch">.*?(<button class="go" id="rsn">)[^<]*(</button><button class="alt" id="rsy">)[^<]*',r'<div role="dialog">\1\2',s,1)
+s=sub(s,"function shop(k=''){","function shop(k=''){return;");s=sub(s,"picked(d){if(!YD)scard(d.h)}","picked(d){if(!YD)scard(/^(lot|show|mod_)/.test(d.h)?'':d.h)}")
+s=sub(s,"'Follow the path on foot, or take the golf cart.'","'Follow the path.'")
+s=sub(s,'<h3>Holidays and traditions</h3>','');s=sub(s,'<h3>Start over</h3>','');s=sub(s,'<button class="alt" data-a="off">Remove the house from its lot</button>','<button data-a="off" hidden></button>')
+s=re.sub(r'<div><dt>Remove a house</dt>.*?</div>\n','',s);s=s.replace('Clear or remove','Clear the house')
 s=sub(s,"store.get('house.cur','beach')",f"store.get('house.cur','{HK}')");s=sub(s,"HS[q]?q:'beach'",f"HS[q]?q:'{HK}'")
 s=re.sub(r'<div><dt>(The showroom|Driving|Build cabinets|The street)</dt>.*?</div>\n','',s);assert 'howroom, put' in s or True
-s=re.sub(r'/\*.*?howroom.*?\*/','',s);s=s.replace('Welcome to !HOME!','Welcome');s=s.replace('<title>!HOME!</title>',f'<title>{NAME}</title>').replace('<h1>!HOME!</h1><p id="tag">Design and Enjoy!</p>',f'<h1>{NAME}</h1>').replace('!HOME!',NAME)
+s=re.sub(r'(?m)^\s*/\*.*?\*/',lambda m:'' if '\n' not in m[0] else m[0],s);s=s.replace('Welcome to !HOME!','Welcome');s=s.replace('<title>!HOME!</title>',f'<title>{NAME}</title>').replace('<h1>!HOME!</h1><p id="tag">Design and Enjoy!</p>',f'<h1>{NAME}</h1>').replace('!HOME!',NAME)
 s=sub(s,"if('serviceWorker'in navigator&&","if(0&&")
 s=re.sub(r'<link[^>]*(icon|manifest)[^>]*>','',s);s=re.sub(r'<meta[^>]*(og:|description|twitter)[^>]*>','',s)
 s=sub(s,'<button class="pill" id="bldb">Build</button>','<button class="pill" id="bldb" hidden>Build</button><button class="pill" id="tfb">Feedback</button>')
@@ -120,15 +141,26 @@ for f in('drape','made','feast','kinds','townmap','town','cab','plan','build','s
     if f=='town':t=only(t,'const START={');t=t.replace(f"{HK}:'A1R'",f"{HK}:'{LOT}'");t=sub(t,"set('beach','A1L')",f"set('{HK}','{LOT}')");t=sub(t,"store.set('house.mine',['beach'])",f"store.set('house.mine',['{HK}'])")
     if f=='tutor':
         for q in('shop','cart','street'):t=re.sub(r'\n'+q+r":\[.*?\][,}]*;?(?=\n)",lambda m:'\n' if not m[0].endswith('};') else '\n};',t);t=t.replace(f",'{q}'",'')
-    if f=='build':
-        m=re.search(r'LK=\{',t);t=only(t,'LK={') if m else t
+    if f=='build':t="window.Build={on:false,init(){},state(){},walls(){},sel(){return false},of(){return false},start(){}};"
+    if f=='cab':t="const CAB={K:{},of(){return false},def(){},opens(){return false},build(){}};"
+    if f=='plan':t='';s=re.sub(r'<script src="plan\.js[^>]*></script>','',s);continue
     open(O+f+'.js','w').write(t)
 # ---- the engine's program, with only this house's building steps in it
 g='/home/user/trial/godot';shutil.rmtree(g,ignore_errors=True);shutil.copytree(A+'godot',g);L=open(g+'/raise.gd').read().split('\n');a=next(i for i,l in enumerate(L) if l.startswith('const R = {'));z=next(i for i in range(a+1,len(L)) if L[i].startswith('}'))
 L[a+1:z]=[l for l in L[a+1:z] if re.match(r'\s*"'+HK+'"',l)];open(g+'/raise.gd','w').write('\n'.join(L))
+sg=open(g+'/street.gd').read()
+for a,b in(('H[0].kind = "show"; ','H[0].kind = "show"; H = []; '),('func in_show(p: Vector3) -> bool: var l = sl(p); return absf(l.x) < 19.8 and l.z < 1.0 and l.z > -deep','func in_show(_p: Vector3) -> bool: return false'),('.length() < 30.0: _over("show"); return','.length() < -1.0: return'),('if not mask and mods.size() and','if false and')):
+    assert sg.count(a)==1,(a,sg.count(a));sg=sg.replace(a,b)
+open(g+'/street.gd','w').write(sg)
 E=os.path.expanduser('/home/user/dl/Godot_v4.5-stable_linux.x86_64')
 subprocess.run([E,'--headless','--path',g,'--import'],capture_output=True,timeout=100);r=subprocess.run([E,'--headless','--path',g,'--export-pack','Web',O+'game.pck'],capture_output=True,text=True,timeout=100)
 er=[l for l in(r.stdout+r.stderr).split('\n') if 'error' in l.lower()];print('engine',os.path.getsize(O+'game.pck'),er[:4])
 s=re.sub(r'game-[0-9a-f]{8}\.pck','game.pck',s);open(O+'index.html','w').write(s)
+T='/home/user/trial/tool/node_modules/.bin/esbuild'
+def small(t,w):
+    q=subprocess.run([T,'--minify','--charset=utf8','--loader=js','--log-level=error'],input=t,capture_output=True,text=True);assert q.returncode==0,(w,q.stderr[:900]);return q.stdout
+for f in os.listdir(O):
+    if f.endswith('.js') and f!='engine.js':t=small(open(O+f).read(),f);open(O+f,'w').write(t)
+s=open(O+'index.html').read();s=re.sub(r'(<script>)(.*?)(</script>)',lambda m:m[1]+small(m[2],'page').strip()+m[3],s,flags=re.S);s=re.sub(r'<!--.*?-->','',s,flags=re.S);open(O+'index.html','w').write(s)
 fs=[os.path.join(r,f) for r,_,F_ in os.walk(O) for f in F_];print(len(C2),'things of',len(C),'|',len(F)-len(gone),'finishes of',len(F),'|',len(fs),'files',round(sum(map(os.path.getsize,fs))/1e6),'MB')
-bad=[os.path.relpath(p,O)+': '+w for p in fs if p.endswith(('.html','.js','.json','.txt')) for w in('!HOME!','isberg','github','tidy-houses','howroom','bunker','Railway caboose') if w in open(p,errors='ignore').read()];print('left over:',bad[:20])
+bad=[os.path.relpath(p,O)+': '+w for p in fs if p.endswith(('.html','.js','.json','.txt')) for w in('!HOME!','isberg','github','tidy-houses','howroom','bunker','Railway caboose','château','Dacha','Riad','Yacht','igloo','Neuschw') if w in open(p,errors='ignore').read()];print('left over:',bad[:20])

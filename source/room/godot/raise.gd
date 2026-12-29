@@ -76,7 +76,7 @@ const R = {
 "splt": {"m": ["wwccus", "cap"], "f": ["cellar", "conc"], "w": ["studx", "pine", 2.6, 5.0, 7.0, 9.0, "rows"], "r": ["raftx", "pine", 4.8, 6.2, 6.4, 8.2, "rows"], "t": [8.8, 10.4], "p": ["lumber", "blocks", "saw", "mixer"], "s": [[0, "dig", "The ground is dug at two levels."], [1.6, "pour", "The cellar stays unfinished."], [2.7, "wood", "Bedrooms are framed above the garage."], [4.0, "wood", "The living room sits halfway between."], [6.6, "wood", "Shingles above, boards and brick below."], [9.0, "metal", "The garage door is hung."]]},
 "sovi": {"m": ["wwuu", "ws_hat"], "f": ["cellar", "conc"], "w": ["panel", "conc", 2.2, 7.2, 7.4, 9.6, "pieces"], "r": ["deck", "conc", 6.8, 7.8, 8.0, 9.0, "sheets"], "t": [7.4, 9.8], "g": 8.6, "c": ["tower", "panel", 2.2, 9.8], "p": ["panels", "panels", "steel", "tubs"], "s": [[0, "dig", "The cellar is dug."], [1.4, "pour", "Foundations are poured in long strips."], [2.3, "metal", "Whole walls arrive from the factory."], [4.4, "metal", "The crane stacks them, floor on floor."], [7.2, "soft", "The joints are sealed. The dark lines stay."], [9.0, "glass", "Balconies are closed in with glass."]]},
 "tent": {"m": ["pppppp", ""], "f": ["", ""], "w": ["", "", 0, 0, 3.9, 4.4, "x"], "r": ["", "", 0, 0, 3.9, 4.7, "x"], "t": [.4, 4.6], "up": [5.0, 7.6], "d": false, "p": ["lumber", "poles", "tubs"], "s": [[0, "wood", "A simple deck is laid. Nothing is dug."], [2.4, "wood", "Poles stand up and ropes are tied."], [5.0, "soft", "Everybody pull: the canvas goes up!"], [7.8, "soft", "Flaps, lanterns and rugs."]]},
-"bunkr": {"m": ["wwwc", "ws_hat"], "T": 15.5, "f": ["shaft", "conc"], "w": ["mesh", "rust", 7.4, 8.8, 9.0, 10.8, "x"], "r": ["deck", "conc", 8.6, 9.6, 9.8, 10.8, "x"], "t": [10.0, 11.8], "g": 11.4, "c": ["tower", "ring", 1.8, 6.6], "p": ["steel", "mixer", "sand", "glass"], "s": [[0, "dig", "A round shaft is dug, many floors deep."], [2.2, "pour", "Rings of concrete are lowered in."], [4.8, "metal", "Then stairs, and an elevator down the middle."], [7.0, "dig", "Thick earth covers it all."], [8.6, "pour", "Only a small entry stands above ground."], [10.6, "glass", "Light and welcome; the strong door is below."]]},
+"bunkr": {"m": ["wwwc", "ws_hat"], "T": 17.6, "f": ["shaft", "conc"], "sh": [[-5.7, -8.5, 3.55], [1.25, -8.5, 2.75], [8.0, -8.5, 3.45]], "hp": [[-7.6, -14.9], [9.6, -14.9]], "cp": [1.25, -13.4, 20.0], "w": ["mesh", "rust", 9.2, 10.6, 10.8, 12.8, "x"], "r": ["deck", "conc", 10.6, 11.6, 11.8, 12.8, "x"], "t": [12.0, 13.8], "g": 13.4, "c": ["tower", "ring", 2.6, 7.0], "p": ["steel", "mixer", "sand", "glass"], "s": [[0, "dig", "Three round shafts are dug side by side, many floors deep."], [2.8, "pour", "Rings of concrete are lowered into each one."], [5.8, "metal", "Stairs and an elevator go into the middle one."], [8.3, "dig", "Thick earth covers it all."], [10.4, "pour", "Only a small entry stands above ground."], [12.6, "glass", "Light and welcome; the strong door is below."]]},
 }
 class Mk extends RefCounted:   # simple solid things put together from bars, blocks and rings; their colors come from PAL
 	var P = PackedVector3Array(); var N = PackedVector3Array(); var C = PackedColorArray(); var I = PackedInt32Array(); var sun = Vector3.UP
@@ -104,8 +104,8 @@ class Mk extends RefCounted:   # simple solid things put together from bars, blo
 	func mesh() -> ArrayMesh:
 		var m = ArrayMesh.new(); if P.is_empty(): return m
 		var a = []; a.resize(Mesh.ARRAY_MAX); a[Mesh.ARRAY_VERTEX] = P; a[Mesh.ARRAY_NORMAL] = N; a[Mesh.ARRAY_COLOR] = C; a[Mesh.ARRAY_INDEX] = I; m.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, a); return m
-var S; var G; var hs; var q = {}; var geo = {}; var T = 14.0; var parts = []; var odd = []; var whole = []; var panes = []; var mat; var end = 14.0; var said = -1; var kind = ""; var pit; var cover; var pitd = 0.0; var ring; var deck; var stock = []; var levels = []; var crane; var hook; var cable; var load_; var lifts = []; var strut; var heap; var rail = []; var tip = 0.0; var arm = 9.0; var goal = Vector3(); var turn = 0.0; var nload = -1; var from = Vector3(); var hz = 0.0; var piles = []; var ropes; var H = 8.0
-const USED = ["hg", "hf", "bx", "yr", "rm", "rp", "so", "rh", "rc", "ra", "sf", "fh", "fi", "sq"]
+var S; var G; var hs; var q = {}; var geo = {}; var T = 14.0; var parts = []; var odd = []; var whole = []; var panes = []; var mat; var end = 14.0; var said = -1; var kind = ""; var pit; var cover; var pitd = 0.0; var ring; var deck; var stock = []; var levels = []; var crane; var hook; var cable; var load_; var lifts = []; var strut; var heaps = []; var shafts = []; var holed = []; var rail = []; var tip = 0.0; var arm = 9.0; var goal = Vector3(); var turn = 0.0; var nload = -1; var from = Vector3(); var hz = 0.0; var piles = []; var ropes; var H = 8.0
+const USED = ["hg", "hf", "bx", "yr", "rm", "rp", "so", "rh", "rc", "ra", "sf", "fh", "fi", "sq", "pr_"]
 static func of(id: String) -> Dictionary: return R.get(id.get_slice("~", 0), {})
 func w3(p: Vector3) -> Vector3: return S._wd(hs, p)   # from the house's own frame; y counts from its ground floor
 func pal(n: String) -> int: return HUE.get(n, 1)
@@ -184,10 +184,12 @@ func _ground():
 		var m0 = mk(); for p in geo.o[0]: _poly(p, 0.0, pal("pine"), m0); _edge(p, -hz, 0.0, pal("dark"), m0)
 		_plank(give(m0, mat.duplicate()), 0.14)
 	if f[0] == "": return
-	pitd = {"cellar": 2.3, "stone": 0.7, "slab": 0.4, "piers": 0.3, "piles": 1.5, "shaft": 6.0, "poles": 0.0}[f[0]]
+	pitd = {"cellar": 2.3, "stone": 0.7, "slab": 0.4, "piers": 0.3, "piles": 1.5, "shaft": 3.4, "poles": 0.0}[f[0]]
+	if q.has("sh"): _shafts()
 	if not hill and f[0] != "poles":
 		var m = mk(); for p in L: _poly(p, -1.0, 3, m); _edge(p, -1.0, 0.0, 3, m, true)
 		pit = give(m)
+		if shafts.size(): pit.material_override = mat.duplicate(); holed.append(pit.material_override)
 	var c = pal(f[1]) if HUE.has(f[1]) else pal({"tufa": "lime", "gold": "stone", "coral": "lime", "clay": "earth"}.get(f[1], "conc")); var o = geo.o[0]; var m2 = mk()
 	if f[0] in ["cellar", "stone", "slab"]:
 		for p in o: _edge(p, -1.0, 0.0, c, m2); _edge(p.map(func(e): return [e[0] * 0.97, e[1] * 0.97]), -1.0, 0.0, c, m2, true)
@@ -208,7 +210,31 @@ func _ground():
 				var pt = func(a, b): var r = R0 * (1.0 - b / 4.0) * (1.0 + 0.16 * sin(a % n * 2.3 + b)); return Vector3(cos(TAU * a / n) * r, (1.0 - pow(r / R0 / 1.2, 1.4)) * R0 * 0.62 if b > 0 else 0.0, sin(TAU * a / n) * r)
 				var a = pt.call(i, j); var b = pt.call(i + 1, j); var e = pt.call(i + 1, j + 1); var d2 = pt.call(i, j + 1); var no = (d2 - a).cross(b - a); if no.y < 0.0: no = -no
 				m4.quad(a, b, e, d2, no.normalized() if no.length() > 0.0001 else Vector3.UP, 3, 0.9 + 0.1 * rn.randf())
-		heap = give(m4); var x = hs.lot.bb; var p = w3(Vector3(x[1] + R0 + 0.4 if kind != "farmh" else x[0] - R0 - 0.4, 0, lerpf(x[2], x[3], 0.35))); heap.position = Vector3(p.x, ground(p) - 0.05, p.z)
+		var x = hs.lot.bb
+		for e in q.get("hp", [[x[1] + R0 + 0.4 if kind != "farmh" else x[0] - R0 - 0.4, lerpf(x[2], x[3], 0.35)]]): var h = give(m4); var p = w3(Vector3(e[0], 0, e[1])); h.position = Vector3(p.x, ground(p) - 0.05, p.z); heaps.append(h)
+const DEEP = 9.0
+func _shafts():   # round shafts side by side: earth at first, then lined with rings of concrete; the ground above is open there
+	for s in q.sh:
+		var c = Vector3(s[0], 0, s[1]); var n = 32; var N = []; var at = func(i, r, y): return w3(c + Vector3(cos(TAU * i / n) * r, y, sin(TAU * i / n) * r))
+		for l in [[s[2], 3], [s[2] - 0.34, 4]]:
+			var m = mk(); var b = [0.0, -0.05, -0.14, -0.30, -0.55, -1.0]
+			for i in n:
+				var no = Vector3(cos(TAU * (i + 0.5) / n), 0, sin(TAU * (i + 0.5) / n)).rotated(Vector3.UP, hs.a)
+				for j in 5: m.quad(at.call(i, l[0], b[j + 1]), at.call(i + 1, l[0], b[j + 1]), at.call(i + 1, l[0], b[j]), at.call(i, l[0], b[j]), -no, l[1], [1.0, 0.86, 0.66, 0.44, 0.28][j])
+				if l[1] == 3: m.quad(w3(c - Vector3(0, 1, 0)), at.call(i, l[0], -1.0), at.call(i + 1, l[0], -1.0), at.call(i + 1, l[0], -1.0), Vector3.UP, 3, 0.34)
+				else: m.quad(at.call(i, l[0], 0.0), at.call(i + 1, l[0], 0.0), at.call(i + 1, s[2] + 0.02, 0.0), at.call(i, s[2] + 0.02, 0.0), Vector3.UP, l[1]); m.quad(at.call(i, s[2] + 0.02, -0.08), at.call(i + 1, s[2] + 0.02, -0.08), at.call(i + 1, s[2] + 0.02, 0.0), at.call(i, s[2] + 0.02, 0.0), no, l[1])
+			N.append(give(m))
+		var g = w3(c); shafts.append([N[0], N[1], Vector4(g.x, g.z, s[2], 0.0)])
+	for n in G.land: if n.get_meta("g").t == "ground": holed.append(n.material_override)
+	if cover: cover.material_override = mat.duplicate(); holed.append(cover.material_override)
+func _bore(t):
+	var L = PackedVector4Array(); L.resize(3)
+	for i in shafts.size():
+		var s = shafts[i]; var fill = 1.0 - smoothstep(8.2, 9.8, t); var d = DEEP * smoothstep(0.1 + 0.5 * i, 2.5 + 0.5 * i, t) * fill; var a = smoothstep(3.7 + 1.5 * i, 5.1 + 1.5 * i, t); var y = lerpf(-d, 0.24, a) if fill > 0.999 else lerpf(-0.3, 0.24, smoothstep(0.9, 1.0, fill)); var lo = -d + 0.05
+		s[0].visible = d > 0.03; s[0].scale.y = maxf(d, 0.02); s[0].position.y = hs.y * (1.0 - s[0].scale.y) - hz + 0.03
+		s[1].visible = a > 0.0 and y > lo + 0.1; s[1].scale.y = maxf(y - lo, 0.02); s[1].position.y = hs.y * (1.0 - s[1].scale.y) - hz + 0.03 + y
+		L[i] = s[2] if d > 0.03 else Vector4()
+	for m in holed: m.set_shader_parameter("pr_", L)
 func _plank(n, w):   # a floor that is laid piece by piece
 	deck = n; var d = deck.material_override; for i in [["hg", 1], ["rm", -1], ["sf", 2], ["fh", w], ["hf", Vector4(hs.x, hs.z, cos(hs.a), sin(hs.a))], ["bx", parts[0][0].get_shader_parameter("bx")], ["yr", Vector2(0, 100)]]: d.set_shader_parameter(i[0], i[1])
 func _scaffold():
@@ -229,6 +255,7 @@ func _crane():
 	var x = hs.lot.bb; var c = q.c[0]; var m = mk(); var h = maxf(H, 7.0); var p = Vector3(lerpf(x[0], x[1], 0.30), 0, x[2] - 3.4); var j = maxf(x[3] - x[2], (x[1] - x[0]) * 0.75) * 0.62 + 4.0; var yl = pal("yellow"); var dk = pal("dark"); var lat = func(a, b, u, v, n, w, k):
 		for s in [u + v, u - v, -u - v, -u + v]: m.bar(a + s, b + s, w, k)
 		for i in n: var e = a.lerp(b, float(i) / n); var f = a.lerp(b, float(i + 1) / n); m.bar(e + u + v, f + u - v, w * 0.6, k); m.bar(e - u - v, f - u + v, w * 0.6, k); m.bar(e + u - v, f - u - v, w * 0.6, k); m.bar(e - u + v, f + u + v, w * 0.6, k)
+	if q.has("cp"): p = Vector3(q.cp[0], 0, q.cp[1]); j = q.cp[2]
 	if c == "tower":   # its foot stands still, the rest turns
 		tip = h + 4.5; arm = clampf(j, 10.0, 24.0); lat.call(Vector3(0, 0.4, 0), Vector3(0, tip, 0), Vector3(0.42, 0, 0), Vector3(0, 0, 0.42), int(tip / 1.3), 0.11, yl); m.at(Vector3.ZERO, 2.8, 0.5, 2.8, 4); rail.append(give(m)); m = mk()
 		lat.call(Vector3(0, tip + 0.4, 0.4), Vector3(0, tip + 0.4, arm + 0.6), Vector3(0.32, 0, 0), Vector3(0, 0.28, 0), int(arm / 1.4), 0.085, yl); lat.call(Vector3(0, tip + 0.4, -0.4), Vector3(0, tip + 0.4, -4.4), Vector3(0.32, 0, 0), Vector3(0, 0.22, 0), 4, 0.085, yl)
@@ -326,14 +353,15 @@ func pose(t, dt):
 	for n in panes: n.visible = t > float(q.get("g", minf(q.get("t", [0, 6.3])[1], T - 3.2)))
 	if q.has("up"): var u = smoothstep(q.up[0], q.up[1], t); for p in parts: p[0].set_shader_parameter("sq", lerpf(0.10, 1.0, u + 0.04 * sin(u * PI * 3.0)) if t < q.up[1] else 1.0)
 	var f = q.get("f", [""])[0]; var sh = f == "shaft"; var t1 = (1.3 if pitd < 1.0 else 1.9) if not sh else 3.2; var d = pitd * smoothstep(0.0, t1, t)
-	if pit: pit.visible = t > 0.0; pit.scale.y = maxf(d, 0.02); if sh: pit.scale.y = maxf(d * (1.0 - smoothstep(6.6, 8.2, t)), 0.02)
+	if pit: pit.visible = t > 0.0; pit.scale.y = maxf(d, 0.02); if sh: pit.scale.y = maxf(d * (1.0 - smoothstep(8.2, 9.8, t)), 0.02)
 	if pit: pit.position.y = hs.y * (1.0 - pit.scale.y) - hz + 0.03
 	if cover: cover.visible = t > 0.0
 	if ring:
 		var a = smoothstep(t1 * 0.55, t1 + 0.7, t); var lo = -hz - pitd * 0.98 if f != "poles" else -hz - 0.3; var hi = lerpf(lo, 0.0, a); ring.visible = a > 0.0 and t < T - 2.0; ring.scale.y = maxf(hi - lo, 0.02); ring.position.y = hs.y * (1.0 - ring.scale.y) + hi
 		if f == "piles": var k = lerpf(3.4, 0.0, a); ring.scale.y = 3.0; ring.position.y = hs.y * (1.0 - 3.0) - 0.15 + k + 0.25 * absf(sin(t * 9.0)) * signf(1.0 - a)
 	if deck: deck.visible = (t > t1 + 0.2 or (q.has("up") and t > 0.4)) and t < T - 1.0; deck.material_override.set_shader_parameter("fi", clampf((t - t1 - 0.3) / 0.9, 0.0, 1.03) if not q.has("up") else clampf((t - 0.4) / 1.8, 0.0, 1.03)); deck.position.y = -0.06 if hz > 0.1 else 0.03
-	if heap: var k = smoothstep(0.1, t1, t) * (1.0 - smoothstep(T - 4.6, T - 3.2, t)); heap.visible = k > 0.02; heap.scale = Vector3.ONE * maxf(pow(k, 0.4), 0.02)
+	for h in heaps: var k = smoothstep(0.1, t1, t) * (1.0 - smoothstep(T - 4.6, T - 3.2, t) if shafts.is_empty() else 1.0 - 0.94 * smoothstep(8.2, 9.9, t)) * (1.0 if shafts.is_empty() or t < 10.4 else 0.0); h.visible = k > 0.02; h.scale = Vector3.ONE * maxf(pow(k, 0.4), 0.02)
+	if shafts.size(): _bore(t)
 	if strut: strut.visible = t > q.strut[0] and t < q.w[5]; strut.material_override.set_shader_parameter("fi", clampf(inverse_lerp(q.strut[0], q.strut[1], t), 0.0, 1.03))
 	if ropes: var u = smoothstep(2.4, 4.4, t); ropes.visible = u > 0.0 and t < T - 2.6; ropes.scale.y = maxf(u, 0.02); ropes.position.y = hs.y * (1.0 - ropes.scale.y)
 	if q.has("a"): var a = q.a; var n = levels.size(); for i in n: levels[i].visible = t > lerpf(a[1], a[2], float(i) / maxf(n - 1, 1)) and t < lerpf(a[4], a[3], float(i) / maxf(n - 1, 1))
@@ -347,7 +375,7 @@ func _swing(t, dt):
 	for l in lifts: if l.on: lift = l
 	if i != nload:   # the next load: from the stock to where it is needed
 		nload = i; var s = stock[i % stock.size()][0].position if stock.size() else o; from = s + Vector3(0, 1.4, 0); var N = near(t); var L = []; for p in N[0]: L.append_array(_walk(p, 2.4))
-		var e = L[(i * 7 + 3) % L.size()] if L.size() else [0, 0, 0, 0, 1]; goal = w3(Vector3(e[0], maxf(N[1], 0.0) + 1.6, e[1])); if q.c[1] == "ring": goal = w3(Vector3((hs.lot.bb[0] + hs.lot.bb[1]) * 0.5, -3.4, (hs.lot.bb[2] + hs.lot.bb[3]) * 0.5)); from.y += 1.0
+		var e = L[(i * 7 + 3) % L.size()] if L.size() else [0, 0, 0, 0, 1]; goal = w3(Vector3(e[0], maxf(N[1], 0.0) + 1.6, e[1])); if q.c[1] == "ring": var sx = q.sh[i % q.sh.size()]; goal = w3(Vector3(sx[0], -3.6, sx[1])); from.y += 1.0; load_.scale = Vector3((sx[2] - 0.35) / 2.05, 1.5, (sx[2] - 0.35) / 2.05)
 	var h = from.lerp(goal, smoothstep(0.25, 0.75, u)); var hi = maxf(from.y, goal.y) + 2.4; h.y = lerpf(lerpf(from.y, hi, smoothstep(0.0, 0.3, u)), goal.y, smoothstep(0.7, 1.0, u)) if u > 0.5 else lerpf(from.y, hi, smoothstep(0.0, 0.3, u))
 	if lift: h = lift.at; load_.visible = false
 	if c == "gable": h = crane.position + Vector3(0, 0, 1.6).rotated(Vector3.UP, hs.a); h.y = lerpf(hs.y + 1.4, tip - 0.8, smoothstep(0.05, 0.85, u))

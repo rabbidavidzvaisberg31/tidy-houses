@@ -1,6 +1,6 @@
 uniform float cz=1e6; uniform float cy=1e6; uniform float cf=1e6; uniform float er=0.0; uniform float up=1.0; uniform float y0=0.0;
 // a house part being built. hf: where the house stands and how it is turned; bx: its middle and half its size; yr: from which height to which this part goes; rm: how it looks unfinished; rp: size of one piece; so, rh: in which order it goes up and by what steps, ra: how far that is; sf, fh, fi: the same for the finished face
-uniform int hg=0; uniform vec4 hf=vec4(0.0,0.0,1.0,0.0); uniform vec4 bx=vec4(0.0,0.0,5.0,5.0); uniform vec2 yr=vec2(0.0,6.0); uniform int rm=-1; uniform vec2 rp=vec2(0.6,1.3); uniform int so=0; uniform float rh=1.0; uniform vec3 rc=vec3(0.4); uniform float ra=-1.0; uniform int sf=5; uniform float fh=1.0; uniform float fi=9.0; uniform float sq=1.0;
+uniform int hg=0; uniform vec4 pr_[3]; uniform vec4 hf=vec4(0.0,0.0,1.0,0.0); uniform vec4 bx=vec4(0.0,0.0,5.0,5.0); uniform vec2 yr=vec2(0.0,6.0); uniform int rm=-1; uniform vec2 rp=vec2(0.6,1.3); uniform int so=0; uniform float rh=1.0; uniform vec3 rc=vec3(0.4); uniform float ra=-1.0; uniform int sf=5; uniform float fh=1.0; uniform float fi=9.0; uniform float sq=1.0;
 varying float gone_;
 vec3 hloc(vec3 p){ vec2 d=p.xz-hf.xy; return vec3(d.x*hf.z-d.y*hf.w,p.y,d.x*hf.w+d.y*hf.z); }
 float when(int s,vec2 st,vec3 p,vec3 n,float u){

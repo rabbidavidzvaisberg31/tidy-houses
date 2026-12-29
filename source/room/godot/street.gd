@@ -40,7 +40,7 @@ func sh(n) -> Shader:   # round a house, the same surfaces are drawn in the hous
 func shcut() -> Shader:   # for building: only what is done so far shows, with its bare frame or its rough walls where it is still unfinished, and bare earth where nothing grows yet
 	if not shc.has("cut"):
 		var c = load("res://street.gdshader").code.replace("cull_back", "cull_disabled").replace("void vertex(){", load("res://raise.gdshaderinc").code + """
-void vertex(){ float k_=clamp((cz-VERTEX.z)/10.0,0.0,1.0); k_=min(k_*k_*(3.0-2.0*k_),up); gone_=0.0; if(VERTEX.y>y0+0.2) { gone_=k_<0.04?1.0:0.0; VERTEX.y=mix(y0+0.1,VERTEX.y,k_); } if(hg==1){ gone_=0.0; if(sq<1.0&&VERTEX.y>yr.x) VERTEX.y=mix(yr.x,VERTEX.y,sq); } """).replace("void fragment(){", """void fragment(){ if(wp.z>cz||gone_>0.5) discard; float sh_=0.0; vec3 rk_=vec3(0.0); if(hg==1){ sh_=raw(rk_); if(sh_<-0.5) discard; } else if(wp.y>cy){ if(wp.y>cf) discard; vec3 n_=abs(normalize(wn)); if(fract((n_.x>n_.z?wp.z:wp.x)/0.6)>0.15&&fract(wp.y/1.30)>0.075) discard; sh_=1.0; rk_=vec3(0.56,0.38,0.21)*(0.85+0.3*ns(wp.xz*9.0+wp.y*7.0)); } """).replace("l*=l; vec3 e=", """if(sh_>0.5) a=rk_; if(kind==3){ float r_=max(er,cz<1e5?1.0-smoothstep(3.0,4.6,cz-wp.z+ns(wp.xz*0.8)):0.0); a=mix(a,vec3(0.185,0.120,0.075)*(0.75+0.5*ns(wp.xz*2.3)),r_); l=mix(l,vec3(0.839,0.992,0.12),0.72*r_); if(gk==1&&cz<1e5) a*=mix(0.45,1.0,smoothstep(4.0,24.0,cz-wp.z)); } l*=l; vec3 e=""").replace("if(shine>0.0){", "if(shine>0.0&&sh_<0.5){").replace("if(kind==2){ vec4 q=texture(td,UV);", "if(kind==2){ sh_=0.0; vec4 q=texture(td,UV);")
+void vertex(){ float k_=clamp((cz-VERTEX.z)/10.0,0.0,1.0); k_=min(k_*k_*(3.0-2.0*k_),up); gone_=0.0; if(VERTEX.y>y0+0.2) { gone_=k_<0.04?1.0:0.0; VERTEX.y=mix(y0+0.1,VERTEX.y,k_); } if(hg==1){ gone_=0.0; if(sq<1.0&&VERTEX.y>yr.x) VERTEX.y=mix(yr.x,VERTEX.y,sq); } """).replace("void fragment(){", """void fragment(){ if(wp.z>cz||gone_>0.5) discard; for(int i_=0;i_<3;i_++) if(pr_[i_].z>0.0&&distance(wp.xz,pr_[i_].xy)<pr_[i_].z) discard; float sh_=0.0; vec3 rk_=vec3(0.0); if(hg==1){ sh_=raw(rk_); if(sh_<-0.5) discard; } else if(wp.y>cy){ if(wp.y>cf) discard; vec3 n_=abs(normalize(wn)); if(fract((n_.x>n_.z?wp.z:wp.x)/0.6)>0.15&&fract(wp.y/1.30)>0.075) discard; sh_=1.0; rk_=vec3(0.56,0.38,0.21)*(0.85+0.3*ns(wp.xz*9.0+wp.y*7.0)); } """).replace("l*=l; vec3 e=", """if(sh_>0.5) a=rk_; if(kind==3){ float r_=max(er,cz<1e5?1.0-smoothstep(3.0,4.6,cz-wp.z+ns(wp.xz*0.8)):0.0); a=mix(a,vec3(0.185,0.120,0.075)*(0.75+0.5*ns(wp.xz*2.3)),r_); l=mix(l,vec3(0.839,0.992,0.12),0.72*r_); if(gk==1&&cz<1e5) a*=mix(0.45,1.0,smoothstep(4.0,24.0,cz-wp.z)); } l*=l; vec3 e=""").replace("if(shine>0.0){", "if(shine>0.0&&sh_<0.5){").replace("if(kind==2){ vec4 q=texture(td,UV);", "if(kind==2){ sh_=0.0; vec4 q=texture(td,UV);")
 		var s = Shader.new(); s.code = c; shc["cut"] = s
 	return shc["cut"]
 func loc(t: Transform3D) -> Transform3D: return OX * t   # from the scene into the street's own frame
@@ -493,12 +493,42 @@ func _film(x):   # the next picture of a film, x seconds in
 	if reel < 0.0:
 		Engine.time_scale = 0.08; if grow and grow.boat and grow.road <= 0.0: grow.film(grow.end + 0.01)
 		if grow == null and sailk != "": sailin(sailk)
-		M.emit("reel", {"end": grow.end if grow else 9.0, "road": grow.road if grow else 0.0})
+		M.emit("reel", {"end": grow.end if grow else 11.4, "road": grow.road if grow else 0.0})
 	var d = x - maxf(reel, 0.0); reel = x; M.wake = 30
 	if grow: grow.film(x)
 	elif sail >= 0.0: _sail(d)
 var sailk = ""; var sail = -1.0; var sails = []; var sailh = ""
-func _sail(dt):   # a new boat comes in from the sea to its berth
+const GANG = {"yach": [-5.2, -3.6, 3.735, 6.3, -2.05, 2.40], "sailb": [4.8, 6.0, 2.80, 4.2, -0.78, 1.20], "hbot": [2.3, 3.7, 3.075, 4.1, 0.0, 0.98]}   # the gangway of each boat: from x to x, from the hull outward to z, how far it goes down and how long it is
+var gwy = []; var gwt = 0.0
+func _gangway(u):   # it slides out of the side of the boat, along its own slope
+	var g = GANG[gwy[0][3]]; var h = gwy[0][2]; var d = (1.0 - u) * (g[5] + 0.12); var v = Vector3(0, -g[4] / g[5] * d, -d).rotated(Vector3.UP, h.a); var mv = gwy[0][4].position - gwy[0][4].get_meta("s0")
+	for w in gwy:
+		w[0].visible = u > 0.0; w[0].position = w[4].position + v; w[1].set_shader_parameter("ba_", PackedVector3Array([Vector3(g[0], -4.0, g[2] + 0.004 + d)])); w[1].set_shader_parameter("bb_", PackedVector3Array([Vector3(g[1], 3.0, g[3] + 0.3)]))
+	if u >= 1.0:
+		_gangoff()
+func _gangoff():   # one whole boat again
+	for w in gwy:
+		if is_instance_valid(w[0]): w[0].queue_free()
+		w[5].set_shader_parameter("bn_", 0); w[5].shader = w[6]
+	gwy = []
+func _gangset():   # the boat without its gangway, and the gangway by itself
+	for n in sails: if n.has_meta("g") and n.get_meta("g").h == "": n.visible = false   # the lines are made fast once it lies at the pier
+	var h = null; for q in H: if q.id == sailh: h = q
+	var k = sailh.split("~")[0]; if h == null or not GANG.has(k): return
+	var g = GANG[k]; var hv = Vector4(h.x, h.y, h.z, h.a)
+	for n in sails:
+		if not n is MeshInstance3D or not n.has_meta("g") or n.get_meta("g").h == "" or not n.material_override is ShaderMaterial: continue
+		var m0 = n.material_override; var s0 = m0.shader; var c = MeshInstance3D.new(); c.mesh = n.mesh; var m = m0.duplicate(); m.shader = grow_roll.boxed(s0, shc); c.material_override = m; n.get_parent().add_child(c); c.visible = false; m0.shader = m.shader
+		for x in [[m, 1.0], [m0, -1.0]]: x[0].set_shader_parameter("ba_", PackedVector3Array([Vector3(g[0], -4.0, g[2] + 0.004)])); x[0].set_shader_parameter("bb_", PackedVector3Array([Vector3(g[1], 3.0, g[3] + 0.3)])); x[0].set_shader_parameter("bn_", 1); x[0].set_shader_parameter("bm_", x[1]); x[0].set_shader_parameter("bh_", hv)
+		gwy.append([c, m, h, k, n, m0, s0])
+const grow_roll = preload("res://roll.gd")
+func _sail(dt):   # a new boat comes in from the sea to its berth, and only then puts out its gangway
+	if sail >= 1.0:
+		gwt += dt / 2.2; M.wake = 20
+		if gwt > 0.1: for n in sails: if is_instance_valid(n): n.visible = true
+		if gwy.size() and is_instance_valid(gwy[0][4]): _gangway(smoothstep(0.12, 1.0, minf(gwt, 1.0)) if gwt < 1.0 else 1.0)
+		if gwt >= 1.0 or gwy.is_empty(): _gangoff(); sail = -1.0; M.emit("sailed", {})
+		return
 	sail = minf(sail + dt / 9.0, 1.0); var k = 1.0 - sail; k = k * k * k
 	var bx = null
 	for q in H: if q.id == sailh: bx = q
@@ -514,8 +544,7 @@ func _sail(dt):   # a new boat comes in from the sea to its berth
 		if not n.has_meta("s0"): n.set_meta("s0", n.position)
 		n.position = n.get_meta("s0") + Vector3(-70.0 * k, 0.03 * sin(sail * 40.0) * k, side * smoothstep(0.0, 0.034, k))
 	M.wake = 20
-	if sail >= 1.0: sail = -1.0; M.emit("sailed", {})
-func sailin(k): sailk = k; sail = 0.0; sailh = packs_at.get(k, ""); sails = lotn.get(k, {}).get("n", []).duplicate(); _sail(0.0)
+func sailin(k): sailk = k; sail = 0.0; sailh = packs_at.get(k, ""); sails = lotn.get(k, {}).get("n", []).duplicate(); _gangoff(); gwt = 0.0; _gangset(); _sail(0.0)
 func _swap(id, _on):   # far enough away again: the light version comes back and the memory with it
 	var e = lotn[id]
 	for n in e.hi: n.queue_free()
