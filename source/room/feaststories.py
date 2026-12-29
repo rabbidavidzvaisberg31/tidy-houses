@@ -374,6 +374,18 @@ FS.update(
  af_map='An invented mountain. On ski maps in North America a green circle marks an easy run, a blue square a harder one and a black diamond a hard one.',
  af_coc='Cocoa powder and chocolate both come from the seeds of the cacao tree, which grows only where it is warm all year.')
 
+FS.update(og_tab='A round table wastes no corner; an eight-sided one gives each person a straight edge to sit at. Tables on one middle foot leave room for everyone’s knees.',
+ og_set='Backs with an oval cushion framed in wood, like a picture in a locket, were in fashion for parlors in the 1850s. The wood was often steamed or glued in layers so that it could be bent.',
+ og_lad='A ladder that runs on a rail reaches every shelf without being carried around. The small wheels at its feet let it glide; the hooks at the top keep it from falling.',
+ og_clo='Wall clocks with an eight-sided frame hung in many schools and railway stations. The short pendulum swings faster than a long one: a pendulum’s beat depends on its length, not on its weight.',
+ og_tel='A telescope with two or three lenses in a brass tube shows the craters of the Moon and four moons of Jupiter. A lookout on the roof is a good place for it: fewer trees in the way.',
+ og_rng='An iron cookstove kept the fire inside a box, so it used less wood than an open hearth and did not smoke up the kitchen. The shelf above stayed warm enough to keep plates and bread hot.',
+ og_fil='Water poured into the top sinks slowly through layers such as sand and charcoal, and comes out of the tap clearer. Stoneware keeps it cool.',
+ og_dum='A little lift for dishes, raised and lowered with a rope and a crank, saved many trips on the stairs between a cellar kitchen and a dining room.',
+ og_rug='Braided rugs were made from worn-out clothes: cut into strips, braided, and sewn together round and round from the middle.',
+ og_lam='A hanging oil lamp could be pulled down to be filled and lit, then pushed back up. The glass prisms round the shade scatter the light into small rainbows.',
+ og_man='Marble mantels with a round arch were made in quantity in the 1850s. The grate behind it is for coal, which burns hotter than wood in a smaller fire.',
+ og_sta='Stands with several small shelves held ferns, shells and photographs, so that a parlor could show many things without taking much floor.')
 FS.update(hu_bed='A bunk that goes from wall to wall needs no frame at its ends. Some shepherds’ huts had a pen under it, where a weak lamb could stay warm for the night.',
  hu_kit='A deep sink holds a whole bucket of washing up. The curtain hides pots and pans, and takes less room than cupboard doors that swing open.',
  hu_cup='Shepherds looked after sick animals themselves, far from any village, so they kept their bottles and tins at hand. These hold nothing but a bit of history.',

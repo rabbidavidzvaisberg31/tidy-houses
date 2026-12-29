@@ -20,6 +20,8 @@ class House:
             W_=hi-lo
             if not out and W_>1.05 and (A,B) not in only:continue
             x0,x1,z0,z1=s.R[A][2:6];X0,X1,Z0,Z1=s.R[B][2:6];w=3 if abs(x1-X0)<.25 else 1 if abs(x0-X1)<.25 else 2 if abs(z1-Z0)<.25 else 0
+            dw=s.P.get('round',{}).get(B,{}).get('dw')
+            if dw is not None:w=dw[A] if isinstance(dw,dict) else dw   # a door out to a porch that goes round the house
             if not out:A,B=B,A;w=(w+2)%4;x0,x1,z0,z1=s.R[A][2:6]
             at={0:z0,1:x0,2:z1,3:x1}[w];c=(lo+hi)/2;x,z=(c,at) if w in(0,2) else (at,c);m,t=extra.get(tuple(d[:2])) or ((front if w==2 else back) if out else inner);s.a(m+('' if W_<1.3 else 'w' if W_<2.5 else 'q'),x,z,s.R[A][8] if len(s.R[A])>8 else 0,YAW[w],t,wl=w,ab=True)
     def paint(s,r,c,ws=(0,1,2,3)):

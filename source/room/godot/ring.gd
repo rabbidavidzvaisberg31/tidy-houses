@@ -1,8 +1,8 @@
 extends RefCounted
 # A round or many-sided room: its four sides as chains of short straight pieces. Each station: [place along the straight side, x, z, normal x, normal z, length along the wall]
-var S = []; var P = PackedVector2Array(); var hole = null; var post = null; var mid = Vector2()   # P: the whole outline; hole: (x, z, radius) of what stands in the middle; post: the same for an elevator, which hides nothing
+var S = []; var P = PackedVector2Array(); var hole = null; var hn = 0; var post = null; var mid = Vector2()   # P: the whole outline; hole: (x, z, radius) of what stands in the middle; post: the same for an elevator, which hides nothing
 func setup(q):
-	S = q.sides; if q.has("hole"): hole = Vector3(q.hole[0], q.hole[1], q.hole[2])
+	S = q.sides; if q.has("hole"): hole = Vector3(q.hole[0], q.hole[1], q.hole[2]); hn = int(q.hole[3]) if q.hole.size() > 3 else 0   # hn 8: an eight-sided one
 	for w in [[0, false], [3, false], [2, true], [1, true]]:
 		var l = S[w[0]].duplicate(); if w[1]: l.reverse()
 		for e in l:
@@ -13,8 +13,14 @@ func _in(i: int) -> Vector2:   # which way is in, from one piece of the outline
 func depth(v: Vector2) -> float:   # how far inside the walls a spot is (less than nothing: outside)
 	var d = 1e9; var n = P.size()
 	for i in n: d = minf(d, _in(i).dot(v - P[i]))
-	for h in [hole, post]: if h != null: d = minf(d, v.distance_to(Vector2(h.x, h.y)) - h.z)
+	if hole != null: d = minf(d, off(v))
+	if post != null: d = minf(d, v.distance_to(Vector2(post.x, post.y)) - post.z)
 	return d
+func off(v: Vector2) -> float:   # how far a spot is from what stands in the middle
+	var r = v - Vector2(hole.x, hole.y); if hn != 8: return r.length() - hole.z
+	var d = -1e9
+	for k in 8: d = maxf(d, r.dot(Vector2.from_angle(k * PI / 4)))
+	return d - hole.z
 func hit(o: Vector3, d: Vector3, w: int):   # where a ray meets one side from within: [t, normal, place along the straight side, length along the wall]
 	var l = S[w]; var a = Vector2(o.x, o.z); var b = Vector2(d.x, d.z); var best = null
 	for i in l.size() - 1:
@@ -53,6 +59,14 @@ func push(C: Array, gap: float) -> Vector2:   # how far a piece with these corne
 		g += by
 	for o in [hole, post]:
 		if o == null: continue
+		if o == hole and hn == 8:
+			var bd = -1e9; var bv = Vector2()
+			for k in 8:
+				var u = Vector2.from_angle(k * PI / 4); var e = 1e9
+				for c in C: e = minf(e, u.dot(c + g - Vector2(o.x, o.y)) - o.z)
+				if e > bd: bd = e; bv = u
+			if bd < gap: g += bv * (gap - bd)
+			continue
 		var h = Vector2(o.x, o.y); var d = 1e9; var b = Vector2()
 		for i in C.size(): var q = Geometry2D.get_closest_point_to_segment(h, C[i] + g, C[(i + 1) % C.size()] + g); if q.distance_to(h) < d: d = q.distance_to(h); b = q
 		if d < o.z + gap and d > 0.001: g += (b - h).normalized() * (o.z + gap - d)

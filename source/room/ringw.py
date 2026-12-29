@@ -8,6 +8,23 @@ CAS=.13   # flat wall left on either side of an opening, for its casing
 def stations(R,w,ops,out=0.,flat=.58,kind='round',step=6.):   # R: a row of rooms; ops: (from, to, wall left on either side) of the openings; out: how far outside the room's face
     x0,x1,z0,z1=R[2:6];C=np.array([(x0+x1)/2,(z0+z1)/2]);lo,hi=(x0,x1) if w in(0,2) else (z0,z1);half=(hi-lo)/2;mid=(lo+hi)/2;d,e=np.array(DIR[w],float),np.array(ALO[w],float);Q=[]
     def add(c,p,n):Q.append([c,*p,*(np.asarray(n)/np.linalg.norm(n))])
+    if isinstance(kind,(tuple,list)) and kind[0]=='cut':   # ('cut', {corner: d}): corners (0 x0z0, 1 x1z0, 2 x1z1, 3 x0z1) cut off at 45 degrees; the slanting piece belongs to side 0 or 2, so windows fit in it
+        K_=kind[1];V=[];I={}
+        for i,(x,z,e1,e2) in enumerate(((x0,z0,(0,1),(1,0)),(x1,z0,(-1,0),(0,1)),(x1,z1,(0,-1),(-1,0)),(x0,z1,(1,0),(0,-1)))):
+            t=K_.get(i,0);I[i]=(len(V),len(V)+(t>0));V+=[(x+e1[0]*t,z+e1[1]*t),(x+e2[0]*t,z+e2[1]*t)] if t else [(x,z)]
+        V=[np.array(v,float) for v in V];m_=len(V);nn=[]
+        for i in range(m_):t=V[(i+1)%m_]-V[i];t/=hypot(*t);nn.append(np.array([t[1],-t[0]]))
+        o=[V[i]+(nn[i-1]+nn[i])/(1+nn[i-1]@nn[i])*out for i in range(m_)];cot=[float(np.sqrt((1-nn[i-1]@nn[i])/(1+nn[i-1]@nn[i]))) for i in range(m_)]
+        i,j={0:(0,1),2:(3,2),1:(0,3),3:(1,2)}[w];(ia,ib),(ja,jb)=I[i],I[j];n=-np.array(DIR[w],float);di,dj=K_.get(i,0),K_.get(j,0);R_=[]
+        if w in(0,2):
+            e0,k0=(ia,ib) if w==0 else (ib,ia);e1,k1=(jb,ja) if w==0 else (ja,jb)   # the far end of the slanting piece, and where it meets the straight one
+            if di:q=-nn[ia];R_+=[[lo,*o[e0],*q],[lo+di,*o[k0],*q]]
+            R_+=[[lo+di,*o[k0],*n],[hi-dj,*o[k1],*n]]
+            if dj:q=-nn[ja];R_+=[[hi-dj,*o[k1],*q],[hi,*o[e1],*q]]
+        else:
+            e0=ia if w==1 else ib;e1=jb if w==1 else ja
+            R_=([[lo,*o[e0],*n]] if di else [])+[[lo+di,*o[e0],*n],[hi-dj,*o[e1],*n]]+([[hi,*o[e1],*n]] if dj else [])
+        Q=np.array(R_);l=np.concatenate([[0],np.cumsum(np.hypot(np.diff(Q[:,1]),np.diff(Q[:,2])))]);m=np.zeros(len(Q));m[0],m[-1]=cot[e0],cot[e1];return np.c_[Q,l,m]
     if isinstance(kind,(tuple,list)):   # ('bay', d): a bay window; its front (side 2) is shorter by d at either end, so its cheeks slant
         c_=kind[1];V=[np.array(v,float) for v in((x0,z0),(x1,z0),(x1-c_,z1),(x0+c_,z1))];nn=[]
         for i in range(4):t=V[(i+1)%4]-V[i];t/=hypot(*t);nn.append(np.array([t[1],-t[0]]))   # away from the room
@@ -112,7 +129,7 @@ def fill(outer,holes=()):   # triangles of a flat shape with openings
     P=[];F=[]
     for t in shapely.constrained_delaunay_triangles(g).geoms:b=len(P);P+=list(t.exterior.coords)[:3];F.append([b,b+1,b+2])
     P,ix=np.unique(np.round(np.array(P),6),axis=0,return_inverse=True);return P,ix.ravel()[np.array(F)]
-circ=lambda x,z,r,n=40:[(x+r*cos(k*2*pi/n),z+r*sin(k*2*pi/n)) for k in range(n)]
+circ=lambda x,z,r,n=40:[(x+r*cos(k*2*pi/n),z+r*sin(k*2*pi/n)) for k in range(n)] if n!=8 else [(x+r/cos(pi/8)*cos(k*pi/4+pi/8),z+r/cos(pi/8)*sin(k*pi/4+pi/8)) for k in range(8)]   # n=8: an eight-sided one, r to the middle of its sides
 
 NW=((0,0,-1),(-1,0,0),(0,0,1),(1,0,0))
 class Tower:   # the outside of round rooms, for a house's planes()
