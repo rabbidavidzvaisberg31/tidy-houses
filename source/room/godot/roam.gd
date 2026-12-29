@@ -19,22 +19,30 @@ func _turn(v):
 	if not v and cand != null: cand = null; M.emit("carnear", {})
 	on = v; M.seen_key = null; M.sm_dirty = 2; M.wake = 30; asked = ""; if M.hood: M.hood.walk = v
 	M.emit("outside", {"on": v}); if not v: M.emit("room", {"r": M.cur})
-var ks = 0; var kd = []; var kw = []
+var ks = 0; var kd = []; var kw = []; var kat = Vector3.INF
 func cut(c):   # the doors and windows between a porch and the rooms are the house's own: the street's picture of them steps aside
 	var k = 0 if not lk else 1
 	if k and M.HB.grow(5.0).has_point(c): k = 2
+	if kd.size() + kw.size() > 24 and kat.distance_to(c) > 1.0: ks = -1   # more openings than fit at once: those close by come first
 	if k == ks: return
-	ks = k
+	ks = k; kat = c
 	if kd.is_empty():
 		for q in M.R.doors:
-			if (M.RM[int(q.a)].out != null) != (M.RM[int(q.b)].out != null): var y = M.RM[int(q.a)].lo.y; kd.append(_box(int(q.wa), q.p, q.q, y + 0.015, y + q.h, q.at))
+			if (M.RM[int(q.a)].out != null) == (M.RM[int(q.b)].out != null): continue
+			var y = M.RM[int(q.a)].lo.y; var o = M.RM[int(q.a)].out != null; var w = int(q.wb if o else q.wa)
+			kd.append(_box(w, q.p, q.q, y + 0.015, y + q.h, q.at, _deep(int(q.b if o else q.a), w)))
 		for o in M.RM:
-			if o.out != null: for q in o.wn: if M.RM[q[4]].out == null: kw.append(_box(q[0], q[1], q[2], q[7] if q.size() > 7 else o.lo.y, q[3], q[6] if q.size() > 6 else [o.lo.z, o.lo.x, o.hi.z, o.hi.x][q[0]]))
+			if o.out != null: for q in o.wn: if M.RM[q[4]].out == null: kw.append(_box(q[0], q[1], q[2], q[7] if q.size() > 7 else o.lo.y, q[3], q[6] if q.size() > 6 else [o.lo.z, o.lo.x, o.hi.z, o.hi.x][q[0]], _deep(q[4], int(q[0]))))
+	var L = kd + kw
+	if L.size() > 24: L.sort_custom(func(a, b): return (a[0] + a[1]).distance_squared_to(c * 2.0) < (b[0] + b[1]).distance_squared_to(c * 2.0))
 	for q in M.hood.mine:
-		var B = [] if k == 0 else (kd + kw if k == 2 and q[1].m in ["pane", "clearp"] else kd).slice(0, 24); q[2].set_shader_parameter("kn_", B.size())
+		var B = [] if k == 0 else (L if k == 2 and q[1].m in ["pane", "clearp"] else kd).slice(0, 24); q[2].set_shader_parameter("kn_", B.size())
 		if B.size(): q[2].set_shader_parameter("ka_", PackedVector3Array(B.map(func(b): return b[0]))); q[2].set_shader_parameter("kb_", PackedVector3Array(B.map(func(b): return b[1])))
-func _box(w, p, q, y0, y1, at) -> Array:
-	return [Vector3(p - 0.01, y0, at - 0.2), Vector3(q + 0.01, y1, at + 0.2)] if int(w) in [0, 2] else [Vector3(at - 0.2, y0, p - 0.01), Vector3(at + 0.2, y1, q + 0.01)]
+func _deep(r: int, w: int) -> float:   # how far out the street's own glass and doors stand: behind thick walls that is a good way
+	var t = M.R.rooms[r].get("wt"); return maxf(0.14, float(t[w])) + 0.2 if t != null else 0.2
+func _box(w, p, q, y0, y1, at, d) -> Array:
+	var a = at - (d if int(w) < 2 else 0.2); var b = at + (0.2 if int(w) < 2 else d)
+	return [Vector3(p - 0.01, y0, a), Vector3(q + 0.01, y1, b)] if int(w) in [0, 2] else [Vector3(a, y0, p - 0.01), Vector3(b, y1, q + 0.01)]
 func _ground(q: Vector3, y: float) -> Variant:   # the height outside at a spot of the house, a step up or down from y at the most
 	var w = M.hood.OX * Vector3(q.x, 0, q.z); var y0 = M.hood.OX.origin.y; var f = M.hood._floor(w, y + y0)
 	if f > 90.0 or absf(y + y0 - f) > 0.42 or M.hood._blocked(w, f): return null

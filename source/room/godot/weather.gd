@@ -2,15 +2,16 @@ extends Node3D
 ## Weather: how cloudy it is, what lies on the ground and what is falling. Every outdoor surface reads the same few numbers.
 const COV = preload("res://cover.gd")
 var M; var cl = 0.0; var fall = 0; var amt = 0.0; var wet = 0.0; var snow = 0.0; var ice = 0.0; var mist = 0.0; var dark = 0.0; var wind = 0.0
-var pave = 1.0; var veh = 1.0; var aut = 0.0; var bare = 0.0; var tint = Vector3.ONE; var sand = 0.0; var bolt = 0.0; var ft = 0.0; var wait = 8.0; var drops = null; var mt: ShaderMaterial; var near = null
+var pave = 1.0; var veh = 1.0; var aut = 0.0; var bare = 0.0; var tint = Vector3.ONE; var sand = 0.0; var bolt = 0.0; var aur = 0.0; var ft = 0.0; var wait = 8.0; var drops = null; var mt: ShaderMaterial; var near = null
 func setup(m): M = m
 func set_to(d):
 	cl = float(d.get("cl", 0)); fall = int(d.get("fall", 0)); amt = float(d.get("amt", 0)); wet = float(d.get("wet", 0)); snow = float(d.get("snow", 0)); ice = float(d.get("ice", 0)); mist = float(d.get("mist", 0)); dark = float(d.get("dark", 0)); wind = float(d.get("wind", 0.2))
-	pave = float(d.get("pave", 1)); veh = float(d.get("veh", 1)); aut = float(d.get("aut", 0)); bare = float(d.get("bare", 0)); sand = float(d.get("sand", 0)); bolt = float(d.get("bolt", 0)); var q = d.get("tint", [1, 1, 1]); tint = Vector3(q[0], q[1], q[2]); wait = 5.0
+	pave = float(d.get("pave", 1)); veh = float(d.get("veh", 1)); aut = float(d.get("aut", 0)); bare = float(d.get("bare", 0)); sand = float(d.get("sand", 0)); bolt = float(d.get("bolt", 0)); aur = float(d.get("aur", 0)) * (1.0 - smoothstep(0.35, 0.8, cl)); RenderingServer.global_shader_parameter_set("d_au", aur); var q = d.get("tint", [1, 1, 1]); tint = Vector3(q[0], q[1], q[2]); wait = 5.0
 	RenderingServer.global_shader_parameter_set("d_ws", Vector4(pave, veh, aut, bare)); RenderingServer.global_shader_parameter_set("d_wt", Vector4(tint.x, tint.y, tint.z, sand))
 	hall = false; RenderingServer.global_shader_parameter_set("d_wx", Vector4(snow, wet, ice, mist)); RenderingServer.global_shader_parameter_set("d_cl", cl)
 	if fall and not drops: _make()
 	if drops: mt.set_shader_parameter("md", fall); mt.set_shader_parameter("snow", fall >= 2); mt.set_shader_parameter("amt", amt); mt.set_shader_parameter("wind", Vector3(wind, 0, wind * 0.6) * (0.5 if fall >= 2 else 1.6)); drops.visible = fall > 0
+func lights() -> bool: return aur > 0.0 and M.strt != null and M.strt.nt > 0.3 or aur > 0.0 and M.hood != null and M.hood.nt > 0.3   # northern lights drift slowly
 func sun() -> float: return 1.0 - 0.98 * smoothstep(0.25, 1.0, cl)
 func shade() -> Vector3: return tint * Vector3.ONE.lerp(Vector3(0.70, 0.76, 0.86) * (1.0 - 0.45 * dark) * (1.0 + 0.18 * snow), cl)   # daylight that finds its way indoors
 func open_sky() -> Vector3: return tint * Vector3.ONE.lerp(Vector3(1.85, 1.52, 1.22) * (1.0 - 0.45 * dark), cl)

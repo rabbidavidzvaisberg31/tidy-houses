@@ -968,7 +968,7 @@ func _process(dt):
 	if walk: yd.walk_gates(gt)
 	_gdoors(dt)
 	if absf(angle_difference(yaw, gy)) + absf(pitch - gp) + absf(dist - gd) * 0.05 + tgt.distance_to(gt) > 0.002: M.wake = 20
-	M.wake -= 1; var wf = M.WX and M.WX.follow(M.cam.global_position, true); Engine.max_fps = 0 if M.wake > 0 else 30 if wf or sin(yaw) > -0.3 else 12   # the sea keeps moving when it is in view
+	M.wake -= 1; var wf = M.WX and M.WX.follow(M.cam.global_position, true); Engine.max_fps = 0 if M.wake > 0 else 30 if wf or sin(yaw) > -0.3 or (M.WX and M.WX.lights()) else 12   # the sea keeps moving when it is in view
 	if M.wake > 0: M.tune(dt)
 	else: M.fpsn = 0; M.fpst = 0.0
 	var key = [cam.global_transform, get_viewport().get_visible_rect().size]

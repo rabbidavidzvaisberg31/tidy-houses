@@ -2,6 +2,7 @@
 global uniform vec4 d_wx;   // snow lying, wet, ice, mist
 global uniform vec4 d_ws;   // snow left on pavement, snow left on cars, fall colors, leaves fallen
 global uniform vec4 d_wt;   // the color of the mist, and whether what lies there is sand
+global uniform float d_au;   // northern lights, how strong
 global uniform float d_cl;   // how much of the sky the clouds cover
 float wh(vec2 p){ p=fract(p*vec2(123.34,456.21)); p+=dot(p,p+45.32); return fract(p.x*p.y); }
 float wn_(vec2 p){ vec2 i=floor(p),f=fract(p); f=f*f*(3.0-2.0*f); return mix(mix(wh(i),wh(i+vec2(1,0)),f.x),mix(wh(i+vec2(0,1)),wh(i+vec2(1,1)),f.x),f.y); }

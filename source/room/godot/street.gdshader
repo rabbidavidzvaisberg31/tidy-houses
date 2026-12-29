@@ -39,7 +39,7 @@ void fragment(){
 		if(d_wx.x>0.0){ float s; if(kind==2) s=(1.0-d_wt.w*0.6)*d_wx.x*0.92*smoothstep(-0.25,0.55,n.y-0.05); else { s=wsnow(wp,n.y,op); if(gk==3&&kind==3) s*=1.0-sp; else if(shov>0.5) s*=wpave(wp.xz); } a=mix(a,wwhite(wp),s); sp*=1.0-s; } }
 	l*=l; vec3 e=vec3(1.0,0.90,0.76)*d_sun*2.25*l.r+vec3(0.62,0.78,1.0)*d_amb*0.95*l.g+mix(vec3(0.40,0.39,0.31),vec3(0.74,0.80,0.90),d_wx.x*0.8)*d_amb*0.85*l.b;
 	if(kind==4) e+=vec3(1.0,0.90,0.76)*1.1;
-	if(nt>0.0){ vec3 k=vec3(0.30,0.42,0.80)*0.15*l.g+vec3(0.55,0.68,1.0)*0.20*l.r+vec3(0.35,0.35,0.42)*0.03*l.b+lamps(wp,kind==2?normalize(n+v*0.6):n)*(0.35+0.65*sqrt(max(l.g+l.b*0.5,0.0)))*1.9+beams(wp,n); k+=room*vec3(1.0,0.86,0.66)*(0.55+0.45*n.y*n.y); if(kind==4) k+=d_lit*vec3(1.0,0.84,0.62)*1.5; e=mix(e,k,nt); }
+	if(nt>0.0){ vec3 k=(vec3(0.30,0.42,0.80)*0.15+vec3(0.0,0.048,0.024)*d_au)*l.g+vec3(0.55,0.68,1.0)*0.20*l.r+vec3(0.35,0.35,0.42)*0.03*l.b+lamps(wp,kind==2?normalize(n+v*0.6):n)*(0.35+0.65*sqrt(max(l.g+l.b*0.5,0.0)))*1.9+beams(wp,n); k+=room*vec3(1.0,0.86,0.66)*(0.55+0.45*n.y*n.y); if(kind==4) k+=d_lit*vec3(1.0,0.84,0.62)*1.5; e=mix(e,k,nt); }
 	vec3 c=a*e*ex; vec3 h=normalize(v+sun); if(kind<2) c+=vec3(1.0,0.92,0.8)*pow(max(dot(n,h),0.0),40.0)*0.10*l.r*d_sun;
 	if(shine>0.0){ vec3 r=reflect(-v,n); float fr=pow(1.0-max(dot(n,v),0.0),5.0); vec3 w=r.y>0.0?skyc(r):mix(vec3(0.16,0.20,0.19),skyc(vec3(r.x,0.03,r.z)),exp(r.y*7.0))*d_sky; c=mix(c,mix(w*mix(vec3(0.92),a*1.5,0.25),vec3(0.03,0.04,0.07),nt)*(0.45+0.55*l.g),shine*(shine<0.5?0.35+fr*2.0:0.85+0.15*fr)); }
 	c+=d_lit*em_*vec3(1.0,0.74,0.42)*2.6*nt; c*=1.0+hi*0.35;

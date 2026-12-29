@@ -24,7 +24,7 @@ void fragment(){
 	vec3 v=normalize(CAMERA_POSITION_WORLD-wp); float nv=max(dot(n,v),0.0); float s=clamp(texture(lm,(wp.xz+normalize(sun.xz)*0.6-gr.xy)/(gr.zw-gr.xy)).r*1.25,0.0,1.0);
 	float up=n.y*0.5+0.5; float ld=max(dot(n,sun),0.0); if(leaf) ld=max(ld,0.35+0.3*max(dot(-n,sun),0.0));
 	vec3 sunc=vec3(1.0,0.90,0.76)*d_sun*2.25*s*s*ld*mix(1.0,ao,0.35); vec3 am=(vec3(0.62,0.78,1.0)*d_amb*0.95*up*up+mix(vec3(0.40,0.39,0.31),vec3(0.74,0.80,0.90),d_wx.x*0.8)*d_amb*0.85*(1.0-up)*(0.45+0.55*s))*ao;
-	vec3 e=sunc+am; vec3 mo=(vec3(0.30,0.42,0.80)*0.15*up+vec3(0.55,0.68,1.0)*0.20*ld*s*s)*ao+lamps(wp+n*0.05,n)*1.7+beams(wp,n); e=mix(e,mo,nt); if(room>0.0) e=vec3(1.0,0.92,0.80)*(0.62+1.25*max(n.y,0.0)+0.75*max(-n.z,0.0)+0.25*abs(n.x))*ao;   // under the showroom's lamps
+	vec3 e=sunc+am; vec3 mo=((vec3(0.30,0.42,0.80)*0.15+vec3(0.0,0.048,0.024)*d_au)*up+vec3(0.55,0.68,1.0)*0.20*ld*s*s)*ao+lamps(wp+n*0.05,n)*1.7+beams(wp,n); e=mix(e,mo,nt); if(room>0.0) e=vec3(1.0,0.92,0.80)*(0.62+1.25*max(n.y,0.0)+0.75*max(-n.z,0.0)+0.25*abs(n.x))*ao;   // under the showroom's lamps
 	vec3 rf=reflect(-v,n); float fr=pow(1.0-nv,5.0); vec3 f0=mix(vec3(0.04),a,m); vec3 F=f0+(max(vec3(1.0-r),f0)-f0)*fr; if(fab>0.5) F*=0.3;
 	vec3 sk=rf.y>-0.02?mix(skyc(vec3(rf.x,max(rf.y,0.0),rf.z),r*7.0),vec3(0.9,1.0,1.15)*d_sky*0.9,r*0.5):vec3(0.10,0.105,0.08)*d_amb*(0.5+s); sk=mix(sk,vec3(0.13,0.14,0.10)*d_amb,smoothstep(0.06,-0.02,rf.y)); vec3 nk=vec3(0.020,0.028,0.058)*(0.6+0.6*max(rf.y,0.0)); sk=mix(sk,nk,nt)*mix(1.0,ao,0.6);
 	vec3 hv=normalize(v+sun); float sh=mix(900.0,6.0,sqrt(r)); float hs=pow(max(dot(n,hv),0.0),sh)*(sh+8.0)*0.04*s*s;

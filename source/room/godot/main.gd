@@ -542,7 +542,7 @@ func _dress(it):
 			c.mesh = me; c.position = Vector3(q[0], 0, q[1]); c.visible = false; var um = _main(a.mats, it.id); c.material_override = _mat(q[5], q[6] if q[6] else null) if q.size() < 8 or (it.t == null and not it.f.has(um)) else _mat(it.f[um][0] if it.f.has(um) else q[5], it.f[um][1] if it.f.has(um) else it.t); it.n.add_child(c); it.up.append([c, top - q[4] - 0.004])
 	if _gar(it):   # its own copies, so that it can roll up by itself
 		for i in a.mats.size(): mi.set_surface_override_material(i, mi.get_surface_override_material(i).duplicate())
-		for i in a.mats.size(): mi.get_surface_override_material(i).set_shader_parameter("twos", true)
+	_faces(it, mi)
 	if solid:
 		it.z = _depth(mi, lf)
 		if LAMPS.has(it.id): it.z.layers = 2
@@ -1392,6 +1392,7 @@ func _hang_door(it, q):
 	it.n.position = Vector3(m, RM[it.r].lo.y, q.at + s) if al else Vector3(q.at + s, RM[it.r].lo.y, m)
 	var o = it.id.ends_with("_o"); var b = it.id.trim_suffix("_o").trim_suffix("w").trim_suffix("q"); var id = b + ["", "w", "q", ""][_fits(q)] + ("_o" if o else "")
 	if id != it.id: _swap_to(it, id)
+	if it.has("mi") and is_instance_valid(it.mi) and assets.has(it.id): _dress(it)   # its two faces may look into other rooms now
 	_place(it)
 const SLIDE = ["drbar", "drsho", "drplm"]
 var swq = []; var sw_t = 0.0
@@ -1867,6 +1868,21 @@ var sash = null   # windows that open
 var lift = null   # an elevator, in a house that has one
 var view_out = true
 var thr_shut = []; var thr_T = Projection(); var see_n = 0; var see_k = 0; var winr = {}; var pushed = {}
+func _faces(it, mi):   # a door to the outside takes the light of the open air on its outer side, and that of the room on the other
+	for m in it.get("tws", []): allm.erase(m)
+	it.erase("tws")
+	if it.k != "d": return
+	var q = _dw(it); var gar = _gar(it)
+	if q == null and not gar or q != null and (RM[int(q.a)].out != null) == (RM[int(q.b)].out != null): return
+	var tw = 0.35; it.tws = []
+	if q != null:
+		for e in [[q.a, q.wa], [q.b, q.wb]]:
+			var wt = R.rooms[int(e[0])].get("wt")
+			if wt != null: tw = maxf(tw, float(wt[int(e[1])]) + 0.25)   # through a thick wall it is further to the open air
+	for i in mi.get_surface_override_material_count():
+		var m = mi.get_surface_override_material(i)
+		if not gar: m = m.duplicate(); mi.set_surface_override_material(i, m)
+		m.set_shader_parameter("twos", tw); allm.append(m); it.tws.append(m)
 func _once(m, k, v):   # tell a surface something only when it is news
 	if pushed.has(k) and pushed[k] == v: return
 	pushed[k] = v
@@ -1989,7 +2005,7 @@ func _process(dt):
 		if late.has(j): lcols[late[j][0]] = late[j][1]; lamp_at[late[j][0]] = late[j][2]; late.erase(j); _push({"lcol": lcols})   # one shadow picture at a time
 	if wake > 0: mir_n = maxi(mir_n, 3)
 	if mir_n > 0: mir_n -= 1; if desk or mir_n < 2 or Engine.get_process_frames() % 2: var mc = _mirrors(); if wake > 0 and mc > 1: mir_n = 2 * mc
-	_calm(dt, wake <= 0); wake -= 1; var wf = WX and WX.follow(cam.global_position, view_out or RM[cur].out != null or vm == "ext"); Engine.max_fps = 0 if wake > 0 else 30 if wf or burn or _flick() else 12
+	_calm(dt, wake <= 0); wake -= 1; var wf = WX and WX.follow(cam.global_position, view_out or RM[cur].out != null or vm == "ext"); Engine.max_fps = 0 if wake > 0 else 30 if wf or burn or _flick() or (view_out and WX and WX.lights()) else 12
 	if wake > 0:
 		tune(dt)
 	else: fpsn = 0; fpst = 0.0
@@ -2054,7 +2070,7 @@ func _light():
 	var ex = pow(2.0, day.b * 1.3)
 	_push({"sund": sd, "sunc": Vector3(R.sunc[0], R.sunc[1], R.sunc[2]) * v[2] * (WX.sun() if WX else 1.0), "dayc": v[1] * (WX.shade() if WX else Vector3.ONE), "expo": 0.43 * v[7] * ex, "wb": Vector3(1.0 + 0.16 * day.w, 1.0 + 0.01 * day.w, 1.0 - 0.26 * day.w)})
 	if hood and hood.up: hood._light(day); RenderingServer.global_shader_parameter_set("d_bg", Vector3(0.914, 0.902, 0.882) * pow(clampf(v[1].x, 0.12, 1.0), 0.6))
-	var g = clampf(v[1].x, 0.12, 1.0); var km = sky.material_override; km.set_shader_parameter("skc", v[3] * pow(ex, 0.6)); km.set_shader_parameter("hzc", v[4]); km.set_shader_parameter("bgc", Vector3(0.914, 0.902, 0.882) * pow(g, 0.6)); env.background_color = Color(0.914, 0.902, 0.882) * pow(g, 0.6)
+	var g = clampf(v[1].x, 0.12, 1.0); var km = sky.material_override; km.set_shader_parameter("skc", v[3] * pow(ex, 0.6)); km.set_shader_parameter("hzc", v[4]); km.set_shader_parameter("nt", clampf((0.32 - v[1].x) / 0.2, 0.0, 1.0)); km.set_shader_parameter("bgc", Vector3(0.914, 0.902, 0.882) * pow(g, 0.6)); env.background_color = Color(0.914, 0.902, 0.882) * pow(g, 0.6)
 	sm_dirty = 3; wake = 30
 var sund = Vector3.UP; var sunbig = false; var sunat = null   # sunat: where the sun's shadow picture is centred, in homes too big for one picture (null: the whole house fits)
 func _sunfit():

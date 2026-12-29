@@ -61,6 +61,10 @@ d_sky={
 "type": "vec3",
 "value": Vector3(1, 1, 1)
 }
+d_au={
+"type": "float",
+"value": 0.0
+}
 d_hz={
 "type": "vec3",
 "value": Vector3(0, 0, 0)

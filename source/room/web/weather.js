@@ -1,7 +1,7 @@
 // The weather outside. By itself it follows the real weather near the player's town; the town is guessed from the device's time zone, never from its location.
 (() => {
   const FIX = {   // cl clouds, fall 1 rain 2 snow, amt how much, wet/snow/ice on the ground, mist, dark, wind
-    clear: { n: 'Clear' }, some: { n: 'Some clouds', cl: .42 }, grey: { n: 'Cloudy', cl: 1 }, fog: { n: 'Fog', cl: 1, mist: 1.1, wet: .25, wind: 0 },
+    clear: { n: 'Clear' }, aurora: { n: 'Northern lights', aur: 1, snow: 1, pave: 0, veh: 0 }, some: { n: 'Some clouds', cl: .42 }, grey: { n: 'Cloudy', cl: 1 }, fog: { n: 'Fog', cl: 1, mist: 1.1, wet: .25, wind: 0 },
     rain: { n: 'Rain', cl: 1, fall: 1, amt: .7, wet: 1, mist: .09, dark: .2 }, storm: { n: 'Heavy rain', cl: 1, fall: 1, amt: 1, wet: 1, mist: .13, dark: .6, wind: 1 }, bolt: { n: 'Thunderstorm', cl: 1, fall: 1, amt: 1, wet: 1, mist: .15, dark: .85, tint: [.80, .85, .94], wind: 1.1, bolt: 1 },
     snow: { n: 'Snowing', cl: 1, fall: 2, amt: 1, snow: 1, mist: .11, wind: .3 }, white: { n: 'Snow on the ground', cl: .1, snow: 1, pave: 0, veh: 0 }, ice: { n: 'Ice', cl: .5, ice: 1, snow: .32, pave: 0, veh: 0 },
     smog: { n: 'Smog', cl: .55, mist: .36, tint: [1.02, .90, .70], wind: 0, dark: .15 }, sand: { n: 'Sandstorm', cl: .5, fall: 4, amt: 1, snow: .5, sand: 1, mist: 1.1, tint: [1.12, .80, .50], wind: 1.2, dark: .3 }
@@ -36,8 +36,10 @@
   function dress(w) {   // the season goes on top of any weather
     const k = store.get('house.season', 'auto'), t = store.get('house.town', null), c = store.get('house.wxnow', null), la = t ? t.la : c && c.key ? +c.key.split(',')[0] : got && got.at ? got.at.la : 0;
     const q = k === 'fall' ? { aut: 1, bare: .30, leaves: 1 } : k === 'bare' ? { bare: .97 } : k === 'green' ? {} : navigator.webdriver && !window.SEASON ? {} : season(la, window.SEASON ? new Date(window.SEASON) : new Date()), o = { ...w, aut: q.aut || 0, bare: q.bare || 0 };
+    if (!o.aur && k0() && (Math.abs(la) > 62 || window.ARCTIC && ARCTIC())) o.aur = .6;   // on clear nights they also come by themselves in the far north, and where a house from there stands
     if (q.leaves && !o.fall) { o.fall = 3; o.amt = .035 * q.leaves * (1 + (o.wind || 0)) } return o;
   }
+  const k0 = () => pick() === 'auto' || pick() === 'clear' || pick() === 'white';
   const NAME = w => w.fall === 2 ? 'snowing' : w.fall === 1 ? (w.bolt ? 'thunderstorm' : w.amt > .8 ? 'heavy rain' : 'rain') : w.mist > .6 ? 'fog' : w.snow > .4 ? 'snow on the ground' : w.ice > .4 ? 'icy' : w.cl > .85 ? 'cloudy' : w.cl > .4 ? 'some clouds' : 'clear';
   async function real(force) {
     // one report serves three hours, as the weather service asks
@@ -48,11 +50,12 @@
     }
     return { ...read(j, at), at: p };
   }
-  function put(w) { now = { ...w, set: 1 }; send('weather', { cl: 0, fall: 0, amt: 0, wet: 0, snow: 0, ice: 0, mist: 0, dark: 0, wind: .25, pave: 1, veh: 1, tint: [1, 1, 1], sand: 0, bolt: 0, ...dress(w) }); if (window.Sound && Sound.rain) Sound.rain(w.fall === 1 ? w.amt : 0, w.wind || .2) }
+  function put(w) { now = { ...w, set: 1 }; send('weather', { cl: 0, fall: 0, amt: 0, wet: 0, snow: 0, ice: 0, mist: 0, dark: 0, wind: .25, pave: 1, veh: 1, tint: [1, 1, 1], sand: 0, bolt: 0, aur: 0, ...dress(w) }); if (window.Sound && Sound.rain) Sound.rain(w.fall === 1 ? w.amt : 0, w.wind || .2) }
   async function run(force) {
     const k = pick(), my = ++turn; clearTimeout(timer); last = Date.now();
     if (k !== 'auto') { got = null; put(FIX[k] || {}); return tell() }
-    let g = null, bad = 0; try { g = await real(force) } catch (e) { bad = 1 } if (my !== turn) return; got = g; if (!bad) put(g || {}); else if (!now.set) put({}); tell();   // a report that comes in after the player has chosen something else is dropped timer = setTimeout(run, now.fall === 2 || now.pave ? 12e5 : 36e5);
+    let g = null, bad = 0; try { g = await real(force) } catch (e) { bad = 1 } if (my !== turn) return; got = g; if (!bad) put(g || {}); else if (!now.set) put({}); tell();   // a report that comes in after the player has chosen something else is dropped
+    timer = setTimeout(run, now.fall === 2 || now.pave ? 12e5 : 36e5);
   }
   window.Weather = {
     FIX, SEAS, season: () => store.get('house.season', 'auto'), setSeason(k) { store.set('house.season', k); put(now) }, start(s, st, cb) { send = s; store = st; tell = cb || tell; return run() }, now: () => now,

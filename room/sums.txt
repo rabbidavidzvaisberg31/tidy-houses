@@ -8,7 +8,7 @@ engine.js 1d30aa0a9
 engine.wasm 82821da3a
 feast.js c92931a03
 finishes.json e7e4e7a0e
-game-68f9bdc3.pck 68f9bdc3f
+game-e7042454.pck e70424547
 h_afram.bin 82ca7d7a0
 h_barca.bin 854d18bd0
 h_bauh.bin b0af1c283
@@ -583,7 +583,7 @@ town.js e80f97350
 townmap.js a12673a64
 towns.txt 0450b9db3
 tutor.js e3230d231
-weather.js fb2d96f14
+weather.js b4b0905f8
 yards.json 5b0f74a69
 zones.txt 269ce41b3
 items/a_adress.bin 01ff57433
