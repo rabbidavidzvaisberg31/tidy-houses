@@ -5,7 +5,8 @@ const KIND = {
 	"van": {"d": Vector3(-1, 0, 0), "f": 3.75, "r": -3.7, "box": [[-5.0, -0.45, -1.42, 5.40, 9.0, 1.185], [-5.0, -2.0, -1.42, 5.40, -0.45, 1.1], [-4.25, -2.0, 1.1, -3.25, -0.16, 1.46], [3.2, -2.0, 1.1, 4.2, -0.16, 1.46]]},
 	"camper": {"d": Vector3(-1, 0, 0), "f": 5.0, "r": -4.5, "box": [[-6.9, -0.45, -1.375, 7.5, 9.0, 1.365], [-6.9, -2.0, -1.62, 7.5, -0.45, 1.28], [-5.55, -2.0, 1.28, -4.45, -0.16, 1.62], [3.45, -2.0, 1.28, 5.6, -0.16, 1.62]], "out": [[-4.6, -0.44, -2.7, 0.8, 9.0, -1.375], [3.4, -0.44, -2.7, 6.0, 9.0, -1.375]], "by": 0.83},
 	"tiny": {"d": Vector3(0, 0, -1), "f": 5.44, "r": 0.1, "box": [[-2.2, -2.0, -5.8, 2.2, 9.0, 6.17]], "car": "car_pickup", "tint": "#b8482e"},
-	"mobil": {"d": Vector3(-1, 0, 0), "f": 9.1, "r": -2.2, "box": [[-8.5, -0.085, -2.262, 6.62, 9.0, 2.262], [-9.6, -2.0, -1.2, -8.02, 0.3, 1.2]], "car": "trk_crew", "tint": "#e6e2d6", "gear": true}}
+	"mobil": {"d": Vector3(-1, 0, 0), "f": 9.1, "r": -2.2, "box": [[-8.5, -0.085, -2.262, 6.62, 9.0, 2.262], [-9.6, -2.0, -1.2, -8.02, 0.3, 1.2]], "car": "trk_crew", "tint": "#e6e2d6", "gear": {"beam": [14.2, -0.8, -0.16, 0.75], "ax": [1.5, 2.4, 3.3], "y": -0.41, "r": 0.34, "z": 1.75, "sheet": true}},
+	"cabo": {"d": Vector3(-1, 0, 0), "f": 8.6, "r": -3.6, "box": [[-7.2, -0.20, -1.70, 7.2, 9.0, 1.425], [-7.2, 1.90, 1.425, 7.2, 9.0, 1.75], [-7.2, 0.0, 1.425, 7.2, 9.0, 1.462]], "car": "trk_crew", "tint": "#2f5d4a", "gear": {"beam": [15.2, -1.0, -0.30, 0.80], "ax": [2.7, 3.6, 4.5], "y": -0.70, "r": 0.40, "z": 1.12}}}
 const TIME = 9.0
 static func kind(h: String) -> String: var k = h.split("~")[0]; return k if KIND.has(k) else ""
 var S; var hs; var q = {}; var P = PackedVector3Array(); var D = PackedFloat32Array(); var dE = 0.0; var R0 = 50.0; var F: Transform3D; var mov = []; var sld = []; var mm = []; var car = null; var wh = []; var nd; var fr: Transform3D; var at = Vector3(); var gone = 0.0; var gear = null; var shd = null
@@ -37,12 +38,14 @@ func setup(s, h, k, nodes, parent):
 	show(0.0)
 func _gear():   # under the long box: beams and two axles, gone behind the skirt later; the side where rooms are added is closed with a sheet for the trip
 	gear = Node3D.new(); nd.add_child(gear); var add = func(mesh, p, mat, tint, r = Vector3()): var n = MeshInstance3D.new(); mesh.material = S._smat(mat, tint); n.mesh = mesh; n.position = S._wd(hs, p); n.rotation = Vector3(0, hs.a, 0); n.basis = n.basis * Basis.from_euler(r); gear.add_child(n); return n
-	for z in [-0.75, 0.75]: var b = BoxMesh.new(); b.size = Vector3(14.2, 0.16, 0.10); add.call(b, Vector3(-0.8, -0.16, z), "black", "#26282a")
-	for x in [1.5, 2.4, 3.3]:
-		for z in [-1.75, 1.75]:
-			var t = CylinderMesh.new(); t.top_radius = 0.34; t.bottom_radius = 0.34; t.height = 0.24; t.radial_segments = 20; t.rings = 1; wh.append([add.call(t, Vector3(x, -0.41, z), "black", "#1c1d1f", Vector3(PI / 2, 0, 0)), 0.34])
-			var u = CylinderMesh.new(); u.top_radius = 0.17; u.bottom_radius = 0.17; u.height = 0.26; u.radial_segments = 14; u.rings = 1; add.call(u, Vector3(x, -0.41, z), "white", "#d8dadb", Vector3(PI / 2, 0, 0))
-		var a = BoxMesh.new(); a.size = Vector3(0.09, 0.09, 3.3); add.call(a, Vector3(x, -0.41, 0), "black", "#26282a")
+	var G = q.gear; var bm = G.beam
+	for z in [-bm[3], bm[3]]: var b = BoxMesh.new(); b.size = Vector3(bm[0], 0.16, 0.10); add.call(b, Vector3(bm[1], bm[2], z), "black", "#26282a")
+	for x in G.ax:
+		for z in [-G.z, G.z]:
+			var t = CylinderMesh.new(); t.top_radius = G.r; t.bottom_radius = G.r; t.height = 0.24; t.radial_segments = 20; t.rings = 1; wh.append([add.call(t, Vector3(x, G.y, z), "black", "#1c1d1f", Vector3(PI / 2, 0, 0)), G.r])
+			var u = CylinderMesh.new(); u.top_radius = G.r * 0.5; u.bottom_radius = G.r * 0.5; u.height = 0.26; u.radial_segments = 14; u.rings = 1; add.call(u, Vector3(x, G.y, z), "white", "#d8dadb", Vector3(PI / 2, 0, 0))
+		var a = BoxMesh.new(); a.size = Vector3(0.09, 0.09, G.z * 2.0 - 0.2); add.call(a, Vector3(x, G.y, 0), "black", "#26282a")
+	if not G.has("sheet"): return
 	var c = BoxMesh.new(); c.size = Vector3(7.9, 2.42, 0.03); add.call(c, Vector3(0.8, 1.15, -2.22), "white", "#dfe6ea")
 	for i in 9: var l = BoxMesh.new(); l.size = Vector3(0.05, 2.42, 0.02); add.call(l, Vector3(-3.1 + i * 0.975, 1.15, -2.245), "white", "#b9c2c8")
 func _wheels(n, id):
