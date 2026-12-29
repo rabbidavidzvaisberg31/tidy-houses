@@ -15,5 +15,5 @@ for f in sorted(os.listdir('.')):
 for d in('items','thumbs','mats','hd','fin','fonts','shop','tut','peek'):
     if os.path.isdir(d):
      for f in sorted(os.listdir(d)):add(d+'/'+f)
-t='\n'.join(L);v=hashlib.sha1(t.encode()).hexdigest()[:8];open('sums.txt','w').write(t);json.dump(C,open('../.sums','w'))
+t='\n'.join(L);v=hashlib.sha1((t+(open('../web/index.html').read() if os.path.exists('../web/index.html') else '')).encode()).hexdigest()[:8];open('sums.txt','w').write(t);json.dump(C,open('../.sums','w'))
 s=re.sub(r"__VER__|(?<=\?v=)[0-9a-f]{8}(?=['\"`])|(?<=\{v:')[0-9a-f]{8}(?=')",v,s);open(P,'w').write(s);print('build',v,len(L),'files',len(t)//1000,'KB')

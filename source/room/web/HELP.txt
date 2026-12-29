@@ -58,7 +58,7 @@ The weather is wrong
 The game guesses a town from your time zone. Tap Light, then Weather, to choose your own town, or to choose the weather yourself.
 
 I want to start a house over
-Go to the house, tap More, then "Start again, furnished" or "Take everything out". Undo brings it back if you change your mind right away.
+Go to the house, tap More, then "Start again, furnished" or "Clear the house". Undo brings it back if you change your mind right away.
 
 All the controls
 In the game, tap the question mark at the top for the full list of what your fingers can do.
