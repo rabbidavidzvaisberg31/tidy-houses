@@ -373,3 +373,15 @@ FS.update(
  af_pn3='Three lamps at three heights fill a tall, narrow space. One lamp by itself would look lost up there.',
  af_map='An invented mountain. On ski maps in North America a green circle marks an easy run, a blue square a harder one and a black diamond a hard one.',
  af_coc='Cocoa powder and chocolate both come from the seeds of the cacao tree, which grows only where it is warm all year.')
+
+FS.update(hu_bed='A bunk that goes from wall to wall needs no frame at its ends. Some shepherds’ huts had a pen under it, where a weak lamb could stay warm for the night.',
+ hu_kit='A deep sink holds a whole bucket of washing up. The curtain hides pots and pans, and takes less room than cupboard doors that swing open.',
+ hu_cup='Shepherds looked after sick animals themselves, far from any village, so they kept their bottles and tins at hand. These hold nothing but a bit of history.',
+ hu_shl='Enamel is glass melted onto metal. Plates and mugs like these can chip but do not shatter, which makes them good company on wheels.',
+ hu_crk='The curved end is for catching a sheep gently by the neck or the leg. The long staff helps on steep hills.',
+ hu_bsk='Fleece straight from the sheep is greasy. After washing and combing it can be spun into yarn, and one sheep’s fleece is enough for several sweaters.',
+ hu_chn='Farms once sent their milk to the dairy in tall cans like this one. Today they hold umbrellas and flowers.',
+ hu_stl='Three legs never wobble, even on the uneven floor of a barn. That is why milking stools have three and not four.',
+ hu_hur='Split hazel rods are woven round upright sticks, the way a basket is made. Farmers moved light panels like this one from field to field as a fence.',
+ hu_trg='Sheep and cows drink from long troughs so that many can reach the water at once. In gardens the old ones are filled with herbs or water lilies.',
+ drwsta='The two halves open one at a time. With only the top open, light and air come in while animals stay on their own side. It is also called a Dutch door.')
