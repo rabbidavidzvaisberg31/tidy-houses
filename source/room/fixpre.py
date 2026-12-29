@@ -5,7 +5,7 @@ for f in sorted(glob.glob('site/h_*.bin')):
     h=os.path.basename(f)[2:-4];b=zlib.decompress(open(f,'rb').read());n=struct.unpack('<I',b[:4])[0];R=json.loads(b[4:4+n])
     if 'parts' not in R:continue
     need={}
-    for m in sorted({p['mat'].split('#')[0] for p in R['parts'] if p.get('m')=='trim' and 'mat' in p}):
+    for m in sorted({{'brickt':'brick','turf':'mgrass'}.get(p['mat'].split('#')[0],p['mat'].split('#')[0]) for p in R['parts'] if p.get('m')=='trim' and 'mat' in p}):
         if K.get(m,{}).get('t'):need.setdefault(K[m]['t'],m)
     m=re.search(r"[{,]"+h+r":\{n:'[^}]*?\}",s)
     if not m:print(h,'no entry');continue
