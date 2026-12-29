@@ -2,11 +2,11 @@
 (() => {
   const FIX = {   // cl clouds, fall 1 rain 2 snow, amt how much, wet/snow/ice on the ground, mist, dark, wind
     clear: { n: 'Clear' }, some: { n: 'Some clouds', cl: .42 }, grey: { n: 'Cloudy', cl: 1 }, fog: { n: 'Fog', cl: 1, mist: 1.1, wet: .25, wind: 0 },
-    rain: { n: 'Rain', cl: 1, fall: 1, amt: .55, wet: 1, mist: .16, dark: .2 }, storm: { n: 'Heavy rain', cl: 1, fall: 1, amt: 1, wet: 1, mist: .3, dark: .6, wind: 1 }, bolt: { n: 'Thunderstorm', cl: 1, fall: 1, amt: 1, wet: 1, mist: .2, dark: .85, tint: [.80, .85, .94], wind: 1.1, bolt: 1 },
-    snow: { n: 'Snowing', cl: 1, fall: 2, amt: .8, snow: 1, mist: .22, wind: .3 }, white: { n: 'Snow on the ground', cl: .1, snow: 1, pave: 0, veh: 0 }, ice: { n: 'Ice', cl: .5, ice: 1, snow: .32, pave: 0, veh: 0 },
-    smog: { n: 'Smog', cl: .55, mist: .62, tint: [1.02, .90, .70], wind: 0, dark: .15 }, sand: { n: 'Sandstorm', cl: .5, fall: 4, amt: 1, snow: .5, sand: 1, mist: 1.1, tint: [1.12, .80, .50], wind: 1.2, dark: .3 }
+    rain: { n: 'Rain', cl: 1, fall: 1, amt: .7, wet: 1, mist: .09, dark: .2 }, storm: { n: 'Heavy rain', cl: 1, fall: 1, amt: 1, wet: 1, mist: .13, dark: .6, wind: 1 }, bolt: { n: 'Thunderstorm', cl: 1, fall: 1, amt: 1, wet: 1, mist: .15, dark: .85, tint: [.80, .85, .94], wind: 1.1, bolt: 1 },
+    snow: { n: 'Snowing', cl: 1, fall: 2, amt: 1, snow: 1, mist: .11, wind: .3 }, white: { n: 'Snow on the ground', cl: .1, snow: 1, pave: 0, veh: 0 }, ice: { n: 'Ice', cl: .5, ice: 1, snow: .32, pave: 0, veh: 0 },
+    smog: { n: 'Smog', cl: .55, mist: .36, tint: [1.02, .90, .70], wind: 0, dark: .15 }, sand: { n: 'Sandstorm', cl: .5, fall: 4, amt: 1, snow: .5, sand: 1, mist: 1.1, tint: [1.12, .80, .50], wind: 1.2, dark: .3 }
   };
-  let send, store, now = {}, got = null, tell = () => {}, towns = null, zones = null, timer, last = 0;
+  let turn = 0, send, store, now = {}, got = null, tell = () => {}, towns = null, zones = null, timer, last = 0;
   const lines = async f => (await (await fetch(f)).text()).split('\n').map(l => l.split('|'));
   const pick = () => store.get('house.wx', 'auto'), town = () => store.get('house.town', null);
   async function place() {   // the town that was chosen, or the middle of the time zone
@@ -17,8 +17,8 @@
   function read(j, at) {   // from a forecast to what the street looks like
     const L = j.properties.timeseries, k = Math.max(0, L.findIndex(x => Date.parse(x.time) > at) - 1), d = L[k].data, i = d.instant.details, h = d.next_1_hours || d.next_6_hours || { summary: {}, details: {} };
     const s = h.summary.symbol_code || '', mm = (h.details || {}).precipitation_amount || 0, T = i.air_temperature, w = { cl: Math.min(1, (i.cloud_area_fraction || 0) / 100) ** 1.2, wind: Math.min(1.2, (i.wind_speed || 0) / 9), t: T };
-    if (/snow/.test(s)) Object.assign(w, { fall: 2, amt: Math.min(1, .35 + mm * .4), mist: .2, cl: Math.max(w.cl, .9) });
-    else if (/rain|sleet/.test(s)) Object.assign(w, { fall: 1, amt: Math.min(1, .3 + mm * .22), mist: .12 + Math.min(.2, mm * .04), cl: Math.max(w.cl, .8), dark: Math.min(.6, mm * .1) + (/thunder/.test(s) ? .2 : 0), bolt: /thunder/.test(s) ? 1 : 0 });
+    if (/snow/.test(s)) Object.assign(w, { fall: 2, amt: Math.min(1, .45 + mm * .4), mist: .10, cl: Math.max(w.cl, .9) });
+    else if (/rain|sleet/.test(s)) Object.assign(w, { fall: 1, amt: Math.min(1, .4 + mm * .22), mist: .06 + Math.min(.14, mm * .025), cl: Math.max(w.cl, .8), dark: Math.min(.6, mm * .1) + (/thunder/.test(s) ? .2 : 0), bolt: /thunder/.test(s) ? 1 : 0 });
     if (/fog/.test(s)) Object.assign(w, { mist: 1.1, cl: 1, wet: .25 });
     // what has gathered on the ground since the last look
     const o = store.get('house.ground', null), hr = o ? Math.min(240, (at - o.at) / 36e5) : 0; let sn = o ? o.sn : T <= -5 ? .6 : 0, we = o ? o.we : 0;
@@ -48,11 +48,11 @@
     }
     return { ...read(j, at), at: p };
   }
-  function put(w) { now = w; send('weather', { cl: 0, fall: 0, amt: 0, wet: 0, snow: 0, ice: 0, mist: 0, dark: 0, wind: .25, pave: 1, veh: 1, tint: [1, 1, 1], sand: 0, bolt: 0, ...dress(w) }); if (window.Sound && Sound.rain) Sound.rain(w.fall === 1 ? w.amt : 0, w.wind || .2) }
+  function put(w) { now = { ...w, set: 1 }; send('weather', { cl: 0, fall: 0, amt: 0, wet: 0, snow: 0, ice: 0, mist: 0, dark: 0, wind: .25, pave: 1, veh: 1, tint: [1, 1, 1], sand: 0, bolt: 0, ...dress(w) }); if (window.Sound && Sound.rain) Sound.rain(w.fall === 1 ? w.amt : 0, w.wind || .2) }
   async function run(force) {
-    const k = pick(); clearTimeout(timer); last = Date.now();
+    const k = pick(), my = ++turn; clearTimeout(timer); last = Date.now();
     if (k !== 'auto') { got = null; put(FIX[k] || {}); return tell() }
-    try { got = await real(force); put(got || {}) } catch (e) { got = null; if (!now.n) put({}) } tell(); timer = setTimeout(run, now.fall === 2 || now.pave ? 12e5 : 36e5);
+    let g = null, bad = 0; try { g = await real(force) } catch (e) { bad = 1 } if (my !== turn) return; got = g; if (!bad) put(g || {}); else if (!now.set) put({}); tell();   // a report that comes in after the player has chosen something else is dropped timer = setTimeout(run, now.fall === 2 || now.pave ? 12e5 : 36e5);
   }
   window.Weather = {
     FIX, SEAS, season: () => store.get('house.season', 'auto'), setSeason(k) { store.set('house.season', k); put(now) }, start(s, st, cb) { send = s; store = st; tell = cb || tell; return run() }, now: () => now,

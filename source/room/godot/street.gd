@@ -587,8 +587,9 @@ func cmd(d):
 		if yd.h != "": yd.edit("")
 		walk = d.walk; M.pose.reset(); goal = null; near = ""
 		if walk: gt = _stand(); fy = gt.y - 1.62; tgt = gt; yaw = gy; gp = 0.0; pitch = 0.0
-		else: _home(); tgt = gt; dist = gd; yaw = gy; pitch = gp
+		else: _above(tgt)
 	if d.has("pick"): pick(d.pick)
+	if d.has("over"): _over(d.over)
 	if d.has("go"): _to(d.go)
 	if d.has("step"): _step(int(d.step))
 	if d.has("labels"): lastk = null
@@ -606,7 +607,7 @@ func cmd(d):
 				y = f; if _blocked(o, f): bad.append(["walk", o.x, o.z]); break
 				if cart and not cart.free_at(o, t, f): bad.append(["cart", o.x, o.z, f]); break
 		M.emit("trail", {"bad": bad, "n": L.size()})
-	if d.has("info"): M.emit("streetinfo", {"cars": cart.cars().map(func(c): var o = c.n.global_position; return [c.id, snappedf(o.x, 0.01), snappedf(o.y, 0.01), snappedf(o.z, 0.01), snappedf(c.n.global_rotation.y, 0.01)]) if cart else [], "things": things.size(), "yard": yd.it.size(), "sel": yd.sel, "edit": yd.h, "want": yd.want.size(), "dist": dist, "rows": yd.rows(yd.h) if yd.h != "" else [], "at": [tgt.x, tgt.y, tgt.z], "yaw": yaw, "walk": walk, "near": near, "cart": [cart.position.x, cart.position.z, cart.a, cart.on, cart.v, cart.near] if cart else null, "full": lotn.keys().filter(func(k): return (not lotn[k].far or lotn[k].hi.size())), "built": built.keys(), "door": nd, "fy": fy, "pick": picked, "fps": Engine.get_frames_per_second(), "draws": RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_DRAW_CALLS_IN_FRAME)})
+	if d.has("info"): M.emit("streetinfo", {"cars": cart.cars().map(func(c): var o = c.n.global_position; return [c.id, snappedf(o.x, 0.01), snappedf(o.y, 0.01), snappedf(o.z, 0.01), snappedf(c.n.global_rotation.y, 0.01)]) if cart else [], "things": things.size(), "yard": yd.it.size(), "sel": yd.sel, "edit": yd.h, "want": yd.want.size(), "dist": dist, "rows": yd.rows(yd.h) if yd.h != "" else [], "at": [tgt.x, tgt.y, tgt.z], "yaw": yaw, "pitch": pitch, "walk": walk, "near": near, "cart": [cart.position.x, cart.position.z, cart.a, cart.on, cart.v, cart.near] if cart else null, "full": lotn.keys().filter(func(k): return (not lotn[k].far or lotn[k].hi.size())), "built": built.keys(), "door": nd, "fy": fy, "pick": picked, "fps": Engine.get_frames_per_second(), "draws": RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_DRAW_CALLS_IN_FRAME)})
 func _edit(id):   # come close to one house and change what stands round it
 	for g in grp: g[1].set_shader_parameter("hi", 0.0)
 	yd.edit(id)
@@ -650,6 +651,16 @@ func pick(id):
 	if id.begins_with("lot") and not walk and LT.has(id.substr(3)): var l = LT[id.substr(3)]; gt = l.T * Vector3(l.s * 14.0, 1.5, 0); gd = 20.0 + l.hw; gp = 0.36; gy = l.a - 0.95 * l.s
 	if id == "" and not walk: _home()
 	M.emit("picked", {"h": id})
+func _over(id):   # straight to the view above one house, without flying there
+	for h in H:
+		if h.id != id: continue
+		walk = false; pick(id); M.emit("picked", {"h": ""})
+		if not (h.has("lot") and h.lot.has("dock")):
+			var bb = h.lot.bb if h.has("lot") else [-9, 9, -9, 9, 9]; gd = 52.0 if id == "show" else clampf(1.55 * maxf(float(bb[1]) - float(bb[0]), float(bb[3]) - float(bb[2])) + float(bb[4]), 34.0, 110.0); gp = 0.62; gy = h.a + 0.30
+		tgt = gt; dist = gd; yaw = gy; pitch = gp; lastk = null
+func _above(p: Vector3):   # up from a walk: over the spot where you stood
+	if Vector2(p.x - show_h.x, p.z - show_h.z).length() < 30.0: _over("show"); return
+	gt = Vector3(p.x, hill(p) + 1.5, p.z); gd = 36.0; gp = 0.55; gy = yaw; tgt = gt; dist = gd; pitch = gp; lastk = null
 func _home():   # everything there is so far in one view, from over the water toward the hills
 	var P = H.filter(func(h): return h.id != "show" or H.size() < 5).map(func(h): return Vector3(h.x, h.g, h.z))
 	if P.size() > 5:   # with only a few houses: just those and the showroom, from closer by

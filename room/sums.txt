@@ -7,8 +7,8 @@ drape.js ae9eff63e
 engine.js 1d30aa0a9
 engine.wasm 82821da3a
 feast.js 948101427
-finishes.json 409fb7bf9
-game-d3ba42bd.pck d3ba42bd0
+finishes.json f1c9ed8c8
+game-78bc4628.pck 78bc46288
 h_afram.bin 693aee12a
 h_barca.bin 5e538e0b5
 h_bauh.bin 291e15b58
@@ -465,7 +465,7 @@ h_yach.bin 95d423f4a
 houses.json da4078cf7
 kinds.js 415177b8d
 made.js 7f4384a03
-mats.json e163d727b
+mats.json ca22f7395
 peek.js 1376d2fe0
 plan.js 787c8cb4d
 sound.js d5be51b47
@@ -542,7 +542,7 @@ town.js e80f97350
 townmap.js a12673a64
 towns.txt 0450b9db3
 tutor.js e3230d231
-weather.js f28a99a8e
+weather.js fb2d96f14
 yards.json d864e5264
 zones.txt 269ce41b3
 items/a_adress.bin 01ff57433
@@ -11977,6 +11977,8 @@ mats/tgrid_d.jpg 4abfb792a
 mats/tgrid_n.jpg 9066c0de1
 mats/thatc_d.jpg 1448d1d40
 mats/thatc_n.jpg 6f2b37b18
+mats/thatch_d.jpg ffe1eb8d6
+mats/thatch_n.jpg db1d4fd3f
 mats/tiedy_d.jpg 7abe8ac93
 mats/tiedy_n.jpg f1f9a0504
 mats/tinp_d.jpg 8ceb5fbd6
@@ -12333,6 +12335,7 @@ fin/terrazd.jpg a0f9b2e0f
 fin/tfold.jpg a4ad6e73f
 fin/tgrid.jpg f43e938a1
 fin/thatc.jpg 847a564b6
+fin/thatch.jpg d76ddeb46
 fin/tiedy.jpg a762b1df9
 fin/tinp.jpg a937c6690
 fin/tinrf.jpg bf01baa04

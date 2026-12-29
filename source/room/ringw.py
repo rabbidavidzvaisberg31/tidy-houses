@@ -25,6 +25,41 @@ def stations(R,w,ops,out=0.,flat=.58,kind='round',step=6.):   # R: a row of room
             e0=ia if w==1 else ib;e1=jb if w==1 else ja
             R_=([[lo,*o[e0],*n]] if di else [])+[[lo+di,*o[e0],*n],[hi-dj,*o[e1],*n]]+([[hi,*o[e1],*n]] if dj else [])
         Q=np.array(R_);l=np.concatenate([[0],np.cumsum(np.hypot(np.diff(Q[:,1]),np.diff(Q[:,2])))]);m=np.zeros(len(Q));m[0],m[-1]=cot[e0],cot[e1];return np.c_[Q,l,m]
+    if isinstance(kind,(tuple,list)) and kind[0]=='pie':   # ('pie', cx, cz, r): a piece of a round floor, cut out by straight walls; a side whose line only touches the circle (r from the middle) is all bend
+        cx,cz,r=kind[1:];Rc=hypot(r,flat);C=np.array([cx,cz],float);ds=[cz-z0,cx-x0,z1-cz,x1-cx];nb=((1,3),(0,2),(1,3),(0,2))[w];bend_=lambda k:ds[k]>=r-.01;D3=lambda k:np.array(DIR[k],float)
+        def meet(k,sd,o):   # where the straight line of side k crosses the circle, on the side sd
+            dk=ds[k]+o;q=D3(k)*dk+D3(sd)*np.sqrt((Rc+o)**2-dk*dk);return C+q
+        ci=int(w in(1,3))   # which coordinate runs along this side
+        def tilt(k,p,o):   # how far a molding's corner lies from the turn, where straight side k meets the bend at p
+            a=-D3(k);b=-(p-C)/hypot(*(p-C));c_=float(a@b);return float(np.sqrt(max(0,(1-c_)/(1+c_))))
+        if not bend_(w):
+            v=C+D3(w)*(ds[w]+out);e0,e1=[],[]
+            for j,(k,E) in enumerate(zip(nb,(e0,e1))):
+                line=C[ci]+(-1,1)[j]*(ds[k]+out)
+                p=v.copy();p[ci]=line;corner=hypot(*(p-C))<Rc+out-1e-4
+                if corner:E+=[p,1.]
+                else:p=meet(w,k,out);E+=[p,tilt(w,p,out)]
+            n=-D3(w);Q=[[lo,*e0[0],*n]];a_=float(meet(w,nb[0],0.)[ci]);b_=float(meet(w,nb[1],0.)[ci])
+            if a_>lo+1e-4:Q.append([a_,*e0[0],*n])
+            if b_<hi-1e-4:Q.append([b_,*e1[0],*n])
+            Q.append([hi,*e1[0],*n]);m0,m1=e0[1],e1[1]
+        else:
+            Q=[];tt=lambda p:float(atan2((p-C)@e,(p-C)@d))   # the angle from the middle of this side
+            def ends(o):
+                q=[]
+                for j,k in enumerate(nb):q.append((-1,1)[j]*pi/4 if bend_(k) else tt(meet(k,w,o)))
+                return q
+            t0,t1=ends(0.);u0,u1=ends(out);m0,m1=[0. if bend_(k) else tilt(k,meet(k,w,out),out) for k in nb];pos=lambda t,q:C+(d*cos(t)+e*sin(t))*q
+            def arc(a,b,c0,c1,ra,rb):
+                n=max(1,int(np.ceil((b-a)*180/pi/step)))
+                for i in range(n+1):f=i/n;t=a+(b-a)*f;add(c0+(c1-c0)*f,pos(t,ra+(rb-ra)*f),-(d*cos(t)+e*sin(t)))
+            T=u0;c_=lo;r_=Rc+out
+            for a,b,cas in sorted(ops):
+                c=(a+b)/2;h=(b-a)/2+cas;t=t0+(c-lo)/(hi-lo)*(t1-t0);D=np.sqrt(Rc*Rc-h*h);g=asin(h/Rc)
+                assert t-g>=t0-1e-6 and t+g<=t1+1e-6 and c-h>=c_-1e-6 and c+h<=hi+1e-6,('no room for the opening',R[0],w,(a,b),round(t-g-t0,3),round(t1-t-g,3))
+                n=d*cos(t)+e*sin(t);tg=-d*sin(t)+e*cos(t);p=C+n*(D+out);A,B=p-tg*h,p+tg*h;ro=hypot(D+out,h);go=atan2(h,D+out);arc(T,t-go,c_,c-h,r_,ro);add(c-h,A,-n);add(c+h,B,-n);T=t+go;c_=c+h;r_=ro
+            arc(T,u1,c_,hi,r_,Rc+out)
+        Q=np.array(Q);l=np.concatenate([[0],np.cumsum(np.hypot(np.diff(Q[:,1]),np.diff(Q[:,2])))]);m=np.zeros(len(Q));m[0],m[-1]=m0,m1;return np.c_[Q,l,m]
     if isinstance(kind,(tuple,list)):   # ('bay', d): a bay window; its front (side 2) is shorter by d at either end, so its cheeks slant
         c_=kind[1];V=[np.array(v,float) for v in((x0,z0),(x1,z0),(x1-c_,z1),(x0+c_,z1))];nn=[]
         for i in range(4):t=V[(i+1)%4]-V[i];t/=hypot(*t);nn.append(np.array([t[1],-t[0]]))   # away from the room
@@ -52,6 +87,8 @@ def stations(R,w,ops,out=0.,flat=.58,kind='round',step=6.):   # R: a row of room
             go=atan2(h,D+out);arc(T,t-go,c_,c-h,r_,ro);add(c-h,A,-n);add(c+h,B,-n);T=t+go;c_=c+h;r_=ro
         arc(T,pi/4,c_,hi,r_,Rc+out)
     Q=np.array(Q);l=np.concatenate([[0],np.cumsum(np.hypot(np.diff(Q[:,1]),np.diff(Q[:,2])))]);return np.c_[Q,l]
+def pie_c(R,w,kind,flat,deg):   # the straight place of the spot that lies at an angle (from +x towards +z) on a bent side of such a room
+    d,e=np.array(DIR[w],float),np.array(ALO[w],float);Q=stations(R,w,[],0.,flat,kind);C=np.array(kind[1:3],float);tt=lambda p:atan2((p-C)@e,(p-C)@d);a,b=tt(Q[0,1:3]),tt(Q[-1,1:3]);v=np.array([cos(deg*pi/180),sin(deg*pi/180)]);t=atan2(v@e,v@d);return float(Q[0,0]+(t-a)/(b-a)*(Q[-1,0]-Q[0,0]))
 class Side:
     def __init__(s,Q):s.Q=np.asarray(Q,float);s.L=s.Q[-1,5];s.mit=(s.Q[0,6],s.Q[-1,6]) if s.Q.shape[1]>6 else None
     def _i(s,col,v):   # which stretch, and how far along it
