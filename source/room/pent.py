@@ -43,7 +43,7 @@ PLAN=dict(H=HL,tx=.11,u0=.73,hdri='je_gray_park',style='pent',rail='black',midra
 import base as Bs
 KI=len(ROOMS)
 Bs.cellar(PLAN,[('cst','Cellar stair hall',-.66,xi,-zi,-4.12,TIL,1.2,'plain'),('chall','Cellar hall',-3.15,3.15,-4.0,-.20,TIL,.1,'plain'),('mech','Boiler and machine room',-xi,-3.27,-zi,-.20,Bs.CO,.6,'raw'),('laun','Laundry room',3.27,xi,-4.0,-.20,TIL,-.6,'plain'),('gym','Gym',-xi,-.20,-.08,zi,OAK,.4,'fin'),('stor','Storage lockers',-.08,xi,-.08,zi,Bs.CO,-.4,'plain'),('l9','Elevator',LX-.97,LX+.97,LZ-.97,LZ+.97,OAK,0,'plain')],
- [(0,1,.55,1.45,2.05),(1,2,-2.55,-1.60,2.05),(1,3,-2.55,-1.60,2.05),(1,4,-2.60,-1.65,2.05),(1,5,.80,1.75,2.05),(1,6,LX-.46,LX+.46,2.05)],dict(b=r_('back'),x0=1.60,x1=5.10,z0=-zi,z1=-zi+1.05,ax=0,s=-1,n=14,well=[1.60+.30,5.10,-zi,-zi+1.05]),y=-2.80,h=2.45)
+ [(0,1,.55,1.45,2.05),(1,2,-2.55,-1.60,2.05),(1,3,-2.55,-1.60,2.05),(1,4,-2.60,-1.65,2.05),(1,5,.80,1.75,2.05),(1,6,LX-.46,LX+.46,2.05)],dict(b=r_('back'),x0=1.60,x1=5.10,z0=-zi,z1=-zi+1.05,ax=0,s=-1,n=14,well=[1.60+.30,5.10,-zi,-zi+1.05],main=1),y=-2.80,h=2.45)
 PLAN['lift']=dict(cx=LX,cz=LZ,r=LR,a=pi/2,solid=1,rooms=[r_('sol'),r_('landu'),r_('hall'),r_('lobby'),KI+1],cells=[r_('l3'),r_('l2'),r_('l1'),r_('l0'),KI+6],names=['Roof garden','Upstairs bedrooms','Penthouse','Lobby','Cellar'],tags=['R','P2','P','L','C'])
 BAY=dict(f=(-4.90,-1.65,1.65,4.90),s=(-6.20,-3.10,0.,3.10,6.20))   # the middles of the windows of the tower, front and sides
 def blind():   # the neighbours' windows: side, from, to, bottom, top, face
