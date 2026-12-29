@@ -261,4 +261,5 @@ add12(_n,'Dishes',[('da_sam','Samovar with a teapot on top','tea brass urn hot w
 add12(_n,'Food',[('da_msh','Basket of mushrooms','forest woods fern harvest '+_k,damsh),('da_csk','Cask of cucumbers in brine','pickles barrel cellar dill '+_k,dacsk)])
 add12(_n,'Lamps',[('da_lam','Wide cloth lampshade with a fringe','ceiling pendant light table '+_k,dalam,['#f0a860','#e8c890','#c95f4f','#8fb08a'])],'c')
 add12(_n,'Little things',[('da_whk','Birch whisks on a peg board','bathhouse sauna steam felt hat scoop '+_k,dawhk),('da_dry','Apple rings and mushrooms drying','kitchen strings harvest '+_k,dadry)],'w')
+LAMP.update(da_lam=(2,2.0))
 KIT2+=KIT12[K105:]

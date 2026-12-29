@@ -2,7 +2,7 @@ LICENSES.txt 48d57bd9c
 PRIVACY.txt adbf9be45
 build.js ece4fc404
 cab.js cad51bbcf
-catalog.json ec4f5e17f
+catalog.json fc4968163
 drape.js ae9eff63e
 engine.js 1d30aa0a9
 engine.wasm 82821da3a
