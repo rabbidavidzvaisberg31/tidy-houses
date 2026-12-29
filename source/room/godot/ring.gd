@@ -1,6 +1,6 @@
 extends RefCounted
 # A round or many-sided room: its four sides as chains of short straight pieces. Each station: [place along the straight side, x, z, normal x, normal z, length along the wall]
-var S = []; var P = PackedVector2Array(); var hole = null; var hn = 0; var post = null; var mid = Vector2()   # P: the whole outline; hole: (x, z, radius) of what stands in the middle; post: the same for an elevator, which hides nothing
+var S = []; var P = PackedVector2Array(); var hole = null; var hn = 0; var post = null; var mid = Vector2(); var ri = 0.0   # ri: a circle round the middle that lies wholly inside; P: the whole outline; hole: (x, z, radius) of what stands in the middle; post: the same for an elevator, which hides nothing
 func setup(q):
 	S = q.sides; if q.has("hole"): hole = Vector3(q.hole[0], q.hole[1], q.hole[2]); hn = int(q.hole[3]) if q.hole.size() > 3 else 0   # hn 8: an eight-sided one
 	for w in [[0, false], [3, false], [2, true], [1, true]]:
@@ -8,6 +8,7 @@ func setup(q):
 		for e in l:
 			var v = Vector2(e[1], e[2]); if P.is_empty() or (P[-1].distance_to(v) > 0.001 and P[0].distance_to(v) > 0.001): P.append(v)
 	for v in P: mid += v / P.size()
+	ri = 1e9; for i in P.size(): ri = minf(ri, _in(i).dot(mid - P[i]))
 func _in(i: int) -> Vector2:   # which way is in, from one piece of the outline
 	var e = (P[(i + 1) % P.size()] - P[i]).normalized(); var m = Vector2(-e.y, e.x); return -m if m.dot(mid - P[i]) < 0.0 else m
 func depth(v: Vector2) -> float:   # how far inside the walls a spot is (less than nothing: outside)
@@ -16,6 +17,9 @@ func depth(v: Vector2) -> float:   # how far inside the walls a spot is (less th
 	if hole != null: d = minf(d, off(v))
 	if post != null: d = minf(d, v.distance_to(Vector2(post.x, post.y)) - post.z)
 	return d
+func gone(v: Vector2) -> float:   # how far a spot lies beyond the round wall, more than a hand's breadth: 0 when inside
+	if v.distance_to(mid) < ri: return 0.0
+	var d = -depth(v); return d if d > 0.12 else 0.0
 func off(v: Vector2) -> float:   # how far a spot is from what stands in the middle
 	var r = v - Vector2(hole.x, hole.y); if hn != 8: return r.length() - hole.z
 	var d = -1e9

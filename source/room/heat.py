@@ -42,15 +42,20 @@ def run(h,write):
                 e=C[i];ew,eh,ed=e['s'];wall=e['k']=='w';flat=eh<.05;off=.10 if flat else .03 if i[:4]!='base' else .004
                 cy=hi[1]-lo[1]-.36 if i=='minis' else 1.2 if i=='towlw' else .42 if wall else 0;y0,y1=(cy-eh/2,cy+eh/2) if wall else (0,eh)
                 for wl in range(4):
-                    ax=0 if wl in(0,2) else 2;L0,L1=lo[ax]+.12+ew/2,hi[ax]-.12-ew/2
+                    ax=0 if wl in(0,2) else 2;L0,L1=lo[ax]+.12+ew/2,hi[ax]-.12-ew/2;sd=np.array(r['sides'][wl],float) if r.get('sides') else None   # a round room: along the bent wall
+                    if sd is not None:L0,L1=sd[0,5]+.25+ew/2,sd[-1,5]-.25-ew/2;on_=lambda l,j:float(np.interp(l,sd[:,5],sd[:,j]))
                     if L1<L0:continue
                     wins=[q for q in H['win'] if q[0]==k and q[1]==wl]
                     for c in np.arange(L0,L1+1e-6,.05):
+                        if sd is not None:l_=c;c=on_(l_,0)
                         if any(q[2]-.04<c+ew/2 and q[3]+.04>c-ew/2 and q[4]<y1+.03 and q[5]>y0-.03 for q in wins) and not flat:continue
-                        dep=off+ed/2 if not wall else ed/2;o=2-ax;P=[0,0,0];P[ax]=c;P[o]=lo[o]+dep if wl<2 else hi[o]-dep
+                        dep=off+ed/2 if not wall else ed/2;o=2-ax;P=[0,0,0];P[ax]=c;P[o]=lo[o]+dep if wl<2 else hi[o]-dep;yaw=YAW[wl]
+                        if sd is not None:
+                            n_=np.array([on_(l_,3),on_(l_,4)]);n_/=np.hypot(*n_);p_=np.array([on_(l_,1),on_(l_,2)]);dep+=max(0.,*[float((np.array([on_(l_+e*ew/2,1),on_(l_+e*ew/2,2)])-p_)@n_) for e in(-1,1)]);P[0],P[2]=p_+n_*dep;yaw=math.atan2(*n_)
                         a0,a1=(c-ew/2,c+ew/2);b0,b1=P[o]-ed/2,P[o]+ed/2;q=(a0,b0,a1,b1) if ax==0 else (b0,a0,b1,a1)
+                        if sd is not None:hx,hz=[abs(math.cos(yaw))*g/2+abs(math.sin(yaw))*k_/2 for g,k_ in((ew,ed),(ed,ew))];q=(P[0]-hx,P[2]-hz,P[0]+hx,P[2]+hz)
                         if any(z[0]<q[2] and z[2]>q[0] and z[1]<q[3] and z[3]>q[1] for z in zone) and y0<2.1:continue
-                        yaw=YAW[wl];cs,sn=math.cos(yaw),math.sin(yaw);A=(np.array([P[0],P[2]]),np.array([cs,-sn]),np.array([sn,cs]),ew/2+.03,ed/2+(.03 if not flat else .02),lo[1]+y0,lo[1]+max(y1,.03))
+                        cs,sn=math.cos(yaw),math.sin(yaw);A=(np.array([P[0],P[2]]),np.array([cs,-sn]),np.array([sn,cs]),ew/2+.03,ed/2+(.03 if not flat else .02),lo[1]+y0,lo[1]+max(y1,.03))
                         if any(C[a[1]]['g']!='Doors' and (b is None and np.hypot(a[3][0]-P[0],a[3][2]-P[2])<ew/2+.1 or b is not None and min(A[6],b[6]+(.02 if C[a[1]]['g']=='Rugs' and flat else -.012))-max(A[5],b[5]-.0)>0 and pen(A,b)>0) for a,b in inr):continue
                         # a fan heater or radiator wants air in front
                         front=(A[0]+A[2]*(ed/2+.14),A[1],A[2],ew/2*.6,.10,A[5]+.02,A[6]);blocked=not flat and any(C[a[1]]['g']!='Doors' and b is not None and min(front[6],b[6])-max(front[5],b[5])>.05 and pen(front,b)>0 for a,b in inr)

@@ -2,13 +2,13 @@ LICENSES.txt 48d57bd9c
 PRIVACY.txt adbf9be45
 build.js 44458ff97
 cab.js cad51bbcf
-catalog.json 208a4273a
+catalog.json 9cb133069
 drape.js ae9eff63e
 engine.js 1d30aa0a9
 engine.wasm 82821da3a
 feast.js 948101427
 finishes.json f1c9ed8c8
-game-b21bb2e2.pck b21bb2e26
+game-07e5634c.pck 07e5634c7
 h_afram.bin 693aee12a
 h_barca.bin 5e538e0b5
 h_bauh.bin 291e15b58
@@ -126,8 +126,8 @@ h_far_lhouse_L.bin 9aa3e58c7
 h_far_lhouse_R.bin 29cd481b4
 h_far_lodge_L.bin 28272a4ed
 h_far_lodge_R.bin 75909cc6f
-h_far_mill_L.bin e68bfadf5
-h_far_mill_R.bin c02ad274d
+h_far_mill_L.bin a08af0967
+h_far_mill_R.bin 48e8ed470
 h_far_mobil_L.bin 17fa1444a
 h_far_mobil_R.bin b9d46b4c9
 h_far_montr_L.bin c0a213d4b
@@ -329,8 +329,8 @@ h_lot_lhouse_L.bin 881a0ecef
 h_lot_lhouse_R.bin e821aa15f
 h_lot_lodge_L.bin 17db09e74
 h_lot_lodge_R.bin 5cd945d63
-h_lot_mill_L.bin 601911b3a
-h_lot_mill_R.bin a978c91d8
+h_lot_mill_L.bin a5a17be2b
+h_lot_mill_R.bin 30abde419
 h_lot_mobil_L.bin f970424c6
 h_lot_mobil_R.bin 8bddce551
 h_lot_montr_L.bin 572d17bc8
@@ -429,7 +429,7 @@ h_lot_wald_Ls.bin 5c2e30ac7
 h_lot_wald_R.bin d4e17f22e
 h_lot_wald_Rs.bin 04a57f66d
 h_lot_yach_D.bin 31fe3e951
-h_mill.bin 3ded43bd0
+h_mill.bin 28a7ae96b
 h_mobil.bin b39b1901b
 h_montr.bin f08a22e95
 h_neco.bin 19b78261d
@@ -457,7 +457,7 @@ h_swah.bin 09656af06
 h_tail.bin 15143b858
 h_tent.bin ae3fc1949
 h_tiny.bin 1f7a2b77e
-h_town.bin bac90dd34
+h_town.bin a48df1e45
 h_treeh.bin 3d393e6ce
 h_tudor.bin 6aa3ae479
 h_van.bin 5bd47fefc
@@ -467,7 +467,7 @@ h_vien.bin 83c44d286
 h_villa.bin 95d1d701c
 h_wald.bin 570e70d45
 h_yach.bin 95d423f4a
-houses.json da4078cf7
+houses.json 676890a30
 kinds.js 415177b8d
 made.js 7f4384a03
 mats.json ca22f7395
@@ -509,7 +509,7 @@ start_jer.json 0600e955d
 start_kyoto.json 8376eb5d1
 start_lhouse.json fa0b9949e
 start_lodge.json 8d7fc783f
-start_mill.json 0bef569a9
+start_mill.json 195cf635a
 start_mobil.json c0fe5b4b2
 start_montr.json 8c137e45e
 start_neco.json e68f6970f
@@ -4006,6 +4006,7 @@ items/mod_kyoto.bin 10f24e414
 items/mod_lhouse.bin 80b282cfd
 items/mod_lodge.bin 72bf14fc9
 items/mod_longh.bin d9508a302
+items/mod_mill.bin d21e8e7c8
 items/mod_mobil.bin caf5ee8b3
 items/mod_montr.bin 0e686b229
 items/mod_neco.bin c01e1a7d8
@@ -9332,6 +9333,7 @@ thumbs/mod_kyoto.jpg 70615dadb
 thumbs/mod_lhouse.jpg 9874482fd
 thumbs/mod_lodge.jpg 177471153
 thumbs/mod_longh.jpg b5bc47bff
+thumbs/mod_mill.jpg a2af73447
 thumbs/mod_mobil.jpg 335ffe6ed
 thumbs/mod_montr.jpg 5aa1c063e
 thumbs/mod_neco.jpg fafbe6c72
@@ -11873,7 +11875,7 @@ mats/pic_rugwr_d.jpg 53179ecc6
 mats/pic_rugwv_d.jpg f4da5e302
 mats/pic_sand_d.jpg 3bccc8428
 mats/pic_sea_d.jpg 10a9ef8be
-mats/pic_shop_d.jpg c39a37acd
+mats/pic_shop_d.jpg 4b1e6dbb2
 mats/pic_sign_d.jpg b31f072f8
 mats/pic_solar_d.jpg ee73d031a
 mats/pic_tree_d.jpg c2c766982
@@ -12461,6 +12463,7 @@ shop/jer.jpg 8303475cb
 shop/kyoto.jpg c442c3dd5
 shop/lhouse.jpg 9bfae94b1
 shop/lodge.jpg 800e52f3f
+shop/mill.jpg 06d9de4e5
 shop/mobil.jpg a5dc5ecb4
 shop/montr.jpg 88e4d8d98
 shop/neco.jpg d72cbe0e0

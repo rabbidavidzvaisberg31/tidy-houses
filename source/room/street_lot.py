@@ -2233,7 +2233,7 @@ def wmillyard():
         if IN_(q,.1):B('brickt',.11,.12,.68,(q[0],.06,q[1]),ry=float(np.arctan2(-d_[1],d_[0])))
     # the tulips: long beds behind the mill, one color to a stripe, and two beds beside the front path
     col=('flowA','flowY','flowW','flowP','flowB')
-    def bed_(x0,x1,z0,z1,ks,dx=.30):
+    def bed_(x0,x1,z0,z1,ks,dx=.24):
         g=Polygon([w2(x0,z0),w2(x1,z0),w2(x1,z1),w2(x0,z1)]).intersection(LAND.buffer(-.3))
         if g.is_empty:return
         flat('bed',g,.04);n=len(ks);w_=(z1-z0)/n
@@ -2244,10 +2244,10 @@ def wmillyard():
                     x=x0+(x1-x0)*(i+.5+.3*(r_-.5))/m_;q=w2(x,z)
                     if not IN_(q,.35):continue
                     h=.34+rnd.uniform(-.03,.05);cyl('mgrass',[(q[0],.03,q[1],.007),(q[0],h,q[1],.005)],3,local=False,h='')
-                    leaves(k,(q[0],h+.04,q[1]),(.035,.045,.035),4,.062,h='')
-                    if i%2==0:leaves('leafA',(q[0],.13,q[1]),(.07,.10,.07),4,.10,h='')
+                    leaves(k,(q[0],h+.05,q[1]),(.05,.05,.05),5,.105,h='')
+                    leaves('leafA',(q[0],.13,q[1]),(.08,.10,.08),3,.15,h='')
     for z in (zb+2.6,zb+5.0,zb+7.4):
-        if z+1.5<-8.4:bed_(-7.6,6.6,z,z+1.5,[col[int(zb*0+round((z-zb)/2.4))%5],col[(int(round((z-zb)/2.4))+2)%5],col[(int(round((z-zb)/2.4))+3)%5]],.34)
+        if z+1.5<-8.4:bed_(-7.6,6.6,z,z+1.5,[col[int(zb*0+round((z-zb)/2.4))%5],col[(int(round((z-zb)/2.4))+2)%5],col[(int(round((z-zb)/2.4))+3)%5]],.25)
     bed_(1.15,3.7,8.0,9.1,('flowA','flowY'));bed_(-3.7,-1.15,8.0,9.1,('flowA','flowY'))
     # pollard willows: a thick short trunk, a knob, a head of thin upright branches
     for x_,z_,s_ in((XL+2.6,-8.5,1.),(XL+2.6,-3.0,1.05),(XL+2.6,2.5,.95),(XL+2.6,8.0,1.0),(XR-2.4,-9.5,1.),(XR-2.4,-15.0,.95)):

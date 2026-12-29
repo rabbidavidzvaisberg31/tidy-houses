@@ -13,9 +13,10 @@ CX_,CZ_=2.9,3.75   # half the room under the cap
 HUB=(0.,14.75,5.42);LS=6.15   # where the sails turn, and how long each one is
 R=lambda i,n,x0,x1,z0,z1,fc,yaw,y=G,h=H0:(i,n,x0,x1,z0,z1,fc,yaw,y,h)
 pie=lambda r:dict(kind=('pie',0.,0.,r),flat=FL)
-fr=lambda r:(-r,r,.06,r);ha=lambda r:(-HX,HX,-r,-.06);lb=lambda r:(-r,-HX-.12,-r,-.06);rb=lambda r:(HX+.12,r,-r,-.06)
+hy=lambda r:hypot(r,FL)   # the true radius: sides without a door reach all the way out, so that the corners close
+fr=lambda r:(-hy(r),hy(r),.06,r);ha=lambda r:(-HX,HX,-r,-.06);lb=lambda r:(-hy(r),-HX-.12,-hy(r),-.06);rb=lambda r:(HX+.12,hy(r),-hy(r),-.06)
 rooms=[R('living','Living room and kitchen',*fr(R0),OAK,.4),R('hall','Stair hall',*ha(R0),TIL,pi),R('wc','Washroom',*lb(R0),TIL,2.4),R('pantry','Pantry and coat closet',*rb(R0),TIL,-2.4),
- R('two','Tulip bedroom',-R1,-.06,.06,R1,OAK,.7,U,H1),R('three','Sky bedroom',.06,R1,.06,R1,OAK,-.7,U,H1),R('landu','Stair hall, Level 2',*ha(R1),OAK,pi,U,H1),R('bathu','Bathroom',*lb(R1),TIL,2.4,U,H1),R('clos','Linen and clothes closet',*rb(R1),OAK,-2.4,U,H1),
+ R('two','Tulip bedroom',-hy(R1),-.06,.06,hy(R1),OAK,.7,U,H1),R('three','Sky bedroom',.06,hy(R1),.06,hy(R1),OAK,-.7,U,H1),R('landu','Stair hall, Level 2',*ha(R1),OAK,pi,U,H1),R('bathu','Bathroom',*lb(R1),TIL,2.4,U,H1),R('clos','Linen and clothes closet',*rb(R1),OAK,-2.4,U,H1),
  R('main','Main bedroom',*fr(R2),OAK,.2,T,H2),R('landv','Stair hall, Level 3',*ha(R2),OAK,pi,T,H2),R('mbath','Main bathroom',*lb(R2),TIL,2.4,T,H2),R('dress','Dressing room',*rb(R2),OAK,-2.4,T,H2),
  R('lib','Round library',-R3,R3,-R3,R3,OAK,.4,L_,H3),R('cap','Room under the cap',-CX_,CX_,-CZ_,CZ_,PIN,.4,C,H4),R('spare','',0,.1,0,.1,OAK,0),
  R('porch','Front step',-.93,.93,R0+.14,6.85,STO,.05,G,2.5),R('bporch','Back step',-.93,.93,-6.65,-R0-.14,STO,pi,G,2.5),R('stage','Deck all the way round',-VS,VS,-VS,VS,PIN,.05,T,2.5)]
@@ -113,7 +114,7 @@ def outside(g,wins,doors,glass):
         for i in range(k):s=-hh-.10+(2*hh+.20)*(i+.5)/k;c=f(s,y1+.10,.012);B((2*hh+.20)/k+.004,.20,.05,tuple(c),'ext',ry=pi/2-th)
         c=f(0,y1+.28,.0)
         if not door:
-            for s0,s1 in((-hh-.10,0),(0,hh+.10)):a_,b_=f(s0,y0-.03,.03),f(s1,y0-.03,.03);strut(gm('stonec'),'stonec',a_,b_,n,.07,.14)
+            for s0,s1 in((-hh-.10,.012),(-.012,hh+.10)):a_,b_=f(s0,y0-.03,.03),f(s1,y0-.03,.03);strut(gm('stonec'),'stonec',a_,b_,n,.07,.14)
             quad('stonec',[g_(-hh,y0),f(-hh,y0,.03),f(0,y0,.03),f(hh,y0,.03),g_(hh,y0)],(0,1,0))
         else:
             if (r,w) in REC:   # panels beside and over the door, at the back of the niche

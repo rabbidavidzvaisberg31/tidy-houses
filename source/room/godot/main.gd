@@ -696,7 +696,9 @@ func _near(p: Vector3) -> int:   # the room a spot belongs to
 	var b = 0; var d = 1e9
 	for i in RM.size():
 		var q = Vector3(maxf(maxf(RM[i].lo.x - p.x, p.x - RM[i].hi.x), 0.0), maxf(maxf(RM[i].lo.y - 0.1 - p.y, p.y - RM[i].hi.y - 0.1), 0.0) if tall else 0.0, maxf(maxf(RM[i].lo.z - p.z, p.z - RM[i].hi.z), 0.0)).length()
-		if RM[i].rd != null and RM[i].rd.hole != null: q = maxf(q, -RM[i].rd.off(Vector2(p.x, p.z)))
+		if RM[i].rd != null:
+			if RM[i].rd.hole != null: q = maxf(q, -RM[i].rd.off(Vector2(p.x, p.z)))
+			elif q < 0.001 and RM[i].rd.gone(Vector2(p.x, p.z)) > 0.0: q = 0.0005   # the corner of the square beside a round room belongs to another room that has it, if there is one
 		if q < d - 0.0001: d = q; b = i
 	return b
 func _hole(i, w, p) -> bool:   # doorways and skylights
