@@ -2,7 +2,7 @@ LICENSES.txt 48d57bd9c
 PRIVACY.txt adbf9be45
 build.js ece4fc404
 cab.js cad51bbcf
-catalog.json fc4968163
+catalog.json df653a1fb
 drape.js ae9eff63e
 engine.js 1d30aa0a9
 engine.wasm 82821da3a
@@ -476,7 +476,7 @@ h_swah.bin 39cd7dd24
 h_tail.bin 15143b858
 h_tent.bin ae3fc1949
 h_tiny.bin 5bce2b706
-h_town.bin 1ddfb81f8
+h_town.bin c0a875fea
 h_treeh.bin 0154c17c5
 h_tudor.bin 2bf7d913c
 h_van.bin 5bd47fefc
@@ -486,7 +486,7 @@ h_vien.bin cf4119f65
 h_villa.bin 455181433
 h_wald.bin c41b93f23
 h_yach.bin 95d423f4a
-houses.json f0bb4cadb
+houses.json 139629154
 kinds.js 415177b8d
 made.js 7f4384a03
 mats.json 6d620be72
@@ -566,7 +566,7 @@ start_vien.json 88200f4c0
 start_villa.json d0f887711
 start_wald.json b6e961a94
 start_yach.json 4e81d14ae
-stories.json 20e0a2dfa
+stories.json 70052ae03
 town.js e80f97350
 townmap.js a12673a64
 towns.txt 0450b9db3
@@ -4046,6 +4046,7 @@ items/mod_club.bin 3fb62dffe
 items/mod_cotta.bin b1955c7d5
 items/mod_craft.bin ebfe17ea8
 items/mod_cresc.bin 304d70139
+items/mod_dacha.bin 96f86e2cc
 items/mod_deco.bin a30c5862d
 items/mod_dome.bin f04f14627
 items/mod_dutch.bin 0ed19e3cf
@@ -9415,6 +9416,7 @@ thumbs/mod_club.jpg 34bb3bba4
 thumbs/mod_cotta.jpg 805698faf
 thumbs/mod_craft.jpg c1417ef16
 thumbs/mod_cresc.jpg 9e8996209
+thumbs/mod_dacha.jpg deafa7b7a
 thumbs/mod_deco.jpg fd7fd7867
 thumbs/mod_dome.jpg cd217e5b6
 thumbs/mod_dutch.jpg 7643b47e4

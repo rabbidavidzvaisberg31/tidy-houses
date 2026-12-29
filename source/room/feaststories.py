@@ -1,6 +1,6 @@
 """About texts of the holiday things: whose it is, what it is for, how it is used. Read by stories.py"""
 _M='In Jewish homes the menorah is lit on the eight nights of Hanukkah: one light on the first night, two on the second, and so on. The ninth candle, set apart, lights the others. '
-_N='In early spring, in some twenty countries from Iran to Central Asia, people welcome Nowruz, a new year about 3,000 years old. '
+_N='In early spring, people from Iran to Central Asia and beyond welcome Nowruz, a new year about 3,000 years old. '
 FS=dict(
 hj_can='In Jewish homes candles are lit on Friday just before sunset, and Shabbat, the day of rest, begins. There are usually two: one for “remember” the day and one for “keep” it. They burn down on their own and are not blown out.',
 hj_cas='Jewish families light these on Friday just before sunset to welcome Shabbat. Candlesticks like these are often handed down from a grandparent.',
@@ -25,7 +25,7 @@ hj_chn='Children make paper chains for the sukkah every fall. By the end of the 
 hj_flg='On Simchat Torah, Jews finish reading the Torah for the year and begin again right away, with singing and dancing. Children wave flags, and in an old custom there is an apple on top.',
 hj_ha1=_M+'Many families stand it by a window for everyone to see.',
 hj_ha7=_M+'Candles go in from right to left and are lit from left to right, so the newest comes first.',
-hj_ha2=_M+'It can be any shape, as long as the eight stand in one even line.',
+hj_ha2=_M+'It comes in many shapes. By custom the eight lights stand in one even row, so that each is easy to count.',
 hj_ha3=_M+'This one is cut from the pale limestone that Jerusalem is built of.',
 hj_ha4=_M+'Many families keep the one a child made in school and light it long after the child has grown up.',
 hj_ha5=_M+'Oil is the older way. It recalls the story of a little oil in the Temple in Jerusalem that lasted eight days.',
@@ -56,7 +56,7 @@ hc_gin='Gingerbread houses became popular in Germany in the early 1800s, around 
 hc_nut='Wooden figures like this were carved in the mountains of eastern Germany, where mining families made toys to earn a living.',
 hc_poi='The red parts are leaves, not petals. The flowers are the tiny yellow beads in the middle. The plant comes from Mexico.',
 hc_crk='Two people pull, it goes bang, and out come a paper crown and a bad joke. A London candy maker came up with the idea in the 1840s.',
-hc_adv='One more candle is lit on each of the four Sundays before Christmas. The pink one is for the third Sunday, a day of joy. The first such wreath was made in Hamburg in 1839, on a wagon wheel.',
+hc_adv='One more candle is lit on each of the four Sundays before Christmas. The pink one is for the third Sunday, a day of joy. An early one was made in Hamburg in 1839, on a wagon wheel, with a candle for every day until Christmas.',
 hc_cal='A little drawer for every day from December 1 to Christmas Eve, with something small in each.',
 hc_sta='Paper stars like this began in a German school in the 1800s, as a lesson in geometry.',
 hc_arc='A candle arch from the mining towns of eastern Germany. In winter the miners went down before sunrise and came up after dark, so light meant a great deal to them.',
@@ -102,8 +102,8 @@ ha_son='Songpyeon, for the Korean harvest festival, Chuseok. They are filled wit
 ha_zon='Sticky rice wrapped in leaves, for the Dragon Boat Festival in early summer, when long boats race to the beat of a drum.',
 ha_koi='In Japan families fly cloth carp on May 5, Children’s Day. A carp swims up strong rivers, and that is the wish for the children.',
 ha_tan='On July 7 people in Japan write wishes on strips of paper and tie them to bamboo. In the story, two stars in love may meet on this one night of the year.',
-hn_haf=_N+'Families set a table with seven things whose Persian names begin with the letter S, such as sprouts, garlic, an apple and vinegar. A mirror and candles stand beside them.',
-hn_sab=_N+'The sprouts are grown at home for the table. On the thirteenth day they are taken outdoors and put into running water.',
+hn_haf=_N+'In Iran, families set a table with seven things whose Persian names begin with the letter S, such as sprouts, garlic, an apple and vinegar. A mirror and candles stand beside them.',
+hn_sab=_N+'In Iran the sprouts are grown at home for the table, and on the thirteenth day they are taken outdoors and put into running water.',
 hn_hya=_N+'Hyacinths bloom at just that time, and their scent belongs to the holiday.',
 hk_kin='Kwanzaa is a celebration of African American family, community and culture, begun in 1966. One candle is lit each evening for seven days, the black one in the middle first. Each stands for an idea, beginning with unity.',
 hk_set='On the Kwanzaa table lie a woven mat, fruit from the harvest, an ear of corn for each child, and a cup that everyone shares.',
@@ -119,7 +119,7 @@ hx_cor='A horn that never runs empty comes from an ancient Greek story. Now it i
 hx_sha='Shamrock is a small clover. It is worn in Ireland on March 17, Saint Patrick’s Day.',
 hx_pop='Red poppies grew on the torn-up battlefields of the First World War. A Canadian doctor wrote a poem about them in 1915, and they became a sign of remembrance.',
 hx_tof='In Britain these are eaten around November 5, Bonfire Night, when there are fires and fireworks in the dark.',
-hf_jun='On June 19, 1865, the news that slavery had ended reached Galveston, Texas. The star stands for Texas and for freedom in every state, and the curve for a new horizon.',
+hf_jun='On June 19, 1865, the Union army announced in Galveston, Texas, that enslaved people there were free. The star stands for Texas and for freedom in every state, and the curve for a new horizon.',
 hf_us='Fifty stars for the fifty states, and thirteen stripes for the first thirteen. Independence Day is July 4, for the declaration of 1776.',
 hf_ca='The maple leaf has been on the flag since 1965. Canada Day is July 1, for the year 1867.',
 hf_gb='Three crosses laid over each other, for England, Scotland and Ireland. The King’s birthday is celebrated in public in June, whenever it really is.',
@@ -151,7 +151,7 @@ hb_ph='June 12 is Independence Day, for the declaration of 1898.',
 
 # the pool and tennis club
 FS.update(
-tc_p25='Swimming races are held in pools either 25 or 50 meters long. The strings of floats between the lanes do two jobs: they keep swimmers apart and break up the waves they make.',
+tc_p25='Big international swimming races are held in pools 25 or 50 meters long. The strings of floats between the lanes do two jobs: they keep swimmers apart and break up the waves they make.',
 tc_kid='A shallow pool where small children can sit, splash and stand under the mushroom’s curtain of water. A grown-up stays within reach the whole time.',
 tc_net='A tennis net is lower in the middle, 91 centimeters, than at the posts, where it stands 107. That is one reason so many players aim across the court.',
 tc_ump='From up here an umpire can see both sides of the net and call the score.',
@@ -221,7 +221,7 @@ FS.update(
  ck_stv='A short, hot fire warms the thick clay, and the clay gives the heat back slowly for many hours. In great houses such stoves were often fed from a passage behind the wall, so no ash was carried through the room.')
 FS.update(   # the spa and the pickleball courts
 sp_snk='After heat and steam the body wants water first, then something light. The cart has a glass jar with lemon and cucumber in it, fruit, nuts, muffins under a glass cover and a pot of tea. Roll it to wherever people are resting.',
-wl_tub='The jets push air and warm water, and the bubbles rub like many small hands. Around 37 to 40 degrees Celsius feels hot enough; a quarter of an hour is plenty.',
+wl_tub='The jets push air and warm water, and the bubbles rub like many small hands. Around 37 to 40 degrees Celsius feels hot enough; a quarter of an hour is plenty. Children need cooler water and less time, with a grown-up close by.',
 wl_cld='The baths of ancient Rome ended with a cold room, the frigidarium, and a plunge into an unheated pool. People still go from hot to cold and back, a minute or two at a time.',
 wl_brl='Barrels hold water without glue: the staves swell when they are wet and press against one another, and the hoops keep them from giving way.',
 wl_ben='Hot air rises, so the high bench is much hotter than the low one. Beginners sit below. Pale woods such as aspen are used because they stay cool enough to touch.',
@@ -244,7 +244,7 @@ pb_scr='A pickleball game usually goes to 11 points, and it has to be won by two
 pb_set='The first paddles were table tennis bats and then pieces of plywood cut to size. Today most have a light honeycomb core.',
 pb_rck='Close to the net lies a strip 2.1 meters deep where nobody may hit the ball out of the air. Players call it the kitchen.')
 FS.update(   # the orchestra
-or_vio='The violin took its present shape in northern Italy in the 1500s and has hardly changed since. The bow is strung with horsehair, rubbed with rosin so that it grips the string. The violins usually carry the tune.',
+or_vio='The violin took its shape in northern Italy in the 1500s and still looks much the same, though its neck was later made longer. The bow is strung with horsehair, rubbed with rosin so that it grips the string. The violins usually carry the tune.',
 or_vla='It looks like a violin, but it is a little larger and tuned five notes lower, with a darker, warmer voice. Players often sit in the middle of the orchestra, filling in the harmony.',
 or_cel='Its range is close to that of the human voice, from low men’s notes to high women’s ones. Players once held it between their knees; the metal spike that rests on the floor became common only in the 1800s.',
 or_flu='You blow across the hole, not into it, the way you can make a bottle hum. Today’s metal flute with its many keys goes back to a German flute maker’s design of 1847. The small one, the piccolo, plays an octave higher.',
@@ -330,7 +330,7 @@ FS.update(sf_bay='A bay window makes a small room of its own, and a seat turns i
  sf_fan='Thin sticks bent and set into a seat make a chair that is light but strong, because each stick shares the load. The back opens like a fan, so it needs only a small cushion.',
  sf_fog='In summer, warm air inland draws cool, damp air in from the Pacific, and the fog comes with it. From a hilltop you can stand in the sun and look down on it, with only the ridges and a few roofs showing.',
  sf_pop='Each piece of colored glass is held by a strip of soft metal bent round its edge. The flower is the California poppy, the state flower since 1903. It closes its petals at night and on cloudy days.',
- sf_trm='Horses struggled on very steep hills. In 1873 San Francisco tried a new idea: a cable that never stops moving in a slot under the street. The car has no engine. It moves when a clamp grips the cable, and stops when the clamp lets go.',
+ sf_trm='Horses struggled on very steep hills. In 1873 San Francisco tried a new idea: a cable that never stops moving in a slot under the street. The car has no engine. It moves when a clamp grips the cable. To stop, the clamp lets go and the brakes hold the car.',
  sf_mod='Builders often put up a whole row at once from the same plan, then changed the trim and colors so that each owner had something different. On a steep street every house steps up a little from its neighbor.')
 FS.update(eh_stv='A small, hot fire burns for an hour or two and the smoke winds through passages inside before it leaves. The heavy walls soak up the heat and give it back slowly, long after the fire is out. The bench is warm for the same reason: smoke passes through it.',
 eh_tab='A live edge is the outline the tree had, left as it grew. To show it, the board is cut from the full width of the trunk and only the bark is taken off.',

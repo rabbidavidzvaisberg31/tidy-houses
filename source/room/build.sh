@@ -6,4 +6,5 @@ PACK=game-$(sha1sum site/game.pck | cut -c1-8).pck; cp site/game.pck site/$PACK;
 for h in room beach vic craft villa ranch tiny lodge school factory barca deco greek glas pomo shot prair kyoto vien brown riad cargo tudor treeh seven castle paris lhouse dacha pent cotta mill octa sheph cabo afram sanfr earth dome dutch cresc chato bavar bohem calco neco farmh neocl venez montr wald club sailb jer grdn prk splt van camper tent yach hbot bunkr sovi mobil eigh bauh swah palaf finca spanish chalet; do [ site/$h.bin -nt site/h_$h.bin ] && node slimhouse.mjs site/$h.bin site/h_$h.bin; done
 mkdir -p site/hd; cp -u hdout/*.jpg site/hd/; sed -i "s/__HD__/$(ls site/hd | sed -n 's/_d.jpg$//p' | tr '\n' ' ' | sed 's/ $//')/" site/index.html   # the sharper surfaces of the high picture quality
 sed -i "s/__WASM__/$(stat -c%s site/engine.wasm)/; s/__PCK__/$(stat -c%s site/game.pck)/; s/__PACK__/$PACK/g" site/index.html 2>/dev/null; python3 stamp.py
+python3 lampchk.py; python3 modchk.py
 [ -z "$ERR" ] || { echo "$ERR"; exit 1; }
