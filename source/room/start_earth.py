@@ -36,7 +36,7 @@ i=I['mbath'];a('eh_tub',-11.55,-5.36,t=None);a('eh_van',-10.19,-4.05,yaw=E);w(i,
 i=I['two'];a('eh_bed',8.44,2.15,yaw=W,t=SAGE);a('eh_rug',9.5,2.15,yaw=W,t=OAT);a('eh_drm',7.60,.72);on(top(),0,.48,0,'plamp');lit();a('eh_drm',7.60,3.58);on(top(),0,.48,0,'pterr');a('eh_drs',9.15,-.73);on(top(),.4,.80,0,'plamp');lit();a('eh_war',10.61,-.68);a('eh_chr',10.55,3.35,yaw=215,t=CLAY);w(i,0,9.15,1.55,'eh_mir');c(i,9.5,2.0,'eh_pn2')
 # ---- the gallery
 i=I['gal']
-for wl,x,id in((0,-7.45,'a_stars'),(0,-6.1,'a_vetern'),(0,1.25,'a_wheat'),(0,3.68,'a_sunfl'),(0,6.2,'a_mongar'),(2,-7.85,'a_rocky'),(2,-2.8,'a_stoke'),(2,1.8,'a_adress'),(2,6.3,'a_wheatr')):w(i,wl,x,1.55,id)
+for wl,x,id in((0,-7.45,'a_stars'),(0,-6.1,'a_vetern'),(0,1.25,'a_wheat'),(0,3.68,'a_sunfl'),(0,6.2,'a_mongar'),(2,-7.85,'a_lgeorg'),(2,-2.8,'a_stoke'),(2,1.8,'a_adress'),(2,6.3,'a_wheatr')):w(i,wl,x,1.55,id)
 a('eh_drm',-2.95,-2.62);on(top(),0,.48,0,'pfern');a('eh_drm',3.68,-2.62);on(top(),0,.48,0,'plamp');lit()
 for x in(-5.4,-.5,4.2):c(i,x,-2.0,'flush')
 for x in(-3.2,2.4,8.35):a('regis',x,-1.32)

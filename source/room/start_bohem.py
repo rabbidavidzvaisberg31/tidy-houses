@@ -77,7 +77,7 @@ q=r('gate');a('rugrm',0,12.0);[a('tu_wng',s*1.75,10.0,yaw=W if s<0 else E,t=GR) 
 q=r('libg');[ag('libg',3,z,'lb_str',off=.02) for z in(7.35,8.95,10.4) if z<10];ag('libg',3,14.6,'lb_str',off=.02);a('gr_sof',-30.06,15.45,yaw=180,t=GR);t=a('gr_lib',-30.06,11.0);on(t,-.4,.75,0,'gr_ast');on(t,.3,.75,.05,'tu_bok');a('ca_arm',-30.06,11.9,yaw=180,t=GR);[a('tu_wng',-33.2,z,yaw=W+y,t=RD) for z,y in((10.0,20),(12.0,-20))];a('tu_sid',-33.5,11.0);on(top(),0,.65,0,'tu_tbl');a('rugwr4',-30.06,11.8);[c(q,x,11.0,'gr_chd') for x in(-32.0,-28.1)]
 P=(M.OX_,M.OZ_,3.62);a('th_tel',P[0]-1.9,P[1]-1.6,yaw=-135 if 0 else 50);ring(P,45,'tu_dsk');ring(P,135,'tu_bks');ring(P,0,'ne_atl');ring(P,78 if 0 else 90,'tu_wng',NV);c(r('obs'),P[0]+1.9,P[1]+1.4,'gr_hal')
 # ---- the long gallery of paintings
-q=r('gal');ZC=[M.ZI-M.BAY*k for k in range(1,7)];LP=('a_harvest','a_wheatr','a_hunter','a_andes','a_woodrd','a_shore');RP=('a_adress','a_whaler','a_rocky','a_marsei','a_pupils','a_seasid')
+q=r('gal');ZC=[M.ZI-M.BAY*k for k in range(1,7)];LP=('a_harvest','a_wheatr','a_hunter','a_andes','a_woodrd','a_shore');RP=('a_adress','a_whaler','a_lgeorg','a_marsei','a_pupils','a_seasid')
 [w(q,1,z,1.85,k) for z,k in zip(ZC,LP)];[w(q,3,z,1.85,k) for z,k in zip(ZC,RP)]
 for k,z in enumerate((4.0,-3.6,-11.2)):a('gr_rec',6.9,z,yaw=90,t=(RD,GR,BL)[k])
 [(a('ne_ped',6.9,z),on(top(),0,1.05,0,k)) for z,k in((.2,'bust'),(-7.4,'s_garf'),(-15.0,'bust'))];[a('rugwr4',6.9,z,yaw=90) for z in(4.0,-3.6,-11.2)];[c(q,6.9,z,'gr_chd') for z in(6.0,.2,-5.6,-11.4,-17.0)]

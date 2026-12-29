@@ -210,7 +210,7 @@ W2={
 'sw_cof':'Strong coffee, often spiced with ginger, stays hot over a cup of coals. Street sellers on the coast announce themselves by clinking the small cups together.',
 'sw_gra':'You sit on the stool and scrape half a coconut on the toothed iron at its nose. In Swahili it is called mbuzi, which means goat.',
 'sw_jar':'Water seeps slowly through the clay and dries on the outside, and that cools what is inside. It works with no electricity at all.',
-'sw_spi':'Cloves, cinnamon, cardamom, turmeric and pepper. In the 1800s the islands of Zanzibar grew most of the cloves in the world.',
+'sw_spi':'Cloves, cinnamon, cardamom, turmeric and pepper. A clove is a flower bud, picked and dried before it can open.',
 'sw_dho':'Dhows crossed the Indian Ocean on winds that change direction with the season: toward Africa for part of the year and back again for the rest. The big slanting sail is called a lateen.',
 'sw_bao':'Bao is a board game for two that is loved along the coast of East Africa. Players scoop up seeds and sow them one by one round the pits of the board.',
 'sw_kan':'The kanga is a bright cotton cloth with a border and a picture in the middle. It is worn, given as a present and used to carry babies. Most have a proverb printed on them; these leave that space empty.',

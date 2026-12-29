@@ -25,7 +25,7 @@ a('du_bed',-2.0,-3.98,yaw=D) if 0 else a('du_bed',-2.50,-5.3,yaw=W);a('du_gat',1
 # ---- second floor
 H.y=V
 c(10,1.35,-.2,'tu_lan');w(10,1,.55 if 0 else .75,1.6,'a_ferry')
-a('st_ozl',-1.1,5.9,yaw=150);a('tu_stu',-.75,5.15);t=a('tu_isl',2.70,5.3,yaw=E);on(t,-.4,.9,0,'st_brs' if 0 else 'du_jar') if 0 else None;a('st_shl',-2.93,4.2,yaw=W);a('st_dry',.4 if 0 else -2.8,5.5,yaw=W);a('easel',.75,6.35,yaw=-150);a('du_chr',1.35,4.2,yaw=200);w(11,0,-1.2,1.5,'a_gulf');w(11,0,2.35 if 0 else 2.45,1.5,'a_olive');w(11,3,5.3,1.65,'a_dance');c(11,0,5.25,'tu_ch2')
+a('st_ozl',-1.1,5.9,yaw=150);a('tu_stu',-.75,5.15);t=a('tu_isl',2.70,5.3,yaw=E);on(t,-.4,.9,0,'st_brs' if 0 else 'du_jar') if 0 else None;a('st_shl',-2.93,4.2,yaw=W);a('st_dry',.4 if 0 else -2.8,5.5,yaw=W);a('easel',.75,6.35,yaw=-150);a('du_chr',1.35,4.2,yaw=200);w(11,0,-1.2,1.5,'a_whaler');w(11,0,2.35 if 0 else 2.45,1.5,'a_olive');w(11,3,5.3,1.65,'a_dance');c(11,0,5.25,'tu_ch2')
 a('ps_tub',-2.72,1.15 if 0 else 1.75,yaw=90);a('tu_toi',-.55,2.90,yaw=D);a('tu_van',.20,1.15 if 0 else 1.35,yaw=E);w(12,3,1.35,1.62,'mirov' if 0 else 'tu_mir');a('bmat',-2.0,1.75,yaw=90);c(12,-1.33,1.6,'tu_cei');w(12,0,-2.5 if 0 else -2.45,1.3,'towbar')
 a('du_kas',-2.76 if 0 else -2.74,-1.60,yaw=W);c(13,-.10,-.42,'tu_cei')
 a('tu_bd2',-2.60,-5.75,yaw=0) if 0 else None;[a('tu_bd2',x,-6.12) for x in(-2.60,-.62 if 0 else -.9)];a('tu_nst',-1.75,-6.95);on(top(),0,.66,0,'tu_tbl');a('toych',-1.75,-3.60 if 0 else -3.62,yaw=D);t=a('tu_isl',2.76,-5.3,yaw=E);on(t,-.35,.9,0,'chess') if 0 else on(t,.3,.9,0,'globew') if 0 else None;a('tu_stu',2.05,-5.3,yaw=90);a('rugrr2',.7,-5.2);w(14,3,-5.3,1.62,'a_iris8');w(14,2,-2.5,1.5,'a_seasid');c(14,0,-5.25,'tu_ch2')

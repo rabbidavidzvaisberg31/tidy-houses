@@ -53,8 +53,6 @@ ART=[
 ('horses','435702','The Horse Fair','Rosa Bonheur','animals large wide',2.05,.97,'gold'),
 ('delaw','11417','Washington Crossing the Delaware','Emanuel Leutze','history american revolution boat flag large',2.05,1.2,'gold'),
 ('andes','10481','Heart of the Andes','Frederic Edwin Church','mountains waterfall jungle landscape large',1.9,1.045,'wood'),
-('rocky',"10154","The Rocky Mountains, Lander's Peak",'Albert Bierstadt','landscape lake american west large',1.9,1.14,'gold'),
-('gulf','11122','The Gulf Stream','Winslow Homer','sea boat storm sharks',1.248,.764,'gold'),
 ('madx','12127','Madame X','John Singer Sargent','portrait woman black dress tall',.80,1.51,'gold'),
 ('venice','437853','Venice, from the Porch of Madonna della Salute','J. M. W. Turner','boats canal italy blue sky',1.222,.914,'gold'),
 ('moon','438417','Two Men Contemplating the Moon','Caspar David Friedrich','night tree forest',.438,.349,'gold'),

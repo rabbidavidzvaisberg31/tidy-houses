@@ -19,7 +19,7 @@ for y,l in((.63,('books','books2')),(1.05,('globew','books')),(1.47,('books2','b
     for i,o in enumerate(l):a(o,-5.55+(-.28,.28)[i],-3.90,y)
 a('lo_ant',-3.08,.6,4.93)
 for z in(-1.72,1.72):a('lo_scn',-6.36,z,2.35,W,wl=1)
-a('a_rocky',.2,-1.0,1.75,E,wl=3)
+a('a_lgeorg',.2,-1.0,1.75,E,wl=3)
 # kitchen: a run of cabinets under the windows, a small table in the middle
 Z=3.84
 for id,x in(('lo_drw',3.00),('lo_bas',3.55),('lo_bas',5.05)):a(id,x,Z,yaw=D,t=GN)
