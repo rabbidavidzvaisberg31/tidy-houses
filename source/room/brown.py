@@ -96,6 +96,7 @@ def outside(g,wins,doors,glass):
     for s in(-1,1):B(.16,.06,ZF-ZB,(s*X,(RY+RF)/2+.02,0),ST,rx=-np.arctan((RF-RY)/(ZF-ZB)))
     B(2*X+.16,.06,.16,(0,RY+.0,ZB),ST)
     for q in(4.2,-.3):B(.55,1.45,1.05,(-X+.28,RY+.72+.2,q),'trenc');B(.67,.10,1.17,(-X+.28,RY+1.60,q),ST);[B(.22,.24,.22,(-X+.28,RY+1.75,q+e),ST) for e in(-.27,.27)]
+    B(.50,1.25,1.05,(1.08,10.15,-5.05),'trenc');B(.62,.10,1.17,(1.08,10.80,-5.05),ST);[B(.22,.24,.22,(1.08,10.95,-5.05+e),ST) for e in(-.27,.27)]
     # the stoop: solid steps, stone balusters and a thick sloping rail between square posts
     x0,x1=1.0,2.9;t.steps(x0+.10,x1-.10,ZL,1,NS,mat=ST);LN=NS*TR;sl=np.arctan2(-GY,LN+TR*.0+.30)
     prof=[(0,0),(.062,0),(.062,.045),(.040,.075),(.066,.20),(.058,.29),(.034,.42),(.052,.47),(.062,.50),(.062,.55),(0,.55)]

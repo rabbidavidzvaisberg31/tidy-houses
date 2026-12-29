@@ -80,6 +80,7 @@ def outside(g,wins,doors,glass):
     # the chimney, broad and plain
     bx(g(EXT,'brickt'),'brickt',.75,1.5,1.7,(-3.66,3.62,-2.9) if 0 else (-3.70,3.55,-3.35));B(.86,.07,1.8,(-3.70,4.32,-3.35));B(.34,.14,1.1,(-3.70,4.42,-3.35),'black')
     for q in(-1,1):B(.10,.26,.10,(2.67+q*.72,1.95,Z1+.07),'black')
+    t.lathe([(0,0),(.105,0),(.105,1.25),(.15,1.31),(.15,1.37),(.02,1.49),(0,1.49)],(-3.05,2.75,2.9),16,'enamel');t.lathe([(0,0),(.20,0),(.115,.10),(0,.10)],(-3.05,2.86,2.9),16,'black')   # the flue of the cone fireplace
 def inside(put,g,RMS,OUT,Y0,HH,cuts):
     for r,q in enumerate(RMS):
         if r in OUT or q[0]=='mech':continue

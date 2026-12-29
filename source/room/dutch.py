@@ -34,8 +34,11 @@ def planes(PL,wins,doors):
         for i in range(1,NS):W(w,0,-WI(i),WI(i),YT(i-1),YT(i),at)
         W(w,0,-.42,.42,YT(NS-1),YT(NS-1)+.62,at)
         q=1 if w==2 else -1;bk=at-q*TH   # the gable stands up above the roof: its back and its small sides
-        for i in range(NS):W(2-w,0,-WI(i),WI(i),EV if i==0 else YT(i-1),YT(i),bk);[W(k,0,*sorted((bk,at)),EV-.2 if i==0 else YT(i-1),YT(i),(-1 if k==1 else 1)*WI(i)) for k in(1,3)]
-        W(2-w,0,-.42,.42,YT(NS-1),YT(NS-1)+.62,bk);[W(k,0,*sorted((bk,at)),YT(NS-1),YT(NS-1)+.62,(-1 if k==1 else 1)*.42) for k in(1,3)]
+        for i in range(NS):   # only above the roof, never inside the loft below it
+            wo,wn,yt=WI(i),WI(i+1) if i<NS-1 else .42,YT(i);lo=lambda x:RY-SL*x-.07
+            for e in(-1,1):p=[(wo,lo(wo)),(wo,yt),(wn,yt),(wn,lo(wn))];x0,x1=sorted((e*wo,e*wn));y0=lo(wo);W(2-w,0,x0,x1,y0,yt,bk,[(e*x-x0,yt-y) for x,y in p][::e])
+            [W(k,0,*sorted((bk,at)),EV-.2 if i==0 else YT(i-1),YT(i),(-1 if k==1 else 1)*WI(i)) for k in(1,3)]
+        W(2-w,0,-.42,.42,lo(.42),YT(NS-1)+.62,bk);[W(k,0,*sorted((bk,at)),YT(NS-1),YT(NS-1)+.62,(-1 if k==1 else 1)*.42) for k in(1,3)]
     for w,at in((1,-X),(3,X)):W(w,3,ZB,ZF,GY,-.06,at);W(w,0,ZB,ZF,-.06,EV,at)
     for q in(-1,1):s.slope((0,RY,ZB+TH-.02),(0,0,1),ZF-ZB-2*TH+.04,(q*X,-X*SL,0),X*np.hypot(1,SL),(q*SL,1,0))
     for w,a,b,at in((2,.80,B_+.1,8.66),(1,ZF,8.66,.80),(3,ZF,8.66,B_+.1),(0,-1.3,1.3,-8.5),(1,-8.5,ZB,-1.3),(3,-8.5,ZB,1.3)):W(w,3,a,b,GY,-.02,at)

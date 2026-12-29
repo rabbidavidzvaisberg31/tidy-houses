@@ -7,7 +7,7 @@ R=lambda i,n,x0,x1,z0,z1,fc,yaw,y=G,h=H1:(i,n,x0,x1,z0,z1,fc,yaw,y,h)
 A,B_=-8.0,8.0;L_,R_=-2.02,2.02;C,D=-4.6,3.6;CR,DR=-7.4,5.5
 PLAN=dict(H=H1,tx=.095,u0=.73,hdri='je_gray_park',style='glas',rail='walnut',ground=1,gy=GY,lot=[0,-.5,10.6,10],path=[-1.0,0,8.4],foot=[0,-1,9.4,8.2],rooms=[
  R('hall','Entrance hall',-1.9,1.9,C,D,OAK,0),R('drawing','Drawing room',A,L_,-.9,D,OAK,.6),R('dining','Dining room',R_,B_,.6,DR,OAK,-.6),R('kitchen','Kitchen',R_,B_,-3.9,.48,LIN,-.5),R('pantry','Laundry and pantry',R_,4.9,CR,-4.02,LIN,-.3),R('mech','Furnace room',5.02,B_,CR,-4.02,STO,-.4),
- R('library','Library',A,-4.2,C,-1.02,OAK,.6),R('cloak','Washroom',-4.08,L_,C,-1.02,TIL,.3),
+ R('library','Library',A,-4.2,C,-1.02,OAK,.6),R('cloak','Guest bathroom',-4.08,L_,C,-1.02,TIL,.3),
  R('landing','Upstairs hall',-1.9,1.9,C,D,OAK,pi,U,H2),R('main','Main bedroom',A,L_,-.9,D,OAK,.6,U,H2),R('mbath','Main bathroom',A,-5.2,C,-1.02,TIL,.5,U,H2),R('dress','Dressing room',-5.08,L_,C,-1.02,OAK,.4,U,H2),
  R('two','Second bedroom',R_,B_,1.0,DR,OAK,-.6,U,H2),R('closet2','Second bedroom closet',R_,4.88,-.9,.88,OAK,-.3,U,H2),R('bathu','Shared bathroom',5.0,B_,-2.78,.88,TIL,-.4,U,H2),R('three','Third bedroom',R_,B_,CR,-2.9,OAK,-.6,U,H2),R('closet3','Third bedroom closet',R_,4.88,-2.78,-1.02,OAK,-.3,U,H2),
  R('porch','Front terrace',A,.25,3.74,5.9,STO,.1,G,3.0),R('terrace','Garden terrace',A,1.7,-7.6,-4.74,STO,pi,G,3.0)],

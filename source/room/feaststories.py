@@ -422,3 +422,11 @@ FS.update(ec_ing='A hearth this wide is called an inglenook, which means a corne
  ec_air='Warm air collects under the ceiling, so wet laundry dries fast up there and is out of the way. Let the rope down, hang the towels, and pull it up again.',
  ec_mol='Jelly and puddings were turned out of molds like these at big dinners. Copper passes heat on quickly, so the jelly loosens after a moment in warm water. A tin lining keeps the copper away from the food.',
  ec_bun='A string of small flags is called bunting. In English villages it goes up for fairs, weddings and birthdays, and it is a good use for scraps of cloth.')
+
+FS.update(ph_fir='Zigzag steps like these run through the whole style of the 1920s and 1930s, from chimneypieces to the tops of towers. The bronze fan in front is a screen: it hides the grate in summer and stops sparks in winter.',
+ ph_cha='The glass rods hang in steps, like a tower turned upside down. Each rod catches the light at its edges, so a few small bulbs make the whole lamp shine.',
+ ph_des='In a big apartment house someone sat at this desk day and night to greet people, take in parcels and call the elevator. Letters for each home waited in the pigeonholes.',
+ ph_box='One small locked door for every home. The mail carrier opens the whole front at once with a single key and drops the letters in; everyone else can open only their own box.',
+ ph_tel='A telescope like this shows the craters of the moon and the moons of Jupiter, even from a bright city roof. Never point one at the sun: it would hurt your eyes at once.',
+ ph_per='Grapevines are good company on a roof. In summer their leaves make shade, in fall there are grapes, and in winter the leaves drop and let the sun through.',
+ ph_ban='A curved bench lets people waiting together see one another. Buttons pulled deep into the velvet keep the padding from sliding down.')

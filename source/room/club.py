@@ -9,10 +9,10 @@ A,B_,ZB_,ZF_=-12.86,12.86,-5.36,5.36;ZL,ZH=.58,.70
 XA,XE=16.6,34.2;S0,S1=XA+.14,XE-.14;HT=2.6;CX=XE+.055+HT;TH=3.4;PC=19.2;PW=2.2
 PLAN=dict(H=H1,tx=.075,u0=.73,hdri='je_gray_park',style='club',rail='white',ground=1,gy=GY,lot=[6,-4,42,30],path=[0,0,9.5],foot=[0,-1.2,14.0,8.2],rooms=[
  R('foyer','Lobby',-3.6,3.6,ZH,ZF_,OAK,0),R('lounge','Club room',-6.0,6.0,ZB_,ZL,OAK,.2),R('kitchen','Club kitchen',A,-6.12,ZB_,ZL,TIL,.4),R('shop','Racket shop',-8.2,-3.72,ZH,ZF_,OAK,.35),R('office','Office',A,-8.32,ZH,ZF_,OAK,.35),
- R('chang','Changing room',3.72,8.2,ZH,ZF_,TIL,-.3),R('show','Showers',8.32,B_,ZH,ZF_,TIL,-.3),R('bath','Washroom',6.12,9.2,ZB_,ZL,TIL,-.2),R('mech','Pump room',9.32,B_,ZB_,ZL,CON,-.3),
+ R('chang','Changing room',3.72,8.2,ZH,ZF_,TIL,-.3),R('show','Showers',8.32,B_,ZH,ZF_,TIL,-.3),R('bath','Bathroom',6.12,9.2,ZB_,ZL,TIL,-.2),R('mech','Pump room',9.32,B_,ZB_,ZL,CON,-.3),
  R('porch','Front porch',-3.7,3.7,ZF_+.14,8.0,DEK,0,2.9),R('deck','Veranda',-13.0,13.0,-9.4,ZB_-.14,DEK,pi,2.75),
  R('link','Glass walk',13.04,XA-.04,1.9,3.5,TIL,-pi/2,2.5),R('srec','Spa reception',S0,21.6,-.62,ZF_,OAK,-.4),R('smas','Massage room',21.72,25.7,ZH,ZF_,OAK,.2),R('sfac','Treatment room',25.82,29.7,ZH,ZF_,OAK,.2),R('sfoot','Foot bath room',29.82,S1,ZH,ZF_,TIL,.2),
- R('shal','Spa hall',21.72,S1,-.62,ZL,OAK,-pi/2),R('schang','Spa changing room',S0,21.6,-3.2,-.74,TIL,.3),R('swc','Spa washroom',S0,18.9,ZB_,-3.32,TIL,-.3),R('smech','Steam and heat room',19.02,21.6,ZB_,-3.32,CON,.3),
+ R('shal','Spa hall',21.72,S1,-.62,ZL,OAK,-pi/2),R('schang','Spa changing room',S0,21.6,-3.2,-.74,TIL,.3),R('swc','Spa bathroom',S0,18.9,ZB_,-3.32,TIL,-.3),R('smech','Steam and heat room',19.02,21.6,ZB_,-3.32,CON,.3),
  R('water','Water hall',21.72,29.2,ZB_,-.74,TIL,-.3),R('sauna','Sauna',29.32,32.0,-2.95,-.74,(.80,.62,.42),-.4,2.35),R('steam','Steam room',29.32,32.0,ZB_,-3.07,TIL,-.4,2.5),R('srain','Rain showers',32.12,S1,ZB_,-.74,TIL,.2),
  R('relax','Round quiet room',CX-HT,CX+HT,-HT,HT,OAK,-pi/2,TH),R('sporch','Spa porch',PC-PW,PC+PW,ZF_+.14,7.6,DEK,0,2.9),R('sterr','Spa terrace',18.9,34.1,-12.2,ZB_-.14,DEK,pi,3.0)],
  win=[(0,2,-2.95,-1.65,.75,2.45,3),(0,2,1.65,2.95,.75,2.45,3),(1,0,-.75,.75,.75,2.50,4),(1,0,-5.55,-4.75,.75,2.50,2),(1,0,4.75,5.55,.75,2.50,2),

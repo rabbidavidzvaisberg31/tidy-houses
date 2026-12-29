@@ -8,7 +8,7 @@ A,B_,C,D=-6.5,6.5,-5.06,5.06;L_,R_=-1.62,1.62;KZ0,KZ1=-10.4,-5.22
 FW=[(-5.6,-4.6),(-3.5,-2.5)];EW=[(2.5,3.5),(4.6,5.6)];SW=[(.75,1.65),(3.6,4.5)];BW_=[(-4.5,-3.6),(-1.4,-.5)]
 PLAN=dict(H=H1,tx=.095,u0=.73,hdri='je_gray_park',style='greek',rail='walnut',ground=1,gy=GY,lot=[0,-.5,9.2,11],path=[0,0,9.8],foot=[0,-1,7.2,8.6],rooms=[
  R('hall','Center hall',-1.5,1.5,C,D,PIN,0),R('parlor','Front parlor',A,L_,.14,D,PIN,.6),R('music','Back parlor and music room',A,L_,C,.02,PIN,.6),R('dining','Dining room',R_,B_,.14,D,PIN,-.6),R('library','Library',R_,B_,C,.02,PIN,-.6),
- R('kitchen','Kitchen',-4.9,.9,KZ0,KZ1,PIN,.5,G,HK),R('mech','Furnace room',1.02,4.9,KZ0,-8.1,STO,-.4,G,HK),R('bath','Washroom',1.02,3.0,-7.98,KZ1,TIL,-.3,G,HK),R('laundry','Laundry and pantry',3.12,4.9,-7.98,KZ1,TIL,-.3,G,HK),
+ R('kitchen','Kitchen',-4.9,.9,KZ0,KZ1,PIN,.5,G,HK),R('mech','Furnace room',1.02,4.9,KZ0,-8.1,STO,-.4,G,HK),R('bath','Guest bathroom',1.02,3.0,-7.98,KZ1,TIL,-.3,G,HK),R('laundry','Laundry and pantry',3.12,4.9,-7.98,KZ1,TIL,-.3,G,HK),
  R('landing','Upstairs hall',-1.5,1.5,C,D,PIN,pi,U,H2),R('main','Main bedroom',A,L_,.14,D,PIN,.6,U,H2),R('dress','Dressing room',A,L_,-2.2,.02,PIN,.5,U,H2),R('mbath','Main bathroom',A,L_,C,-2.32,TIL,.5,U,H2),
  R('two','Second bedroom',R_,B_,.5,D,PIN,-.6,U,H2),R('closet2','Second bedroom closet',R_,4.18,-.5,.38,PIN,-.3,U,H2),R('bathu','Shared bathroom',4.3,B_,-1.6,.38,TIL,-.4,U,H2),R('three','Third bedroom',R_,B_,C,-1.72,PIN,-.6,U,H2),R('closet3','Third bedroom closet',R_,4.18,-1.6,-.62,PIN,-.3,U,H2),
  R('porch','Columned porch',A,B_,5.2,8.3,STO,.1,G,6.2),R('stoop','Back stoop',-4.0,-1.4,-12.3,-10.54,STO,pi,G,2.6)],

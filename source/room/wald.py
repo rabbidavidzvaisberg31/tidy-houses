@@ -6,7 +6,7 @@ PIN=(.62,.47,.31);GRV=(.50,.45,.38);G=0;EXT=4;WOOD='pine';GY=-.30
 R=lambda i,n,x0,x1,z0,z1,fc,yaw,h=2.44:(i,n,x0,x1,z0,z1,fc,yaw,G,h)
 XW,ZB,ZF,ZL=1.70,-1.35,3.65,-3.75
 PLAN=dict(H=2.44,tx=.06,u0=.73,hdri='je_gray_park',style='wald',rail='pine',ground=1,gy=GY,lot=[0,0,3.2,5.6],path=[0,0,6.0],foot=[0,0,2.4,4.4],rooms=[
- R('main','The one room',-XW,XW,ZB,ZF,PIN,.35),R('bath','Wash room',-XW,-.30,ZL,ZB-.12,PIN,.3,2.06),R('closet','Closet',-.18,XW,-2.42,ZB-.12,PIN,0,2.06),R('mech','Wood and water room',-.18,XW,ZL,-2.54,PIN,-.3,2.06),
+ R('main','The one room',-XW,XW,ZB,ZF,PIN,.35),R('bath','Bathroom',-XW,-.30,ZL,ZB-.12,PIN,.3,2.06),R('closet','Closet',-.18,XW,-2.42,ZB-.12,PIN,0,2.06),R('mech','Wood and water room',-.18,XW,ZL,-2.54,PIN,-.3,2.06),
  R('stoop','Front step',-.95,.95,ZF+.14,4.75,GRV,.1,2.4),R('back','Side step',XW+.14,2.75,ZL,-2.54,GRV,.1,2.0)],
  win=[(0,1,.75,1.75,.80,2.06,2),(0,3,.75,1.75,.80,2.06,2),(1,1,-3.1,-2.55,1.25,1.80,1),(3,0,.45,1.05,1.25,1.80,1)],
  doors=[(0,4,-.45,.45,2.05),(0,1,-1.62,-.88,1.96),(0,2,.88,1.62,1.96),(2,3,.20,.92,1.94),(3,5,-3.45,-2.72,1.94)],

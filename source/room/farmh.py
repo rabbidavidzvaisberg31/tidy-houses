@@ -8,7 +8,7 @@ A,B_,C,D=-5.6,5.6,-3.8,3.8;L_,R_=-1.62,1.62;KA,KB,KZ0,KZ1=-3.4,3.9,-8.6,-3.92
 FL=[(-4.75,-3.85),(-3.35,-2.45)];FR=[(2.45,3.35),(3.85,4.75)]
 PLAN=dict(H=H1,tx=.085,u0=.73,hdri='je_gray_park',style='farmh',rail='oak',ground=1,gy=GY,lot=[0,-1.2,8.4,10.4],path=[0,0,8.6],foot=[0,-1,6.4,7.8],rooms=[
  R('hall','Front hall',-1.5,1.5,C,D,PIN,0),R('parlor','Parlor',A,L_,.5,D,PIN,.6),R('sew','Sewing and quilting room',A,L_,C,.38,PIN,.6),R('dining','Dining room',R_,B_,-.2,D,PIN,-.6),R('office','Farm office',R_,B_,C,-.32,PIN,-.6),
- R('kitchen','Farm kitchen',KA,.9,KZ0,KZ1,PIN,.5,G,HK),R('mud','Mudroom and laundry',1.02,KB,-5.9,KZ1,TIL,-.3,G,HK),R('pantry','Pantry',1.02,2.4,KZ0,-6.02,PIN,-.3,G,HK),R('wash','Washroom',2.52,KB,KZ0,-6.02,TIL,-.3,G,HK),
+ R('kitchen','Farm kitchen',KA,.9,KZ0,KZ1,PIN,.5,G,HK),R('mud','Mudroom and laundry',1.02,KB,-5.9,KZ1,TIL,-.3,G,HK),R('pantry','Pantry',1.02,2.4,KZ0,-6.02,PIN,-.3,G,HK),R('wash','Guest bathroom',2.52,KB,KZ0,-6.02,TIL,-.3,G,HK),
  R('landing','Upstairs hall',-1.5,1.5,C,D,PIN,pi,U,H2),R('main','Main bedroom',A,L_,.1,D,PIN,.6,U,H2),R('closet1','Main bedroom closet',A,L_,-1.58,-.02,PIN,.5,U,H2),R('bathu','Bathroom',A,L_,C,-1.7,TIL,.5,U,H2),
  R('two','Second bedroom',R_,B_,.3,D,PIN,-.6,U,H2),R('closet2','Second bedroom closet',R_,3.3,-.9,.18,PIN,-.3,U,H2),R('closet3','Third bedroom closet',3.42,B_,-.9,.18,PIN,-.3,U,H2),R('three','Third bedroom',R_,B_,C,-1.02,PIN,-.6,U,H2),
  R('porch','Front porch',A,B_,3.94,6.3,GRY,.1,G,2.6),R('stoop','Side stoop',4.04,5.4,-5.4,-3.94,GRY,-pi/2,G,2.5)],

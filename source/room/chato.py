@@ -15,7 +15,7 @@ def T(i,n,cx,cz,h,*a,**k):R(i,n,cx-h,cx+h,cz-h,cz+h,*a,**k)
 R('hall','Great stair hall',-MH,MH,-KP,KP,STO,0);M('lib','Two-story library',-1,MH+.12,KP,-KP,ZS-.12,OAK,.4,h=HL);M('wond','Room of wonders',-1,MH+.12,KP,ZS,KP,OAK,.4);M('dining','State dining room',1,MH+.12,KP,ZS,KP,OAK,-.4);M('kitchen','Kitchen',1,MH+.12,KP,-KP,ZS-.12,TIL,-.4)
 T('tnw','Round study',-CX,-CT,HT,OAK,.5);T('tsw','Map and globe room',-CX,CT,HT,OAK,.5);T('tse','Round breakfast room',CX,CT,HT,OAK,-.5);T('pantry','Round pantry',CX,-CT,HT,TIL,-.5)
 M('mus','Music room',-1,LX0,LX1,LZ0,LZ1,OAK,.4);M('salon','Garden drawing room',1,LX0,LX1,LZ0,LZ1,OAK,-.4);M('ball','Ballroom',-1,AX0,AX1,LZ0,AZ1,OAK,0);M('oran','Orangery',1,AX0,AX1,LZ0,AZ1,STO,0)
-T('card','Game pavilion',-PX,PZ,HP,OAK,.3);T('tea','Tea pavilion',PX,PZ,HP,TIL,-.3);T('stg','Winding stair',SX,SZ,HS,STO,-.4);T('wash','Washroom',-SX,SZ,HS,TIL,.4)
+T('card','Game pavilion',-PX,PZ,HP,OAK,.3);T('tea','Tea pavilion',PX,PZ,HP,TIL,-.3);T('stg','Winding stair',SX,SZ,HS,STO,-.4);T('wash','Guest bathroom',-SX,SZ,HS,TIL,.4)
 R('land','Upper stair hall',-MH,MH,-KP,KP,OAK,0,U,H2);M('libg','Library gallery',-1,MH+.12,KP,ZS,3.4,OAK,.4,U,H2);M('bed1','Tower bedroom',-1,MH+.12,KP,3.52,KP,OAK,.4,U,H2);T('tw1','Round dressing room',-CX,CT,HT,OAK,.5,U,H2)
 M('morn','Linen and sewing room',1,MH+.12,KP,ZS,3.4,OAK,-.4,U,H2);M('bed2','Blue bedroom',1,MH+.12,KP,3.52,KP,OAK,-.4,U,H2);T('tw2','Round bathroom',CX,CT,HT,TIL,-.5,U,H2);M('mbath','Bath hall',1,MH+.12,KP,-KP,ZS-.12,TIL,-.4,U,H2)
 M('port','Portrait gallery',-1,LX0,LX1,LZ0,LZ1,OAK,.4,U,HW);M('ante','Antechamber',-1,AX0,AX1,LZ0,LZ1,OAK,.4,U,HW);M('state','State bedroom',-1,AX0,AX1,LZ1+.12,15.4,OAK,0,U,HW);M('sbath','Marble bathroom',-1,AX0,AX1,15.52,AZ1,TIL,0,U,HW);T('sdres','Dressing pavilion',-PX,PZ,HP,OAK,.3,U,HW)
@@ -206,6 +206,7 @@ def outside(g,wins,doors,glass):
         for x in(7.2,):chim(q*x,10.0,YK-2.4,YK+4.0);chim(q*x,-10.0,YK-2.4,YK+4.0)
         for z in(1.6,12.5):chim(q*27.0,z,YW-.4,YW+2.9)
         chim(q*16.4,-.9,YW-.4,YW+2.6)
+    chim(-22.95,1.75,12.2,16.2,ry=1)
     # the flat tops: lead edges and an iron cresting; pinnacles on the corners
     def crest(p,q,yt,k=1.):
         p,q=np.array(p,float),np.array(q,float);l=np.linalg.norm(q-p);ry=0 if abs(p[1]-q[1])<.01 else pi/2;c=(p+q)/2;B(l,.03,.03,(c[0],yt+.30*k,c[1]),'black',ry=ry);n=round(l/.42)

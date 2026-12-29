@@ -67,5 +67,5 @@ for r,f in FL.items():S[r+'.5']=[f,None];S[r+'.4']=['paint','#f7f3ea']
 for r in('living','hall','closet','closet2'):P(r,'#f3ecdd')
 S['living.1']=['slatw',None];S['living.3']=['paint','#5f9a9b'];S['living.4']=['cedar',None];P('kitchen','#f1e6cf');S['kitchen.0']=['square','#9cc7c0'];S['kitchen.3']=['square','#9cc7c0'];P('bed','#e9dcc3');S['bed.1']=['paint','#c9764f'];P('mbath',['stack','#9cc7c0']);P('bath',['stack','#e7a98c']);P('two','#efe3c6');S['two.1']=['paint','#d9a441'];P('laundry','#f1ead9');P('mech','#e6e1d5')
 S['porch.5']=['slate' if 0 else 'polconc',None];S['patio.5']=['polconc','#e2cdb2'];S['carport.5']=['polconc',None];[S.__setitem__(r+'.4',['cedar',None]) for r in('porch','patio','carport')]
-S['ext.0']=['stucco','#efe6d6'];S['ext.1']=['stonef',None];S['ext.2']=['fscale' if 0 else 'concr','#d8cfc0'];S['ext.3']=['stucco','#c7b49a'];S['ext.4']=['paint','#8a5236']
+S['ext.0']=['stucco','#efe6d6'];S['ext.1']=['stonef',None];S['ext.2']=['fscale' if 0 else 'concr','#d8cfc0'];S['ext.3']=['stucco','#c7b49a'];S['ext.4']=['paint','#8a5236'];S['ext.6']=['concr',None]
 json.dump(dict(i=L,s=S,l=dict(t=.3,b=0,w=0,k=1),settle=True),open('site/start_ranch.json','w'));C={e['id'] for e in json.load(open('site/catalog.json'))};K_=json.load(open('site/mats.json'));print(len(L),{x[1] for x in L}-C,{v[0] for v in S.values()}-set(K_)-{'paint'})

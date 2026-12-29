@@ -15,7 +15,7 @@ R=lambda i,n,x0,x1,z0,z1,fc,yaw,y=G,h=H0:(i,n,x0,x1,z0,z1,fc,yaw,y,h)
 pie=lambda r:dict(kind=('pie',0.,0.,r),flat=FL)
 hy=lambda r:hypot(r,FL)   # the true radius: sides without a door reach all the way out, so that the corners close
 fr=lambda r:(-hy(r),hy(r),.06,r);ha=lambda r:(-HX,HX,-r,-.06);lb=lambda r:(-hy(r),-HX-.12,-hy(r),-.06);rb=lambda r:(HX+.12,hy(r),-hy(r),-.06)
-rooms=[R('living','Living room and kitchen',*fr(R0),OAK,.4),R('hall','Stair hall',*ha(R0),TIL,pi),R('wc','Washroom',*lb(R0),TIL,2.4),R('pantry','Pantry and coat closet',*rb(R0),TIL,-2.4),
+rooms=[R('living','Living room and kitchen',*fr(R0),OAK,.4),R('hall','Stair hall',*ha(R0),TIL,pi),R('wc','Guest bathroom',*lb(R0),TIL,2.4),R('pantry','Pantry and coat closet',*rb(R0),TIL,-2.4),
  R('two','Tulip bedroom',-hy(R1),-.06,.06,hy(R1),OAK,.7,U,H1),R('three','Sky bedroom',.06,hy(R1),.06,hy(R1),OAK,-.7,U,H1),R('landu','Stair hall, Level 2',*ha(R1),OAK,pi,U,H1),R('bathu','Bathroom',*lb(R1),TIL,2.4,U,H1),R('clos','Linen and clothes closet',*rb(R1),OAK,-2.4,U,H1),
  R('main','Main bedroom',*fr(R2),OAK,.2,T,H2),R('landv','Stair hall, Level 3',*ha(R2),OAK,pi,T,H2),R('mbath','Main bathroom',*lb(R2),TIL,2.4,T,H2),R('dress','Dressing room',*rb(R2),OAK,-2.4,T,H2),
  R('lib','Round library',-R3,R3,-R3,R3,OAK,.4,L_,H3),R('cap','Room under the cap',-CX_,CX_,-CZ_,CZ_,PIN,.4,C,H4),R('spare','',0,.1,0,.1,OAK,0),

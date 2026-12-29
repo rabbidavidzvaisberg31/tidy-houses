@@ -13,7 +13,7 @@ def side(s):   # one of the narrow houses, s=1 on the right
     x=lambda a,b:(a,b) if s>0 else (-b,-a);t='' if s>0 else '2';w=', right-hand house' if s>0 else ', left-hand house';r=lambda i,n,a,b,z0,z1,fc,yaw,y,h:R(i+t,n+w,*x(a,b),z0,z1,fc,yaw*s if abs(yaw)<3 else yaw,y,h)
     return [r('skit','Kitchen',N0,N1,SP,DS,OAK,-.3,G,H0),r('sgar','Garden room',N0,N1,C,SP-.12,TIL,-.4,G,H0),r('slib','Sitting room',N0,N1,SP,DS,OAK,-.3,U,H1),r('sstu','Studio',N0,N1,C,SP-.12,OAK,-.4,U,H1),r('sbed','Bedroom',N0,N1,SP,DS,OAK,-.3,V,H2),r('sbath','Bathroom',N0,8.1,C,SP-.12,TIL,-.4,V,H2),r('sclo','Dressing closet',8.22,N1,C,SP-.12,OAK,-.2,V,H2)]
 ROOMS=[R('hall','Entrance hall',-1.4,1.4,M_,D,MAR,0),R('stair','Stair hall',-2.,2.,-4.1,1.3,MAR,0),R('dining','Dining room',1.52,B_,M_,D,OAK,-.5),R('parlor','Morning room',A,-1.52,M_,D,OAK,.5),R('lib','Library',A,L_,C,1.3,OAK,.4),R('kitchen','Kitchen',R_,B_,C,1.3,TIL,-.4),R('lobby','Garden lobby',-2.,2.,C,-4.22,TIL,pi),
- R('landu','First-floor landing',-2.,2.,-4.1,1.3,OAK,0,U,H1),R('draw','Drawing room',A,B_,M_,D,OAK,.5,U,H1),R('music','Music room',A,L_,C,1.3,OAK,.4,U,H1),R('writ','Writing room',R_,B_,C,1.3,OAK,-.4,U,H1),R('wcu','Washroom',-2.,2.,C,-4.22,TIL,-.8,U,H1),
+ R('landu','First-floor landing',-2.,2.,-4.1,1.3,OAK,0,U,H1),R('draw','Drawing room',A,B_,M_,D,OAK,.5,U,H1),R('music','Music room',A,L_,C,1.3,OAK,.4,U,H1),R('writ','Writing room',R_,B_,C,1.3,OAK,-.4,U,H1),R('wcu','Guest bathroom',-2.,2.,C,-4.22,TIL,-.8,U,H1),
  R('landv','Second-floor landing',-2.,2.,-4.1,1.3,OAK,0,V,H2),R('main','Main bedroom',A,.70,M_,D,OAK,.5,V,H2),R('two','Blue bedroom',.82,B_,M_,D,OAK,-.5,V,H2),R('dress','Dressing room',A,L_,-1.3,1.3,OAK,.3,V,H2),R('mbath','Main bathroom',A,L_,C,-1.42,TIL,.4,V,H2),R('three','Garden bedroom',R_,B_,C,1.3,OAK,-.4,V,H2),R('bathu','Garden bathroom',-2.,2.,C,-4.22,TIL,-.8,V,H2),
  R('landw','Top landing',-2.,2.,-4.1,1.3,OAK,0,Q_,H3),R('nurs','Playroom under the roof',A,B_,M_,ZA,OAK,.5,Q_,H3),R('guest','Guest bedroom',A,L_,-ZA,1.3,OAK,.4,Q_,H3),R('stud','Painting studio',R_,B_,-ZA,1.3,OAK,-.4,Q_,H3),*side(1),*side(-1)]
 EXT=len(ROOMS);ZP=7.86;PX=1.95
@@ -163,6 +163,8 @@ def outside(g,wins,doors,glass):
         for z in(3.1,-3.1):
             B(.66,1.9,2.5,(x,13.05,z),'brickt');B(.76,.10,2.6,(x,13.92,z),'stonec');B(.70,.08,2.54,(x,13.60,z),'stonec')
             for i in range(5):t.lathe([(0,0),(.11,0),(.10,.10),(.085,.42),(.11,.46),(.11,.52),(0,.52)],(x,13.97,z-.92+.46*i),10,'terra')
+    B(.60,1.35,1.25,(.68,13.35,3.75),'brickt');B(.70,.10,1.35,(.68,14.05,3.75),'stonec')   # the flue of the attic fireplace
+    for i in(-1,1):t.lathe([(0,0),(.11,0),(.10,.10),(.085,.42),(.11,.46),(.11,.52),(0,.52)],(.68,14.10,3.75+.3*i),10,'terra')
     # rainwater pipes on the back
     for x in(-PW,PW):B(.09,RY+.1-GY,.09,(x,(RY+GY)/2,-6.20),'black')
     # the porch of the middle house: four round columns, a flat top that carries the balcony

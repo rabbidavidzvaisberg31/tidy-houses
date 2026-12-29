@@ -145,7 +145,7 @@ def outside(g,wins,doors,glass):
                 if p-u>.03:bar(w,(u+p)/2,y,at,.02,p-u,h,.06,ST)
                 u=q
     # chimneys, a hatch
-    for x,zz in((-4.6,-2.6),(4.7,-2.9)):B(.62,1.15,1.25,(x,11.0,zz),ST);B(.74,.10,1.37,(x,11.60,zz),ST);[B(.24,.22,.24,(x,11.74,zz+q),'black') for q in(-.32,.32)]
+    for x,zz in((-4.6,-2.6),(4.7,-2.9),(-7.02,-.15)):B(.62,1.15,1.25,(x,11.0,zz),ST);B(.74,.10,1.37,(x,11.60,zz),ST);[B(.24,.22,.24,(x,11.74,zz+q),'black') for q in(-.32,.32)]
     t.steps(-1.45,1.45,6.7,1,2,mat='trenc');t.steps(-1.6,1.6,-8.6,-1,2,mat='trenc')
     # white lattice at the two ends of the terrace
     for s in(-1,1):

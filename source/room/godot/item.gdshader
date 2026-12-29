@@ -10,7 +10,7 @@ uniform float roll=0.0;   // how far a garage door has gone up its track, in met
 void vertex(){ if(roll>0.0&&VERTEX.y<2.26){ float s=VERTEX.y+roll-2.1,z=VERTEX.z,a=clamp(s/0.2,0.0,1.5708); vec2 d=vec2(cos(a),sin(a)); vec2 p=s<0.0?vec2(s+2.1,0.0):vec2(2.1+0.2*d.y,0.2*(1.0-d.x)+max(s-0.31416,0.0)); vec3 n=NORMAL; VERTEX.yz=p+vec2(-d.y,d.x)*z; NORMAL=vec3(n.x,n.y*d.x-n.z*d.y,n.y*d.y+n.z*d.x); }
 	 VERTEX.y=min(VERTEX.y,emb.x); wp=(MODEL_MATRIX*vec4(VERTEX,1.0)).xyz; wn=mat3(MODEL_MATRIX)*NORMAL; vc=COLOR; lp=VERTEX; rm=froom(MODEL_MATRIX[3].xyz+(twos?wn*0.35:vec3(0.0))); }
 void fragment(){
-	vec3 ng=normalize(wn); if(!FRONT_FACING) ng=-ng; vec3 n=ng; vec2 uv=pic||own?UV:UV/rep; if(box){ vec3 b=abs(ng); uv=(b.y>0.6?wp.xz:vec2(b.x>b.z?wp.z:wp.x,-wp.y))/rep; } vec3 a=col*vc.rgb; float r=rough,m=metal,ao=vc.a;
+	vec3 ng=normalize(wn); /* only front faces are drawn; a mirrored door would count as a back one */ vec3 n=ng; vec2 uv=pic||own?UV:UV/rep; if(box){ vec3 b=abs(ng); uv=(b.y>0.6?wp.xz:vec2(b.x>b.z?wp.z:wp.x,-wp.y))/rep; } vec3 a=col*vc.rgb; float r=rough,m=metal,ao=vc.a;
 	if(tex){ vec4 d=texture(td,uv); vec3 q0=lin(d.rgb); if(rec){ float g0=max(dot(lin(textureLod(td,vec2(0.5),12.0).rgb),vec3(0.3,0.59,0.11)),0.004); a=min(a*pow(clamp(dot(q0,vec3(0.3,0.59,0.11))/g0,0.12,1.6),0.8),vec3(0.96)); } else { if(rgs.x>=0.0) q0=recolor(q0); a*=q0; }
 		if(!pic){ vec4 q=texture(tn,uv); n=bump(ng,wp,uv,(q.xy*2.0-1.0)*0.95); r=clamp(q.z*(own?1.0:rough),0.05,1.0); if(own){ ao*=q.w; m=d.a; } } }
 	if(wout(wp)) weather(wp,ng,fab>0.5,a,r,m);

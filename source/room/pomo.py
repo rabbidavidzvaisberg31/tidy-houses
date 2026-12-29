@@ -8,7 +8,7 @@ R=lambda i,n,x0,x1,z0,z1,fc,yaw,y=G,h=H1:(i,n,x0,x1,z0,z1,fc,yaw,y,h)
 A,B_=-7.2,7.2;L_,R_=-2.02,2.02;C,D=-4.6,3.6;CR=-7.0
 PLAN=dict(H=H1,tx=.095,u0=.73,hdri='je_gray_park',style='pomo',rail='black',ground=1,gy=GY,lot=[0,-.5,9.8,9.6],path=[0,0,8.4],foot=[0,-1,8.6,7.6],rooms=[
  R('hall','Entrance hall',-1.9,1.9,C,D,TIL,0),R('living','Living room',A,L_,-1.0,D,OAK,.6),R('den','Game room',A,L_,C,-1.12,PNK,.6),R('kitchen','Kitchen',R_,B_,C,-.32,TIL,-.5),R('dining','Dining room',R_,B_,-.2,D,OAK,-.6),
- R('powder','Washroom',R_,3.7,CR,-4.72,TIL,-.3),R('laundry','Laundry room',3.82,5.5,CR,-4.72,TIL,-.3),R('mech','Furnace room',5.62,B_,CR,-4.72,CON,-.4),
+ R('powder','Guest bathroom',R_,3.7,CR,-4.72,TIL,-.3),R('laundry','Laundry room',3.82,5.5,CR,-4.72,TIL,-.3),R('mech','Furnace room',5.62,B_,CR,-4.72,CON,-.4),
  R('landing','Upstairs hall',-1.9,1.9,C,D,OAK,pi,U,H2),R('main','Main bedroom',A,L_,-1.0,D,PNK,.6,U,H2),R('mbath','Main bathroom',A,-4.6,C,-1.12,TIL,.5,U,H2),R('dress','Dressing room',-4.48,L_,C,-1.12,PNK,.4,U,H2),
  R('two','Second bedroom',R_,B_,.5,D,OAK,-.6,U,H2),R('closet2','Second bedroom closet',R_,4.2,-1.2,.38,OAK,-.3,U,H2),R('bathu','Shared bathroom',4.32,B_,-1.2,.38,TIL,-.4,U,H2),R('three','Third bedroom',R_,5.5,C,-1.32,PNK,-.6,U,H2),R('closet3','Third bedroom closet',5.62,B_,C,-1.32,PNK,-.3,U,H2),
  R('porch','Front porch',-2.3,2.3,3.74,5.7,TIL,.1,G,3.0),R('terrace','Garden terrace',A,1.7,-7.3,-4.74,TIL,pi,G,3.0),R('deck','Roof deck',1.9,7.34,-7.14,-4.74,CON,pi,U,2.8)],
@@ -86,6 +86,7 @@ def outside(g,wins,doors,glass):
     for (x0,z0),(x1,z1) in zip(ps,ps[1:]):
         for y in(.22,.46,.70,.94):B(max(abs(x1-x0),.030),.030,max(abs(z1-z0),.030),((x0+x1)/2,U+y,(z0+z1)/2),'white')
     for al,a,b,at in((1,XW-.04,XA+.04,ZW),(0,ZW,ZB,XW),(0,ZW,ZB,XA)):B(b-a if al else .12,.18,.12 if al else b-a,((a+b)/2,U-.10,at) if al else (at,U-.10,(a+b)/2))
+    B(1.10,1.55,.62,(-3.2,EV+.70,-.95),'skin');B(1.34,.14,.86,(-3.2,EV+1.50,-.95));B(.96,.30,.50,(-3.2,EV+1.72,-.95),'trenc');ball(g,'trenc',.20,(-3.2,EV+2.05,-.95),18)   # the chimney of the block-tower fireplace, one more tower of blocks
     # back terrace: low blocks at its corners, steps to the garden, the flue of the furnace
     for x in(-XA+.18,-2.0,1.5):B(.36,.50,.36,(x,.24,-7.12),'skin');B(.44,.07,.44,(x,.525,-7.12));ball(g,'trenc',.17,(x,.72,-7.12),18)
     B(-2.2+XA-.36,.30,.16,((-XA+.36-2.2)/2,.13,-7.18),'skin');B(-2.2+XA-.36,.05,.24,((-XA+.36-2.2)/2,.305,-7.18));t.steps(-1.8,1.3,-7.3,-1,2);rnd(g,'white',[(0,0),(.10,0),(.10,1.25),(.17,1.27),(.17,1.33),(0,1.45)],(6.9,U,-6.85),14)

@@ -7,7 +7,7 @@ PIN=(.60,.50,.38);CON=(.60,.60,.58);TIL=(.66,.65,.62);G=0;EXT=14;WOOD='white';U=
 R=lambda i,n,x0,x1,z0,z1,fc,yaw,y=G,h=H1:(i,n,x0,x1,z0,z1,fc,yaw,y,h)
 A,B_,C,D=-8.0,8.0,-4.0,4.0;L_,R_=-1.62,1.62;S0=.44
 PLAN=dict(H=H1,tx=.05,u0=.73,hdri='je_gray_park',style='calco',rail='black',midrail=False,ground=1,gy=GY,lot=[.2,-1.0,11,9],path=[0,0,8.6],foot=[0,0,8.6,6],rooms=[
- R('hall','Entry hall',-1.5,1.5,C,D,CON,0),R('living','Living room',A,L_,C,D,CON,.6),R('kitchen','Kitchen and dining room',R_,B_,C,.94,CON,-.6),R('wc','Washroom',R_,2.9,1.06,D,TIL,.2),R('office','Office',3.02,5.6,1.06,D,PIN,-.4),R('mud','Laundry and mudroom',5.72,B_,1.06,D,TIL,-.3),
+ R('hall','Entry hall',-1.5,1.5,C,D,CON,0),R('living','Living room',A,L_,C,D,CON,.6),R('kitchen','Kitchen and dining room',R_,B_,C,.94,CON,-.6),R('wc','Guest bathroom',R_,2.9,1.06,D,TIL,.2),R('office','Office',3.02,5.6,1.06,D,PIN,-.4),R('mud','Laundry and mudroom',5.72,B_,1.06,D,TIL,-.3),
  R('landing','Upstairs hall',-1.5,1.5,C,D,PIN,0,U,H2),R('main','Main bedroom',A,L_,C,.4,PIN,.6,U,H2),R('closet1','Dressing room',A,-4.9,.52,D,PIN,.4,U,H2),R('mbath','Main bathroom',-4.78,L_,.52,D,TIL,.4,U,H2),
  R('two','Second bedroom',R_,B_,C,-.6,PIN,-.6,U,H2),R('closet2','Second bedroom closet',R_,3.3,-.48,.9,PIN,-.3,U,H2),R('closet3','Third bedroom closet',3.42,5.0,-.48,.9,PIN,-.3,U,H2),R('bathu','Shared bathroom',5.12,B_,-.48,.9,TIL,-.4,U,H2),
  R('porch','Front terrace',-1.8,5.6,4.14,6.2,CON,.1,G,2.9),R('terrace','Pool terrace',A,B_,-8.6,-4.14,CON,pi,G,2.9),R('balc','Sea balcony',A,B_,-5.9,-4.14,CON,pi,U,2.6),R('stoop','Side step',8.14,9.3,1.0,2.4,CON,-pi/2,G,2.6),R('three','Third bedroom',R_,B_,1.02,D,PIN,-.6,U,H2)],

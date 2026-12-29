@@ -8,7 +8,7 @@ OAK=(.40,.28,.18);TIL=(.60,.56,.50);STO=(.46,.44,.40);G=0;EXT=15;WOOD='darkw';U=
 R=lambda i,n,x0,x1,z0,z1,fc,yaw,y=G,h=H1:(i,n,x0,x1,z0,z1,fc,yaw,y,h)
 A,B_,C,D=-7.0,7.0,-4.0,3.4
 PLAN=dict(H=H1,tx=.09,u0=.73,hdri='je_gray_park',style='tudor',rail='darkw',ground=1,gy=GY,lot=[0,-.7,10.4,10],path=[.02,0,8.6],foot=[0,-.9,8.6,7.6],rooms=[
- R('entry','Front entry',-1.30,1.34,3.52,4.90,STO,0,G,2.25),R('hall','Stair hall',-1.3,1.5,C,D,OAK,0),R('living','Living room',A,-1.42,C,D,OAK,2.6),R('dining','Dining room',1.62,B_,.90,5.26,OAK,-.5),R('kitchen','Kitchen',1.62,B_,C,.78,TIL,-.5),R('wash','Laundry and washroom',1.62,4.08,-6.6,-4.12,TIL,.4,G,2.6),R('mech','Furnace room',4.20,B_,-6.6,-4.12,STO,-.4,G,2.6),
+ R('entry','Front entry',-1.30,1.34,3.52,4.90,STO,0,G,2.25),R('hall','Stair hall',-1.3,1.5,C,D,OAK,0),R('living','Living room',A,-1.42,C,D,OAK,2.6),R('dining','Dining room',1.62,B_,.90,5.26,OAK,-.5),R('kitchen','Kitchen',1.62,B_,C,.78,TIL,-.5),R('wash','Laundry and bathroom',1.62,4.08,-6.6,-4.12,TIL,.4,G,2.6),R('mech','Furnace room',4.20,B_,-6.6,-4.12,STO,-.4,G,2.6),
  R('landing','Upstairs hall',-1.3,1.5,C,D,OAK,0,U,H2),R('main','Main bedroom',A,-1.42,-.6,D,OAK,.6,U,H2),R('mbath','Main bathroom',A,-4.1,C,-.72,TIL,.5,U,H2),R('dress','Dressing room',-3.98,-1.42,C,-.72,OAK,.4,U,H2),
  R('two','Bedroom under the front gable',1.62,B_,1.2,5.26,OAK,-.6,U,H2),R('closet2','Closet',1.62,3.0,-.78,1.08,OAK,-.3,U,H2),R('bathu','Shared bathroom',3.12,B_,-.78,1.08,TIL,-.4,U,H2),R('three','Back bedroom',1.62,B_,C,-.90,OAK,-.6,U,H2),
  R('porch','Front step',-1.30,1.34,5.04,6.3,STO,0,G,3.0),R('terrace','Garden terrace',A,1.34,-7.2,-4.14,STO,pi,G,3.0)],

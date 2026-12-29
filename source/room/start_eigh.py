@@ -48,5 +48,5 @@ F='shag' if 0 else 'loop'
 H.floor(entry='square',living=['loop','#d3a7ac'],family=['loop','#d3a7ac'],kitchen='check',gym=['loop','#8fb3b4'],powder='square',mech='concr',garage='concr',landing=['loop','#d3a7ac'],main=['loop','#d3a7ac'],closet=['loop','#d3a7ac'],mbath='square',teen=['loop','#8fb3b4'],bathu='square',comp=['loop','#a9b0b8'],stoop='brickb',deck='cedar',apron=['concr','#e4e0d8']);H.floor(**{'pass':['loop','#d3a7ac']})
 P=lambda r,c_,ws=(0,1,2,3):H.paint(r,c_,ws)
 P('entry living landing pass','#efe4d8');P('living','#e3b9b6',(1,));P('family','#e8dccb');P('family','#7fb0ae',(2,));P('kitchen','#f1e2d4');P('gym','#e9e3da');P('powder','#efcdd0');P('mech garage','#e9e5dc');P('main','#d9b3b4');P('closet','#f0e6dc');P('mbath',['square','#8fbab8']);P('teen','#8f86b8');P('teen','#e9e3da',(0,3));P('bathu',['square','#e8b6bd']);P('comp','#c9d3d3')
-H.S['ext.0']=['stucco','#e6d5bf'];H.S['ext.1']=['paint','#5f9797'];H.S['ext.2']=['slate','#a89a8c'];H.S['ext.3']=['brickb','#c79a86'];H.S['ext.4']=['paint','#f3ece0']
+H.S['ext.0']=['stucco','#e6d5bf'];H.S['ext.1']=['paint','#5f9797'];H.S['ext.2']=['slate','#a89a8c'];H.S['ext.3']=['brickb','#c79a86'];H.S['ext.4']=['paint','#f3ece0'];H.S['ext.6']=['concr',None]
 H.save()

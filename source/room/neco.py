@@ -8,7 +8,7 @@ A,B_,C,D=-5.6,5.6,-4.6,4.6;L_,R_=-1.62,1.62;X=4.85
 F1=[(-4.95,-4.0),(-3.25,-2.3),(2.3,3.25),(4.0,4.95)];F2=[(-4.35,-3.45),(-2.95,-2.05),(2.05,2.95),(3.45,4.35)]
 PLAN=dict(H=H1,tx=.085,u0=.73,hdri='je_gray_park',style='neco',rail='oak',ground=1,gy=GY,lot=[0,-.4,10.4,8.6],path=[0,0,8.4],foot=[-.5,-.5,9,7],rooms=[
  R('hall','Front hall',-1.5,1.5,C,D,PIN,0),R('living','Living room',A,L_,-.2,D,PIN,.6),R('den','Library',A,L_,C,-.32,PIN,.6),R('kitchen','Kitchen',R_,B_,-.88,D,PIN,-.6),R('dining','Dining room',R_,B_,C,-1.0,PIN,-.6),
- R('sun','Sunroom',-9.0,-5.72,-3.2,1.6,TIL,.6,G,HK),R('mud','Mudroom and laundry',5.72,8.0,-1.4,1.4,TIL,-.3,G,HK),R('wash','Washroom',5.72,8.0,-4.4,-1.52,TIL,-.3,G,HK),
+ R('sun','Sunroom',-9.0,-5.72,-3.2,1.6,TIL,.6,G,HK),R('mud','Mudroom and laundry',5.72,8.0,-1.4,1.4,TIL,-.3,G,HK),R('wash','Guest bathroom',5.72,8.0,-4.4,-1.52,TIL,-.3,G,HK),
  R('landing','Upstairs hall',-1.5,1.5,C,D,PIN,pi,U,H2),R('main','Main bedroom',-X,L_,.8,D,PIN,.6,U,H2),R('closet1','Main bedroom closet',-X,L_,-.5,.68,PIN,.5,U,H2),R('bathu','Bathroom',-X,L_,C,-.62,TIL,.5,U,H2),
  R('bunk','Bunk room',R_,X,.8,D,PIN,-.6,U,H2),R('closet2','Bunk room closet',R_,3.15,-.5,.68,PIN,-.3,U,H2),R('closet3','Guest closet',3.27,X,-.5,.68,PIN,-.3,U,H2),R('guest','Guest bedroom',R_,X,C,-.62,PIN,-.6,U,H2),
  R('porch','Front porch',-1.6,1.6,4.74,6.3,GRY,0,G,2.5),R('bporch','Back porch',A,B_,-7.2,-4.74,GRY,pi,G,2.86),R('balc','Sea balcony',-3.4,3.4,-7.2,-4.74,GRY,pi,U,2.5),R('stoop','Side stoop',5.86,8.0,1.54,2.7,GRY,-pi/2,G,2.4)],

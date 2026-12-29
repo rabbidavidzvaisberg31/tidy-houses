@@ -9,9 +9,9 @@ U,T2,T3,T4=2.9,5.75,8.6,11.4
 R=lambda i,n,x0,x1,z0,z1,fc,yaw,y=G,h=2.75:(i,n,x0,x1,z0,z1,fc,yaw,y,h)
 A,B_,C_,D_=-6.2,3.12,-4.4,3.9;CX,CT=5.45,.25;TX0,TX1,TZ0,TZ1=CX-2.15,CX+2.15,CT-2.15,CT+2.15;LX0,LX1,LZ0,LZ1=CX-1.65,CX+1.65,CT-1.65,CT+1.65;GX=2.653;RO=float(np.hypot(2.15,.55))+.14;RL=float(np.hypot(1.65,.55))+.14;LW=((-1.1-.395,-1.1+.395),(-.395,.395),(1.1-.395,1.1+.395))   # the tower's middle; its outer radius and the lantern's; the lantern's panes
 _st=lambda a,b:spiral.plan(a,b,CX+.905,CT-.905,.80,165,frame='black',mt='oak',hr='brass')   # each flight goes once round, but for its landing
-PLAN=dict(H=2.75,tx=.09,u0=.73,hdri='lakeside',style='lhouse',ground=1,gy=GY,lot=[.6,-.3,14.6,11.6],path=[-2.26,0,9.6],foot=[.6,-.2,14.0,9.4],rooms=[
+PLAN=dict(clip=99.,H=2.75,tx=.09,u0=.73,hdri='lakeside',style='lhouse',ground=1,gy=GY,lot=[.6,-.3,14.6,11.6],path=[-2.26,0,9.6],foot=[.6,-.2,14.0,9.4],rooms=[
  R('foot','Foot of the tower',TX0,TX1,TZ0,TZ1,STO,-.5),R('entry','Entry',-3.0,-1.52,-.30,D_,OAK,.2),R('parlor','Parlor',-1.40,B_,-.30,D_,OAK,.5),R('office','Keeper’s office',A,-3.12,-.30,D_,OAK,.4),
- R('kitchen','Kitchen',-1.40,B_,C_,-.42,OAK,-.4),R('bath','Washroom and laundry',-3.90,-1.52,C_,-.42,TIL,.3),R('mech','Boiler room',A,-4.02,C_,-.42,STO,.3),
+ R('kitchen','Kitchen',-1.40,B_,C_,-.42,OAK,-.4),R('bath','Bathroom and laundry',-3.90,-1.52,C_,-.42,TIL,.3),R('mech','Boiler room',A,-4.02,C_,-.42,STO,.3),
  R('land','Tower landing',TX0,TX1,TZ0,TZ1,OAK,-.5,U,2.7),R('hallu','Upstairs hall',A,B_,-.50,.78,OAK,pi/2-.2,U,2.6),R('main','Main bedroom',-1.40,B_,C_,-.62,OAK,-.45,U,2.6),R('closet','Closet',-3.0,-1.52,C_,-.62,OAK,.2,U,2.6),R('bathu','Upstairs bathroom',A,-3.12,C_,-.62,TIL,.4,U,2.6),
  R('bunk','Bunk room',-1.40,B_,.90,D_,OAK,-.5,U,2.6),R('work','Model boat workroom',A,-1.52,.90,D_,OAK,.5,U,2.6),
  R('study','Chart room',TX0,TX1,TZ0,TZ1,OAK,.5,T2,2.7),R('watch','Watch room',TX0,TX1,TZ0,TZ1,OAK,.5,T3,2.65),R('lamp','Lantern room',LX0,LX1,LZ0,LZ1,STO,-.5,T4,2.5),

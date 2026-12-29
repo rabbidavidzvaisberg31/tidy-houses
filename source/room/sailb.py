@@ -7,7 +7,7 @@ TEK=(.52,.40,.28);WAL=(.46,.31,.19);TIL=(.80,.80,.78);STL=(.45,.46,.47);G=0;V=-2
 R=lambda i,n,x0,x1,z0,z1,fc,yaw,y=G,h=H0:(i,n,x0,x1,z0,z1,fc,yaw,y,h)
 F0,F1=-1.2,3.9;ZH=1.6;ZL=2.6   # the house on deck; the cabins below
 PLAN=dict(H=H0,tx=.05,u0=.73,hdri='je_gray_park',style='sailb',rail='steel',ground=1,gy=GY,lot=[.9,0,13.0,5.0],path=[5.4,0,5],foot=[.9,0,11.9,2.9],rooms=[
- R('living','Saloon and galley',F0,F1,-ZH,ZH,WAL,pi/2),R('below','Passage below',-2.2,-.4,-ZL,ZL,WAL,0,V,HL),R('two','Bow cabin',-6.4,-2.32,-1.0,1.0,WAL,-pi/2,V,HL),R('bath','Washroom of the bow cabin',-4.0,-2.32,1.12,2.4,TIL,.4,V,HL),R('bath2','Washroom',-4.0,-2.32,-2.4,-1.12,TIL,.4,V,HL),
+ R('living','Saloon and galley',F0,F1,-ZH,ZH,WAL,pi/2),R('below','Passage below',-2.2,-.4,-ZL,ZL,WAL,0,V,HL),R('two','Bow cabin',-6.4,-2.32,-1.0,1.0,WAL,-pi/2,V,HL),R('bath','Bathroom of the bow cabin',-4.0,-2.32,1.12,2.4,TIL,.4,V,HL),R('bath2','Bathroom',-4.0,-2.32,-2.4,-1.12,TIL,.4,V,HL),
  R('three','Bunk cabin',-.28,2.6,.42,ZL,WAL,.4,V,HL),R('main','Stern cabin',-.28,2.6,-ZL,.30,WAL,-.4,V,HL),R('mech','Engine room',2.72,6.8,-ZL,ZL,STL,pi/2,V,HL),
  R('aft','Cockpit',F1+.14,7.7,-2.48,2.48,TEK,pi/2,G,2.3),R('walk','Side deck',-5.7,F1+.14,ZH+.16,2.48,TEK,pi/2,G,2.3),R('walk2','Far side deck',-5.7,F1+.14,-2.48,-ZH-.16,TEK,pi/2,G,2.3),R('fore','Bow deck',-6.9,-4.85,-ZH-.14,ZH+.14,TEK,pi/2,G,2.3),R('stern','Stern deck',7.7,9.7,-1.74,1.74,TEK,-pi/2,G,2.3)],
  win=[(0,0,.1,1.6,.95,1.72,2),(0,0,1.9,3.5,.95,1.72,2),(0,2,.1,1.6,1.10,1.72,2),(0,2,1.9,3.5,1.10,1.72,2),(0,1,-1.35,1.35,.98,1.78,3),(0,3,-1.4,-.35,.95,1.72,1),
@@ -139,7 +139,7 @@ def inside(put,g,RMS,OUT,Y0,HH,cuts):
                 x=k
 REG=dict(n='Ocean sailboat',model='Ocean sailboat',style='Ocean sailboat',look=2,after='yach',heat="one(('regis',None))",tp="[('bt_wood',None)]",ent=['living',3.2,.05,1.57],
  note='Sailors of the Pacific Ocean crossed thousands of miles of open sea long before anyone had a compass, reading stars, waves and birds. The first person to sail round the world alone set out from Boston in 1895 and came home three years later.',
- hs=dict(sky='sky2',yr=2020,sz='Medium',dock='D3',d='Twenty-three meters long and pointed at both ends, built to cross an ocean. A slim hull with a deep keel, a tall mast with its sails furled, a saloon with a chart table and a galley, three cabins, two washrooms, an engine room and a cockpit with two wheels.'),
+ hs=dict(sky='sky2',yr=2020,sz='Medium',dock='D3',d='Twenty-three meters long and pointed at both ends, built to cross an ocean. A slim hull with a deep keel, a tall mast with its sails furled, a saloon with a chart table and a galley, three cabins, two bathrooms, an engine room and a cockpit with two wheels.'),
  lot="""n='Ocean sailboat',D=16.0,gy=1.08,dx=0,px=5.4,front=(5.4,3.95),drive=(-1.5,1.5),ground='lawn',yard='sailb',ropes=[(-6.4,2.0,-9.2),(3.0,2.55,.2),(9.0,1.9,11.2)],lab=6.4,letter='white',dock=(-81.4,.45,0),
   body=[(-1.34,4.04,-1.74,1.74)],flat=[(-3.2,6.0,-2.75,2.75),(6.0,7.8,-2.6,2.6),(7.8,9.8,-1.74,1.74),(-6.9,-3.2,-1.7,1.7)],step=[(4.9,5.9,2.73,3.97,-.02,-.78)],
   low=[(-5.6,4.9,2.65,2.75,0,1.),(5.9,7.8,2.55,2.75,0,1.),(-5.6,7.8,-2.75,-2.55,0,1.),(7.7,7.8,1.74,2.6,0,1.),(7.7,7.8,-2.6,-1.74,0,1.),(7.8,9.8,1.74,1.84,0,1.),(7.8,9.8,-1.84,-1.74,0,1.),(9.7,9.8,-1.74,1.74,0,1.),(-7.0,-6.9,-1.7,1.7,0,1.),(-6.9,-5.6,1.75,1.85,0,1.),(-6.9,-5.6,-1.85,-1.75,0,1.),(4.86,4.94,2.75,3.9,-.78,1.),(5.86,5.94,2.75,3.9,-.78,1.),(-4.8,-1.3,-1.3,1.3,0,1.)],

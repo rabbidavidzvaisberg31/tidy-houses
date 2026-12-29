@@ -150,6 +150,10 @@ func _js(args):
 		"rot": _rot(d)
 		"straight": _straight()
 		"lamp": _lamp(d)
+		"plates":
+			if plates: plates.queue_free()
+			plates = null
+			if RM.size() and d.get("r", []).size(): plates = load("res://plates.gd").new(); add_child(plates); plates.setup(self, d); see_all = true
 		"light":
 			for k in day: day[k] = float(d.get(k, day[k]))
 			if clock >= 0.0: clock = day.t
@@ -402,7 +406,7 @@ func _room(d):
 	sky.material_override = km; add_child(sky); _light()
 	if WX: _push(WX.covers({}))
 	if R.has("lift"): lift = load("res://lift.gd").new(); add_child(lift); lift.setup(self, R.lift)
-	_frame(0); yaw = gy; pitch = gp; dist = gd; tgt = gt; _cam(); emit("roomready", {"rooms": R.rooms, "doors": R.doors, "stairs": stairs})
+	_frame(0); yaw = gy; pitch = gp; dist = gd; tgt = gt; _cam(); emit("roomready", {"rooms": R.rooms, "doors": R.doors, "stairs": stairs, "win": R.get("win", [])})
 func _half(b, w, h, img = false):
 	var im = Image.create_from_data(int(w), int(h), false, Image.FORMAT_RGBH, b); im.convert(Image.FORMAT_RGBAH); return im if img else ImageTexture.create_from_image(im)
 func _depth(mi, leaf):
@@ -452,6 +456,7 @@ func _new(id, tint, u = 0):
 		need[id].append(u)
 	return it
 var clock = -1.0
+var plates = null   # light switches and outlets
 var fires = {}; var burn = false   # what burns: kind (1 candles, 2 a fire, 3 coals or a pane), its flames, how high the embers reach; and whether any is lit in sight
 var outf = []   # flames burning outdoors
 func _flick() -> bool:
@@ -1544,6 +1549,8 @@ func _tap(sp):
 	if brush != null: _paint(sp); return
 	if vm == "walk" and (roam.on or not hu and not sel) and roam.tap(sp): return
 	if lift and not hu and not sel and lift.hit(ry[0], ry[1]) < (60.0 if w.has("miss") else w.t): lift.ask(); return
+	var sr = plates.at(ry[0], ry[1], 60.0 if w.has("miss") else w.t, st) if plates and not hu and not sel and not looking else -1
+	if sr >= 0: _room_lamps(sr); return
 	if vm == "walk" and not hu and not sel and w.w == 5 and not w.has("miss") and _win_at(ry[0], ry[1], w.t) < 0: goal = _path(gt, w.p); stuck = 0.0; emit("goal", {}); return
 	if not hu and not sel:
 		var q = _win_at(ry[0], ry[1], (60.0 if w.has("miss") else w.t) + 0.3)
@@ -1578,6 +1585,7 @@ func _frame(i):   # stand back and look at one room
 	if RM.size() == 1: gy = -0.46; gp = 0.17; gd = 6.0 if tall else 5.6; gt = Vector3(1.0 if tall else 0.45, 0.9, -0.35); return
 	gy = q.yaw; gp = 0.24; gt = (q.lo + q.hi) * 0.5; gt.y = q.lo.y + 0.95; var wide = clampf(vz.x / vz.y - 1.5, 0.0, 0.6) / 0.6; gd = clampf(maxf(s.x, s.z) * (0.98 if tall else 0.9 - 0.26 * wide) + 0.4, 3.6 - 0.6 * wide, 6.4 - 1.9 * wide); gp -= 0.05 * wide   # a phone held sideways sees far to both sides: closer, so the edge of the floor stays out of the picture
 func _hop(i):
+	if lift: i = lift.hall(i)
 	pose.reset(); roam.off()
 	_select(0); goal = null; stick = Vector2()
 	if vm in ["over", "ext"]: vm = "orbit"
@@ -1637,6 +1645,7 @@ func _walk(on):
 	else: vm = "orbit"; var y = gy; _frame(cur); gy = y; tgt = gt; dist = minf(gd, 2.0)
 	emit("mode", {"m": vm})
 func _foot(p) -> Variant:   # the floor to stand on here, no more than a step up or down: rooms, the doorways between them, and stairs
+	if lift and lift.shaft(p): return null
 	var y = p.y - 1.55; var c = []; var on = []
 	for q in stairs:
 		var g = 0.2 if int(q.ax) == 0 else 0.0; var f = 0.2 - g; var t = _tread(q, p)
@@ -1667,7 +1676,7 @@ func _foot(p) -> Variant:   # the floor to stand on here, no more than a step up
 		c.append(q.lo.y)
 	for q in R.doors:
 		var al = p.x if int(q.wa) in [0, 2] else p.z; var ac = p.z if int(q.wa) in [0, 2] else p.x
-		if al > q.p + 0.2 and al < q.q - 0.2 and absf(ac - q.at) < 0.4: c.append(RM[int(q.a)].lo.y)
+		if al > q.p + 0.2 and al < q.q - 0.2 and _within(q, ac): c.append(RM[int(q.a)].lo.y)
 	for q in R.get("over", []):   # where half a flight begins or ends
 		if not q.get("way"): continue
 		var al = p.x if int(q.wa) in [0, 2] else p.z; var ac = p.z if int(q.wa) in [0, 2] else p.x
@@ -1675,6 +1684,10 @@ func _foot(p) -> Variant:   # the floor to stand on here, no more than a step up
 	var b = null
 	for v in c: if absf(v - y) < 0.42 and (b == null or absf(v - y) < absf(b - y)): b = v
 	return b
+func _within(q, ac) -> bool:   # in a doorway, from one room's face to the other's: a stone wall takes a step or two to walk through
+	var f = func(i, w): return [RM[i].lo.z, RM[i].lo.x, RM[i].hi.z, RM[i].hi.x][w]
+	var a = f.call(int(q.a), int(q.wa)); var b = f.call(int(q.b), int(q.wb)); var lo = minf(a, b); var hi = maxf(a, b)
+	return absf(ac - q.at) < 0.4 or (hi - lo < 1.1 and q.at > lo - 0.1 and q.at < hi + 0.1 and ac > lo - 0.33 and ac < hi + 0.33)
 const CELL = 0.08
 static func bits(b: int) -> Vector2i: return Vector2i((b & 0x7fffffff) - (b & 0x80000000), ((b >> 32) & 0x7fffffff) - ((b >> 32) & 0x80000000))   # one bit a room, for up to 64 rooms
 func _solid(it, fy) -> Variant:   # where a piece is in the way of someone walking on a floor at this height, as cells in its own frame; null when they can walk over it, step across it or pass under it
@@ -1911,6 +1924,7 @@ func _see():
 	if now != st: st = now; lamp_dirty = true; mir_n = 3
 	seen_key = key; var xon = inside or vm == "walk" or (q0.out != null and vm == "orbit" and not outs[cur][int(q0.out[0])])
 	if lift: lift.see(now, vm != "ext")
+	if plates: plates.see(now, outs, vm == "ext")
 	for e in SH:
 		var v = 1 if edge.has(e.r) else now[e.r]   # (also when a mirror wants that room for itself)
 		if roam.lk and (e.x or RM[e.r].out != null or e.m == "cap"): e.n.layers = 16; if e.m in ["cap", "pane"]: e.n.visible = false
@@ -2116,6 +2130,11 @@ func _lamp(d):   # one switch, or all of them
 		if assets.has(it.id): _dress(it)
 	sm_dirty = 3; _changed()
 	if items.has(sel): _select(sel)
+func _room_lamps(r: int):   # the switch on the wall
+	var L = items.keys().filter(func(u): return items[u].r == r and LAMPS.has(items[u].id) and not fires.has(items[u].id)); var on = not L.any(func(u): return items[u].on)
+	for u in L: items[u].on = on; if assets.has(items[u].id): _dress(items[u])
+	if L.size(): sm_dirty = 3; _changed()
+	emit("switch", {"r": r, "on": on, "n": L.size()})
 func _blobs():   # soft shadow under anything that lies tilted
 	for u in items:
 		var it = items[u]

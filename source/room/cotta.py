@@ -11,7 +11,7 @@ FC,FT=-4.05,4.0   # the middles of the bedroom windows in front
 VT=[(0.,-1.,U+KN+D),(0.,1.,U+KN+D),(0.,0.,U+HU)]
 PLAN=dict(H=H1,tx=.085,u0=.73,hdri='lakeside',style='cotta',midrail=False,rail='oak',ground=1,gy=GY,lot=[0,-1,9.5,10],path=[0,0,8],foot=[0,-1,7.6,7.8],clip=99.,keep=('turf','trenc'),rooms=[
  R('living','Sitting room by the great hearth',A,L_,-D,D,FLG,.5),R('hall','Front hall',-1.35,1.35,-D,D,FLG,.05),R('kitchen','Cottage kitchen',R_,B_,-D,D,FLG,-.5),
- R('lib','Book room',A,L_,ZL,-3.42,OAK,2.6,G,HL),R('mud','Garden hall and boot room',-1.35,1.35,ZL,-3.42,FLG,pi,G,HL),R('wc','Washroom',R_,3.2,ZL,-3.42,TIL,2.8,G,HL),R('pantry','Larder',3.32,B_,ZL,-3.42,FLG,-2.6,G,HL),
+ R('lib','Book room',A,L_,ZL,-3.42,OAK,2.6,G,HL),R('mud','Garden hall and boot room',-1.35,1.35,ZL,-3.42,FLG,pi,G,HL),R('wc','Guest bathroom',R_,3.2,ZL,-3.42,TIL,2.8,G,HL),R('pantry','Larder',3.32,B_,ZL,-3.42,FLG,-2.6,G,HL),
  R('landu','Upstairs hall',-1.35,1.35,-D,D,OAK,pi,U,HU),R('main','Rose bedroom',A,L_,-.9,D,OAK,.5,U,HU),R('dress','Dressing room',A,-3.9,-D,-1.02,OAK,2.4,U,HU),R('bath','Bathroom',-3.78,L_,-D,-1.02,TIL,2.8,U,HU),
  R('two','Bluebell bedroom',R_,B_,-.5,D,OAK,-.5,U,HU),R('three','Little back bedroom',R_,4.9,-D,-.62,OAK,-2.6,U,HU),R('clos','Closet',5.02,B_,-D,-.62,OAK,-2.4,U,HU),
  R('porch','Rose porch',-1.10,1.10,ZW,5.0,FLG,.05,G,2.12),R('stoop','Back step',-.75,.75,-7.0,ZO,FLG,pi,G,2.1)],

@@ -4,7 +4,7 @@ from fixlib import *
 import sys,re,numpy as np
 from embreex import rtcore_scene as rs;from embreex.mesh_construction import TriangleMesh
 CL=re.compile(r'alarm|smoke detector|carbon monoxide',re.I)
-NO=re.compile(r'closet|dress|wardrobe|bath|wash|toilet|powder|linen|pantry|passage|cloak|laundry|nook$|water room',re.I)
+NO=re.compile(r'elevator|closet|dress|wardrobe|bath|wash|toilet|powder|linen|pantry|passage|cloak|laundry|nook$|water room',re.I)
 BED=re.compile(r'\bbed|bunk|cabin$|sleeping|guest room|kids|small tent|children|loft$',re.I);KIT=re.compile(r'kitch|galley',re.I);MEC=re.compile(r'furnace|boiler|engine|machine|heater|power room|plant room|utility|mechanical',re.I)
 HALL=re.compile(r'hall|landing|foyer|entry|entrance|stair|lobby|passage|gallery|lounge|living|den|studio|library|cinema|movie|workshop|one-room|salon|cab$|nature|greenhouse|games|cellar',re.I)
 def mesh(h):

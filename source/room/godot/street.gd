@@ -37,10 +37,10 @@ func sh(n) -> Shader:   # round a house, the same surfaces are drawn in the hous
 	if n in ["street", "pane", "clearp"]: ex += "for(int i=0;i<kn_;i++) if(all(greaterThan(hp_,ka_[i]))&&all(lessThan(hp_,kb_[i]))) hc_=true; "
 	c = c.substr(0, j) + (CLIP if n != "cast" else CLIP.replace("(INV_VIEW_MATRIX*vec4(VERTEX,1.0)).xyz", "cw_")) + (ex + "if(hc_) discard; " + c.substr(j) if n != "streetsky" else c.substr(j, k - j) + " if(hc_) ALBEDO=d_bg; }")
 	var s = Shader.new(); s.code = c; shc[n] = s; return s
-func shcut() -> Shader:   # for building: only what is done so far shows, with bare studs above it and bare earth where nothing grows yet
+func shcut() -> Shader:   # for building: only what is done so far shows, with its bare frame or its rough walls where it is still unfinished, and bare earth where nothing grows yet
 	if not shc.has("cut"):
-		var c = load("res://street.gdshader").code.replace("cull_back", "cull_disabled").replace("void vertex(){", """uniform float cz=1e6; uniform float cy=1e6; uniform float cf=1e6; uniform float er=0.0; uniform float up=1.0; uniform float y0=0.0;
-void vertex(){ float k_=clamp((cz-VERTEX.z)/10.0,0.0,1.0); k_=min(k_*k_*(3.0-2.0*k_),up); if(VERTEX.y>y0+0.2) VERTEX.y=mix(y0+0.1,VERTEX.y,k_); """).replace("void fragment(){", """void fragment(){ if(wp.z>cz) discard; float sh_=0.0; if(wp.y>cy){ if(wp.y>cf) discard; vec3 n_=abs(normalize(wn)); if(fract((n_.x>n_.z?wp.z:wp.x)/0.6)>0.15&&fract(wp.y/1.30)>0.075) discard; sh_=1.0; } """).replace("l*=l; vec3 e=", """if(sh_>0.5) a=vec3(0.56,0.38,0.21)*(0.85+0.3*ns(wp.xz*9.0+wp.y*7.0)); if(kind==3){ float r_=max(er,cz<1e5?1.0-smoothstep(3.0,4.6,cz-wp.z+ns(wp.xz*0.8)):0.0); a=mix(a,vec3(0.185,0.120,0.075)*(0.75+0.5*ns(wp.xz*2.3)),r_); if(gk==1&&cz<1e5) a*=mix(0.45,1.0,smoothstep(4.0,24.0,cz-wp.z)); } l*=l; vec3 e=""")
+		var c = load("res://street.gdshader").code.replace("cull_back", "cull_disabled").replace("void vertex(){", load("res://raise.gdshaderinc").code + """
+void vertex(){ float k_=clamp((cz-VERTEX.z)/10.0,0.0,1.0); k_=min(k_*k_*(3.0-2.0*k_),up); gone_=0.0; if(VERTEX.y>y0+0.2) { gone_=k_<0.04?1.0:0.0; VERTEX.y=mix(y0+0.1,VERTEX.y,k_); } if(hg==1){ gone_=0.0; if(sq<1.0&&VERTEX.y>yr.x) VERTEX.y=mix(yr.x,VERTEX.y,sq); } """).replace("void fragment(){", """void fragment(){ if(wp.z>cz||gone_>0.5) discard; float sh_=0.0; vec3 rk_=vec3(0.0); if(hg==1){ sh_=raw(rk_); if(sh_<-0.5) discard; } else if(wp.y>cy){ if(wp.y>cf) discard; vec3 n_=abs(normalize(wn)); if(fract((n_.x>n_.z?wp.z:wp.x)/0.6)>0.15&&fract(wp.y/1.30)>0.075) discard; sh_=1.0; rk_=vec3(0.56,0.38,0.21)*(0.85+0.3*ns(wp.xz*9.0+wp.y*7.0)); } """).replace("l*=l; vec3 e=", """if(sh_>0.5) a=rk_; if(kind==3){ float r_=max(er,cz<1e5?1.0-smoothstep(3.0,4.6,cz-wp.z+ns(wp.xz*0.8)):0.0); a=mix(a,vec3(0.185,0.120,0.075)*(0.75+0.5*ns(wp.xz*2.3)),r_); l=mix(l,vec3(0.839,0.992,0.12),0.72*r_); if(gk==1&&cz<1e5) a*=mix(0.45,1.0,smoothstep(4.0,24.0,cz-wp.z)); } l*=l; vec3 e=""").replace("if(shine>0.0){", "if(shine>0.0&&sh_<0.5){").replace("if(kind==2){ vec4 q=texture(td,UV);", "if(kind==2){ sh_=0.0; vec4 q=texture(td,UV);")
 		var s = Shader.new(); s.code = c; shc["cut"] = s
 	return shc["cut"]
 func loc(t: Transform3D) -> Transform3D: return OX * t   # from the scene into the street's own frame
@@ -488,7 +488,16 @@ func _hi(l):
 	for n in e.n: n.visible = false
 	for n in N: n.visible = true
 	var h = packs_at[l.id]; meshes = meshes.filter(func(k): return k[0] != h or k in e.m); yd.renew(h); M.wake = 20
-var sail = -1.0; var sails = []; var sailh = ""
+var reel = -1.0
+func _film(x):   # the next picture of a film, x seconds in
+	if reel < 0.0:
+		Engine.time_scale = 0.08; if grow and grow.boat and grow.road <= 0.0: grow.film(grow.end + 0.01)
+		if grow == null and sailk != "": sailin(sailk)
+		M.emit("reel", {"end": grow.end if grow else 9.0, "road": grow.road if grow else 0.0})
+	var d = x - maxf(reel, 0.0); reel = x; M.wake = 30
+	if grow: grow.film(x)
+	elif sail >= 0.0: _sail(d)
+var sailk = ""; var sail = -1.0; var sails = []; var sailh = ""
 func _sail(dt):   # a new boat comes in from the sea to its berth
 	sail = minf(sail + dt / 9.0, 1.0); var k = 1.0 - sail; k = k * k * k
 	var bx = null
@@ -506,7 +515,7 @@ func _sail(dt):   # a new boat comes in from the sea to its berth
 		n.position = n.get_meta("s0") + Vector3(-70.0 * k, 0.03 * sin(sail * 40.0) * k, side * smoothstep(0.0, 0.034, k))
 	M.wake = 20
 	if sail >= 1.0: sail = -1.0; M.emit("sailed", {})
-func sailin(k): sail = 0.0; sailh = packs_at.get(k, ""); sails = lotn.get(k, {}).get("n", []).duplicate(); _sail(0.0)
+func sailin(k): sailk = k; sail = 0.0; sailh = packs_at.get(k, ""); sails = lotn.get(k, {}).get("n", []).duplicate(); _sail(0.0)
 func _swap(id, _on):   # far enough away again: the light version comes back and the memory with it
 	var e = lotn[id]
 	for n in e.hi: n.queue_free()
@@ -610,6 +619,8 @@ func cmd(d):
 	if d.has("grow"): grow = Node3D.new(); grow.set_script(load("res://grow.gd")); add_child(grow); grow.start(self, d.grow)
 	if d.has("skip") and grow: grow.t = grow.end
 	if d.has("gt") and grow: grow.t = maxf(grow.t, float(d.gt))
+	if d.has("gz") and grow: grow.jump(float(d.gz))
+	if d.has("gf"): _film(float(d.gf))
 	if d.has("lot"): d.lot.b = M.buf(d.lot.b); queue.append(d.lot)
 	if d.has("full"): full = int(d.full)
 	if d.has("edit"): _edit(d.edit)
@@ -923,7 +934,7 @@ func _process(dt):
 		else: push = 0.0
 		if nh != near or dk != nd: near = nh; nd = dk; M.emit("near", {"h": nh, "d": dk})
 	yaw = lerp_angle(yaw, gy, k); pitch = lerpf(pitch, gp, k); dist = lerpf(dist, gd, k); tgt = tgt.lerp(gt, k); _cam()
-	yd.lamps(); flora.follow(cam); if sail >= 0.0: _sail(minf(dt, 0.05))
+	yd.lamps(); flora.follow(cam); if sail >= 0.0 and reel < 0.0: _sail(minf(dt, 0.05))
 	else: _stream(dt)
 	if walk: yd.walk_gates(gt)
 	_gdoors(dt)

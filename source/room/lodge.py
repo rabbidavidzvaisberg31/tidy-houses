@@ -75,8 +75,8 @@ def outside(g,wins,doors,glass):
     # rafters' ends, boards along the gables, timbers in the gables
     for x in(X0-.57,X1+.57):t.rakex(0,Z1+OV,RY,SL,x,.24,.07)
     t.rake(CX,GG,RC,SL,CZ-.03,.24,.07)
-    for x in np.arange(X0+.15,X1,.92):log(C,'pine',(x,EV-.01+.0*SL,Z0+.1),(x,EV-(OV-.06)*SL-.10,Z0-OV+.06),.07,7)
-    for x in np.arange(1.35,X1,.92):log(C,'pine',(x,EV-.01,Z1-.1),(x,EV-(OV-.06)*SL-.10,Z1+OV-.06),.07,7)
+    for x in np.arange(X0+.15,X1,.92):log(C,'pine',(x,EV-.06,Z0+.1),(x,EV-(OV-.06)*SL-.15,Z0-OV+.06),.07,7)
+    for x in np.arange(1.35,X1,.92):log(C,'pine',(x,EV-.06,Z1-.1),(x,EV-(OV-.06)*SL-.15,Z1+OV-.06),.07,7)
     for x,z,f in((X0-.42,0,1),(X1+.42,0,-1)):
         for q in(-1,1):log(C,'pine',(x,RY-.30,0),(x,EV-.12,q*(Z1+.25)),.085,8)
         log(C,'pine',(x,EV+.25,-3.2),(x,EV+.25,3.2),.09,8);log(C,'pine',(x,EV+.25,0),(x,RY-.3,0),.075,8)

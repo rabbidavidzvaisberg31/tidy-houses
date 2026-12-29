@@ -9,7 +9,7 @@ A,L_,M0,M1,R_,B_=-5.4,-1.82,-1.7,1.7,1.82,5.4;C,D,Zs=-6.2,5.4,.12
 W1,W2=(-4.9,-3.9),(-3.1,-2.1);W3,W4=(2.1,3.1),(3.9,4.9);DR=[(-4.85,-3.95),(-3.05,-2.15),(-.45,.45),(2.15,3.05),(3.95,4.85)]
 PLAN=dict(H=H0,tx=.09,u0=.73,hdri='lakeside',style='paris',midrail=False,ground=1,gy=GY,lot=[0,-.3,11.2,11.8],path=[0,0,9.6],foot=[0,-.35,5.7,6.1],rooms=[
  R('hall','Entrance hall',M0,M1,Zs,D,TIL,.3),R('stair','Stair hall',M0,M1,C,0,TIL,-.4),R('lodge','Caretaker’s apartment',A,L_,-2.4,D,OAK,.5),R('mech','Boiler room',A,L_,C,-2.52,STO,.3),
- R('fleur','Flower workroom',R_,B_,-1.0,D,TIL,-.5),R('wash','Laundry and washroom',R_,B_,C,-1.12,TIL,-.4),
+ R('fleur','Flower workroom',R_,B_,-1.0,D,TIL,-.5),R('wash','Laundry and bathroom',R_,B_,C,-1.12,TIL,-.4),
  R('land','Landing',M0,M1,C,0,OAK,-.4,U,H1),R('salon','Grand salon',A,M1,Zs,D,OAK,.5,U,H1),R('dining','Dining room',R_,B_,Zs,D,OAK,-.5,U,H1),R('kitchen','Kitchen',R_,B_,C,0,TIL,-.5,U,H1),
  R('main','Main bedroom',A,L_,-4.0,0,OAK,.5,U,H1),R('bathu','Main bathroom',A,L_,C,-4.12,TIL,.4,U,H1),
  R('hallt','Attic landing',M0,M1,C,0,OAK,-.4,V,H2),R('studio','Attic studio',A,M1,Zs,D,OAK,.5,V,H2),R('two','Attic bedroom',R_,B_,Zs,D,OAK,-.5,V,H2),R('box','Box room and closets',A,L_,C,0,OAK,.4,V,H2),R('tbath','Attic bathroom',R_,B_,C+2.6,0,TIL,-.4,V,H2),

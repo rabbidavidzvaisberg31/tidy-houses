@@ -8,7 +8,7 @@ R=lambda i,n,x0,x1,z0,z1,fc,yaw,y=G,h=H:(i,n,x0,x1,z0,z1,fc,yaw,y,h)
 A=3.50;Z=1.22;EV_=2.10
 V=dict(p=[(0,0,2.55),(0,.34,2.669),(0,-.34,2.669),(0,.757,3.023),(0,-.757,3.023)])   # the rounded ceiling, in five flat strips
 PLAN=dict(H=H,tx=.05,u0=.73,hdri='je_gray_park',style='sheph',rail='pine',ground=1,gy=GY,lot=[0,.6,5.6,5.4],path=[0,0,4.6],foot=[0,.4,3.7,2.4],clip=99.,keep=('turf','steel'),rooms=[
- R('living','Living room, kitchen and bunk',-A,1.55,-Z,Z,PIN,.9),R('bath','Washroom',1.67,A,-Z,.12,TIL,-pi/2),R('mech','Heater cupboard',1.67,2.50,.24,Z,STL,pi),R('closet','Boot and coat cupboard',2.62,A,.24,Z,PIN,pi),
+ R('living','Living room, kitchen and bunk',-A,1.55,-Z,Z,PIN,.9),R('bath','Bathroom',1.67,A,-Z,.12,TIL,-pi/2),R('mech','Heater cupboard',1.67,2.50,.24,Z,STL,pi),R('closet','Boot and coat cupboard',2.62,A,.24,Z,PIN,pi),
  R('porch','Porch',-1.45,1.35,Z+.14,2.75,DEK,0,G,2.2)],
  win=[(0,1,-.34,.34,1.18,1.80,1),(0,0,-3.05,-2.45,1.22,1.80,1),(0,2,-3.05,-2.45,1.22,1.80,1),(0,0,-.02,.72,1.22,1.80,1),(0,2,-1.75,-.90,1.05,1.80,1),(1,0,1.82,2.32,1.36,1.80,1),(3,2,2.78,3.30,1.22,1.80,1)],
  doors=[(0,4,-.42,.44,1.99),(0,1,-.76,-.04,1.98),(0,2,.32,1.10,1.88),(1,3,2.70,3.42,1.98)],
@@ -97,7 +97,7 @@ def inside(put,g,RMS,OUT,Y0,HH,cuts):
         for z in zz:vic.bx(g((I[nm],4),PN),PN,x1-x0,.07,.020,((x0+x1)/2,2.06,z-np.sign(z)*.011),r=.004)
 REG=dict(n='Shepherd’s hut',model='Shepherd’s hut on wheels',style='Shepherd’s hut',look=2,after='cabo',heat="one(None)",tp="[('bt_hold',None)]",ent=['porch',0,2.3,0],
  note='In lambing season a shepherd had to be near the flock day and night. So the farm had a hut on iron wheels, and horses pulled it from field to field. Inside were a small stove, a bunk and little else. A window on each side let the shepherd keep an eye on the sheep.',
- hs=dict(sky='sky2',yr=1890,sz='Small',r0=0,d='A little round-topped hut of corrugated iron on cast iron wheels, towed into a meadow. Behind the stable door: a bunk from wall to wall, an iron stove, a deep sink and a washroom. Outside, a cedar tub, a campfire and a dry stone wall.'),
+ hs=dict(sky='sky2',yr=1890,sz='Small',r0=0,d='A little round-topped hut of corrugated iron on cast iron wheels, towed into a meadow. Behind the stable door: a bunk from wall to wall, an iron stove, a deep sink and a bathroom. Outside, a cedar tub, a campfire and a dry stone wall.'),
  lot="""n='Shepherd’s hut',D=14.8,gy=.96,dx=5.0,px=.01,front=(.01,4.9),drive=(6.0,2.0),ground='lawn',yard='sheph',lab=6.6,letter='black',
   body=[(-3.64,3.64,-1.36,1.36)],flat=[(-1.45,1.35,1.34,2.75)],step=[(-.56,.58,2.75,3.95,-.02,-.96)],
   low=[(-1.46,-.60,2.63,2.75,0,1.0),(.62,1.36,2.63,2.75,0,1.0),(-1.46,-1.34,1.40,2.70,0,1.0),(1.24,1.36,1.40,2.70,0,1.0),(-4.8,-3.64,-.30,.30,-.96,-.3)],

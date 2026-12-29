@@ -9,7 +9,7 @@ PLAN=dict(H=H1,tx=.085,u0=.73,hdri='je_gray_park',style='kyoto',rail='walnut',mi
  R('entry','Entry with a stone floor',1.9,B_,2.92,6.4,STO,0),R('front','Front room',A,1.78,2.92,6.4,TAT,.6),R('living','Mat room by the garden',A,1.78,-.6,2.8,TAT,.5),R('hall','Hall along the court',1.9,B_,-3.62,2.8,CED,0),
  R('dining','Hearth room',A,.08,-7.2,-3.74,TAT,.5),R('kitchen','Kitchen',.2,B_,-7.2,-3.74,CED,-.5),R('passage','Back passage',A,B_,-8.34,-7.32,CED,pi/2),
  R('bath','Bathing room',A,-1.5,-10.9,-8.46,TIL,.4),R('wc','Toilet',-1.38,-.1,-10.9,-8.46,CED,0),R('mech','Furnace room',.02,1.7,-10.9,-8.46,STO,.3),R('laundry','Laundry',1.82,B_,-10.9,-8.46,CED,-.3),
- R('landing','Upstairs hall',1.9,B_,-3.62,4.18,CED,0,U,H2),R('main','Main bedroom',A,1.78,-.6,2.8,TAT,.5,U,H2),R('two','Second bedroom',-2.78,1.78,2.92,6.4,TAT,.4,U,H2),R('closet','Bedding closet',A,-2.9,2.92,6.4,CED,.2,U,H2),R('ubath','Upstairs washroom',1.9,B_,4.3,6.4,TIL,-.4,U,H2),
+ R('landing','Upstairs hall',1.9,B_,-3.62,4.18,CED,0,U,H2),R('main','Main bedroom',A,1.78,-.6,2.8,TAT,.5,U,H2),R('two','Second bedroom',-2.78,1.78,2.92,6.4,TAT,.4,U,H2),R('closet','Bedding closet',A,-2.9,2.92,6.4,CED,.2,U,H2),R('ubath','Upstairs bathroom',1.9,B_,4.3,6.4,TIL,-.4,U,H2),
  R('court','Court garden',A,1.76,-3.6,-.74,STO,.3,G,2.6),R('veranda','Garden veranda',OX,-4.34,-.74,6.54,CED,0,G,2.4),R('stoop','Front step',1.76,4.34,6.54,ZS,STO,.1,G,2.5)],
  win=[(1,2,-3.6,1.1,.42,2.08,6),(1,1,3.5,5.9,.42,2.08,3),(2,0,-3.9,-2.75,.30,2.08,2),(3,1,-3.2,-1.1,.30,2.08,3),(4,2,-3.9,-2.7,.30,2.08,2),(4,1,-6.6,-4.4,.42,2.08,3),(5,3,-6.7,-4.5,1.10,2.08,3),
   (7,0,-3.6,-2.1,1.10,2.0,2),(7,1,-10.1,-9.1,1.10,2.0,1),(8,0,-1.1,-.4,1.3,2.0,1),(10,3,-10.2,-9.2,1.10,2.0,1),(6,1,-8.2,-7.46,.95,2.0,1),

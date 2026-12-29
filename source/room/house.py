@@ -1,6 +1,6 @@
 """Builds a house shell from a plan and bakes its daylight: lightmaps, light grids, reflections -> site/<out>.bin
 python3 house.py room|beach|vic [--fast]"""
-import numpy as np,json,struct,zlib,sys,make as K,base,ringw,spiral,vic,craft,villa,ranch,tiny,lodge,school,factory,barca,deco,greek,glas,pomo,shot,prair,kyoto,vien,brown,riad,cargo,tudor,treeh,seven,castle,paris,lhouse,cotta,mill,octa,sheph,cabo,afram,sanfr,earth,dome,dutch,cresc,chato,bavar,bohem,calco,neco,farmh,neocl,venez,montr,wald,club,sailb,jer,grdn,prk,splt,yach,van,camper,tent,hbot,bunkr,sovi,mobil,eigh,bauh,swah,palaf,finca,spanish,chalet; from math import pi; from embreex import rtcore_scene as rs; from embreex.mesh_construction import TriangleMesh; import cv2; from scipy.ndimage import gaussian_filter,zoom; from multiprocessing import Pool
+import numpy as np,json,struct,zlib,sys,make as K,base,ringw,spiral,vic,craft,villa,ranch,tiny,lodge,school,factory,barca,deco,greek,glas,pomo,shot,prair,kyoto,vien,brown,riad,cargo,tudor,treeh,seven,castle,paris,lhouse,pent,cotta,mill,octa,sheph,cabo,afram,sanfr,earth,dome,dutch,cresc,chato,bavar,bohem,calco,neco,farmh,neocl,venez,montr,wald,club,sailb,jer,grdn,prk,splt,yach,van,camper,tent,hbot,bunkr,sovi,mobil,eigh,bauh,swah,palaf,finca,spanish,chalet; from math import pi; from embreex import rtcore_scene as rs; from embreex.mesh_construction import TriangleMesh; import cv2; from scipy.ndimage import gaussian_filter,zoom; from multiprocessing import Pool
 QF=.12 if '--fast' in sys.argv else 1; NM=['back','left','front','right','ceil','floor']; NN=[(0,0,1),(1,0,0),(0,0,-1),(-1,0,0),(0,-1,0),(0,1,0)]
 WHT=(.76,.74,.70);OAK=(.42,.31,.21);TIL=(.72,.71,.69)
 # rooms: id, name, x0,x1,z0,z1, floor colour, first view direction. windows: room, wall, from, to, sill, top, panes. doors: room, room, from, to, height. sky: room, x0,x1,z0,z1
@@ -15,8 +15,8 @@ HOUSES=dict(
   doors=[(0,1,-4.1,-.7,2.45),(0,2,-1.35,-.4,2.12),(0,8,-2.35,-.65,2.45),(2,3,-7.2,-6.25,2.12),(2,4,-5.1,-4.15,2.12),(8,5,-2.35,-.65,2.45),(4,8,.55,1.4,2.12),(5,6,4.2,5.15,2.12),(1,8,6.6,7.6,2.12),(8,7,6.6,7.6,2.12),(8,6,4.0,4.78,2.12),(6,7,2.2,3.1,2.12),(10,5,4.55,5.5,2.12),(7,11,3.2,4.15,2.12)],
   way=[(0,9,-1.475,1.275,2.4),(2,9,-6.4,-5.2,2.4)],out={9:(2,5),10:(0,3,5)},bare=[(10,3,5.94,8.8)],skin=[(10,8,-2.9,9.14,5.94)],
   sky=[(3,-7.2,-6.3,1.9,3.2),(4,-4.7,-3.7,1.2,2.4),(5,-1.95,-1.05,2.9,4.2),(8,1.0,2.2,.5,1.2),(8,5.0,6.2,.5,1.2)]))
-HOUSES['vic']=vic.PLAN;HOUSES['craft']=craft.PLAN;HOUSES['villa']=villa.PLAN;HOUSES['ranch']=ranch.PLAN;HOUSES['tiny']=tiny.PLAN;HOUSES["lodge"]=lodge.PLAN;HOUSES["school"]=school.PLAN;HOUSES["factory"]=factory.PLAN;HOUSES["barca"]=barca.PLAN;HOUSES["deco"]=deco.PLAN;HOUSES["greek"]=greek.PLAN;HOUSES["glas"]=glas.PLAN;HOUSES["pomo"]=pomo.PLAN;HOUSES["shot"]=shot.PLAN;HOUSES["prair"]=prair.PLAN;HOUSES["kyoto"]=kyoto.PLAN;HOUSES["vien"]=vien.PLAN;HOUSES["brown"]=brown.PLAN;HOUSES["riad"]=riad.PLAN;HOUSES["cargo"]=cargo.PLAN;HOUSES["tudor"]=tudor.PLAN;HOUSES["treeh"]=treeh.PLAN;HOUSES["seven"]=seven.PLAN;HOUSES["castle"]=castle.PLAN;HOUSES["paris"]=paris.PLAN;HOUSES["chalet"]=chalet.PLAN;HOUSES["spanish"]=spanish.PLAN;HOUSES["finca"]=finca.PLAN;HOUSES["palaf"]=palaf.PLAN;HOUSES["swah"]=swah.PLAN;HOUSES["bauh"]=bauh.PLAN;HOUSES["eigh"]=eigh.PLAN;HOUSES["mobil"]=mobil.PLAN;HOUSES["sovi"]=sovi.PLAN;HOUSES["bunkr"]=bunkr.PLAN;HOUSES["hbot"]=hbot.PLAN;HOUSES["tent"]=tent.PLAN;HOUSES["camper"]=camper.PLAN;HOUSES["van"]=van.PLAN;HOUSES["yach"]=yach.PLAN;HOUSES["splt"]=splt.PLAN;HOUSES["prk"]=prk.PLAN;HOUSES["grdn"]=grdn.PLAN;HOUSES["jer"]=jer.PLAN;HOUSES["sailb"]=sailb.PLAN;HOUSES["club"]=club.PLAN;HOUSES["wald"]=wald.PLAN;HOUSES["montr"]=montr.PLAN;HOUSES["venez"]=venez.PLAN;HOUSES["neocl"]=neocl.PLAN;HOUSES["farmh"]=farmh.PLAN;HOUSES["neco"]=neco.PLAN;HOUSES["calco"]=calco.PLAN;HOUSES["bohem"]=bohem.PLAN;HOUSES["bavar"]=bavar.PLAN;HOUSES["chato"]=chato.PLAN;HOUSES["cresc"]=cresc.PLAN;HOUSES["dutch"]=dutch.PLAN;HOUSES["dome"]=dome.PLAN;HOUSES["earth"]=earth.PLAN;HOUSES["sanfr"]=sanfr.PLAN;HOUSES["afram"]=afram.PLAN;HOUSES["cabo"]=cabo.PLAN;HOUSES["sheph"]=sheph.PLAN;HOUSES["octa"]=octa.PLAN;HOUSES["mill"]=mill.PLAN;HOUSES["cotta"]=cotta.PLAN;HOUSES["lhouse"]=lhouse.PLAN
-nm=[a for a in sys.argv[1:] if a in HOUSES][0];Hs=HOUSES[nm];H=Hs['H'];TX=Hs['tx']*(2 if QF<1 else 1);import flight;flight.use(nm,Hs.get('stairs',[]));RMS=Hs['rooms'];NR=len(RMS);U0=Hs['u0'];T2=.06;OUT=Hs.get('out',{});INR=[R for i,R in enumerate(RMS) if i not in OUT];ST={'vic':vic,'craft':craft,'villa':villa,'ranch':ranch,'tiny':tiny,'lodge':lodge,"school":school,"factory":factory,"barca":barca,"deco":deco,"greek":greek,"glas":glas,"pomo":pomo,"shot":shot,"prair":prair,"kyoto":kyoto,"vien":vien,"brown":brown,"riad":riad,"cargo":cargo,"tudor":tudor,"treeh":treeh,"seven":seven,"castle":castle,"paris":paris,"lhouse":lhouse,"cotta":cotta,"mill":mill,"octa":octa,"sheph":sheph,"cabo":cabo,"afram":afram,"sanfr":sanfr,"earth":earth,"dome":dome,"dutch":dutch,"cresc":cresc,"chato":chato,"bavar":bavar,"bohem":bohem,"calco":calco,"neco":neco,"farmh":farmh,"neocl":neocl,"venez":venez,"montr":montr,"wald":wald,"club":club,"sailb":sailb,"jer":jer,"grdn":grdn,"prk":prk,"splt":splt,"yach":yach,"van":van,"camper":camper,"tent":tent,"hbot":hbot,"bunkr":bunkr,"sovi":sovi,"mobil":mobil,"eigh":eigh,"bauh":bauh,"swah":swah,"palaf":palaf,"finca":finca,"spanish":spanish,"chalet":chalet}.get(Hs.get('style'));VIC=ST is not None;EXT=getattr(ST,'EXT',7);WD=getattr(ST,'WOOD','white');FANCY=getattr(ST,'BLOCKS',ST is vic);Y0=[R[8] if len(R)>8 else 0 for R in RMS];HH=[R[9] if len(R)>9 else H for R in RMS];STR=Hs.get('stairs',[])
+HOUSES['vic']=vic.PLAN;HOUSES['craft']=craft.PLAN;HOUSES['villa']=villa.PLAN;HOUSES['ranch']=ranch.PLAN;HOUSES['tiny']=tiny.PLAN;HOUSES["lodge"]=lodge.PLAN;HOUSES["school"]=school.PLAN;HOUSES["factory"]=factory.PLAN;HOUSES["barca"]=barca.PLAN;HOUSES["deco"]=deco.PLAN;HOUSES["greek"]=greek.PLAN;HOUSES["glas"]=glas.PLAN;HOUSES["pomo"]=pomo.PLAN;HOUSES["shot"]=shot.PLAN;HOUSES["prair"]=prair.PLAN;HOUSES["kyoto"]=kyoto.PLAN;HOUSES["vien"]=vien.PLAN;HOUSES["brown"]=brown.PLAN;HOUSES["riad"]=riad.PLAN;HOUSES["cargo"]=cargo.PLAN;HOUSES["tudor"]=tudor.PLAN;HOUSES["treeh"]=treeh.PLAN;HOUSES["seven"]=seven.PLAN;HOUSES["castle"]=castle.PLAN;HOUSES["paris"]=paris.PLAN;HOUSES["chalet"]=chalet.PLAN;HOUSES["spanish"]=spanish.PLAN;HOUSES["finca"]=finca.PLAN;HOUSES["palaf"]=palaf.PLAN;HOUSES["swah"]=swah.PLAN;HOUSES["bauh"]=bauh.PLAN;HOUSES["eigh"]=eigh.PLAN;HOUSES["mobil"]=mobil.PLAN;HOUSES["sovi"]=sovi.PLAN;HOUSES["bunkr"]=bunkr.PLAN;HOUSES["hbot"]=hbot.PLAN;HOUSES["tent"]=tent.PLAN;HOUSES["camper"]=camper.PLAN;HOUSES["van"]=van.PLAN;HOUSES["yach"]=yach.PLAN;HOUSES["splt"]=splt.PLAN;HOUSES["prk"]=prk.PLAN;HOUSES["grdn"]=grdn.PLAN;HOUSES["jer"]=jer.PLAN;HOUSES["sailb"]=sailb.PLAN;HOUSES["club"]=club.PLAN;HOUSES["wald"]=wald.PLAN;HOUSES["montr"]=montr.PLAN;HOUSES["venez"]=venez.PLAN;HOUSES["neocl"]=neocl.PLAN;HOUSES["farmh"]=farmh.PLAN;HOUSES["neco"]=neco.PLAN;HOUSES["calco"]=calco.PLAN;HOUSES["bohem"]=bohem.PLAN;HOUSES["bavar"]=bavar.PLAN;HOUSES["chato"]=chato.PLAN;HOUSES["cresc"]=cresc.PLAN;HOUSES["dutch"]=dutch.PLAN;HOUSES["dome"]=dome.PLAN;HOUSES["earth"]=earth.PLAN;HOUSES["sanfr"]=sanfr.PLAN;HOUSES["afram"]=afram.PLAN;HOUSES["cabo"]=cabo.PLAN;HOUSES["sheph"]=sheph.PLAN;HOUSES["octa"]=octa.PLAN;HOUSES["mill"]=mill.PLAN;HOUSES["cotta"]=cotta.PLAN;HOUSES["pent"]=pent.PLAN;HOUSES["lhouse"]=lhouse.PLAN
+nm=[a for a in sys.argv[1:] if a in HOUSES][0];Hs=HOUSES[nm];H=Hs['H'];TX=Hs['tx']*(2 if QF<1 else 1);import flight;flight.use(nm,Hs.get('stairs',[]));RMS=Hs['rooms'];import thick;TK=thick.Thick(nm,Hs);RM0=RMS;RMS=TK.new;NR=len(RMS);U0=Hs['u0'];T2=.06;OUT=Hs.get('out',{});INR=[R for i,R in enumerate(RMS) if i not in OUT];ST={'vic':vic,'craft':craft,'villa':villa,'ranch':ranch,'tiny':tiny,'lodge':lodge,"school":school,"factory":factory,"barca":barca,"deco":deco,"greek":greek,"glas":glas,"pomo":pomo,"shot":shot,"prair":prair,"kyoto":kyoto,"vien":vien,"brown":brown,"riad":riad,"cargo":cargo,"tudor":tudor,"treeh":treeh,"seven":seven,"castle":castle,"paris":paris,"lhouse":lhouse,"pent":pent,"cotta":cotta,"mill":mill,"octa":octa,"sheph":sheph,"cabo":cabo,"afram":afram,"sanfr":sanfr,"earth":earth,"dome":dome,"dutch":dutch,"cresc":cresc,"chato":chato,"bavar":bavar,"bohem":bohem,"calco":calco,"neco":neco,"farmh":farmh,"neocl":neocl,"venez":venez,"montr":montr,"wald":wald,"club":club,"sailb":sailb,"jer":jer,"grdn":grdn,"prk":prk,"splt":splt,"yach":yach,"van":van,"camper":camper,"tent":tent,"hbot":hbot,"bunkr":bunkr,"sovi":sovi,"mobil":mobil,"eigh":eigh,"bauh":bauh,"swah":swah,"palaf":palaf,"finca":finca,"spanish":spanish,"chalet":chalet}.get(Hs.get('style'));VIC=ST is not None;EXT=getattr(ST,'EXT',7);WD=getattr(ST,'WOOD','white');FANCY=getattr(ST,'BLOCKS',ST is vic);Y0=[R[8] if len(R)>8 else 0 for R in RMS];HH=[R[9] if len(R)>9 else H for R in RMS];STR0=Hs.get('stairs',[]);STR=TK.stairs(STR0)
 STEPR=dict(vic=[(-.75,.95,7.40,8.32,-.75,'white'),(-.95,.95,-10.6,-11.52,-.75,'black')],craft=[(-2.15,-.65,7.62,8.54,-.75,'white'),(-.8,1.0,-8.5,-9.44,-.75,'white')],school=[(-.9,1.1,-7.7,-9.2,-.9,'black')],factory=[(-1.25,-.05,-7.3,-8.8,-.9,'black')],
  greek=[(-1.55,1.55,8.25,9.2,-.62,'black'),(-3.5,-1.9,-12.25,-13.2,-.62,'black')],shot=[(-2.45,-.5,-10.2,-11.12,-.75,'white')],lhouse=[(1.0,2.2,-6.4,-7.36,-.6,'white')],tiny=[(.28,1.32,6.1,7.05,-.62,'white')])
 EDGER=dict(greek=[(1,7.90,-5.70,-4.29,'white'),(1,7.90,-3.19,-2.24,'white'),(1,7.90,2.26,3.16,'white'),(1,7.90,4.26,5.66,'white'),(0,-6.10,5.24,7.55,'white'),(0,6.10,5.24,7.55,'white')],lhouse=[(0,2.94,4.14,5.56,'white')])   # ax 1: along x at z=at
@@ -27,7 +27,7 @@ def sky(d):
 # where two rooms share a wall: wall number in each
 doors=[]
 for a,b,p,q,h,way in [(*d,0) for d in Hs['doors']]+[(*d,1) for d in Hs.get('way',[])]:
-    A,B=RMS[a],RMS[b]
+    A,B=RM0[a],RM0[b]
     if 'hole' in Hs.get('round',{}).get(b,{}):
         wa=Hs['round'][b]['dw'];wa=wa[a] if isinstance(wa,dict) else wa;doors.append(dict(a=a,b=b,wa=wa,wb=(wa+2)%4,p=p,q=q,h=h,at=(A[4]-.07,A[2]-.07,A[5]+.07,A[3]+.07)[wa],way=way));continue
     if abs(A[3]-B[2])<.2:wa,wb=3,1;at=(A[3]+B[2])/2
@@ -44,10 +44,10 @@ RND=Hs.get('round',{});OPW=lambda r,w:[] if 'hole' in RND[r] else [(a,b,RND[r].g
 SIDE=lambda r,w,out=0.:ringw.Side(ringw.stations(RMS[r],w,OPW(r,w),out,RND[r].get('flat',.58),RND[r].get('kind','round')))
 INNER=lambda r,w:(lambda q:(q[1]+q[2],q[0]+q[2],q[1]-q[2],q[0]-q[2])[w])(RND[r]['hole']);SDW={(r,w):SIDE(r,w) for r in RND for w in range(4)};BASEW=lambda r,w:(RMS[r][4],RMS[r][2],RMS[r][5],RMS[r][3])[w]
 def ovr(a,b,p,q,lo,hi,way=0):
-    A,B=RMS[a],RMS[b];gz,gx=max(A[4]-B[5],B[4]-A[5]),max(A[2]-B[3],B[2]-A[3]);k=0 if gz>gx else 1;c=4 if k==0 else 2;bk=A[c]>B[c+1]-.2;return dict(**(dict(way=1) if way else {}),a=a,b=b,wa=k if bk else k+2,wb=k+2 if bk else k,p=p,q=q,lo=lo,hi=hi,at=(A[c]+B[c+1])/2 if bk else (A[c+1]+B[c])/2)
+    A,B=RM0[a],RM0[b];gz,gx=max(A[4]-B[5],B[4]-A[5]),max(A[2]-B[3],B[2]-A[3]);k=0 if gz>gx else 1;c=4 if k==0 else 2;bk=A[c]>B[c+1]-.2;return dict(**(dict(way=1) if way else {}),a=a,b=b,wa=k if bk else k+2,wb=k+2 if bk else k,p=p,q=q,lo=lo,hi=hi,at=(A[c]+B[c+1])/2 if bk else (A[c+1]+B[c])/2)
 OVR=[ovr(*o) for o in Hs.get('over',[])]   # openings high in a wall, where a loft looks down
 def outwin(r,w):   # windows of the house that open onto this side of a room under the sky
-    R=RMS[r];at=(R[4],R[2],R[5],R[3])[w];l=[]
+    R=RM0[r];at=(R[4],R[2],R[5],R[3])[w];l=[]
     for q,k,a,b,s,t,n in Hs['win']:
         Q=RMS[q]
         if q not in OUT and abs(Y0[q]-Y0[r])<.6 and k==(w+2)%4 and abs((Q[4],Q[2],Q[5],Q[3])[k]-at)<.2 and a<(R[3] if w in(0,2) else R[5]) and b>(R[2] if w in(0,2) else R[4]):l.append((q,k,a,b,s,t,n))
@@ -68,8 +68,14 @@ for r,R in enumerate(RMS):
         PL.append((r,w,o,ua,va,sw,sh,NN[w],col,hs))
 for r,w,a,b,z in Hs.get('skin',[]):PL.append((r,w,(a,H,z),(1,0,0),(0,-1,0),b-a,H,(0,0,1),(.80,.79,.76),[(p-a,q-a,H-t,H-s_) for q0,k,p,q,s_,t,n in Hs['win'] if k==2 and abs(RMS[q0][5]+.14-z)<.02]))
 if VIC:   # windows and doors as the outside walls see them: side, from, to, bottom, top, where
-    AT=lambda r,w:(RMS[r][4]-.14,RMS[r][2]-.14,RMS[r][5]+.14,RMS[r][3]+.14)[w];XW=[(w,a,b,Y0[r]+s_,Y0[r]+t,AT(r,w)) for r,w,a,b,s_,t,n in Hs['win'] if r not in RND];XD=[(d['wa'],d['p'],d['q'],Y0[d['a']],Y0[d['a']]+d['h'],AT(d['a'],d['wa'])) for d in doors if d['b'] in OUT and not(d['way'] and d['a'] in OUT)];ST.planes(PL,XW,XD,*((ringw.Tower(PL,Hs,SIDE,doors,Y0,EXT),) if RND else ()))
+    AT=lambda r,w:(RM0[r][4]-.14,RM0[r][2]-.14,RM0[r][5]+.14,RM0[r][3]+.14)[w];XW=[(w,a,b,Y0[r]+s_,Y0[r]+t,AT(r,w)) for r,w,a,b,s_,t,n in Hs['win'] if r not in RND];XD=[(d['wa'],d['p'],d['q'],Y0[d['a']],Y0[d['a']]+d['h'],AT(d['a'],d['wa'])) for d in doors if d['b'] in OUT and not(d['way'] and d['a'] in OUT)];ST.planes(PL,XW,XD,*((ringw.Tower(PL,Hs,TK.side(SIDE),doors,Y0,EXT),) if RND else ()));TK.walls(PL)
     if Hs.get('clip'):PL[:]=__import__('ext').cutpl(PL,Hs,EXT)
+def deeper(r,w,a,b,lo,hi):   # an opening in the outside wall: how much more than 14 cm there is to go through
+    if not TK.on or not VIC or r in TK.thin:return 0.
+    return TK.d if r in RND and (any(q['k']=='c' for q in TK.W) or nm in __import__('thick').OWN) else TK.at(w,(a+b)/2,Y0[r]+(lo+hi)/2,(RM0[r][4]-.14,RM0[r][2]-.14,RM0[r][5]+.14,RM0[r][3]+.14)[w])
+WX=[deeper(r,w,a,b,lo,hi) for r,w,a,b,lo,hi,n in Hs['win']]
+def deepd(d):   # the same for a door that leads outside
+    r,w=(d['a'],d['wa']) if d['a'] not in OUT else (d['b'],d['wb']);return deeper(r,w,d['p'],d['q'],0,d['h']) if (d['a'] in OUT)!=(d['b'] in OUT) else 0.
 GLASS=[]
 def slab(m,p,t=.05):   # the underside and the edges of a roof face; cloth is thin, and its strips run on into each other
     cl=p[12] if len(p)>12 else None;t=.016 if cl else t;on=cl and any(len(q)>12 and q[12] and q[12][2]>0 and np.linalg.norm(np.array(p[2])+np.array(p[4])*p[6]-np.array(q[2]))<.02 for q in PL)   # another strip follows below
@@ -81,6 +87,7 @@ def slab(m,p,t=.05):   # the underside and the edges of a roof face; cloth is th
         e/=l;e=e if e@(a-c)>0 else -e;f(np.array([a,b,b-n*t,a-n*t]),np.array([[0,1,2],[0,2,3]]),e)
 import moldings as ML
 def skirt(ST,put,g_,cuts,G_):   # the house's own interior trim, with every plain board along the floor turned into the baseboard of its style
+    WL_=[(*q['well'],Y0[q['a']]+HH[q['a']]) for q in Hs.get('stairs',[]) if 'well' in q and 'a' in q]
     bx0=vic.bx;last=[None];OU={**OUT,**base.quiet(Hs)};walls=[(r,w,(R[4],R[2],R[5],R[3])[w],1 if w<2 else -1) for r,R in enumerate(RMS) if r not in OU for w in range(4)]
     def lay(m,mt,r,w,a,b,h):
         R=RMS[r];lo,hi=(R[2],R[3]) if w in(0,2) else (R[4],R[5]);ML.run(ML.Wall(m,mt,w in(0,2),(R[4],R[2],R[5],R[3])[w],1 if w<2 else -1,Y0[r],bx0),nm,a,b,h,a>lo+.01,b<hi-.01);last[0]=(r,w,round(a,3),round(b,3),h)
@@ -89,6 +96,16 @@ def skirt(ST,put,g_,cuts,G_):   # the house's own interior trim, with every plai
         if last[0] and last[0][:4]==(r,w,round(c-wd/2,3),round(c+wd/2,3)) and h<.04 and 0<=y-last[0][4]<.03:return   # its cap is part of the profile
         put(r,w,wd,h,d,c,y,o,rr)
     def bx_(m,mat,w,h,d,c,ry=0,rx=0,rz=0,**k):
+        if rx==0 and rz==0 and (ry==0 or abs(abs(ry)-pi/2)<1e-3):   # a beam, or a board of the ceiling, ends at the edge of the opening over a flight of stairs, never crosses it (mouldings along its walls stay)
+            W,D=(w,d) if ry==0 else (d,w)
+            for q in WL_:
+                ox,oz=min(c[0]+W/2,q[1])-max(c[0]-W/2,q[0]),min(c[2]+D/2,q[3])-max(c[2]-D/2,q[2])
+                if not(q[4]-.45<c[1]<q[4]+.03 and (min(ox,oz)>(.05 if h>.075 else .30) or min(ox,oz)>0 and (ox>.9*(q[1]-q[0]) and q[2]+.2<c[2]<q[3]-.2 or oz>.9*(q[3]-q[2]) and q[0]+.2<c[0]<q[1]-.2))):continue
+                if '--geo' in sys.argv:print('beamcut',nm,round(c[1],2),flush=True)
+                X0,X1,Z0,Z1=c[0]-W/2,c[0]+W/2,c[2]-D/2,c[2]+D/2;a0,a1=max(X0,q[0]),min(X1,q[1])
+                for e0,e1,f0,f1 in((X0,q[0],Z0,Z1),(q[1],X1,Z0,Z1),(a0,a1,Z0,q[2]),(a0,a1,q[3],Z1)):
+                    if e1-e0>.03 and f1-f0>.03:bx_(m,mat,e1-e0,h,f1-f0,((e0+e1)/2,c[1],(f0+f1)/2),**k)
+                return
         if nm in ML.S and rx==0 and rz==0 and d<=.05 and h<=.22 and w>.02:
             al=abs(ry)<.01;u,v=(c[0],c[2]) if al else (c[2],c[0])
             for r,W_,b,s in walls:
@@ -109,8 +126,9 @@ def trims():
         WD=WR(r);R=RMS[r];y+=Y0[r];g=G.setdefault((r,w,WD),K.M());al=w in(0,2);base=(R[4],R[2],R[5],R[3])[w] if 'hole' not in RND.get(r,()) else INNER(r,w);s=1 if w<2 else -1
         (vic.bx if VIC else K.B)(g,WD,wd,h,d,(c,y,base+s*o) if al else (base+s*o,y,c),r=rr,seg=.35,ry=0 if al else pi/2)
     wall=lambda r,w:ML.Wall(G.setdefault((r,w,WR(r)),K.M()),WR(r),w in(0,2),(RMS[r][4],RMS[r][2],RMS[r][5],RMS[r][3])[w],1 if w<2 else -1,Y0[r],vic.bx)
-    dp=.134;hem=Hs.get('hem');cs=.060 if hem else .105 if VIC else .075;cth=.007 if hem else .026 if VIC else .018;cuts={}   # hem: openings in cloth, bound with a flat seam
-    for r,w,a0,a1,y0,y1,n in Hs['win']:
+    STR=STR0;dp=.134;hem=Hs.get('hem');cs=.060 if hem else .105 if VIC else .075;cth=.007 if hem else .026 if VIC else .018;cuts={}   # hem: openings in cloth, bound with a flat seam
+    for (r,w,a0,a1,y0,y1,n),dx_ in zip(Hs['win'],WX):
+        dp=.134+dx_
         if not n:   # an opening only: the house brings its own frame and glass
             if y0<.1:cuts.setdefault((r,w),[]).append((a0,a1))
             continue
@@ -144,7 +162,7 @@ def trims():
         hg=HG(d)
         for r,w in((d['a'],d['wa']),(d['b'],d['wb'])):
             # outside, everything stands 4 mm behind the house's own door trim; inside, the two linings meet without overlapping: nothing in the same plane
-            k_=.004 if r in OUT else 0;D_={**d,'p':d['p']-k_,'q':d['q']+k_,'h':d['h']+k_};d=D_;dl=hg+.004 if r==d['a'] or k_ else hg-.0035;W=d['q']-d['p'];c=(d['p']+d['q'])/2;e=.012;put(r,w,W+2*e,2*e,dl,c,d['h']+e,-dl/2+.002*(dl>hg))
+            k_=.004 if r in OUT else 0;D_={**d,'p':d['p']-k_,'q':d['q']+k_,'h':d['h']+k_};d=D_;hg=HG(d)+(0 if r in OUT else deepd(d));dl=hg+.004 if r==d['a'] or k_ else hg-.0035;W=d['q']-d['p'];c=(d['p']+d['q'])/2;e=.012;put(r,w,W+2*e,2*e,dl,c,d['h']+e,-dl/2+.002*(dl>hg))
             cth_=cth-.002 if k_ else cth
             for s,a in((-1,d['p']),(1,d['q'])):put(r,w,2*e,d['h'],dl,a+s*e,d['h']/2,-dl/2+.002*(dl>hg))
             if nm in ML.S and not hem and r not in OUT:ML.casing(wall(r,w),nm,d['p'],d['q'],0,d['h'],cs,FANCY)
@@ -171,7 +189,7 @@ def trims():
                 put(r,w,W+.26,.12,.03,c,y1+.06,.014)
                 if y0>.1:put(r,w,W+.26,.05,.07,c,y0-.025,.035)
     if VIC:
-        ST.outside(lambda r,mt:g_(r if isinstance(r,tuple) else (r,27 if r==EXT else 5),mt),XW,XD,GLASS);[slab(g_((EXT,27),'ext'),p) for p in PL if p[1]==22 and p[5]>.05];G_=lambda r,w:G.setdefault((r,w,WR(r)),K.M());skirt(ST,put,g_,cuts,G_);Hs.get('clip') and __import__('ext').clip([m for k,m in G.items() if k[:2]==(EXT,27)],Hs);base.draw(Hs,g_,Y0,HH)
+        ST.outside(lambda r,mt:g_(r if isinstance(r,tuple) else (r,27 if r==EXT else 5),mt),XW,XD,GLASS);[slab(g_((EXT,27),'ext'),p) for p in PL if p[1]==22 and p[5]>.05];gt=None if __import__('os').environ.get('NOGUT') else __import__('gutters').of(nm);gt and __import__('gutters').draw(g_((EXT,27),gt['m']),gt);G_=lambda r,w:G.setdefault((r,w,WR(r)),K.M());skirt(ST,put,g_,cuts,G_);Hs.get('clip') and __import__('ext').clip([m for k,m in G.items() if k[:2]==(EXT,27)],Hs);base.draw(Hs,g_,Y0,HH)
         for x0,x1,za,zb,yb,mt,*sd in STEPR.get(nm,()):   # a rail on both sides of every flight outside that climbs more than half a metre: from, to, top edge, foot, how far down
             m=g_((EXT,27),mt);e=np.sign(zb-za);za+=e*.06;zb-=e*.10;L=abs(zb-za);n=max(1,round(L/.125))
             for x in[x0+.05,x1-.05] if not sd else [(x0+.05,x1-.05)[k] for k in sd[0]]:
@@ -188,10 +206,10 @@ def trims():
             if 'cx' in q:
                 up=[t for t in STR if t is not q and t['a']==q['b'] and 'cx' in t and abs(t['cx']-q['cx'])<.05 and t.get('dbl')==q.get('dbl')];spiral.draw(lambda r,mt:g_(r,mt),dict(q,top=Y0[up[0]['b']] if up else Y0[q['b']]+HH[q['b']],low=not any(t['b']==q['a'] and 'cx' in t and abs(t['cx']-q['cx'])<.05 for t in STR)),Y0[q['a']],Y0[q['b']],Y0[q['a']]+HH[q['a']],bool(up));continue
             if q['ax']==0:
-                if 'well' in q:vic.stairx(g_,q,Y0[q['a']],Y0[q['b']],RMS[q['a']][1:6],RMS[q['b']][1:6]);vic.shaft(g_,q,Y0[q['a']]+HH[q['a']],Y0[q['b']],0)
+                if 'well' in q:vic.stairx(g_,q,Y0[q['a']],Y0[q['b']],RM0[q['a']][1:6],RM0[q['b']][1:6]);vic.shaft(g_,q,Y0[q['a']]+HH[q['a']],Y0[q['b']],0)
                 else:vic.stairx(g_,q,*q['ys'])
                 continue
-            vic.stair(g_,dict(q,ra=RMS[q['a']][1:6],Ha=HH[q['a']],cov=any(t is not q and t['a']==q['b'] and (t.get('main') or t.get('sq')) and t['x0']<q['x1'] and t['x1']>q['x0'] and t['z0']<q['z1'] and t['z1']>q['z0'] for t in STR),over=any(t is not q and t['b']==q['a'] and t['well'][0]<q['x1'] and t['well'][1]>q['x0'] and t['well'][2]<q['z1'] and t['well'][3]>q['z0'] for t in STR)),Y0[q['a']],Y0[q['b']],RMS[q['b']][1:6]);vic.shaft(g_,q,Y0[q['a']]+HH[q['a']],Y0[q['b']],0)
+            vic.stair(g_,dict(q,ra=RM0[q['a']][1:6],Ha=HH[q['a']],cov=any(t is not q and t['a']==q['b'] and (t.get('main') or t.get('sq')) and t['x0']<q['x1'] and t['x1']>q['x0'] and t['z0']<q['z1'] and t['z1']>q['z0'] for t in STR),over=any(t is not q and t['b']==q['a'] and t['well'][0]<q['x1'] and t['well'][1]>q['x0'] and t['well'][2]<q['z1'] and t['well'][3]>q['z0'] for t in STR)),Y0[q['a']],Y0[q['b']],RM0[q['b']][1:6]);vic.shaft(g_,q,Y0[q['a']]+HH[q['a']],Y0[q['b']],0)
     elif OUT:outside(G)
     for r,R in enumerate(RMS):
         if r in OUT or VIC:continue
@@ -205,7 +223,26 @@ def trims():
         for x,z,w_,l in((a-e,(c+d)/2,2*e,d-c+4*e),(b_+e,(c+d)/2,2*e,d-c+4*e),((a+b_)/2,c-e,b_-a,2*e),((a+b_)/2,d+e,b_-a,2*e)):K.B(g,'white',w_,h,l,(x,H+h/2-.004,z),r=.003,seg=.35)
         for x in(a+.02,b_-.02):K.B(g,'white',.04,.04,d-c,(x,H+h-.02,(c+d)/2),r=.003,seg=.35)
         for z in(c+.02,d-.02):K.B(g,'white',b_-a,.04,.04,((a+b_)/2,H+h-.02,z),r=.003,seg=.35)
+    if TK.on and VIC:thicken(G)
     return {k:v.parts()[0] for k,v in G.items() if v.p}
+def thicken(G):   # the outside of the house moves out by what its walls are thicker than drawn
+    global XW,XD
+    TK.G=[];TK.C=[];TK.stacks(PL);TK.steep(PL);TK.flats(PL);TK.roofs(PL);TK.towers([(np.asarray(V,float),F) for k,m in G.items() if k[1]==27 for L in m.p.values() for V,F,*o in L])
+    for k,m in G.items():
+        r,w=k[:2]
+        if w>=100:   # hangs on a bent wall, still laid out flat
+            q=(w-100)%10;v=np.zeros(3);v[2 if q in(0,2) else 0]=TK.d*(1 if q>1 else -1)*((w-100)//10 not in TK.thin)
+            for L in m.p.values():
+                for j,(V,*o) in enumerate(L):L[j]=(np.asarray(V,float)+v,*o)
+        elif w==27 or r in OUT and w>=4:
+            for L in m.p.values():
+                for j,(V,F,*o) in enumerate(L):L[j]=((TK.soft if k[2] in thick.THATCH.get(nm,()) else TK.move)(V,F),F,*o)
+    sg=lambda w:1 if w>1 else -1;mv=lambda l:[(w,a,b,lo,hi,at+sg(w)*TK.at(w,(a+b)/2,(lo+hi)/2,at)) for w,a,b,lo,hi,at in l]
+    for i,g in enumerate(GLASS):
+        if g[0]=='q':c=np.array(g[1],float);d=TK.off(c);d=d[np.argmax(np.abs(d).sum(1))];c[:,0]+=d[0];c[:,2]+=d[1];GLASS[i]=('q',c)
+        elif g[0]=='r':_,r,w,a,b,lo,hi,at=g;GLASS[i]=(_,r,w,a,b,lo,hi,at+sg(w)*TK.d*(r not in TK.thin))
+        else:GLASS[i]=mv([g])[0]
+    XW,XD=mv(XW),mv(XD);n=len(PL);PL[:]=TK.tops(list(PL),[TK.plane(p,i) if p[1]>=20 else p for i,p in enumerate(PL)]);print('roof bent by',round(getattr(TK,'bent',0),3),'porch walls',getattr(TK,'moved',0))
 def outside(G):   # railings, steps, low garden walls and the edge of the roof
     g=lambda r,w:G.setdefault((r,w,'white'),K.M());_,_,x0,x1,z0,z1,*_=RMS[9];st=(4.6,6.6)
     def rail(m,a,b,at,al):
@@ -271,7 +308,7 @@ def quads0(p):
             for d in CUT:
                 for q,k in((d['a'],d['wa']),(d['b'],d['wb'])):
                     if q!=r or 'hole' in RND.get(r,{}):continue
-                    s=1 if k>1 else -1;t0=BASEW(r,k)+s*.03;lo,hi=sorted((t0,BASEW(r,k)+s*HG(d)));b=len(P);c=[(d['p'],lo),(d['p'],hi),(d['q'],hi),(d['q'],lo)] if k in(0,2) else [(lo,d['p']),(lo,d['q']),(hi,d['q']),(hi,d['p'])];P=np.r_[P,[(x,y,z) for x,z in c]];F=np.r_[F,[[b,b+1,b+2],[b,b+2,b+3]]]
+                    s=1 if k>1 else -1;t0=BASEW(r,k)+s*.03;lo,hi=sorted((t0,BASEW(r,k)+s*(HG(d)+deepd(d))));b=len(P);c=[(d['p'],lo),(d['p'],hi),(d['q'],hi),(d['q'],lo)] if k in(0,2) else [(lo,d['p']),(lo,d['q']),(hi,d['q']),(hi,d['p'])];P=np.r_[P,[(x,y,z) for x,z in c]];F=np.r_[F,[[b,b+1,b+2],[b,b+2,b+3]]]
         return P,F
     if len(p)>10 and p[10]:   # a gable or a hip: any shape, no openings
         o,u,v=map(np.array,p[2:5]);q_=np.array(p[10],float);e_=np.roll(q_,-1,0)-q_;c_=e_[:,0]*np.roll(e_[:,1],-1)-e_[:,1]*np.roll(e_[:,0],-1);cc_=c_.min()<-1e-6 and c_.max()>1e-6;q_,F=ringw.fill(q_,[]) if cc_ else (q_,np.array([[0,i,i+1] for i in range(1,len(q_)-1)]));P=np.array([o+u*a+v*b for a,b in q_]);N=np.cross(P[F[0][1]]-P[F[0][0]],P[F[0][2]]-P[F[0][0]]);return P,(F[:,::-1] if N@np.array(p[7])<0 else F)
@@ -286,10 +323,10 @@ def quads0(p):
         for d in CUT:
             for q,k in((d['a'],d['wa']),(d['b'],d['wb'])):
                 if q!=r:continue
-                R=RMS[r];s=1 if k>1 else -1;t0=(R[4],R[2],R[5],R[3])[k];lo,hi=sorted((t0,t0+s*HG(d)));y_=Y0[r];P.append([np.array(c,float)+[0,y_,0] for c in(((d['p'],0,lo),(d['q'],0,lo),(d['q'],0,hi),(d['p'],0,hi)) if k in(0,2) else ((lo,0,d['p']),(hi,0,d['p']),(hi,0,d['q']),(lo,0,d['q'])))])
+                R=RMS[r];s=1 if k>1 else -1;t0=(R[4],R[2],R[5],R[3])[k];lo,hi=sorted((t0,t0+s*(HG(d)+deepd(d))));y_=Y0[r];P.append([np.array(c,float)+[0,y_,0] for c in(((d['p'],0,lo),(d['q'],0,lo),(d['q'],0,hi),(d['p'],0,hi)) if k in(0,2) else ((lo,0,d['p']),(hi,0,d['p']),(hi,0,d['q']),(lo,0,d['q'])))])
     if ARCH and w<5 and Y0[r]+HH[r]>ARCH[1]+1:P=arched(P,w)
     P=np.array(P).reshape(-1,3);k=np.arange(0,len(P),4)[:,None];F=np.concatenate([k+[0,1,2],k+[0,2,3]]);N=np.cross(P[1]-P[0],P[3]-P[0]);return P,(F[:,::-1] if N@np.array(nn)<0 else F)
-T=trims();import sashes;LV,LW=sashes.split(T,Hs['win'],RMS,Y0,nm,[d for d in doors if d['way']]);
+T=trims();import sashes;LV,LW=sashes.split(T,Hs['win'],RMS,Y0,nm,[d for d in doors if d['way']],WX);
 if RND:   # bend the trim of the round rooms into place, and what hangs on the outside of them
     for (r,w,mt),t in list(T.items()):
         if r in RND and w<4:T[r,w,mt]=ringw.bend_part(t,SDW[r,w],w,BASEW(r,w),1 if w<2 else -1)
@@ -326,7 +363,7 @@ if '--ext' in sys.argv:   # hand the outside of the house to street.py: faces, t
     key=lambda r,w:f'ext.{w-20}' if w>=20 else 'ext.0' if w<4 and VIC else f'{RMS[r][0]}.{w}'
     RG={}
     if not VIC and OUT:outside(RG)
-    pickle.dump(dict(planes=[(key(p[0],p[1]),*quads(p),p[2],p[3],p[4],p[5],p[6],p[7],p[11] if len(p)>11 else None,p[12] if len(p)>12 else None) for p in PL if p[1]>=20 or p[0] in OUT],trim=[(mt,t['P'],t['N'],t['F'],t['C'] if mt=='stain' else None) for (r,w,mt),t in T.items() if w==27 or r in OUT],lf=[t.get('lf') for (r,w,mt),t in T.items() if w==27 or r in OUT],leaf=LV,rail=[(mt,*[t[k] for k in 'PNF']) for (r,w,mt),t in ((k,v.parts()[0]) for k,v in RG.items() if v.p and k[1]!=8)],glass=GLASS,xd=XD if VIC else [],xw=XW if VIC else [],path=Hs.get('path'),drive=Hs.get('drive'),gy=Hs.get('gy',-.45),rooms=[(*R[:6],Y0[i],HH[i],i in OUT) for i,R in enumerate(RMS)],win=Hs['win'],doors=doors),open(f'/tmp/claude-0/s/865137171667/scratchpad/ext_{nm}.pkl','wb'));sys.exit()
+    pickle.dump(dict(tk=TK if TK.on and VIC else None,planes=[(key(p[0],p[1]),*quads(p),p[2],p[3],p[4],p[5],p[6],p[7],p[11] if len(p)>11 else None,p[12] if len(p)>12 else None) for p in PL if p[1]>=20 or p[0] in OUT],trim=[(mt,t['P'],t['N'],t['F'],t['C'] if mt=='stain' else None) for (r,w,mt),t in T.items() if w==27 or r in OUT],lf=[t.get('lf') for (r,w,mt),t in T.items() if w==27 or r in OUT],leaf=LV,rail=[(mt,*[t[k] for k in 'PNF']) for (r,w,mt),t in ((k,v.parts()[0]) for k,v in RG.items() if v.p and k[1]!=8)],glass=GLASS,xd=XD if VIC else [],xw=XW if VIC else [],path=Hs.get('path'),drive=Hs.get('drive'),gy=Hs.get('gy',-.45),rooms=[(*R[:6],Y0[i],HH[i],i in OUT) for i,R in enumerate(RMS)],win=Hs['win'],doors=doors),open(f'/tmp/claude-0/s/865137171667/scratchpad/ext_{nm}.pkl','wb'));sys.exit()
 S=rs.EmbreeScene();TriangleMesh(S,P[F].astype('f4'));A_=lambda i:np.array([p[i] for p in PL],float);PO,PU,PV,PW,PH=A_(2),A_(3),A_(4),A_(5),A_(6)
 shape=lambda p:(max(2,int(round(p[6]/TX))),max(2,int(round(p[5]/TX))));SH=np.array([shape(p) for p in PL]);OF=np.concatenate([[0],np.cumsum(SH[:,0]*SH[:,1])]);RAD=None;TRIM=np.tile([1.2,1.15,1.05],(NR,1))
 CRV={i:p[11] for i,p in enumerate(PL) if len(p)>11 and p[11]}
@@ -408,29 +445,30 @@ if __name__=='__main__':
         if len(p)>11 and p[11]:N_,l_=ringw.along(a,f,*p[11]);N_[:,1]=l_;cv=dict(crv=[round(v,5) for v in p[11][2]])   # where the height of its normal would be (always nothing) a bent wall carries the length along it
         parts.append(dict(n='plane',r=p[0],w=p[1],m='plane',v=len(a),i=int(f.size),o=p[2],ua=p[3],va=p[4],sz=[p[5],p[6]],lm=[e.shape[1],e.shape[0]],**cv));blob+=mesh(a,N_,f);RT or lm.append(hf(e))
     for (r,w,mt),t in T.items():parts.append(dict(n='trim',r=r,w=w,m='trim',mat=mt,v=len(t['P']),i=int(t['F'].size),**({'lf':t['lf']} if t.get('lf') else {})));blob+=mesh(t['P'],t['N'] if mt!='stain' else np.array(t['C'],float)[:,:3],t['F'])   # colored glass carries its color where its normals would be
+    WT=[TK.sides(i) for i in range(NR)]
     if NR>1:   # tops of the walls, for looking down into the house
         for lv in sorted(set(Y0)):
             I_=[R for R in INR if (R[8] if len(R)>8 else 0)==lv and RMS.index(R) not in VLT];
             if not I_:continue
             r0=RMS.index(I_[0]);yt=max(Y0[RMS.index(R)]+HH[RMS.index(R)] for R in I_)
-            X=sorted({v for R in I_ for v in(R[2]-.14,R[2],R[3],R[3]+.14)});Z=sorted({v for R in I_ for v in(R[4]-.14,R[4],R[5],R[5]+.14)});Q=[]
+            t_=lambda R:WT[RMS.index(R)];X=sorted({v for R in I_ for v in(R[2]-t_(R)[1],R[2],R[3],R[3]+t_(R)[3])});Z=sorted({v for R in I_ for v in(R[4]-t_(R)[0],R[4],R[5],R[5]+t_(R)[2])});Q=[]
             for i in range(len(X)-1):
                 for j in range(len(Z)-1):
                     cx,cz=(X[i]+X[i+1])/2,(Z[j]+Z[j+1])/2
-                    if not any(R[2]<cx<R[3] and R[4]<cz<R[5] for R in I_) and any(R[2]-.14<cx<R[3]+.14 and R[4]-.14<cz<R[5]+.14 for R in I_ if RMS.index(R) not in RND):Q+=[(X[i],yt,Z[j]),(X[i],yt,Z[j+1]),(X[i+1],yt,Z[j+1]),(X[i+1],yt,Z[j])]
+                    if not any(R[2]<cx<R[3] and R[4]<cz<R[5] for R in I_) and any(R[2]-t_(R)[1]<cx<R[3]+t_(R)[3] and R[4]-t_(R)[0]<cz<R[5]+t_(R)[2] for R in I_ if RMS.index(R) not in RND):Q+=[(X[i],yt,Z[j]),(X[i],yt,Z[j+1]),(X[i+1],yt,Z[j+1]),(X[i+1],yt,Z[j])]
             for R in I_:
                 if RMS.index(R) in RND:
                     for w in range(4):
-                        a_,b_=(SIDE(RMS.index(R),w,o_).Q[:,1:3] for o_ in(0.,.14))
+                        a_,b_=(SIDE(RMS.index(R),w,o_).Q[:,1:3] for o_ in(0.,max(t_(R))))
                         for i in range(len(a_)-1):
                             c_=[a_[i],a_[i+1],b_[i+1],b_[i]];s_=sum(c_[j][0]*c_[(j+1)%4][1]-c_[(j+1)%4][0]*c_[j][1] for j in range(4))
                             if abs(s_)>1e-7:Q+=[(x,yt,z) for x,z in(c_[::-1] if s_>0 else c_)]
             Q=np.array(Q);k=np.arange(0,len(Q),4)[:,None];f=np.concatenate([k+[0,1,2],k+[0,2,3]]);parts.append(dict(n='cap',r=r0,w=7,m='cap',top=yt,v=len(Q),i=int(f.size)));blob+=mesh(Q,np.tile([0,1.,0],(len(Q),1)),f)
         for i in VLT:   # and of those under slanting ceilings, following the slant
             R=RMS[i];Q=[]
-            if i in RND:sd=[(SIDE(i,w,0.).Q[:,1:3],SIDE(i,w,.14).Q[:,1:3]) for w in range(4)]
+            if i in RND:sd=[(SIDE(i,w,0.).Q[:,1:3],SIDE(i,w,max(WT[i])).Q[:,1:3]) for w in range(4)]
             else:
-                e=.14;C_=lambda e_:[(R[2]-e_,R[4]-e_),(R[3]+e_,R[4]-e_),(R[3]+e_,R[5]+e_),(R[2]-e_,R[5]+e_)];a0,b0=C_(0),C_(e);ln=lambda p,q:np.linspace(p,q,12);sd=[(ln(a0[k_],a0[(k_+1)%4]),ln(b0[k_],b0[(k_+1)%4])) for k_ in range(4)]
+                e=WT[i];C_=lambda e_:[(R[2]-e_[1],R[4]-e_[0]),(R[3]+e_[3],R[4]-e_[0]),(R[3]+e_[3],R[5]+e_[2]),(R[2]-e_[1],R[5]+e_[2])];a0,b0=C_((0,0,0,0)),C_(e);ln=lambda p,q:np.linspace(p,q,12);sd=[(ln(a0[k_],a0[(k_+1)%4]),ln(b0[k_],b0[(k_+1)%4])) for k_ in range(4)]
             for a_,b_ in sd:
                 for j in range(len(a_)-1):
                     y_=[float(vault.top(VLT[i],*a_[j+d_])) for d_ in(0,1)];c_=[(*a_[j],y_[0]),(*a_[j+1],y_[1]),(*b_[j+1],y_[1]),(*b_[j],y_[0])];s_=sum(c_[k_][0]*c_[(k_+1)%4][1]-c_[(k_+1)%4][0]*c_[k_][1] for k_ in range(4))
@@ -444,7 +482,7 @@ if __name__=='__main__':
             if np.cross(c[1]-c[0],c[2]-c[0])@np.array(nn)<0:c=c[::-1]
             Q+=list(c);N_+=[nn]*4
         Q=np.array(Q);k=np.arange(0,len(Q),4)[:,None];f=np.concatenate([k+[0,1,2],k+[0,2,3]]);parts.append(dict(n='pane',r=EXT,w=25,m='pane',v=len(Q),i=int(f.size)));blob+=mesh(Q,np.array(N_,float),f)
-    hdr=json.dumps(dict(name=nm,parts=parts,H=H,rooms=[dict(id=R[0],n=R[1],lo=[R[2],Y0[i],R[4]],hi=[R[3],Y0[i]+HH[i],R[5]],c0=c,yaw=R[7],out=sorted(OUT[i]) if i in OUT else None,**({'vault':[[round(float(c_),5) for c_ in q_] for q_ in VLT[i]]} if i in VLT else {}),**({'sides':[SDW[i,w].Q.round(4).tolist() for w in range(4)],**({'hole':RND[i]['hole']} if 'hole' in RND[i] else {})} if i in RND else {})) for i,(R,c) in enumerate(zip(RMS,C0))],doors=doors,over=OVR,sky=Hs['sky'],bare=Hs.get('bare',[]),win=[[r,w,a,b,s_,t,[q for q in OUT if w<4 and any(o[0]==r and o[1]==w and o[2]==a for k in OUT[q] if k<4 for o in outwin(q,k))]] for r,w,a,b,s_,t,n in Hs['win']],leaf=LV,lw=LW,grid=[gx,gy,gz],atlas=[512*AC,320*((NR+AC-1)//AC)],stairs=STR,ext=VIC,**({k:Hs[k] for k in('lift','ground','gy','lot','path','foot','drive') if k in Hs} if VIC else {}),sun=SUN.tolist(),sunc=SC.tolist(),u0=U0),default=float).encode();hdr+=b' '*(-len(hdr)%4)
+    hdr=json.dumps(dict(name=nm,parts=parts,H=H,rooms=[dict(id=R[0],n=R[1],lo=[R[2],Y0[i],R[4]],hi=[R[3],Y0[i]+HH[i],R[5]],c0=c,yaw=R[7],out=sorted(OUT[i]) if i in OUT else None,**({'wt':[round(v,3) for v in WT[i]]} if i not in OUT and max(WT[i])>.141 else {}),**({'vault':[[round(float(c_),5) for c_ in q_] for q_ in VLT[i]]} if i in VLT else {}),**({'sides':[SDW[i,w].Q.round(4).tolist() for w in range(4)],**({'hole':RND[i]['hole']} if 'hole' in RND[i] else {})} if i in RND else {})) for i,(R,c) in enumerate(zip(RMS,C0))],doors=doors,over=OVR,sky=Hs['sky'],bare=Hs.get('bare',[]),win=[[r,w,a,b,s_,t,[q for q in OUT if w<4 and any(o[0]==r and o[1]==w and o[2]==a for k in OUT[q] if k<4 for o in outwin(q,k))]] for r,w,a,b,s_,t,n in Hs['win']],leaf=LV,lw=LW,grid=[gx,gy,gz],atlas=[512*AC,320*((NR+AC-1)//AC)],stairs=STR,ext=VIC,**({k:Hs[k] for k in('lift','ground','gy','lot','path','foot','drive') if k in Hs} if VIC else {}),sun=SUN.tolist(),sunc=SC.tolist(),u0=U0),default=float).encode();hdr+=b' '*(-len(hdr)%4)
     raw=struct.pack('<I',len(hdr))+hdr+blob+(tail if RT else b''.join(lm)+hf(G.transpose(4,3,2,0,1,5))+hf(atlas));open(f'site/{nm}.bin','wb').write(zlib.compress(raw,9));print(len(raw)>>10,'K',len(zlib.compress(raw,9))>>10,'K packed')
     if RT:sys.exit()
     from PIL import Image

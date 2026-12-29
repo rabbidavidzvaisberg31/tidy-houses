@@ -19,7 +19,7 @@ def R(i,n,x0,x1,z0,z1,fc,yaw,y=G,h=H1):ID[i]=len(RM);RM.append((i,n,x0,x1,z0,z1,
 def T(i,n,cx,cz,q,*a,**k):R(i,n,cx-q,cx+q,cz-q,cz+q,*a,**k)
 R('hall','Entrance hall',-14.0,-2.64,Z0,Z1,STO,.4);T('stair','Round stair hall',SCX,SCZ,SH_,STO,-.4);R('salon','Yellow drawing room',-26.0,-14.12,Z0,Z1,OAK,.3);R('curio','Cabinet of curiosities',XW0,XW1,6.0,Z1,STO,.4);T('pav','Eight-sided garden room',AX,AZ,AH,TIL,.5,h=HL)
 R('lib','Two-story library',XW0,XW1,-18.0,5.88,OAK,0,h=HL);T('globe','Globe room',OX_,OZ_,OH,STO,.5);R('dining','State dining room',10.76,26.0,Z0,Z1,OAK,-.4);R('kitchen','Castle kitchen',26.12,34.0,4.0,Z1,TIL,-.4);T('pantry','Round pantry',KX_,KZ_,KH,TIL,-.5)
-R('brk','Breakfast room',26.12,34.0,-4.94,3.88,TIL,-.4);R('orch','Orchestra room',26.12,34.0,-18.88,-5.06,OAK,-.3);R('great','Great vaulted hall',10.0,34.0,ZP0,ZP1,OAK,-pi/2,h=HG);R('screen','Old hall',XO,9.88,-26.98,ZP1,STO,-.4);R('wash','Washroom',XO,9.88,ZP0,-27.10,TIL,-.4)
+R('brk','Breakfast room',26.12,34.0,-4.94,3.88,TIL,-.4);R('orch','Orchestra room',26.12,34.0,-18.88,-5.06,OAK,-.3);R('great','Great vaulted hall',10.0,34.0,ZP0,ZP1,OAK,-pi/2,h=HG);R('screen','Old hall',XO,9.88,-26.98,ZP1,STO,-.4);R('wash','Guest bathroom',XO,9.88,ZP0,-27.10,TIL,-.4)
 R('treas','Tower treasury',TX0,TX1,TZ0,TZ1,STO,.5);T('alch','Round workshop of potions',QX,QZ,QH,STO,.5)
 for k,(i,n) in enumerate((('h1','Potter’s house'),('h2','Bookbinder’s house'),('h3','Toymaker’s house'),('h4','Herb seller’s house'),('h5','Clockmaker’s house'))):R(i,n,round(LX[k]+(.06 if k else 0),3),round(LX[k+1]-(.06 if k<4 else 0),3),LZ0,LZ1,OAK if k%2 else STO,0,h=HH_)
 R('ball','Mirror ballroom',-26.0,-2.64,Z0,Z1,OAK,.3,U,H2);R('gate','Room over the gate',-PG,PG,Z0,Z1,OAK,0,U,H2);T('land','Upstairs stair hall',SCX,SCZ,SH_,OAK,-.4,U,H2);R('libg','Library gallery',XW0,XW1,6.0,Z1,OAK,.4,U,H2);T('obs','Observatory',OX_,OZ_,OH,OAK,.5,U,H2)
@@ -250,6 +250,7 @@ def outside(g,wins,doors,glass):
         B(.34,.92,PF-ZF-.40,(q*2.33,.46,(PF+ZF)/2+.12));B(.44,.08,PF-ZF-.30,(q*2.33,.95,(PF+ZF)/2+.12));t.lathe([(0,0),(.20,0),(.16,.05),(.06,.15),(.08,.22),(.28,.42),(.34,.62),(.40,.70),(.36,.72),(0,.65)],(q*2.33,.98,PF-.32),16)
         B(.40,-GY+.10,1.75,(q*2.30,GY/2+.05,PF+.86));L_=1.5;ri=-GY/6;B(.045,.045,np.hypot(L_,ri*5)+.1,(q*1.98,.90-ri*.5-ri*2.5,PF+L_/2+.05),'black',rx=np.arctan2(ri*5,L_))
         for i in range(6):B(.026,.90,.026,(q*1.98,.45-ri*(i+.5)+.02,PF+.06+.30*i),'black')
+    for q in(-1,1):B(.80,.07,PF-ZF,(q*2.12,-.036,(PF+ZF)/2),'stonec')   # the landing is wider than the gateway behind it
     B(4.66,.08,.30,(0,-.045,PF-.12));t.steps(-2.10,2.10,PF,1,5)
     # ---- scrolled gables on the younger half, each with a small roof running back into the big one
     def scroll(w,c,y,at,dp=1,k=1.):

@@ -10,7 +10,7 @@ FW=[(4.2,5.2),(6.9,7.9)];neg=lambda q:[(-b,-a) for a,b in q[::-1]];HW=[(-2.05,-1
 import spiral
 PLAN=dict(H=H1,tx=.095,u0=.73,hdri='je_gray_park',style='neocl',midrail=False,rail='oak',ground=1,gy=GY,lot=[0,0,11.4,11],path=[0,0,10.2],foot=[0,0,9.0,8.4],rooms=[
  R('hall','Entrance hall',-P,P,.4,D,MAR,0),R('stair','Stair hall',-P,P,C,.28,MAR,0),R('lib','Two-story library',R_,B_,-2.7,2.6,OAK,-.6,G,HL),R('alc','Reading room',R_,B_,C,-2.82,OAK,-.5),R('study','Study',R_,B_,2.72,D,OAK,-.5),
- R('dining','Dining room',A,L_,.9,D,OAK,.6),R('kitchen','Kitchen',A,L_,-3.2,.78,MAR,.5),R('backh','Back hall',-4.4,L_,C,-3.32,MAR,.3),R('powder','Washroom',-6.2,-4.52,C,-3.32,TIL,.3),R('laund','Laundry and pantry',A,-6.32,C,-3.32,TIL,.4),
+ R('dining','Dining room',A,L_,.9,D,OAK,.6),R('kitchen','Kitchen',A,L_,-3.2,.78,MAR,.5),R('backh','Back hall',-4.4,L_,C,-3.32,MAR,.3),R('powder','Guest bathroom',-6.2,-4.52,C,-3.32,TIL,.3),R('laund','Laundry and pantry',A,-6.32,C,-3.32,TIL,.4),
  R('land','Upstairs hall',-P,P,C,.28,OAK,pi,U,H2),R('blue','Blue bedroom',-P,P,.4,D,OAK,.3,U,H2),R('galb','Library gallery, garden side',R_,B_,C,-2.82,OAK,-.5,U,H2),R('galf','Library gallery, front',R_,B_,2.72,D,OAK,-.5,U,H2),
  R('main','Main bedroom',A,L_,1.32,D,OAK,.6,U,H2),R('dress','Dressing room',-5.4,L_,-1.1,1.2,OAK,.4,U,H2),R('mbath','Main bathroom',A,-5.52,-1.1,1.2,TIL,.4,U,H2),R('two','Garden bedroom',A,-4.9,C,-1.22,OAK,.5,U,H2),R('lobby','Back lobby',-4.78,L_,C,-3.9,OAK,.4,U,H2),R('bathu','Shared bathroom',-4.78,L_,-3.78,-1.22,TIL,.4,U,H2),
  R('porch','Portico',-XP,XP,ZF,ZP,STO,.1,G,6.6),R('terr','Garden terrace',-4.0,4.0,-8.6,ZB,STO,pi,G,3.0)],
@@ -23,7 +23,7 @@ PLAN=dict(H=H1,tx=.095,u0=.73,hdri='je_gray_park',style='neocl',midrail=False,ra
  over=[(12,2,3.2,8.2,U,6.4),(13,2,3.2,8.2,U,6.4)],
  out={20:(5,),21:(5,)},bare=[],sky=[],stairs=[dict(a=1,b=10,x0=-P,x1=-1.5,z0=-4.9,z1=-.52,ax=1,s=-1,n=20,well=[-P,-1.5,-4.9,-.9],main=1,cap=3.36),spiral.plan(4,13,7.72,4.86,.85,255,n=18,frame='black',mt='oak',hr='brass')])
 import base as Bs
-Bs.cellar(PLAN,[('base','Cellar',-P,P,-6.0,2.6,Bs.ST,.4,'raw'),('mech','Boiler room',A,L_,-4.4,.8,Bs.CO,.6,'raw'),('wine','Wine cellar',R_,B_,-5.6,-1.0,Bs.ST,-.5,'vault')],[(0,1,-.7,.2,2.05),(0,2,-3.6,-2.7,2.05)],Bs.below(1,-P,-1.5,-4.9))
+Bs.cellar(PLAN,[('base','Cellar',-P,P,-6.0,2.6,Bs.ST,.4,'raw'),('mech','Boiler room',A,L_,-4.4,.8,Bs.CO,.6,'raw'),('wine','Wine cellar',R_,B_,-5.6,-1.0,Bs.ST,-.5,'vault')],[(0,1,-.7,.2,2.05),(0,2,-3.6,-2.7,2.05)],Bs.below(1,-P,-1.5,-4.9,well=[-P,-1.5,-4.9,-1.58]))
 RF=U+H2+.35;EV=RF+.52;TOP=EV+.98   # wall top, cornice top, rail of the balustrade
 ZC=ZP-.52;CX=[-3.22,-1.12,1.12,3.22];PS=.36
 def planes(PL,wins,doors):
@@ -145,7 +145,7 @@ def outside(g,wins,doors,glass):
     for q in(-1,1):balus((q*3.60,ZF+.12),(q*3.60,ZP-.75),yt)
     for q in(-1,1):balus((q*1.75,-8.46),(q*3.86,-8.46),yt);balus((q*3.86,-8.46),(q*3.86,ZB-.05),yt);post(q*1.75,-8.46,0,yt);post(q*3.82,-8.42,1,yt)
     # chimneys
-    for x,z in((-7.9,3.3),(7.9,-.05),(-7.9,-1.2),(4.6,-4.9)):yr=EV+.05;B(.62,2.1,1.0,(x,yr+1.05,z));B(.74,.12,1.12,(x,yr+1.9,z));B(.70,.08,1.08,(x,yr+2.13,z));[t.lathe([(0,0),(.12,0),(.10,.32),(0,.32)],(x,yr+2.17,z+e),12,'terra') for e in(-.24,.24)]
+    for x,z in((-7.9,3.3),(7.9,-.05),(-7.9,-1.2),(4.6,-4.9),(-2.72,3.4)):yr=EV+.05;B(.62,2.1,1.0,(x,yr+1.05,z));B(.74,.12,1.12,(x,yr+1.9,z));B(.70,.08,1.08,(x,yr+2.13,z));[t.lathe([(0,0),(.12,0),(.10,.32),(0,.32)],(x,yr+2.17,z+e),12,'terra') for e in(-.24,.24)]
 COVE=[(0,-.24),(.014,-.24),(.014,-.20),(.032,-.185),(.032,-.135),(.080,-.085),(.080,-.05),(.125,-.05),(.125,0)]
 def inside(put,g,RMS,OUT,Y0,HH,cuts):
     from greek import column

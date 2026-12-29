@@ -8,9 +8,9 @@ R=lambda i,n,x0,x1,z0,z1,fc,yaw,y=G,h=H1:(i,n,x0,x1,z0,z1,fc,yaw,y,h)
 A,B_,ZB_,ZF_=-7.0,7.0,-8.3,7.4;C1,C0=3.02,-3.02
 PLAN=dict(H=H1,tx=.085,u0=.73,hdri='je_gray_park',style='riad',rail='oak',midrail=False,ground=1,gy=GY,lot=[0,0,12,11.5],path=[0,0,10.4],foot=[0,-.5,7.6,8.6],rooms=[
  R('entry','Entry',-1.6,1.6,3.14,ZF_,TIL,pi),R('sitting','Small sitting room',A,-1.72,3.14,ZF_,TER,.6),R('study','Study',1.72,B_,3.14,ZF_,TER,-.6),R('hall','Stair hall',3.14,5.0,C0,C1,TIL,0),
- R('mech','Furnace room',5.12,B_,.06,C1,STO,.3),R('laundry','Laundry and washroom',5.12,B_,C0,-.06,TIL,-.3),R('kitchen','Kitchen',1.72,B_,ZB_,-3.14,TER,-.5),R('salon','Long salon',A,1.6,ZB_,-3.14,TIL,pi),R('dining','Dining room',A,-3.14,C0,C1,TER,pi/2),
+ R('mech','Furnace room',5.12,B_,.06,C1,STO,.3),R('laundry','Laundry and bathroom',5.12,B_,C0,-.06,TIL,-.3),R('kitchen','Kitchen',1.72,B_,ZB_,-3.14,TER,-.5),R('salon','Long salon',A,1.6,ZB_,-3.14,TIL,pi),R('dining','Dining room',A,-3.14,C0,C1,TER,pi/2),
  R('landing','Upstairs hall',3.14,5.0,C0,C1,TER,0,U,H2),R('gallery','Gallery over the court',A,B_,-4.5,-3.14,TER,pi/2,U,H2),R('main','Main bedroom',A,-2.0,ZB_,-4.62,TER,.5,U,H2),R('closet','Dressing closet',-1.88,-.2,ZB_,-4.62,TER,.2,U,H2),R('bath','Bath with a star ceiling',-.08,2.2,ZB_,-4.62,TIL,0,U,H2),
- R('two','Second bedroom',2.32,B_,ZB_,-4.62,TER,-.5,U,H2),R('guest','Third bedroom',A,-3.14,C0,C1,TER,.5,U,H2),R('shower','Upstairs washroom',5.12,B_,C0,C1,TIL,-.3,U,H2),
+ R('two','Second bedroom',2.32,B_,ZB_,-4.62,TER,-.5,U,H2),R('guest','Third bedroom',A,-3.14,C0,C1,TER,.5,U,H2),R('shower','Upstairs bathroom',5.12,B_,C0,C1,TIL,-.3,U,H2),
  R('court','Tiled court',-3.0,3.0,-3.0,3.0,TIL,pi,G,3.3),R('terrace','Roof terrace',A,B_,3.16,ZF_,TER,.5,U,2.6),R('stoop','Front step',-1.7,1.7,7.54,8.5,STO,.1,G,3.0)],
  win=[(1,2,-4.9,-3.9,1.25,2.45,1),(1,1,4.8,5.8,1.25,2.45,1),(1,0,-2.75,-1.95,.75,2.55,1),(2,2,3.9,4.9,1.25,2.45,1),(2,3,4.8,5.8,1.25,2.45,1),(2,0,1.95,2.75,.75,2.55,1),
   (5,3,-1.95,-1.25,1.5,2.4,1),(6,0,3.9,5.1,1.2,2.45,1),(6,3,-6.4,-5.2,1.2,2.45,1),(6,2,1.95,2.75,1.1,2.55,1),(7,0,-5.6,-4.4,1.1,2.55,1),(7,0,-1.0,.2,1.1,2.55,1),(7,1,-6.4,-5.2,1.1,2.55,1),(7,2,-2.75,-1.95,.75,2.55,1),(8,3,-2.6,-1.7,.75,2.55,1),(8,3,1.7,2.6,.75,2.55,1),(8,1,-.5,.5,1.25,2.45,1),

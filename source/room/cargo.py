@@ -36,7 +36,9 @@ def outside(g,wins,doors,glass):
                 for y in(y0+.075,y1-.075):
                     B(.19,.15,.19,(x+sx*(.095-o-.01),y,z+sz*(.095-o-.01)),'black')
         for y,h in((y0+.07,.13),(y1-.055,.10)):
-            for z in(z0,z1):sz=1 if z==z0 else -1;B(x1-x0-.32,h,.10,((x0+x1)/2,y,z+sz*(.05-o)))
+            for z in(z0,z1):
+                sz=1 if z==z0 else -1
+                for a,b in(((x0+.16,.36),(1.28,x1-.16)) if z==0 and y>1 and y1<3 else((x0+.16,x1-.16),)):B(b-a,h,.10,((a+b)/2,y,z+sz*(.05-o)))   # open where the stairs go up
             for x in(x0,x1):sx=1 if x==x0 else -1;B(.10,h,z1-z0-.32,(x+sx*(.05-o),y,(z0+z1)/2))
     # where the two at the bottom touch there is a seam
     cube(-XX,XX,YB,TG,0,ZZ);cube(-XX,XX,YB,TG,-ZZ,0) if 0 else None
@@ -45,6 +47,7 @@ def outside(g,wins,doors,glass):
         B(2*XX-.32,h,.10,(0,y,-ZZ+.028))
         for x in(-XX,XX):s=1 if x<0 else -1;B(.10,h,ZZ-.46,(x+s*.028,y,-ZZ/2-.02))
     cube(CX0,CX1,YU,TC,-CZ,CZ);cube(-XX,DX,YU,TC,-DZ,DZ)
+    t.lathe([(0,0),(.095,0),(.095,1.30),(.14,1.36),(.14,1.42),(.02,1.54),(0,1.54)],(5.75,2.72,1.72),14,'black');t.lathe([(0,0),(.20,0),(.105,.10),(0,.10)],(5.75,2.79,1.72),14,'black')   # the flue of the wood stove
     # the closed cargo doors of the back one, with their rods and handles
     x=XX
     for z0,z1 in((-ZZ+.14,-ZZ/2-.03),(-ZZ/2-.01,-.17)):

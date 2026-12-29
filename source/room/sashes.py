@@ -33,7 +33,7 @@ def bar(lo,hi,k):   # a plain bar
     for n,(a,b,c,d) in(((0,0,-1),(0,3,2,1)),((0,0,1),(4,5,6,7)),((-1,0,0),(0,4,7,3)),((1,0,0),(1,2,6,5)),((0,-1,0),(0,1,5,4)),((0,1,0),(3,7,6,2))):
         v=lambda i:np.r_[C[i],n,np.zeros(k-6)];T+=[[v(a),v(b),v(c)],[v(a),v(c),v(d)]]
     return np.array(T,float)
-def split(T,win,RMS,Y0,nm,ways=()):
+def split(T,win,RMS,Y0,nm,ways=(),deep=None):   # deep: how much further out than usual the frame of each window sits
     IT={}
     for key,t in T.items():
         if len(t['F'])==0:continue
@@ -42,7 +42,7 @@ def split(T,win,RMS,Y0,nm,ways=()):
     for i,(r,w,a,b,s,h,n) in enumerate(win):
         W_.append([]);
         if not n:continue
-        R=RMS[r];y0=Y0[r]+s;y1=Y0[r]+h;u=0 if w in(0,2) else 2;z=2-u;at=(R[4],R[2],R[5],R[3])[w];sg=1 if w<2 else -1;W,Hh=b-a,h-s
+        R=RMS[r];y0=Y0[r]+s;y1=Y0[r]+h;u=0 if w in(0,2) else 2;z=2-u;sg=1 if w<2 else -1;at=(R[4],R[2],R[5],R[3])[w]-sg*(deep[i] if deep else 0);W,Hh=b-a,h-s
         if any(d['a']==r and d['wa']==w and d['p']<b and d['q']>a for d in ways):continue   # a glass wall with a way through already stands open
         L=[];grille=False
         for key,(t,P,F,c,lo,hi) in IT.items():

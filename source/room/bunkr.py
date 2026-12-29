@@ -12,7 +12,7 @@ S_=lambda i,n,k,fc,z=None:(i,n,CX-HS_,CX+HS_,(z or SZ)-HS_,(z or SZ)+HS_,fc,.2,-
 C_=lambda i,n,k:(i,n,CX-HC,CX+HC,CZ-HC,CZ+HC,CON,.3,-HF*k,HH_)
 R=lambda i,n,x0,x1,z0,z1,fc,yaw,y=G,h=H0:(i,n,x0,x1,z0,z1,fc,yaw,y,h)
 ROOMS=[R('garden','Garden room',-3.6,3.6,-3.01,4.4,CON,.3),R('gate','Entry vault',-.45,3.6,-3.01,3.75,CON,-.6,-HF,HH_),   # the glass room on the lawn; the vault under it, where the heavy door is
- C_('c1','Landing 1',1),W('great','Great room',1,OAK),E('kitchen','Kitchen',1,TIL),S_('powder','Washroom',1,TIL,NZ),
+ C_('c1','Landing 1',1),W('great','Great room',1,OAK),E('kitchen','Kitchen',1,TIL),S_('powder','Guest bathroom',1,TIL,NZ),
  C_('c2','Landing 2',2),W('libup','Library gallery',2,OAK),E('cinema','Movie room',2,CON),
  C_('c3','Landing 3',3),W('library','Library',3,OAK),E('studio','Art and music studio',3,OAK),
  C_('c4','Landing 4',4),W('main','Main bedroom',4,OAK),E('bath','Main bathroom',4,TIL),S_('closet','Dressing room',4,OAK),

@@ -21,11 +21,11 @@ vec3 land(vec2 g,float k){   // meadow and woods beyond the lawns, seen from abo
 	float ed=max(max(g.x-512.0,-330.0-g.y),g.y-414.0); float wood=smoothstep(0.0,14.0,ed+10.0*(ns(g*0.05+3.0)-0.5))*smoothstep(0.46,0.56,ns(g*0.024+11.0)*0.65+ns(g*0.09)*0.35);
 	vec2 q=g/5.5; vec2 i=floor(q); float cr=9.0; for(int x=-1;x<2;x++) for(int y=-1;y<2;y++){ vec2 o=i+vec2(float(x),float(y)); vec2 e=q-o-vec2(h2(o),h2(o+17.0)); cr=min(cr,dot(e,e)); } float cn=1.0-clamp(cr*1.3,0.0,1.0); vec3 tr=vec3(0.045,0.095,0.026)*(0.45+1.25*cn)*(0.75+0.5*ns(g*1.3));
 	return mix(mix(c,tr,wood*k),vec3(0.78,0.82,0.88)*(1.0-0.45*wood*k),d_wx.x*0.92); }
-uniform vec4 rw_=vec4(0.0); uniform int rn_=0; uniform vec2 ri_[10];   // a row lot: where houses stand along it
+uniform vec4 pt_=vec4(0.0); uniform vec2 ps_=vec2(0.0); bool dug(vec2 p){ vec2 d=p-pt_.xy; return abs(d.x*pt_.z-d.y*pt_.w)<ps_.x&&abs(d.x*pt_.w+d.y*pt_.z)<ps_.y; }   /* where a pit is dug for a house */ uniform vec4 rw_=vec4(0.0); uniform int rn_=0; uniform vec2 ri_[10];   // a row lot: where houses stand along it
 void fragment(){
 	if(rn_>0){ float z_=(wp.x-rw_.x)*rw_.w+(wp.z-rw_.y)*rw_.z; for(int i=0;i<rn_;i++) if(z_>ri_[i].x&&z_<ri_[i].y) discard; }
 	if(cuts!=0.0&&(dot(wp.xz-cut.xy,cut.zw)+(ns(wp.xz*0.8)-0.5)*1.2*step(0.0,-cuts))*cuts>0.0) discard;
-	if(hn>0&&hole(wp.xz)>0.5) discard;
+	if(hn>0&&hole(wp.xz)>0.5||ps_.x>0.0&&dug(wp.xz)) discard;
 	int m=int(vc.r*255.0/16.0+0.5); if(wild&&m==0) m=1; if(cuts>0.5&&m>=2&&m<=4){ float b_=-dot(wp.xz-cut.xy,cut.zw)+(ns(wp.xz*0.9)-0.5)*1.4; if(b_<4.0) m=8; else if(b_<11.0) m=6; } /* the bed of a new road: earth, then gravel, then asphalt */ vec2 g=wp.xz; vec2 dx=dFdx(g),dy=dFdy(g); vec3 n=normalize(wn); vec2 g_=n.y<0.6?vec2(dot(g,normalize(vec2(-n.z,n.x+0.0001))),wp.y):g; vec2 dx_=dFdx(g_),dy_=dFdy(g_);   // curb faces are seen from the side
 	 vec3 v=normalize(CAMERA_POSITION_WORLD-wp); float ds=length(CAMERA_POSITION_WORLD-wp); float far=clamp(ds*0.02,0.0,1.0); float sp=0.0; vec3 a;
 	vec3 l=texture(lm,(g-gr.xy)/(gr.zw-gr.xy)).rgb; if(nd_.w>0.5){ vec2 e_=g-nl_.xy; e_=vec2(e_.x*nl_.z-e_.y*nl_.w,e_.x*nl_.w+e_.y*nl_.z); if(e_.x>nd_.x&&e_.x<nd_.y&&abs(e_.y)<nd_.z) l=max(l,op_); }   // a lot whose house is still on its way: no shadow of it yet

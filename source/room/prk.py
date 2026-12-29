@@ -1,4 +1,4 @@
-"""A public park with a timber picnic pavilion and a small park building behind it: a nature room, a washroom and a tool room. Our own design."""
+"""A public park with a timber picnic pavilion and a small park building behind it: a nature room, a bathroom and a tool room. Our own design."""
 import numpy as np,make as K,vic
 from math import pi
 from ext import *
@@ -6,7 +6,7 @@ CON=(.56,.55,.52);PLK=(.52,.40,.27);TIL=(.60,.61,.58);G=0;GY=-.15;EXT=3;WOOD='oa
 R=lambda i,n,x0,x1,z0,z1,fc,yaw,h=2.55:(i,n,x0,x1,z0,z1,fc,yaw,G,h)
 A,B_,ZB_,ZF_=-4.9,4.9,-4.5,-.60
 PLAN=dict(H=2.55,tx=.07,u0=.73,hdri='je_gray_park',style='prk',rail='oak',ground=1,gy=GY,lot=[0,0,8.6,8.4],path=[0,0,6.6],foot=[0,.5,6.0,6.0],rooms=[
- R('nature','Nature room',A,.90,ZB_,ZF_,PLK,.5),R('bath','Washroom',1.02,2.90,ZB_,ZF_,TIL,.2),R('mech','Tool and heater room',3.02,B_,ZB_,ZF_,CON,-.3),R('porch','Picnic pavilion',-5.0,5.0,ZF_+.14,5.6,CON,0,2.7)],
+ R('nature','Nature room',A,.90,ZB_,ZF_,PLK,.5),R('bath','Bathroom',1.02,2.90,ZB_,ZF_,TIL,.2),R('mech','Tool and heater room',3.02,B_,ZB_,ZF_,CON,-.3),R('porch','Picnic pavilion',-5.0,5.0,ZF_+.14,5.6,CON,0,2.7)],
  win=[(0,0,-4.3,-2.9,.95,2.15,2),(0,0,-1.5,-.1,.95,2.15,2),(0,1,-3.7,-1.5,.95,2.15,3),(0,2,-4.4,-2.9,.95,2.15,2),(1,0,1.55,2.35,1.60,2.15,1),(2,3,-3.2,-2.0,1.40,2.15,1)],
  doors=[(0,3,-2.1,-.6,2.2),(1,3,1.5,2.4,2.1),(2,3,3.5,4.4,2.1)],out={3:(5,)},bare=[],sky=[],stairs=[])
 X=5.04;ZB,ZF,ZP=-4.64,-.46,5.6;EV=2.75;SL=.5;CZ=(ZB+ZF)/2;HW=(ZF-ZB)/2;RB=EV+HW*SL;OV=.5;RP=EV+X*SL;STH=1.0
@@ -74,7 +74,7 @@ def inside(put,g,RMS,OUT,Y0,HH,cuts):
             for z in np.linspace(z0+.55,z1-.55,4):vic.bx(g((r,4),'oak'),'oak',x1-x0,.16,.12,((x0+x1)/2,HH[r]-.075,z))
 REG=dict(n='Public park',model='Park with a picnic pavilion',style='Park',look=1,after='bunkr',heat="one(('regis',None))",tp="[('bt_hold',None)]",ent=['porch',0,4.6,0],
  note='In 1847 the people of Birkenhead, England, opened a large park laid out with public money and free to everyone. A visitor from America, Frederick Law Olmsted, saw it in 1850 and was amazed that the poorest had the same right to it as anyone else. Eight years later he and Calvert Vaux won the contest to design Central Park.',
- hs=dict(sky='sky2',yr=2010,sz='Medium',d='A park for the whole neighborhood: a timber pavilion for picnics, a nature room, a washroom, and all around it a playground, a splash pad and a pond with ducks. Move everything, or start from an empty lawn.'),
+ hs=dict(sky='sky2',yr=2010,sz='Medium',d='A park for the whole neighborhood: a timber pavilion for picnics, a nature room, a bathroom, and all around it a playground, a splash pad and a pond with ducks. Move everything, or start from an empty lawn.'),
  lot="""n='Public park',D=20.2,gy=.15,dx=10.0,px=0,front=(0,6.2),drive=(2.4,1.5),ground='lawn',yard='prk',lab=7.6,letter='mgreen',
   body=[(-5.04,5.04,-4.64,-.46)],flat=[(-5.0,5.0,-.5,5.6)],step=[],
   low=[(x-.23,x+.23,z-.23,z+.23,0,2.6) for x in(-4.75,4.75) for z in(5.35,2.57,-.28)]+[(x-.23,x+.23,5.12,5.58,0,2.6) for x in(-1.75,1.75)],

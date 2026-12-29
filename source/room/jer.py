@@ -9,7 +9,7 @@ A,B_,ZB_,ZF_=-6.3,6.3,-7.6,7.0;CL,CR,CB,CF=-2.9,2.9,-2.7,3.46;GAL=-1.4;SX0,SX1,S
 pair=lambda r,w,c,lo,hi:[(r,w,c-.72,c-.08,lo,hi,1),(r,w,c+.08,c+.72,lo,hi,1)]
 PLAN=dict(H=H1,tx=.085,u0=.73,hdri='je_gray_park',style='jer',rail='black',midrail=False,ground=1,gy=GY,lot=[0,0,12,11],path=[0,0,10],foot=[0,-.3,7.0,8.2],rooms=[
  R('entry','Entry passage',-1.18,1.18,3.6,ZF_,SLB,pi),R('kitchen','Kitchen',A,-1.3,3.6,ZF_,TIL,.6),R('study','Study',1.3,B_,3.6,ZF_,TIL,-.6),R('dining','Dining room',A,-3.04,CB,3.48,TIL,pi/2),
- R('wash','Laundry and washroom',3.04,B_,CB,-.6,TIL,-.3),R('mech','Furnace room',3.04,B_,-.48,3.48,STO,.3),R('salon','Vaulted salon',A,1.5,ZB_,-2.84,TIL,pi),R('guest','Guest bedroom',1.62,B_,ZB_,-2.84,TIL,-.5),
+ R('wash','Laundry and bathroom',3.04,B_,CB,-.6,TIL,-.3),R('mech','Furnace room',3.04,B_,-.48,3.48,STO,.3),R('salon','Vaulted salon',A,1.5,ZB_,-2.84,TIL,pi),R('guest','Guest bedroom',1.62,B_,ZB_,-2.84,TIL,-.5),
  R('hall','Upstairs hall',A,B_,-4.2,-2.84,TIL,pi/2,U,H2),R('main','Main bedroom',A,-2.2,ZB_,-4.32,TIL,.5,U,H2),R('closet','Dressing closet',-2.08,-.5,ZB_,-4.32,TIL,.2,U,H2),R('bath','Vaulted bath',-.38,1.8,ZB_,-4.32,TIL,0,U,H2),
  R('two','Second bedroom',1.92,B_,ZB_,-4.32,TIL,-.5,U,H2),R('three','Third bedroom',A,-3.04,CB,3.48,TIL,.5,U,H2),R('upper','Upper salon over the street',A,2.9,3.6,ZF_,TIL,.4,U,H2),
  R('court','Stone court',CL,CR,CB,CF,SLB,pi,G,3.8),R('terrace','Roof terrace',3.04,B_,CB,ZF_,SLB,.5,U,2.6),R('gallery','Gallery over the court',CL,CR,CB,GAL,SLB,pi,U,2.6),R('stoop','Front step',-1.5,1.5,7.14,8.1,SLB,.1,G,3.0)],

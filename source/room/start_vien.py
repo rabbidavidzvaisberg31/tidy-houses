@@ -61,7 +61,7 @@ for r in('salon','dining','main'):S[r+'.5']=['vnpar',None]
 for r in('lobby','flatbath','hallb','kitchen','mbath','topbath'):S[r+'.5']=['vnfl',None]
 S['mech.5']=['concr',None];S['patio.5']=['concr','#d9d4c6'];S['porch.5']=['concr','#d9d4c6']
 P('lobby','#e9e6da');P('studio','#efece2');P('mech','#e4e0d4');P('flat','#a9bfae');P('flatbed',['wvnro',None]);P('flatbath',['majol','#f3efe2']);P('hallb','#e9e6da');P('salon',['wvngo',None]);P('dining','#6f8f80');P('kitchen',['majol','#f3efe2']);P('main','#b9aec4');P('dress','#e6dfd0');P('mbath',['majol','#bcd3c8']);P('hallc','#e6d9a8');P('top','#e3dcc6');P('topbed','#9fb4c4');P('topcl',['wvngo',None]);P('topbath',['majol','#c9d6e2'])
-S['ext.0']=['majol','#f3efe2'];S['ext.1']=['stucco','#efe7d4' if 0 else '#f3e6d6'];S['ext.2']=['tinrf',None];S['ext.3']=['concr','#b9b3a4'];S['ext.4']=['paint','#4f7466']
+S['ext.0']=['majol','#f3efe2'];S['ext.1']=['stucco','#efe7d4' if 0 else '#f3e6d6'];S['ext.2']=['tinrf','#8f9a93'];S['ext.3']=['concr','#b9b3a4'];S['ext.4']=['paint','#4f7466']
 RM=[(q[2:6],q[8]) for q in vien.PLAN['rooms']]
 for i,r in enumerate(L):   # ferns stand clear of the walls, stand and all
     if r[1]!='pfern':continue

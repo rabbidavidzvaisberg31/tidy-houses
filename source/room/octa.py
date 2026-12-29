@@ -6,7 +6,7 @@ import spiral,ringw
 from dome import strut
 from sanfr import face
 OAK=(.50,.36,.23);PIN=(.62,.47,.31);TIL=(.56,.54,.50);STO=(.52,.50,.47);G=0;U=3.5;T=6.75;HG=3.2;HU=2.9;HC=2.55;GY=-.90;EXT=19;T8=tan(pi/8)
-A=5.9;KH=A*T8;D=A-KH;AO=A+.14;C=1.75;CD=1.025;CO=C+.14;VO=7.85;IN=1.87   # the walls inside: from the middle to a side, half a side, what a slanting side cuts off; the stair hall; the edge of the porch; where the outer rooms begin
+A=5.9;KH=A*T8;D=A-KH;AO=A+.40;C=1.75;CD=1.025;CO=C+.14;VO=8.05;IN=1.87   # the walls inside: from the middle to a side, half a side, what a slanting side cuts off; the stair hall; the edge of the porch; where the outer rooms begin
 P0,P1=-.50,-.62   # the partitions stand like the sails of a mill, so that every door in the middle finds its own room
 R=lambda i,n,x0,x1,z0,z1,fc,yaw,y=G,h=HG:(i,n,x0,x1,z0,z1,fc,yaw,y,h)
 fl,bl,br,fr=(-A,-IN,P0,A),(-A,-IN,-A,P1),(IN,A,-A,-P0),(IN,A,-P1,A);cut=lambda k,d=D:dict(kind=('cut',{k:d}));MID=dict(kind=('cut',{i:CD for i in range(4)}))
@@ -16,7 +16,7 @@ XP=-4.04   # between dressing room and bath
 _s=lambda a,b,n:spiral.plan(a,b,0.,0.,.95,125,s=1,n=n,frame='oak#6b5845',mt='oak#a59078',hr='oak#5e4c3c',bal=1,r0=.07)
 PLAN=dict(H=HG,tx=.10,u0=.73,hdri='lakeside',style='octa',midrail=False,rail='oak',ground=1,gy=GY,lot=[0,0,17,17],path=[0,0,10],foot=[0,0,12.4,12.4],rooms=[
  R('hall','Entry hall',-C,C,IN,A,OAK,.05),R('stair','Stair hall',-C,C,-C,C,OAK,.1),R('parlor','Parlor',*fl,OAK,.6),R('lib','Library',*bl,OAK,2.6),R('kitchen','Kitchen',*br,PIN,-2.6),R('dining','Dining room',*fr,OAK,-.6),
- R('bhall','Back hall',-.62,C,-A,-IN,TIL,pi),R('wc','Washroom',-C,-.74,-A,-3.95,TIL,pi),R('closet','Coat closet',-C,-.74,-3.83,-IN,TIL,pi/2),
+ R('bhall','Back hall',-.62,C,-A,-IN,TIL,pi),R('wc','Guest bathroom',-C,-.74,-A,-3.95,TIL,pi),R('closet','Coat closet',-C,-.74,-3.83,-IN,TIL,pi/2),
  R('landu','Stair hall, Level 2',-C,C,-C,C,OAK,.1,U,HU),R('main','Main bedroom',*fl,OAK,.6,U,HU),R('dress','Dressing room',-A,XP-.06,-A-KH-XP+.08,P1,OAK,1.2,U,HU),R('mbath','Main bathroom',XP+.06,-IN,-A,P1,TIL,2.9,U,HU),
  R('two','Blue bedroom',*br,OAK,-2.6,U,HU),R('three','Garden bedroom',*fr,OAK,-.6,U,HU),R('nook','Sewing and reading nook',-C,C,IN,A,OAK,.05,U,HU),R('bath','Bathroom',-C,.62,-A,-IN,TIL,pi,U,HU),R('clos','Closet',.74,C,-A,-IN,OAK,pi/2,U,HU),
  R('cup','Lookout',-C,C,-C,C,OAK,.3,T,HC),
@@ -34,7 +34,7 @@ import base as Bs
 Bs.cellar(PLAN,[('cst','Cellar stair hall',-C,C,-C,C,STO,0,'plain'),('game','Music and games room',*fl,OAK,.6,'fin'),('mech','Furnace room',*br,Bs.CO,-2.6,'raw'),('laun','Laundry',-C,C,IN,A,TIL,.05,'plain'),('root','Root cellar',*fr,STO,-.6,'vault'),('wine','Preserves and wine',*bl,STO,2.6,'vault')],
  [(0,1,-.35,.49,2.05),(0,2,-.49,.35,2.05),(0,3,-.42,.42,2.05),(3,4,2.7,3.55,2.05),(1,5,-3.05,-2.10,2.05)],_s(0,1,13))
 PLAN['round'].update({KI:MID,KI+1:cut(3),KI+2:cut(1),KI+4:cut(2),KI+5:cut(0)})
-YW=6.52;RE=AO+.82;YE=6.64;RS=.155;YR=YE+(RE-CO)*RS;TT=T+HC+.12;PE=8.12;PH,PL_=3.16,2.74   # top of the wall; the main roof: its edge, height there, slope, height at the lookout; top of the lookout; the porch roof: edge, height at the wall and at the edge
+YW=6.52;RE=AO+.82;YE=6.64;RS=.155;YR=YE+(RE-CO)*RS;TT=T+HC+.12;PE=8.32;PH,PL_=3.16,2.74   # top of the wall; the main roof: its edge, height there, slope, height at the lookout; top of the lookout; the porch roof: edge, height at the wall and at the edge
 nf=lambda k:np.array([cos(k*pi/4),0,sin(k*pi/4)]);tf=lambda k:np.array([-sin(k*pi/4),0,cos(k*pi/4)])
 def facing(n):return int(round(np.arctan2(n[1],n[0])/(pi/4)))%8
 def opens(tw):   # every opening in the outer walls: which of the eight sides, from, to (along it), bottom, top
@@ -86,7 +86,7 @@ def outside(g,wins,doors,glass):
                     if abs(y-m)>.05:ba(w,u,y,at_,.024,sw-.10*q,.075,.014,SH)
     Y0=[r[8] for r in PLAN['rooms']]
     for r,w,a,b,lo,hi,n in PLAN['win']:
-        z=PLAN['rooms'][r];lo+=Y0[r];hi+=Y0[r];k=(z[4]-.14,z[2]-.14,z[5]+.14,z[3]+.14)[w];sl=r in PLAN['round'] and w in(0,2) and not(r==18 and abs(a+b)<.1);q=sqrt(.5) if sl else 1.;gl=[]
+        z=PLAN['rooms'][r];lo+=Y0[r];hi+=Y0[r];o_=.14 if r==18 else AO-A;k=(z[4]-o_,z[2]-o_,z[5]+o_,z[3]+o_)[w];sl=r in PLAN['round'] and w in(0,2) and not(r==18 and abs(a+b)<.1);q=sqrt(.5) if sl else 1.;gl=[]
         if r in PLAN['round']:dress(Trim(g,(EXT,100+10*r+w),GY),w,a,b,lo,hi,k,gl,q,r!=18,r!=18);glass.append(('r',r,*gl[0]))
         elif r==0:
             gl=[];c=(a+b)/2;m=(lo+hi)/2;glass.append((w,a,b,lo,hi,k-.09));[bar(w,u,m,k,-.075,.04,hi-lo,.03) for u in(a+.02,b-.02)];[bar(w,c,y,k,-.075,b-a,.035,.03) for y in np.linspace(lo+.02,hi-.02,5)];[bar(w,u,m,k,-.07,.012,hi-lo,.14) for u in(a+.006,b-.006)];bar(w,c,lo-.17,k,.02,b-a+.04,.26,.04)

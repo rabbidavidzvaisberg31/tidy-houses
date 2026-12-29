@@ -22,7 +22,7 @@ PLAN=dict(H=H1,tx=.08,u0=.73,hdri='je_gray_park',style='splt',rail='black',groun
 # an unfinished basement under the living room, the dining room and the kitchen: bare concrete, open joists
 BY,BH=-2.78,2.50
 PLAN['rooms'].append(R('base','Unfinished basement',A,-.06,ZA,ZC,CON,-.6,BY,BH))
-PLAN['stairs'].append(dict(a=17,b=0,x0=-4.60,x1=-1.50,z0=-1.16,z1=-.20,ax=0,s=1,n=12,well=[-4.18,-1.50,-1.16,-.20],rail=1,frame='pine',tread='pine'))
+PLAN['stairs'].append(dict(a=17,b=0,x0=-4.60,x1=-1.50,z0=-1.16,z1=-.20,ax=0,s=1,n=12,well=[-4.42,-1.50,-1.16,-.20],rail=1,frame='pine',tread='pine'))
 XA,XB=A-.14,B_+.14;ZF1,ZB1=ZC+.14,ZA-.14;ZF2,ZB2=ZE+.14,ZD-.14;EV1,EV2=H1+.14,U+HU+.14;SG1,SG2=.20,.26;OV=.55;YM=U-.13
 def planes(PL,wins,doors):
     s=Shell(PL,wins,doors,EXT);W=s.wall;b=-.06
