@@ -143,7 +143,7 @@ def dastv(h=2.76):   # a tall stove of white tiles with blue flowers, a warm ben
     m=M();W,D=.96,.62;ob(m,W+.06,.10,D+.05,0,0,0,(.86,.86,.82),'white');b=[]
     def wall_(x0,x1,z,y0,y1,ax=0,s=1,n=4,k=6):
         L_=[((x0+(x1-x0)*i/n,(y0+y1)/2),(.005,y1-y0)) for i in range(1,n)]+[(((x0+x1)/2,y0+(y1-y0)*j/k),(x1-x0,.005)) for j in range(1,k)]
-        for (c,y),(a_,b_) in L_:pbx(m,'white',*((a_,b_,.002) if ax==0 else (.002,b_,a_)),((c,y,z+s*.0090) if ax==0 else (z+s*.0090,y,c)),(.66,.67,.66))
+        for (c,y),(a_,b_) in L_:pbx(m,'white',*((a_,b_,.006) if ax==0 else (.006,b_,a_)),((c,y,z+s*.0090) if ax==0 else (z+s*.0090,y,c)),(.66,.67,.66))
         for i in range(n):
             for j in range(k):
                 w=(x1-x0)/n;hh=(y1-y0)/k;c=x0+w*(i+.5);y=y0+hh*(j+.5);p=(c,y,z) if ax==0 else (z,y,c)

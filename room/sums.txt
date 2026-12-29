@@ -2105,7 +2105,7 @@ items/da_prs.bin 87fd345d3
 items/da_rok.bin f75d7af00
 items/da_sam.bin f4a3d58c1
 items/da_sof.bin 4e4503f42
-items/da_stv.bin 73bd62c96
+items/da_stv.bin 3e63facda
 items/da_tab.bin 82c78e5f1
 items/da_tub.bin af9f24f23
 items/da_vlk.bin b52e81555
@@ -7822,7 +7822,7 @@ thumbs/da_prs.jpg 33b15d065
 thumbs/da_rok.jpg f777ab8bf
 thumbs/da_sam.jpg 6fa0d070b
 thumbs/da_sof.jpg 829acf19c
-thumbs/da_stv.jpg 135b8a05c
+thumbs/da_stv.jpg 0b1b0f4e2
 thumbs/da_tab.jpg 1b91d0e9d
 thumbs/da_tub.jpg 393dd6a5a
 thumbs/da_vlk.jpg 789c3fe32
