@@ -1,6 +1,7 @@
 """Made for the Prairie house of 1910 (runs in kit2's namespace, after kit32): straight oak boards and slats, flat caps, copper, lamps and doors of patterned glass. All our own drawing."""
 OK3=(.74,.50,.28);OD3=(.64,.42,.235);CP3=(.66,.38,.22);VE3=(.42,.60,.50);BL3=(.05,.045,.04);CR3=(.94,.88,.72);ST3=(.80,.75,.66);GR3=(.24,.42,.20);GO3=(.86,.60,.18);RU3=(.74,.28,.10)
 WD3=['#ffffff','#c98f60','#8a5a3c','#4a352a','#e6d2ac'];FB3=['#b9694f','#6f7f4a','#c99a45','#7a4a35','#d8c8a4','#4f5f58','#8a3b3a'];PT3=['#6f7f4a','#b9694f','#e6d2ac','#4a352a','#c99a45','#4f5f58']
+from basin import bowl,cut
 def bx3(m,mat,w,h,d,x,y,z,C=(1,1,1),r=.003,**k):BW(m,mat,w,h,d,(x,y+h/2,z),C,r=r,uvrot=h>max(w,d) if mat=='oak' else False,**k)   # y is the under side
 def pbx(m,mat,w,h,d,c,C):   # the leanest box, for lead lines and thin slats: its front, sides, top and foot
     a,b,e=w/2,h/2,d/2;P=[];N=[];U_=[]
@@ -171,7 +172,7 @@ def prupr():m=M();w,h,d=.80,.80,.34;bx3(m,'oak',w,h,d-.02,0,0,d/2-.01,OK3);[prdo
 def prsin():
     m=M();w,d,h=1.10,.62,.90;bx3(m,'oak',w-.02,.09,d-.08,0,0,-.03,OD3);bx3(m,'oak',w,.54,d-.03,0,.09,-.015,OK3);[prdoor(m,w/2-.03,.50,s*(w/4-.005),.11,d/2-.022,0,s>0) for s in(-1,1)];o=.022
     for q,(a,b,c,e) in enumerate(((w,.27,.026,(0,d/2+.012)),(w,.27,.026,(0,-d/2+.013)),(.12,.27,d,(-w/2+.06,0)),(.12,.27,d,(w/2-.06,0)))):bx3(m,'gloss',a,b,c,e[0],h-.27,e[1],(.95,.94,.90),r=.008)
-    bx3(m,'gloss',w-.2,.02,d-.02,0,h-.27,0,(.93,.92,.88));cy(m,'steel',.035,.004,(0,h-.25,0),(.6,.6,.6),n=20);bx3(m,'gloss',w,.24,.022,0,h,-d/2+.011,(.95,.94,.90),r=.008);z=-d/2+.02;y=h+.13;[(cy(m,'brass',.013,.05,(s*.10,y,z),CP3,n=14,rx=pi/2),bx3(m,'brass',.06,.012,.012,s*.10,y-.006,z+.055,CP3)) for s in(-1,1)];T(m,'brass',[(-.10,y,z+.03),(.10,y,z+.03)],.010,10,CP3);T(m,'brass',[(0,y,z+.03),(0,y+.10,z+.06),(0,y+.10,z+.18),(0,y+.03,z+.20)],.010,10,CP3,k=5);return m
+    bx3(m,'gloss',w-.2,.02,d+.01,0,h-.27,0,(.80,.79,.76));cy(m,'steel',.035,.004,(0,h-.25,0),(.6,.6,.6),n=20);bx3(m,'gloss',w,.24,.022,0,h,-d/2+.011,(.95,.94,.90),r=.008);z=-d/2+.02;y=h+.13;[(cy(m,'brass',.013,.05,(s*.10,y,z),CP3,n=14,rx=pi/2),bx3(m,'brass',.06,.012,.012,s*.10,y-.006,z+.055,CP3)) for s in(-1,1)];T(m,'brass',[(-.10,y,z+.03),(.10,y,z+.03)],.010,10,CP3);T(m,'brass',[(0,y,z+.03),(0,y+.10,z+.06),(0,y+.10,z+.18),(0,y+.03,z+.20)],.010,10,CP3,k=5);return m
 def privt():m=prtab(1.40,.76,.90,.22);bx3(m,'stonef',1.44,.030,.80,0,.90,0,ST3,r=.004);[bx3(m,'oak',.50,.12,.70,s*.34,.755,0,OK3) for s in(-1,1)];[prdr3(m,.46,.10,s*.34,.765,.352,n=1) for s in(-1,1)];return m
 def prtub():   # tub built into a tiled box with an oak rim
     m=M();w,d,h=1.72,.80,.56;t=.16;[bx3(m,'gloss',w-.04,h-.05,.03,0,0,s*(d/2-.03),(.52,.58,.40)) for s in(-1,1)];[bx3(m,'gloss',.03,h-.05,d-.06,s*(w/2-.03),0,0,(.52,.58,.40)) for s in(-1,1)]
@@ -180,7 +181,7 @@ def prtub():   # tub built into a tiled box with an oak rim
     for j in range(len(R)-1):
         for i in range(k):p,q=j*k+i,j*k+(i+1)%k;F+=[[p,q,q+k],[p,q+k,p+k]]
     F=np.array(F);e=np.cross(V[F[:,1]]-V[F[:,0]],V[F[:,2]]-V[F[:,0]]);c=V[F].mean(1);inw=np.stack([-c[:,0],0*c[:,0]+.6,-c[:,2]],1);F=np.where(((e*inw).sum(1)<0)[:,None],F[:,::-1],F);m.add('gloss',V,F,V[:,[0,2]],(.96,.95,.92),smooth(V,F));z=0;[(cy(m,'brass',.014,.06,(w/2-.06,h-.015,s*.10),CP3,n=12),bx3(m,'brass',.05,.012,.012,w/2-.06,h+.045,s*.10,CP3)) for s in(-1,1)];T(m,'brass',[(w/2-.06,h-.01,0),(w/2-.06,h+.10,0),(w/2-.16,h+.12,0),(w/2-.20,h+.07,0)],.011,10,CP3,k=5);return m
-def prwst():m=prcas(.92,.80,.50,o=.02);[prdoor(m,.40,.52,s*.21,.125,.258,0,s>0) for s in(-1,1)];bx3(m,'stonef',.98,.03,.55,0,.80,0,ST3,r=.004);L(m,'gloss',[(.215,.001),(.225,.012),(.205,.012),(.17,.006),(.02,.003),(0,.003)],(0,.828,.02),(.97,.96,.93),n=44,fl=False);bx3(m,'stonef',.98,.12,.02,0,.83,-.265,ST3);[(cy(m,'brass',.012,.04,(s*.10,.83,-.20),CP3,n=12),bx3(m,'brass',.045,.010,.012,s*.10,.87,-.20,CP3)) for s in(-1,1)];T(m,'brass',[(0,.83,-.21),(0,.95,-.21),(0,.96,-.12),(0,.91,-.09)],.010,10,CP3,k=5);return m
+def prwst():m=prcas(.92,.80,.50,o=.02);[prdoor(m,.40,.52,s*.21,.125,.258,0,s>0) for s in(-1,1)];bx3(m,'stonef',.98,.03,.55,0,.80,0,ST3,r=.004);bowl(m,'gloss',.200,.150,.830,.135,0,.025,C=(.97,.96,.93),drain='brass',DC=CP3);bx3(m,'stonef',.98,.12,.02,0,.83,-.265,ST3);[(cy(m,'brass',.012,.04,(s*.10,.83,-.20),CP3,n=12),bx3(m,'brass',.045,.010,.012,s*.10,.87,-.20,CP3)) for s in(-1,1)];T(m,'brass',[(0,.83,-.21),(0,.95,-.21),(0,.96,-.12),(0,.91,-.09)],.010,10,CP3,k=5);return m
 def prmdc():m=M();w,h=.62,.78;bx3(m,'oak',w,h,.12,0,0,.06,OK3);bx3(m,'oak',w+.08,.022,.17,0,h,.085,OK3);quad(m,'mirror',.34,h-.12,(0,h/2,.1235));[agl(m,.10,h-.12,(s*.235,h/2,.1235),k=s>0) for s in(-1,1)];[bx3(m,'oak',.02,h-.06,.014,s*.178,.03,.124,OK3) for s in(-1,1)];return m
 # ---------- garden
 def prplt():   # wide shallow planter on a square foot

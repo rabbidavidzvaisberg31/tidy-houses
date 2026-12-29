@@ -1,6 +1,7 @@
 """For the Dutch canal house: a tiled hearth, a linen cupboard on ball feet, a cupboard bed, brass and blue-and-white ware."""
 K94=len(KIT12);_k='dutch canal house amsterdam holland '
 _BL=(.17,.29,.58);_B2=(.34,.47,.74);_IV=(.95,.95,.93);_OA=(.74,.54,.37);_OD=(.50,.35,.24);_BR=(1.0,.86,.56);_PW=(.62,.63,.66);_TR=(.80,.22,.20)
+from basin import bowl,cut,ring_
 def _bx(m,mat,w,h,d,c,C):X(m,mat,w,h,d,c,C,r=.0)
 def _t(m,x,y,z,s,k):   # one white tile's small blue picture, and a mark in every corner
     z+=.0006;u=s/2;c=_BL if k%5 else _B2
@@ -198,7 +199,7 @@ def dusnk():   # stone sink on a green cupboard, a brass pump-shaped tap, tiles 
     m=M();W=1.12;_box(m,W);[_pan(m,s*.275,.46,.50,.62,.275,_GN,_GN,'card') for s in(-1,1)];[cZ(m,'brass',.014,.03,s*.05,.60,.32,_BR) for s in(-1,1)]
     X(m,'stone',W+.03,.04,.62,(0,.88,0),(.44,.45,.47),r=.008);w=.62
     for a,b,p,q in((w,.05,0,.21),(w,.05,0,-.17),(.05,.33,w/2-.025,.02),(.05,.33,-w/2+.025,.02)):X(m,'ceramic',a,.05,b,(p,.915,q),_IV,r=.014)
-    X(m,'ceramic',w-.08,.008,.32,(0,.905,.02),(.84,.85,.84),r=.002);cy(m,'steel',.026,.004,(0,.909,.02),(.6,.6,.6),n=16)
+    bowl(m,'ceramic',w/2-.050,.163,.932,.190,0,.02,e=7,C=_IV,rim=0)
     L(m,'brass',[(0,0),(.040,0),(.034,.02),(.024,.04),(.024,.22),(.034,.24),(.034,.27),(.012,.30),(.018,.32),(0,.335)],(0,.90,-.235),_BR,n=22);T(m,'brass',[(0,1.12,-.22),(0,1.17,-.12),(0,1.16,-.02),(0,1.08,.01)],.014,12,_BR,k=8);T(m,'brass',[(.03,1.15,-.235),(.10,1.20,-.225),(.13,1.06,-.215)],.008,8,_BR,k=6);S(m,'brass',.016,(.13,1.05,-.215),_BR,n=10)
     _tiles(m,-W/2,W/2,.90,1.41,-.300,.13,2);return m
 def dubas(dr=0):

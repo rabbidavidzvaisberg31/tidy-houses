@@ -2,6 +2,7 @@
 WN6=(.33,.185,.105);BU6=(.52,.31,.16);GO6=(.84,.62,.26);MR6=(.93,.91,.87);IR6=(.07,.07,.075);IV6=(.93,.90,.82);CO6=(.80,.44,.26);SI6=(.80,.80,.80)
 WD6=['#ffffff','#3a2a24','#c08a58','#8a4a30','#e9e2d2'];PL6=['#7a2f3a','#2f4a3f','#2f3d5a','#a9803e','#5d3f5e','#c9bda4','#2c2b2d'];PT6=['#ffffff','#8fae9b','#c98f8a','#7b8fa3','#c9a24f'];IR_=['#ffffff','#4f6f5a','#f2efe6','#7a3440']
 bx6=bx4
+from basin import bowl,cut
 def go6(m,x0,x1,y0,y1,z,t=.004):ln5(m,x0,x1,y0,y1,z,t,GO6,'brass')
 def sun6(m,x,y,z,r=.045,C=GO6,mat='brass',n=12):   # a sunflower cut into the wood and gilded
     o=M();P=[];F=[]
@@ -271,8 +272,8 @@ def bstoi():   # a high oak tank, a long pull chain, a bowl with blue flowers
     T(m,'brass',[(0,1.92,z),(0,.62,z),(0,.40,z+.03),(0,.36,-.10)],.018,10,GO6,k=4);[cy(m,'brass',.026,.016,(0,y,z),GO6,n=16) for y in(1.88,1.20,.60)];T(m,'brass',[(.20,2.14,z+.02),(.30,2.14,z+.06)],.007,6,GO6);[ring(m,'brass',.009,.0022,(.30,2.12-.022*i,z+.06),GO6,n=8,rx=pi/2,q=4) for i in range(38)];L(m,'ceramic',[(0,0),(.012,.002),(.018,.02),(.012,.055),(.006,.07),(0,.07)],(.30,1.22,z+.06),IV6,n=14);return m
 def bswst():   # washstand: marble, a painted bowl, walnut doors
     m=M();w,d,h=.92,.52,.82;bx6(m,'walnut',w,h-.10,d,0,.06,0,WN6);bx6(m,'walnut',w+.02,.06,d+.02,0,0,0,WN6);[pan6(m,w/2-.03,.50,s*w/4,.09,d/2+.002,k=-s) for s in(-1,1)];pan6(m,w-.04,.13,0,.605,d/2+.002);top6(m,w+.04,d+.03,h-.034,t=.030);bx6(m,'marbt',w+.02,.24,.022,0,h-.004,-d/2,MR6,r=.006);[bx6(m,'marbt',.022,.12,.24,s*(w/2),h-.004,-d/2+.12,MR6) for s in(-1,1)] if 0 else None
-    L(m,'ceramic',[(.205,.0),(.215,.010),(.205,.016),(.185,.006),(.12,.0015),(0,.0015),(0,-.001),(.205,-.001)],(0,h-.003,.03),IV6,n=40,fl=False);cy(m,'ceramic',.165,.001,(0,h-.0005,.03),(.80,.82,.84),n=36);cy(m,'brass',.018,.002,(0,h+.001,.03),GO6,n=14);g=rnd(2)
-    for i in range(10):a=i*2*pi/10;[S(m,'gloss',.0075,(.192*np.cos(a)+q*np.cos(t),h+.009,.03+.192*np.sin(a)+q*np.sin(t)),(.70,.30,.34) if q else (.92,.76,.4),n=6) for q,t in[(0,0)]+[(.011,t) for t in np.arange(5)*2*pi/5]]
+    bowl(m,'ceramic',.172,.150,h-.004,.135,0,.035,C=IV6,rim=.040,lip=.010,drain='brass',DC=GO6)
+    for i in range(10):a=i*2*pi/10;[S(m,'gloss',.0075,(.192*np.cos(a)+q*np.cos(t),h+.0075,.035+.170*np.sin(a)+q*np.sin(t)),(.70,.30,.34) if q else (.92,.76,.4),n=6) for q,t in[(0,0)]+[(.011,t) for t in np.arange(5)*2*pi/5]]
     for s in(-1,1):cy(m,'brass',.017,.05,(s*.16,h-.004,-d/2+.10),GO6,n=14);[T(m,'brass',[(s*.16-.026*np.cos(q),h+.052,-d/2+.10-.026*np.sin(q)),(s*.16+.026*np.cos(q),h+.052,-d/2+.10+.026*np.sin(q))],.0055,6,GO6) for q in(0,pi/2)];T(m,'brass',[(s*.16,h+.02,-d/2+.10),(s*.15,h+.07,-d/2+.13),(s*.12,h+.075,-d/2+.18),(s*.105,h+.045,-d/2+.20)],.008,8,GO6,k=4)
     return m
 def bsmdc():m=M();w,h,d=.50,.62,.14;bx6(m,'walnut',w,h,d,0,.03,0,WN6);bx6(m,'mirror',w-.12,h-.12,.005,0,.09,d/2+.004,(1,1,1));go6(m,-w/2+.045,w/2-.045,.075,h-.015,d/2+.0012,.005);bx6(m,'walnut',w+.05,.026,d+.04,0,h+.03,.01,WN6);bx6(m,'walnut',w+.05,.022,d+.04,0,.012,.01,WN6);crs6(m,w*.8,h+.056,.02,.13,.024);S(m,'brass',.010,(w/2-.028,.36,d/2+.012),GO6,n=10);return m

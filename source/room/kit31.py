@@ -2,6 +2,7 @@
 CO1=(.95,.42,.36);TE1=(.10,.52,.54);YE1=(.97,.76,.20);BL1=(.20,.32,.72);MI1=(.62,.86,.76);LI1=(.70,.60,.86);PI1=(.97,.70,.72);BK1=(.045,.045,.05);WH1=(.97,.97,.95);CR1=(.82,.83,.85)
 FB1=['#e9786a','#2a8c8c','#f0c24a','#4a62c0','#b9a2dc','#f2b6bc','#8fd0b6','#3a3a40','#efeae2'];EN1=['#f4f1ea','#f2b6bc','#9fd8c4','#c3b0e4','#f3d071','#7fa6e0','#e9786a','#2f3034']
 P1='plas'
+from basin import bowl,cut,ring_
 def bx1(m,mat,w,h,d,x,y,z,C=(1,1,1),r=.004,**k):BW(m,mat,w,h,d,(x,y+h/2,z),C,r=r,**k)   # y is the under side
 def ball1(m,x,y,z,r,C,mat=P1,n=20):S(m,mat,r,(x,y,z),C,n=n)
 def cone1(m,x,y,z,r,h,C,mat=P1,n=30,r2=.0015):cy(m,mat,r,h,(x,y,z),C,r2=r2,n=n)
@@ -198,7 +199,7 @@ def pmbas():m=M();kdr1(m,.60,.90,.62,[PI1]);bx1(m,'gloss',.602,.035,.64,0,.865,0
 def pmdrw():
     m=M();w,h,d=.60,.90,.62;bx1(m,P1,w-.06,.09,d-.08,0,0,-.02,BK1);bx1(m,'enamel',w,h-.13,d-.02,0,.09,-.01);[(bx1(m,P1,w-.03,hh-.012,.018,0,y,d/2-.018,C),ball1(m,0,y+hh/2,d/2+.016,.022,BK1,n=12)) for y,hh,C in((.11,.27,MI1),(.38,.25,YE1),(.63,.21,CO1))];bx1(m,'gloss',w+.002,.035,.64,0,.865,0,WH1,r=.004);return m
 def pmsin():
-    m=M();kdr1(m,.90,.90,.62,[MI1,LI1]);[bx1(m,'gloss',.902,.035,.012,0,.865,s*.314,WH1,r=.003) for s in(-1,1)];[bx1(m,'gloss',.012,.035,.64,s*.445,.865,0,WH1,r=.003) for s in(-1,1)];tub1(m,.31,.19,.90,.19,.90,.64,'steel',CR1,rim='gloss',z=.04,RC=WH1);tap1(m,0,.90,-.23);return m
+    m=M();kdr1(m,.90,.90,.62,[MI1,LI1]);[bx1(m,'gloss',.902,.035,.012,0,.865,s*.314,WH1,r=.003) for s in(-1,1)];[bx1(m,'gloss',.012,.035,.64,s*.445,.865,0,WH1,r=.003) for s in(-1,1)];cut(m,ring_(.31,.19,3.33,48,0,.04)[:-1],.69,.93);tub1(m,.31,.19,.90,.19,.90,.64,'steel',CR1,rim='gloss',z=.04,RC=WH1);tap1(m,0,.90,-.23);return m
 def pmupr():   # wall cabinet with a stepped top
     m=M();w,h,d=.80,.62,.33;bx1(m,'enamel',w,h,d,0,0,d/2);[bx1(m,P1,w/2-.012,h-.02,.016,s*w/4,.01,d+.006,(YE1,TE1)[s>0]) for s in(-1,1)];[half1(m,P1,.045,s*.004,.10,d+.014,.016,BK1,-pi/2 if s>0 else pi/2,pi/2 if s>0 else 3*pi/2) for s in(-1,1)];[bx1(m,P1,w-.16*i,.035,d-.03*i,0,h+.035*i,(d-.03*i)/2,(PI1,CO1,LI1)[i]) for i in range(3)];return m
 def pmisl():   # kitchen island on two fat columns

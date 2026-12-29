@@ -5,11 +5,11 @@ def load(p):
     b=open(p,'rb').read();b=zlib.decompress(b) if b[:1]==b'x' else b;n=struct.unpack('<I',b[:4])[0];return json.loads(b[4:4+n]),b,4+n
 out={}
 R0,b0,o0=load('site/h_street.bin')
-for h in 'beach vic craft villa ranch tiny lodge school factory barca deco greek glas pomo shot prair kyoto vien brown riad cargo tudor treeh seven castle paris lhouse svalb torf dacha pent cotta mill octa sheph cabo afram sanfr earth dome dutch cresc chato bavar bohem calco neco farmh neocl venez montr wald club sailb jer grdn prk splt van camper tent yach hbot bunkr sovi mobil eigh bauh swah palaf finca spanish chalet'.split():
-    R,b,o=load(f'site/h_{h}.bin');lot=f'site/h_lot_{h}_L.bin';lot=lot if os.path.exists(lot) else f'site/h_lot_{h}_D.bin';S,sb,so=load(lot) if os.path.exists(lot) else (R0,b0,o0)
-    H=[q for q in S['houses'] if q['id']==h][0];T=[]
+for h in 'beach vic craft villa ranch tiny lodge school factory barca deco greek glas pomo shot prair kyoto vien brown riad cargo tudor treeh seven castle paris lhouse svalb torf dacha pent penta pentb pentc pentd cotta mill octa sheph cabo afram sanfr earth dome dutch cresc chato bavar bohem calco neco farmh neocl venez montr wald club sailb jer grdn prk splt van camper tent yach hbot bunkr sovi mobil eigh bauh swah palaf finca spanish chalet'.split():
+    R,b,o=load(f'site/h_{h}.bin');hb='pent' if h[:4]=='pent' else h;lot=f'site/h_lot_{hb}_L.bin';lot=lot if os.path.exists(lot) else f'site/h_lot_{hb}_D.bin';S,sb,so=load(lot) if os.path.exists(lot) else (R0,b0,o0)
+    H=[q for q in S['houses'] if q['id']==hb][0];T=[]
     for g in S['groups']:
-        if g['h']!=h or g['t'] in('ground','leaf'):continue
+        if g['h']!=hb or g['t'] in('ground','leaf'):continue
         P=np.frombuffer(sb,'<u2',g['n']*3,so+g['P']).reshape(-1,3)*np.array(g['sp'])/65535+np.array(g['lo']);I=np.frombuffer(sb,'<i4',g['i'],so+g['I']).reshape(-1,3);T.append(P[I])
     T=np.concatenate(T);c,s=np.cos(H['a']),np.sin(H['a']);d=T-np.array([H['x'],H['y'],H['z']]);T=np.stack([d[...,0]*c-d[...,2]*s,d[...,1],d[...,0]*s+d[...,2]*c],-1)
     sc=rs.EmbreeScene();m=TriangleMesh(sc,T.astype('f4'));L=[]

@@ -2,6 +2,7 @@
 BE5=(.46,.24,.13);WL5=(.95,.94,.90);BL5=(.045,.045,.05);SI5=(.80,.80,.80);GO5=(.86,.64,.26);MB5=(.93,.92,.89);CK5=(.94,.90,.80)
 WD5=['#ffffff','#c98f60','#5a3524','#2b2523','#e9e4d6'];LQ5=['#f2efe6','#2c2b2d','#5f7f73','#b8a06a','#8a3b3a','#7b8fa3'];FB5=['#4f6f63','#7a3440','#2f3f5b','#b8944e','#d8d1bf','#7d6b8a','#34343a'];PT5=['#ffffff','#5f7f73','#b8944e','#2c2b2d','#8fa7b5']
 bx5=bx4
+from basin import bowl,cut,ring_
 def wd5(m,p,r=.013,C=BE5,k=6,n=9):T(m,'walnut',p,r,n,C,k=k)   # a bent stick
 def rg5(m,mat,R,r,c,C,n=40,rx=0,q=7):ring(m,mat,R,r,c,C,n=n,rx=rx,q=q)
 def chk5(m,x0,x1,y0,z,s=.014,rows=2,ax='z',mat='black',C=BL5):   # a row of small dark squares, laid on; ax: which way it faces
@@ -171,7 +172,7 @@ def vntu2():   # tub in a case of white tile with a black line, steps of marble
     m=M();w,d,h=1.76,.80,.58;t=.075;[bx5(m,'gloss',w,h,t,0,0,s*(d/2-t/2),WL5) for s in(-1,1)];[bx5(m,'gloss',t,h,d-2*t,s*(w/2-t/2),0,0,WL5) for s in(-1,1)];bx5(m,'gloss',w-2*t,.06,d-2*t,0,.10,0,WL5);[bx5(m,'marbt',w+.04,.03,.12,0,h,s*(d/2-.04),MB5) for s in(-1,1)];[bx5(m,'marbt',.12,.03,d-.20,s*(w/2-.04),h,0,MB5) for s in(-1,1)];bx5(m,'water',w-2*t,.008,d-2*t,0,h-.17,0,(1,1,1))
     chk5(m,-w/2+.01,w/2-.01,h-.085,d/2+.0009,.022,2);chk5(m,-w/2+.01,w/2-.01,.05,d/2+.0009,.022,2);[pbx(m,'black',.006,h-.20,.002,(-w/2+w/6*i,h/2-.01,d/2+.0009),BL5) for i in range(1,6)];x=w/2-.09;tap1(m,x,h+.03,0,GO5) if 0 else (T(m,'brass',[(x,h+.03,0),(x,h+.17,0),(x-.05,h+.21,0),(x-.12,h+.17,0)],.013,12,GO5,k=4),[(cy(m,'brass',.012,.05,(x,h+.03,q*.10),GO5,n=12),bx5(m,'brass',.045,.016,.045,x,h+.08,q*.10,GO5)) for q in(-1,1)]);return m
 def tap5(m,x,y,z,r=.13):T(m,'brass',[(x,y,z),(x,y+.20,z),(x,y+.24,z+.05),(x,y+.20,z+r)],.0115,12,GO5,k=4);[(cy(m,'brass',.011,.045,(x+q*.09,y,z),GO5,n=12),bx5(m,'brass',.040,.014,.040,x+q*.09,y+.045,z,GO5)) for q in(-1,1)]
-def vnwst():m=M();w,h,d=.84,.82,.50;[bx5(m,'gloss',.04,h-.03,.04,a*(w/2-.03),0,b*(d/2-.03),WL5) for a in(-1,1) for b in(-1,1)];cas5(m,w-.06,.36,d-.04,0,h-.39);[dr5(m,w/2-.045,.34,s*(w/4-.018),h-.38,d/2-.026,-s) for s in(-1,1)];bx5(m,'gloss',w-.06,.018,d-.06,0,.13,0,WL5);bx5(m,'marbt',w+.02,.030,d+.02,0,h-.03,0,MB5,r=.004);bx5(m,'marbt',w+.02,.14,.018,0,h,-d/2,MB5);L(m,'ceramic',[(0,.008),(.15,.012),(.185,.045),(.20,.05),(.205,.062),(.19,.064),(.175,.050),(.14,.022),(0,.016)],(0,h-.004,.03),WL5,n=44,fl=False);tap5(m,0,h,-d/2+.06,.12);chk5(m,-w/2+.03,w/2-.03,h+.095,-d/2+.0098,.0150,2);return m
+def vnwst():m=M();w,h,d=.84,.82,.50;[bx5(m,'gloss',.04,h-.03,.04,a*(w/2-.03),0,b*(d/2-.03),WL5) for a in(-1,1) for b in(-1,1)];cas5(m,w-.06,.36,d-.04,0,h-.39);[dr5(m,w/2-.045,.34,s*(w/4-.018),h-.38,d/2-.026,-s) for s in(-1,1)];bx5(m,'gloss',w-.06,.018,d-.06,0,.13,0,WL5);bx5(m,'marbt',w+.02,.030,d+.02,0,h-.03,0,MB5,r=.004);bx5(m,'marbt',w+.02,.14,.018,0,h,-d/2,MB5);bowl(m,'ceramic',.185,.150,h-.001,.130,0,.030,C=WL5,rim=.026,lip=.014);tap5(m,0,h,-d/2+.06,.12);chk5(m,-w/2+.03,w/2-.03,h+.095,-d/2+.0098,.0150,2);return m
 def vnbas(kind=0,w=.90):
     m=M();h,d=.88,.60;bx5(m,'black',w-.02,.08,d-.08,0,0,-.02,BL5);bx5(m,'gloss',w,h-.12,d-.03,0,.08,-.015,WL5);z=d/2-.022
     if kind:[dr5(m,w-.02,.242,0,.085+.247*i,z,0) for i in range(3)]

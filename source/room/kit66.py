@@ -1,5 +1,6 @@
 """For homes that float and homes that roll: boat engines and helms, saloon sofas, sun pads; camper booths, tiny kitchens, cots, awnings, camp stoves (kit2's namespace, after kit65). Our own designs, no makes."""
 K66=len(KIT12);ST6,DK6,WH6=(.72,.73,.75),(.055,.058,.062),(.88,.88,.86);IV6,NV6,TN6=(.84,.80,.70),(.045,.085,.17),(.52,.36,.20);BS6=(.85,.70,.38)
+from basin import bowl,cut,ring_
 def _cush(m,x,y,z,w,h,d,C,mat='leather',**k):BW(m,mat,w,h,d,(x,y,z),C,r=k.pop('r',.05),puff=k.pop('puff',.018),seg=.12,**k)
 def bo_eng():   # a marine diesel on its bed: block, valve covers, belt, pipes, a big round filter
     m=M();G=(.12,.30,.24);[b0(m,'oak',.10,.16,1.45,s*.34,.08,0,(.5,.36,.24),r=.006) for s in(-1,1)];b0(m,'gloss',.52,.50,1.02,0,.46,.02,G,r=.03);b0(m,'gloss',.40,.12,.90,0,.26,.02,DK6,r=.03)
@@ -93,7 +94,7 @@ def cp_gal():   # a whole kitchen in one meter and a half: two burners under a g
     b0(m,'steel',.50,.012,.38,-.42,.888,0,ST6,r=.01)
     for s in(-1,1):cY(m,'black',.05,.012,-.42+s*.12,.893,0,DK6,n=18);[T(m,'black',[(-.42+s*.12+np.cos(a)*.085,.917,np.sin(a)*.085),(-.42+s*.12+np.cos(a)*.02,.917,np.sin(a)*.02)],.004,5,DK6) for a in np.arange(0,2*pi,pi/2)];ring(m,'black',.085,.004,(-.42+s*.12,.913,0),DK6,n=20,q=5);cY(m,'gloss',.016,.02,-.42+s*.12,.89,.155,DK6,n=12)
     o=M();b0(o,'clear',.50,.38,.008,0,.19,0,(.75,.85,.88),r=.003);m.merge(o,(-.42,.895,-.21),rx=-.12)
-    cY(m,'black',.155,.004,.30,.884,.02,(.10,.10,.11),n=30);ring(m,'steel',.165,.010,(.30,.888,.02),ST6,n=32,q=7);T(m,'steel',[(.30,.885,-.19),(.30,1.10,-.19),(.30,1.14,-.10),(.30,1.09,-.02)],.011,9,ST6,k=4);cY(m,'steel',.014,.05,.40,.885,-.19,ST6,n=10);return m
+    bowl(m,'steel',.150,.150,.884,.125,.30,.02,C=ST6,rim=.020,lip=.007,DC=ST6);T(m,'steel',[(.30,.885,-.19),(.30,1.10,-.19),(.30,1.14,-.10),(.30,1.09,-.02)],.011,9,ST6,k=4);cY(m,'steel',.014,.05,.40,.885,-.19,ST6,n=10);return m
 def cp_cab():   # two swivel driver's seats with armrests
     m=M()
     for s in(-1,1):

@@ -400,16 +400,17 @@ for g in d['glass']:pane(np.array(g[1],float),None,'pane',.3+.02*(len(g[1])%3)) 
 _CAT=__import__('catl').cat();_DR=[r for r in json.load(open(f'site/start_{LOT}.json'))['i'] if r[1].startswith('dr')]
 for r in _DR:   # a painted door keeps its color with its finish
     if not r[2] and len(r)>9 and isinstance(r[9],dict) and r[9].get('oak'):r[2]=r[9]['oak'][1]
+_tk=__import__('thick').T.get(LOT,.14);_tk=max(_tk.values()) if isinstance(_tk,dict) else _tk;_TL=max(.45,(_tk if isinstance(_tk,(int,float)) else .5)+.12)   # the door hangs on the inner face of a thick wall
 for w,a,b,lo,hi,z in d['xd']:   # each front door in the kind and color of the one that hangs there
     if b-a>4:garage(d,w,a,b,lo,hi,z);continue
-    r_=next((r for r in _DR if r[1].startswith('drcnv') and abs(r[3][0 if w in(0,2) else 2]-(a+b)/2)<.35 and abs(r[3][2 if w in(0,2) else 0]-z)<.45),None)
+    r_=next((r for r in _DR if r[1].startswith('drcnv') and abs(r[3][0 if w in(0,2) else 2]-(a+b)/2)<.35 and abs(r[3][2 if w in(0,2) else 0]-z)<_TL),None)
     if r_:   # two flaps of canvas, closed with toggles
         s_=1 if w>1 else -1;p_=lambda u,y,o:(u,y,z+s_*o) if w in(0,2) else (z+s_*o,y,u);C_=r_[2] or '#efe6d0'
         for j in(-1,1):
             u=np.linspace(a if j<0 else (a+b)/2,(a+b)/2 if j<0 else b,19);o=-.05+.014*np.sin((u-a)*21+j)+(.012 if j<0 else 0);P=np.array([p_(x,y,k) for y in(lo+.012,hi) for x,k in zip(u,o)]);g_=np.gradient(o,u);n_=np.stack([-g_,np.ones(19)],1);n_/=np.linalg.norm(n_,axis=1,keepdims=True);N=np.array([(k[0],0,s_*k[1]) if w in(0,2) else (s_*k[1],0,k[0]) for k in np.r_[n_,n_]]);F=np.array([q for i in range(18) for q in((i,i+1,i+20),(i,i+20,i+19))]);F=F if np.cross(P[1]-P[0],P[20]-P[0])@N[0]>0 else F[:,::-1];verts(C_,P,N,F)
         for y in np.arange(lo+.34,hi-.3,.44):B('cedarc',*((.09,.022,.022) if w in(0,2) else (.022,.022,.09)),p_((a+b)/2,y,-.022))
         continue
-    if any(r[1]=='drgas' and abs(r[3][0]-(a+b)/2)<.35 and abs(r[3][2]-z)<.45 for r in _DR):   # one car wide: the door is shut, four flush sections and three diamond panes
+    if any(r[1]=='drgas' and abs(r[3][0]-(a+b)/2)<.35 and abs(r[3][2]-z)<_TL for r in _DR):   # one car wide: the door is shut, four flush sections and three diamond panes
         frame(w,a,b,lo,hi,z,.14);h_=(hi-lo)/4;n_=(b-a)/3
         for k in range(4):
             B('trim',b-a+.02,h_-.012,.05,((a+b)/2,lo+h_*(k+.5),z-.10))
@@ -420,7 +421,7 @@ for w,a,b,lo,hi,z in d['xd']:   # each front door in the kind and color of the o
                     for e_,m_,o_ in((.40,'trim',-.075),(.30,'black',-.07)):
                         P=np.array([[x_-e_/2,lo+h_*3.5,z+o_],[x_,lo+h_*3.5-e_/2,z+o_],[x_+e_/2,lo+h_*3.5,z+o_],[x_,lo+h_*3.5+e_/2,z+o_]]);verts(m_,P,np.tile([0,0,1.],(4,1)),np.array([[0,1,2],[0,2,3]]))
         B('steel',.18,.03,.04,((a+b)/2,lo+h_*1.5+.07,z-.05));continue
-    r_=next((r for r in _DR if abs(r[3][0 if w in(0,2) else 2]-(a+b)/2)<.35 and abs(r[3][2 if w in(0,2) else 0]-z)<.45 and abs(r[3][1]-lo)<.5),None);leaf(w,a,b,lo,hi,z,('#d9562f' if r_[1].startswith('drcn') and not r_[2] else '#54331d' if r_[1].startswith('drtu') and not r_[2] else '#5b3620' if r_[1].startswith('drbst') and not r_[2] else '#6f4128' if r_[1].startswith('drria') and not r_[2] else r_[2] or _CAT[r_[1]].get('t',['#8a6446'])[0]) if r_ else 'doorw',glass=(r_[1][:5] in('drgla','drvnd','drsho','drtug','drbrn','dramb','drcsg','drpgl','drlhg') or r_[1][:6]=='drbstw' or r_[1].startswith('drysg') and 'full') if r_ else b-a>1.3)
+    r_=next((r for r in sorted(_DR,key=lambda r:abs(r[3][2 if w in(0,2) else 0]-z)) if abs(r[3][0 if w in(0,2) else 2]-(a+b)/2)<.35 and abs(r[3][2 if w in(0,2) else 0]-z)<_TL and abs(r[3][1]-lo)<.5),None);leaf(w,a,b,lo,hi,z,('#d9562f' if r_[1].startswith('drcn') and not r_[2] else '#54331d' if r_[1].startswith('drtu') and not r_[2] else '#5b3620' if r_[1].startswith('drbst') and not r_[2] else '#6f4128' if r_[1].startswith('drria') and not r_[2] else r_[2] or _CAT[r_[1]].get('t',['#8a6446'])[0]) if r_ else 'doorw',glass=(r_[1][:5] in('drgla','drvnd','drsho','drtug','drbrn','dramb','drcsg','drpgl','drlhg') or r_[1][:6]=='drbstw' or r_[1].startswith('drysg') and 'full') if r_ else b-a>1.3)
 n0_={(q[1],round(q[2],3),round(q[3],3)) for q in d.get('win',[]) if q[6]==0}   # an opening whose frame the house draws itself
 for w,a,b,lo,hi,z in d['xw']:(w,round(a,3),round(b,3)) in n0_ or frame(w,a,b,lo,hi,z,.13)
 # ---------- the land
@@ -2137,6 +2138,24 @@ def clubyard():
     ln_=unary_union(LN).intersection(lane);flat('courtw',ln_,.045);flat('drive',lane.difference(ln_),.045)
     # paving round the club house and the pools
     deck=unary_union([quad_(-15.8,14.6,-25.9,-9.35),quad_(-15.8,-13.1,-25.9,9.2),quad_(13.1,14.6,-10,6.0),quad_(-3.6,14.6,-33.2,-25.8).buffer(-1.).buffer(1.),quad_(-15.8,-2.4,8.1,9.2),quad_(2.4,18.5,8.1,9.2),quad_(18.3,20.1,7.5,14.9),quad_(-15.8,-13.1,-36.4,-25.8),quad_(-50.4,-13.1,-36.9,-34.6),quad_(14.4,19.0,-11.7,-9.7),quad_(14.4,16.3,-10,-6.5).buffer(0)]).difference(g).difference(unary_union(pads));flat('walk',deck,.05)
+    # the fence round the pools: more than 4 ft high, less than 4 in between the bars, a gate at every way in (shown open)
+    def bars(ax,az,bx_,bz,gaps=(),H=1.32):
+        a,b=P(ax,az),P(bx_,bz);L_=float(np.hypot(*(b-a)[[0,2]]));d=(b-a)/L_;al=abs(d[0])>.5;cu=0;S_=lambda l,t:(l,t) if al else (t,l)
+        for g0,g1 in [*gaps,(L_,L_)]:
+            l=g0-cu
+            if l>.1:
+                m=a+d*(cu+l/2);n=max(1,round(l/2.4));k=max(2,round(l/.112))
+                for i in range(n+1):p=a+d*(cu+l*i/n);B('black',.06,H+.06,.06,(p[0],(H+.06)/2+.04,p[2]))
+                for y in(.12,H-.06):B('black',S_(l,.035)[0],.035,S_(l,.035)[1],(m[0],y+.04,m[2]))
+                for i in range(1,k):p=a+d*(cu+l*i/k);B('black',.016,H-.08,.016,(p[0],(H-.08)/2+.09,p[2]))
+                SOL.append(['r',float(m[0]),float(m[2]),0,*((-l/2,l/2,-.05,.05) if al else (-.05,.05,-l/2,l/2))])
+            if g1<L_:   # the gate, open toward the outside
+                e=a+d*g0;w_=g1-g0;q=np.array([d[2],0,-d[0]])*bars.out;c=e+q*w_/2;T_=lambda l,t:(t,l) if al else (l,t)
+                for y in(.12,H-.06):B('black',T_(w_,.03)[0],.03,T_(w_,.03)[1],(c[0],y+.04,c[2]))
+                for i in range(int(w_/.112)+1):p=e+q*min(w_,.112*i);B('black',.016,H-.08,.016,(p[0],(H-.08)/2+.09,p[2]))
+                p=e+q*(w_-.02);B('steel',.05,.09,.05,(p[0],1.14,p[2]))
+            cu=g1
+    bars.out=1;bars(-15.95,-9.55,-14.05,-9.55,[(.35,1.65)]);bars(14.05,-9.55,14.75,-9.55);bars(14.75,-9.55,14.75,-33.35,[(.45,1.85)]);bars(14.75,-33.35,-3.75,-33.35);bars(-3.75,-33.35,-3.75,-26.0);bars(-3.75,-26.0,-15.95,-26.0,[(10.2,11.6)])
     # hedges and flowers against the building, trees where people like shade
     for x0,x1 in((-12.6,-4.2),(4.2,12.6),(21.9,33.9)):
         flat('bed',quad_(x0,x1,5.7,7.3),.045)

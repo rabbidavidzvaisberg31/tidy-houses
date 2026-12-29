@@ -36,8 +36,11 @@ func cut(c):   # the doors and windows between a porch and the rooms are the hou
 	var L = kd + kw
 	if L.size() > 24: L.sort_custom(func(a, b): return (a[0] + a[1]).distance_squared_to(c * 2.0) < (b[0] + b[1]).distance_squared_to(c * 2.0))
 	for q in M.hood.mine:
-		var B = [] if k == 0 else (L if k == 2 and q[1].m in ["pane", "clearp"] else kd).slice(0, 24); q[2].set_shader_parameter("kn_", B.size())
-		if B.size(): q[2].set_shader_parameter("ka_", PackedVector3Array(B.map(func(b): return b[0]))); q[2].set_shader_parameter("kb_", PackedVector3Array(B.map(func(b): return b[1])))
+		var B = [] if k == 0 else (L if k == 2 and q[1].m in ["pane", "clearp"] else kd).slice(0, 24); var m = q[2]
+		while m:   # a tall building draws its windows in several passes
+			m.set_shader_parameter("kn_", B.size())
+			if B.size(): m.set_shader_parameter("ka_", PackedVector3Array(B.map(func(b): return b[0]))); m.set_shader_parameter("kb_", PackedVector3Array(B.map(func(b): return b[1])))
+			m = m.next_pass
 func _deep(r: int, w: int) -> float:   # how far out the street's own glass and doors stand: behind thick walls that is a good way
 	var t = M.R.rooms[r].get("wt"); return maxf(0.14, float(t[w])) + 0.2 if t != null else 0.2
 func _box(w, p, q, y0, y1, at, d) -> Array:

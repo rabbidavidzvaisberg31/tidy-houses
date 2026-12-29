@@ -132,3 +132,13 @@ def inside(put,g,RMS,OUT,Y0,HH,cuts):
         c=max(1,round((z1-z0)/step))
         for i in range(c):z=z0+(z1-z0)*(i+.5)/c;vic.bx(m,'walnut',w,.17,.10,((x0+x1)/2,y-.085,z),r=.006,seg=1.4)
     for r in(0,1,5,6,11,12,15):timbers(r)
+    # the sprinkler pipes of the mill: iron pipe hung under the joists, a brass head every ten feet or less
+    TB={0,1,5,6,11,12,15}
+    for r,xs in{0:(-7.75,-4.45),1:(-5.6,),2:(-4.2,),3:(-4.1,),4:(-1.1,),5:(4.35,7.9),6:(5.9,),7:(5.05,),8:(3.5,),9:(3.5,),10:(-1.1,),11:(-7.9,-4.45),12:(4.85,7.4),13:(3.8,),14:(5.6,7.4),15:(5.55,7.6)}.items():
+        if RMS[r][0]=='mech':continue
+        z0,z1=RMS[r][4:6];y=Y0[r]+HH[r]-(.215 if r in TB else .12);k=g((r,4),'black');b=g((r,4),'brass');n=int(np.ceil((z1-z0)/3.0))
+        for x in xs:
+            vic.bx(k,'black',.050,.050,z1-z0,(x,y,(z0+z1)/2),r=.022,seg=2.4)
+            for i in range(n):
+                z=z0+(z1-z0)*(i+.5)/n;vic.bx(k,'black',.066,.066,.10,(x,y,z),r=.026);vic.bx(b,'brass',.022,.045,.022,(x,y-.05,z),r=.008);vic.bx(b,'brass',.030,.030,.006,(x,y-.085,z));vic.bx(b,'brass',.050,.005,.050,(x,y-.102,z),r=.002)
+                vic.bx(k,'black',.012,HH[r]+Y0[r]-(.17 if r in TB else 0)-y,.030,(x,(y+HH[r]+Y0[r]-(.17 if r in TB else 0))/2,z+.45))

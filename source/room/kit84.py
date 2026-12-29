@@ -1,8 +1,30 @@
 """A pool and tennis club: the big pool with its lanes, the children's pool, nets, high chairs, ball carts, lockers, the front desk and the pump room."""
 K84=len(KIT12)
 NAV9=(.10,.16,.27);CRT9=(.10,.24,.18);BAL9=(.70,.82,.14);SIL9=(.86,.86,.84)
+GL9=dict(N='0,0 0,1 .62,0 .62,1',O='.18,0 0,.2 0,.8 .18,1 .44,1 .62,.8 .62,.2 .44,0 .18,0',D='0,0 0,1 .38,1 .6,.78 .6,.22 .38,0 0,0',I='.12,0 .12,1',V='0,1 .32,0 .64,1',G='.62,.8 .44,1 .18,1 0,.8 0,.2 .18,0 .44,0 .62,.2 .62,.46 .36,.46',F='0,0 0,1 .54,1|0,.52 .44,.52',T='.3,0 .3,1|0,1 .6,1')
+GL9.update({'5':'.54,1 .06,1 .02,.56 .38,.58 .56,.4 .56,.18 .38,0 .0,.06','4':'.44,0 .44,1 0,.32 .6,.32','1':'.04,.8 .26,1 .26,0'});GW9=dict(I=.24,V=.64,G=.62,N=.62,O=.62,D=.60,F=.54,T=.60);GW9.update({'5':.56,'4':.60,'1':.34,' ':.34})
+def lift9(m):   # the stone edge stands a little above the paving round it, and the tiles below it reach up to it
+    def up(P,y0):P=np.array(P,float);P[np.abs(P[:,1]-y0)<1e-6,1]=.062;return P
+    for k,y0 in(('stone',.045),('gloss',.03)):m.p[k]=[(up(q[0],y0),*q[1:]) for q in m.p[k]]
+    return m
+def mark9(m,txt,x,z,ry,h=.15,y=.0645,ring=0):   # words let into the edge of a pool, white on blue tile, to be read from the deck
+    W=(.95,.95,.93);BL=(.10,.26,.50);w=sum(GW9[c]+.24 for c in txt)*h-.24*h;c,s=np.cos(ry),np.sin(ry);tot=w+(h*2.1 if ring else 0)
+    P=lambda L,yy:np.array([(x+a*c+b*s,yy,z-a*s+b*c) for a,b in L])
+    def poly(L,C,yy):L=np.array(L);F=[[0,i+1,i] for i in range(1,len(L)-1)];Q=P(L,yy);n=np.cross(Q[F[0][1]]-Q[0],Q[F[0][2]]-Q[0]);F=[f[::-1] for f in F] if n[1]<0 else F;m.add('gloss',Q,np.array(F),L*3.,C,np.tile([0.,1.,0.],(len(L),1)))
+    def seg(a,b,t,C,yy):
+        a,b=np.array(a),np.array(b);d=(b-a)/np.hypot(*(b-a));n=np.array([-d[1],d[0]])*t/2;a=a-d*t*.5;b=b+d*t*.5;poly([a-n,b-n,b+n,a+n],C,yy)
+    poly([(-tot/2-.06,-h/2-.05),(tot/2+.06,-h/2-.05),(tot/2+.06,h/2+.05),(-tot/2-.06,h/2+.05)],BL,y);u=-tot/2
+    if ring:   # a diver, crossed out
+        r=h*.80;q=np.linspace(0,2*pi,13);cx=u+r;R=(.80,.14,.12);poly([(cx+r*np.cos(t),r*np.sin(t)) for t in q[:-1]],W,y+.0022);K=(.08,.10,.12)
+        seg((cx-.42*r,-.34*r),(cx+.14*r,.10*r),.20*r,K,y+.0044);seg((cx+.14*r,.10*r),(cx+.5*r,.44*r),.12*r,K,y+.0044);poly([(cx+.30*r+.15*r*np.cos(t),.02*r+.15*r*np.sin(t)) for t in q[:-1:2]],K,y+.0044)
+        [seg((cx+.9*r*np.cos(a),.9*r*np.sin(a)),(cx+.9*r*np.cos(b),.9*r*np.sin(b)),.16*r,R,y+.0066) for a,b in zip(q,q[1:])];seg((cx-.6*r,-.6*r),(cx+.6*r,.6*r),.13*r,R,y+.0066);u+=h*2.1
+    for ch in txt:
+        for st in GL9.get(ch,'').split('|'):
+            L=[tuple(float(v) for v in p.split(',')) for p in st.split()]
+            for a,b in zip(L,L[1:]):seg((u+a[0]*h,(.5-a[1])*h),(u+b[0]*h,(.5-b[1])*h),.16*h,W,y+.0022)
+        u+=(GW9[ch]+.24)*h
 def lapp():   # 25 metres, five ropes, six lanes
-    P=rrect(25.0,12.5,.12);m=pool(P,1.75,None,False,None,.62);LW=12.5/6
+    P=rrect(25.0,12.5,.12);m=lift9(pool(P,1.75,None,False,None,.62));LW=12.5/6
     for i in range(6):
         z=-6.25+LW*(i+.5);X(m,'matte',22.0,.006,.22,(0,-1.744,z),(.08,.17,.34));[X(m,'matte',.22,.006,.9,(s*11.0,-1.744,z),(.08,.17,.34)) for s in(-1,1)];[X(m,'matte',.006,.62,.22,(s*12.495,-.95,z),(.08,.17,.34)) for s in(-1,1)]
     for i in range(1,6):
@@ -12,11 +34,16 @@ def lapp():   # 25 metres, five ropes, six lanes
     for s in(-1,1):
         for q in(-1,1):   # rails to climb out by, near the corners
             o=M();[T(o,'steel',[(a*.23,-.95,.05),(a*.23,.10,.05),(a*.23,.70,.0),(a*.23,.80,-.22),(a*.23,.55,-.44),(a*.23,.04,-.46)],.021,10,k=8) for a in(-1,1)];[X(o,'steel',.46,.03,.08,(0,y,.05)) for y in(-.25,-.52,-.80)];m.merge(o,(s*9.6,0,q*6.25),ry=0 if q<0 else pi)
+    for q,ry in((1,0),(-1,pi)):   # how deep it is, no more than 25 feet apart all round, and no diving
+        [mark9(m,'5 FT 4 IN',x,q*6.56,ry) for x in(-11.4,-3.8,3.8,11.4)];[mark9(m,'NO DIVING',x,q*6.56,ry,ring=1) for x in(-7.6,0,7.6)]
+    for q,ry in((1,pi/2),(-1,-pi/2)):[mark9(m,'5 FT 4 IN',q*12.81,z,ry) for z in(-2*LW,0,2*LW)]
     for i in range(6):   # blocks to start from
         z=-6.25+LW*(i+.5);X(m,'stone',.62,.36,.52,(-13.02,.225,z),(.80,.80,.77),r=.02);X(m,'plas',.60,.035,.50,(-12.98,.425,z),(.16,.34,.62),r=.01,rz=-.10);T(m,'steel',[(-12.70,.24,z-.18),(-12.62,.24,z-.18),(-12.62,.24,z+.18),(-12.70,.24,z+.18)],.014,8)
     return m
 def kidp():
-    a=np.linspace(0,2*pi,60,endpoint=False);r=1+.16*np.cos(2*a)+.05*np.cos(3*a);P=np.stack([4.1*r*np.cos(a),2.7*r*np.sin(a)+.35*np.cos(a)**2],1);m=pool(P,.42,None,False,None,.5);C=(.90,.30,.22)
+    a=np.linspace(0,2*pi,60,endpoint=False);r=1+.16*np.cos(2*a)+.05*np.cos(3*a);P=np.stack([4.1*r*np.cos(a),2.7*r*np.sin(a)+.35*np.cos(a)**2],1);m=lift9(pool(P,.42,None,False,None,.5));C=(.90,.30,.22)
+    for t,tx in((pi/2,'1 FT'),(-pi/2,'1 FT'),(.05,'1 FT'),(pi,'1 FT'),(pi/2+.75,'NO DIVING'),(-pi/2+.75,'NO DIVING')):   # how deep it is, round the edge
+        f=lambda t:np.array([4.1*(1+.16*np.cos(2*t)+.05*np.cos(3*t))*np.cos(t),2.7*(1+.16*np.cos(2*t)+.05*np.cos(3*t))*np.sin(t)+.35*np.cos(t)**2]);p=f(t);d=f(t+.02)-f(t-.02);n=np.array([d[1],-d[0]])/np.hypot(*d);mark9(m,tx,p[0]+n[0]*.25,p[1]+n[1]*.25,np.arctan2(n[0],n[1]),h=.13,ring=tx[0]=='N')
     cy(m,'enamel',.09,2.15,(1.5,-.42,.2),WHT,n=20);L(m,'enamel',[(.08,1.60),(1.10,1.66),(1.16,1.72),(.98,1.92),(.55,2.10),(0,2.16)],c=(1.5,0,.2),C=C,n=36);[S(m,'enamel',.13,(1.5+.72*np.cos(t),1.93,.2+.72*np.sin(t)),WHT,sy=.35,n=12) for t in np.arange(6)*pi/3];S(m,'enamel',.16,(1.5,2.13,.2),WHT,sy=.35,n=14)
     [bar7(m,'water',(1.5+1.13*np.cos(t),1.66,.2+1.13*np.sin(t)),(1.5+1.20*np.cos(t),-.10,.2+1.20*np.sin(t)),.006,n=4) for t in np.arange(40)*2*pi/40]
     for x,z,h,c in((-1.6,.5,.55,(.16,.40,.66)),(-2.4,-.3,.42,(.92,.70,.16)),(-.8,-.6,.48,(.24,.56,.36))):   # three stems that spout

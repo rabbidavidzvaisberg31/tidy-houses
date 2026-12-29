@@ -4,13 +4,13 @@ Its pieces have numbers from 70001 up, and are taken out and set anew each time.
 import json,sys,glob,math,zlib
 import numpy as np
 _a=sys.argv;src=open('clash.py').read();sys.argv=['x','none'];exec(src[:src.index("SK=")]);sys.argv=_a
-NOT='acout bfan codet smokd exting emetr gmetr epanl epanl_o hoodc hoodk hoodp hoodu usink wsoft ptank wheat1 wheat2 tankl tu_bel tu_bsk tu_too th_log gr_fen gw_fen dehum humid purif spout kfan dfanb dfanm pfan bxfan ky_jiz ductr'.split()
+NOT='acout bfan codet smokd exting emetr gmetr epanl epanl_o hoodc hoodk hoodp hoodu usink wsoft ptank wheat1 wheat2 tankl tu_bel tu_bsk tu_too th_log gr_fen gw_fen dehum humid purif spout kfan dfanb dfanm pfan bxfan ky_jiz ductr winac ap_hos ap_shf'.split()
 RAD=['radcl','radc','radcs']
 def rad(t=None):return dict(big=[(i,t) for i in RAD],mid=[('radc',t),('radcs',t)],small=[('radcs',t)])
 def one(*i):return dict(big=list(i),mid=list(i),small=list(i))
 IV,DK,SV,BZ='#f2efe6','#2b2c2e','#8d9a8c','#b58a4a'
 AC=dict(big=[('minis',None),('baseb',None)],mid=[('minis',None),('baseb',None),('regis',None)],small=[('minis',None),('regvi',None),('regis',None)])
-KIND=dict(barca=rad(),castle=rad(DK),deco=rad(),factory=rad(DK),glas=rad(),greek=rad(),lhouse=rad(),svalb=rad(),torf=rad(),dacha=rad(),pent=rad(),cotta=rad(),mill=rad(),octa=rad(),sheph=None,cabo=one(('regis',None)),afram=one(('regis',None)),sanfr=rad(),earth=one(('regis',None)),dome=one(('regis',None)),dutch=rad(),cresc=rad(),chato=rad(),bavar=rad(),bohem=rad(),calco=one(('regis',None)),neco=rad(),farmh=rad(),neocl=rad(),venez=rad(),montr=rad(),wald=one(('wd_hrt',None)),club=one(('regis',None)),sailb=one(('regis',None)),jer=rad(),grdn=one(('regis',None)),prk=one(('regis',None)),splt=one(('regis',None)),yach=one(('regis',None)),van=one(('regis',None)),camper=one(('regis',None)),tent=None,hbot=rad(),bunkr=None,sovi=rad(),mobil=one(('regis',None)),eigh=one(('regis',None)),bauh=rad(),swah=AC,palaf=rad(),finca=AC,spanish=rad(BZ),chalet=rad(),paris=rad(),school=rad(),vic=rad(BZ),villa=rad(),
+KIND=dict(barca=rad(),castle=rad(DK),deco=rad(),factory=rad(DK),glas=rad(),greek=rad(),lhouse=rad(),svalb=rad(),torf=rad(),dacha=rad(),pent=rad(),penta=rad(),pentb=rad(),pentc=rad(),pentd=rad(),cotta=rad(),mill=rad(),octa=rad(),sheph=None,cabo=one(('regis',None)),afram=one(('regis',None)),sanfr=rad(),earth=one(('regis',None)),dome=one(('regis',None)),dutch=rad(),cresc=rad(),chato=rad(),bavar=rad(),bohem=rad(),calco=one(('regis',None)),neco=rad(),farmh=rad(),neocl=rad(),venez=rad(),montr=rad(),wald=one(('wd_hrt',None)),club=one(('regis',None)),sailb=one(('regis',None)),jer=rad(),grdn=one(('regis',None)),prk=one(('regis',None)),splt=one(('regis',None)),yach=one(('regis',None)),van=one(('regis',None)),camper=one(('regis',None)),tent=None,hbot=rad(),bunkr=None,sovi=rad(),mobil=one(('regis',None)),eigh=one(('regis',None)),bauh=rad(),swah=AC,palaf=rad(),finca=AC,spanish=rad(BZ),chalet=rad(),paris=rad(),school=rad(),vic=rad(BZ),villa=rad(),
  beach=one(('regis',None)),craft=one(('regvi',None),('regis',None)),brown=one(('bs_reg',None)),kyoto=one(('regis',None)),lodge=one(('regvi',None)),pomo=one(('regis',None)),prair=one(('pr_rad',None),('radcs',DK),('regvi',None)),
  ranch=dict(big=[('basel',None),('baseb',None),('regis',None)],mid=[('baseb',None),('regis',None)],small=[('regis',None)]),seven=dict(big=[('basel',None),('baseb',None),('regis',None)],mid=[('baseb',None),('regis',None)],small=[('regis',None)]),
  riad=AC,cargo=AC,shot=dict(big=[('no_htr',None)],mid=[('no_htr',None)],small=[('regvi',None)]),tiny=AC,treeh=one(('baseb',None),('regis',None)),tudor=one(('regvi',None)),vien=one(('regvi',None)))
@@ -21,7 +21,7 @@ def run(h,write):
     f=f'site/start_{h}.json';J=json.load(open(f));J['i']=[r for r in J['i'] if not 70000<r[0]<71001];I=J['i'];H=hdr(h);R=H['rooms'];uid=70000;note=[]
     B=[(r,box(r)) for r in I if r[1] in C]
     for k,r in enumerate(R):
-        if r.get('out') or r['id'] in SKIP or (h=='dome' and r['id'] in('great','main','loft','two','green')) or (h,r['id']) in(('castle','cellar'),('sanfr','landv'),('dacha','pre'),('dacha','wash'),('dacha','steam')):continue   # wine likes the cold
+        if r.get('out') or r['id'] in SKIP or (h=='dome' and r['id'] in('great','main','loft','two','green')) or (h,r['id']) in(('castle','cellar'),('sanfr','landv'),('dacha','pre'),('dacha','wash'),('dacha','steam'),('pentd','sst'),('pentc','bclo')):continue   # wine likes the cold
         lo,hi=r['lo'],r['hi'];w,d=hi[0]-lo[0],hi[2]-lo[2];area=w*d
         inr=[(a,b) for a,b in B if lo[0]-.3<=a[3][0]<=hi[0]+.3 and lo[2]-.3<=a[3][2]<=hi[2]+.3 and lo[1]-.2<=a[3][1]<=hi[1]+.3]
         if any(C[a[1]]['g']=='Heating and cooling' and a[1] not in NOT for a,b in inr) and area<45:continue
@@ -35,6 +35,7 @@ def run(h,write):
                 zone.append((p0,lo[2]-1,p1,lo[2]+.7) if wl==0 else (lo[0]-1,p0,lo[0]+.7,p1) if wl==1 else (p0,hi[2]-.7,p1,hi[2]+1) if wl==2 else (hi[0]-.7,p0,hi[0]+1,p1))
         for s in H.get('stairs') or []:
             if s['a']==k:zone.append((s['x0']-.05,s['z0']-.3,s['x1']+.05,s['z1']+.3))
+            if r['id'][:2]=='sw' and k in(s['a'],s['b']):zone.append((s['x0']-1.05,s['z0']-.3,s['x1']+1.05,s['z1']+.3))   # the landings of a service stair stay clear
             if s['b']==k:q=s.get('well') or [s['x0'],s['x1'],s['z0'],s['z1']];zone.append((q[0]-.1,q[2]-.1,q[1]+.1,q[3]+.1))
         for _ in range(n):
             best=None

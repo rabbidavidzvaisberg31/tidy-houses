@@ -1,5 +1,6 @@
 """More made for the Victorian (runs in kit2's namespace, after kit14)"""
 SLV=(.92,.93,.95);GRN=(.10,.17,.11);CRM=(1.02,.98,.88);PNK=(.93,.62,.60)
+from basin import bowl,cut,ring_
 def carc(m,w,h,d,C,y=0,mat='oak',t=.022,sh=(),back=True):   # an open-fronted case with shelves at the given heights
     [BW(m,mat,t,h,d,(s*(w/2-t/2),y+h/2,0),C,r=.003) for s in(-1,1)];[BW(m,mat,w-2*t,t,d-.004,(0,y+q,0),C,r=.002) for q in(t/2,h-t/2,*sh)]
     if back:BW(m,mat,w-2*t,h,.010,(0,y+h/2,-d/2+.008),tuple(np.array(C)*.8),r=.001)
@@ -241,7 +242,7 @@ def himir():   # high-tank toilet
     T(m,'brass',[(0,.36,-.20),(0,.50,-.235),(0,1.0,-.235),(0,1.72,-.235)],.017,12,k=4);[ring(m,'brass',.022,.006,(0,y,-.235),n=18) for y in(.62,1.2,1.66)];BW(m,'oak',.52,.27,.19,(0,1.86,-.18),ROSE,r=.008);BW(m,'oak',.57,.03,.23,(0,2.005,-.175),ROSE,r=.010);BW(m,'oak',.42,.17,.010,(0,1.86,-.082),ROSE,r=.004);[T(m,'black',[(s*.18,1.62,-.27),(s*.18,1.70,-.25),(s*.18,1.72,-.12)],.010,8,(2,2,2),k=4) for s in(-1,1)]
     T(m,'brass',[(.10,2.02,-.18),(.30,2.03,-.16)],.006,8);T(m,'brass',[(.30,2.03,-.16),(.30,1.15,-.16)],.0025,6);L(m,'ceramic',[(0,0),(.012,.005),(.016,.05),(.008,.09),(0,.092)],(.30,1.06,-.16),W,n=16,sm=3);return m
 def psink():   # pedestal sink with brass taps
-    m=M();W=(1,1,.99);L(m,'ceramic',[(0,0),(.15,0),(.155,.025),(.11,.07),(.085,.20),(.08,.45),(.10,.62),(.15,.70),(0,.70)],(0,0,-.02),W,n=40,sm=4);BW(m,'ceramic',.60,.13,.46,(0,.765,0),W,r=.045,seg=.03);BW(m,'ceramic',.62,.025,.48,(0,.835,0),W,r=.011);L(m,'ceramic',[(.19,.008),(.17,.002),(.10,-.04),(0,-.05)],(0,.85,.03),(.86,.86,.86),n=40,sm=3);ring(m,'ceramic',.19,.010,(0,.850,.03),W,n=40);cy(m,'brass',.018,.004,(0,.802,.03),n=18);BW(m,'ceramic',.60,.09,.025,(0,.88,-.225),W,r=.010);vtaps(m,0,.848,-.17);return m
+    m=M();W=(1,1,.99);L(m,'ceramic',[(0,0),(.15,0),(.155,.025),(.11,.07),(.085,.20),(.08,.45),(.10,.62),(.15,.70),(0,.70)],(0,0,-.02),W,n=40,sm=4);BW(m,'ceramic',.60,.13,.46,(0,.765,0),W,r=.045,seg=.03);BW(m,'ceramic',.62,.025,.48,(0,.835,0),W,r=.011);bowl(m,'ceramic',.205,.150,.847,.112,0,.030,C=W,rim=.020,lip=.008,drain='brass',DC=(1,1,1));BW(m,'ceramic',.60,.09,.025,(0,.88,-.225),W,r=.010);vtaps(m,0,.848,-.17);return m
 VT=['#7a2436','#2f5d56','#2f3f6b','#a77a35','#5d3a63','#c79a96','#3b3a3a','#efe6d2']
 add12('Victorian','Kitchen',[('vstove','Cast iron cookstove','range oven wood burning coal antique kitchen',vstove),('vicebx','Oak icebox','refrigerator fridge ice antique kitchen pantry',vicebx,OILC)])
 add12('Victorian','Tables',[('vroll','Rolltop desk','office writing study library drawers',vroll,OILC),('vdtab','Dressing table with three mirrors','vanity makeup bedroom marble',vdtab,OILC),('treadl','Treadle sewing machine','sewing room table antique iron',treadle),('wstand','Washstand with pitcher and bowl','bedroom bathroom marble',wstand,OILC)])

@@ -34,10 +34,10 @@ func _closed(R):
 	for k in 9: var c = A + PI + (k - 4) * 0.52; L.append([pale, _arc(r - 0.026, c - 0.17, c + 0.17, 0.22, 0.84)]); L.append([pale, _arc(r - 0.026, c - 0.17, c + 0.17, 1.02, 2.10)]); L.append([br, _arc(r - 0.03, c - 0.012, c + 0.012, 1.02, 2.10)])
 	cab = _mesh(self, L); for s in 2: leaf.append(_leaf(cab, R - 0.085, hw, s, dk, br))
 	sign_ = Node3D.new(); add_child(sign_); _fan(sign_, 0.0, 0.25, 0.0, bk); _fan(sign_, 0.225, 0.25, 0.012, br); _fan(sign_, 0.0, 0.03, 0.02, br)
-	for i in Y.size(): var a = _dial(Y[i]); var m = _box(sign_, Vector3(0.012, 0.035, 0.006), Vector3(sin(a) * 0.195, cos(a) * 0.195, 0.010), br); m.rotation.z = -a
+	for y9 in q.get("span", Y): var a = _dial(y9); var m = _box(sign_, Vector3(0.012, 0.035, 0.006), Vector3(sin(a) * 0.195, cos(a) * 0.195, 0.010), br); m.rotation.z = -a
 	hand = Node3D.new(); hand.position.z = 0.016; sign_.add_child(hand); _box(hand, Vector3(0.012, 0.165, 0.005), Vector3(0, 0.0825, 0), M._mat("neon", "#ffb84a", true)); bars.clear()
-	sign_.rotation.y = face(); lev = 0; car = Y.size() - 2; open_at = car; at = Y[car]; _pose()
-func _dial(y) -> float: return lerpf(-1.25, 1.25, clampf((y - Y[-1]) / (Y[0] - Y[-1]), 0.0, 1.0))
+	sign_.rotation.y = face(); lev = 0; car = maxi(Y.size() - 2, 0); open_at = car; at = Y[car]; _pose()
+func _dial(y) -> float: var s = q.get("span", Y); return lerpf(-1.25, 1.25, clampf((y - s[-1]) / (s[0] - s[-1]), 0.0, 1.0))
 func _fan(to, r0, r1, z, m):   # half a disc, standing up
 	var P = PackedVector3Array(); var N = PackedVector3Array(); var F = PackedInt32Array(); var n = 28
 	for i in n + 1: var a = PI * i / n; for r in [r0, r1]: P.append(Vector3(cos(a) * r, sin(a) * r, z)); N.append(Vector3(0, 0, 1))
@@ -88,7 +88,7 @@ func see(now, v_):   # only what can be seen from here is drawn
 		if v and (near < 0 or absf(Y[i] + 1.5 - M.cam.global_position.y) < absf(Y[near] + 1.5 - M.cam.global_position.y)): near = i
 	sign_.visible = near >= 0; var a = float(q.r) + (0.178 if solid else 0.012)
 	if near >= 0: sign_.position = Vector3(cos(A) * a, Y[near] + (2.30 if solid else 2.34), sin(A) * a)
-	cab.visible = any or (busy and vis and not plan.is_empty() and plan[0][0] in ["in", "shut", "ride", "open", "out"])   # you are standing in it
+	cab.visible = any or (busy and vis and not plan.is_empty() and plan[0][0] in ["in", "shut", "ride", "open", "out", "away"])   # you are standing in it
 func level(y) -> int:
 	var b = 0
 	for i in Y.size(): if absf(Y[i] - y) < absf(Y[b] - y): b = i
@@ -103,11 +103,13 @@ func hit(o: Vector3, d: Vector3) -> float:   # where a finger meets the shaft, o
 func stop(r): if not busy: lev = rooms.find(r)   # you arrive on foot: the cab stays where it was
 func face() -> float: return atan2(cos(A), sin(A))   # looking back at its door
 func ahead(i) -> float:   # stepping out, you look toward the first room of that floor
-	var e = out(i, 1.46)
+	var e = out(i, 1.46); var o = face() + PI; var best = o; var bd = 9.0
 	for d in M.R.doors:
 		if int(d.a) != rooms[i] and int(d.b) != rooms[i]: continue
-		var m = (float(d.p) + float(d.q)) * 0.5; var z = int(d.wa) % 2 == 0; return atan2(e.x - (m if z else float(d.at)), e.z - (float(d.at) if z else m))
-	return face() + PI
+		var m = (float(d.p) + float(d.q)) * 0.5; var z = int(d.wa) % 2 == 0; var g = atan2(e.x - (m if z else float(d.at)), e.z - (float(d.at) if z else m))
+		if not q.has("span"): return g
+		if absf(angle_difference(g, o)) < bd: bd = absf(angle_difference(g, o)); best = g   # a landing with many doors: the one most nearly straight ahead
+	return best
 func ask():   # in walking mode the cab comes to you first, opens, and then asks where to
 	if M.vm != "walk": M.emit("lift", {"names": q.names, "at": rooms.find(M.cur), "open": 1}); return
 	if busy: return
@@ -130,12 +132,19 @@ func go(i):
 	_still(); var here = level(M.gt.y - EYE); plan = _come(here)
 	plan.append(["in", here, 1.0]); plan.append(["shut", here, 0.7]); plan.append(["ride", i, 1.2 + 0.13 * absf(Y[i] - Y[here]) if solid else 1.0 + 0.75 * absi(i - here)]); plan.append(["open", i, 0.7]); plan.append(["out", i, 1.0]); _next()
 	M.emit("lift", {"busy": 1, "to": i})
+func leave(way):   # to a floor that is in another part of the building: the doors close, the cab sets off, and the page brings the other part
+	if busy: return
+	if M.vm != "walk": M.emit("lift", {"gone": 1}); return
+	_still(); var here = level(M.gt.y - EYE); plan = _come(here); plan.append(["in", here, 1.0]); plan.append(["shut", here, 0.7]); plan.append(["away", signf(way), 1.3]); _next(); M.emit("lift", {"busy": 1, "to": here})
+func arrive(y):   # and there you come out of it
+	var i = level(float(y)); _still(); car = i; lev = i; at = Y[i]; open_at = i; gap = 0.0; M.gt = out(i, -0.12); M.tgt = M.gt; M.gy = face() + PI; M.gp = 0.0; M.yaw = M.gy; M.pitch = 0.0; _pose(); plan = [["open", i, 0.9], ["out", i, 1.0]]; _next(); M.emit("lift", {"busy": 1}); M.emit("lift", {"ding": 1})
 func _turn(y, dt): var k = 1.0 - exp(-dt * 3.5); M.gy += angle_difference(M.gy, y) * k; M.gp = lerpf(M.gp, 0.0, k)
 var T = 0.0; var a0 = 0.0; var p0 = Vector3()
 func _next():
 	T = 0.0; a0 = at; p0 = M.gt
 	if plan.is_empty(): busy = false; told = false; M.emit("lift", {"busy": 0, "at": lev}); return
 	if plan[0][0] == "ask": plan.clear(); busy = false; told = false; M.emit("lift", {"busy": 0}); M.emit("lift", {"names": q.names, "at": lev, "open": 1}); return
+	if plan[0][0] == "away": open_at = -1
 	if plan[0][0] in ["cab", "ride"]: open_at = -1; car = plan[0][1]
 	if plan[0][0] == "open": open_at = plan[0][1]; gap = 0.0
 func tick(dt):
@@ -152,9 +161,11 @@ func tick(dt):
 		"shut": gap = 1.0 - t; _turn(face() + PI, dt)
 		"in": M.gt = p0.lerp(out(e[1], -0.12), s); _turn(face(), dt)
 		"ride": _turn(face() + PI, dt if t < 0.4 else 0.0); at = lerpf(a0, Y[e[1]], s); M.gt = out(0, -0.12); M.gt.y = at + EYE; M.tgt = M.gt; lev = e[1]
+		"away": _turn(face() + PI, dt); at = a0 + float(e[1]) * 0.75 * t * t; M.gt = out(0, -0.12); M.gt.y = at + EYE; M.tgt = M.gt
 		"out": M.gt = p0.lerp(out(e[1], 1.46), s); _turn(ahead(e[1]), dt * 1.6)
 	if e[0] in ["in", "out", "to"]: M.tgt = M.gt
 	_pose()
 	if T >= 1.0:
+		if e[0] == "away": plan = [["away", e[1], 1e9]]; a0 = at - 0.0; T = 0.0; M.emit("lift", {"gone": 1, "j": M.still()}); return
 		if e[0] in ["cab", "ride"]: M.emit("lift", {"ding": 1})
 		plan.pop_front(); _next()

@@ -3,6 +3,7 @@ from math import sin,cos,pi,hypot,atan2
 K100=len(KIT12);_k='shepherd hut farm cottage country wagon '
 P_=(.94,.82,.62);PD=(.68,.50,.34);IR=(.10,.10,.11);TN=(.78,.80,.82);WH=(.95,.93,.88);HZ=(.62,.50,.36);HZ2=(.50,.38,.26)
 _T0=T;_S0=S
+from basin import bowl,cut,ring_
 def S(m,mat,r,c,C=(1,1,1),n=12,sy=1):return _S0(m,mat,r,c,C,sy,n=n)
 def T(m,mat,p,r,C=(1,1,1),n=6):return _T0(m,mat,p,r,n,C)
 def ob(m,w,h,d,x,y,z,C=P_,mat='oak',r=.004):bx6(m,mat,w,h,d,x,y,z,C,r=r)   # foot at y
@@ -76,7 +77,7 @@ def hukit():   # a short kitchen: a deep white sink, two burners, a curtain in f
     for x in(-W/2+.03,.12,W/2-.03):ob(m,.05,H-.04,D-.03,x,0,-.005,P_)
     ob(m,W+.02,.040,D+.02,0,H-.04,0,(1.0,.88,.68));ob(m,W-.02,.03,D-.05,0,.10,0,PD);ob(m,W-.02,.09,.02,0,0,zf-.05,PD);ob(m,W-.02,H-.05,.012,0,0,-zf+.01,PD)
     x0=-.33   # the sink, its white front showing
-    ob(m,.60,.23,.05,x0,H-.21,zf-.012,WH,'enamel',r=.012);ob(m,.60,.03,.44,x0,H+.001-.02,.035,WH,'enamel',r=.008);bx6(m,'enamel',.50,.006,.33,x0,H+.012,.03,(.80,.80,.78),r=.002);cy(m,'steel',.022,.004,(x0,H+.018,.03),(.6,.6,.6),n=12)
+    ob(m,.60,.23,.05,x0,H-.21,zf-.012,WH,'enamel',r=.012);ob(m,.60,.03,.44,x0,H+.001-.02,.035,WH,'enamel',r=.008);bowl(m,'enamel',.240,.160,H+.010,.180,x0,.030,e=6,C=WH,rim=.018,lip=.007,shell=1)
     T(m,'brass',[(x0,H,-.215),(x0,H+.20,-.215),(x0,H+.255,-.19),(x0,H+.262,-.13),(x0,H+.235,-.095),(x0,H+.20,-.090)],.010,(.86,.66,.30),n=8)
     for s in(-1,1):cy(m,'brass',.014,.05,(x0+s*.09,H,-.215),(.86,.66,.30),n=10);pbx(m,'brass',.055,.010,.012,(x0+s*.09,H+.055,-.215),(.86,.66,.30))
     bx6(m,'black',.50,.03,.36,.42,H,.0,(.10,.10,.11),r=.006)   # two burners

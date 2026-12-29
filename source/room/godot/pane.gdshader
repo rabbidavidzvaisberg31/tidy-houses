@@ -5,9 +5,10 @@ global uniform vec3 d_sky; global uniform vec3 d_out;
 uniform sampler2D t : filter_linear, repeat_enable; uniform float u0; uniform vec3 dayc=vec3(1.0); uniform float nt=0.0; varying vec3 wp; varying vec3 wn; varying float ti;
 uniform sampler2D see : filter_linear_mipmap, repeat_disable; uniform int rn=0; uniform vec3 rlo[48]; uniform vec3 rhi[48]; uniform vec4 at=vec4(0.0);   // the real rooms behind the glass: a strip of six pictures for each (see _peek in main.gd), and where the house stands
 uniform int on=0; uniform vec3 olo[24]; uniform vec3 ohi[24];   // the parts of windows that stand open: no glass there, so no reflection
+uniform vec3 yb=vec3(0.0);   // only the floors between x and y (z 1), or all but those (z 2)
 varying flat int rm; varying vec3 lp;
 vec3 turn(vec3 v){ float c=cos(at.w),s=sin(at.w); return vec3(v.x*c-v.z*s,v.y,v.x*s+v.z*c); }
-void vertex(){ wp=VERTEX; wn=NORMAL; ti=COLOR.a; rm=-1; if(rn>0){ lp=turn(VERTEX-at.xyz); vec3 q=lp-turn(NORMAL)*0.45; float b=0.7; for(int i=0;i<rn;i++){ float d=length(max(max(rlo[i]-q,q-rhi[i]),vec3(0.0))); if(d<b-0.001){ b=d; rm=i; } } } }
+void vertex(){ if(yb.z>0.5){ float y_=VERTEX.y-at.y; bool in_=y_>yb.x&&y_<yb.y; if(in_!=(yb.z<1.5)) VERTEX=vec3(0.0,-900.0,0.0); } wp=VERTEX; wn=NORMAL; ti=COLOR.a; rm=-1; if(rn>0){ lp=turn(VERTEX-at.xyz); vec3 q=lp-turn(NORMAL)*0.45; float b=0.7; for(int i=0;i<rn;i++){ float d=length(max(max(rlo[i]-q,q-rhi[i]),vec3(0.0))); if(d<b-0.001){ b=d; rm=i; } } } }
 vec3 inside(vec3 d,float vd){   // where the look through the glass meets the far side of the room, and what the picture has there
 	vec3 a=rlo[rm],b=rhi[rm]; d+=vec3(1e-5); vec3 p=clamp(lp,a+0.02,b-0.02); vec3 k=(mix(a,b,step(vec3(0.0),d))-p)/d; float tt=min(k.x,min(k.y,k.z)); vec3 c=vec3((a.x+b.x)*0.5,a.y+min(1.6,(b.y-a.y)*0.55),(a.z+b.z)*0.5); vec3 r=p+d*tt-c; vec3 m=abs(r); vec2 u; float f;
 	if(m.x>=m.y&&m.x>=m.z){ float s=sign(r.x); f=s>0.0?0.0:1.0; u=vec2(r.z*s,r.y)/m.x; } else if(m.y>=m.z){ float s=sign(r.y); f=s>0.0?2.0:3.0; u=vec2(r.x,r.z*s)/m.y; } else { float s=sign(r.z); f=s>0.0?4.0:5.0; u=vec2(-r.x*s,r.y)/m.z; }

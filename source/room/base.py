@@ -16,6 +16,7 @@ def wells(P,i):return [q['well'] for q in P['stairs'] if q['a']==i and 'well' in
 def draw(P,g,Y,HH):
     for r,kind in P.get('under',{}).items():
         if kind=='vault':_vault(P,r,g((r,4),'white'),g((r,4),'brickt'),Y[r],HH[r])
+        if kind=='conc':_beams(P,r,g((r,4),'concr'),Y[r],HH[r])
         if kind!='raw':continue
         _,_,x0,x1,z0,z1,*_=P['rooms'][r];t=Y[r]+HH[r];m=g((r,4),'pine');W=wells(P,r);along=x1-x0<=z1-z0   # joists run the short way
         a0,a1,b0,b1=(z0,z1,x0,x1) if along else (x0,x1,z0,z1);bx=lambda w,h,u0,u1,c,y:vic.bx(m,'pine',*((u1-u0,h,w) if along else (w,h,u1-u0)),((u0+u1)/2,y,c) if along else (c,y,(u0+u1)/2),r=.002,seg=.5)
@@ -26,6 +27,15 @@ def draw(P,g,Y,HH):
                 if wa-.03<c<wb+.03:runs=[(u,v) for s,e in runs for u,v in((s,ca-.05),(cb+.05,e)) if v-u>.1]
             for u,v in runs:bx(.04,.19,u,v,c,t-.095)
 
+def _beams(P,r,m,y,h):   # a fireproof floor from below: concrete beams the short way across; they stop short of a stair
+    _,_,x0,x1,z0,z1,*_=P['rooms'][r];al=x1-x0<=z1-z0;a0,a1,b0,b1=(z0,z1,x0,x1) if al else (x0,x1,z0,z1);n=max(1,round((a1-a0)/1.85));l=(a1-a0)/n;w_=.24;d=.21
+    for i in range(1,n) if n>1 else ():
+        c=a0+l*i;run=[(b0,b1)]
+        for w in wells(P,r):
+            wa,wb,ca,cb=(w[2],w[3],w[0],w[1]) if al else (w[0],w[1],w[2],w[3])
+            if wa-w_/2-.02<c<wb+w_/2+.02:run=[(u,v) for s,e in run for u,v in((s,ca-.03),(cb+.03,e)) if v-u>.25]
+        for u,v in run:
+            vic.bx(m,'concr',*((v-u,d,w_) if al else (w_,d,v-u)),((u+v)/2,y+h-d/2+.002,c) if al else (c,y+h-d/2+.002,(u+v)/2),r=.010,seg=.5)
 def _vault(P,r,m,b,y,h):   # low plastered vaults side by side, a brick arch-foot between them; they stop short of a stair
     _,_,x0,x1,z0,z1,*_=P['rooms'][r]
     for w in wells(P,r):

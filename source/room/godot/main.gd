@@ -384,7 +384,7 @@ func _room(d):
 	white_env = e2
 	get_viewport().disable_3d = not OS.has_feature("editor")
 	var lo = PackedVector3Array(); var sz = PackedVector3Array(); var c0 = PackedVector3Array(); var la = PackedVector3Array()
-	for a in [lo, sz, c0, la]: a.resize(48)
+	for a in [lo, sz, c0, la]: a.resize(56)
 	for i in rn: lo[i] = RM[i].lo; sz[i] = RM[i].hi - RM[i].lo; c0[i] = _v(R.rooms[i].c0)
 	var ns = 0   # rooms wholly under the ground and without windows never see the sun
 	for i in rn:
@@ -406,7 +406,7 @@ func _room(d):
 	sky.material_override = km; add_child(sky); _light()
 	if WX: _push(WX.covers({}))
 	if R.has("lift"): lift = load("res://lift.gd").new(); add_child(lift); lift.setup(self, R.lift)
-	_frame(0); yaw = gy; pitch = gp; dist = gd; tgt = gt; _cam(); emit("roomready", {"rooms": R.rooms, "doors": R.doors, "stairs": stairs, "win": R.get("win", [])})
+	_frame(0); yaw = gy; pitch = gp; dist = gd; tgt = gt; _cam(); emit("roomready", {"rooms": R.rooms, "doors": R.doors, "stairs": stairs, "win": R.get("win", []), "cross": R.get("cross", [])})
 func _half(b, w, h, img = false):
 	var im = Image.create_from_data(int(w), int(h), false, Image.FORMAT_RGBH, b); im.convert(Image.FORMAT_RGBAH); return im if img else ImageTexture.create_from_image(im)
 func _depth(mi, leaf):
@@ -669,6 +669,12 @@ func _tread(q, p) -> Variant:   # how high the stairs are here, or nothing
 	var t = (p.x - q.x0) / (q.x1 - q.x0) if int(q.ax) == 0 else (p.z - q.z0) / (q.z1 - q.z0); return t if q.s > 0 else 1.0 - t
 func _in_well(w, p, m = 0.0) -> bool:   # over the opening in a floor
 	return Vector2(p.x - w[6].x, p.z - w[6].y).length() < w[6].z + m if w[6] != null else p.x > w[0] - m and p.x < w[1] + m and p.z > w[2] - m and p.z < w[3] + m
+func _beneath(q, p, t) -> bool:   # under the high end of a straight flight, on the way to the flight that goes on down below it
+	if q.has("cx") or int(q.ax) != 0 or t * (q.y1 - q.y0) < 2.05 or p.z < q.z0 + 0.2 or p.z > q.z1 - 0.2: return false
+	for w in stairs:
+		if int(w.b) != int(q.a) or w.has("cx") or int(w.ax) != 0 or absf(w.z0 - q.z0) > 0.1 or w.s != q.s: continue
+		if (p.x >= q.x0 and p.x <= w.x0 + 0.05) if w.s < 0 else (p.x <= q.x1 and p.x >= w.x1 - 0.05): return true
+	return false
 func _landing(i, p, m) -> bool:   # the last slice of a winding stair's circle, level with this floor
 	for q in stairs:
 		if q.b != i or not q.has("cx"): continue
@@ -1486,6 +1492,19 @@ func _all_doors():   # the same door in every empty doorway
 		if int(q.way) or _doorway_free(q) or _lk(int(q.a)) or _lk(int(q.b)): continue
 		var e = _new(it.id, it.t); e.f = it.f.duplicate(true); _hang_door(e, q); n += 1
 	emit("doors", {"n": n}); _changed()
+var crossed = false
+func _cross():   # a building in parts: here the way goes on in the next one
+	if crossed: return
+	var f = gt.y - 1.55
+	for q in R.get("cross", []):
+		var p = gt
+		if q.has("room"):
+			if cur != int(q.room) or absf(f - RM[cur].lo.y) > 0.25: continue
+		else:
+			var b = q.box
+			if p.x < b[0] or p.x > b[1] or p.z < b[2] or p.z > b[3] or absf(f - b[4]) > 0.4: continue
+			p = Vector3(q.at[0], q.at[3], clampf(p.z, q.at[1] - 0.2, q.at[1] + 0.2))
+		crossed = true; stick = Vector2(); goal = null; emit("cross", {"to": q.to, "r": q.r, "x": p.x, "y": p.y - (1.55 if q.has("room") else 0.0), "z": p.z, "yaw": gy, "j": still()}); return
 func _walk_doors():   # closed doors open as you come up to them, and close behind you
 	for u in items:
 		var it = items[u]
@@ -1574,6 +1593,8 @@ func _win_at(o, d, far) -> int:   # the window under the finger, unless somethin
 func _lift(d):   # ride to a floor, or ask which
 	if lift == null: return
 	if d.has("to"): lift.go(d.to)
+	elif d.has("far"): lift.leave(float(d.far))
+	elif d.has("arr"): lift.arrive(d.arr)
 	else: lift.ask()
 func _window(i, on = null):   # open it, or close it again
 	if on != null and sash.on(i) == on: return
@@ -1658,11 +1679,12 @@ func _foot(p) -> Variant:   # the floor to stand on here, no more than a step up
 			var e = lo - al if al < lo else al - hi; if e > 0.45 or ac < (q.z0 if int(q.ax) == 0 else q.x0) + 0.2 or ac > (q.z1 if int(q.ax) == 0 else q.x1) - 0.2: continue
 			var upper = (al > hi) == (q.s > 0); var rm = RM[int(q.b if upper else q.a)]; if p.x > rm.lo.x and p.x < rm.hi.x and p.z > rm.lo.z and p.z < rm.hi.z: c.append(q.y1 if upper else q.y0)
 			continue
+		if _beneath(q, p, t): c.append(q.y0)   # on the floor under it; its own treads count as well
 		if not q.has("cx") or q.has("lift") or t * (q.y1 - q.y0) < 2.1: on.append(q.a)   # room to stand under the high end of a winding one
 		if q.has("cx"):   # a winding stair: step on and off where it is low, and keep off its edge higher up
 			var r = Vector2(p.x - q.cx, p.z - q.cz).length(); if r > q.r0 + 0.1 and (r < q.r1 - 0.14 or t * (q.y1 - q.y0) < 0.4 and not _landing(q.a, p, 0.1)): c.append(lerpf(q.y0, q.y1, t))
 			continue
-		if p.z > q.z0 + g and p.z < q.z1 - g and p.x > q.x0 + f and p.x < q.x1 - f: c.append(lerpf(q.y0, q.y1, t))
+		if p.z >= q.z0 + g and p.z <= q.z1 - g and p.x >= q.x0 + f and p.x <= q.x1 - f: c.append(lerpf(q.y0, q.y1, t))
 		elif q.has("lo") and t * (int(q.n) + 1) < q.lo + 0.2 and p.x < RM[int(q.a)].hi.x - 0.25 and p.x > RM[int(q.a)].lo.x + 0.25: c.append(lerpf(q.y0, q.y1, t))   # its first steps are open at the side
 	for i in RM.size():
 		var q = RM[i]
@@ -1805,7 +1827,7 @@ func _stroll(dt):
 		while goal.size() and Vector2(goal[0].x - gt.x, goal[0].z - gt.z).length() < 0.06: goal.pop_front()
 		if goal.is_empty() or stuck > 0.35: goal = null; emit("goal", {"done": 1})
 		else: var g = goal[0] - gt; g.y = 0; v = g.normalized() * minf(left, g.length())
-	if v.length() > 0.0: var p = roam.step(gt, v); var mv = p.distance_to(gt) > v.length() * 0.2; stuck = 0.0 if mv else stuck + dt; gt = p; roam.tick(dt, v, mv); wake = 30; stroll = 0.5; _walk_doors()   # shadows are drawn again when you stop: doing it in mid-step is what made the picture hitch
+	if v.length() > 0.0: var p = roam.step(gt, v); var mv = p.distance_to(gt) > v.length() * 0.2; stuck = 0.0 if mv else stuck + dt; gt = p; roam.tick(dt, v, mv); wake = 30; stroll = 0.5; _walk_doors(); _cross()   # shadows are drawn again when you stop: doing it in mid-step is what made the picture hitch
 func _reach(d):   # for the tests: which rooms can be walked to from here
 	var rs = {}; var cl = 0
 	var pts = []
@@ -1969,7 +1991,7 @@ func _see():
 		if it.mi.layers == ly and it.get("ly") == ly: continue
 		it.ly = ly; it.mi.layers = ly
 		if it.has("fl"): it.fl.layers = ly
-		if it.has("mg"): it.mg.layers = 4 if ly == 1 else 0
+		if it.has("mg"): it.mg.layers = 4 | (it.mg.layers & 128) if ly == 1 else 0
 		if it.has("up"): for q in it.up: q[0].layers = ly
 		if it.has("sh"): it.sh.layers = ly; it.sh2.layers = ly
 var turns = []; var sa = 0.0   # the sails of a mill
@@ -2004,7 +2026,7 @@ func _process(dt):
 		var j = jobs.pop_front(); j.render_target_update_mode = SubViewport.UPDATE_ONCE; wake = maxi(wake, 3)
 		if late.has(j): lcols[late[j][0]] = late[j][1]; lamp_at[late[j][0]] = late[j][2]; late.erase(j); _push({"lcol": lcols})   # one shadow picture at a time
 	if wake > 0: mir_n = maxi(mir_n, 3)
-	if mir_n > 0: mir_n -= 1; if desk or mir_n < 2 or Engine.get_process_frames() % 2: var mc = _mirrors(); if wake > 0 and mc > 1: mir_n = 2 * mc
+	if mir_n > 0: mir_n -= 1; if desk or mir_n < 2 or Engine.get_process_frames() % 2: var mc = _mirrors(); if wake > 0 and mc > 1: mir_n = (6 if mir_in else 2) * mc
 	_calm(dt, wake <= 0); wake -= 1; var wf = WX and WX.follow(cam.global_position, view_out or RM[cur].out != null or vm == "ext"); Engine.max_fps = 0 if wake > 0 else 30 if wf or burn or _flick() or (view_out and WX and WX.lights()) else 12
 	if wake > 0:
 		tune(dt)
@@ -2167,7 +2189,7 @@ func _glass(it, a):
 			if N[src[k]].dot(n0) < 0.99 or P[src[k]].dot(n0) < top - 0.004: continue
 			for j in 3: var v = P[src[k + j]]; I.append(src[k + j]); lo = lo.min(Vector2(v.dot(r), v.dot(up))); hi = hi.max(Vector2(v.dot(r), v.dot(up)))
 		var mm = ArrayMesh.new(); mm.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, _arr(P, N, I)); a.mm = mm; var c = (lo + hi) / 2.0; a.mc = r * c.x + up * c.y + n0 * top; a.mr = r; a.mup = up; a.mn = n0; a.ms = hi - lo
-	var vp = SubViewport.new(); vp.size = Vector2i(256, 256); vp.msaa_3d = Viewport.MSAA_2X if px > 1.5 else Viewport.MSAA_4X; vp.render_target_update_mode = SubViewport.UPDATE_DISABLED; it.n.add_child(vp); var c2 = Camera3D.new(); c2.cull_mask = 17; vp.add_child(c2)
+	var vp = SubViewport.new(); vp.size = Vector2i(256, 256); vp.msaa_3d = Viewport.MSAA_2X if px > 1.5 else Viewport.MSAA_4X; vp.render_target_update_mode = SubViewport.UPDATE_DISABLED; it.n.add_child(vp); var c2 = Camera3D.new(); c2.cull_mask = 17 | 128; vp.add_child(c2)
 	var mg = MeshInstance3D.new(); mg.mesh = a.mm; mg.layers = 4; var m = ShaderMaterial.new(); m.shader = load("res://mirror.gdshader"); m.set_shader_parameter("mt", vp.get_texture()); mg.material_override = m; it.n.add_child(mg); it.mg = mg; it.mv = vp; it.mcam = c2
 var mir_at = 0; var me = null
 func _me():   # what the mirrors show of you: wisps of cloud in the shape of a person
@@ -2179,6 +2201,7 @@ func _me():   # what the mirrors show of you: wisps of cloud in the shape of a p
 	if s == null: me.show_at(gt + up - Vector3(0, 1.55, 0), yaw, false, h / 1.55, 0.016)
 	elif s.k == 2: me.lie(s.p, s.yaw)
 	else: me.show_at(s.p - Vector3(0, 0.74, 0), s.yaw, true, 1.0, 0.016)
+var mir_in = false
 func _mirrors() -> int:   # one looking glass a picture, in turn: each is a second look at the whole room. Says how many are in view
 	var eye = cam.global_position; var vs = get_viewport().get_visible_rect().size; var L = []
 	for u in items:
@@ -2190,14 +2213,27 @@ func _mirrors() -> int:   # one looking glass a picture, in turn: each is a seco
 		for q in [Vector2.ZERO, Vector2(-0.5, -0.5), Vector2(0.5, -0.5), Vector2(-0.5, 0.5), Vector2(0.5, 0.5)]: seen = seen or cam.is_position_in_frustum(c + r * a.ms.x * q.x + up * a.ms.y * q.y)
 		if seen: L.append([it, a, c, n, up, r, d])
 	if L.is_empty(): return 0
+	var n0 = L.size(); mir_in = false   # a glass that faces another one: it is pictured as the first one sees it, and each shows the other's last picture, so the two go on into the distance
+	for k in n0:
+		var z = L[k]; var e1 = eye - z[3] * z[6] * 2.0
+		for u in items:
+			var it = items[u]
+			if not it.has("mg") or it.mg.layers == 0 or it == z[0]: continue
+			var a = assets[it.id]; var T = it.n.global_transform; var c = T * a.mc; var n = T.basis * a.mn
+			if n.dot(z[3]) > -0.5 or (c - z[2]).dot(z[3]) < 0.05 or (z[2] - c).dot(n) < 0.05 or (c - z[2]).length() > 7.0: continue
+			var t = z[6] / maxf((c - e1).dot(z[3]), 0.01); var g = e1 + (c - e1) * t - z[2]; var o = a.ms * t * 0.5   # where it stands in the first glass
+			if absf(g.dot(z[5])) > z[1].ms.x * 0.5 + o.x or absf(g.dot(z[4])) > z[1].ms.y * 0.5 + o.y: continue
+			mir_in = true
+			if L.any(func(q): return q[0] == it): continue
+			L.append([it, a, c, n, T.basis * a.mup, T.basis * a.mr, (e1 - c).dot(n), e1])
 	_me(); mir_at = (mir_at + 1) % L.size()
 	for z in [L[mir_at]]:
-		var it = z[0]; var a = z[1]; var c = z[2]; var n = z[3]; var up = z[4]; var r = z[5]; var d = z[6]
+		var it = z[0]; var a = z[1]; var c = z[2]; var n = z[3]; var up = z[4]; var r = z[5]; var d = z[6]; if z.size() > 7: eye = z[7]
 		var far = maxf((eye - c).length() - 0.3 * a.ms.length(), 0.15); var want = maxf(a.ms.x, a.ms.y) / far / (2.0 * tan(deg_to_rad(cam.fov * 0.5))) * vs.y * (fine if crisp else scale3); var px2 = 1536
 		for q in [256, 384, 512, 768, 1024]: if want <= q: px2 = q; break
 		var k = px2 / maxf(a.ms.x, a.ms.y); var sz = Vector2i(maxi(int(a.ms.x * k), 8), maxi(int(a.ms.y * k), 8))
 		if it.mv.size != sz: it.mv.size = sz
-		var h = a.ms.y; var w = h * sz.x / float(sz.y); var e2 = eye - n * d * 2.0; it.mcam.global_transform = Transform3D(Basis(r, up, -n), e2); it.mcam.set_frustum(h, Vector2((c - e2).dot(r), (c - e2).dot(up)), d, 80.0); it.mv.render_target_update_mode = SubViewport.UPDATE_ONCE
+		var h = a.ms.y; var w = h * sz.x / float(sz.y); var e2 = eye - n * d * 2.0; it.mcam.global_transform = Transform3D(Basis(r, up, -n), e2); it.mcam.set_frustum(h, Vector2((c - e2).dot(r), (c - e2).dot(up)), d, 80.0); it.mv.render_target_update_mode = SubViewport.UPDATE_ONCE; it.mg.layers |= 128
 		var m = it.mg.material_override; m.set_shader_parameter("mo", c - r * w * 0.5 + up * h * 0.5); m.set_shader_parameter("mu", r / w); m.set_shader_parameter("mv", -up / h)
 	return L.size()
 

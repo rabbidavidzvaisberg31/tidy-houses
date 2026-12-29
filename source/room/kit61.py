@@ -1,6 +1,6 @@
 """For the house of 1986: brass and glass, mauve and teal, neon, tape and tubes. Our own designs in the spirit of the time, no make copied and nothing written on them (kit2's namespace, after kit60)."""
 K61=len(KIT12);EMA,ETE,EPK,ECR,EBK,EBR,EGR=(.50,.29,.33),(.045,.27,.28),(.80,.30,.42),(.80,.74,.66),(.030,.030,.034),(.95,.72,.34),(.40,.41,.43)
-br1=lambda m,P,r=.012,k=1:T(m,'brass',P,r,10,(1,1,1),k=k)
+br61=lambda m,P,r=.012,k=1:T(m,'brass',P,r,10,(1,1,1),k=k)
 def ei_sec():   # corner sofa in fat channels
     m=M();D=.98
     for x,z,w,d in((-.52,-.0,1.96,D),(1.0,.52,D+.10,2.02)):b0(m,'wool',w,.24,d,x,.15,z,EMA,r=.05)
@@ -15,15 +15,15 @@ def ei_sec():   # corner sofa in fat channels
 def ei_eta():   # tall shelves of brass tube and smoked glass
     m=M();W,D,H_=.96,.36,1.98
     for s in(-1,1):
-        for z in(-D/2,D/2):br1(m,[(s*W/2,0,z),(s*W/2,H_,z)],.012,0);S(m,'brass',.020,(s*W/2,H_+.012,z),n=12)
-        for y in(.08,H_-.02):br1(m,[(s*W/2,y,-D/2),(s*W/2,y,D/2)],.009,0)
+        for z in(-D/2,D/2):br61(m,[(s*W/2,0,z),(s*W/2,H_,z)],.012,0);S(m,'brass',.020,(s*W/2,H_+.012,z),n=12)
+        for y in(.08,H_-.02):br61(m,[(s*W/2,y,-D/2),(s*W/2,y,D/2)],.009,0)
     for y in(.12,.56,1.0,1.44,1.88):
-        b0(m,'clear',W-.01,.012,D-.01,0,y,0,(.55,.50,.46),r=.002);[br1(m,[(-W/2,y-.012,z),(W/2,y-.012,z)],.007,0) for z in(-D/2,D/2)]
+        b0(m,'clear',W-.01,.012,D-.01,0,y,0,(.55,.50,.46),r=.002);[br61(m,[(-W/2,y-.012,z),(W/2,y-.012,z)],.007,0) for z in(-D/2,D/2)]
     return m
 def ei_cof():   # coffee table: thick glass over two brass half circles
     m=M();b0(m,'clear',1.22,.019,.72,0,.415,0,(.80,.90,.88),r=.006)
     for z in(-.20,.20):T(m,'brass',[(-.44*np.cos(t),.395-.375*np.sin(t),z) for t in np.linspace(0,pi,17)],.018,12)
-    [br1(m,[(x,.395,-.20),(x,.395,.20)],.014,0) for x in(-.44,.44)];br1(m,[(0,.022,-.20),(0,.022,.20)],.016,0);return m
+    [br61(m,[(x,.395,-.20),(x,.395,.20)],.014,0) for x in(-.44,.44)];br61(m,[(0,.022,-.20),(0,.022,.20)],.016,0);return m
 def ei_tv():   # big tube television on a stand with a swivel
     m=M();W,H_=.74,.60;b0(m,'matte',.62,.05,.42,0,.025,0,EBK,r=.012);cY(m,'matte',.17,.03,0,.045,0,EBK,n=30);b0(m,'gloss',W,H_,.34,0,.075+H_/2,.07,EBK,r=.022);b0(m,'matte',W-.14,H_-.14,.22,0,.085+H_/2,-.19,EBK,r=.05)
     b0(m,'matte',W-.10,H_-.17,.012,0,.075+H_/2+.045,.242,(.09,.09,.10),r=.004);o=M();S(o,'scrn' if 'scrn' in globals() else 'gloss',.5,(0,0,0),(.055,.065,.062),n=36,sy=.71);
@@ -85,9 +85,9 @@ def ei_neo():   # neon palm and sun on a black base
 def ei_bed():   # brass bed under a comforter of zigzags and dots
     m=M();W,Lh=1.56,2.06
     for z,h in((-Lh/2,1.12),(Lh/2,.72)):
-        for s in(-1,1):br1(m,[(s*W/2,0,z),(s*W/2,h-.10,z)],.022,0);S(m,'brass',.034,(s*W/2,h-.08,z),n=18)
-        T(m,'brass',[(W/2*np.sin(t),h-.16+.16*np.cos(t),z) for t in np.linspace(-pi/2,pi/2,15)],.016,12);br1(m,[(-W/2,.34,z),(W/2,.34,z)],.014,0);n=9
-        for i in range(1,n):x=-W/2+W*i/n;t=np.arcsin(2*x/W);y=h-.16+.16*np.cos(t);br1(m,[(x,.34,z),(x,y,z)],.008,0)
+        for s in(-1,1):br61(m,[(s*W/2,0,z),(s*W/2,h-.10,z)],.022,0);S(m,'brass',.034,(s*W/2,h-.08,z),n=18)
+        T(m,'brass',[(W/2*np.sin(t),h-.16+.16*np.cos(t),z) for t in np.linspace(-pi/2,pi/2,15)],.016,12);br61(m,[(-W/2,.34,z),(W/2,.34,z)],.014,0);n=9
+        for i in range(1,n):x=-W/2+W*i/n;t=np.arcsin(2*x/W);y=h-.16+.16*np.cos(t);br61(m,[(x,.34,z),(x,y,z)],.008,0)
     BW(m,'linen',W-.06,.24,Lh-.06,(0,.44,0),(.85,.82,.78),r=.05,puff=.015,seg=.14);BW(m,'linen',W+.05,.30,1.52,(0,.455,.27),(.72,.62,.63),r=.055,puff=.012,seg=.12);y=.6165
     for r_,c in enumerate((ETE,EPK,EMA)):
         z=-.28+.50*r_;P=[(-W/2+.10+.17*i,z+(.075 if i%2 else -.075)) for i in range(9)]

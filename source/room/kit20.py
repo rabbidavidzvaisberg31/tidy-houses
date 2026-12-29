@@ -1,5 +1,6 @@
 """More made for the Mediterranean villa (runs in kit2's namespace, after kit19): dark carved wood, wrought iron, clay, painted tile"""
 TCL=(.72,.38,.22);MAJ=(.96,.92,.82);COB=(.07,.17,.42);YLW=(.90,.66,.16);LGR=(.20,.34,.12);PLW=(.96,.92,.84)
+from basin import bowl,cut,ring_
 def ipull(m,x,y,z):ring(m,'black',.020,.004,(x,y-.012,z+.010),IRN,n=16,rx=pi/2);S(m,'black',.009,(x,y+.008,z+.006),IRN,n=9)
 def rpan(m,w,h,c,C,mat='oak',n=2,k=3):   # raised square panels set in rows, facing +z
     x,y,z=c;W,H=w/n,h/k
@@ -194,7 +195,7 @@ def mbasin():   # painted basin on a tiled stand with iron legs
         for j in range(k):
             x,z=-w/2+(i+.5)*w/n,-d/2+(j+.5)*d/k
             if np.hypot(x,(z-.02)*1.15)>.20:ttile(m,w/n*.98,(x,.852,z),i+j,ax=-pi/2)
-    L(m,'gloss',[(0,.72),(.08,.725),(.17,.79),(.205,.858),(.222,.862),(.222,.855),(.21,.845)],(0,0,.02),MAJ,n=48,sm=3);[ring(m,'gloss',r,.0035,(0,y,.02),c,n=44) for r,y,c in((.214,.864,COB),(.155,.775,COB),(.11,.742,YLW))];[S(m,'gloss',.012,(.19*np.cos(a),.822,.02+.19*np.sin(a)),(COB,YLW)[i%2],n=7) for i,a in enumerate(np.arange(18)*pi/9)];cy(m,'brass',.02,.004,(0,.722,.02),n=18)
+    bowl(m,'gloss',.178,.178,.854,.125,0,.02,C=MAJ,rim=.044,lip=.008,drain='brass',DC=(1,1,1));[ring(m,'gloss',r,.0035,(0,y,.02),c,n=44) for r,y,c in((.219,.858,COB),(.183,.860,COB))];[S(m,'gloss',.010,(.200*np.cos(a),.857,.02+.200*np.sin(a)),(COB,YLW)[i%2],n=7) for i,a in enumerate(np.arange(18)*pi/9)]
     T(m,'brass',[(0,.85,-.20),(0,.99,-.20),(0,1.03,-.16),(0,1.02,-.09),(0,.985,-.075)],.012,11,(.62,.42,.24),k=6);[(cy(m,'brass',.013,.04,(s*.10,.855,-.20),(.62,.42,.24),n=14),[T(m,'brass',[(s*.10-.026*a,.905,-.20-.026*b),(s*.10+.026*a,.905,-.20+.026*b)],.005,7,(.62,.42,.24)) for a,b in((1,0),(0,1))]) for s in(-1,1)]
     for s in(-1,1):
         for z in(-1,1):T(m,'black',[(s*.35,.75,z*.21),(s*.37,.40,z*.22),(s*.35,.10,z*.21),(s*.38,.012,z*.23)],.013,9,IRN,k=6)

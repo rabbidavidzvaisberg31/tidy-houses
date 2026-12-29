@@ -1,5 +1,6 @@
 """For the split-level of 1958: a pink bathroom, steel kitchen cabinets, chrome and laminate, a television with ears, a basement bar, a train table (kit2's namespace, after kit66). Our own designs, no makes."""
 K67=len(KIT12);CH7,DK7,WH7=(.80,.81,.83),(.055,.055,.06),(.90,.89,.86);PK7,TQ7,YL7,RD7=(.93,.62,.63),(.42,.72,.70),(.93,.78,.36),(.62,.09,.07);BL7=(1.12,1.02,.84);PN7=(1.0,.78,.52)
+from basin import bowl,cut,ring_
 def _basin7(m,mat,C,a,b,x,z,h,dp,e=3.0,rim=.05,n=36):   # an oval bowl sunk below h, with a rim
     t=np.linspace(0,2*pi,n+1);c_,s_=np.cos(t),np.sin(t);r=1/(np.abs(c_)**e+np.abs(s_)**e)**(1/e);V=[];lv=[(1+rim/a*1.0,h+.004),(1.0,h+.010),(.95,h-.004),(.90,h-dp*.35),(.84,h-dp*.75),(.70,h-dp*.95),(0,h-dp)]
     for k,y in lv:V.extend(np.c_[a*k*r*c_+x,np.full(n+1,y),b*(1+(k-1)*a/b if k>1 else k)*r*s_+z])
@@ -57,7 +58,7 @@ def slbas(w=.60,top=1,sink=0):   # a steel cabinet in yellow enamel: rounded cor
         b0(m,'lamin',w,.036,d+.01,0,h-.018,0,(.88,.88,.84),r=.004);b0(m,'steel',w+.002,.030,.006,0,h-.018,d/2+.006,CH7,r=.002);b0(m,'lamin',w,.10,.016,0,h+.05,-d/2+.010,(.88,.88,.84),r=.003)
     return m
 def slsnk(w=.96):   # one white enamel top with two bowls and ribs to drain on
-    m=slbas(w,sink=1);d,h=.60,.91;C=(.95,.94,.92);b0(m,'enamel',w-.012,.15,.022,0,.72,d/2-.022,YL7,r=.010)
+    m=slbas(w,sink=1);d,h=.60,.91;C=(.95,.94,.92);[cut(m,ring_(.19,.185,5.,36,x,.01)[:-1],h-.215,h) for x in(-.225,.225)];b0(m,'enamel',w-.012,.15,.022,0,.72,d/2-.022,YL7,r=.010)
     for z,e in((d/2-.04,.10),(-d/2+.055,.12)):b0(m,'enamel',w,.04,e,0,h-.02,z,C,r=.012)
     for x,e in((-w/2+.045,.09),(0,.07),(w/2-.045,.09)):b0(m,'enamel',e,.04,d-.02,x,h-.02,0,C,r=.012)
     b0(m,'enamel',w,.14,.03,0,h+.06,-d/2+.015,C,r=.012);[_basin7(m,'enamel',C,.200,.195,x,.01,h-.003,.18,e=5,rim=.02) for x in(-.225,.225)]

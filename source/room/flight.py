@@ -399,6 +399,7 @@ STY=dict(
  eigh=dict(tread=('loop#c99aa0',.030,.018,0),riser=paint('loop#c99aa0'),side='closed',str=W0,inf=half(W0),rail=('oak',CAPR(.15,.040)),post=n_low(W0,'oak',.14),wall='brass'),
  splt=dict(tread=('oak',.050,.012,-.03),riser=None,side='steel',str='black',inf=panel50,rail=('oak',CAPR(.06,.03)),post=n_pipe(.015,'black',.03)),
  sovi=dict(tread=('concr',.050,.018,.0),riser=paint('concr'),side='closed',str='concr',inf=plain_iron,rail=('white#5c2a20',CAPR(.055,.028)),post=n_box('black',.032,.0,.012)),
+ fires=dict(tread=('concr',.050,.020,.0),riser=paint('white#48554f'),side='closed',str='white#48554f',belly=('white','white#48554f'),nopan=1,inf=plain_iron,rail=('steel',ROUND(.021,10)),post=n_box('black',.040,.0,.014),wall='steel',H=.80),   # the enclosed stair of a tall building: steel, concrete steps, iron bars
  school=dict(tread=('stonef',.036,.024,.0),riser=paint('oak'),side='closed',str='oak',inf=rings,rail=('oak',[(a*1.15,b*1.1) for a,b in MOLD]),post=n_turn('oak',.13,over=.10),wall='oak'),
  factory=dict(tread=('steel#8d9196',.030,.0,-.03),riser=None,side='steel',str='black',inf=mesh,rail=('black',ROUND(.021,10)),post=n_pipe(.021)),
  yach=dict(tread=('nero',.045,.0,0),riser=None,side='mono',str='steel',inf=sheets,rail=('steel',CAPR(.045,.022)),post=n_box('steel',.040,.0,.0),led=1),
@@ -544,7 +545,7 @@ def draw(g,q,ya,yb,room=None):
                 f=e if mt==a else e+.0012;M_=A(mt);quad(M_,mt,(xc+p,y+f,z+ns),(xc+r,y+f,z+ns),(xc+r,y+f,z-td),(xc+p,y+f,z-td),(0,1,0));quad(M_,mt,(xc+p,y-tt-.004,z+ns+f),(xc+r,y-tt-.004,z+ns+f),(xc+r,y+f,z+ns),(xc+p,y+f,z+ns),(0,.3,.95));quad(M_,mt,(xc+p,y-ri+e,z+f),(xc+r,y-ri+e,z+f),(xc+r,y-tt-.004,z+f),(xc+p,y-tt-.004,z+f),(0,0,1))
             if k:K.tube(A('brass'),'brass',[(xc-w-.035,y-ri+.016,z+.016),(xc+w+.035,y-ri+.016,z+.016)],.0062,6);[ball(A('brass'),'brass',(xc+s*(w+.038),y-ri+.016,z+.016),.0125,6) for s in(-1,1)]
     # railings: along each open side up to where the ceiling is reached, then bars up to it
-    H=.86;rm,rp=T['rail'];ur=(Ha-ri-H-.075)/m;top_u=min(L,ur)
+    H=T.get('H',.86);rm,rp=T['rail'];ur=(Ha-ri-H-.075)/m;top_u=min(L,ur)
     for s in op:
         x=x1-s*0-.045 if s>0 else x0+.045
         if T['side']=='chest' or mass:x=x
@@ -561,16 +562,18 @@ def draw(g,q,ya,yb,room=None):
         elif q.get('ys') or Ha>8:T.get('post2',T['post'])(A,x,yb,z0+.02,H-.0)
     for s in(-1,1):   # and a handrail on the wall
         if s in op or not T.get('wall') or (x1-x0)<.8:continue
-        x=x0+.065 if s<0 else x1-.065;e=min(L,L);mt=T['wall'];K.tube(A(mt),mt,[(x,pit(z1-.05)+.86,z1-.05)]+[(x,pit(z0+.04)+.86,z0+.04)],.019,8);[ball(A(mt),mt,(x,pit(z)+.86,z),.019,8) for z in(z1-.05,z0+.04)]
-        for z in np.linspace(z1-.35,z0+.35,max(2,round(L/1.1))):K.tube(A('brass' if mt!='black' else 'black'),'brass' if mt!='black' else 'black',[(x,pit(z)+.842,z),(x,pit(z)+.79,z),(x+s*.03,pit(z)+.775,z),(x+s*.062,pit(z)+.775,z)],.007,5)
+        x=x0+.065 if s<0 else x1-.065;e=min(L,L);mt=T['wall'];K.tube(A(mt),mt,[(x,pit(z1-.05)+H,z1-.05)]+[(x,pit(z0+.04)+H,z0+.04)],.019,8);[ball(A(mt),mt,(x,pit(z)+H,z),.019,8) for z in(z1-.05,z0+.04)]
+        for z in np.linspace(z1-.35,z0+.35,max(2,round(L/1.1))):K.tube(A('brass' if mt!='black' else 'black'),'brass' if mt!='black' else 'black',[(x,pit(z)+H-.018,z),(x,pit(z)+H-.07,z),(x+s*.03,pit(z)+H-.085,z),(x+s*.062,pit(z)+H-.085,z)],.007,5)
     if q.get('ys') or room is None or not q.get('well') or q.get('cov') or not(main or q.get('rail')):return   # cov: the next flight, closed below, stands on this opening
     # round the opening in the floor above
     B_=lambda mt:g(q['b'],mt);a,b,c,d=q['well'];e=.045;p2=T.get('post2',T['post']);H2=.90
     lf=not q.get('sides') and not(q.get('under') and a-room[1]<.3) and a-room[1]>.3;rt=room[2]-b>.3;fz=d+e;run=[]
     xl=a-e if lf else max(a-e,room[1]+.03);xr=b+e if rt else min(b+e,room[2]-.03)
     if lf:run.append(((a-e,yb,c),(0,0,1),d+e-c,(1,0,0)))
-    if rt:run.append(((b+e,yb,c),(0,0,1),d+e-c,(-1,0,0)))
-    if not q.get('under') and room[4]-d>.2:run.append(((xl,yb,fz),(1,0,0),xr-xl,(0,0,-1)))
+    kv=q.get('cover')   # the next flight, closed below, stands on part of the opening
+    if rt and not kv:run.append(((b+e,yb,c),(0,0,1),d+e-c,(-1,0,0)))
+    if rt and kv and kv[0]-c>.3:run.append(((b+e,yb,c),(0,0,1),kv[0]-c,(-1,0,0)))
+    if not q.get('under') and room[4]-d>.2 and not(kv and kv[1]>=d):run.append(((xl,yb,fz),(1,0,0),xr-xl,(0,0,-1)))
     done=set()
     for org,dr,l_,out in run:
         R=Run(g,q['b'],org,dr,0.,l_,out,H2);i=(l_>.3)*.05;T['inf'](R,i,l_-i);R.rail(rm,rp,0,l_,H2)
@@ -581,7 +584,7 @@ def draw(g,q,ya,yb,room=None):
             if not wall:p2(B_,*p,H2)
 # which house has which, flight by flight (winding ones not counted)
 STY['tower']={k:v for k,v in STY['castle'].items() if k!='runner'}
-USE=dict(svalb=['plainw','plainw'],torf=['lodge'],pent=['plainw'],cotta=['tudor','plaino'],dacha=['chalet','plaino'],cabo=['tiny'],dome=['seven'],afram=['splt','splt'],tiny=['tiny'],bunkr=['gate'],sailb=['sail'],yach=['yach','yach'],hbot=['hbot'],vic=['vic','plainw'],craft=['craft'],villa=['villa','cave'],lodge=['lodge','lodge'],school=['school','school'],factory=['factory'],barca=['barca']*3,deco=['deco'],greek=['greek'],glas=['glas'],pomo=['pomo'],prair=['prair'],kyoto=['kyoto'],vien=['vien','vien'],brown=['brown','brown','plaino'],sanfr=['vic','plainw','plaino'],riad=['riad'],cargo=['cargo'],tudor=['tudor','tudor'],dutch=['dutch']*3,treeh=['treeh','treeh'],seven=['seven'],castle=['castle','tower'],paris=['paris','paris'],chalet=['chalet'],spanish=['spanish'],finca=['finca'],palaf=['palaf'],swah=['swah'],bauh=['bauh'],eigh=['eigh'],splt=['splt','splt'],sovi=['sovi','sovi'])
+USE=dict(svalb=['plainw','plainw'],torf=['lodge'],pent=['fires']*2,penta=['fires']*3,pentb=['fires']*3,pentc=['fires']*3,pentd=['fires']*2,cotta=['tudor','plaino'],dacha=['chalet','plaino'],cabo=['tiny'],dome=['seven'],afram=['splt','splt'],tiny=['tiny'],bunkr=['gate'],sailb=['sail'],yach=['yach','yach'],hbot=['hbot'],vic=['vic','plainw'],craft=['craft'],villa=['villa','cave'],lodge=['lodge','lodge'],school=['school','school'],factory=['factory'],barca=['barca']*3,deco=['deco'],greek=['greek'],glas=['glas'],pomo=['pomo'],prair=['prair'],kyoto=['kyoto'],vien=['vien','vien','cave'],brown=['brown','brown','plaino'],sanfr=['vic','plainw','plaino'],riad=['riad'],cargo=['cargo'],tudor=['tudor','tudor'],dutch=['dutch']*3,treeh=['treeh','treeh'],seven=['seven'],castle=['castle','tower'],paris=['paris','paris'],chalet=['chalet'],spanish=['spanish'],finca=['finca'],palaf=['palaf'],swah=['swah'],bauh=['bauh'],eigh=['eigh'],splt=['splt','splt'],sovi=['sovi','sovi'])
 def use(h,stairs):
     q=[s for s in stairs if 'cx' not in s and not s.get('own')]
     for s,t in zip(q,USE.get(h,())):s['st']=t

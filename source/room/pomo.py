@@ -80,11 +80,11 @@ def outside(g,wins,doors,glass):
     xs=np.linspace(-pi/2,pi/2,17);P=[(2.3*np.sin(q),2.96+.62*np.cos(q)) for q in xs]
     for (x0,y0_),(x1,y1_) in zip(P,P[1:]):L=np.hypot(x1-x0,y1_-y0_);B(L+.02,.07,.96,((x0+x1)/2,(y0_+y1_)/2+.02,5.28),rz=np.arctan2(y1_-y0_,x1-x0))
     B(4.4,.06,1.2,(0,2.98,4.30));t.steps(-1.2,1.2,5.7,1,2)
-    # round the roof deck: colored posts, three thin rails, a ball on every post
+    # round the roof deck: colored posts, six thin rails no more than 6 in apart, a ball on every post
     ps=[(XW+.10,z) for z in np.linspace(ZB-.10,ZW+.10,3)]+[(x,ZW+.10) for x in np.linspace(XW+.10,XA-.10,6)[1:]]+[(XA-.10,z) for z in np.linspace(ZW+.10,ZB-.10,3)[1:]]
     for i,(x,z) in enumerate(ps):B(.09,1.02,.09,(x,U+.50,z),'trenc' if i%2 else 'ext');ball(g,'ext' if i%2 else 'trenc',.075,(x,U+1.07,z),12)
     for (x0,z0),(x1,z1) in zip(ps,ps[1:]):
-        for y in(.22,.46,.70,.94):B(max(abs(x1-x0),.030),.030,max(abs(z1-z0),.030),((x0+x1)/2,U+y,(z0+z1)/2),'white')
+        for y in(.12,.284,.448,.612,.776,.94):B(max(abs(x1-x0),.030),.030,max(abs(z1-z0),.030),((x0+x1)/2,U+y,(z0+z1)/2),'white')
     for al,a,b,at in((1,XW-.04,XA+.04,ZW),(0,ZW,ZB,XW),(0,ZW,ZB,XA)):B(b-a if al else .12,.18,.12 if al else b-a,((a+b)/2,U-.10,at) if al else (at,U-.10,(a+b)/2))
     B(1.10,1.55,.62,(-3.2,EV+.70,-.95),'skin');B(1.34,.14,.86,(-3.2,EV+1.50,-.95));B(.96,.30,.50,(-3.2,EV+1.72,-.95),'trenc');ball(g,'trenc',.20,(-3.2,EV+2.05,-.95),18)   # the chimney of the block-tower fireplace, one more tower of blocks
     # back terrace: low blocks at its corners, steps to the garden, the flue of the furnace

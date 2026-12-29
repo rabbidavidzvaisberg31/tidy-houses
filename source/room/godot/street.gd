@@ -626,18 +626,33 @@ func _floor(p: Vector3, y: float) -> float:   # what is underfoot, no more than 
 var push = 0.0; var prn = null   # footprints and tracks in the snow
 var pmat = {}; var peeps = {}
 func _peep(id):   # the rooms of one house, put behind its windows
-	if not peeps.has(id) or not pmat.has(id): return
+	if not pmat.has(id): return
+	for k in floors.get(id, {}): for m in pmat[id]: if is_instance_valid(m): _floors(id, k, m)
+	if not peeps.has(id): return
 	var q = peeps[id]
 	for h in H:
 		if h.id != id: continue
 		for m in pmat[id]:
 			if not is_instance_valid(m): continue
 			m.set_shader_parameter("see", q.t); m.set_shader_parameter("rlo", q.lo); m.set_shader_parameter("rhi", q.hi); m.set_shader_parameter("at", Vector4(h.x, h.y, h.z, h.a)); m.set_shader_parameter("rn", q.lo.size())
+var floors = {}   # a tall building: house -> part of it -> [its rooms, from height, to height]. The windows of those floors are drawn by a pass of their own
+func _floors(id, k, m):
+	var h = H.filter(func(x): return x.id == id); if h.is_empty(): return
+	h = h[0]; var q = floors[id][k]; var n = m; var one = null
+	while n.next_pass: n = n.next_pass; if n.get_meta("fl", "") == k: one = n
+	if one == null: one = m.duplicate(); one.next_pass = null; one.set_meta("fl", k); n.next_pass = one; grp.append([id, one])
+	var at = Vector4(h.x, h.y, h.z, h.a); one.set_shader_parameter("see", q[0].t); one.set_shader_parameter("rlo", q[0].lo); one.set_shader_parameter("rhi", q[0].hi); one.set_shader_parameter("rn", q[0].lo.size()); one.set_shader_parameter("at", at); one.set_shader_parameter("yb", Vector3(q[1], q[2], 1)); m.set_shader_parameter("at", at)
+	var a = 1e9; var b = -1e9
+	for e in floors[id].values(): a = minf(a, e[1]); b = maxf(b, e[2])
+	m.set_shader_parameter("yb", Vector3(a, b, 2))
 func _peek(d):
 	var im = Image.create_from_data(int(d.w), int(d.t), false, Image.FORMAT_RGBA8, M.buf(d.b)); im.convert(Image.FORMAT_RGB8)
 	im.generate_mipmaps(); var lo = PackedVector3Array(); var hi = PackedVector3Array()
 	for r in d.r: lo.append(M._v(r[0])); hi.append(M._v(r[1]))
-	peeps[d.h] = {"t": ImageTexture.create_from_image(im), "lo": lo, "hi": hi}; _peep(d.h)
+	var e = {"t": ImageTexture.create_from_image(im), "lo": lo, "hi": hi}
+	if d.get("y") != null: floors[d.h] = floors.get(d.h, {}); floors[d.h]["%.1f" % float(d.y[0])] = [e, float(d.y[0]), float(d.y[1])]
+	else: peeps[d.h] = e
+	_peep(d.h)
 func cmd(d):
 	M.wake = 30
 	if M.pose.seat != null and (d.has("at") or d.has("go")): M.pose.act({"up": 1})

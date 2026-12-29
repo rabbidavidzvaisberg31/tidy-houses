@@ -1,6 +1,7 @@
 """Made for the Glasgow house of 1904 (runs in kit2's namespace, after kit29): tall straight backs, tapering posts with flat square caps, little square cut-outs, white enamel with rose glass, beaten metal. All our own drawing."""
 OK0=(.20,.135,.095);WH0=(.96,.95,.92);PEW=(.74,.75,.78);RS0=(.86,.50,.60);PL0=(.40,.30,.46);GN0=(.52,.62,.50);IR0=(.06,.058,.06)
 FB0=['#8f86a3','#b87c90','#7f8f82','#cfc6b8','#4c4757','#a39a86'];WD0=['#ffffff','#e3bd8f','#5a4438','#2c2826'];EN0=['#f5f2ea','#cfd6cf','#c9bfd0','#4c4757','#2f3432'];ST0=['#efeadf','#c9c4bb','#8f8896','#5f6a66']
+from basin import bowl,cut,ring_
 def bx0(m,mat,w,h,d,x,y,z,C=(1,1,1),r=.004,**k):BW(m,mat,w,h,d,(x,y+h/2,z),C,r=r,uvrot=h>max(w,d) if mat=='oak' else False,**k)   # y is the under side
 def post0(m,mat,x,z,y0,y1,s,C,cap=1,t=.78):   # a square post, a little slimmer at the top, with a flat square cap
     h=y1-y0;P,F,U=box(s,h,s,r=.003,rs=1,seg=9,uvrot=mat=='oak');P=np.array(P);P[:,[0,2]]*=(1-(1-t)*(P[:,1]/h+.5))[:,None];m.add(mat,P+[x,(y0+y1)/2,z],F,U,C)
@@ -311,7 +312,7 @@ def gwbas():   # wash basin in a white stand, tile behind
     a=np.linspace(0,2*pi,45);j=np.arange(44)
     def rings(rs,mat,Cc,up=1):
         V=np.concatenate([np.stack([r*np.cos(a),0*a+h+y,.03+r*np.sin(a)],1) for r,y in rs]);F=np.concatenate([np.concatenate([np.c_[j+45*k,j+1+45*k,j+46+45*k],np.c_[j+45*k,j+46+45*k,j+45+45*k]]) for k in range(len(rs)-1)]);e=np.cross(V[F[:,1]]-V[F[:,0]],V[F[:,2]]-V[F[:,0]]);tgt=np.array([0,h+.5,.03])-V[F].mean(1);F=np.where(((e*tgt).sum(1)<0)[:,None],F[:,::-1],F);m.add(mat,V,F,V[:,[0,2]],Cc,flat(V,F))
-    rings([(R_+.03,.012),(R_,.012),(R_-.02,-.04),(.08,-.10),(.0005,-.105)],'ceramic',(.98,.98,.97));cy(m,'brass',.016,.004,(0,h-.104,.03),n=16)
+    cut(m,ring_(.172,.172,2.,40,0,.03)[:-1],h-.145,h-.02);rings([(R_+.03,.012),(R_,.012),(R_-.02,-.04),(.08,-.10),(.0005,-.105)],'ceramic',(.98,.98,.97));cy(m,'brass',.016,.004,(0,h-.104,.03),n=16)
     for x0,x1,z0,z1 in((-w/2-.02,-R_-.02,-d/2-.01,d/2+.02),(R_+.02,w/2+.02,-d/2-.01,d/2+.02),(-R_-.02,R_+.02,-d/2-.01,.03-R_-.02),(-R_-.02,R_+.02,.03+R_+.02,d/2+.02)):bx0(m,'gloss',x1-x0+.001,.026,max(z1-z0,.01),(x0+x1)/2,h-.026,(z0+z1)/2,(.93,.92,.90),r=.002)
     q=np.linspace(0,pi/2,9)
     for sx in(-1,1):
