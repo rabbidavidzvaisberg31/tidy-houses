@@ -4,7 +4,16 @@ var M; var on = false; var lk = false; var asked = ""; var tell = 0.0
 var cart = null; var cand = null; var look = 0.0   # a car, truck or motorcycle you stand beside
 func setup(m): M = m; return self
 func ready() -> bool: return M.hood != null and M.hood.up and M.vm == "walk"
+var want = false
+func begin():   # a walk that starts out on the front path instead of in a room; it waits for the street to be there
+	want = not ready()
+	if want: return
+	for h in M.hood.H:
+		if h.id != M.hood.own: continue
+		var o = M.hood._spot(h); var i = M.hood.OX.affine_inverse(); var p = i * o[0]; var c = i * o[1]; if o[0].y > 90.0: return
+		M.goal = null; M.gt = Vector3(p.x, p.y + 1.55, p.z); M.gy = atan2(p.x - c.x, p.z - c.z); M.yaw = M.gy; M.gp = 0.06; M.pitch = 0.06; M.gd = 0.02; M.dist = 0.02; M.tgt = M.gt; _turn(true); return
 func off():
+	want = false
 	if on: _turn(false)
 func _turn(v):
 	if not v and cand != null: cand = null; M.emit("carnear", {})

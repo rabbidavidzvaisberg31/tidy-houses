@@ -26,7 +26,7 @@ void fragment(){
 	if(rn_>0){ float z_=(wp.x-rw_.x)*rw_.w+(wp.z-rw_.y)*rw_.z; for(int i=0;i<rn_;i++) if(z_>ri_[i].x&&z_<ri_[i].y) discard; }
 	if(cuts!=0.0&&(dot(wp.xz-cut.xy,cut.zw)+(ns(wp.xz*0.8)-0.5)*1.2*step(0.0,-cuts))*cuts>0.0) discard;
 	if(hn>0&&hole(wp.xz)>0.5) discard;
-	int m=int(vc.r*255.0/16.0+0.5); if(wild&&m==0) m=1; vec2 g=wp.xz; vec2 dx=dFdx(g),dy=dFdy(g); vec3 n=normalize(wn); vec2 g_=n.y<0.6?vec2(dot(g,normalize(vec2(-n.z,n.x+0.0001))),wp.y):g; vec2 dx_=dFdx(g_),dy_=dFdy(g_);   // curb faces are seen from the side
+	int m=int(vc.r*255.0/16.0+0.5); if(wild&&m==0) m=1; if(cuts>0.5&&m>=2&&m<=4){ float b_=-dot(wp.xz-cut.xy,cut.zw)+(ns(wp.xz*0.9)-0.5)*1.4; if(b_<4.0) m=8; else if(b_<11.0) m=6; } /* the bed of a new road: earth, then gravel, then asphalt */ vec2 g=wp.xz; vec2 dx=dFdx(g),dy=dFdy(g); vec3 n=normalize(wn); vec2 g_=n.y<0.6?vec2(dot(g,normalize(vec2(-n.z,n.x+0.0001))),wp.y):g; vec2 dx_=dFdx(g_),dy_=dFdy(g_);   // curb faces are seen from the side
 	 vec3 v=normalize(CAMERA_POSITION_WORLD-wp); float ds=length(CAMERA_POSITION_WORLD-wp); float far=clamp(ds*0.02,0.0,1.0); float sp=0.0; vec3 a;
 	vec3 l=texture(lm,(g-gr.xy)/(gr.zw-gr.xy)).rgb; if(nd_.w>0.5){ vec2 e_=g-nl_.xy; e_=vec2(e_.x*nl_.z-e_.y*nl_.w,e_.x*nl_.w+e_.y*nl_.z); if(e_.x>nd_.x&&e_.x<nd_.y&&abs(e_.y)<nd_.z) l=max(l,op_); }   // a lot whose house is still on its way: no shadow of it yet
 	if(m<=1){ vec3 q=px(t_lawn,g,dx,dy,1.35); vec3 q2=px(t_lawn,vec2(g.y,-g.x)+1.1,vec2(dx.y,-dx.x),vec2(dy.y,-dy.x),3.1); q=mix(q,q2,0.30+0.35*far); float w=ns(g*0.13)*0.5+ns(g*0.45)*0.3+ns(g*1.7)*0.2; float st=m==1?0.5:smoothstep(-0.25,0.25,sin(g.x*3.1416/0.95)); a=q*mix(vec3(1.02,0.93,0.95),vec3(1.62,1.30,1.45),w)*(0.94+0.10*st); a=mix(a,vec3(dot(a,vec3(0.33))),0.10);

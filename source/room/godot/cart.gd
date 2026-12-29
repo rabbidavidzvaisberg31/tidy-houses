@@ -35,9 +35,9 @@ func free_at(p: Vector3, turn: float, from: float) -> bool:   # every corner on 
 	if R.is_empty(): _foot()
 	for q in R:
 		var w = p + Vector3(q.x, 0, q.y).rotated(Vector3.UP, turn); var g = from + sl * q.y; var f = S._floor(w, g)
-		if f > 90.0 or absf(f - g) > 0.32 + 0.12 * maxf(0.0, absf(q.y) - 1.2) or S._blocked(w, f): return false
+		if f > 90.0 or absf(f - g) > 0.32 + (0.12 if f > g else 0.3) * maxf(0.0, absf(q.y) - 1.2) or S._blocked(w, f): return false   # over the brow of a hill the ends hang free
 		f -= sl * q.y; lo = minf(lo, f); hi = maxf(hi, f)
-	return hi - lo < 0.55 + 0.1 * maxf(0.0, R[R.size() - 1].y - 1.2)
+	return hi - lo < 0.55 + 0.25 * maxf(0.0, R[R.size() - 1].y - 1.2)
 func may_stay() -> bool:   # where it was driven to is good enough, tight or not, unless it now stands inside something
 	var n = 0
 	for q in [Vector3(0, 0, 0), Vector3(0, 0, 0.8), Vector3(0, 0, -0.8), Vector3(0.4, 0, 0), Vector3(-0.4, 0, 0)]:
@@ -186,14 +186,19 @@ func drive(dt: float):
 		else: turn = clampf(e * 1.6, -1.0, 1.0); thr = clampf(l / 7.0, 0.22, 1.0) * clampf(1.25 - absf(e), 0.3, 1.0) if S.way.is_empty() else clampf(1.25 - absf(e), 0.25, 0.8)
 	else: thr = 0.0
 	var to = thr * (fast if thr > 0.0 else BACK); v = move_toward(v, to, dt * ((4.5 if fast < 13.0 else 6.0) if absf(to) > absf(v) else 9.0))
-	st = move_toward(st, turn * lerpf(0.62, 0.20, clampf(absf(v) / 9.5, 0.0, 1.0)), dt * 1.7); wh.rotation.z = -st * 3.2 if car.is_empty() else 0.0
+	st = move_toward(st, turn * lerpf(0.85, 0.20, sqrt(clampf((absf(v) - 1.8) / 7.7, 0.0, 1.0))), dt * 1.7); wh.rotation.z = -st * 3.2 if car.is_empty() else 0.0
 	if absf(v) > 0.01:
 		var B = S.tbox; var D = S.yd.boxes; S.tbox = _close(B, at, 0); S.yd.boxes = _close(D, at, 1)
 		M.wake = 30; var n = maxi(1, ceili(absf(v) * dt / (0.12 if car.is_empty() else 0.2))); var ok = true; var p0 = at
 		for i in n:
 			var a2 = a + v * tan(st) / base * dt / n; var mid = p0 + ahead() * ax; var p = mid + Vector3(sin(a2), 0, cos(a2)) * (v * dt / n - ax); p.y = y   # it turns about the back axle
 			if free_at(p, a2, y) or (not free_at(p0, a, y) and not S._blocked(p, S._floor(p, y))): a = wrapf(a2, -PI, PI); var f = S._floor(p, y); y = f if f < 90.0 else y; p0 = p
-			else: ok = false; break
+			else:   # brushing past something: it slips by with a little give to the side
+				ok = false; var sd = Vector3(cos(a2), 0, -sin(a2))
+				for e in [0.12, -0.12, 0.25, -0.25]:
+					if free_at(p + sd * e, a2, y): p += sd * e; ok = true; break
+				if not ok: break
+				a = wrapf(a2, -PI, PI); var f = S._floor(p, y); y = f if f < 90.0 else y; p0 = p
 		S.tbox = B; S.yd.boxes = D; at = Vector3(p0.x, at.y, p0.z)
 		if ok: stuck = 0.0
 		else: v = 0.0; stuck += dt
@@ -226,3 +231,63 @@ func step(dt: float):   # on foot: are you standing beside it?
 	var k0 = null if cand == null or not is_instance_valid(cand.n) else cand.n; var k1 = null if b == null else b.n; var lost = cand != null and b == null
 	cand = b
 	if k1 != k0 or lost: M.emit("carnear", {"id": b.id} if b != null else {})
+func leave(side = 0.0) -> Array:   # for the tests: can every parked car be driven straight out to the road? [id, x, z, meters driven, meters needed, what is in the way]
+	var o = []
+	for c in cars():
+		get_in(c); var p0 = nd.global_position; var r = _rd(p0); var y0 = y; var tp = tip; var f = 1.0 if ahead().dot(r - p0) > 0.0 else -1.0; var need = 0.0; var q = p0
+		while need < 60.0 and Vector2(_rd(q).x - q.x, _rd(q).z - q.z).length() > 2.6: need += 0.2; q += ahead() * f * 0.2
+		var n = 0.0; var p = p0; var why = ""; tk += 1.0; var B = S.tbox; var D = S.yd.boxes
+		while n < need:
+			var g = p0 + ahead() * f * (n + 0.2) + Vector3(cos(a), 0, -sin(a)) * side * clampf((n - 1.0) / 3.0, 0.0, 1.0); g.y = y
+			if not (free_at(g, a, y) or (not free_at(p, a, y) and not S._blocked(g, S._floor(g, y)))):
+				for w in R:
+					var k = g + Vector3(w.x, 0, w.y).rotated(Vector3.UP, a); var h = y - tan(tip) * w.y; var fl = S._floor(k, h)
+					if fl > 90.0 or absf(fl - h) > 0.32 + (0.12 if fl > h else 0.3) * maxf(0.0, absf(w.y) - 1.2): why = "floor %.2f at %.2f,%.2f (car %.2f)" % [fl, k.x, k.z, h]
+					elif S._blocked(k, fl):
+						why = "thing at %.2f,%.2f" % [k.x, k.z]; S.tbox = []; S.yd.boxes = []; if S._blocked(k, fl): why += " lot"; why = "%s %s" % [S.solb.get(S.cell(k), []).filter(func(q9): return Vector2(q9[1] - k.x, q9[2] - k.z).length() < 9.0).slice(0, 5), why]
+						S.tbox = B
+						if why.ends_with("lot"): pass
+						elif S._blocked(k, fl): why += " street thing"
+						else:
+							why += " yard:"
+							for u2 in S.yd.it: var i2 = S.yd.it[u2]; if Vector2(i2.n.global_position.x - k.x, i2.n.global_position.z - k.z).length() < 3.2 and not i2.n.global_position.distance_to(p0) < 0.1: why += " %s(%.1f,%.1f)" % [i2.id, i2.n.global_position.x, i2.n.global_position.z]
+						S.yd.boxes = D
+				if why == "": why = "slope"
+				break
+			p = g; n += 0.2; var e = S._floor(p, y); if e < 90.0: y = e
+			var H = maxf(1.0, base * 0.5); var m = p + ahead() * (ax + base * 0.5); var u = S._floor(m + ahead() * H, y - tan(tip) * H); var b = S._floor(m - ahead() * H, y + tan(tip) * H)
+			if u < 90.0 and b < 90.0: tip = atan2(b - u, 2.0 * H)
+		y = y0; tip = tp
+		if why != "" and side == 0.0: var w9 = way_out(); why = ("" if w9[0] else "NO WAY ") + "steered: %s after %d, nearest %.1f; " % w9 + why
+		o.append([c.id, snappedf(p0.x, 0.1), snappedf(p0.z, 0.1), snappedf(n, 0.1), snappedf(need, 0.1), why]); y = y0; tip = tp; get_out()
+	return o
+func _rd(p: Vector3) -> Vector3:   # the nearest spot in the middle of a road (not a trail) that is there
+	var b = p; var m = 1e9
+	for u in S.TOWN.units:
+		if not S.built.has(u.id): continue
+		for L in u.L:
+			for i in range(1, L.size()): var c = Geometry3D.get_closest_point_to_segment(Vector3(p.x, 0, p.z), Vector3(L[i - 1][0], 0, L[i - 1][2]), Vector3(L[i][0], 0, L[i][2])); var l = Vector2(c.x - p.x, c.z - p.z).length(); if l < m: m = l; b = c
+	return b
+func way_out(lim = 2500) -> Array:   # for the tests: steering like a player, forward and back, does the car now in hand reach the road? [reached, moves tried, nearest it got]
+	var p0 = nd.global_position; var o = _rd(p0); var G = func(p): var l = Vector2(o.x - p.x, o.z - p.z).length(); var q9 = _rd(p) if l < 12.0 else o; return Vector2(q9.x - p.x, q9.z - p.z).length()
+	var H = [[G.call(p0), p0, a, y, tip, 0.0]]; var seen = {}; var best = 1e9; var n = 0; var keep = tip
+	while H.size() and n < lim:
+		var bi = 0
+		for i in H.size(): if H[i][0] < H[bi][0]: bi = i
+		var c = H[bi]; H[bi] = H[H.size() - 1]; H.pop_back(); n += 1; var dg = G.call(c[1])
+		best = minf(best, dg)
+		if dg < 2.8: tip = keep; return [true, n, best]
+		for dr in [1.0, -1.0]:
+			for sr in [0.0, 0.75, -0.75, 0.35, -0.35]:
+				var p = c[1]; var t = c[2]; var h = c[3]; var good = true; tip = c[4]
+				for k in 3:
+					var t2 = t + dr * tan(sr) / base * 0.3; var f0 = Vector3(sin(t), 0, cos(t)); var q = p + f0 * ax + Vector3(sin(t2), 0, cos(t2)) * (dr * 0.3 - ax); q.y = h
+					if not (free_at(q, t2, h) or (n == 1 and not S._blocked(q, S._floor(q, h)))): good = false; break
+					var e = S._floor(q, h); h = e if e < 90.0 else h; p = q; t = t2
+					var W = maxf(1.0, base * 0.5); var F = Vector3(sin(t), 0, cos(t)); var m = p + F * (ax + base * 0.5); var u = S._floor(m + F * W, h - tan(tip) * W); var b = S._floor(m - F * W, h + tan(tip) * W)
+					if u < 90.0 and b < 90.0: tip = atan2(b - u, 2.0 * W)
+				if not good: continue
+				var key = Vector3i(roundi(p.x / 0.4), roundi(p.z / 0.4), roundi(wrapf(t, 0, TAU) / 0.15))
+				if seen.has(key): continue
+				seen[key] = 1; var g = c[5] + 0.9 * (1.0 if dr > 0.0 else 1.8) + absf(sr) * 0.3; H.append([g + G.call(p) * 1.3, p, t, h, tip, g])
+	tip = keep; return [false, n, best]

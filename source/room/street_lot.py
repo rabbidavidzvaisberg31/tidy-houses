@@ -18,7 +18,7 @@ LOTS=dict(
   body=[(-6.5,6.5,-4.3,4.3),(-7.12,-6.5,-1.05,1.05)],flat=[(-6.5,6.5,4.26,6.7),(6.46,7.95,-1.5,.1),(-6.2,.2,-7.2,-4.26)],step=[(.92,2.52,6.7,7.4,-.02,-.5),(6.75,7.85,.1,.8,-.02,-.5),(-1.6,0,-7.9,-7.2,-.5,-.02)],
   low=[(-6.5,.62,6.5,6.7,0,1.),(2.72,6.5,6.5,6.7,0,1.),(-6.5,-6.3,4.3,6.7,0,1.),(6.3,6.5,4.3,6.7,0,1.),(7.76,7.95,-1.5,.1,0,1.),(6.5,7.95,-1.5,-1.34,0,1.),(-6.65,-6.35,4.8,5.12,0,2.4),(0,.28,4.8,5.12,0,2.4),(3.33,3.57,6.4,6.7,0,2.4)],
   path=[(1.72,7.1),(1.72,5.4)],back=[(-.8,-8.7),(-.8,-7.0),(-3.1,-5.4)],wstep=[(.8,2.64,6.7,7.5),(6.6,8.0,.1,.9),(-1.7,.1,-8.0,-7.2)],edge=[(-6.5,6.5,-4.3,6.7),(6.5,7.95,-1.5,.1),(-6.2,.2,-7.2,-4.3),(-7.12,-6.5,-1.05,1.05)],
-  lamps=[(1.7,5.6,2.3,.6),(7.2,-.6,2.2,.5),(-1.8,-4.9,2.1,.6)],park=[('car_pickup',11.0,.6,'#7a2f28',pi*0,3.8)],
+  lamps=[(1.7,5.6,2.3,.6),(7.2,-.6,2.2,.5),(-1.8,-4.9,2.1,.6)],park=[('car_offroad',11.0,.6,'#7a2f28',pi*0,3.8)],
   road=[(6.6,8.57),(8.2,8.5),(9.9,7.4),(10.7,5.2),(11.2,0),(11.6,-5),(12.2,-8.2),(13.6,-10.1),(15.4,-10.3),(16.7,-8.8),(16.95,-6),(16.9,-1),(16.95,3),(17.9,5.9),(20.0,7.7),(22.5,8.1)],top=3.8,rise=(1.2,31.),level=[(18.6,32.9,-9.15,5.6),(17.8,27.6,5.4,10.1),(32.8,34.0,-4.4,-1.9)],apron=(19.4,27.2,5.75,9.95),
   bumps=[(32.9,7.2,4.4,1.9,3.0),(34.2,-10.2,2.6,1.6,2.2),(30.2,12.0,1.4,2.2,1.0)]),
  school=dict(n='Old schoolhouse',D=19.6,gy=.9,dx=10.2,px=0,front=(0,9.25),drive=(-1.4,1.45),ground='lawn',yard='school',lab=11.4,letter='mred',
@@ -200,8 +200,8 @@ LOTS=dict(
   flat=[(-2.5,2.5,7.8,17.7),(-25.98,25.98,-23.1,7.86),(14.0,30.0,-34.4,-30.1)],step=[(-2.1,2.1,17.65,19.4,-.02,-.90),(20.2,23.8,-36.1,-34.35,-.90,-.02)],
   low=[(-2.55,-2.08,16.1,19.5,-.90,1.),(2.08,2.55,16.1,19.5,-.90,1.),(14.0,20.1,-34.4,-34.0,0,1.),(23.9,30.0,-34.4,-34.0,0,1.),(14.0,14.4,-34.4,-31.0,0,1.),(29.6,30.0,-34.4,-31.0,0,1.),(19.7,20.2,-36.2,-34.4,-.90,1.),(23.8,24.3,-36.2,-34.4,-.90,1.),(-25.98,-12.0,-18.95,-18.65,0,3.),(-10.0,3.86,-18.95,-18.65,0,3.)]+[(x-.26,x+.26,z-.26,z+.26,0,3.) for x in(4.06,9.74) for z in(4.07,.27,-3.52,-7.32,-11.11,-14.91)],
   path=[(0,19.2),(0,16.6)],back=[(22,-36.4),(22,-34.),(22,-30.8)],wstep=[(-2.2,2.2,17.6,19.6),(20.1,23.9,-36.3,-34.3)],edge=[(-34.2,34.2,7.8,16.2),(-34.2,34.2,-18.9,8.0),(-26.3,-1.9,-27.4,-18.),(-2.1,4.1,-29.2,-18.),(3.8,34.2,-30.2,-18.),(-34.0,-26.0,-25.7,-18.),(-41.0,-34.1,7.6,14.4),(34.1,41.2,7.3,14.7),(34.1,41.7,-28.4,-20.6),(-2.55,2.55,16.1,17.8),(13.95,30.05,-34.45,-30.1)],
-  lamps=[(-2.62,16.9,2.8,.9),(2.62,16.9,2.8,.9),(22,-31.0,2.8,.8)],park=[('car_classic',-15.0,20.5,'#6b1f2a',pi*.5,.0)],court=(-20.5,20.5,17.8,26.8)),
- bavar=dict(n='Bavarian farmhouse',D=17.4,gy=.45,dx=10.0,px=0,front=(0,7.1),drive=(-4.6,-1.6),ground='lawn',yard='bavar',lab=9.8,letter='mgreen',
+  lamps=[(-2.62,16.9,2.8,.9),(2.62,16.9,2.8,.9),(22,-31.0,2.8,.8)],park=[('car_classic',-4.3,22.6,'#6b1f2a',.42,.0)],court=(-20.5,20.5,17.8,26.8)),
+ bavar=dict(n='Bavarian farmhouse',D=17.4,gy=.45,dx=10.0,px=0,front=(0,7.1),drive=(-4.6,1.6),ground='lawn',yard='bavar',lab=9.8,letter='mgreen',
   body=[(-6.3,6.3,-11.7,5.3)],flat=[(-1.7,1.7,5.1,6.3),(-9.2,-6.1,-4.6,.6),(-1.6,1.6,-13.0,-11.5)],step=[(-.95,.95,6.25,6.95,-.02,-.45),(-1.2,1.2,-13.65,-12.95,-.45,-.02),(-8.4,-7.0,.55,1.25,-.02,-.45)],low=[],
   path=[(0,7.1),(0,5.5)],back=[(0,-14.4),(0,-13.0),(0,-11.6)],wstep=[(-1.1,1.1,6.25,7.1),(-1.35,1.35,-13.8,-12.9),(-8.55,-6.85,.5,1.4)],edge=[(-6.3,6.3,-11.7,5.3),(-1.8,1.8,5.1,6.4),(-9.3,-6.1,-4.7,.7),(-1.7,1.7,-13.1,-11.6)],
   lamps=[(-1.12,5.4,1.8,.6),(1.12,5.4,1.8,.6),(-1.25,-11.8,1.9,.5),(-6.4,-.45,1.8,.5)],park=[('car_wagon',10.0,-1.2,'#3f5a46',pi*0,.0)]),
@@ -210,7 +210,7 @@ LOTS=dict(
   flat=[(-3.6,3.6,11.1,14.4),(-9.6,9.6,-15.4,-11.1),(31.1,35.4,5.0,16.0)],step=[(-2.4,2.4,14.35,16.1,-.02,-.90),(-2.0,2.0,-17.1,-15.35,-.90,-.02),(32.0,34.6,15.95,17.7,-.02,-.90)],
   low=[(-2.95,-2.45,14.4,16.2,-.90,1.),(2.45,2.95,14.4,16.2,-.90,1.),(-3.6,-2.5,14.0,14.4,0,1.),(2.5,3.6,14.0,14.4,0,1.),(-3.6,-3.2,11.1,14.4,0,1.),(3.2,3.6,11.1,14.4,0,1.),(-9.6,-2.05,-15.4,-15.0,0,1.),(2.05,9.6,-15.4,-15.0,0,1.),(-9.6,-9.2,-15.4,-11.1,0,1.),(9.2,9.6,-15.4,-11.1,0,1.),(-2.5,-2.0,-17.2,-15.4,-.90,1.),(2.0,2.5,-17.2,-15.4,-.90,1.),(35.0,35.4,5.0,16.0,0,1.),(31.1,35.4,5.0,5.4,0,1.),(34.65,35.4,15.6,16.0,0,1.),(31.1,31.9,15.6,16.0,0,1.)],
   path=[(0,16.),(0,12.6)],back=[(0,-17.6),(0,-15.),(0,-11.6)],wstep=[(-2.5,2.5,14.3,16.4),(-2.1,2.1,-17.3,-15.3),(31.9,34.7,15.9,17.9)],edge=[(-11.2,11.2,-11.2,11.2),(-31.2,31.2,-5.4,3.6),(-31.2,-22.9,3.5,22.2),(22.9,31.2,3.5,22.2),(-18.3,-11.1,5.9,13.2),(11.1,18.3,5.9,13.2),(-18.3,-11.1,-13.2,-5.9),(11.1,18.3,-13.2,-5.9),(-30.3,-23.7,22.1,28.6),(23.7,30.3,22.1,28.6),(-23.0,-18.2,3.5,8.2),(18.2,23.0,3.5,8.2),(-3.65,3.65,11.1,14.45),(-9.65,9.65,-15.45,-11.1),(31.1,35.45,4.95,16.05)],
-  lamps=[(-2.7,11.6,2.8,.9),(2.7,11.6,2.8,.9),(0,-12.0,2.8,.8)],park=[('car_classic',-14.0,15.5,'#3d4a63',pi*.5,.0)],court=(-20.5,20.5,14.6,31.)),
+  lamps=[(-2.7,11.6,2.8,.9),(2.7,11.6,2.8,.9),(0,-12.0,2.8,.8)],park=[('car_classic',-4.7,21.0,'#3d4a63',0,.0)],court=(-20.5,20.5,14.6,31.)),
  cresc=dict(n='London crescent',D=21.6,gy=.62,dx=14.6,px=0,front=(0,8.9),drive=(-1.6,1.5),ground='lawn',yard='cresc',lab=14.0,letter='mblack',
   body=[(-10.34,10.34,-6.14,6.3),(5.67,10.34,6.2,6.6),(-10.34,-5.67,6.2,6.6),(8.0,10.34,6.5,6.95),(-10.34,-8.0,6.5,6.95)],flat=[(-1.95,1.95,6.1,7.88),(6.14,7.54,6.4,7.64),(-7.54,-6.14,6.4,7.64),(-10.2,10.2,-8.32,-6.1)],
   step=[(-1.45,1.45,7.86,9.0,-.02,-.62),(6.22,7.46,7.62,8.76,-.02,-.62),(-7.46,-6.22,7.62,8.76,-.02,-.62),(-.85,.85,-9.44,-8.3,-.62,-.02),(8.4,9.64,-9.44,-8.3,-.62,-.02),(-9.64,-8.4,-9.44,-8.3,-.62,-.02)],
@@ -412,10 +412,10 @@ HILL=None
 if 'road' in Q:   # land that rises: a height for every half meter, the winding road and the level places cut into it (u: away from the street, v: along it)
     from scipy.interpolate import CubicSpline
     p=np.array(Q['road'],float);t=np.r_[0,np.cumsum(np.linalg.norm(np.diff(p,axis=0),axis=1))];RS=np.linspace(0,t[-1],160);RD=np.c_[CubicSpline(t,p[:,0])(RS),CubicSpline(t,p[:,1])(RS)];RS=np.r_[0,np.cumsum(np.linalg.norm(np.diff(RD,axis=0),axis=1))];q_=np.clip((RS-Q['rise'][0])/(Q['rise'][1]-Q['rise'][0]),0,1);RH=Q['top']*(.75*q_+.25*q_*q_*(3-2*q_))
-    st_=.25;HU=np.arange(IN-.33,BK+.42,st_);HV=np.arange(-HALF-.1,HALF+.12,st_);UU,VV=np.meshgrid(HU,HV);dd=np.hypot(UU[...,None]-RD[:,0],VV[...,None]-RD[:,1]);k_=dd.argmin(-1);dr=dd.min(-1);fix=np.full(UU.shape,np.nan);fix[dr<1.75]=RH[k_][dr<1.75]
+    st_=.25;HU=np.arange(IN-.33,BK+.42,st_);HV=np.arange(-HALF-.1,HALF+.12,st_);UU,VV=np.meshgrid(HU,HV);dd=np.hypot(UU[...,None]-RD[:,0],VV[...,None]-RD[:,1]);k_=dd.argmin(-1);dr=dd.min(-1);fix=np.full(UU.shape,np.nan);d1_=np.gradient(RD,RS,axis=0);d2_=np.gradient(d1_,RS,axis=0);RW=np.clip((abs(d1_[:,0]*d2_[:,1]-d1_[:,1]*d2_[:,0])-.11)/.10,0,1);RW=1.05*np.convolve(np.pad(np.maximum.reduce([np.roll(RW,q) for q in range(-8,9)]),8,mode='edge'),np.ones(17)/17,'valid');ON=dr<1.75+RW[k_];fix[ON]=RH[k_][ON]   # wider in the bends, so that a car can swing round
     lv=np.zeros(UU.shape,bool)
     for a,b,c,d_ in Q['level']:lv|=(UU>a)&(UU<b)&(VV>c)&(VV<d_)
-    fix[lv&~(dr<1.75)]=Q['top'];fix[(UU<IN+.35)|(UU>BK-.1)|(abs(VV)>HALF-.35)]=0
+    fix[lv&~ON]=Q['top'];fix[(UU<IN+.35)|(UU>BK-.1)|(abs(VV)>HALF-.35)]=0
     hh=np.where(np.isnan(fix),1.5,fix)
     for _ in range(6000):m=(np.roll(hh,1,0)+np.roll(hh,-1,0)+np.roll(hh,1,1)+np.roll(hh,-1,1))/4;hh=np.where(np.isnan(fix),m,fix)
     from scipy.ndimage import distance_transform_edt,gaussian_filter as gf_
@@ -436,7 +436,7 @@ dz,dw=Q['drive'];a=w2(Q['dx'],dz-.12);drives=[LineString([a,(SIDE*IN,SIDE*DRV)])
 if TP=='r':drives=[]
 elif 'bend' in Q:drives=[LineString([w2(*p) for p in Q['bend'][1:]]).buffer(dw,cap_style=2,join_style=1).union(LineString([w2(*Q['bend'][1]),(SIDE*IN,SIDE*DRV)]).buffer(dw,cap_style=2,join_style=1)).union(Point(w2(*Q['bend'][1])).buffer(dw))]   # a drive that curves round the house
 elif 'taper' in Q:e_=SIDE*(IN+Q['taper']);drives=[LineString([a,(e_,SIDE*DRV)]).buffer(dw,cap_style=2).union(Polygon([(e_,SIDE*DRV-dw),(e_,SIDE*DRV+dw),(SIDE*IN,SIDE*DRV+1.7),(SIDE*IN,SIDE*DRV-1.7)]))]
-if HILL:a,b,c,d_=Q['apron'];drives=[LineString([(SIDE*u,SIDE*v) for u,v in RD]).buffer(dw,cap_style=2),Polygon([(SIDE*u,SIDE*v) for u,v in((a,c),(b,c),(b,d_),(a,d_))])]
+if HILL:a,b,c,d_=Q['apron'];drives=[unary_union([LineString([(SIDE*u,SIDE*v) for u,v in RD]).buffer(dw,cap_style=2)]+[LineString([(SIDE*u,SIDE*v) for u,v in RD[i:i+2]]).buffer(dw+(RW[i]+RW[i+1])/2) for i in range(len(RD)-1) if RW[i]>.1]),Polygon([(SIDE*u,SIDE*v) for u,v in((a,c),(b,c),(b,d_),(a,d_))])]
 DOOR[LOT]=[float(f[0]),float(f[1])];c=loc((0,0,0));LAB[LOT]=[float(c[0]),Q['lab']+GY[LOT],float(c[2])]
 WK_STEP={LOT:Q['wstep']};g=unary_union([quad_(*r) for r in Q['edge']]+([quad_(-.001,.001,-.001,.001).centroid.buffer(Q['edger'],32)] if 'edger' in Q else []));EDGE={LOT:(g,g.buffer(.42,join_style=2).difference(unary_union([g.buffer(-.3)]+[quad_(*q[:4]) for q in Q['step'] if q[4]==q[5]])))}
 pv=unary_union([*pads,*drives]);edge=EDGE[LOT][1].difference(pv);edge=edge.intersection(box(-99,-HALF,99,HALF)) if TP=='r' else edge;NOG=unary_union([LAND,pv,edge]) if Q['ground']!='meadow' else unary_union([pv,edge,g])
@@ -642,7 +642,7 @@ def mountain():
     def soil(m,P,F):
         v=np.cross(P[F[:,1]]-P[F[:,0]],P[F[:,2]]-P[F[:,0]]);F=np.where((v[:,1]<0)[:,None],F[:,::-1],F);v*=np.where(v[:,1]<0,-1,1)[:,None];N=np.zeros_like(P);[np.add.at(N,F[:,j],v) for j in range(3)];N/=np.linalg.norm(N,axis=1,keepdims=True)+1e-9;SOIL.setdefault(m,[]).append((P,N,F))
     soil('alpine',P,F)
-    d=np.gradient(RD,axis=0);d/=np.linalg.norm(d,axis=1,keepdims=True);nr=np.c_[-d[:,1],d[:,0]];cs=np.array([-1.35,-1.1,0,1.1,1.35]);cy=np.array([-.10,.035,.07,.035,-.10]);k=np.arange(0,len(RD),2);P=np.array([[SIDE*(RD[i,0]+nr[i,0]*c),RH[i]+y,SIDE*(RD[i,1]+nr[i,1]*c)] for i in k for c,y in zip(cs,cy)]);F=[]
+    d=np.gradient(RD,axis=0);d/=np.linalg.norm(d,axis=1,keepdims=True);nr=np.c_[-d[:,1],d[:,0]];cs=np.array([-1.35,-1.1,0,1.1,1.35]);cy=np.array([-.10,.035,.07,.035,-.10]);k=np.arange(0,len(RD),2);P=np.array([[SIDE*(RD[i,0]+nr[i,0]*c),RH[i]+y,SIDE*(RD[i,1]+nr[i,1]*c)] for i in k for c,y in zip(cs*(1+.62*RW[i]),cy)]);F=[]
     for i in range(len(k)-1):
         for j in range(4):b=i*5+j;F+=[[b,b+1,b+6],[b,b+6,b+5]]
     soil('gravel',P,np.array(F));a,b,c,e=Q['apron'];top=Q['top'];o=[(a,c),(b,c),(b,e),(a,e)];m=[(a+.3,c+.3),(b-.3,c+.3),(b-.3,e-.3),(a+.3,e-.3)];P=np.array([[SIDE*u,top-.08,SIDE*v] for u,v in o]+[[SIDE*u,top+.045,SIDE*v] for u,v in m]);soil('gravel',P,np.array([[4,5,6],[4,6,7]]+[t for i in range(4) for t in([i,(i+1)%4,4+(i+1)%4],[i,4+(i+1)%4,4+i])]))
@@ -655,12 +655,14 @@ def mountain():
     # a low rail of logs where the road runs along the drop
     g_=[]
     for i in range(0,len(RD)):
-        if RS[i]<9 or RS[i]>40 or (g_ and RS[i]-g_[-1][3]<1.9):continue
-        q=RD[i]+nr[i]*(1.72 if True else 0)*(1 if (RD[i]+nr[i]*1.7-[0,0])[0]<RD[i,0] or RD[i,1]<-9.2 else -1)
-        if RD[i,1]<-9.2:c_=np.array([14.4,-8.0]);v_=RD[i]-c_;q=RD[i]+v_/np.linalg.norm(v_)*1.62
+        if RS[i]<9 or RS[i]>40 or (RW[i]>.25 and RD[i,1]>-6) or (g_ and RS[i]-g_[-1][3]<1.9):continue
+        q=RD[i]+nr[i]*(1.72+RW[i])*(1 if (RD[i]+nr[i]*1.7-[0,0])[0]<RD[i,0] or RD[i,1]<-9.2 else -1)
+        if RD[i,1]<-9.2:c_=np.array([14.4,-8.0]);v_=RD[i]-c_;q=RD[i]+v_/np.linalg.norm(v_)*(1.72+1.25*RW[i])
         elif abs(q[0]-RD[i,0])<.4:continue
-        else:q=RD[i]+np.array([-1.66 if RD[i,0]<14.4 else -1.66,0])
-        x,z=w(*q)
+        else:q=RD[i]+np.array([-1.66-RW[i],0])
+        x,z=w(*q);bend=RD[i,1]<-9.2
+        if g_ and bend!=was:g_.append((None,0,0,RS[i]-1.2));was=bend;continue   # the rail changes sides after the bend: it never crosses the road
+        was=bend
         if PTHL.distance(Point(x,z))<1.05:g_.append((None,0,0,RS[i]));continue
         y=float(RH[i]);g_.append((x,y,z,RS[i]))
     for a_,b_ in zip(g_[:-1],g_[1:]):
@@ -671,9 +673,9 @@ def mountain():
     # crags at the back and down the sides, boulders on the banks
     for u,v,r in((33.6,5.2,1.7),(34.0,8.2,2.1),(33.0,10.9,1.5),(31.6,8.2,1.1),(34.4,2.6,1.2),(34.3,-9.0,1.4),(33.4,-11.4,1.5),(34.6,-6.3,1.0),(30.6,12.1,1.0),(27.2,12.0,.9),(24.3,11.9,1.0),(21.0,11.9,.85),(17.6,10.6,.9),(14.2,10.2,.7),(31.2,-11.6,1.1),(27.9,-11.3,.9),(24.6,-11.8,1.1),(21.2,-11.5,.8),(18.6,-11.6,1.0),(9.6,-10.6,.9),(8.5,-6.6,.6),(14.2,-4.6,.75),(14.3,-6.9,.6),(14.0,2.4,.8),(14.1,5.6,.95),(13.7,7.9,.6),(8.6,4.6,.55)):
         x,z=w(u+rnd.uniform(-.2,.2),v+rnd.uniform(-.2,.2))
-        if pv.buffer(r*.55).contains(Point(x,z)):continue
+        if pv.buffer(r+.45).contains(Point(x,z)):continue   # no boulder where a car turns
         y=HY(x,z);rock(x,z,r,y-r*.22,.85 if r>1 else .7,'granr');a=rnd.uniform(0,6);q=(x+cos(a)*r,z+sin(a)*r)
-        if not pv.buffer(r*.4).contains(Point(*q)):rock(*q,r*.45,HY(*q)-.05,.7,'granr')
+        if not pv.buffer(r*.45+.45).contains(Point(*q)):rock(*q,r*.45,HY(*q)-.05,.7,'granr')
         TK.append((x,z,r))
     for u,v,h_ in((33.2,-11.7,8.6),(34.6,3.9,6.4),(34.8,.4,9.0),(33.7,12.1,8.0),(28.6,-12.5,8.0),(22.6,-11.9,7.2),(29.0,12.0,6.6),(9.2,-9.0,6.4),(14.6,8.6 if 0 else -2.2,4.6),(9.0,11.6,7.4),(13.2,11.6,6.4),(16.0,-12.3,6.8),(8.4,-12.0,5.2),(19.2,12.2,5.6),(34.4,-3.6 if 0 else 6.7,6.8)):
         x,z=w(u,v)
@@ -770,7 +772,7 @@ def capeyard():
         if LAND.contains(Point(p[0],p[1]).buffer(1.0)):tree(p[0],p[1],h_,'leafA',1.0)
 def farmyard():
     # a white fence of three boards, rows of vegetables behind, two shade trees, a gravel yard before the barn
-    cur[:]=['',np.eye(3),np.zeros(3)];x=SIDE*(IN+.62);y0=PTHL.intersection(LineString([(x,-HALF),(x,HALF)])).y;gaps=sorted([(y0-1.3,y0+1.3),(SIDE*DRV-1.8,SIDE*DRV+1.8)]);ends=[-HALF+1.0,*[v for q in gaps for v in q],HALF-1.0]
+    cur[:]=['',np.eye(3),np.zeros(3)];x=SIDE*(IN+.62);y0=PTHL.intersection(LineString([(x,-HALF),(x,HALF)])).y;gaps=sorted([(y0-1.3,y0+1.3),(SIDE*DRV-2.1,SIDE*DRV+2.1)]);ends=[-HALF+1.0,*[v for q in gaps for v in q],HALF-1.0]
     for a,b in zip(ends[::2],ends[1::2]):
         if b-a<.7:continue
         n=max(1,round((b-a)/2.4));l=(b-a)/n
@@ -916,7 +918,7 @@ def crescyard():
         SOL.append(['r',float(m[0]),float(m[1]),0,-(l/2 if al else t/2),(l/2 if al else t/2),-(t/2 if al else l/2),(t/2 if al else l/2)])
     for u,z in((0,8.9),(6.84,8.7),(-6.84,8.7)):
         path_([(u,z),(u,zf+.62)],1.3 if u else 1.9,mat='walk');e=.85 if u else 1.15;G_.append(tuple(sorted((k(u-e),k(u+e)))))
-    if DRV:G_.append((SIDE*DRV-1.8,SIDE*DRV+1.8))
+    if DRV:G_.append((SIDE*DRV-2.1,SIDE*DRV+2.1))
     G_.sort();ends=[-HALF+.5,*[v for q in G_ for v in q],HALF-.5]
     for a,b in zip(ends[::2],ends[1::2]):
         if b-a<.5:continue
@@ -939,7 +941,7 @@ def crescyard():
     for u in(-8.6,0,8.6):p=w2(u,zb+.4);tree(p[0],p[1],6.6 if u else 7.6,'leafA',.95)
 def neoclyard():
     # clipped hedges in straight lines on both sides of the walk, cones of box, a gravel garden behind with four beds round a basin
-    cur[:]=['',np.eye(3),np.zeros(3)];x=SIDE*(IN+.62);y0=PTHL.intersection(LineString([(x,-HALF),(x,HALF)])).y;gaps=sorted([(y0-1.3,y0+1.3),(SIDE*DRV-1.8,SIDE*DRV+1.8)]);ends=[-HALF+1.0,*[v for q in gaps for v in q],HALF-1.0]
+    cur[:]=['',np.eye(3),np.zeros(3)];x=SIDE*(IN+.62);y0=PTHL.intersection(LineString([(x,-HALF),(x,HALF)])).y;gaps=sorted([(y0-1.3,y0+1.3),(SIDE*DRV-2.1,SIDE*DRV+2.1)]);ends=[-HALF+1.0,*[v for q in gaps for v in q],HALF-1.0]
     def hedge(a,b,c,d,h=.62,t=.42):   # clipped square, dark inside
         l=float(np.hypot(c-a,d-b));al=abs(c-a)>abs(d-b);ux,uz=(c-a)/l,(d-b)/l;m=((a+c)/2,(b+d)/2);B('#26401d',l if al else t-.10,h-.07,t-.10 if al else l,(m[0],(h-.07)/2,m[1]));n=max(1,round(l/.40))
         for i in range(n):e=l*(i+.5)/n;leaves('leafB',(a+ux*e,h*.52,b+uz*e),(.25,h*.5,t*.54) if al else (t*.54,h*.5,.25),30,.105,h='')
@@ -968,7 +970,7 @@ def neoclyard():
     for a,z in place(3,2.0,31.5,34.2,test=tst(lambda x,z:True)):tree(a,z,8.0,'leafA',1.15)
 def picketfence():
     # a white picket fence with an urn on every gate post, big shade trees, box-edged beds, a gravel court behind
-    cur[:]=['',np.eye(3),np.zeros(3)];x=SIDE*(IN+.62);y0=PTHL.intersection(LineString([(x,-HALF),(x,HALF)])).y;gaps=sorted([(y0-1.3,y0+1.3),(SIDE*DRV-1.8,SIDE*DRV+1.8)]);ends=[-HALF+1.0,*[v for q in gaps for v in q],HALF-1.0];P=[];N=[];F=[]
+    cur[:]=['',np.eye(3),np.zeros(3)];x=SIDE*(IN+.62);y0=PTHL.intersection(LineString([(x,-HALF),(x,HALF)])).y;gaps=sorted([(y0-1.3,y0+1.3),(SIDE*DRV-2.1,SIDE*DRV+2.1)]);ends=[-HALF+1.0,*[v for q in gaps for v in q],HALF-1.0];P=[];N=[];F=[]
     def picket(z,h):   # a pointed board: front, back, the two edges, the two slopes
         a=.038;t=.011;q=np.array([(-a,.05),(a,.05),(a,h-.05),(0,h),(-a,h-.05)])
         for s in(-1,1):k=len(P);P.extend([[x+s*t,v,z+u] for u,v in q]);N.extend([[s,0,0]]*5);f=[[k,k+1,k+2],[k,k+2,k+3],[k,k+3,k+4]];F.extend(f if s<0 else [g_[::-1] for g_ in f])
@@ -1073,7 +1075,7 @@ def pomoyard():
     for a,z in place(2,2.0,28.0,33.5,test=tst(lambda x,z:True)):tree(a,z,7.0,'leafA',1.05)
     for a,z in place(1,2.0,9.2,12.5,test=tst(lambda x,z:SIDE*(z-Z0_)<-7)):tree(a,z,5.6,'leafP',.9)
 def ironfence():   # iron bars with spear points and a row of rings along the street
-    cur[:]=['',np.eye(3),np.zeros(3)];x=SIDE*(IN+.62);y0=PTHL.intersection(LineString([(x,-HALF),(x,HALF)])).y;gaps=sorted([(y0-1.05,y0+1.05),(SIDE*DRV-1.8,SIDE*DRV+1.8)]);ends=[-HALF+1.0,*[v for q in gaps for v in q],HALF-1.0];P=[];N=[];F=[]
+    cur[:]=['',np.eye(3),np.zeros(3)];x=SIDE*(IN+.62);y0=PTHL.intersection(LineString([(x,-HALF),(x,HALF)])).y;gaps=sorted([(y0-1.05,y0+1.05),(SIDE*DRV-2.1,SIDE*DRV+2.1)]);ends=[-HALF+1.0,*[v for q in gaps for v in q],HALF-1.0];P=[];N=[];F=[]
     def spear(z,h,r=.0085):
         k=len(P);c=[(-r,-r),(r,-r),(r,r),(-r,r)]
         for y,q in((.05,1),(h-.10,1),(h-.095,2.3),(h,.05)):
@@ -1144,7 +1146,7 @@ def brownyard():
     for lx,lz,h_,k_ in((-5.6,4.9,8.6,1.25),(-5.9,-8.6,9.6,1.4),(8.3,9.2,8.2,1.15),(7.6,.6,6.0,.9),(-3.4,-15.6 if 0 else -12.2,5.0,.8)):g_=w2(lx,lz);tree(g_[0],g_[1],h_,('leafA','leafA','leafA','leafP','leafP')[int(lz*10)%5],k_)
 def lightyard():
     # a windy point: white posts and rope along the street, granite ledges and dune grass, beach roses, a small boat shed, a fog bell in its frame, a signal mast with plain pennants, a boardwalk to two chairs at the back
-    cur[:]=['',np.eye(3),np.zeros(3)];x=SIDE*(IN+.62);y0=PTHL.intersection(LineString([(x,-HALF),(x,HALF)])).y;gaps=sorted([(y0-1.2,y0+1.2),(SIDE*DRV-1.8,SIDE*DRV+1.8)]);ends=[-HALF+1.0,*[v for q in gaps for v in q],HALF-1.0];RO_='#b59a68'
+    cur[:]=['',np.eye(3),np.zeros(3)];x=SIDE*(IN+.62);y0=PTHL.intersection(LineString([(x,-HALF),(x,HALF)])).y;gaps=sorted([(y0-1.2,y0+1.2),(SIDE*DRV-2.1,SIDE*DRV+2.1)]);ends=[-HALF+1.0,*[v for q in gaps for v in q],HALF-1.0];RO_='#b59a68'
     def rope(p,q,s=.11,r=.019):cyl(RO_,[(p[0]+(q[0]-p[0])*t,p[1]+(q[1]-p[1])*t-4*s*t*(1-t),p[2]+(q[2]-p[2])*t,r) for t in np.linspace(0,1,8)],6,local=False,h='')
     for a,b in zip(ends[::2],ends[1::2]):
         if b-a<.7:continue
@@ -1422,7 +1424,7 @@ def coffeeyard():
     for a,b in zip(PX,PX[1:]):
         for y_ in(2.98-.24-.46,2.98+2.7-.16-.46):p=loc(((a+b)/2,y_,4.83));leaves('leafB',p,(.19,.13,.17),16,.11,h='');leaves(('flowR','flowY','flowP')[int(abs(a)*3)%3],(p[0],p[1]+.05,p[2]),(.19,.12,.17),14,.065,h='')
     cur[:]=['',np.eye(3),np.zeros(3)]
-    for lx,lz,h_,l,k_ in((-10.2,-13.2,5.4,'leafA',1.1),(9.2,2.2,4.6,'leafA',.95)):g_=w2(lx,lz);tree(g_[0],g_[1],h_,l,k_)
+    for lx,lz,h_,l,k_ in((-10.2,-13.2,5.4,'leafA',1.1),(12.6,2.6,4.6,'leafA',.95)):g_=w2(lx,lz);tree(g_[0],g_[1],h_,l,k_)
 def bauhyard():
     # a plain lawn with square slabs set apart in it, white birches in a row, low blocks of clipped hedge, a white post-and-tube fence
     at(LOT);cur[:]=['',np.eye(3),np.zeros(3)];x=SIDE*(IN+.62);y0=PTHL.intersection(LineString([(x,-HALF),(x,HALF)])).y;gaps=sorted([(y0-1.15,y0+1.15),(SIDE*DRV-1.9,SIDE*DRV+1.9)]);ends=[-HALF+.9,*[v for g_ in gaps for v in g_],HALF-.9]
@@ -1515,7 +1517,7 @@ def alpyard():
             z=a+L_*i/n;e=a+L_*(i+1)/n
             for k in range(3):cyl('barkd' if 0 else 'cedarc',[(x,.20+.27*k,z-.08,.040),(x,.36+.27*k,e+.08,.034)],7,local=False,h='')
     # the trough and its spout
-    p=w2(6.6,8.2);q=w2(8.7,8.6);d=np.array([q[0]-p[0],q[1]-p[1]]);l=np.hypot(*d);d/=l;c=((p[0]+q[0])/2,(p[1]+q[1])/2);ry=np.arctan2(-d[1],d[0])
+    p=w2(4.7,8.2);q=w2(6.8,8.6);d=np.array([q[0]-p[0],q[1]-p[1]]);l=np.hypot(*d);d/=l;c=((p[0]+q[0])/2,(p[1]+q[1])/2);ry=np.arctan2(-d[1],d[0])
     B('bark',l,.10,.62,(c[0],.30,c[1]),ry=ry)
     for s_ in(-1,1):o=(c[0]-d[1]*.27*s_,c[1]+d[0]*.27*s_);B('bark',l,.36,.09,(o[0],.50,o[1]),ry=ry);o=(c[0]+d[0]*(l/2-.05)*s_,c[1]+d[1]*(l/2-.05)*s_);B('bark',.10,.36,.56,(o[0],.50,o[1]),ry=ry);o=(c[0]+d[0]*l*.3*s_,c[1]+d[1]*l*.3*s_);B('stonec',.26,.27,.58,(o[0],.12,o[1]),ry=ry)
     B('pondw' if 'pondw' in globals() else 'blue' if 0 else 'glassw' if 0 else 'white',.01,.01,.01,(c[0],.3,c[1]));g_=(c[0]+d[0]*(l/2+.16),c[1]+d[1]*(l/2+.16));cyl('bark',[(g_[0],-.05,g_[1],.11),(g_[0],1.25,g_[1],.095)],10,local=False,h='');cyl('cedarc',[(g_[0],.92,g_[1],.035),(g_[0]-d[0]*.42,.88,g_[1]-d[1]*.42,.030)],8,local=False,h='');SOL.append(['c',float(c[0]),float(c[1]),.75]);SOL.append(['c',float(g_[0]),float(g_[1]),.2])
@@ -2155,7 +2157,7 @@ def homeyard():
 def rowyard():
     # a house in a row: a low iron rail and box hedge in front, behind it a long garden between board fences, a tree at the end
     cur[:]=['',np.eye(3),np.zeros(3)];y0=PTHL.coords[-1][1];xf=SIDE*(IN+.28);fz=Q['D']-max(e_[3] for e_ in Q['edge'] if e_[1]-e_[0]>(_x1-_x0)*.5) if Q['edge'] else IN+2   # where the front wall stands
-    gp=[(y0-.75,y0+.75)]   # where the rail opens
+    gp=[(y0-.75,y0+.75)]+([(SIDE*DRV-Q['drive'][1]-.5,SIDE*DRV+Q['drive'][1]+.5)] if TP!='r' else [])   # where the rail opens: for the walk, and for the car
     if LOT=='montr':   # four front doors: a walk to the two lower ones, and a way to the other stair
         at(LOT);cur[:]=['',np.eye(3),np.zeros(3)];zf=Q['D']-IN;k=lambda x:float(w2(x,zf)[1])
         for x_ in(-2.3,-4.58):path_([(x_,8.8),(x_,zf-.02)],1.1,mat='walk')
@@ -2431,4 +2433,4 @@ for t in np.linspace(.30,.88,3) if PTHL.length>5 else (.35,.85):   # small lamps
     y=HY(p.x+0,p.y+SIDE*1.02);cyl('black',[(p.x,y-.1,p.y+SIDE*1.02,.025),(p.x,y+.42,p.y+SIDE*1.02,.025)],6,local=False,h='');B('lampg',.10,.09,.10,(p.x,y+.46,p.y+SIDE*1.02));B('black',.17,.03,.17,(p.x,y+.52,p.y+SIDE*1.02))
 WK={LOT:{k:Q[k] for k in('body','flat','step','low','path')}};BACKS={LOT:Q['back']};FLR=[];ways()
 if TP=='r':Q['park']=[(c[0],(-OFF) if _x1-_x0>5.2 else 0,Q['D']-2.72,c[3],pi/2,.03) for c in Q['park'][:1]]   # at the curb in front of the house
-PARKED=[(c[0],LOT,c[1],c[2],c[3],c[5],c[4] if TP=='r' else 0) for c in Q['park']]
+PARKED=[(c[0],LOT,c[1],c[2],c[3],c[5],c[4]) for c in Q['park']]

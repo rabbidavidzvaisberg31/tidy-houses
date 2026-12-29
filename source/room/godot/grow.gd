@@ -1,7 +1,7 @@
 extends Node3D
 const Roll = preload("res://roll.gd")
 ## A house is put down: if its lot lies beyond the end of the road, the road is built on to it first (behind a road roller, over hills and bridges), then the house goes up, frame first; a home on wheels is driven or towed in, and the crew builds what belongs around it. A tap ends it.
-var S; var M; var on = false; var t = 0.0; var end = 0.0; var road = 0.0; var id = ""; var hs = null; var house = []; var land = []; var panes = []; var mats = []; var crew = []; var dust; var puffs = []; var y0 = 0.0; var top = 8.0; var down = Vector2(); var kn = 0.0; var part = ""; var pit; var nth = -1
+var S; var M; var on = false; var t = 0.0; var end = 0.0; var road = 0.0; var laid = 0.0; var id = ""; var hs = null; var house = []; var land = []; var panes = []; var mats = []; var crew = []; var dust; var puffs = []; var y0 = 0.0; var top = 8.0; var down = Vector2(); var kn = 0.0; var part = ""; var pit; var nth = -1
 const OPEN = Vector3(0.839, 0.992, 0.12)
 var T; var sd = 1.0; var P = PackedVector3Array(); var D = PackedFloat32Array(); var U = []; var boat = false; var base = 0.0; var roll = null; var late = 0.0; var men = []; var spots = []; var dug = false; var bare = []; var open_ = false
 func start(s, d):   # d: {id: lot, road: [pieces of road in the order they are built]}
@@ -9,7 +9,7 @@ func start(s, d):   # d: {id: lot, road: [pieces of road in the order they are b
 	for h in S.H: if h.id == S.packs_at.get(id, ""): hs = h
 	if hs == null or not S.lotn.has(id): return
 	on = true; t = 0.0; T = S.at_of(id); sd = 1.0 if boat else S.LT[id].s; base = hs.g; _path(new)
-	if P.size() > 1: road = clampf(D[-1] / 15.0, 3.8, 10.0)
+	if P.size() > 1: laid = clampf(D[-1] / 14.0, 5.0, 15.0); road = laid + 1.8   # built all the way, then a moment to look at it, and only then the house
 	var k0 = "" if boat else Roll.kind(hs.id); late = Roll.TIME + 0.6 if k0 != "" else 0.0
 	end = road + late + (0.0 if boat else 9.4); y0 = maxf(base, hs.y - 0.6); top = y0 + float(hs.lot.bb[4]) + 0.6
 	if not boat:
@@ -46,23 +46,37 @@ func _path(new):   # the middle line of all new pieces, one after the other, eac
 		var e = null; for q in S.TOWN.edges: if (q[0] == u and got.has(q[1])) or (q[1] == u and got.has(q[0])): e = q; break
 		got[u] = true; var L = by[u].L; var l = []
 		var at = Vector3(e[2], 0, e[3]) if e != null else Vector3(L[0][0][0], 0, L[0][0][2])
-		if by[u].k == "node":   # straight over the crossing, as far as its longest arm
-			var c = M._v(L[0][0]); var a = at; a.y = S.ht(at.x, at.z); var v = (c - a); v.y = 0; l = [a, c, c + v.normalized() * 15.0]
+		var rv = []
+		if by[u].k == "node":   # to the middle of the crossing and out on the side where it goes on; it is laid straight across meanwhile, as far as its longest arm
+			var c = M._v(L[0][0]); var a = at; a.y = S.ht(at.x, at.z); var v = c - a; v.y = 0; var o = c + v.normalized() * 14.0; var nx = new.find(u) + 1; var turn = false
+			if nx < new.size():
+				for q in S.TOWN.edges:
+					if (q[0] == u and q[1] == new[nx]) or (q[1] == u and q[0] == new[nx]): o = Vector3(q[2], c.y, q[3]); turn = true
+			l = [a, c, o]
+			rv = [a, c + v.normalized() * 15.0]; if turn: o.y = S.ht(o.x, o.z)
 		else:
 			l = L[0].map(func(p): return M._v(p)); if Vector2(l[-1].x - at.x, l[-1].z - at.z).length() < Vector2(l[0].x - at.x, l[0].z - at.z).length(): l.reverse()
 		var i0 = D[-1] if D.size() else 0.0; var pr = null; var n0 = P.size()
 		for p in l:
 			var x = i0 if pr == null else D[-1] + Vector2(p.x - pr.x, p.z - pr.z).length(); P.append(p); D.append(x); pr = p
-		var q = {"id": u, "a": i0, "b": D[-1], "n0": n0, "n1": P.size(), "s": [], "m": []}
+		var q = {"id": u, "a": i0, "b": D[-1], "n0": n0, "n1": P.size(), "s": [], "m": [], "rv": rv, "up": []}
 		for n in S.tn:
+			if n[1] == "s" + u and n[0].has_meta("g"): q.up.append(n[0]); n[0].visible = false; continue   # lamps, signs and rails come once the stretch is done
 			if n[1] == "s" + u or n[1] == "m" + u:
 				var m = n[0].material_override.duplicate(); q[n[1][0]].append([n[0], n[0].material_override]); n[0].material_override = m; m.set_shader_parameter("cuts", 1.0 if n[1][0] == "s" else -1.0); n[0].visible = true
 		U.append(q); S.flora.wait[u] = true
 	if U.size(): S.flora.who()
 func _front(x) -> Array:   # where the road ends after x meters, and which way it goes
 	for i in range(1, P.size()):
-		if D[i] >= x or i == P.size() - 1: var k = clampf((x - D[i - 1]) / maxf(D[i] - D[i - 1], 0.01), 0.0, 1.0); var v = P[i] - P[i - 1]; if v.length() < 0.05: continue; return [P[i - 1].lerp(P[i], k), v.normalized()]
+		if D[i] < x and i < P.size() - 1: continue
+		var j = i
+		while j > 1 and P[j].distance_to(P[j - 1]) < 0.05: j -= 1
+		var v = P[j] - P[j - 1]
+		if v.length() < 0.05: continue
+		return [P[j - 1].lerp(P[j], clampf((x - D[j - 1]) / maxf(D[j] - D[j - 1], 0.01), 0.0, 1.0)), v.normalized()]
 	return [P[0], Vector3.FORWARD]
+const BED = 11.0
+func _far(u: float) -> float: return (D[-1] + BED + 1.0) * lerpf(u, u * u * (3.0 - 2.0 * u), 0.7)
 func _at(x, y, z) -> Vector3: var p = S._wd(hs, Vector3(x, 0, z)); return Vector3(p.x, y, p.z)   # from the house's own frame
 func _lp(x, z) -> Vector3: var p = T * Vector3(sd * x, 0, z); p.y = S.hill(p) + 0.03; return p   # from the lot's: x away from the road
 func _team():   # the crew: wisps of cloud like everyone here, in hard hats, at work round what is being built
@@ -107,22 +121,28 @@ func _mach(n, p, v, vis):   # a machine on the road, tilted with it
 	n.visible = vis; if not vis: return
 	n.position = p; n.rotation = Vector3(-asin(clampf(v.y, -1.0, 1.0)), atan2(v.x, v.z), 0)
 func _show(dt):
-	var u = clampf(t / maxf(road, 0.001), 0.0, 1.0) if road > 0.0 else 1.0; var x = (D[-1] + 1.0) * u * u * (3.0 - 2.0 * u) if D.size() else 0.0; var g0 = null
+	var u = clampf(t / maxf(laid, 0.001), 0.0, 1.0) if road > 0.0 else 1.0; var x = _far(u) if D.size() else 0.0; var g0 = null
 	if road > 0.0:
 		g0 = _front(x)
 		for q in U:
-			var c = x > q.a and x <= q.b
-			for n in q.s: n[0].visible = x > q.a; if c: n[0].material_override.set_shader_parameter("cut", Vector4(g0[0].x, g0[0].z, g0[1].x, g0[1].z)); n[0].material_override.set_shader_parameter("cuts", 1.0 if c else 0.0)
-			for n in q.m: n[0].visible = x <= q.b; if c: n[0].material_override.set_shader_parameter("cut", Vector4(g0[0].x, g0[0].z, g0[1].x, g0[1].z)); n[0].material_override.set_shader_parameter("cuts", -1.0 if c else 0.0)
+			var c = x > q.a and x <= q.b + BED; var g = g0   # the asphalt comes some way behind the gravel
+			if x > q.b: g = _front(q.b); g = [g[0] + g[1] * (x - q.b), g[1]]
+			if q.rv.size(): var v = (q.rv[1] - q.rv[0]).normalized(); g = [q.rv[0] + v * ((x - q.a) / maxf(q.b - q.a, 0.01) * q.rv[0].distance_to(q.rv[1]) if x <= q.b else q.rv[0].distance_to(q.rv[1]) + x - q.b), v]
+			for n in q.s:
+				n[0].visible = x > q.a; n[0].material_override.set_shader_parameter("cut", Vector4(g[0].x, g[0].z, g[1].x, g[1].z)); n[0].material_override.set_shader_parameter("cuts", 1.0 if c else 0.0)
+			for n in q.m:
+				n[0].visible = x <= q.b; n[0].material_override.set_shader_parameter("cut", Vector4(g[0].x, g[0].z, g[1].x, g[1].z)); n[0].material_override.set_shader_parameter("cuts", -1.0 if x > q.a else 0.0)
+			for n in q.up: n.visible = x > q.b
 			if x > q.b and S.flora.wait.has(q.id): S.flora.wait.erase(q.id); S.flora.who()
 	var b = clampf(t - road - late, -1.0, 99.0)
 	if roll: roll.show(maxf(t - road, 0.0))
 	if roll and b > -0.4 and not dug: dug = true; for i in 40: _puff(_lp(randf_range(8.0, 24.0), randf_range(-9.0, 9.0)), 1, 1.0, 1.6)
-	for n in land: n.visible = (road == 0.0 or u > 0.98) and (roll == null or b > -0.4); n.material_override.set_shader_parameter("er", (1.0 - smoothstep(6.2, 8.2, b)) * (1.0 if roll == null else 0.8)); n.material_override.set_shader_parameter("up", smoothstep(6.4, 8.4, b) * (1.0 + 0.12 * sin(clampf((b - 7.6) / 1.2, 0.0, 1.0) * PI)))
+	for n in land: n.visible = t >= road and (roll == null or b > -0.4); n.material_override.set_shader_parameter("er", (1.0 - smoothstep(6.2, 8.2, b)) * (1.0 if roll == null else 0.8)); n.material_override.set_shader_parameter("up", smoothstep(6.4, 8.4, b) * (1.0 + 0.12 * sin(clampf((b - 7.6) / 1.2, 0.0, 1.0) * PI)))
 	if pit: pit.visible = b > (0.0 if roll == null else -0.4) and b < 4.2
-	if roll: for n in S.tn: if n[1] == "lot" + id: n[0].visible = b <= -0.4   # the empty lot, until work begins
+	var bare0 = b <= -0.4 if roll else t < road
+	if not boat and (roll or road > 0.0): for n in S.tn: if n[1] == "lot" + id: n[0].visible = bare0   # the empty lot, until work begins
 	if roll: for n in bare: n.visible = b > -0.4
-	if roll and open_ != (b <= -0.4): _open(b <= -0.4)
+	if not boat and (roll or road > 0.0) and open_ != bare0: _open(bare0)
 	if S.things.size() + S.yd.it.size() != nth: nth = S.things.size() + S.yd.it.size(); _yard(false)
 	var f = lerpf(y0 - 0.1, top, smoothstep(0.5, 3.2, b)); var k = lerpf(y0 - 0.1, top + 0.1, smoothstep(2.9, 6.4, b))
 	for n in house: n.visible = b > 0.5; n.material_override.set_shader_parameter("cf", f); n.material_override.set_shader_parameter("cy", k)
@@ -131,18 +151,19 @@ func _show(dt):
 	for c in crew:
 		var n = c[0]
 		match c[1]:
-			0: var w = _front(maxf(x - 4.6, 0.0)); _mach(n, w[0] + w[1].cross(Vector3.UP).normalized() * 1.7 + Vector3(0, 0.03, 0), w[1], u < 1.0)
-			1: var w = _front(maxf(x - 9.5, 0.0)); _mach(n, w[0] - w[1].cross(Vector3.UP).normalized() * 1.9 + Vector3(0, 0.03, 0), w[1], u < 1.0)
+			0: var w = _front(maxf(x - BED - 1.0, 0.0)); _mach(n, w[0] + w[1].cross(Vector3.UP).normalized() * 1.7 + Vector3(0, 0.03, 0), w[1], u < 1.0)
+			1: var w = _front(maxf(x - 3.5, 0.0)); _mach(n, w[0] - w[1].cross(Vector3.UP).normalized() * 1.9 + Vector3(0, 0.03, 0), w[1], u < 1.0)
 			2: var g = smoothstep(7.4, 9.0, b); n.visible = b > (0.0 if roll == null or roll.car == null else 5.8) and g < 1.0; n.position = _lp(lerpf(8.0, 3.0, g), lerpf(8.0 + sin(b * 1.1) * 0.8, 24.0, g)); n.rotation.y = a0 + lerpf(-sd * 1.2 + sin(b * 1.6) * 0.5, 0.0, smoothstep(0.0, 0.3, g))
 			9: n.visible = b > 0.0 and b < 7.6
 			3: var g = smoothstep(0.0, 0.8, b) * (1.0 - smoothstep(7.2, 8.4, b)); n.visible = g > 0.01; n.scale = Vector3(1, maxf(0.02, g), 1); n.position = _lp(26.5, -9.5); n.rotation.y = a0 + (PI * 0.5 if sd < 0 else -PI * 0.5) + sin(b * 0.85) * 0.55
 	if dt > 0.0:
-		var p2 = "road" if u < 1.0 else "roll" if roll and b < 0.0 else "crew" if roll and b < 6.4 else "frame" if b < 3.2 else "walls" if b < 6.4 else "garden"
+		var p2 = "road" if t < road else "roll" if roll and b < 0.0 else "crew" if roll and b < 6.4 else "frame" if b < 3.2 else "walls" if b < 6.4 else "garden"
 		if p2 != part: part = p2; M.emit("built", {"p": p2, "h": hs.id})
 		kn -= dt
 		if kn < 0.0:
 			kn = {"road": 0.10, "frame": 0.16, "walls": 0.12, "garden": 0.22, "roll": 0.12, "crew": 0.16}[part]
-			if part == "road": _puff(g0[0] + g0[1].cross(Vector3.UP) * randf_range(-6, 6) + Vector3(0, 0.1, 0), 1, 1.0, 1.5)
+			if part == "road" and u >= 1.0: pass
+			elif part == "road": _puff(g0[0] + g0[1].cross(Vector3.UP) * randf_range(-6, 6) + Vector3(0, 0.1, 0), 1, 1.0, 1.5)
 			elif part == "roll":
 				if t - road < late - 1.6: _puff(roll.at + Vector3(0, 0.1 - hs.y + base, 0), 1, 1.6, 0.9)
 			elif not boat:
@@ -158,7 +179,7 @@ func _process(dt):
 	_show(dt)
 	if S.touches.is_empty():
 		var e = 1.0 - exp(-dt * 1.6)
-		if t < road: var x = t / road; var g = _front((D[-1] + 1.0) * x * x * (3.0 - 2.0 * x)); S.gt = S.gt.lerp(g[0] + Vector3(0, 2, 0) - g[1] * 6.0, 1.0 - exp(-dt * 3.0)); S.gd = 58.0; S.gy = lerp_angle(S.gy, atan2(-g[1].x, -g[1].z) + 0.45, 1.0 - exp(-dt * 0.9))
+		if t < road: var g = _front(maxf(_far(clampf(t / laid, 0.0, 1.0)) - 4.0, 0.0)); S.gt = S.gt.lerp(g[0] + Vector3(0, 2, 0) - g[1] * 6.0, 1.0 - exp(-dt * 3.0)); S.gd = 58.0; S.gy = lerp_angle(S.gy, atan2(-g[1].x, -g[1].z) + 0.45, 1.0 - exp(-dt * 0.9))
 		else: S.gt = S.gt.lerp(Vector3(hs.x, y0 + (top - y0) * 0.35, hs.z) if roll == null or t - road > late else roll.at.lerp(Vector3(hs.x, hs.y + 1.0, hs.z), 0.45), e); S.gd = lerpf(S.gd, clampf(26.0 + (top - y0) * 1.7, 34.0, 60.0), 1.0 - exp(-dt * 1.2)); S.gp = lerpf(S.gp, 0.30, 1.0 - exp(-dt)); S.gy = lerp_angle(S.gy, T.basis.get_euler().y - sd * 0.95, 1.0 - exp(-dt * 0.9))
 func _done():
 	on = false

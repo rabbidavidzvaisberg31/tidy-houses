@@ -180,7 +180,9 @@ func _js(args):
 		"split": _split()
 		"lock": lock = d.k; _select(0)
 		"scheme": _scheme(d)
-		"walk": _walk(d.on)
+		"walk":
+			_walk(d.on)
+			if d.on and d.get("out", false): roam.begin()
 		"pose": pose.act(d)
 		"lift": _lift(d)
 		"sit": _sit(d)
@@ -1804,6 +1806,7 @@ func _cam():
 		for i in RM.size(): if (not tall or (tgt.y > RM[i].lo.y - 0.1 and tgt.y < RM[i].hi.y + 0.1)) and tgt.x > RM[i].lo.x and tgt.x < RM[i].hi.x and tgt.z > RM[i].lo.z and tgt.z < RM[i].hi.z and (RM[i].rd == null or RM[i].rd.hole == null or RM[i].rd.depth(Vector2(tgt.x, tgt.z)) > 0.0): n = i
 		if n >= 0 and n != cur and not roam.on and not vm in ["over", "ext"]: cur = n; emit("room", {"r": cur})
 	_see()
+	if roam.want: roam.begin()
 	if hood and hood.up: hood.follow("ext" if roam.lk else vm); hood.visible = (view_out or roam.on) and not (plan and plan.on) and (not lite or roam.lk or vm in ["ext", "over"] or RM[cur].out != null); sky.visible = not hood.visible and not (plan and plan.on); cam.near = 0.2 if vm in ["ext", "over"] else 0.1 if roam.on else 0.05
 	var a = Vector2(sky.position.x, sky.position.z); if a.distance_to(Vector2(cam.position.x, cam.position.z)) > 0.001: sky.position = Vector3(cam.position.x, 0, cam.position.z) * 0.85
 func _thru(i, rect, path, out):   # rooms you can see through the open doorways

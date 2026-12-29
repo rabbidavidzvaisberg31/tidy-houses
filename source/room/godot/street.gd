@@ -654,6 +654,7 @@ func cmd(d):
 				y = f; if _blocked(o, f): bad.append(["walk", o.x, o.z]); break
 				if cart and not cart.free_at(o, t, f): bad.append(["cart", o.x, o.z, f]); break
 		M.emit("trail", {"bad": bad, "n": L.size()})
+	if d.has("leave") and cart: M.emit("leave", {"c": cart.leave()})
 	if d.has("info"): M.emit("streetinfo", {"cars": cart.cars().map(func(c): var o = c.n.global_position; return [c.id, snappedf(o.x, 0.01), snappedf(o.y, 0.01), snappedf(o.z, 0.01), snappedf(c.n.global_rotation.y, 0.01)]) if cart else [], "things": things.size(), "yard": yd.it.size(), "sel": yd.sel, "edit": yd.h, "want": yd.want.size(), "dist": dist, "rows": yd.rows(yd.h) if yd.h != "" else [], "at": [tgt.x, tgt.y, tgt.z], "yaw": yaw, "pitch": pitch, "walk": walk, "near": near, "cart": [cart.position.x, cart.position.z, cart.a, cart.on, cart.v, cart.near] if cart else null, "full": lotn.keys().filter(func(k): return (not lotn[k].far or lotn[k].hi.size())), "built": built.keys(), "door": nd, "fy": fy, "pick": picked, "fps": Engine.get_frames_per_second(), "draws": RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_DRAW_CALLS_IN_FRAME)})
 func _edit(id):   # come close to one house and change what stands round it
 	for g in grp: g[1].set_shader_parameter("hi", 0.0)
@@ -677,17 +678,20 @@ func _step(n):   # on to the next house along the street, or back to the one bef
 	i = posmod(i + n, L.size())
 	if walk: _front(L[i].id)
 	pick(L[i].id); M.emit("stepped", {"i": i, "n": L.size()})
+func _spot(h, back = false) -> Array:   # where to stand before a house, and where its door is
+	var p = M._v(h.path[0]) if h.path.size() else Vector3(h.door[0], 0, h.door[1]); var c = Vector3(h.door[0], 0, h.door[1]); var f = Vector3(sin(h.a), 0, cos(h.a)); var o = p - c; o.y = 0
+	if o.length() < 11.0: p = c + f * 11.0
+	if h.id == "show" and back: p = c + f * 5.0
+	var y = _floor(p, hill(p) + 0.2)
+	for k in 24:
+		if not _blocked(p, y): break
+		p += (c - p).normalized() * 0.4 if k < 10 else f * 0.7; y = _floor(p, hill(p) + 0.2)
+	p.y = y; return [p, c]
 func _front(id, back = false):   # on the front walk, looking at the house (or with your back to it)
 	if cart and cart.on: cart.get_out()
 	for h in H:
 		if h.id == id:
-			var p = M._v(h.path[0]); var c = Vector3(h.door[0], 0, h.door[1]); var f = Vector3(sin(h.a), 0, cos(h.a)); var o = p - c; o.y = 0
-			if o.length() < 11.0: p = c + f * 11.0
-			if id == "show" and back: p = c + f * 5.0
-			var y = _floor(p, hill(p) + 0.2)
-			for k in 24:
-				if not _blocked(p, y): break
-				p += (c - p).normalized() * 0.4 if k < 10 else f * 0.7; y = _floor(p, hill(p) + 0.2)
+			var o = _spot(h, back); var p = o[0]; var c = o[1]; var y = p.y
 			goal = null; way = []; face = null; near = ""; nd = 0; fy = y; gt = Vector3(p.x, y + 1.62, p.z); tgt = gt; var g = p - c if back else c - p; gy = atan2(-g.x, -g.z); yaw = gy; gp = -0.10 if not back else 0.0; pitch = gp; lastk = null
 func pick(id):
 	picked = id
