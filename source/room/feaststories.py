@@ -430,3 +430,17 @@ FS.update(ph_fir='Zigzag steps like these run through the whole style of the 192
  ph_tel='A telescope like this shows the craters of the moon and the moons of Jupiter, even from a bright city roof. Never point one at the sun: it would hurt your eyes at once.',
  ph_per='Grapevines are good company on a roof. In summer their leaves make shade, in fall there are grapes, and in winter the leaves drop and let the sun through.',
  ph_ban='A curved bench lets people waiting together see one another. Buttons pulled deep into the velvet keep the padding from sliding down.')
+
+FS.update(da_sam='A samovar boils water around a fire. A pipe full of burning charcoal or pine cones runs up through the middle, and the water around it heats. Strong tea waits in the small pot on top; each person thins it with hot water from the tap.',
+ da_stv='A tiled stove is mostly brick inside. A short, hot fire warms the brick, and then the stove gives that warmth back slowly for many hours. The blue and white tiles are easy to wipe clean of soot.',
+ da_kam='The fire heats a heap of stones. A ladle of water thrown on them turns to steam at once, and that soft, wet heat is what people come for. The tank round the pipe warms the washing water with heat that would otherwise be lost.',
+ da_whk='Bundles of birch twigs with the leaves on are soaked in hot water, then used to fan the heat and to pat the skin. The felt hat is no joke: it keeps the head from getting too hot.',
+ da_pol='Hot air rises, so each step up is hotter than the one below. Beginners sit at the bottom.',
+ da_wsh='No pipes needed: the little tank is filled from a jug. Push the rod under it up and water runs over your hands; let go and it stops. The pail below catches what drains from the basin.',
+ da_vlk='Boots of pressed wool, with no seam anywhere. They are warm in dry, cold snow, and rubber soles or overshoes keep them from getting wet.',
+ da_csk='Cucumbers in salt water, with dill and garlic, turn sour by themselves in a few weeks. The stone on the lid keeps them under the water, where they stay crisp.',
+ da_prs='A summer garden gives everything at once. Salt, vinegar, sugar and a tight lid make it last until spring.',
+ da_bas='Jam makers like copper because it spreads heat so evenly that the fruit does not burn. The foam skimmed from the top is the cook’s reward.',
+ da_msh='Hunting for mushrooms is a favorite walk in the woods in much of Europe. Never eat one you have found unless an expert has looked at it: some of the prettiest are poisonous.',
+ da_dry='Sliced apples and mushrooms strung on thread dry in a few warm days. Without water in them they keep for months.',
+ da_rok='Willow shoots are peeled, soaked until they bend like rope and woven while wet. As they dry they lock tight, with hardly a nail.')
