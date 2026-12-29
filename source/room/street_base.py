@@ -74,7 +74,7 @@ for h_,x,z in SP.stands():
 def board(P,n,uv):verts('shops',np.array(P,float),[n]*4,[[0,1,2],[0,2,3]]);UVS.append(np.array([[uv[0],uv[3],0,0],[uv[2],uv[3],0,0],[uv[2],uv[1],0,0],[uv[0],uv[1],0,0]],float))
 SP.paint('site/mats/pic_shop_d.jpg')
 for i_,(t_,x,z) in enumerate(SP.signs()):
-    y=3.62;w_,h2=2.9,.27;v0,v1=(i_*SP.ROW+1)/2048,((i_+1)*SP.ROW-1)/2048
+    y=3.62;w_,h2=2.9,.24;v0,v1=(i_*SP.ROW+1)/2048,((i_+1)*SP.ROW-1)/2048
     B('black',2*w_+.02,2*h2+.02,.06,(x,y,z));[B('cedarc',2*w_+.10,.035,.10,(x,y+q*(h2+.027),z)) for q in(-1,1)];[cyl('black',[(x+q*2.3,y+h2+.04,z,.011),(x+q*2.3,HT,z,.011)],6) for q in(-1,1)]
     board([[x-w_,y-h2,z+.034],[x+w_,y-h2,z+.034],[x+w_,y+h2,z+.034],[x-w_,y+h2,z+.034]],[0,0,1],(0,v0,1,v1));board([[x+w_,y-h2,z-.034],[x-w_,y-h2,z-.034],[x-w_,y+h2,z-.034],[x+w_,y+h2,z-.034]],[0,0,-1],(0,v0,1,v1))
 # the plan of the floor, on a stand by the door

@@ -28,8 +28,8 @@ for g,L in G.items():
 src=''.join(open(A+'web/'+f).read() for f in('index.html','made.js','cab.js','plan.js','build.js','kinds.js'))+''.join(open(A+'godot/'+f).read() for f in os.listdir(A+'godot') if f.endswith('.gd'))
 named=set(re.findall(r"""['"]([a-z][a-z0-9_]{2,9})['"]""",src))&set(B)
 lot=set()
-for f in('L','R'):
-    b=rd(S_+f'h_lot_{HK}_{f}.bin');h=json.loads(b[4:4+struct.unpack('<I',b[:4])[0]]);lot|=set(re.findall(r'car_\w+|trk_\w+|mot_\w+',json.dumps(h)))
+for f in(f'h_lot_{HK}_L',f'h_lot_{HK}_R','h_town'):
+    b=rd(S_+f+'.bin');h=json.loads(b[4:4+struct.unpack('<I',b[:4])[0]]);lot|=set(re.findall(r'car_\w+|trk_\w+|mot_\w+',json.dumps(h)))
 keep|={i for i in named|lot if i in B and i not in LIVING and not i.startswith('mod_') and not B[i].get('fe')}
 SHOWY={'Victorian','Eastlake','Classic','Modern','Industrial','Cottage','Farmhouse','Glam','Upcycled'};TELL=re.compile(r'\b(bunker|underground|yacht|caboose|lighthouse|dacha|windmill|chateau|château|castle|treehouse|showroom|houseboat|sailboat|chalet|riad|geodesic)\b ?',re.I)
 C2=[]
@@ -44,7 +44,7 @@ D(C2,'catalog.json')
 T=J('stories.json');D({k:v for k,v in T.items() if k in keep},'stories.json');D({HK:J('houses.json')[HK]},'houses.json');D({HK:yd[HK]},'yards.json')
 R=J('raise.json');D({HK:R[HK]} if HK in R else {},'raise.json')
 # ---- finishes and their pictures
-F=J('finishes.json');uf={v[0] for v in st['s'].values()}|{v[0] for v in yd[HK].get('s',{}).values()} if isinstance(yd[HK].get('s',{}),dict) else {v[0] for v in st['s'].values()};fg=collections.Counter();F2=[]
+F=J('finishes.json');uf={v[0] for v in st['s'].values()}|{v[0] for v in yd[HK].get('s',{}).values()} if isinstance(yd[HK].get('s',{}),dict) else {v[0] for v in st['s'].values()};uf|=set(re.findall(r"'(\w+)'",re.search(r"\b"+HK+r":\{n:.{0,1500}?pre:\[([^]]*)\]",open(A+'web/index.html').read(),re.S)[1]));fg=collections.Counter();F2=[]
 for q in F:
     fg[q['g']]+=1
     if q['id'] in uf or fg[q['g']]%5 in(1,3):F2.append(q)
@@ -55,7 +55,7 @@ for i in keep:
     p=S_+f'items/{i}.bin'
     if os.path.exists(p):
         b=rd(p);h=json.loads(b[4:4+struct.unpack('<I',b[:4])[0]])
-        for q in h['parts']:(tex.add(q['m'].split('#')[0][1:]) if q['m'].startswith('@') else need.add(q['m'].split('#')[0]))
+        for q in h['parts']:(tex.add(re.split('[#!]',q['m'])[0][1:]) if q['m'].startswith('@') else need.add(re.split('[#!]',q['m'])[0]))
 have=set(os.listdir(S_+'items'))
 for t in tex:
     for e in('_d.jpg','_n.jpg','_g.jpg'):
@@ -75,7 +75,7 @@ for f in os.listdir(S_+'peek'):
     if f.startswith(HK+'.') or f=='peek.json':shutil.copy2(S_+'peek/'+f,O+'peek')
 if os.path.exists(O+'peek/peek.json'):
     P=J('peek/peek.json');D({k:v for k,v in P.items() if k==HK} if isinstance(P,dict) else P,'peek/peek.json')
-shutil.copytree(S_+'fonts',O+'fonts');shutil.copytree(S_+'tut',O+'tut')
+os.makedirs(O+'shop');shutil.copy2(S_+f'shop/{HK}.jpg',O+'shop');shutil.copytree(S_+'fonts',O+'fonts');shutil.copytree(S_+'tut',O+'tut')
 for t in('shop','cart','street'):
     if os.path.exists(O+f'tut/{t}.jpg'):os.remove(O+f'tut/{t}.jpg')
 for f in(f'start_{HK}.json','start.json','engine.js','engine.wasm','towns.txt','zones.txt',f'h_{HK}.bin',*[f'h_{k}_{HK}_{s}.bin' for k in('lot','far') for s in('L','R')]):
@@ -120,6 +120,8 @@ s=only(s,'ENT={');s=only(s,'hsty=()=>({');s=only(s,'EX={');
 Y0=s.index("YH={'Old houses'");Y1=braces(s,Y0+3);s=s[:Y0]+"YH={'Styles':"+json.dumps([v for v in('Victorian','Eastlake','Classic','Cottage','Farmhouse','Modern','Industrial','Glam','Upcycled')],ensure_ascii=False)+'}'+s[Y1:]
 s=sub(s,"const q={beach:['tblue',11.6,11.5,13.5],villa:['flbdl',9.4,9,12],vic:['roser',7.2,8.2,6.5],bohem:['ca_org',-4.4,25.3,-5.9]}","const q={vic:['roser',7.2,8.2,6.5]}")
 i=s.index('COAT={');s=s[:i+5]+'{}'+s[braces(s,i+5):]
+s=sub(s,"textContent='Neighborhood'","textContent='Map'");s=sub(s,"on?'Outside':'Neighborhood'","on?'Outside':'Map'")
+s=sub(s,"'polconc','concr'","'concr'");s=sub(s,"'pic_shop',",'');s=sub(s,'Put the house back from the showroom later, and it is just as you left it.','')
 s=sub(s,'<button data-h="show">Showroom</button>','',2);s=sub(s,'<button id="hsh">Showroom</button>','<button id="hsh" hidden></button>')
 s=sub(s,"h==='show'?'Showroom':","");s=sub(s,"on?'Leave the showroom':'Houses'","'Houses'")
 i=s.index('signs=()=>{');s=s[:i]+"signs=()=>''"+s[braces(s,i+10):]

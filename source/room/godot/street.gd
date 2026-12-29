@@ -913,7 +913,7 @@ func _go1(d: Vector3):   # one step, sliding along whatever is in the way, up an
 	return false
 func _process(dt):
 	if nt != nt2: _night(move_toward(nt, nt2, dt * 0.7))
-	if not mask and mods.size() and Vector2(gt.x - show_h.x, gt.z - show_h.z).length() < 46.0: mask = true; M.emit("mnear", {})   # they are fetched when someone comes near
+	if not mask and mods.size() and absf(gt.x - show_h.x) < 46.0 and gt.z > show_h.z - 46.0 and gt.z < show_h.z + 110.0: mask = true; M.emit("mnear", {})   # they are fetched when someone comes near
 	var k = 1.0 - exp(-dt * (14.0 if walk or not touches.is_empty() else 5.0))
 	if cart: cart.step(dt)
 	if spins.size(): _spin(dt)
