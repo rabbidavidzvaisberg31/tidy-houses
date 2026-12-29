@@ -48,7 +48,7 @@ r=I['two'];bed(-5.02,-1.18,N,EM,None,(-1,));a('wardr',-6.20,2.45,yaw=W);t=a('de_
 r=I['three'];[a('bs_bd2',-4.30,z,yaw=E,t=NV) for z in(-5.42,-3.42)];t=a('de_nig',-3.52,-4.42,yaw=E);on(t,0,.58,-.03,'de_tlp');t=a('de_dsk',-6.17,-3.45,yaw=W);on(t,-.4,.76,0,'globew');on(t,.2,.76,0,'books2');a('de_tc',-5.68,-3.45,yaw=E,t=WI);a('dollh',-5.60,-1.57,yaw=D);a('rhorse',-4.55,-1.98,yaw=-150) if 0 else a('gr_blk',-4.55,-1.60,yaw=D);a('rugdr1',-5.95,-4.75,t=NV) if 0 else None;w(r,2,-6.05,1.55,'a_winter') if 0 else None;c(r,-4.9,-3.7,'de_pen')
 r=I['passu'];a('de_war',.86,-5.25,yaw=E);w(r,3,-7.0,1.65,'a_olean');c(r,.25,-5.6,'de_flu')
 r=I['bath'];a('de_bth',-3.52,-7.23,t=TE);a('de_ped',-2.10,-7.37,t=IV);w(r,0,-2.10,1.62,'de_med');a('toilet',-2.45,-6.52,yaw=D);a('bmat',-3.30,-6.62);w(r,2,-3.55,1.25,'towbar');c(r,-2.5,-6.9,'de_flu')
-r=I['clos'];a('steelsh',-6.27,-6.92,yaw=W);a('wardr',-4.85,-6.92,yaw=E);c(r,-5.5,-6.9,'de_flu')
+r=I['clos'];a('steelsh',-6.27,-6.92,yaw=W);a('lf_rck',-4.71,-6.92,yaw=E);c(r,-5.5,-6.9,'de_flu')
 # the sun room and the gardens in the sky
 H.y=T_
 r=I['sol'];a('de_cha',-2.42,-.32,yaw=130,t=TE);a('prubber',-2.88,.36);a('de_cha',.85,-.10,yaw=-130,t=TE);t=a('de_dtb',1.08,-3.0,t=IV);a('de_urn',1.13,-3.70);a('prubber',-2.90,-3.72);a('prubber',.42,-3.76);c(r,-2.45,-3.25,'de_flu')

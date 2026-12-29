@@ -2102,7 +2102,8 @@ func _lamps(moved: bool):
 	if not moved and lk == lamp_key: return   # the same lamps, and nothing has moved
 	lamp_key = lk; for j in late: jobs.erase(j)
 	late = {}; var first = true
-	var pos = PackedVector4Array(); var col = PackedVector3Array(); var dir = PackedVector3Array(); var rt = PackedVector3Array(); var up = PackedVector3Array(); pos.resize(8); col.resize(8); dir.resize(8); rt.resize(4); up.resize(4); var amb = PackedVector3Array(); amb.resize(20); var rms = PackedInt32Array(); rms.resize(8); var o = {"ln": lit_n}
+	var pos = PackedVector4Array(); var col = PackedVector3Array(); var dir = PackedVector3Array(); var rt = PackedVector3Array(); var up = PackedVector3Array(); pos.resize(8); col.resize(8); dir.resize(8); rt.resize(4); up.resize(4); var amb = PackedVector3Array(); amb.resize(48); var rms = PackedInt32Array(); rms.resize(8); var o = {"ln": lit_n}
+	if R.get("lift") != null: for c in R.lift.get("cells", []): amb[int(c)] = Vector3(1.0, 0.80, 0.60) * 0.8 * day.k   # an elevator has a light of its own
 	for it in all:   # soft light that fills the room, with a little for the rooms next door
 		var lv = _lcv(it); var c = (lv if lv != null else Vector3(1.0, 0.52, 0.2) if fires.has(it.id) else Vector3(1.0, 0.78, 0.56)) * LAMPS[it.id][2] * day.k * (0.07 if it in L else 0.2); amb[it.r] += c
 		for q in RM[it.r].dr: amb[q[4]] += c * 0.16

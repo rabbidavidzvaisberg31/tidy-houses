@@ -88,7 +88,7 @@ func see(now, v_):   # only what can be seen from here is drawn
 		if v and (near < 0 or absf(Y[i] + 1.5 - M.cam.global_position.y) < absf(Y[near] + 1.5 - M.cam.global_position.y)): near = i
 	sign_.visible = near >= 0; var a = float(q.r) + (0.178 if solid else 0.012)
 	if near >= 0: sign_.position = Vector3(cos(A) * a, Y[near] + (2.30 if solid else 2.34), sin(A) * a)
-	cab.visible = any
+	cab.visible = any or (busy and vis and not plan.is_empty() and plan[0][0] in ["in", "shut", "ride", "open", "out"])   # you are standing in it
 func level(y) -> int:
 	var b = 0
 	for i in Y.size(): if absf(Y[i] - y) < absf(Y[b] - y): b = i

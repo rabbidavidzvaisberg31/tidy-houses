@@ -1,14 +1,14 @@
 LICENSES.txt 48d57bd9c
 PRIVACY.txt adbf9be45
-build.js baa1d8148
+build.js b4bc39781
 cab.js cad51bbcf
-catalog.json 44b9b3c9b
+catalog.json b89e7acea
 drape.js ae9eff63e
 engine.js 1d30aa0a9
 engine.wasm 82821da3a
 feast.js 948101427
 finishes.json cb826da9b
-game-04afd0cf.pck 04afd0cf3
+game-7f01d555.pck 7f01d555e
 h_afram.bin 82ca7d7a0
 h_barca.bin 854d18bd0
 h_bauh.bin b0af1c283
@@ -450,6 +450,7 @@ h_neocl.bin 315b32fe4
 h_octa.bin 19a68a332
 h_palaf.bin 6ce0a20d3
 h_paris.bin 0b18a6dcf
+h_pent.bin c148623d5
 h_pomo.bin 29fedb4e7
 h_prair.bin e73289d23
 h_prk.bin 2fb7848bc
@@ -470,7 +471,7 @@ h_swah.bin 39cd7dd24
 h_tail.bin 15143b858
 h_tent.bin ae3fc1949
 h_tiny.bin 5bce2b706
-h_town.bin d54eef754
+h_town.bin aa4f258a2
 h_treeh.bin 0154c17c5
 h_tudor.bin 2bf7d913c
 h_van.bin 5bd47fefc
@@ -478,7 +479,7 @@ h_venez.bin 08df0d919
 h_vic.bin dad1d7745
 h_vien.bin cf4119f65
 h_villa.bin 455181433
-h_wald.bin d41f96e75
+h_wald.bin c41b93f23
 h_yach.bin 95d423f4a
 houses.json b8b0b3777
 kinds.js 415177b8d
@@ -501,11 +502,11 @@ start_cabo.json d5b7984c9
 start_calco.json 12691bb17
 start_camper.json 978398930
 start_cargo.json 18b1e11c0
-start_castle.json e4e15863e
+start_castle.json a99c264b3
 start_chalet.json cfa345596
 start_chato.json 9b5151528
 start_club.json 64a162ae8
-start_cotta.json 0d7d5d827
+start_cotta.json abc42bd88
 start_craft.json cc2216328
 start_cresc.json 64f247bc1
 start_deco.json e8b6f2639
@@ -532,7 +533,7 @@ start_neocl.json ad1161f8c
 start_octa.json 00ee06ef1
 start_palaf.json 9ddf86682
 start_paris.json 46d9cf9b1
-start_pent.json b918ac8d9
+start_pent.json 0394c9992
 start_pomo.json c9313bfc4
 start_prair.json e97a7803a
 start_prk.json 605b1609b
@@ -559,7 +560,7 @@ start_vien.json 88200f4c0
 start_villa.json d0f887711
 start_wald.json b6e961a94
 start_yach.json 4e81d14ae
-stories.json 4a1cfc31b
+stories.json a802e8cb8
 town.js e80f97350
 townmap.js a12673a64
 towns.txt 0450b9db3
@@ -4044,6 +4045,7 @@ items/mod_neocl.bin 78f172a67
 items/mod_octa.bin 352043f8f
 items/mod_palaf.bin 8dd96cd02
 items/mod_paris.bin f07940571
+items/mod_pent.bin e82a5b5b1
 items/mod_pomo.bin b0640b7ac
 items/mod_prair.bin de41dec51
 items/mod_prk.bin 65e62c640
@@ -12533,6 +12535,7 @@ shop/neocl.jpg 51565f0d4
 shop/octa.jpg d60a4c505
 shop/palaf.jpg f078c0f4a
 shop/paris.jpg 6aa685d94
+shop/pent.jpg 410c351f5
 shop/pomo.jpg d8edb2f51
 shop/prair.jpg 8d07c6401
 shop/prk.jpg aac16c17b
