@@ -4,11 +4,11 @@ from math import pi,sin,cos
 from ext import *
 from arches import fill
 from dome import strut
-G,U,U2=0,3.65,7.10;H1,H2,H3=3.3,3.1,2.7;GY=-.75;EXT=22;WOOD='oak#8c6238';ST='limest#ffe3ac';SD='limest#f0cd94';BLOCKS=True
+G,U,U2=0,3.65,7.10;H1,H2,H3=3.3,3.1,2.7;GY=-.75;EXT=22;WOOD='oak#9a7450';ST='limest#fbdcae';SD='limest#ecc698';BLOCKS=True
 SLB=(.72,.58,.38);TIL=(.70,.60,.44);STO=(.66,.52,.34);WHT=(.78,.72,.62)
 R=lambda i,n,x0,x1,z0,z1,fc,yaw,y=G,h=H1:(i,n,x0,x1,z0,z1,fc,yaw,y,h)
 A,B_,ZB_,ZF_=-6.3,6.3,-8.4,7.4;CL,CR,CB,CF=-3.0,3.0,-3.0,3.6;GW=1.05;IL,IR,IB,IF=CL+GW,CR-GW,CB+GW,CF-GW   # the court, and the edge of the gallery round it
-SX0,SX1,SZ0,SZ1=5.2,6.3,-2.0,2.75
+RX_=3.0;SX0,SX1,SZ0,SZ1=5.2,6.3,-2.0,2.75
 JH=((-3.9,2.0,.95),(0,2.3,1.05),(3.9,2.0,.95))   # the three balconies: middle, width, depth
 ROOMS=[R('entry','Entry passage',-1.2,1.2,3.74,ZF_,SLB,pi),R('guest','Reception room',A,-1.34,3.74,ZF_,TIL,.5),R('office','Office for the family business',1.34,B_,3.74,ZF_,TIL,-.5),R('kitchen','Kitchen',A,-3.14,-.6,CF,STO,.5),R('store','Grain and spice store',A,-3.14,CB,-.74,STO,.3),
  R('stair','Stair hall',3.14,B_,CB,CF,SLB,0),R('long','Long hall on the court',A,B_,-5.4,-3.14,SLB,pi/2),R('dining','Dining room',A,-1.6,ZB_,-5.54,TIL,.5),R('mech','Laundry and utility room',-1.46,.70,ZB_,-5.54,STO,0),R('bath','Downstairs bathroom',.84,3.0,ZB_,-5.54,WHT,0),R('small','Downstairs bedroom',3.14,B_,ZB_,-5.54,TIL,-.4),
@@ -18,7 +18,7 @@ ROOMS=[R('entry','Entry passage',-1.2,1.2,3.74,ZF_,SLB,pi),R('guest','Reception 
  R('front','Front step with stone benches',-2.2,2.2,7.54,8.90,SLB,.1,G,3.0),R('court','Court',CL,CR,CB,CF,SLB,pi,G,3.3),
  R('galf','Gallery, street side',CL,CR,IF,CF,SLB,pi/2,U,2.6),R('gall','Gallery, west side',CL,IL,IB,IF,SLB,0,U,2.6),R('galr','Gallery, east side',IR,CR,IB,IF,SLB,0,U,2.6),R('galb','Gallery, back',CL,CR,CB,IB,SLB,pi/2,U,2.6),
  *[R(f'jh{i}',n,c-w/2,c+w/2,7.54,7.54+d,SLB,.1,U,2.4) for i,(n,(c,w,d)) in enumerate(zip(('Carved balcony, west','Carved balcony over the door','Carved balcony, east'),JH))],
- R('terrf','Front roof terrace',A,B_,3.74,ZF_,SLB,.4,U2,2.6),R('terrw','West roof terrace',A,-3.14,CB,CF,SLB,0,U2,2.6),R('terrb','Back roof terrace',A,2.86,ZB_,-3.14,SLB,.4,U2,2.6)]
+ R('terrf','Front roof terrace',A,B_,3.74,ZF_,SLB,.4,U2,2.6),R('terrw','West roof terrace',A,-3.14,CB,CF,SLB,0,U2,2.6),R('terrb','Back roof terrace',A,RX_,ZB_,-3.14,SLB,.4,U2,2.6)]
 IX={q[0]:i for i,q in enumerate(ROOMS)};D_=lambda a,b,p,q,h:(IX[a],IX[b],p,q,h);W_=lambda r,w,c,b,lo,hi:(IX[r],w,c-b/2,c+b/2,lo,hi,1)
 DOORS=[D_('entry','guest',5.15,6.05,2.2),D_('entry','office',5.15,6.05,2.2),D_('entry','court',-.75,.75,2.7),D_('entry','front',-.70,.70,2.5),D_('guest','kitchen',-5.5,-4.6,2.15),D_('kitchen','court',.85,1.80,2.45),D_('kitchen','store',-5.0,-4.15,2.1),D_('store','long',-5.6,-4.7,2.15),
  D_('stair','court',.35,1.45,2.55),D_('office','stair',3.45,4.35,2.15),D_('stair','long',3.5,4.5,2.3),*[D_('long','court',c-.62,c+.62,2.7) for c in(-2.05,0,2.05)],D_('long','dining',-4.6,-3.4,2.3),D_('long','mech',-.80,.05,2.1),D_('long','bath',1.5,2.35,2.1),D_('long','small',4.3,5.2,2.15),
@@ -58,7 +58,7 @@ PIL=[(0,0),(.105,0),(.105,.09),(.070,.13),(.095,.21),(.095,.27),(.060,.36),(.055
 def outside(g,wins,doors,glass):
     t=Trim(g,EXT,GY);B,bar=t.B,t.bar;m=g(EXT,ST)
     col=lambda x,y,z,h,r=1.,n=10,mat=ST:t.lathe([(a*r,b*h/1.92) for a,b in PIL],(x,y,z),n,mat)
-    turn=lambda w,a:dict(rz=a) if w in(0,2) else dict(rx=a)
+    turn=lambda w,a:dict(rz=a)
     def rose(w,u,y,at,o,s,m1=ST,m2=SD):   # a carved flower: two squares turned over each other and a boss
         for a in(0,pi/4):bar(w,u,y,at,o,s,s,.016,m2,**turn(w,a))
         bar(w,u,y,at,o+.012,s*.40,s*.40,.016,m1,**turn(w,pi/4))
@@ -67,7 +67,7 @@ def outside(g,wins,doors,glass):
         for e in(-1,1):bar(w,(a+b)/2,y+e*(h/2+.03),at,o+.035,b-a+.02,.06,.07,ST)
         for i in range(n):rose(w,a+(b-a)*(i+.5)/n,y,at,o+.030,h*.70)
     def eave(w,a,b,y,at,dp,th=.045,dr=.36,br=.55):   # a thin sloping slab of stone that shades what is below it, on small brackets
-        s=1 if w>1 else -1;L=b-a;c=(a+b)/2;an=np.arctan(dr);bar(w,c,y-dr*dp/2,at,dp/2,L,th,dp/cos(an),ST,**(dict(rx=s*an) if w in(0,2) else dict(rz=-s*an)));bar(w,c,y+.03,at,.05,L,.07,.10,ST)
+        s=1 if w>1 else -1;L=b-a;c=(a+b)/2;an=np.arctan(dr);bar(w,c,y-dr*dp/2,at,dp/2,L,th,dp/cos(an),ST,rx=s*an);bar(w,c,y+.03,at,.05,L,.07,.10,ST)
         k=max(2,round(L/br)+1)
         for i in range(k):
             u=a+.10+(L-.20)*i/(k-1)
@@ -136,13 +136,13 @@ def outside(g,wins,doors,glass):
     J=[(c-w/2-.12,c+w/2+.12) for c,w,d in JH]
     band(2,-X,X,3.28,ZF,0,.17,.27);bar(2,0,.0,ZF,.03,2*X,.12,.06,ST) if 0 else [bar(2,e*4.32,-.03,ZF,.035,4.24,.10,.07,ST) for e in(-1,1)];bar(0,0,-.03,ZB,.035,2*X,.10,.07,ST)
     for e in(-1,1):   # slim shafts at the corners of the front
-        for y0,y1 in((0,3.14),(3.46,6.55)):bar(2,e*(X-.13),(y0+y1)/2,ZF,.03,.26,y1-y0,.06,ST);col(e*(X-.13),y0,ZF+.09,y1-y0,.95,8)
-    band(0,-X,X,3.28,ZB,0,.14,.40);eave(2,-X,X,6.86,ZF,.62,.055,.30,.62);eave(0,-X,X,6.86,ZB,.42,.05,.30,.95)
+        for y0,y1 in((0,3.14),(3.46,6.84)):bar(2,e*(X-.13),(y0+y1)/2,ZF,.03,.26,y1-y0,.06,ST);col(e*(X-.13),y0,ZF+.09,y1-y0,.95,8)
+    band(0,-X,X,3.28,ZB,0,.14,.40);eave(2,-X,X,7.14,ZF,.62,.055,.30,.62);eave(0,-X,X,7.14,ZB,.42,.05,.30,.95)
     n=13   # blind arches on the front of the terrace wall, a row of small leaves along its top
     for i in range(n):
         a=-X+2*X*i/n+.07;b=-X+2*X*(i+1)/n-.07;c=(a+b)/2;fill(g(EXT,SD),SD,True,ZF+.045,ZF,a+.05,b-.05,PT-.12,lob(a+.05,b-.05,PT-.12,.24,5,.05),7)
-        for e in(a,b):bar(2,e,(7.16+PT-.12)/2,ZF,.03,.13,PT-.12-7.16,.06,ST)
-        rose(2,c,7.52,ZF,.012,.24)
+        for e in(a,b):bar(2,e,(7.24+PT-.12)/2,ZF,.03,.13,PT-.12-7.24,.06,ST)
+        rose(2,c,7.62,ZF,.012,.24)
     cap=lambda al,a,b,at,y=PT,w=.24:B(*((b-a,.07,w) if al else (w,.07,b-a)),((a+b)/2,y+.03,at) if al else (at,y+.03,(a+b)/2),ST);k=.07
     for al,a,b,at,y in((1,-X-.03,X+.03,ZF-k,PT),(1,-X-.03,RX,ZB+k,PT),(0,ZB+.19,ZF-.19,-X+k,PT),(0,RF,ZF-.19,X-k,PT),(1,CL-I-.05,RX,CF+k,PT),(1,CL-I-.05,RX,CB-k,PT),(0,CB+.05,CF-.05,CL-k,PT),(1,RX-.04,X+.03,ZB+k,RT),(1,RX-.04,X+.03,RF-k,RT),(0,ZB+.19,RF-.19,RX+k,RT),(0,ZB+.19,RF-.19,X-k,RT)):cap(al,a,b,at,y)
     M=g(EXT,ST)
@@ -171,7 +171,7 @@ def outside(g,wins,doors,glass):
                 if i%2==(n//2)%2 and w_==2 or w_!=2:jali(w_,u0,u1,y0+.13,y0+1.01,at,o,.115)
                 else:bar(w_,(u0+u1)/2,y0+.57,at,o-.01,u1-u0,.90,.05,SD);rose(w_,(u0+u1)/2,y0+.57,at,o+.02,.30);[rose(w_,(u0+u1)/2,y0+.57+e*.30,at,o+.02,.14) for e in(-1,1)]
         # columns, scalloped arches, a beam
-        hc=.98;yc=y0+1.10;ya=yc+hc;cx=[x0+.07,c-w*.18,c+w*.18,x1-.07] if bigj else [x0+.07,c,x1-.07]
+        hc=.92;yc=y0+1.10;ya=yc+hc;cx=[x0+.07,c-w*.18,c+w*.18,x1-.07] if bigj else [x0+.07,c,x1-.07]
         for x in cx:col(x,yc,z1-.07,hc,.80,10)
         for x in(x0+.07,x1-.07):col(x,yc,z0+.07,hc,.80,8)
         for a,b in zip(cx,cx[1:]):fill(m,ST,True,z1-.02,z1-.12,a,b,ya+.26,lob(a+.04,b-.04,ya+.26,.30,5,.03),13)
@@ -191,14 +191,14 @@ def outside(g,wins,doors,glass):
             if N[i]@want<0:F[i]=F[i][::-1];N[i]*=-1
         V=P[F].reshape(-1,3);m.add(ST,V,np.arange(len(V)).reshape(-1,3),np.zeros((len(V),2)),(1,1,1),np.repeat(N,3,0))
         # a roof bent like a bow, higher in the middle than at its corners
-        hr=.62 if bigj else .50;nu,nv=14,7;us=np.linspace(-1,1,nu+1);vs=np.sin(np.linspace(0,pi/2,nv+1));H_=lambda u,v:yb+.03+hr*((1-abs(u)**2.2)*(1-v**4)*.86+.14*(1-u*u)*(1-v**6));P=np.array([[(c+u*(w/2+.10),H_(u,v)+.10*(1-u*u),z0+v*(d+.10)) for v in vs] for u in us]);e=1e-3
+        hr=.46 if bigj else .40;nu,nv=14,7;us=np.linspace(-1,1,nu+1);vs=np.sin(np.linspace(0,pi/2,nv+1));H_=lambda u,v:yb+.03+hr*((1-abs(u)**2.2)*(1-v**4)*.86+.14*(1-u*u)*(1-v**6));P=np.array([[(c+u*(w/2+.10),H_(u,v)+.10*(1-u*u),z0+v*(d+.10)) for v in vs] for u in us]);e=1e-3
         N=np.array([[np.cross((0,H_(u,min(v+e,1))-H_(u,max(v-e,0)),(min(v+e,1)-max(v-e,0))*(d+.10)),((min(u+e,1)-max(u-e,-1))*(w/2+.10),H_(min(u+e,1),v)-H_(max(u-e,-1),v)+.10*(max(u-e,-1)**2-min(u+e,1)**2),0)) for v in vs] for u in us]);N/=np.linalg.norm(N,axis=2,keepdims=True)+1e-12;F=[]
         for i in range(nu):
             for j in range(nv):k0=i*(nv+1)+j;F+=[[k0,k0+1,k0+nv+2],[k0,k0+nv+2,k0+nv+1]]
         P=P.reshape(-1,3);N=N.reshape(-1,3);F=np.array(F);v=np.cross(P[F[:,1]]-P[F[:,0]],P[F[:,2]]-P[F[:,0]]);bad=v[:,1]+v[:,2]<0;F[bad]=F[bad][:,::-1];m.add(ST,P,F,np.zeros((len(P),2)),(1,1,1),N)
         yr=yb+.03+hr+.10
         fill(m,ST,True,z1+.10,z1+.02,x0-.10,x1+.10,yb+.02,lambda u,c=c,w=w:yb+.03+.10*(1-min(1,abs(u-c)/(w/2+.10))**2),9,False)
-        for u in(-.32,0,.32):yy=H_(u*2*w/2/(w/2+.10),.30)+.10*(1-u*u*4);t.lathe([(0,0),(.055,0),(.055,.03),(.022,.06),(.050,.11),(.050,.14),(.016,.20),(.028,.235),(0,.31)],(c+u*w,yy-.03,z0+.30*(d+.1)),8,SD)
+        for u in(-.32,0,.32):yy=H_(u*2*w/2/(w/2+.10),.30)+.10*(1-u*u*4);t.lathe([(0,0),(.055,0),(.055,.03),(.022,.06),(.050,.11),(.050,.14),(.016,.20),(.028,.215),(0,.26)],(c+u*w,yy-.03,z0+.30*(d+.1)),8,SD)
     # the gallery round the court: a slab on brackets, a pierced railing, columns with scalloped arches, a roof with a deep eave
     y0=U
     for al,a,b,p,q in((1,CL,CR,IF,CF),(1,CL,CR,CB,IB),(0,IB,IF,CL,IL),(0,IB,IF,IR,CR)):
@@ -242,7 +242,7 @@ def outside(g,wins,doors,glass):
     F=np.array(F);T=V[F].reshape(-1,3);N=np.cross(T[1::3]-T[0::3],T[2::3]-T[0::3]);bad=N[:,1]<0;Ix=np.arange(len(T)).reshape(-1,3);Ix[bad]=Ix[bad][:,::-1];N[bad]*=-1;N/=np.linalg.norm(N,axis=1,keepdims=True)+1e-9;m.add(ST,T,Ix,np.zeros((len(T),2)),(1,1,1),smooth(T,np.repeat(N,3,0)))
     t.lathe([(0,0),(.09,0),(.09,.05),(.035,.10),(.08,.18),(.08,.23),(.025,.33),(.045,.39),(0,.52)],(xc,y0+hc+.44+hh-.04,zc),10,SD)
     # stone spouts, lamps at the door
-    for w,u,at,y in((0,-5.9,ZB,U2-.08),(0,-1.6,ZB,U2-.08),(0,2.6,ZB,U2-.08),(2,-1.6,ZF,U2-.02),(2,1.6,ZF,U2-.02),(0,5.8,ZB,RY-.06)):s=1 if w==2 else -1;B(.17,.05,.50,(u,y,at+s*.25),ST);[B(.04,.10,.50,(u+e*.07,y+.05,at+s*.25),ST) for e in(-1,1)]
+    for w,u,at,y in((0,-5.9,ZB,U2-.42),(0,-1.6,ZB,U2-.42),(0,2.6,ZB,U2-.42),(2,-1.95,ZF,U2-.42),(2,1.95,ZF,U2-.42),(0,5.8,ZB,RY-.06)):s=1 if w==2 else -1;B(.17,.05,.90,(u,y,at+s*.45),ST);[B(.04,.10,.90,(u+e*.07,y+.05,at+s*.45),ST) for e in(-1,1)]
     for x in(-1.42,1.42):B(.03,.03,.26,(x,2.36,ZF+.13),'black');B(.17,.03,.17,(x,2.27,ZF+.24),'brass');B(.13,.26,.13,(x,2.12,ZF+.24),'brass');B(.17,.03,.17,(x,1.98,ZF+.24),'brass')
 def smooth(T,N,lim=.70):   # one normal for the corners that share a spot, unless the faces turn sharply
     from collections import defaultdict
@@ -257,7 +257,7 @@ def inside(put,g,RMS,OUT,Y0,HH,cuts):
         if wet:continue
         for w in range(4):   # a narrow stone shelf high on the walls, under the beams
             al=w in(0,2);L=(x1-x0) if al else (z1-z0);c=(x0+x1)/2 if al else (z0+z1)/2
-            put(r,w,L,.07,.055,c,h-.235,.027);put(r,w,L,.05,.035,c,h-.295,.017)
+            put(r,w,L,.125,.055,c,h-.21,.027);put(r,w,L,.05,.035,c,h-.295,.017)
         m=g((r,4),WOOD);Xr,Zr=x1-x0,z1-z0;al=Xr>=Zr;L=Xr if al else Zr;N=max(3,round(L/.62));up=[s['well'] for s in PLAN['stairs'] if s['a']==r]
         for i in range(N):   # square beams across the short way
             u=(x0 if al else z0)+L*(i+.5)/N;a_,b_=(z0,z1) if al else (x0,x1)

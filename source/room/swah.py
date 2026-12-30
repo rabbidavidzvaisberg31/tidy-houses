@@ -42,8 +42,8 @@ def outside(g,wins,doors,glass):
     t=Trim(g,EXT,GY);B,bar=t.B,t.bar
     court=lambda w,a,b,at:(w==2 and abs(at-C0)<.05 or w==0 and abs(at-C1)<.05) and abs((a+b)/2)<Q or w in(1,3) and abs(abs(at)-Q)<.05
     def rose(w,u,y,at,o,s,m1='walnut',m2='oak'):   # a carved rosette: two squares turned over each other and a boss
-        for rz in(0,pi/4):bar(w,u,y,at,o,s,s,.016,m2,**(dict(rz=rz) if w in(0,2) else dict(rx=rz)))
-        bar(w,u,y,at,o+.012,s*.42,s*.42,.014,m1,**(dict(rz=pi/4) if w in(0,2) else dict(rx=pi/4)))
+        for rz in(0,pi/4):bar(w,u,y,at,o,s,s,.016,m2,**(dict(rz=rz)))
+        bar(w,u,y,at,o+.012,s*.42,s*.42,.014,m1,**(dict(rz=pi/4)))
     def shut(w,a,b,lo,hi,at):   # carved shutters folded back, a grille of turned bars low in the window
         c=(a+b)/2;W=b-a;n=max(5,round(W/.13))
         for e in(-1,1):
