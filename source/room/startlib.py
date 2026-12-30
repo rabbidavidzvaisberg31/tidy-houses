@@ -13,10 +13,10 @@ class House:
     def c(s,r,x,z,id,t=None,on=1):   # hangs from the ceiling of room r
         q=s.R[r];v=s.P.get('vault',{}).get(r);k=s.a(id,x,z,float(__import__('vault').top(v['p'],x,z)) if v else (q[8] if len(q)>8 else 0)+(q[9] if len(q)>9 else s.P['H']),t=t,ab=True);on and s.L[k-1].append(1);return k
     def doors(s,front,back,inner,only=(),skip=(),extra={}):   # (model,color) each; doors swing into the room they serve
-        EX=s.M.EXT
+        EX=s.M.EXT;cab=s.P.get('lift',{}).get('cells',())   # an elevator brings its own doors
         for d in s.P['doors']:
             A,B,lo,hi,h=d[:5];out=A>=EX or B>=EX or A in s.P['out'] or B in s.P['out']
-            if (A,B) in skip:continue
+            if (A,B) in skip or A in cab or B in cab:continue
             W_=hi-lo
             if not out and W_>1.05 and (A,B) not in only:continue
             x0,x1,z0,z1=s.R[A][2:6];X0,X1,Z0,Z1=s.R[B][2:6];w=3 if abs(x1-X0)<.25 else 1 if abs(x0-X1)<.25 else 2 if abs(z1-Z0)<.25 else 0

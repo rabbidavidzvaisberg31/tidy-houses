@@ -292,6 +292,13 @@ LOTS=dict(
   low=[(-2.75,-1.95,9.8,11.35,-.75,1.),(1.95,2.75,9.8,11.35,-.75,1.),(14.42,14.55,4.70,6.40,0,1.05),(13.2,14.55,6.27,6.40,0,1.05),(14.46,14.62,-4.30,4.70,-.75,1.05)]+[(q*x-.24,q*x+.24,9.10,9.62,0,3.6) for q in(-1,1) for x in(1.42,2.04)],
   path=[(0,12.4),(0,11.0),(0,9.6)],back=[(-7.65,-12.9),(-7.65,-11.4),(-7.65,-10.3)],wstep=[(-2.0,2.0,10.1,11.2),(-8.4,-6.9,-12.0,-10.9),(13.2,14.6,-4.4,4.8),(14.3,15.5,-9.6,-8.4)],edge=[(-13.2,13.2,-9.8,8.8),(-3.0,3.0,-11.6,-9.7),(-2.75,2.75,8.7,11.2),(13.1,14.65,-4.3,6.45),(-8.55,-6.75,-11.0,-9.7),(13.1,14.45,-9.65,-8.35)],
   lamps=[(0,9.6,3.2,.8),(13.8,5.5,2.8,.7),(-7.65,-10.3,2.6,.6)],park=[('car_woody',17.3,-2.0,'#2f4a3a',pi*0,.0)]),
+ recre=dict(n='Recreation center',big=1,D=38.0,gy=.08,dx=0.,px=5.3,front=(5.3,16.0),drive=(24.6,3.2),ground='lawn',yard='recre',lab=17.5,letter='mblack',
+  body=[(-31.64,1.6,-12.16,12.16),(1.5,33.92,-12.16,12.16),(33.8,36.64,-7.24,12.16)],flat=[(1.24,20.2,12.1,15.4),(-31.6,11.1,-15.6,-12.1),(36.6,38.1,-2.35,.20)],step=[],
+  low=[(x-.15,x+.15,q*13.41-.23,q*13.41+.23,0,8.) for q in(-1,1) for x in(-31.52,-28.75,-23.25,-17.75,-12.25,-6.75,-1.25)]+[(x+q*.40-.45,x+q*.40+.45,14.80,15.12,0,3.6) for x in(2.6,8.9,14.2,19.2) for q in(-1,1)],
+  path=[(5.3,18.0),(5.3,16.0),(5.3,14.0)],back=[(3.5,-18.2),(3.5,-16.2),(3.5,-14.0)],wstep=[(1.4,20.1,15.2,16.2),(-31.6,11.1,-16.1,-15.4),(37.9,38.7,-2.3,.2)],
+  edge=[(-31.7,1.6,-12.2,12.2),(1.4,33.95,-12.2,12.2),(33.8,36.7,-7.3,12.2),(1.2,20.25,12.1,15.45),(-31.62,11.12,-15.62,-12.1),(36.6,38.15,-2.4,.25)],
+  lamps=[(5.3,14.0,3.2,.8),(12.0,14.0,3.0,.8),(18.0,14.0,3.0,.8),(-9.5,-14.0,2.6,.6),(-20.5,-14.0,2.6,.6),(3.5,-14.0,2.6,.6),(37.4,-1.0,2.4,.6)],
+  park=[('car_esedan',-19.0,20.2,'#b9c4c9',0,.0),('car_minivan',-13.6,20.2,'#7d2f33',0,.0),('car_hatch',17.6,20.2,'#e2a53a',0,.0),('car_suv',25.7,20.2,'#33533f',0,.0)]),
  lhouse=dict(n='Lighthouse keeper’s house',D=18.4,gy=.60,dx=9.75,px=-2.26,front=(-2.26,6.85),drive=(-1.6,1.4),ground='lawn',yard='lhouse',lab=18.6,letter='mblack',
   body=[(-6.34,3.26,-4.54,4.04),(3.16,7.54,-.44,4.64)],flat=[(-6.24,3.12,3.9,5.84),(-1.0,2.66,-6.44,-4.4)],step=[(-2.90,-1.62,5.80,6.72,-.02,-.60),(1.0,2.2,-7.36,-6.40,-.60,-.02)],
   low=[(-6.18,-2.96,5.54,5.70,0,1.),(-1.56,3.12,5.54,5.70,0,1.),(-6.18,-6.02,4.0,5.7,0,1.),(-1.04,.92,-6.42,-6.26,0,1.),(-1.06,-.90,-6.4,-4.54,0,1.),(2.50,2.66,-6.4,-4.54,0,1.)],
@@ -383,7 +390,7 @@ if TKW is not None and TKW.on:
     Q['front']=TKW.spot(*Q['front']);Q['lamps']=[(*TKW.lamp(*b_[:3]),*b_[3:]) for b_ in Q['lamps']]
 HL_=min(HALF,13.32) if not TP and 'big' not in Q else HALF   # the neighborhood lays the lawn beyond that
 _e=Q['edge'] or [(-5,5,-5,5)];_x0,_x1=min(e_[0] for e_ in _e),max(e_[1] for e_ in _e);_z0=min(e_[2] for e_ in _e)
-if 'big' in Q:HALF,BK,DRV=47.9,77.8,0.   # the one very large lot
+if 'big' in Q:HALF,BK,DRV=47.9,77.8,0.;HL_=48.04   # a very large lot; the house brings all of its lawn, right up to the edge
 if TP=='s':HALF,BK,DRV=8.87,27.,5.9;Q['D']=min(Q['D'],round(BK-1.+_z0,2))
 if TP=='r':HALF,BK,DRV=round((_x1-_x0)/2,3),38.,-(_x0+_x1)/2;Q.update(dx=0.,D=round(IN+.9+Q['front'][1],2),yard='venez' if LOT in('dutch','venez') else 'row',ground='lawn')
 OFF=DRV-Q['dx'];Z0_=SIDE*OFF   # the lot runs along the road; the house's own x runs the same way on the right and the other way on the left
@@ -428,7 +435,7 @@ for w,a,b,lo,hi,z in d['xd']:   # each front door in the kind and color of the o
                     for e_,m_,o_ in((.40,'trim',-.075),(.30,'black',-.07)):
                         P=np.array([[x_-e_/2,lo+h_*3.5,z+o_],[x_,lo+h_*3.5-e_/2,z+o_],[x_+e_/2,lo+h_*3.5,z+o_],[x_,lo+h_*3.5+e_/2,z+o_]]);verts(m_,P,np.tile([0,0,1.],(4,1)),np.array([[0,1,2],[0,2,3]]))
         B('steel',.18,.03,.04,((a+b)/2,lo+h_*1.5+.07,z-.05));continue
-    r_=next((r for r in sorted(_DR,key=lambda r:abs(r[3][2 if w in(0,2) else 0]-z)) if abs(r[3][0 if w in(0,2) else 2]-(a+b)/2)<.35 and abs(r[3][2 if w in(0,2) else 0]-z)<_TL and abs(r[3][1]-lo)<.5),None);leaf(w,a,b,lo,hi,z,('#d9562f' if r_[1].startswith('drcn') and not r_[2] else '#54331d' if r_[1].startswith('drtu') and not r_[2] else '#5b3620' if r_[1].startswith('drbst') and not r_[2] else '#6f4128' if r_[1].startswith('drria') and not r_[2] else r_[2] or _CAT[r_[1]].get('t',['#8a6446'])[0]) if r_ else 'doorw',glass=(r_[1][:5] in('drgla','drvnd','drsho','drtug','drbrn','dramb','drcsg','drpgl','drlhg') or r_[1][:6]=='drbstw' or r_[1].startswith('drysg') and 'full') if r_ else b-a>1.3)
+    r_=next((r for r in sorted(_DR,key=lambda r:abs(r[3][2 if w in(0,2) else 0]-z)) if abs(r[3][0 if w in(0,2) else 2]-(a+b)/2)<.35 and abs(r[3][2 if w in(0,2) else 0]-z)<_TL and abs(r[3][1]-lo)<.5),None);leaf(w,a,b,lo,hi,z,('#d9562f' if r_[1].startswith('drcn') and not r_[2] else '#54331d' if r_[1].startswith('drtu') and not r_[2] else '#5b3620' if r_[1].startswith('drbst') and not r_[2] else '#6f4128' if r_[1].startswith('drria') and not r_[2] else r_[2] or _CAT[r_[1]].get('t',['#8a6446'])[0]) if r_ else 'doorw',glass=(r_[1][:5] in('drgla','drvnd','drsho','drtug','drbrn','dramb','drcsg','drpgl','drlhg') or r_[1][:6]=='drbstw' or r_[1].startswith(('drysg','drpsh')) and 'full') if r_ else b-a>1.3)
 n0_={(q[1],round(q[2],3),round(q[3],3)) for q in d.get('win',[]) if q[6]==0}   # an opening whose frame the house draws itself
 for w,a,b,lo,hi,z in d['xw']:(w,round(a,3),round(b,3)) in n0_ or frame(w,a,b,lo,hi,z,.13)
 # ---------- the land
@@ -473,7 +480,7 @@ WK_STEP={LOT:Q['wstep']};g=unary_union([quad_(*r) for r in Q['edge']]+([quad_(-.
 pv=unary_union([*pads,*drives]);edge=EDGE[LOT][1].difference(pv);edge=edge.intersection(box(-99,-HALF,99,HALF)) if TP=='r' else edge;NOG=unary_union([LAND,pv,edge]) if Q['ground']!='meadow' else unary_union([pv,edge,g])
 cur[:]=['',np.eye(3),np.zeros(3)]
 [flat('bed',quad_(*r),.035) for r in Q.get('patch',())]   # soil where the round towers and bays leave their rectangles open
-REST=box(min(SIDE*IN,SIDE*BK),-HL_,max(SIDE*IN,SIDE*BK),HL_).difference(LAND);REST=REST if HILL or Q['ground']=='lawn' else REST.buffer(.4).intersection(box(min(SIDE*IN,SIDE*BK),-HL_,max(SIDE*IN,SIDE*BK),HL_));flat('lawn',REST.union(LAND.exterior.buffer(.8).intersection(LAND)) if HILL else REST,.0)   # plain lawn from the ragged edge out to the end of the lot
+BK_=BK+(.24 if 'big' in Q else 0);REST=box(min(SIDE*IN,SIDE*BK_),-HL_,max(SIDE*IN,SIDE*BK_),HL_).difference(LAND);REST=REST if HILL or Q['ground']=='lawn' else REST.buffer(.4).intersection(box(min(SIDE*IN,SIDE*BK_),-HL_,max(SIDE*IN,SIDE*BK_),HL_));flat('lawn',REST.union(LAND.exterior.buffer(.8).intersection(LAND)) if HILL else REST,.0)   # plain lawn from the ragged edge out to the end of the lot
 if not HILL:flat(Q['ground'],LAND.difference(g.buffer(-.4)),.0 if Q['ground']=='lawn' else .022);flat('bed',edge,.04) if Q['ground']!='desert' else None;flat('walk',unary_union(pads),.055);flat('drive',unary_union(drives),.05)
 clear=unary_union([pv.buffer(.5),g.buffer(.55)]+[quad_(s[0]-.35,s[1]+.35,s[2]-.8,s[3]+.8) for s in Q['wstep']])
 free=lambda x,z,r:LAND.contains(Point(x,z).buffer(r*.6)) and not clear.intersects(Point(x,z).buffer(r))
@@ -2652,7 +2659,90 @@ def libryard():
     for u,v in((-7.6,10.7),(6.4,11.0)):p=w2(u,v);tree(p[0],p[1],6.2,'leafA',.9)
     p=w2(15.23,-1.95);flat('stone',Point(p).buffer(.52,24),.045);flat('mblack',Point(p).buffer(.385,24),.055)   # the lid over the ladder out of the coal vault
     for u in(-11.5,-1.5,4.0,11.0):p=w2(u,-13.1);tree(p[0],p[1],6.8,'leafA',.9)
-GROUND=dict(libr=libryard,svalb=svalbyard,torf=torfyard,dacha=dachayard,pent=pentyard,cotta=cottayard,wmill=wmillyard,octa=octayard,sheph=shephyard,cabo=caboyard,afram=aframyard,earth=earthyard,dome=domeyard,cresc=crescyard,dutch=venezyard,calco=calyard,neco=capeyard,farmh=farmyard,bohem=castyard,chato=chatyard,bavar=alpyard,neocl=neoclyard,venez=venezyard,montr=montryard,wald=waldyard,row=rowyard,home=homeyard,jer=jeryard,prk=prkyard,grdn=grdnyard,club=clubyard,splt=spltyard,van=vanyard,camper=camperyard,tent=tentyard,bunkr=bunkryard,sovi=soviyard,mobil=mobilyard,desert=desert,meadow=meadow,lawn=wallyard,mountain=mountain,school=schoolyard,mill=millyard,barca=patioyard,deco=decoyard,greek=greekyard,glas=glasyard,pomo=pomoyard,shot=shotyard,prair=prairyard,kyoto=kyotoyard,vien=vienyard,brown=brownyard,riad=riadyard,cargo=cargoyard,tudor=tudoryard,treeh=treeyard,seven=sevenyard,castle=castleyard,paris=parisyard,lhouse=lightyard,chalet=alpyard,spanish=missionyard,finca=coffeeyard,palaf=tideyard,swah=swahyard,bauh=bauhyard,eigh=eighyard);
+def recreyard():
+    # parking along the street with stalls for wheelchair users by the door; behind the building a small soccer field, sand for volleyball, a skate park; a street basketball court at the side, tables under trees at the other
+    at(LOT);cur[:]=['',np.eye(3),np.zeros(3)];rnd=np.random.RandomState(9);LN=[];P=lambda x,z:np.array([w2(x,z)[0],0,w2(x,z)[1]]);TW=lambda g_:shapely.transform(g_,lambda P_:np.array([w2(*q) for q in P_]))
+    def line(ax,az,bx_,bz,w=.075):LN.append(quad_(min(ax,bx_)-w/2,max(ax,bx_)+w/2,min(az,bz)-w/2,max(az,bz)+w/2))
+    def ring(cx,cz,r,a0=0.,a1=2*pi,w=.075):t_=np.linspace(a0,a1,40);LN.append(TW(LineString([(cx+r*np.cos(t),cz+r*np.sin(t)) for t in t_]).buffer(w/2,cap_style=2)))
+    def done(ln_mat,area,mat,y=.045):l_=unary_union(LN).intersection(area);LN.clear();flat(ln_mat,l_,y);flat(mat,area.difference(l_),y)
+    def rail_(ax,az,bx_,bz,H,ys,t=.05,n=3.0,mesh=0.,mt='black'):   # posts and rails, with a net of wire between them
+        a,b=P(ax,az),P(bx_,bz);L_=float(np.hypot(*(b-a)[[0,2]]));d=(b-a)/L_;al=abs(d[0])>.5;m=a+d*L_/2;k=max(1,round(L_/n));S_=lambda l,q:(l,q) if al else (q,l)
+        for i in range(k+1):p=a+d*L_*i/k;B(mt,.07,H,.07,(p[0],H/2,p[2]))
+        for y in ys:B(mt,S_(L_,t)[0],t,S_(L_,t)[1],(m[0],y,m[2]))
+        if mesh:
+            for y in np.arange(ys[0]+mesh,ys[-1],mesh):B('steel',S_(L_,.007)[0],.007,S_(L_,.007)[1],(m[0],y,m[2]))
+            for i in range(int(L_/mesh/1.6)):p=a+d*mesh*1.6*(i+.5);B('steel',.007,ys[-1]-ys[0],.007,(p[0],(ys[-1]+ys[0])/2,p[2]))
+        SOL.append(['r',float(m[0]),float(m[2]),0,*((-L_/2,L_/2,-.06,.06) if al else (-.06,.06,-L_/2,L_/2))])
+    # parking: a lane along the street; 8 ft 6 in for a stall, 8 ft with a 5 ft aisle for a wheelchair user's car, 11 ft with 5 ft for a van
+    SA,SB=[],[(8.6,11.95,'v'),(11.95,13.47,'a'),(13.47,15.91,'h')]
+    for i in range(9):SA.append((-20.3+2.7*i-0.,-20.3+2.7*(i+1)-0.))
+    SA=[(a,b) for a,b in SA if b<2.6];SC=[(16.25+2.7*i,16.25+2.7*(i+1)) for i in range(7)]
+    z0,z1=17.6,22.6;cross=quad_(3.9,6.7,17.0,29.6)
+    lane=unary_union([quad_(-28.2,38.2,22.5,27.6).buffer(-.8).buffer(.8)]+[quad_(a,b,z0,z1) for a,b in((SA[0][0],SA[-1][1]),(8.6,35.15))]+[quad_(SA[-1][1]-.1,8.7,z0+1.4,z1)]).union(cross).difference(unary_union(drives))
+    for a,b in SA+SC:line(a,z0+.2,a,z1-.3,.10)
+    for a in(SA[-1][1],SC[-1][1],8.6,11.95,13.47,15.91):line(a,z0+.2,a,z1-.3,.10)
+    for i in range(7):line(4.0,22.9+.68*i,6.6,22.9+.68*i,.36)
+    for i in range(6):line(12.0,z0+.6+.72*i,13.42,z0+.6+.72*i,.12)
+    for a,b in SA+SC+[(8.6,11.95),(13.47,15.91)]:p=w2((a+b)/2,z0+.34);B('stonec',1.7,.12,.16,(p[0],.10,p[1]),ry=0 if abs(R_[0][0])>.5 else pi/2)
+    SIGN=unary_union(LN).intersection(lane);LN.clear();blue=unary_union([TW(Point(c,20.5).buffer(.62,24)) for c in(10.28,14.69)]);flat('courtw',SIGN,.045);flat('courtb',blue,.05);flat('drive',lane.difference(SIGN).difference(blue),.045)
+    for c in(10.28,14.69):p=w2(c,17.2);B('steel',.05,2.0,.05,(p[0],1.0,p[1]));B('courtb',*((.32,.46,.02) if abs(R_[0][0])>.5 else (.02,.46,.32)),(p[0],1.80,p[1]))
+    walk=unary_union([quad_(-32.2,39.8,15.9,17.7),quad_(38.1,39.8,-3.0,17.0),quad_(-33.6,-32.0,-18.2,17.7),quad_(-33.6,39.8,-18.2,-15.55),quad_(38.0,39.8,-18.2,-2.0),quad_(11.0,39.0,-18.2,-16.4)]).difference(unary_union(pads)).difference(lane).difference(g);flat('walk',walk,.05)
+    # a street basketball court for three against three: 15 by 11 meters, one basket
+    BX0,BX1,BZ0,BZ1=-47.2,-34.6,-7.4,9.2;x0,x1,zb=-46.4,-35.4,-6.4;cx=(x0+x1)/2;hz=zb+1.575;area=quad_(BX0,BX1,BZ0,BZ1)
+    line(x0,zb,x1,zb,.05);line(x0,zb+15,x1,zb+15,.05);line(x0,zb,x0,zb+15,.05);line(x1,zb,x1,zb+15,.05);line(cx-2.45,zb,cx-2.45,zb+5.8,.05);line(cx+2.45,zb,cx+2.45,zb+5.8,.05);line(cx-2.45,zb+5.8,cx+2.45,zb+5.8,.05)
+    r=6.75;xx=min(6.6,(x1-x0)/2-.9);t=np.arccos(xx/r) if xx<r else 0;ring(cx,hz,r,t,pi-t,.05);zz=hz+r*np.sin(t);line(cx-xx,zb,cx-xx,zz,.05);line(cx+xx,zb,cx+xx,zz,.05);ring(cx,hz,1.25,0,pi,.05);ring(cx,zb+5.8,1.8,0,pi,.05)
+    key=quad_(cx-2.45,cx+2.45,zb,zb+5.8);l_=unary_union(LN);LN.clear();flat('courtw',l_,.045);flat('courtb',key.difference(l_),.045);flat('courtg',area.difference(l_).difference(key),.045)
+    a=P(cx,zb-1.0);B('black',.20,3.4,.20,(a[0],1.7,a[2]));arm=(P(cx,zb+1.2)+P(cx,zb-1.0))/2;Lr=2.2;ns=abs(R_[0][0])>.5
+    B('black',*((.12,.14,Lr) if ns else (Lr,.14,.12)),(arm[0],3.32,arm[2]));q=P(cx,zb+1.2);B('courtw',*((1.80,1.05,.04) if ns else (.04,1.05,1.80)),(q[0],3.43,q[2]));q=P(cx,zb+1.18);h_=P(cx,hz);SOL.append(['c',float(a[0]),float(a[2]),.2])
+    cyl('red',[(h_[0]+.23*np.cos(t),3.05,h_[2]+.23*np.sin(t),.011) for t in np.linspace(0,2*pi,17)],6)
+    for i in range(12):t=2*pi*i/12;cyl('courtw',[(h_[0]+.23*np.cos(t),3.04,h_[2]+.23*np.sin(t),.005),(h_[0]+.14*np.cos(t+.3),2.62,h_[2]+.14*np.sin(t+.3),.004)],4)
+    rail_(BX0,BZ0,BX1,BZ0,3.0,(.10,1.5,2.95),mesh=.16);rail_(BX0,BZ0,BX0,BZ1,1.1,(.12,1.06),mesh=.16)
+    # a soccer field for small teams, real grass, white lines
+    FX0,FX1,FZ0,FZ1=-46.4,-15.4,-38.2,-18.9;fx,fz=(FX0+FX1)/2,(FZ0+FZ1)/2
+    for a_ in((FX0,FZ0,FX1,FZ0),(FX0,FZ1,FX1,FZ1),(FX0,FZ0,FX0,FZ1),(FX1,FZ0,FX1,FZ1),(fx,FZ0,fx,FZ1)):line(*a_,.10)
+    ring(fx,fz,3.0,w=.10)
+    for q_,X_ in((1,FX0),(-1,FX1)):line(X_,fz-5.0,X_+q_*4.0,fz-5.0,.10);line(X_,fz+5.0,X_+q_*4.0,fz+5.0,.10);line(X_+q_*4.0,fz-5.0,X_+q_*4.0,fz+5.0,.10)
+    fld=quad_(FX0-.8,FX1+.8,FZ0-.8,FZ1+.8);l_=unary_union(LN);LN.clear();flat('courtw',l_,.05)   # the lawn itself is the field
+    # sand for beach volleyball: 16 by 8 meters and room to run round it, a net 2.24 m high
+    VX0,VX1,VZ0,VZ1=-12.4,8.6,-34.4,-20.6;sx,sz=(VX0+VX1)/2,(VZ0+VZ1)/2;SAND=quad_(VX0,VX1,VZ0,VZ1)
+    for a_,b_,c_,d_ in((VX0,VZ0,VX1,VZ0),(VX0,VZ1,VX1,VZ1),(VX0,VZ0,VX0,VZ1),(VX1,VZ0,VX1,VZ1)):m=(P(a_,b_)+P(c_,d_))/2;L_=abs(c_-a_)+abs(d_-b_)+.2;h_=abs((P(c_,d_)-P(a_,b_))[0])>.5;B('#a07a4c',*((L_,.20,.20) if h_ else (.20,.20,L_)),(m[0],.10,m[2]))
+    for a_ in((sx-8,sz-4,sx+8,sz-4),(sx-8,sz+4,sx+8,sz+4),(sx-8,sz-4,sx-8,sz+4),(sx+8,sz-4,sx+8,sz+4)):line(*a_,.06)
+    l_=unary_union(LN);LN.clear();flat('courtb',l_,.055);flat('sand',SAND.difference(l_),.05)
+    for e in(-5.0,5.0):p=P(sx,sz+e);B('black',.11,2.45,.11,(p[0],1.22,p[2]));SOL.append(['c',float(p[0]),float(p[2]),.12])
+    p=P(sx,sz);al=abs((P(sx,sz+1)-p)[0])>.5
+    for y,h_ in((2.21,.06),(1.27,.05)):B('courtw',*((9.9,h_,.02) if al else (.02,h_,9.9)),(p[0],y,p[2]))
+    for i in range(9):B('black',*((9.9,.006,.006) if al else (.006,.006,9.9)),(p[0],1.35+.095*i,p[2]))
+    for i in range(80):q=P(sx,sz-4.9+9.8*(i+.5)/80);B('black',.006,.92,.006,(q[0],1.74,q[2]))
+    SOL.append(['r',float(p[0]),float(p[2]),0,*((-5,5,-.06,.06) if al else (-.06,.06,-5,5))])
+    # the skate park: one smooth slab, two curved ramps that face each other, a flat box with a rail, a low rail
+    KX0,KX1,KZ0,KZ1=12.0,31.6,-37.8,-20.4;flat('concr' if 'concr' in globals() else 'walk',quad_(KX0,KX1,KZ0,KZ1),.06);SK=R_
+    def quarter(xf,q_,za,zb_,H=1.25,Rr=2.0,dk=1.3):   # a curved ramp: its foot at xf, rising towards q_
+        a_=np.linspace(0,np.arccos(1-H/Rr),11);X_=[xf+q_*Rr*np.sin(t) for t in a_];Y_=[.06+Rr*(1-np.cos(t)) for t in a_];Pp,Nn,Ff=[],[],[]
+        for x_,y_,t in zip(X_,Y_,a_):
+            for z_ in(za,zb_):p=P(x_,z_);nx=P(-q_*np.sin(t),0)-P(0,0);Pp.append((p[0],y_,p[2]));Nn.append((nx[0],np.cos(t),nx[2]))
+        for i in range(len(a_)-1):k=2*i;Ff+=[(k,k+1,k+3),(k,k+3,k+2)]
+        fan('#b9bcbd',Pp,Ff,Nn,.62)
+        for z_ in(za,zb_):   # its cheeks
+            Pp=[(*P(x_,z_)[[0]],y_,P(x_,z_)[2]) for x_,y_ in zip(X_,Y_)]+[(P(X_[-1],z_)[0],.05,P(X_[-1],z_)[2])];nz=P(0,1)-P(0,0) if z_>za else P(0,-1)-P(0,0);fan('#7f8385',Pp,[(len(Pp)-1,i,i+1) for i in range(len(Pp)-2)],[tuple(nz)]*len(Pp),.55)
+        xt=X_[-1];c=P(xt+q_*dk/2,(za+zb_)/2);h_=abs((P(1,0)-P(0,0))[0])>.5;B('#a9adae',*((dk,H,zb_-za) if h_ else (zb_-za,H,dk)),(c[0],H/2+.06,c[2]));c=P(xt,(za+zb_)/2);B('steel',*((.06,.06,zb_-za) if h_ else (zb_-za,.06,.06)),(c[0],H+.075,c[2]))
+        xb=xt+q_*(dk-.05);rail_(xb,za+.05,xb,zb_-.05,H+1.1,(H+.55,H+1.08),n=1.8);a_,b_=P(xf,za),P(xt+q_*dk,zb_);SOL.append(['r',float((a_[0]+b_[0])/2),float((a_[2]+b_[2])/2),0,-abs(a_[0]-b_[0])/2,abs(a_[0]-b_[0])/2,-abs(a_[2]-b_[2])/2,abs(a_[2]-b_[2])/2])
+    quarter(KX0+3.3,-1,KZ0+1.4,KZ0+8.2);quarter(KX1-3.3,1,KZ0+1.4,KZ0+8.2)
+    def slab_(x_,z_,w,d_,h_,mt='#a9adae'):c=P(x_,z_);u=abs((P(1,0)-P(0,0))[0])>.5;B(mt,*((w,h_,d_) if u else (d_,h_,w)),(c[0],.06+h_/2,c[2]));SOL.append(['r',float(c[0]),float(c[2]),0,*((-w/2,w/2,-d_/2,d_/2) if u else (-d_/2,d_/2,-w/2,w/2))]) if h_>.1 else None
+    slab_(21.8,-25.6,4.2,1.8,.34);slab_(21.8,-24.75,4.2,.10,.36,'steel');slab_(26.6,-23.2,3.6,.06,.03,'steel')
+    for e in(-1.6,0,1.6):c=P(26.6+e,-23.2);B('steel',.05,.42,.05,(c[0],.27,c[2]))
+    c=P(26.6,-23.2);u=abs((P(1,0)-P(0,0))[0])>.5;B('steel',*((3.6,.06,.06) if u else (.06,.06,3.6)),(c[0],.50,c[2]))
+    # climbing boulders in soft bark, exercise gear, tables under the trees
+    flat('mulch' if 0 else 'bed',TW(Point(41.6,-28.6).buffer(5.2)),.05)
+    for x_,z_,r_,s_ in((40.4,-30.0,2.0,1.05),(43.2,-27.0,1.5,1.0),(40.6,-26.0,.8,.8)):p=w2(x_,z_);rock(p[0],p[1],r_,0.,s_);SOL.append(['c',float(p[0]),float(p[1]),r_*.9])
+    path_([(39.0,-17.2),(39.6,-20.0),(41.0,-23.6)],.9,mat='gravel');path_([(-14.0,-18.0),(-13.9,-28.0),(-13.9,-39.8)],.8,mat='gravel');path_([(10.2,-18.0),(10.3,-28.0),(10.3,-39.0)],.8,mat='gravel');cur[:]=['',np.eye(3),np.zeros(3)]
+    for x0,x1 in((-31.0,1.0),(20.8,36.0)):
+        flat('bed',quad_(x0,x1,12.4 if x0>0 else 13.9,15.6),.045)
+        for i,x_ in enumerate(np.arange(x0+.5,x1-.2,.86)):
+            for z_ in(14.4,15.1):p=w2(x_+(.4 if z_>15 else 0),z_);r_=rnd.uniform(.26,.42);leaves(('leafA','leafB','leafG','leafF')[(i+int(z_))%4],(p[0],r_*.95,p[1]),(r_,r_*1.1,r_),22,.13,h='')
+        for i in range(int((x1-x0)/1.1)):p=w2(rnd.uniform(x0+.2,x1-.2),rnd.uniform(14.0,15.4));flower(p[0],p[1],rnd.uniform(.25,.42),('leafP','leafY','white')[i%3])
+    for x_,z_,h_,r_,l_ in((-26.0,29.4,7.2,1.9,'leafA'),(-14.0,29.5,6.6,1.8,'leafA'),(-8.3,29.4,7.0,1.9,'leafA'),(13.6,29.5,6.8,1.8,'leafA'),(24.6,29.4,7.2,1.9,'leafA'),(36.0,29.5,6.6,1.8,'leafA'),(43.6,12.0,7.8,2.1,'leafA'),(44.0,2.0,7.0,1.9,'leafA'),(43.4,-9.0,7.6,2.0,'leafA'),(44.2,-18.0,6.8,1.8,'leafA'),(-40.6,14.0,7.4,2.0,'leafA'),(-44.6,21.0,7.0,1.9,'leafA'),(-36.0,-12.6,6.8,1.8,'leafA'),(-44.0,-13.0,7.4,2.0,'leafA'),(33.6,-39.0,7.0,1.9,'leafA'),(3.0,-38.4,6.6,1.7,'leafA'),(-6.0,-38.6,7.2,1.9,'leafA')):p=w2(x_,z_);tree(p[0],p[1],h_,l_,r_)
+    for x_,z_,h_ in((46.2,-37.6,11.),(40.4,-38.6,9.5),(46.4,7.4,10.),(-46.8,28.0,9.5),(46.0,24.0,10.5),(-30.4,-39.4,8.5)):p=w2(x_,z_);pine(p[0],p[1],h_)
+GROUND=dict(recre=recreyard,libr=libryard,svalb=svalbyard,torf=torfyard,dacha=dachayard,pent=pentyard,cotta=cottayard,wmill=wmillyard,octa=octayard,sheph=shephyard,cabo=caboyard,afram=aframyard,earth=earthyard,dome=domeyard,cresc=crescyard,dutch=venezyard,calco=calyard,neco=capeyard,farmh=farmyard,bohem=castyard,chato=chatyard,bavar=alpyard,neocl=neoclyard,venez=venezyard,montr=montryard,wald=waldyard,row=rowyard,home=homeyard,jer=jeryard,prk=prkyard,grdn=grdnyard,club=clubyard,splt=spltyard,van=vanyard,camper=camperyard,tent=tentyard,bunkr=bunkryard,sovi=soviyard,mobil=mobilyard,desert=desert,meadow=meadow,lawn=wallyard,mountain=mountain,school=schoolyard,mill=millyard,barca=patioyard,deco=decoyard,greek=greekyard,glas=glasyard,pomo=pomoyard,shot=shotyard,prair=prairyard,kyoto=kyotoyard,vien=vienyard,brown=brownyard,riad=riadyard,cargo=cargoyard,tudor=tudoryard,treeh=treeyard,seven=sevenyard,castle=castleyard,paris=parisyard,lhouse=lightyard,chalet=alpyard,spanish=missionyard,finca=coffeeyard,palaf=tideyard,swah=swahyard,bauh=bauhyard,eigh=eighyard);
 _n0={k:len(v) for k,v in VT.items()};_s0=len(SOL);_fl=flat
 if TP=='s':
     _LR=box(min(SIDE*IN,SIDE*BK),-HALF,max(SIDE*IN,SIDE*BK),HALF).buffer(-.02,join_style=2)

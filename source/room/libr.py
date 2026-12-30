@@ -59,7 +59,7 @@ Bs.cellar(PLAN,[('sort','Sorting and storage room',6.72,X,ZB,-4.12,Bs.CO,-.5,'co
  dict(b=r_('exr'),x0=6.80,x1=11.88,z0=ZB,z1=ZB+1.18,ax=0,s=1,n=19,well=[6.80,11.55,ZB,ZB+1.18],main=1),y=YB,h=HB)
 IX.update({q[0]:i for i,q in enumerate(PLAN['rooms'])});PLAN['rooms'][IX['vlt']]=(*PLAN['rooms'][IX['vlt']][:9],2.70)   # its ceiling stays below the grass
 PLAN['over'].append((IX['pb'],r_('es'),E0+.02,E1,YB,YB+2.4,1))
-SPAN=[U,G,YB];PLAN['lift']=dict(cx=LX,cz=LZ,r=.95,a=pi/2,solid=1,rooms=[r_('uh'),r_('sf'),IX['bcor']],cells=[r_('c2'),r_('c1'),IX['c0']],names=['Galleries','Reading hall','Lecture hall'],tags=['2','1','B'],span=SPAN)
+SPAN=[U,G,YB];PLAN['lift']=dict(cx=LX,cz=LZ,r=.95,a=pi/2,solid=1,look='wood',rooms=[r_('uh'),r_('sf'),IX['bcor']],cells=[r_('c2'),r_('c1'),IX['c0']],names=['Galleries','Reading hall','Lecture hall'],tags=['2','1','B'],span=SPAN)
 # ---------- the outside
 XA=X+.14;ZA,ZR=ZF+.14,ZB-.14;BX,BZ=2.98,-11.54;YS=3.98;EV=TOPR+.86;OV=.46;SL=.24;IN_=6.80   # wall faces, the bay of the stair, the band between the floors, the eaves, how far in the glass lantern stands
 RX,RZ0,RZ1=XA+OV,ZR-OV,ZA+OV;LQ=(-RX+IN_,RX-IN_,RZ0+IN_,RZ1-IN_);YL=EV+.06+IN_*SL;YE=YL+.52;LSL=.30

@@ -532,6 +532,7 @@ func _dress(it):
 		var nm = a.mats[i]; var main = nm == _main(a.mats, it.id) or (nm.begins_with("@") and not nm.ends_with("!") and _main(a.mats, it.id).begins_with("@")); mi.set_surface_override_material(i, _mat(it.f[nm][0] if it.f.has(nm) and not nm.begins_with("@") else nm, _lit(it, nm, it.f[nm][1] if it.f.has(nm) else it.t if main or (it.id in ["bed", "bedt", "canop"] and nm in ["linen", "velvet"]) else null), it.on)); lf.append(nm.trim_prefix("@").trim_suffix("!") if nm.ends_with("!") else null)
 		if not (mats.has(nm) and mats[nm].has("glass")): solid = true
 	it.mi = mi
+	if a.sp.length() < 0.16 and defs[it.id].k == "c": mi.visibility_range_end = 20.0   # sprinkler heads in a big hall: nothing to see from farther away
 	it.erase("up")
 	if defs[it.id].has("up"):   # flues, ducts and pipes: a piece of each that _ups() stretches up to the ceiling
 		it.up = []; var top = 0.0
@@ -2144,7 +2145,7 @@ func _lamps(moved: bool):
 	if not moved and lk == lamp_key: return   # the same lamps, and nothing has moved
 	lamp_key = lk; for j in late: jobs.erase(j)
 	late = {}; var first = true
-	var pos = PackedVector4Array(); var col = PackedVector3Array(); var dir = PackedVector3Array(); var rt = PackedVector3Array(); var up = PackedVector3Array(); pos.resize(8); col.resize(8); dir.resize(8); rt.resize(4); up.resize(4); var amb = PackedVector3Array(); amb.resize(48); var rms = PackedInt32Array(); rms.resize(8); var o = {"ln": lit_n}
+	var pos = PackedVector4Array(); var col = PackedVector3Array(); var dir = PackedVector3Array(); var rt = PackedVector3Array(); var up = PackedVector3Array(); pos.resize(8); col.resize(8); dir.resize(8); rt.resize(4); up.resize(4); var amb = PackedVector3Array(); amb.resize(56); var rms = PackedInt32Array(); rms.resize(8); var o = {"ln": lit_n}
 	if R.get("lift") != null: for c in R.lift.get("cells", []): amb[int(c)] = Vector3(1.0, 0.80, 0.60) * 0.8 * day.k   # an elevator has a light of its own
 	for it in all:   # soft light that fills the room, with a little for the rooms next door
 		var lv = _lcv(it); var c = (lv if lv != null else Vector3(1.0, 0.52, 0.2) if fires.has(it.id) else Vector3(1.0, 0.78, 0.56)) * LAMPS[it.id][2] * day.k * (0.07 if it in L else 0.2); amb[it.r] += c

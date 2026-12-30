@@ -283,7 +283,7 @@ func _groups(q, at, gl, sk, u0, S, taken, into = null):
 		if g.t == "ground" and g.m in ["lawn", "bed", "drive", "walk", "desert", "meadow", "alpine", "gravel", "courtb", "courtg", "courtw"]: gmats.append(mt)
 func _plain(g) -> Vector3:   # the color of a plain part
 	var c = M._v(COL.get(g.m, [0.7, 0.69, 0.66]))
-	if g.m.begins_with("#"): var hc = Color(g.m).srgb_to_linear(); c = Vector3(hc.r, hc.g, hc.b) * 0.92
+	if "#" in g.m: var hc = Color("#" + g.m.get_slice("#", 1)).srgb_to_linear(); c = Vector3(hc.r, hc.g, hc.b) * M._v(COL.get(g.m.get_slice("#", 0), [0.92, 0.92, 0.92]))   # a color, or a material with a tint
 	var lk_ = look.get(g.h, {})
 	if g.k != "" or lk_.has("ext." + g.m): var f = lk_.get(g.k if g.k != "" else "ext." + g.m, ["paint", "#f1efe9"]); var tc = Color(f[1] if f[1] != null else "#b08a6a").srgb_to_linear(); c = Vector3(tc.r, tc.g, tc.b) * 0.92
 	return c
