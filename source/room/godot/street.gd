@@ -32,11 +32,12 @@ func sh(n) -> Shader:   # round a house, the same surfaces are drawn in the hous
 	if shc.has(n): return shc[n]
 	var n0 = n; if n == "river": n = "street"
 	var c = load("res://" + n + ".gdshader").code; var i = c.find(";", c.find("shader_type spatial;") + 20) + 1
-	c = c.substr(0, i) + "\nglobal uniform mat4 d_w; global uniform mat4 d_iw; global uniform vec3 d_blo; global uniform vec3 d_bhi; global uniform vec3 d_bg; global uniform float d_ins; " + ("uniform int fn_=0; uniform vec4 fr_[8]; " if n in ["street", "town"] else "uniform int dn_=0; uniform vec4 db_[16]; " if n == "sea" else "") + ("uniform int kn_=0; uniform vec3 ka_[24]; uniform vec3 kb_[24]; " if n in ["street", "pane", "clearp"] else "") + c.substr(i)   # ka_, kb_: doorways of the house you are in, where its own doors hang
+	c = c.substr(0, i) + "\nglobal uniform mat4 d_w; global uniform mat4 d_iw; global uniform vec3 d_blo; global uniform vec3 d_bhi; global uniform vec3 d_bg; global uniform float d_ins; " + ("uniform int fn_=0; uniform vec4 fr_[8]; " if n in ["street", "town"] else "uniform int dn_=0; uniform vec4 db_[16]; " if n == "sea" else "") + ("uniform int kn_=0; uniform vec3 ka_[24]; uniform vec3 kb_[24]; " if n in ["street", "pane", "clearp"] else "") + ("uniform vec3 ca_; uniform vec3 cb_; uniform float cg_=0.0; " if n == "street" else "") + c.substr(i)   # ka_, kb_: doorways of the house you are in, where its own doors hang
 	c = c.replace("CAMERA_POSITION_WORLD", "((d_w*vec4(CAMERA_POSITION_WORLD,1.0)).xyz)")
 	if n == "cast": c = c.replace("(MODEL_MATRIX*", "(d_w*MODEL_MATRIX*").replace("VIEW_MATRIX*vec4(w", "VIEW_MATRIX*d_iw*vec4(w").replace("void vertex(){", "varying vec3 cw_; void vertex(){").replace("POSITION=", "cw_=(d_iw*vec4(w,1.0)).xyz; POSITION=")
 	elif n != "glow": c = c.replace("MODEL_MATRIX", "(d_w*MODEL_MATRIX)")
 	var j = c.find("void fragment(){") + 16; var k = c.rfind("}"); var ex = ("" if n == "town" else "if(kind==3) ") + "for(int i=0;i<fn_;i++) if(hp_.x>fr_[i].x&&hp_.x<fr_[i].z&&hp_.z>fr_[i].y&&hp_.z<fr_[i].w) hc_=true; " if n in ["street", "town"] else "for(int i=0;i<dn_;i++) if(hp_.x>db_[i].x&&hp_.x<db_[i].z&&hp_.z>db_[i].y&&hp_.z<db_[i].w) hc_=true; " if n == "sea" else ""
+	if n == "street": c = c.replace("l*=l; vec3 e=", "if(cg_>1.0){ vec3 q_=max(ca_-hp_,hp_-cb_); l.gb*=mix(1.0,cg_,clamp(1.2-max(q_.x,q_.z)*4.0,0.0,1.0)*clamp(1.0-q_.y*0.4,0.0,1.0)); } l*=l; vec3 e="); j = c.find("void fragment(){") + 16; k = c.rfind("}")   # a courtyard as the eye sees it, light under the open sky
 	if n in ["street", "pane", "clearp"]: ex += "for(int i=0;i<kn_;i++) if(all(greaterThan(hp_,ka_[i]))&&all(lessThan(hp_,kb_[i]))) hc_=true; "
 	c = c.substr(0, j) + (CLIP if n != "cast" else CLIP.replace("(INV_VIEW_MATRIX*vec4(VERTEX,1.0)).xyz", "cw_")) + (ex + "if(hc_) discard; " + c.substr(j) if n != "streetsky" else c.substr(j, k - j) + " if(hc_) ALBEDO=d_bg; }")
 	if n0 in ["river", "sea"]: shc[n0] = _dry(c); return shc[n0]
@@ -130,11 +131,13 @@ func front(asp: float) -> float:   # the side to stand on to have the house in f
 			if h.id != own: s += clampf((0.62 * clampf(asp, 0.5, 1.4) - a) * 4.0, 0.0, 1.0) if d.length() > 26.0 else -2.0
 		if s > bs: bs = s; best = y
 	return best
+func _court(mt):
+	for q in M.RM: if q.id == "court": mt.set_shader_parameter("ca_", q.lo); mt.set_shader_parameter("cb_", q.hi); mt.set_shader_parameter("cg_", 1.6)
 func follow(vm):
 	dome.position = OX * M.cam.global_position; var e = vm == "ext"
 	if flora and visible: flora.follow(M.cam)
 	if mine.size() and mine[0][0].visible != e: for q in mine: q[0].visible = e
-var packs = []; var t_ms = 0; var lots = []; var hills = []; var mounds = []; var packs_at = {}
+var packs = []; var t_ms = 0; var lots = []; var hills = []; var mounds = []; var pits = []; var packs_at = {}
 var solb = {}; var flrb = {}; var lotn = {}; var queue = []; var busy = false; var asked = {}; var full = 6; var gdat = {}; var grow = null
 const LD = {"M": [13.4, 35.4], "S": [8.95, 27.0], "L": [20.9, 43.0], "R": [28.4, 38.0], "X": [48.0, 78.0], "K": [48.0, 78.0]}   # half as long, how deep
 var TOWN = {}; var hb: PackedByteArray; var wb: PackedByteArray; var hw = 0; var hh = 0; var built = {}; var tn = []; var tmt = null; var tmw = null; var LT = {}; var show_h = null; var pz = 0.0; var flora = null; var lamps0 = []
@@ -173,6 +176,7 @@ func _on(w: String) -> bool:   # is this part of the town there now?
 	if w[0] == "m": return not built.has(w.substr(1))
 	return true
 func _who(w: String) -> bool:
+	if w != "" and w[0] == "m": return _on(w)
 	if w.begins_with("row"): return _on(w) and built.has(LT[w.substr(3)].u)
 	return _on(w) and (not w.begins_with("lot") or built.has(LT[w.substr(3)].u) if w.begins_with("lot") else true) if w == "" or w.contains("|") or w.begins_with("lot") else built.has(w)
 func refresh():   # after a house or a piece of road has come: which parts show, what can be walked into, which lamps there are
@@ -310,7 +314,7 @@ func _groups(q, at, gl, sk, u0, S, taken, into = null):
 				var q0 = [g.h, ck, mt, g, mi, {}]; for k in ["tex", "td", "tn", "rep", "col"]: q0[5][k] = mt.get_shader_parameter(k)
 				coats.append(q0)
 				if g.k == "" and not g.has("pal") and look.get(g.h, {}).has(ck): _coat(q0)
-		grp.append([g.h, mt]); if own != "" and g.h == own: mine.append([mi, g, mt]); mi.visible = false
+		grp.append([g.h, mt]); if own != "" and g.h == own: mine.append([mi, g, mt]); mi.visible = false; _court(mt)
 		if q.id == "" and g.h != "" and g.h != "show": tn.append([mi, g.h])
 		if g.m in ["sailw", "saild", "sailr"]:
 			for h in q.R.houses: if h.id == g.h: spins.append([mi, Vector3(h.x, h.y, h.z) + SPIN[str(h.get("kind", h.id)).get_slice("~", 0)].rotated(Vector3.UP, h.a), Vector3(0, 0, 1).rotated(Vector3.UP, h.a)])
@@ -337,6 +341,7 @@ func build(m, bytes, lk, pos = null, hood = "", more = [], blt = []):   # more: 
 		if q.R.has("models"): R.models.append_array(q.R.models)
 		if q.R.has("hill"): hills.append([q.R.hill, q.T.affine_inverse(), q.T.origin.y])
 		if q.R.has("mound"): mounds.append([q.R.mound, q.T.affine_inverse(), q.T.origin.y])
+		if q.R.has("pit"): pits.append([q.R.pit, q.T.affine_inverse(), q.T.origin.y])
 	b = packs[0].b; o0 = packs[0].o
 	if own != "":
 		visible = false; set_process(false)
@@ -405,6 +410,7 @@ func _piece(n, id, tint, f, on) -> Array:   # a thing standing outdoors, put tog
 		var nm = a.mats[i]; var own = nm.begins_with("@"); var m = _smat(f[nm][0] if f.has(nm) and not own else nm, f[nm][1] if f.has(nm) else tint if nm == mn or (own and not nm.ends_with("!") and mn.begins_with("@")) else null)
 		if M.GLOW.has(nm): m.set_shader_parameter("glow", M.GLOW[nm] * 0.6 if on else 0.0)
 		mi.set_surface_override_material(i, m); ms.append(m)
+	if a.has("go"): M.clk.hang(a, mi, func(q): return _smat(q, null))
 	if M.fires.has(id): var bf = M._burn(n, id, on, mi, true); if bf: bf.visibility_range_end = 90.0
 	if a.shw != null:
 		var s = MeshInstance3D.new(); var pm = PlaneMesh.new(); pm.size = Vector2(a.shw[2], a.shw[3]); s.mesh = pm; var m = ShaderMaterial.new(); m.shader = sh("contact"); m.set_shader_parameter("t", a.sh); m.set_shader_parameter("g", 2.0); m.set_shader_parameter("ms_", 1.0); m.render_priority = 1; s.material_override = m; s.position = Vector3(a.shw[0] + a.shw[2] / 2, a.lo.y + 0.02, a.shw[1] + a.shw[3] / 2); n.add_child(s); s.visibility_range_end = mi.visibility_range_end if mi.visibility_range_end > 0.0 else 90.0
@@ -412,6 +418,7 @@ func _piece(n, id, tint, f, on) -> Array:   # a thing standing outdoors, put tog
 var face = null   # after walking up to a model: turn to it and look down a little
 var cart = null   # the golf cart
 var mask = false   # asked for the models yet?
+var modl = []
 var mods = []   # the scale models in the showroom, rows as in _things
 var gds = []; var gask = false   # garage doors: [node, shut, open, materials, how far up, going up, opened by itself]
 func _gdoors(dt):
@@ -425,7 +432,7 @@ func _gdoors(dt):
 		if g[4] == to: continue
 		g[4] = move_toward(g[4], to, dt * 1.5); M.wake = 20; g[1].visible = g[4] < M.ROLL; g[2].visible = not g[1].visible
 		for m in g[3]: m.set_shader_parameter("roll", g[4])
-const GDS = {"splt": Vector2(3.05, 2.125), "onda": Vector2(2.65, 2.225), "colon": Vector2(2.65, 2.225)}   # one-car garage doors: how wide and high on the street
+const GDS = {"splt": Vector2(3.05, 2.125), "onda": Vector2(2.65, 2.225), "colon": Vector2(2.65, 2.225), "hoop": Vector2(5.05, 2.375)}   # one-car garage doors: how wide and high on the street
 func _garage(w, hm):
 	var n = Node3D.new(); var id = str(w.e[1]).trim_suffix("_o"); var t = w.e[5]; add_child(n); things.append(n)
 	if not M.assets.has(id) or not M.assets.has(id + "_o"): return
@@ -675,8 +682,17 @@ func mound(p: Vector3) -> float:   # how high the earth lies over a house that i
 		return e[2] + lerpf(lerpf(v[0], v[1], x), lerpf(v[2], v[3], x), z) * 0.01
 	return -99.0
 func top(p: Vector3) -> float: return maxf(hill(p), mound(p))   # the ground, or the grass on such a house
+func pit(p: Vector3) -> bool:   # below the land, on a ramp or in the garage under a house
+	for e in pits:
+		var l = e[1] * Vector3(p.x, 0, p.z)
+		for q in e[0]: if l.x >= q[0] and l.x <= q[1] and l.z >= q[2] and l.z <= q[3] and minf(q[4], q[5]) < -1.0 and p.y < e[2] - 1.0: return true
+	return false
 func hill(p: Vector3) -> float:   # how high the ground is, on the hilly lots too
 	if in_cove(p): return RIV
+	for e in pits:   # a ramp cut into the land, and the garage it leads to
+		var l = e[1] * Vector3(p.x, 0, p.z)
+		for q in e[0]:
+			if l.x >= q[0] and l.x <= q[1] and l.z >= q[2] and l.z <= q[3]: return e[2] + lerpf(q[4], q[5], (l.x - q[0]) / (q[1] - q[0]))
 	var h0 = ht(p.x, p.z)
 	for e in hills:
 		var q = e[0]; var l = e[1] * Vector3(p.x, 0, p.z); var x = (l.x - q[0]) / q[2]; var z = (l.z - q[1]) / q[2]
@@ -691,7 +707,7 @@ func _floor(p: Vector3, y: float) -> float:   # what is underfoot, no more than 
 			if mo > y + 0.36: return 99.0
 			best = mo
 	for s in flrb.get(cell(p), []):
-		if s.size() > 9 and not built.has(s[9]): continue   # a bridge that is not there yet
+		if s.size() > 9 and not _on(s[9] if s[9][0] == "m" else "s" + s[9]): continue   # a bridge that is not there yet, or a footbridge that has made room for one
 		var x = p.x - s[0]; var z = p.z - s[1]; var c = cos(s[2]); var q = sin(s[2]); var lx = x * c - z * q; var lz = x * q + z * c
 		if lx > s[3] and lx < s[4] and lz > s[5] and lz < s[6]:
 			var h = lerpf(s[7], s[8], (lz - s[5]) / (s[6] - s[5]))
@@ -700,7 +716,7 @@ func _floor(p: Vector3, y: float) -> float:   # what is underfoot, no more than 
 	return dk if dk > best or (dk > best - 0.8 and wet(p)) else best   # steps that go down into the water are lower than the bank they cut through
 func _deck(p: Vector3, y: float) -> bool:   # standing on something built: steps, a landing, a dock
 	for s in flrb.get(cell(p), []):
-		if s.size() > 9 and not built.has(s[9]): continue
+		if s.size() > 9 and not _on(s[9] if s[9][0] == "m" else "s" + s[9]): continue
 		var x = p.x - s[0]; var z = p.z - s[1]; var c = cos(s[2]); var q = sin(s[2]); var lx = x * c - z * q; var lz = x * q + z * c
 		if lx > s[3] and lx < s[4] and lz > s[5] and lz < s[6] and absf(lerpf(s[7], s[8], (lz - s[5]) / (s[6] - s[5])) - y) < 0.1: return true
 	return false
@@ -738,8 +754,12 @@ func cmd(d):
 	M.wake = 30
 	if M.pose.seat != null and (d.has("at") or d.has("go")): M.pose.act({"up": 1})
 	if d.has("peek"): _peek(d.peek)
-	if d.has("things"): _things(d.things)
-	if d.has("gar"): _things(d.gar, true)
+	if d.has("things"):
+		_things(d.things)
+		if modl.size(): _things(modl, true)   # the scale models that are here already stay
+	if d.has("gar"):
+		_things(d.gar, true)
+		modl.append_array(d.gar.filter(func(w): return w is Array))
 	if d.has("yards"): for h in d.yards: yd.load_rows(h, d.yards[h])
 	if d.has("grow"): grow = Node3D.new(); grow.set_script(load("res://grow.gd")); add_child(grow); grow.start(self, d.grow)
 	if d.has("skip") and grow: grow.t = grow.end
@@ -781,6 +801,8 @@ func cmd(d):
 		goal = null; gt = M._v(d.at); fy = _floor(gt, gt.y - 1.55)
 		if walk and fy < 90.0: gt.y = fy + 1.62
 		tgt = gt; way = []; gy = d.get("yaw", gy); yaw = gy; gp = -d.get("pitch", 0.0); pitch = gp
+	if d.has("me"): M.emit("me", {"x": snappedf(gt.x, 0.1), "z": snappedf(gt.z, 0.1), "yaw": snappedf(gy, 0.01), "walk": walk})   # where the player is, for the map
+	if d.has("goto"): _goto(Vector3(d.goto[0], 0, d.goto[1]))
 	if d.has("trail"):   # for the tests: can this line be walked and driven all along?
 		var bad = []; var L = d.trail; var y = d.get("y", hill(Vector3(L[0][0], 0, L[0][1])))
 		for i in range(1, L.size()):
@@ -847,6 +869,23 @@ func _over(id):   # straight to the view above one house, without flying there
 		if not (h.has("lot") and h.lot.has("dock")):
 			var bb = h.lot.bb if h.has("lot") else [-9, 9, -9, 9, 9]; gd = 52.0 if id == "show" else clampf(1.55 * maxf(float(bb[1]) - float(bb[0]), float(bb[3]) - float(bb[2])) + float(bb[4]), 34.0, 110.0); gp = 0.62; gy = h.a + 0.30
 		tgt = gt; dist = gd; yaw = gy; pitch = gp; lastk = null
+func _goto(p: Vector3):   # a spot tapped on the map: there on foot, or the view from above over it
+	if yd.h != "": yd.edit("")
+	if picked != "": picked = ""; M.emit("picked", {"h": ""})
+	goal = null; way = []; face = null
+	if not walk: gt = Vector3(p.x, hill(p) + 2.0, p.z); gd = clampf(gd, 40.0, 75.0); gp = clampf(gp, 0.4, 0.8); return
+	if cart and cart.on: cart.get_out()
+	var q = _free(p)
+	if q == null: q = _free(_road(p))
+	if q == null: return
+	fy = q.y; gt = q + Vector3(0, 1.62, 0); tgt = gt; gp = 0.0; pitch = 0.0; near = ""; lastk = null
+func _free(p: Vector3):   # the nearest place to stand
+	for i in 9:
+		for j in (1 if i == 0 else 8 + i * 2):
+			var o = p + Vector3(i * 0.9, 0, 0).rotated(Vector3.UP, j * TAU / (8.0 + i * 2)); o.y = 0.0; var y = _floor(o, maxf(hill(o), p.y) + 0.3)
+			if y < 90.0 and not _blocked(o, y) and (not wet(o) or _deck(o, y)): return Vector3(o.x, y, o.z)
+	return null
+var jog = 0.0   # how long the stick has been pushed right up: a long way goes faster
 func _above(p: Vector3):   # up from a walk: over the spot where you stood
 	if Vector2(p.x - show_h.x, p.z - show_h.z).length() < 30.0: _over("show"); return
 	gt = Vector3(p.x, hill(p) + 1.5, p.z); gd = 36.0; gp = 0.55; gy = yaw; tgt = gt; dist = gd; pitch = gp; lastk = null
@@ -874,6 +913,9 @@ func _stand() -> Vector3:   # where a walk begins: on the road nearest to what w
 			for i in l.size():
 				var p = Vector3(l[i][0], l[i][1], l[i][2]); var d = Vector2(p.x - gt.x, p.z - gt.z).length()
 				if d < bd: bd = d; r = p; var n = l[mini(i + 1, l.size() - 1)]; var o = l[maxi(i - 1, 0)]; a = atan2(-(n[0] - o[0]), -(n[2] - o[2]))
+	if bd > 30.0:   # far from any road: on foot where you looked
+		var q = _free(Vector3(gt.x, 0, gt.z))
+		if q != null: return q + Vector3(0, 1.62, 0)
 	gy = a if absf(angle_difference(a, gy)) < PI / 2 else a + PI; return Vector3(r.x, _floor(r, r.y + 0.2) + 1.62, r.z)
 func _tapcart(o, d, h) -> bool:   # a tap on the cart gets in; from the seat a tap is a place to drive to
 	if cart == null: return false
@@ -909,9 +951,10 @@ func _ways():   # roads, trails and the pier as one net of lines to walk along
 	if path != null: return
 	path = AStar3D.new(); var n = 0; var ends = {}
 	for u in TOWN.units:
-		if not built.has(u.id): continue
+		var no = not built.has(u.id)   # a footpath leads there instead of the road
+		if no and not TOWN.get("foot", {}).has(u.id): continue
 		ends[u.id] = []; var c0 = -1
-		for l in u.L:
+		for l in (TOWN.foot[u.id] if no else u.L):
 			var pr = -1
 			for p in l:
 				if pr < 0 and u.k == "node" and c0 >= 0: pr = c0; continue
@@ -1030,7 +1073,7 @@ func _process(dt):
 		if not (cart and cart.on): M.pose.look(_seats, gt, yaw, fy, dt)
 		if cart and cart.on: pass
 		elif M.pose.seat != null: goal = null; way = []
-		elif M.stick.length() > 0.05: gy -= M.stick.x * dt * 1.5; v = Vector3(-sin(gy), 0, -cos(gy)) * -M.stick.y * dt * 3.6; goal = null; way = []
+		elif M.stick.length() > 0.05: gy -= M.stick.x * dt * 1.5; jog = jog + dt if M.stick.y < -0.85 and near == "" and not in_show(gt) else 0.0; v = Vector3(-sin(gy), 0, -cos(gy)) * -M.stick.y * dt * lerpf(3.6, 8.5, smoothstep(1.2, 3.2, jog)); goal = null; way = []
 		elif goal != null:
 			var d = goal - gt; d.y = 0
 			if d.length() < gb - 0.08 or gl != goal: gb = d.length() if gl == goal else INF; gl = goal; gs = 0.0
@@ -1042,6 +1085,7 @@ func _process(dt):
 			if goal == null: pass
 			elif d.length() < 0.15: goal = way.pop_front() if way.size() else null
 			else: v = d.normalized() * minf(d.length(), dt * 4.0); gy = lerp_angle(gy, atan2(-d.x, -d.z), 1.0 - exp(-dt * 3.0))
+		if M.stick.y > -0.85: jog = 0.0
 		if face != null and (M.stick.length() > 0.05 or not touches.is_empty()): face = null
 		if face != null and goal == null: gy = lerp_angle(gy, face[0], 1.0 - exp(-dt * 4.0)); gp = lerpf(gp, face[1], 1.0 - exp(-dt * 4.0)); M.wake = 20; if absf(angle_difference(gy, face[0])) < 0.01: face = null
 		if v.length() > 0.0001: M.wake = 30; if not _go(v) and goal != null: gs += dt * 2.0
@@ -1064,13 +1108,15 @@ func _process(dt):
 			if push > 0.18: push = -1e9; M.emit("enter", {"h": nh, "d": dk, "j": M.still()})
 		else: push = 0.0
 		if nh != near or dk != nd: near = nh; nd = dk; M.emit("near", {"h": nh, "d": dk})
+	if not walk and M.stick.length() > 0.05 and yd.h == "":   # from above the stick glides over the land
+		var u = Vector3(sin(gy), 0, cos(gy)); gt += (u * M.stick.y + u.rotated(Vector3.UP, PI / 2) * M.stick.x) * gd * dt * 0.75; gt = Vector3(clampf(gt.x, -130, 490), 0, clampf(gt.z, -310, 320)); gt.y = hill(gt) + 2.0; M.wake = 30
 	yaw = lerp_angle(yaw, gy, k); pitch = lerpf(pitch, gp, k); dist = lerpf(dist, gd, k); tgt = tgt.lerp(gt, k); _cam()
 	yd.lamps(); flora.follow(cam); if sail >= 0.0 and reel < 0.0: _sail(minf(dt, 0.05))
 	else: _stream(dt)
 	if walk: yd.walk_gates(gt)
 	_gdoors(dt)
 	if absf(angle_difference(yaw, gy)) + absf(pitch - gp) + absf(dist - gd) * 0.05 + tgt.distance_to(gt) > 0.002: M.wake = 20
-	M.wake -= 1; var wf = M.WX and M.WX.follow(M.cam.global_position, true); Engine.max_fps = 0 if M.wake > 0 else 30 if wf or sin(yaw) > -0.3 or (M.WX and M.WX.lights()) else 12   # the sea keeps moving when it is in view
+	M.clk.tick(); M.wake -= 1; var wf = M.WX and M.WX.follow(M.cam.global_position, true); Engine.max_fps = 0 if M.wake > 0 else 30 if wf or sin(yaw) > -0.3 or (M.WX and M.WX.lights()) else 12   # the sea keeps moving when it is in view
 	if M.wake > 0: M.tune(dt)
 	else: M.fpsn = 0; M.fpst = 0.0
 	var key = [cam.global_transform, get_viewport().get_visible_rect().size]
@@ -1132,17 +1178,18 @@ func input(ev):
 				elif walk and h == "show" and in_show(gt) and (_model(o, d) or true): pass
 				elif walk and h != "":
 					face = null; _to(h)
+				elif not walk and h == "" and g != null and Vector2(g.x - gt.x, g.z - gt.z).length() < 420.0: _goto(g)   # fly there
 				elif not walk: pick(h)
 	elif ev is InputEventScreenDrag and touches.has(ev.index):
-		touches[ev.index] = ev.position
+		var by = ev.position - touches[ev.index]; touches[ev.index] = ev.position   # (ev.relative mixes up two fingers in a browser)
 		if touches.size() == 2:
 			var v = touches.values(); var l = v[0].distance_to(v[1]); var m = (v[0] + v[1]) * 0.5
 			if not walk:
-				gd = clampf(gd * pinch / maxf(l, 1.0), 14.0, FARV); var s = gd * 0.9 / get_viewport().get_visible_rect().size.y; var f = cam.global_basis.z; f.y = 0; f = f.normalized(); gt += (-cam.global_basis.x * (m.x - mid.x) - f * (m.y - mid.y) * 1.3) * s; gt = Vector3(clampf(gt.x, -60, 380), 0, clampf(gt.z, -290, 330)); gt.y = hill(gt) + 2.0
+				gd = clampf(gd * pinch / maxf(l, 1.0), 14.0, FARV); var s = gd * 0.9 / get_viewport().get_visible_rect().size.y; var f = cam.global_basis.z; f.y = 0; f = f.normalized(); gt += (-cam.global_basis.x * (m.x - mid.x) - f * (m.y - mid.y) * 1.3) * s; gt = Vector3(clampf(gt.x, -130, 490), 0, clampf(gt.z, -310, 330)); gt.y = hill(gt) + 2.0
 			pinch = l; mid = m
 		elif touches.size() == 1:
 			if ev.position.distance_to(start) > 7.0 * M.px: moved = true
-			if moved: var s = 0.0042 / M.px; gy -= ev.relative.x * s * (-1.0 if walk else 1.0); gp = clampf(gp + ev.relative.y * s * (-0.8 if walk else 0.8), -1.0 if walk else 0.12, 1.0 if walk else 1.35)
+			if moved: var s = 0.0042 / M.px; gy -= by.x * s * (-1.0 if walk else 1.0); gp = clampf(gp + by.y * s * (-0.8 if walk else 0.8), -1.0 if walk else 0.12, 1.0 if walk else 1.35)
 
 func groups_info():
 	var r = []

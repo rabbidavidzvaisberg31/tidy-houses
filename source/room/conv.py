@@ -403,7 +403,7 @@ if __name__=='__main__':
     with Pool(4) as p:R=p.map(safe,L,chunksize=1)
     R+=[(k,'') for r in R if r[0] for k in r[0].pop('_ch',[])]
     _m=json.load(open('site/mats.json'));_x={(r[0]['id'],q[1:-1]) for r in R if r[0] for q in mats_of(r[0]['id'])if q[1:-1] not in _m};assert not _x,f'materials that do not exist: {_x}'
-    ids=[r[0]['id'] for r in R if r[0]];import subprocess;subprocess.run(['node','slim.mjs',*ids]) if ids else 0;subprocess.run([sys.executable,'titles.py',*ids],stdout=subprocess.DEVNULL) if ids else 0   # raw/ keeps the full models, the game gets the light ones
+    ids=[r[0]['id'] for r in R if r[0]];import subprocess;subprocess.run(['node','slim.mjs',*ids]) if ids else 0;subprocess.run([sys.executable,'zfix.py',*ids]) if ids else 0;subprocess.run([sys.executable,'clocks.py',*ids]) if ids else 0;subprocess.run([sys.executable,'titles.py',*ids],stdout=subprocess.DEVNULL) if ids else 0   # raw/ keeps the full models, the game gets the light ones
     print(' '.join(r[1] for r in R if 'ERR' in r[1] or len(R)<30));os.makedirs('parts',exist_ok=True);json.dump({r[0]['id']:r[0] for r in R if r[0]},open(f'parts/{int(__import__("time").time()*1000)}.json','w'))
     if len(sys.argv)>1 and sys.argv[1]=='part':pass
     if len(sys.argv)<2:json.dump([r[0] for r in R if r[0]],open('site/catalog.json','w'),separators=(',',':'))

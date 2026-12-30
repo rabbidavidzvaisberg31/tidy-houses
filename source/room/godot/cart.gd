@@ -72,7 +72,8 @@ func seat():
 	S.fy = y
 	if car.is_empty(): S.gt = global_transform * EYE; return
 	if car.has("b"): hm_.seat(); return
-	var s = M.assets[car.id].sp; var c = nd.global_position + Vector3(0, s.y * 0.7 + 0.5, 0); var d = Vector3(sin(S.gy) * cos(S.gp), sin(S.gp), cos(S.gy) * cos(S.gp)); var far = s.z * 0.75 + 3.0; var r = s.z * 0.5 + 0.2
+	var s = M.assets[car.id].sp; var lw = S.pit(nd.global_position); var c = nd.global_position + Vector3(0, s.y * 0.7 + 0.5, 0); var u = minf(S.gp, 0.02) if lw else S.gp; var d = Vector3(sin(S.gy) * cos(u), sin(u), cos(S.gy) * cos(u))   # below a house the view stays under its ceiling
+	var far = s.z * 0.75 + 3.0; var r = s.z * 0.5 + 0.2
 	while r < far:   # from behind, as far back as nothing stands between
 		var p = c + d * (r + 0.4)
 		if p.y < S.hill(p) + 0.5 or S._blocked(p, p.y - 1.0): break

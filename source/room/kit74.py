@@ -27,7 +27,7 @@ def shelf4(place,L_,y,H,g,d=.20):   # a row of books from 0 to L_: place(x) says
         for i in range(3):
             nn=fw+rt*(-.5,0,.5)[i];nn/=np.linalg.norm(nn);Q=[f[i],f[i+1],f[i+1]+up*h,f[i]+up*h];V.extend(Q);N.extend([nn]*4);U.extend([(0,0),(w,0),(w,h),(0,h)]);C.extend([c]*4);s_=np.cross(Q[1]-Q[0],Q[2]-Q[0])@nn;F.extend([[b,b+1,b+2],[b,b+2,b+3]] if s_>0 else [[b,b+2,b+1],[b,b+3,b+2]]);b+=4
         pg=(.82,.77,.66)
-        for Q,nn,c_ in(([f[0]+up*h,f[3]+up*h,f[3]+up*h-fw*dd,f[0]+up*h-fw*dd],up,pg),([f[0],f[0]-fw*dd,f[0]-fw*dd+up*h,f[0]+up*h],-rt,c),([f[3],f[3]-fw*dd,f[3]-fw*dd+up*h,f[3]+up*h],rt,c)):
+        for Q,nn,c_ in(([f[0]+up*h,f[3]+up*h,f[3]+up*h-fw*dd,f[0]+up*h-fw*dd],up,pg),([f[0],f[0]-fw*dd,f[0]-fw*dd+up*h,f[0]+up*h],-rt,c),([f[3],f[3]-fw*dd,f[3]-fw*dd+up*h,f[3]+up*h],rt,c),*([([f[0]-fw*(dd-.004),f[3]-fw*(dd-.004),f[3]-fw*(dd-.004)+up*(h-.003),f[0]-fw*(dd-.004)+up*(h-.003)],-fw,pg)] if getattr(shelf4,'rear',0) else [])):
             V.extend(Q);N.extend([nn]*4);U.extend([(0,0),(dd,0),(dd,h),(0,h)]);C.extend([c_]*4);s_=np.cross(Q[1]-Q[0],Q[2]-Q[0])@nn;F.extend([[b,b+1,b+2],[b,b+2,b+3]] if s_>0 else [[b,b+2,b+1],[b,b+3,b+2]]);b+=4
         if g.rand()<.42:
             for q in((.80,.12) if g.rand()<.5 else (.72,)):GB.append((P+up*h*q+fw*.0012,rt,up,fw,w*.60,.010 if q!=.72 else h*.13))

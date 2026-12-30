@@ -321,6 +321,7 @@ elif __name__=='__main__':
         if not LOT:hd['models']=[[q[0],at3(q[1]),*q[2:]] for q in MODELS if inn(q[1][2])];hd.update(bay=[ZB,PIT],end=ZE-ZT,gate=GATES,deep=D) if za<-400 else 0
         if HILL:hd['hill']=[round(float(min(SIDE*HU[0],SIDE*HU[::2][-1])),3),round(float(min(SIDE*HV[0],SIDE*HV[::2][-1])),3),.5,len(HU[::2]),len(HV[::2]),[int(round(v*100)) for v in hh[::2,::2][::SIDE,::SIDE].ravel()]]
         if LOT and globals().get('MOUND'):hd['mound']=MOUND()
+        if LOT and globals().get('PITS'):hd['pit']=PITS
         j=json.dumps(hd,separators=(',',':')).encode();j+=b' '*(-len(j)%4);z=zlib.compress(struct.pack('<I',len(j))+j+b''.join(blob),9);open(f,'wb').write(z);print(f,'groups',len(hd['groups']),'corners',sum(g['n'] for g in hd['groups']),'faces',sum(g['i'] for g in hd['groups'])//3,'size',len(z));import far;far.run(f);far.lo(f) if LOT else 0
     if LOT:save(f"{OUT}h_lot_{LOT}_{'D' if 'dock' in Q else 'LR'[SIDE>0]+TP}.bin",-500,700,0)
     else:save(OUT+'h_street.bin',-500,ZB,0);save(OUT+'h_bay_a.bin',ZB,ZB+PIT,ZB+PIT/2);save(OUT+'h_bay_b.bin',ZB+PIT,ZB+2*PIT,ZB+PIT*1.5);save(OUT+'h_tail.bin',ZT,700,ZT)

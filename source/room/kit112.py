@@ -17,7 +17,14 @@ def lgrn(m,x,y,z,s=1,ax=0):   # a green glass shade like a half barrel on a bras
     o=M();o.add('ceramic',V-np.array([0,y,0]),F,np.array(U),(.10,.42,.27),N);cX(o,'glow',.013*s,L_*.72,0,.028*s,0,(1,1,1),n=10);cX(o,'brass',.007,L_+.02,0,R+.001,0,BR4,n=8)
     m.merge(o,(x,y,z),ry=ax)
 def books_(m,x0,L_,y,z,H,g,d=.19,ry=0,o=(0,0,0)):   # a filled shelf facing +z, z = the line of the backs
-    m.merge(shelf4(lambda x:(np.array([x0+x,0,z]),0),L_,y,H,g,d),o,ry=ry)
+    shelf4.rear=REAR[0];m.merge(shelf4(lambda x:(np.array([x0+x,0,z]),0),L_,y,H,g,d),o,ry=ry);shelf4.rear=0
+REAR=[0]   # shelves open on both sides show the edges of the pages from behind
+def rear(f):
+    def q(*a,**k):
+        REAR[0]=1
+        try:return f(*a,**k)
+        finally:REAR[0]=0
+    return q
 def grand(W=1.50,H=3.46,D=.44,seed=21):   # a bookcase as tall as the wall below a gallery: cupboards, a ledge, five shelves and a cornice
     m=M();g=rnd(seed);B0=.78;D1=.30;zb=-D/2;b8(m,'oak',W,.10,D-.05,0,.05,-.02,OKD,r=.004);pbx(m,'oak',W+.038,H-.10,.016,0,H/2,zb+.009,OKD)
     pbx(m,'oak',W-.01,B0-.10,D-.03,0,.10+(B0-.10)/2,-.012,OK);b8(m,'oak',W+.012,.036,D+.03,0,B0+.018,.004,OK,r=.008);nb=2;zf=zb+D1
@@ -82,6 +89,7 @@ def longt():   # a reading table for six with a brass rail down the middle and t
         for e in(-1,1):T(m,'brass',[(x,H+.33,0),(x,H+.385,e*.07),(x,H+.375,e*.15),(x,H+.355,e*.19)],.0065,7,BR4,k=4);lgrn(m,x,H+.270,e*.19)
         T(m,'brass',[(x,H+.27,0),(x+.03,H+.22,0)],.003,5,BR4);S(m,'brass',.006,(x+.03,H+.215,0),BR4,n=6)
     return m
+@rear
 def truck():   # a cart with two sloping sides of shelves, for books on their way back to the shelf
     m=M();g=rnd(7);W=.92;H=1.06;D=.42
     for s in(-1,1):b8(m,'oak',.026,H-.16,D,s*(W/2-.013),.16+(H-.16)/2,0,OK,r=.010);b8(m,'oak',.030,.05,D+.02,s*(W/2-.013),H-.02,0,OKD,r=.010)
@@ -127,6 +135,7 @@ def slope():   # a standing desk with two sloping sides for the big newspapers, 
         q=M();q.merge(o,(0,(ya+yb)/2,(D/2+.03)/2-.005),rx=an);m.merge(q,(0,0,0),ry=f*pi)
     for i,x in enumerate((-.48,-.05,.42)):[b8(m,'paper',.36,.008,.28,x+.01*(k%2),.437+.0085*k,.01*(k%3),(PPR[0]*(.94+.02*(k%3)),PPR[1]*.95,PPR[2]*.94),r=.002) for k in range(5+2*i)]
     return m
+@rear
 def stackd(W=1.84,two=True,seed=9):   # steel shelving of the closed stacks: seven feet high at most, so nobody needs a ladder
     m=M();g=rnd(seed);H=2.10;D=.50 if two else .27;nb=2 if W>1.2 else 1;w=W/nb;zc=0 if two else -D/2+.02;E='enamel'
     for i in range(nb+1):

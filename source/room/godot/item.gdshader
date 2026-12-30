@@ -7,7 +7,10 @@ varying vec3 wp; varying vec3 wn; varying vec4 vc; varying vec3 lp;
 uniform vec3 dimx=vec3(1.0); uniform float twos=0.0;   // a door to the outside: each face takes the light of its own side
 uniform vec2 emb=vec2(99.0,0.0);   // burning things: how high the embers reach, and how much they pulse
 uniform float roll=0.0;   // how far a garage door has gone up its track, in meters
-void vertex(){ if(roll>0.0&&VERTEX.y<2.26){ float s=VERTEX.y+roll-2.1,z=VERTEX.z,a=clamp(s/0.2,0.0,1.5708); vec2 d=vec2(cos(a),sin(a)); vec2 p=s<0.0?vec2(s+2.1,0.0):vec2(2.1+0.2*d.y,0.2*(1.0-d.x)+max(s-0.31416,0.0)); vec3 n=NORMAL; VERTEX.yz=p+vec2(-d.y,d.x)*z; NORMAL=vec3(n.x,n.y*d.x-n.z*d.y,n.y*d.y+n.z*d.x); }
+uniform vec4 cur=vec4(0.0);   // a shower curtain on its rod: how far it is pushed aside (below 0: drawn all the way round), where it starts, and its rod (half axes of a round one; for a straight one its line and 0)
+void vertex(){ if(cur.x!=0.0){ float s=cur.x>0.0?1.0-0.82*cur.x:1.0-1.95*cur.x,g=cur.x>0.0?1.0+1.6*cur.x:1.0+0.3*cur.x; if(cur.w==0.0){ VERTEX.x=cur.y+(VERTEX.x-cur.y)*s; VERTEX.z=cur.z+(VERTEX.z-cur.z)*g; NORMAL=normalize(vec3(NORMAL.x/s,NORMAL.y,NORMAL.z/g)); }
+		else { vec2 e=VERTEX.xz/cur.zw; float r=length(e),t=mod(atan(e.y,e.x)-cur.y+0.35,6.28318)-0.35,b=t*s-t,k=1.0+(r-1.0)*g+max(-cur.x,0.0)*0.13*smoothstep(1.0,0.72,VERTEX.y); t=t*s+cur.y; VERTEX.xz=vec2(cos(t),sin(t))*k*cur.zw; NORMAL.xz=mat2(vec2(cos(b),sin(b)),vec2(-sin(b),cos(b)))*NORMAL.xz; } }
+	if(roll>0.0&&VERTEX.y<2.26){ float s=VERTEX.y+roll-2.1,z=VERTEX.z,a=clamp(s/0.2,0.0,1.5708); vec2 d=vec2(cos(a),sin(a)); vec2 p=s<0.0?vec2(s+2.1,0.0):vec2(2.1+0.2*d.y,0.2*(1.0-d.x)+max(s-0.31416,0.0)); vec3 n=NORMAL; VERTEX.yz=p+vec2(-d.y,d.x)*z; NORMAL=vec3(n.x,n.y*d.x-n.z*d.y,n.y*d.y+n.z*d.x); }
 	 VERTEX.y=min(VERTEX.y,emb.x); wp=(MODEL_MATRIX*vec4(VERTEX,1.0)).xyz; wn=mat3(MODEL_MATRIX)*NORMAL; vc=COLOR; lp=VERTEX; rm=froom(MODEL_MATRIX[3].xyz+wn*twos); }
 void fragment(){
 	vec3 ng=normalize(wn); /* only front faces are drawn; a mirrored door would count as a back one */ vec3 n=ng; vec2 uv=pic||own?UV:UV/rep; if(box){ vec3 b=abs(ng); uv=(b.y>0.6?wp.xz:vec2(b.x>b.z?wp.z:wp.x,-wp.y))/rep; } vec3 a=col*vc.rgb; float r=rough,m=metal,ao=vc.a;

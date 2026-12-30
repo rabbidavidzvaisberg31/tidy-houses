@@ -35,7 +35,9 @@ func _lk(i) -> bool:
 var allm = []; var sunmats = []; var lit_n = -1; var lsv = []; var day = {"t": 0.3, "b": 0.0, "w": 0.0, "k": 1.0}; var rot = {}; var finger = Vector2(); var blob: Texture2D; var white_env: Environment; var mir_n = 3
 # what each camera sees: 1 everything, 2 sun shadows, 4 your eye only, 8 lamp shadows, 16 mirrors only
 
+var clk = load("res://tick.gd").new()   # clocks
 func _ready():
+	clk.M = self
 	get_viewport().msaa_3d = Viewport.MSAA_4X
 	cam = Camera3D.new(); cam.near = 0.05; cam.far = 80; cam.cull_mask = 5; add_child(cam)
 	var we = WorldEnvironment.new(); env = Environment.new(); env.background_mode = Environment.BG_COLOR; env.background_color = Color("#e9e6e1"); env.tonemap_mode = Environment.TONE_MAPPER_LINEAR; we.environment = env; add_child(we)
@@ -161,6 +163,7 @@ func _js(args):
 			if clock >= 0.0: clock = day.t
 			_light()
 			if d.get("done", false): _changed()
+		"now": clk.set_now(d)   # the hour for every clock in the house
 		"clock":   # what time it is, the same in the house and round it
 			clock = float(d.t); day.t = clock; if RM.size(): _light()
 		"tint": _tint(d.c)
@@ -192,7 +195,11 @@ func _js(args):
 		"pose": pose.act(d)
 		"lift": _lift(d)
 		"sit": _sit(d)
-		"stick": stick = Vector2(d.x, d.y); goal = null
+		"stick": stick = Vector2(d.x, d.y); goal = null; stk = 0.0 if d.has("hb") else -1.0
+		"lift":   # the page has lost sight of the fingers (another app, a call): none of them is down any more
+			stick = Vector2(); stk = -1.0
+			if vm == "walk": touches.clear()
+			if strt: strt.touches.clear()
 		"over": _over(d.on)
 		"outside": _outside(d.on)
 		"hop": _hop(int(d.r))
@@ -290,13 +297,16 @@ func tri(a) -> TriangleMesh:   # for touch: worked out the first time a finger c
 	return a.tri
 func _asset(d):
 	var am = ArrayMesh.new(); var ms = []; var fc = []; var nf = 0
+	var go = []   # hands and pendulums
 	for p in d.parts:
+		if p.get("h") != null: go.append(clk.take(p, buf(p.P).to_vector3_array(), func(q): return _arr(q, buf(p.N).to_vector3_array(), buf(p.I).to_int32_array(), buf(p.U).to_vector2_array(), buf(p.C).to_color_array()))); continue
 		var P = buf(p.P).to_vector3_array(); var far = {}
 		for l in p.get("l", []): far[float(l[0])] = buf(l[1]).to_int32_array()   # lighter versions for when it is far away
 		am.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, _arr(P, buf(p.N).to_vector3_array(), buf(p.I).to_int32_array(), buf(p.U).to_vector2_array(), buf(p.C).to_color_array()), [], far); ms.append(p.m); nf += am.surface_get_array_index_len(ms.size() - 1) / 3; fc.append(nf)
 	var L = []
 	for l in d.levels: l.c = buf(l.c); L.append(l)
 	var a = {"mesh": am, "mats": ms, "fc": fc, "lo": Vector3(d.lo[0], d.lo[1], d.lo[2]), "sp": Vector3(d.sp[0], d.sp[1], d.sp[2]), "levels": L, "shw": d.shw, "hull": buf(d.hull).to_vector3_array()}
+	if go.size(): a.go = go
 	if d.get("pg") != null:   # rods to hang clothes on
 		var pq = []
 		for j in range(0, d.pg.size(), 3): pq.append(Vector3(d.pg[j], d.pg[j + 1], d.pg[j + 2]))
@@ -534,13 +544,13 @@ func _cloth(d):
 	_dress(it); _changed(); _emit_sel()
 func _dress(it):
 	for c in it.n.get_children(): c.queue_free()
-	for k in ["ly", "fl", "sh", "sh2", "gl"]: it.erase(k)
+	for k in ["ly", "fl", "sh", "sh2", "gl", "hd"]: it.erase(k)
 	var a = assets[it.id]; var mi = MeshInstance3D.new(); mi.mesh = a.mesh; var lf = []; it.n.add_child(mi); var solid = false
 	for i in a.mats.size():
 		if a.mats[i] == "title": mi.set_surface_override_material(i, _titles(it)); lf.append(null); continue
 		var nm = a.mats[i]; var main = nm == _main(a.mats, it.id) or (nm.begins_with("@") and not nm.ends_with("!") and _main(a.mats, it.id).begins_with("@")); mi.set_surface_override_material(i, _mat(it.f[nm][0] if it.f.has(nm) and not nm.begins_with("@") else nm, _lit(it, nm, it.f[nm][1] if it.f.has(nm) else it.t if main or (it.id in ["bed", "bedt", "canop"] and nm in ["linen", "velvet"]) else null), it.on)); lf.append(nm.trim_prefix("@").trim_suffix("!") if nm.ends_with("!") else null)
 		if not (mats.has(nm) and mats[nm].has("glass")): solid = true
-	it.mi = mi
+	it.mi = mi; if CURT.has(it.id): it.cu = 1.0 if it.f.has("@cu") else 0.0; _cloth_up(it)
 	if a.sp.length() < 0.16 and defs[it.id].k == "c": mi.visibility_range_end = 20.0   # sprinkler heads in a big hall: nothing to see from farther away
 	it.erase("up")
 	if defs[it.id].has("up"):   # flues, ducts and pipes: a piece of each that _ups() stretches up to the ceiling
@@ -554,6 +564,7 @@ func _dress(it):
 	if _gar(it):   # its own copies, so that it can roll up by itself
 		for i in a.mats.size(): mi.set_surface_override_material(i, mi.get_surface_override_material(i).duplicate())
 	_faces(it, mi)
+	if a.has("go"): it.hd = clk.hang(a, mi, func(nm): return _mat(nm, it.t if nm == _main(a.mats, it.id) else null, it.on))
 	if solid:
 		it.z = _depth(mi, lf)
 		if LAMPS.has(it.id): it.z.layers = 2
@@ -1116,7 +1127,7 @@ func _select(u):
 	sel = u; _sel_box(); _emit_sel(); _where()
 func _emit_sel():
 	var it = items.get(sel); var mv = [] if it == null else movers(sel); var w = [] if it == null else kids(sel).map(func(k): return [k, items[k].id, items[k].t, k in mv])
-	emit("sel", {} if it == null else {"w": w, "u": it.u, "id": it.id, "t": it.t, "k": it.k, "lamp": LAMPS.has(it.id), "on": it.on, "lc": null if not LAMPS.has(it.id) or fires.has(it.id) else it.f["@lc"][1] if it.f.has("@lc") else "", "cl": _clo(it), "tk": _first(it), "pk": it.get("pk", false), "open": 2 if it.id.ends_with("_o") else 1 if defs.has(it.id + "_o") or (assets.has(it.id) and assets[it.id].get("op", false)) else 0})
+	emit("sel", {} if it == null else {"w": w, "u": it.u, "id": it.id, "t": it.t, "k": it.k, "lamp": LAMPS.has(it.id), "on": it.on, "lc": null if not LAMPS.has(it.id) or fires.has(it.id) else it.f["@lc"][1] if it.f.has("@lc") else "", "cl": _clo(it), "tk": _first(it), "pk": it.get("pk", false), "open": 2 if it.id.ends_with("_o") or (CURT.has(it.id) and it.f.has("@cu") != (it.id == "no_cft")) else 1 if CURT.has(it.id) else 1 if defs.has(it.id + "_o") or (assets.has(it.id) and assets[it.id].get("op", false)) else 0})
 func _clo(it):   # null: no cloth on it; otherwise the cloth picked for it
 	var c = _cloths(it); return null if c.is_empty() else it.f[c[0]][0] if it.f.has(c[0]) else ""
 func _where():   # lets the page keep its buttons off the selected piece
@@ -1271,7 +1282,7 @@ func _unhandled_input(ev):
 			if touches.is_empty(): mode = ""
 			elif mode == "pinch": mode = "done"
 	elif ev is InputEventScreenDrag and touches.has(ev.index):
-		touches[ev.index] = ev.position
+		var by = ev.position - touches[ev.index]; touches[ev.index] = ev.position   # (ev.relative mixes up two fingers in a browser)
 		if mode == "pinch" and touches.size() == 2:
 			var v = touches.values(); var l = v[0].distance_to(v[1]); var m = (v[0] + v[1]) / 2.0; _zoom(pinch / maxf(l, 1.0)); var dm = (m - pinch_mid) * gd * 0.9 / get_viewport().get_visible_rect().size.y; var f = cam.global_basis.z; f.y = 0; f = f.normalized()
 			
@@ -1292,7 +1303,7 @@ func _unhandled_input(ev):
 					if hu and items.has(hu) and brush == null and pen == null and vm == "orbit":
 						if items[hu].get("pk", false): emit("fixed", {})
 						elif tap1 and not RM[items[hu].r].id in lock: emit("tapfirst", {})
-			if mode == "look": var s = 0.0042 / px; gy -= ev.relative.x * s * (-1.0 if vm == "walk" else 1.0); gp = clampf(gp + ev.relative.y * s * (-0.8 if vm == "walk" else 0.8), -0.12 if vm != "walk" else -1.1, 1.35 if vm != "walk" else 1.1)
+			if mode == "look": var s = 0.0042 / px; gy -= by.x * s * (-1.0 if vm == "walk" else 1.0); gp = clampf(gp + by.y * s * (-0.8 if vm == "walk" else 0.8), -0.12 if vm != "walk" else -1.1, 1.35 if vm != "walk" else 1.1)
 			elif mode == "move": _drag(ev.position)
 
 var over_d = 20.0
@@ -1474,6 +1485,8 @@ func _swing(it, now = false):   # every door is hung so that it swings clear: hi
 			var k = _sweep(it, q, r, wl, mir); if k > 1: c += 1000.0 + k * 4.0
 			if c < best: best = c; pk = [r, wl, mir, k]
 	it.sw = pk[3]
+	var md = (q.p + q.q) * 0.5; var ax = 0 if int(q.wa) in [0, 2] else 2
+	if absf(it.n.position[ax] - md) > 0.05 and _fits(q) != 3: it.n.position[ax] = md; _place(it); seen_key = null; wake = 20   # hung beside its frame: back onto it
 	if pk[1] == it.wl and pk[2] == it.get("mir", false): return
 	it.r = pk[0]; it.wl = pk[1]; it.mir = pk[2]; it.yaw = WY[it.wl]; it.tip = Basis.IDENTITY; it.eb = null; var s = 0.01 if it.wl < 2 else -0.01; var mm = (q.p + q.q) * 0.5
 	it.n.position = Vector3(mm, RM[it.r].lo.y, q.at + s) if int(q.wa) in [0, 2] else Vector3(q.at + s, RM[it.r].lo.y, mm)
@@ -1550,8 +1563,34 @@ func _roll(it, up: bool):   # a garage door on its way up along the ceiling, or 
 	it.rl = ROLL if it.id.ends_with("_o") else it.get("rl", 0.0); it.rd = ROLL if up else 0.0; rolling = true
 	if it.id != id: _swap_to(it, id)
 	emit("opened", {"o": up, "g": 1}); seen_key = null
+const CURT = {"ct_shwr": ["linen", -0.035, 0.365, 0.365, [-0.36, -0.03, 0.42, 0.42]], "no_cft": ["cotton", 2.25, 0.4, 0.76, [-0.45, -0.8, 0.45, 0.8]], "rc_shw": ["cotton", -0.42, 0.45, 0.0, [-0.44, 0.38, 0.44, 0.5]]}   # shower curtains: their cloth, where they gather, their rod, and where a finger finds them
+var drawn = {}   # curtains on their way
+func _cloth_up(it):   # every curtain has a cloth of its own, so that it can hang open while another is closed
+	var q = CURT[it.id]
+	for i in assets[it.id].mats.size():
+		if assets[it.id].mats[i] != q[0]: continue
+		var m = it.mi.get_surface_override_material(i); var key = "cu|%d|%d" % [it.u, m.get_instance_id()]
+		if not key in mcache and not m.has_meta("cu"): var c = m.duplicate(); c.set_meta("cu", true); allm.append(c); mcache[key] = c
+		if mcache.has(key): m = mcache[key]; it.mi.set_surface_override_material(i, m)
+		m.set_shader_parameter("cur", Vector4(it.cu * it.cu * (3.0 - 2.0 * it.cu) * (-1.0 if it.id == "no_cft" else 1.0), q[1], q[2], q[3]))
+func _curtain(it):
+	var o = not it.f.has("@cu")
+	if o: it.f["@cu"] = ["1"]
+	else: it.f.erase("@cu")
+	drawn[it.u] = 1.0 if o else 0.0; emit("curtain", {"o": o != (it.id == "no_cft")})
+	if not looking: _changed()
+	if sel == it.u: _emit_sel()
+func _on_curtain(it, ro, rd) -> bool:   # is the finger on the cloth, or on the tub or tray below it
+	var q = CURT[it.id][4]; var i = it.n.global_transform.affine_inverse(); var o = i * ro; var d = i.basis * rd; var lo = Vector3(q[0], 0.62 if it.id == "no_cft" else 0.12, q[1]); return AABB(lo, Vector3(q[2], 2.12, q[3]) - lo).intersects_ray(o, d) != null
+func _draw_curtains(dt):
+	for u in drawn.keys():
+		var it = items.get(u)
+		if it == null or not it.has("cu") or not is_instance_valid(it.mi): drawn.erase(u); continue
+		it.cu = move_toward(it.cu, drawn[u], dt / 1.1); _cloth_up(it); wake = 20; seen_key = null
+		if it.cu == drawn[u]: drawn.erase(u); sm_dirty = 2
 var rolling = false
 func _rolls(dt):
+	if drawn.size(): _draw_curtains(dt)
 	if not rolling: return
 	rolling = false
 	for u in items:
@@ -1588,15 +1627,19 @@ func _tap(sp):
 	if vm == "over": _hop(w.r if not w.has("miss") else cur); return
 	if pen != null: return
 	if brush != null: _paint(sp); return
-	var sr = plates.at(ry[0], ry[1], 60.0 if w.has("miss") else w.t, st) if plates and not sel and not looking and not roam.on and (not hu or vm == "walk") else -1
+	var sr = plates.at(ry[0], ry[1], 60.0 if w.has("miss") else w.t, st) if plates and not sel and not roam.on and (not hu or vm == "walk") else -1
 	if sr >= 0: _room_lamps(sr); return
-	if vm == "walk" and (roam.on or not hu and not sel) and roam.tap(sp, 60.0 if w.has("miss") or w.w == 5 or _win_at(ry[0], ry[1], w.t + 0.3) >= 0 else w.t): return
+	if looking and vm == "walk" and not roam.on:   # curtains open in a showroom house too
+		var cu = _hit(ry[0], ry[1], [], _arm(ry[0], ry[1]))
+		if cu != null and items.has(cu.u) and CURT.has(items[cu.u].id) and _on_curtain(items[cu.u], ry[0], ry[1]): _curtain(items[cu.u]); return
+	if vm == "walk" and (roam.on or not hu and not sel and _win_at(ry[0], ry[1], (60.0 if w.has("miss") else w.t) + 0.3) < 0) and roam.tap(sp, 60.0 if w.has("miss") or w.w == 5 else w.t): return   # a window under the finger opens or closes instead
 	if lift and not hu and not sel and lift.hit(ry[0], ry[1]) < (60.0 if w.has("miss") else w.t): lift.ask(); return
 	if vm == "walk" and not hu and not sel and w.w == 5 and not w.has("miss") and _win_at(ry[0], ry[1], w.t) < 0: goal = _path(gt, w.p); stuck = 0.0; emit("goal", {}); return
 	if not hu and not sel:
 		var q = _win_at(ry[0], ry[1], (60.0 if w.has("miss") else w.t) + 0.3)
 		if q >= 0: _window(q); return
 	if hu and items.has(hu) and _lk(items[hu].r): _select(0); return
+	if vm == "walk" and not sel and hu and items.has(hu) and CURT.has(items[hu].id) and _on_curtain(items[hu], ry[0], ry[1]): _curtain(items[hu]); return
 	if get_meta("far", 0) and items.has(get_meta("far")): emit("far", {"r": items[get_meta("far")].r})
 	_select(hu)
 func _win_at(o, d, far) -> int:   # the window under the finger, unless something stands before it
@@ -1865,7 +1908,7 @@ func _cam():
 		if n >= 0 and n != cur and not roam.on and not vm in ["over", "ext"]: cur = n; emit("room", {"r": cur})
 	_see()
 	if roam.want: roam.begin()
-	if hood and hood.up: hood.follow("ext" if roam.lk else vm); hood.visible = (view_out or roam.on) and not (plan and plan.on) and (not lite or roam.lk or vm in ["ext", "over"] or RM[cur].out != null); sky.visible = not hood.visible and not (plan and plan.on); cam.near = 0.2 if vm in ["ext", "over"] else 0.1 if roam.on else 0.05
+	if hood and hood.up: hood.follow("ext" if roam.lk else vm); hood.visible = (view_out or roam.on) and not (plan and plan.on) and (not lite or roam.lk or vm in ["ext", "over"] or RM[cur].out != null or RM[cur].id == "garage"); sky.visible = not hood.visible and not (plan and plan.on); cam.near = 0.2 if vm in ["ext", "over"] else 0.1 if roam.on else 0.05
 	var a = Vector2(sky.position.x, sky.position.z); if a.distance_to(Vector2(cam.position.x, cam.position.z)) > 0.001: sky.position = Vector3(cam.position.x, 0, cam.position.z) * 0.85
 func _thru(i, rect, path, out):   # rooms you can see through the open doorways
 	out[i] = 1; var shut = thr_shut; var T = thr_T
@@ -1978,7 +2021,7 @@ func _see():
 	var km = sky.material_override; var ins = inside or vm in ["walk", "ext"] or (q0.out != null and vm != "over"); _once(km, "ins", ins); _once(km, "blo", q0.lo); _once(km, "bhi", q0.hi)
 	if hood and hood.up:
 		_once(null, "d_ins", 1.0 if ins or (vm == "over" and absf(q0.lo.y) < 0.6) else 0.0); _once(null, "d_blo", q0.lo); _once(null, "d_bhi", q0.hi)
-		view_out = roam.on or vm in ["over", "ext"] or range(n).any(func(i): return now[i] > 0 and winr.has(i))
+		view_out = roam.on or vm in ["over", "ext"] or range(n).any(func(i): return now[i] > 0 and (winr.has(i) or RM[i].id == "garage"))   # the cars in a garage are part of the street
 	if peeping or (key == seen_key and not see_all): return
 	see_all = false
 	if now != st: st = now; lamp_dirty = true; mir_n = 3
@@ -2013,11 +2056,16 @@ func _see():
 		if it.mi.layers == ly and it.get("ly") == ly: continue
 		it.ly = ly; it.mi.layers = ly
 		if it.has("fl"): it.fl.layers = ly
+		if it.has("hd"): for q in it.hd: q.layers = ly
 		if it.has("gl"): for g in it.gl: g.mg.layers = 4 | (g.mg.layers & 128) if ly == 1 else 0
 		if it.has("up"): for q in it.up: q[0].layers = ly
 		if it.has("sh"): it.sh.layers = ly; it.sh2.layers = ly
 var turns = []; var sa = 0.0   # the sails of a mill
+var stk = -1.0
 func _process(dt):
+	if stk >= 0.0 and stick != Vector2():   # the page says several times a second that the stick is held; when it falls silent, stop
+		stk += minf(dt, 0.1)
+		if stk > 1.0: stick = Vector2(); stk = -1.0
 	if R.is_empty() or thumb: return
 	if drag_uid == 0: _swings()
 	var k = 1.0 - exp(-dt * 14.0); yaw = lerpf(yaw, gy, k); pitch = lerpf(pitch, gp, k); dist = lerpf(dist, gd, k)
@@ -2050,7 +2098,7 @@ func _process(dt):
 		if late.has(j): lcols[late[j][0]] = late[j][1]; lamp_at[late[j][0]] = late[j][2]; late.erase(j); _push({"lcol": lcols})   # one shadow picture at a time
 	if wake > 0: mir_n = maxi(mir_n, 3)
 	if mir_n > 0: mir_n -= 1; if desk or mir_n < 2 or Engine.get_process_frames() % 2: var mc = _mirrors(); if wake > 0 and mc > 1: mir_n = (6 if mir_in else 2) * mc
-	_calm(dt, wake <= 0); wake -= 1; var wf = WX and WX.follow(cam.global_position, view_out or RM[cur].out != null or vm == "ext"); Engine.max_fps = 0 if wake > 0 else 30 if wf or burn or _flick() or (view_out and WX and WX.lights()) else 12
+	_calm(dt, wake <= 0); wake -= 1; var wf = WX and WX.follow(cam.global_position, view_out or RM[cur].out != null or vm == "ext"); var tk = clk.tick(); Engine.max_fps = 0 if wake > 0 else 30 if tk or wf or burn or _flick() or (view_out and WX and WX.lights()) else 12
 	if wake > 0:
 		tune(dt)
 	else: fpsn = 0; fpst = 0.0
@@ -2195,7 +2243,9 @@ func _lamp(d):   # one switch, or all of them
 func _room_lamps(r: int):   # the switch on the wall
 	var L = items.keys().filter(func(u): return items[u].r == r and LAMPS.has(items[u].id) and not fires.has(items[u].id)); var on = not L.any(func(u): return items[u].on)
 	for u in L: _put(items[u], on, true)
-	if L.size(): sm_dirty = 3; _changed()
+	if L.size():
+		sm_dirty = 3
+		if not looking: _changed()
 	emit("switch", {"r": r, "on": on, "n": L.size()})
 func _put(it, on: bool, hand: bool):
 	if hand and not fires.has(it.id):
@@ -2485,6 +2535,7 @@ func _pen_up(cancel):
 func _open():
 	var it = items.get(sel)
 	if it == null: return
+	if CURT.has(it.id): _curtain(it); return
 	if _gar(it): it.rs = true; auto.erase(it.u); _roll(it, not (it.id.ends_with("_o") or it.get("rd", 0.0) > 0.0)); return
 	var was = it.id.ends_with("_o"); var id = it.id.trim_suffix("_o"); var nx = id if was else id + "_o"
 	if not _known(nx): return

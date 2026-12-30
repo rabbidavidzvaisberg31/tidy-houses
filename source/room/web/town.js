@@ -16,7 +16,7 @@ const ADR=(()=>{const o={},c={};for(const k of Object.keys(M.l).sort((a,b)=>M.l[
 const name=k=>{const n=+String(k).split('.')[1];return DOCK.test(k)?'The pier':(ADR[base(k)]||'').replace(' ',(n?String.fromCharCode(64+n):'')+' ')};
 /* which lots a house of this sort can stand on: f names the sizes it was built for */
 const wet=k=>!!(l(k)||[])[6],   // a lot whose back is on the river
- fits=(x,k)=>x.dock?k===x.dock:!DOCK.test(k)&&(!x.w||wet(k))&&(x.f||'ML').includes(l(k)[2]);
+ fits=(x,k)=>x.dock?k===x.dock:!DOCK.test(k)&&(!x.w||wet(k))&&!(x.dp>36&&k==='A5R')&&(x.f||'ML').includes(l(k)[2]);
 /* room on it? for a row: where along it the next house of this width goes, right beside the others */
 const slot=(k,w,L)=>{const q=Object.keys(L).filter(a=>a.startsWith(k+'.')&&RO[a]).map(a=>[RO[a][0]-RO[a][1],RO[a][0]+RO[a][1]]).sort((a,b)=>b[1]-a[1]);let e=28;for(const[a,b]of[...q,[-28.01,-28.01]]){if(e-b>=w-.005)return e-w/2;e=Math.min(e,a)}return null},
  free=(x,k,L)=>fits(x,k)&&(l(k)[2]==='R'?slot(k,x.rw,L)!=null:!L[k]),

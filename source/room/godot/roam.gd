@@ -19,6 +19,7 @@ func _turn(v):
 	if not v and cand != null: cand = null; M.emit("carnear", {})
 	on = v; M.seen_key = null; M.sm_dirty = 2; M.wake = 30; asked = ""; if M.hood: M.hood.walk = v
 	M.emit("outside", {"on": v}); if not v: M.emit("room", {"r": M.cur})
+const PAINTED = ["chato", "cresc", "montr", "neocl", "kyoto", "venez", "castle", "bohem", "dacha"]   # their doors are painted like the trim
 var ks = 0; var kd = []; var kw = []; var kat = Vector3.INF
 func cut(c):   # the doors and windows between a porch and the rooms are the house's own: the street's picture of them steps aside
 	var k = 0 if not lk else 1
@@ -36,6 +37,7 @@ func cut(c):   # the doors and windows between a porch and the rooms are the hou
 	var L = kd + kw
 	if L.size() > 24: L.sort_custom(func(a, b): return (a[0] + a[1]).distance_squared_to(c * 2.0) < (b[0] + b[1]).distance_squared_to(c * 2.0))
 	for q in M.hood.mine:
+		if k and str(q[1].k).begins_with("ext.") and not (q[1].k == "ext.4" and M.hood.own.get_slice("~", 0) in PAINTED): continue   # arches and frames are part of the house and stay
 		var B = [] if k == 0 else (L if k == 2 and q[1].m in ["pane", "clearp"] else kd).slice(0, 24); var m = q[2]
 		while m:   # a tall building draws its windows in several passes
 			m.set_shader_parameter("kn_", B.size())

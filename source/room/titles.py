@@ -124,7 +124,7 @@ def backs(h,ps):   # every book's back: middle, facing, long way, thickness, hei
                 r=np.cross([0,1.,0],q);r/=np.linalg.norm(r);y=np.cross(q,r);z=np.c_[X@r,X@y];z0=z.mean(0);l,E=np.linalg.eigh(np.cov((z-z0).T)+np.eye(2)*1e-9);L=E[0,1]*r+E[1,1]*y
                 if L@y<0 and abs(L@y)>.5:L=-L
                 W=np.cross(L,q);hh,t=np.ptp(X@L),np.ptp(X@W)
-                if not(.0125<=t<=.075 and .11<=hh<=.42 and hh/t>2.6 and a[g].sum()/2>.6*hh*t):continue
+                if not(.0095<=t<=.075 and .11<=hh<=.42 and hh/t>2.6 and a[g].sum()/2>.6*hh*t):continue
                 if hh<.93*max(np.ptp(V@L),np.ptp(V@q)):continue
                 C=L*((X@L).max()+(X@L).min())/2+W*((X@W).max()+(X@W).min())/2+q*np.quantile(X@q,.98)
                 k=sum(free(C+L*hh*x+q*.0006,q,T) for x in(-.32,0,.32))
@@ -154,7 +154,6 @@ def pick(i,B):   # -> for every back None or ('s'|'l', number)
                 old=(k,('l',int(L.pop())))
             out.append(old[1]);continue
         up=abs(b['L']@b['y'])>.6;fat=b['t']>=.033 and up and b['h']/b['t']<9
-        if len(B)>12 and g.rand()<.07:out.append(None);continue
         Q,N=(L,NL) if fat else (S,NS)
         if not Q:Q+=list(g.permutation(KID[int(fat)] if i=='lr_lcs' else N))
         out.append(('l' if fat else 's',int(Q.pop())))

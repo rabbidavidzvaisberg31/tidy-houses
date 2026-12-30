@@ -18,6 +18,7 @@ def chan8(m,w,h,y,z,n,mat='velvet',t=.075,arch=0,C=(1,1,1),ry=0,x0=0):   # an up
     o=M();k=w/n
     for i in range(n):
         x=(i-(n-1)/2)*k;hh=h-arch*(2*x/w)**2;a=np.linspace(-pi/2,pi/2,7);pr=[(k*.5*np.cos(b)*1.0,b) for b in a];ys=np.r_[0,np.linspace(.02,hh-.05,5),hh-.05+.05*np.sin(np.linspace(.35,pi/2,4))];f=np.r_[np.ones(6),np.cos(np.linspace(.35,pi/2-.05,4))];u=np.linspace(0,pi,9);P=np.array([[x+k*.5*np.cos(v)*(.25+.75*g if j>5 else 1),y_,t*np.sin(v)**.8*g] for j,(y_,g) in enumerate(zip(ys,f)) for v in u]);N_=len(ys);q=np.arange(N_*9).reshape(N_,9);a_,b_,c_,d_=q[:-1,:-1].ravel(),q[:-1,1:].ravel(),q[1:,1:].ravel(),q[1:,:-1].ravel();F=np.r_[np.c_[a_,c_,b_],np.c_[a_,d_,c_]];e=np.cross(P[F[:,1]]-P[F[:,0]],P[F[:,2]]-P[F[:,0]]);F=F if e[:,2].sum()>0 else F[:,::-1];o.add(mat,P,F,P[:,:2],C)
+        r_=min(.045,k*.45);tp=hh-.004;upr(o,mat,np.array([(x-k/2,0),(x+k/2,0),(x+k/2,tp-r_),*[(x+k/2-r_+r_*np.cos(b),tp-r_+r_*np.sin(b)) for b in np.linspace(.3,pi/2,4)],*[(x-k/2+r_-r_*np.cos(b),tp-r_+r_*np.sin(b)) for b in np.linspace(pi/2,.3,4)],(x-k/2,tp-r_)]),-.036,.038,C,.004)   # its own back: the channels are hollow behind
     m.merge(o,(x0,y,z),ry=ry)
 # ---------- seats
 def desof(w=2.05,n=3):   # rolled round arms wrapped in steps, a channelled back that rises in the middle

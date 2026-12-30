@@ -92,8 +92,26 @@ def wild():
                 else:b[q]+=G_.H[jj[q]+dj,ii[q]+di]
         H0=G_.H.copy();H0[m]=spsolve(A.tocsr(),b);WILD[k]=(z,H0);print('wild',k,round(z.area),'m2, land differs by up to',np.abs(H0-G_.H).max().round(2))
 wild();WZ=unary_union([z for z,_ in WILD.values()])
+# ---------- where a road is not built yet a gravel path leads the same way, on the line of its sidewalk, with a wooden footbridge over the river
+ALWAYS={'Hn0','H1','H2','E1','H3',ZID,'A0','An0','A1'};FO=RW+2.0
+def beside(P,ax):   # the line of the sidewalk on the west (ax 0) or north (ax 1) side of a road
+    P=np.asarray(P,float);T=np.gradient(P,axis=0);T/=np.linalg.norm(T,axis=1,keepdims=True);N_=np.c_[-T[:,1],T[:,0]];q=-np.sign(N_[:,ax].mean());return P+N_*q*FO
+axof=lambda st:0 if st in 'ABCDK' else 1
 for k,u in UNITS.items():
-    cor=u['cor'];road=u['road'];c2=cor.difference(keepout)
+    if k in ALWAYS:u['F']=[];continue
+    if u['k']!='node':u['F']=[beside(L,axof(u['st'])) for L in u['L']]
+for k,u in UNITS.items():
+    if u['k']!='node' or k in ALWAYS:continue
+    u['F']=[]
+    for L in u['L']:
+        L=np.asarray(L,float);e_=L[-1];o=[(a if b==k else b,st_) for a,b,p,_ in EDGES if k in(a,b) and np.hypot(*(np.asarray(p)-e_))<1. for st_ in [UNITS[a if b==k else b]['st']]]
+        if not o:print('foot: no neighbor',k,e_.round(1))
+        ln=beside(L,axof(o[0][1]) if o and UNITS[o[0][0]]['k']!='node' else 0);s_=np.hypot(*(ln-L[0]).T);u['F'].append(np.r_[L[:1],ln[(np.arange(len(ln))>len(ln)//2)]])
+for k,u in UNITS.items():
+    s_=[LineString(f).buffer(1.1,quad_segs=6) for f in u['F'] if len(f)>1];u['foot']=fil(unary_union(s_+[TRL.intersection(u['cor'])]),1.2).intersection(u['cor']) if s_ else Polygon()
+FOOTS=unary_union([u['foot'] for u in UNITS.values()])
+for k,u in UNITS.items():
+    cor=u['cor'];road=u['road'];c2=cor.difference(keepout);ft_=u['foot'].difference(BANK.buffer(.01));REG.append(('m'+k,'gravel',.02,ft_))
     end=(k==ZID);dr=unary_union(openG.get(k,[Polygon()]))
     if end:dr=PDR
     tr_=TRL.intersection(cor).difference(road.buffer(.0)) if not end else Polygon();curb=road.buffer(.24,join_style=1).difference(road).difference(dr).difference(TRL).intersection(cor);walk=road.buffer(3.0).difference(road.buffer(1.45)).difference(dr).difference(TRL).intersection(cor);verge=cor.difference(unary_union([road,curb,walk,dr,tr_]));u['road']=road
@@ -101,7 +119,7 @@ for k,u in UNITS.items():
     for m,up,g in(('road',.0,road),('curb',.12,curb),('walk',.05,walk),('drive',.03,dr.intersection(cor).difference(road)),('gravel',.02,tr_),('lawn',0.,verge)):
         g=g.intersection(cor).difference(keepout)
         if not g.is_empty and g.area>.02:REG.append(('s'+k,m,up,g))
-    REG.append(('m'+k,'alpine',0.,c2 if k not in WILD else cor.difference(WILD[k][0]).difference(keepout)))
+    REG.append(('m'+k,'alpine',0.,(c2 if k not in WILD else cor.difference(WILD[k][0]).difference(keepout)).difference(ft_)))
 corrA=[u['cor'] for u in UNITS.values()];corU=unary_union(corrA);ROADS=unary_union([u['road'] for u in UNITS.values()]).buffer(.012)
 REG=[(h,m,up,g if h[:1]!='s' or m=='road' else g.difference(ROADS)) for h,m,up,g in REG]
 for l in lots:   # the lawn that a house brings its own for, and the rest, which always stays
@@ -129,9 +147,9 @@ REG.append(('','alpine',0.,open_));REG.append(('','alpine',-.35,decks.difference
 for k,(z,_) in WILD.items():
     wet=[g_ for g_ in(BANK.difference(RIV),RIV.difference(RIV.buffer(-1.)),RIV.buffer(-1.))]
     for g_ in wet:REG+=[('s'+k,'gravel',0.,g_.intersection(z)),('m'+k,'gravel',0.,g_.intersection(z))]
-    dry=z.difference(unary_union([BANK,SANDG]));REG+=[('s'+k,'alpine',0.,dry.difference(corU)),('m'+k,'alpine',0.,dry)]
+    dry=z.difference(unary_union([BANK,SANDG]));REG+=[('s'+k,'alpine',0.,dry.difference(corU)),('m'+k,'alpine',0.,dry.difference(UNITS[k]['foot']))]
 REG=[(h,m,up,g if h!='' else g.difference(WZ)) for h,m,up,g in REG]
-NOG=unary_union([UNITS[k]['road'].buffer(.25) for k in UNITS]+[UNITS[k]['road'].buffer(3.0).difference(UNITS[k]['road'].buffer(1.45)) for k in UNITS]+[trails,BANK,SANDG,SHOWG,TRL]+[g for L in openG.values() for g in L]+[G_.WORLD if hasattr(G_,'WORLD') else Polygon()])
+NOG=unary_union([UNITS[k]['road'].buffer(.25) for k in UNITS]+[UNITS[k]['road'].buffer(3.0).difference(UNITS[k]['road'].buffer(1.45)) for k in UNITS]+[trails,BANK,SANDG,SHOWG,TRL,FOOTS]+[g for L in openG.values() for g in L]+[G_.WORLD if hasattr(G_,'WORLD') else Polygon()])
 # ---------- cells: small ones near people, large ones on the open hills
 near=unary_union([lotsU.buffer(3),corU.buffer(5),TRL.buffer(4),BANK.buffer(5)]);shapely.prepare(near);C6=[];C3=set()
 ix=np.arange(G_.X0,G_.X1-.1,8.);iz=np.arange(G_.Z_0,G_.Z_1-.1,8.);big=np.array([[near.intersects(box(x,z,x+8,z+8)) or x<-28 for x in ix] for z in iz]);CEL=[];CT=[]
@@ -271,6 +289,35 @@ exec(compile(open('bench.py').read(),'bench.py','exec'))
 def box_(h,m,w,hh,d,c,ry=0.):
     k=cur[0];cur[0]=h;B(m,w,hh,d,c,ry=ry);cur[0]=k
 for d in DECKS:bridge(d)
+def rod(h,m,a,b,w,t):   # a beam from a to b, w wide and t high
+    a,b=np.array(a,float),np.array(b,float);d=(b-a)/np.linalg.norm(b-a);s=np.cross(d,[0,1.,0]);s/=np.linalg.norm(s);u=np.cross(s,d);C=[a,b]
+    for n_,e,r1,r2 in((s,w,u,t),(-s,w,u,t),(u,t,s,w),(-u,t,s,w)):
+        Q=np.array([C[i]+n_*e/2+r1*r2/2*q for i in(0,1) for q in(-1,1)]);F=np.array([[0,1,3],[0,3,2]]);F=F if np.cross(Q[1]-Q[0],Q[3]-Q[0])@n_>0 else F[:,::-1];W_(m,Q,np.tile(n_,(4,1)),F,h)
+FSOL=[]
+def footbridge(d):
+    k=d['id'];f=LineString(UNITS[k]['F'][0]);w_=[f.project(Point(p)) for g in [f.intersection(BANK.buffer(.4))] for q in getattr(g,'geoms',[g]) for p in q.coords]
+    if not w_:print('footbridge: no water',k);return
+    a,b=max(0,min(w_)-4.5),min(f.length,max(w_)+4.5);n=max(8,round((b-a)/1.6));s=np.linspace(a,b,n+1);P=np.array([f.interpolate(q).coords[0] for q in s]);t_=G_.terr(WILD[k][1]);y0,y1=[float(t_(*[np.array([v]) for v in p])[0])+.03 for p in(P[0],P[-1])]
+    u=(s-a)/(b-a);top=float(np.interp(.5,np.linspace(0,1,len(d['y'])),d['y']));H_=min(max(.3,top-(y0+y1)/2),.28*(b-a)/4);y=y0+(y1-y0)*u+H_*4*u*(1-u);h='m'+k;V=np.c_[P[:,0],y,P[:,1]];T=np.gradient(P,axis=0);T/=np.linalg.norm(T,axis=1,keepdims=True);S_=np.c_[-T[:,1],0*T[:,0],T[:,0]]
+    UNITS[k]['fy']=(s,y);print('footbridge',k,'long',round(b-a,1),'middle',round(float(y.max()),2),'road there',round(top,2),'slope',round(4*H_/(b-a),2))
+    m=round((b-a)/.30);sv=np.linspace(a,b,m+1);yv=np.interp(sv,s,y);pv=np.array([f.interpolate(q).coords[0] for q in sv])
+    for i in range(m):   # planks across
+        c=(pv[i]+pv[i+1])/2;t=pv[i+1]-pv[i];rod(h,'cedarc',[c[0]-t[1]/.3*1.12,(yv[i]+yv[i+1])/2-.03,c[1]+t[0]/.3*1.12],[c[0]+t[1]/.3*1.12,(yv[i]+yv[i+1])/2-.03,c[1]-t[0]/.3*1.12],.285,.06)
+    for q in(-1,1):
+        E=V+S_*q*1.06
+        for i in range(n):
+            rod(h,'barkd',E[i]-[0,.18,0]-S_[i]*q*.2,E[i+1]-[0,.18,0]-S_[i+1]*q*.2,.14,.24);rod(h,'cedarc',E[i]+[0,1.04,0],E[i+1]+[0,1.04,0],.12,.06)
+            for r in(.35,.70):rod(h,'cedarc',E[i]+[0,r,0],E[i+1]+[0,r,0],.04,.07)
+        for i in range(n+1):box_(h,'cedarc',.09,1.14,.09,(E[i,0],E[i,1]+.44,E[i,2]),float(np.arctan2(*T[i])))
+    wl=d['w']
+    for i in range(3,n-2,4):   # legs in the shallows, none in the middle where boats go
+        if abs(u[i]-.5)<.22:continue
+        for q in(-1,1):
+            c=V[i]+S_[i]*q*.86;box_(h,'barkd',.20,y[i]-.3+1.4,.20,(c[0],(y[i]-.3-1.4)/2,c[2]),float(np.arctan2(*T[i])));FSOL.append(['r',round(float(c[0]),2),round(float(c[2]),2),0,-.1,.1,-.1,.1,-2,round(float(y[i])-.3,2),h])
+    for i in range(n):
+        m_=(P[i]+P[i+1])/2;an=float(np.arctan2(*(P[i+1]-P[i])));l=float(np.hypot(*(P[i+1]-P[i])))/2+.03;FLR.append([float(m_[0]),float(m_[1]),an,-1.1,1.1,-l,l,float(y[i]),float(y[i+1]),h])
+        for q in(-1,1):FSOL.append(['r',round(float(m_[0]),2),round(float(m_[1]),2),round(an,4),q*1.08-.04,q*1.08+.04,-l,l,round(float(min(y[i],y[i+1]))-.3,2),round(float(max(y[i],y[i+1]))+1.05,2),h])
+for d in DECKS:footbridge(d)
 # ---------- quay walls at the back of the lots on the water, a small dock in the harbor, a float for small boats at the pier
 def quay(l,a,b,h):   # from a to b along the lot; big blocks in courses, a flat coping at the height of the lawn
     dp=l.get('dp',G_.DEP[l['t']]);c_,s_=cos(l['a']),sin(l['a']);f=lambda x,z:(l['x']+l['s']*x*c_+z*s_,l['z']-l['s']*x*s_+z*c_);y1=l['y']-.02;q_=np.random.default_rng(int(abs(a*7+l['x']*3))+5)

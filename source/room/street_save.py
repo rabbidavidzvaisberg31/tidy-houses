@@ -9,6 +9,7 @@ _gs=gmesh()
 def down(X,Y):O_=np.c_[X.ravel(),np.full(X.size,90.),Y.ravel()].astype('f4');t=_gs.run(O_,np.tile([0,-1.,0],(X.size,1)).astype('f4'),query='DISTANCE').reshape(X.shape);return np.where(t<200,90.-t,Y_(X,Y))
 h_=down(X,Y)
 for r in FLR:   # on the bridges the light of the road, not of the river bed
+    if len(r)>9 and r[9][0]=='m':continue
     c,s=cos(r[2]),sin(r[2]);dx,dz=X-r[0],Y-r[1];u,v=dx*c-dz*s,dx*s+dz*c;m=(u>r[3])&(u<r[4])&(v>r[5])&(v<r[6]);
     if r[7]>LEVEL+.5 or r[7]<LEVEL-.05:h_[m]=np.maximum(h_[m],(r[7]+(r[8]-r[7])*(v-r[5])/(r[6]-r[5]))[m]+.05)
 gy_,gx_=np.gradient(h_,(GR[3]-GR[1])/gh,gs);GN=np.stack([-gx_,np.ones_like(h_),-gy_],-1).reshape(-1,3);GN/=np.linalg.norm(GN,axis=1,keepdims=True);GO=np.c_[X.ravel(),h_.ravel()+.14,Y.ravel()]
@@ -33,6 +34,7 @@ q8=lambda a:np.clip(np.sqrt(np.clip(a,0,1))*255+.5,0,255).astype('u1')
 blob=[];off=0;r3=lambda a:[round(float(v),3) for v in a]
 def put(a):
     global off;b=a.tobytes();b+=b'\0'*(-len(b)%4);blob.append(b);r=off;off+=len(b);return r
+SOL+=FSOL
 hs=H['show'];hd=dict(town=1,groups=[],houses=[dict(id='show',n=hs[3],x=hs[0],z=hs[1],a=pi,door=DOOR['show'],y=GY['show'],path=PATH['show'],back=[],doors=[],lab=LAB['show'],out=[],leaf=[])],sol=SOL,lamps=LAMPS,floor=FLR,ground=[*map(float,GR)],sun=SUN.tolist(),gs=gs,park=PARKED,models=MODELS,gate=GATES,pier=list(map(float,PIER)),berth=BERTH)
 x=y=rh=0
 for q in sorted(PLN,key=lambda q:-q['hh']):
@@ -103,7 +105,12 @@ for e in list(hd['groups']):
             q=np.sort(od[:max(4,int(n*pt))]);p=P[q];p=p.mean(1,keepdims=True)+(p-p.mean(1,keepdims=True))*gr_;p[...,1]=np.maximum(p[...,1],.02);ix=(q[:,None]*4+np.arange(4)).ravel();i=np.arange(len(q))[:,None]*4;group(f"q{lv}_{e['h'][2:]}",'',e['m'],'leaf',p.reshape(-1,3),N[ix],np.r_[np.c_[i,i+1,i+2],np.c_[i,i+2,i+3]],np.tile(np.array([[0,0,0,0],[1,0,0,0],[1,1,0,0],[0,1,0,0]],float),(len(q),1)),C[ix])
 dn_=lambda P,st=4:[[round(float(a),2) for a in p] for p in list(P[::st])+([P[-1]] if (len(P)-1)%st else [])]
 yl=lambda P:np.array([next((float(np.interp(0,[0],[d['y'][int(np.argmin(np.hypot(*(d['P']-p).T)))]])) for d in DECKS if np.hypot(*(d['P']-p).T).min()<.3),yat(*p)) for p in P])
-hd['units']=[dict(id=k,k=u['k'],st=u['st'],L=[dn_(np.c_[L[:,0],yl(L),L[:,1]]) for L in u['L']]) for k,u in UNITS.items()];hd['edges']=[[a,b,round(float(p[0]),2),round(float(p[1]),2)] for a,b,p,_ in EDGES]
+def fyl(k,P):   # how high the footpath lies: on the land as it is without the road, or on its bridge
+    y=np.array(G_.terr(WILD[k][1])(P[:,0],P[:,1])) if k in WILD else np.array([yat(*p) for p in P])
+    if 'fy' in UNITS[k]:
+        s,b=UNITS[k]['fy'];f=LineString(P);t=np.array([f.project(Point(p)) for p in P]);y=np.where((t>=s[0])&(t<=s[-1]),np.interp(t,s,b),y)
+    return y
+hd['units']=[dict(id=k,k=u['k'],st=u['st'],L=[dn_(np.c_[L[:,0],yl(L),L[:,1]]) for L in u['L']]) for k,u in UNITS.items()];hd['foot']={k:[dn_(np.c_[f_[:,0],fyl(k,f_),f_[:,1]]) for f_ in u['F']] for k,u in UNITS.items() if u['F']};hd['edges']=[[a,b,round(float(p[0]),2),round(float(p[1]),2)] for a,b,p,_ in EDGES]
 hd['lots']=[dict(id=l['id'],u=unitof(l),s=l['s'],t=l['t'],x=l['x'],y=l['y'],z=l['z'],a=l['a'],**({'w':1} if 'w' in l else {}),**({'dp':l['dp']} if 'dp' in l else {})) for l in lots];hd['trails']={k:dn_(np.c_[T[:,0],T[:,2],T[:,1]],3) for k,T in G_.TL.items()};hd['river']=[[round(float(v),2) for v in (*p,w)] for p,w in zip(G_.RL[::3],G_.RWD[::3])];hd['place']=PLACE;_wt=RIV.difference(box(64,-400,300,-60));_wt=max(_wt.geoms,key=lambda q:q.area) if hasattr(_wt,'geoms') else _wt;hd['sail']=dict(poly=[[round(a,2),round(b,2)] for a,b in _wt.simplify(.06).exterior.coords[:-1]],arch=[dict(id=d['id'],x=round(float(d['P'][len(d['P'])//2][0]),2),z=round(float(d['P'][len(d['P'])//2][1]),2),a=round(float(np.arctan2(*(d['P'][-1]-d['P'][0]))),4),l=round(float(np.hypot(*np.diff(d['P'],axis=0).T).sum()),2),c=round(float(d['y'].max())-.36,3),f=round(d['w']-1.,3)) for d in DECKS if d['w']<0]);hd['pro']={k:round(p['r'],2) for k,p in PRO.items()};hd['names']=G_.NAMES
 fo=OUT+'h_town.bin';j=json.dumps(hd,separators=(',',':')).encode();j+=b' '*(-len(j)%4);z=zlib.compress(struct.pack('<I',len(j))+j+b''.join(blob),9);open(fo,'wb').write(z);print(fo,'groups',len(hd['groups']),'faces',sum(g['i'] for g in hd['groups'])//3,'header',len(j),'size',len(z));import far;far.run(fo)
 json.dump(dict(units=[dict(id=u['id'],k=u['k'],st=u['st'],L=[[[p[0],p[2]] for p in L[::2]+[L[-1]]] for L in u['L']]) for u in hd['units']],edges=[e[:2] for e in hd['edges']],lots=hd['lots'],trails={k:[[p[0],p[2]] for p in T[::3]] for k,T in hd['trails'].items()},river=[[p[0],p[1],p[3]] for p in hd['river']],pool=[[round(a,1),round(b,1)] for a,b in RIV.simplify(.35).exterior.coords[:-1]],names=hd['names'],show=[hs[0],hs[1]],pier=hd['pier'],ground=hd['ground']),open('web/town.json' if OUT=='site/' else OUT+'town.json','w'),separators=(',',':'))

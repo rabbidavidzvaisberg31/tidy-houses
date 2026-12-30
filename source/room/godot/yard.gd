@@ -349,7 +349,7 @@ func input(ev):
 			elif mode == "move": _drop()
 			mode = "" if touches.is_empty() else "done"
 	elif ev is InputEventScreenDrag and touches.has(ev.index):
-		touches[ev.index] = ev.position
+		var by = ev.position - touches[ev.index]; touches[ev.index] = ev.position   # (ev.relative mixes up two fingers in a browser)
 		if mode == "pinch" and touches.size() == 2:
 			var v = touches.values(); var l = v[0].distance_to(v[1]); var m = (v[0] + v[1]) * 0.5; _zoom(pinch / maxf(l, 1.0)); var s = S.gd * 0.9 / get_viewport().get_visible_rect().size.y; var f = M.cam.global_basis.z; f.y = 0; f = f.normalized(); S.gt += (-M.cam.global_basis.x * (m.x - mid.x) - f * (m.y - mid.y) * 1.3) * s; _pan(); pinch = l; mid = m
 		elif mode in ["tap", "look", "move"]:
@@ -359,7 +359,7 @@ func input(ev):
 				else:
 					mode = "look"
 					if hu and it.has(hu): M.emit("fixed" if it[hu].get("pk", false) else "tapfirst", {})
-			if mode == "look": var s = 0.0042 / M.px; S.gy -= ev.relative.x * s; S.gp = clampf(S.gp + ev.relative.y * s * 0.8, 0.03, 1.45)
+			if mode == "look": var s = 0.0042 / M.px; S.gy -= by.x * s; S.gp = clampf(S.gp + by.y * s * 0.8, 0.03, 1.45)
 			elif mode == "move": _drag(ev.position)
 func _near(sp) -> int:   # thin things are hard to hit: take one whose middle is right by the finger
 	var b = 16.0 * M.px; var r = 0
@@ -426,7 +426,7 @@ func cmd(n, d) -> bool:
 		"fence": _fence(d.id)
 		"spot": return false
 		"sheet": return false
-		"debug", "show", "tex", "asset", "st", "stick", "brush", "pen", "weather", "clock", "light", "glim", "quality", "perf", "cost", "defs": return false
+		"debug", "show", "tex", "asset", "st", "stick", "lift", "brush", "pen", "weather", "clock", "light", "glim", "quality", "perf", "cost", "defs": return false
 		_: pass
 	return true
 func _select(u):
