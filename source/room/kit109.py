@@ -43,16 +43,22 @@ def motor(m,x,y,z,r,l,C,ax='x'):   # an electric motor with cooling ribs, lying 
         v=M();X(v,'enamel',l*.70,.022,.007,(0,r*.97,0),C,r=.001);u.merge(v,(0,0,0),rx=a)
     xc(u,'enamel',r*1.02,.035,(l/2-.05,0,0),C,18);xc(u,'enamel',r*1.02,.035,(-l/2+.05,0,0),C,18);xc(u,'enamel',r*.80,.07,(-l/2-.03,0,0),DK,16);X(u,'enamel',.12,.09,.10,(0,r+.03,0),C,r=.008);[X(u,'enamel',.05,.05,r*1.7,(s*l*.3,-r-.005,0),DK,r=.004) for s in(-1,1)]
     m.merge(u,(x,y,z))
-def boiler():   # a cast iron sectional steam boiler in its jacket, the burner in front
+def boiler(coal=False):   # a cast iron sectional steam boiler in its jacket, in front the burner or the doors for shoveling coal
     m=M();pad(m,1.14,2.06);w,d,h=.98,1.60,1.36;y=.09;z0=-.18
     X(m,'enamel',w,h,d,(0,y+h/2,z0),BG,r=.03);X(m,'enamel',w+.03,.05,d+.03,(0,y+.045,z0),DK,r=.008);X(m,'enamel',w+.02,.045,d+.02,(0,y+h+.004,z0),(.28,.37,.41),r=.012)
     for k in range(1,8):X(m,'enamel',w+.008,h-.12,.006,(0,y+h/2,z0-d/2+k*d/8),(.29,.38,.42),r=.001)
     f=z0+d/2;X(m,'enamel',w-.10,h-.20,.03,(0,y+h/2,f+.010),(.30,.39,.43),r=.010)
     for s in(-1,1):   # two iron doors for sweeping the passages
         X(m,'black',.34,.30,.035,(s*.215,y+1.02,f+.035),(.15,.15,.16),r=.012);X(m,'black',.29,.25,.010,(s*.215,y+1.02,f+.056),(.20,.20,.21),r=.008);[xc(m,'steel',.012,.045,(s*(.215+.165),y+1.02+t*.09,f+.050),ST,8) for t in(-1,1)];rod(m,'steel',(s*.075,y+1.09,f+.060),(s*.075,y+.95,f+.060),.010,ST,6)
-    # burner
-    zc(m,'black',.150,.05,(0,y+.44,f+.04),DK,22);zc(m,'enamel',.135,.16,(0,y+.44,f+.13),RE,22);X(m,'enamel',.40,.36,.24,(0,y+.44,f+.27),RE,r=.03);xc(m,'enamel',.175,.13,(.21,y+.44,f+.27),RE,22);motor(m,-.30,y+.44,f+.27,.075,.20,DK);X(m,'enamel',.22,.16,.10,(.02,y+.70,f+.24),(.88,.88,.86),r=.008);[zc(m,'glow',.008,.006,(-.04+.05*i,y+.72,f+.292),c,8) for i,c in enumerate(((.15,.6,.2),(.6,.42,.08),(.16,.16,.16)))]
-    T(m,'enamel',[(-.12,y+.30,f+.30),(-.30,y+.20,f+.34),(-.44,y+.10,f+.34),(-.44,y+.02,f+.34)],.022,YL,8);wheel(m,-.44,y+.20,f+.34,.045,YL,'x')
+    if coal:   # the fire door with its draft slide, the ash door below, a damper chain and the lever that shakes the grate
+        X(m,'black',.62,.44,.045,(0,y+.62,f+.035),(.13,.13,.14),r=.014);X(m,'black',.50,.34,.040,(0,y+.62,f+.062),(.19,.19,.20),r=.016);X(m,'black',.62,.26,.045,(0,y+.20,f+.035),(.13,.13,.14),r=.014);X(m,'black',.50,.17,.035,(0,y+.20,f+.060),(.19,.19,.20),r=.012)
+        [xc(m,'steel',.014,.06,(-.275,y+v,f+.066),ST,8) for v in(.52,.72,.16,.25)];rod(m,'steel',(.19,y+.70,f+.095),(.19,y+.54,f+.095),.012,ST,8);rod(m,'steel',(.19,y+.24,f+.090),(.19,y+.15,f+.090),.010,ST,8)
+        zc(m,'black',.062,.014,(-.04,y+.62,f+.088),(.15,.15,.16),20);[X(m,'glow',.012,.042,.004,(-.04+.036*q,y+.62,f+.096),(1.,.42,.10),r=.001) for q in(-1,0,1)];[X(m,'glow',.055,.010,.004,(-.13+.075*q,y+.20,f+.080),(.95,.36,.08),r=.001) for q in range(4)]
+        rod(m,'steel',(.40,y+.34,f+.02),(.40,y+.34,f+.12),.014,ST,8);rod(m,'steel',(.40,y+.34,f+.11),(.40,y+.60,f+.20),.013,ST,8);S_=(.62,.46,.30);rod(m,'oak',(.40,y+.58,f+.193),(.40,y+.70,f+.236),.019,S_,10)
+    else:
+     # burner
+     zc(m,'black',.150,.05,(0,y+.44,f+.04),DK,22);zc(m,'enamel',.135,.16,(0,y+.44,f+.13),RE,22);X(m,'enamel',.40,.36,.24,(0,y+.44,f+.27),RE,r=.03);xc(m,'enamel',.175,.13,(.21,y+.44,f+.27),RE,22);motor(m,-.30,y+.44,f+.27,.075,.20,DK);X(m,'enamel',.22,.16,.10,(.02,y+.70,f+.24),(.88,.88,.86),r=.008);[zc(m,'glow',.008,.006,(-.04+.05*i,y+.72,f+.292),c,8) for i,c in enumerate(((.15,.6,.2),(.6,.42,.08),(.16,.16,.16)))]
+     T(m,'enamel',[(-.12,y+.30,f+.30),(-.30,y+.20,f+.34),(-.44,y+.10,f+.34),(-.44,y+.02,f+.34)],.022,YL,8);wheel(m,-.44,y+.20,f+.34,.045,YL,'x')
     # water glass, gauge, low water cutoff at the right side of the front
     rod(m,'brass',(.45,y+.78,f+.07),(.45,y+1.26,f+.07),.016,(.86,.66,.34),8);[wheel(m,.45,y+v,f+.13,.026,(.86,.66,.34),'z') for v in(.84,1.20)];rod(m,'clear',(.40,y+.86,f+.09),(.40,y+1.18,f+.09),.011,W1,8);rod(m,'enamel',(.40,y+.86,f+.09),(.40,y+1.02,f+.09),.008,(.30,.45,.55),8);[rod(m,'brass',(.45,y+v,f+.07),(.40,y+v,f+.09),.010,(.86,.66,.34),6) for v in(.855,1.185)]
     dial(m,0,y+1.27,f+.05,.075);X(m,'enamel',.14,.14,.10,(-.38,y+1.27,f+.05),(.88,.88,.86),r=.008)
@@ -256,4 +262,5 @@ add12(_n,'Organizers',[('ap_chu','Trash chute with a hopper door',_t+'shaft land
 add12(_n,'Heating and cooling',[('ap_hos','Fire hose and standpipe','red pipe valve safety stairs landing ',hose)])
 add12(_n,'Lamps',[('ap_exi','Exit sign','red lit stairs safety door way out ',exit_)],'w')
 LAMP.update(ap_exi=(1,.18))
+add12('Public library','Heating and cooling',[('lr_blr','Coal-fired steam boiler','heat radiators coal furnace cast iron fire door ash cellar '+_h,lambda:boiler(True),['#ffffff','#d9c0b4','#c9d3c0','#e6e2d6'])])
 KIT2+=KIT12[K109:]

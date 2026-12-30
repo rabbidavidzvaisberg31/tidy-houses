@@ -95,7 +95,8 @@ def skirt(ST,put,g_,cuts,G_):   # the house's own interior trim, with every plai
     bx0=vic.bx;last=[None];OU={**OUT,**base.quiet(Hs)};walls=[(r,w,(R[4],R[2],R[5],R[3])[w],1 if w<2 else -1) for r,R in enumerate(RMS) if r not in OU for w in range(4)]
     def lay(m,mt,r,w,a,b,h):
         R=RMS[r];lo,hi=(R[2],R[3]) if w in(0,2) else (R[4],R[5]);ML.run(ML.Wall(m,mt,w in(0,2),(R[4],R[2],R[5],R[3])[w],1 if w<2 else -1,Y0[r],bx0),nm,a,b,h,a>lo+.01,b<hi-.01);last[0]=(r,w,round(a,3),round(b,3),h)
-    def put_(r,w,wd,h,d,c,y,o,rr=.003):
+    def put_(r,w,wd,h,d,c,y,o,rr=.003,mt=None):
+        if mt:return put(r,w,wd,h,d,c,y,o,rr,mt)
         if nm in ML.S and r not in OU and w<4 and .045<=h<=.22 and d<=.03 and abs(y-h/2)<.004 and abs(o-d/2)<.006 and wd>.02:return lay(G_(r,w),ML.wood(nm,RMS[r][0],getattr(ST,'WOOD','white')),r,w,c-wd/2,c+wd/2,h)
         if last[0] and last[0][:4]==(r,w,round(c-wd/2,3),round(c+wd/2,3)) and h<.04 and 0<=y-last[0][4]<.03:return   # its cap is part of the profile
         put(r,w,wd,h,d,c,y,o,rr)
@@ -126,8 +127,8 @@ def skirt(ST,put,g_,cuts,G_):   # the house's own interior trim, with every plai
 def trims():
     WR=lambda r:ML.wood(nm,RMS[r][0],getattr(ST,'WOOD','white')) if r not in OUT else getattr(ST,'WOOD','white')
     G={};g_=lambda k,mt:G.setdefault((*(k if isinstance(k,tuple) else (k,4 if k in OUT else 5)),mt),K.M())
-    def put(r,w,wd,h,d,c,y,o,rr=.003):   # c along the wall, o out from it into the room
-        WD=WR(r);R=RMS[r];y+=Y0[r];g=G.setdefault((r,w,WD),K.M());al=w in(0,2);base=(R[4],R[2],R[5],R[3])[w] if 'hole' not in RND.get(r,()) else INNER(r,w);s=1 if w<2 else -1
+    def put(r,w,wd,h,d,c,y,o,rr=.003,mt=None):   # c along the wall, o out from it into the room
+        WD=mt or WR(r);R=RMS[r];y+=Y0[r];g=G.setdefault((r,w,WD),K.M());al=w in(0,2);base=(R[4],R[2],R[5],R[3])[w] if 'hole' not in RND.get(r,()) else INNER(r,w);s=1 if w<2 else -1
         (vic.bx if VIC else K.B)(g,WD,wd,h,d,(c,y,base+s*o) if al else (base+s*o,y,c),r=rr,seg=.35,ry=0 if al else pi/2)
     wall=lambda r,w:ML.Wall(G.setdefault((r,w,WR(r)),K.M()),WR(r),w in(0,2),(RMS[r][4],RMS[r][2],RMS[r][5],RMS[r][3])[w],1 if w<2 else -1,Y0[r],vic.bx)
     STR=STR0;dp=.134;hem=Hs.get('hem');cs=.060 if hem else .105 if VIC else .075;cth=.007 if hem else .026 if VIC else .018;cuts={}   # hem: openings in cloth, bound with a flat seam
@@ -181,11 +182,15 @@ def trims():
             cuts.setdefault((r,w),[]).append((d['p']-cs,d['q']+cs))
     for d in OVR:
         W=d['q']-d['p'];c=(d['p']+d['q'])/2;e=.012;h=d['hi']-d['lo'];m=(d['lo']+d['hi'])/2
-        for r,w in((d['a'],d['wa']),(d['b'],d['wb'])) if not Hs.get('freeover') else ():   # freeover: open right up to the slanting ceiling, no frame
-            y=Y0[r];put(r,w,W+2*e,2*e,T2+.004,c,d['hi']+e-y,-T2/2);put(r,w,W+2*e,2*e,T2+.004,c,d['lo']-e+.004-y,-T2/2)
-            for s,a in((-1,d['p']),(1,d['q'])):put(r,w,2*e,h,T2+.004,a+s*e,m-y,-T2/2)
+        gs=Hs.get('gallery',{}).get(RMS[d['b']][0]) if not d.get('way') else None   # the galleries round a tall room: the railing of its grand stair, plastered arches
+        for r,w in((d['a'],d['wa']),(d['b'],d['wb']))[:1 if gs else 2] if not Hs.get('freeover') else ():   # freeover: open right up to the slanting ceiling, no frame
+            y=Y0[r];mt='white' if gs else None;put(r,w,W+2*e,2*e,T2+.004,c,d['hi']+e-y,-T2/2,mt=mt);put(r,w,W+2*e,2*e,T2+.004,c,d['lo']-e+.004-y,-T2/2,mt=mt)
+            for s,a in((-1,d['p']),(1,d['q'])):put(r,w,2*e,h,T2+.004,a+s*e,m-y,-T2/2,mt=mt)
         z=d['at'];wd=Hs.get('rail','oak');k=g_((d['a'],5),wd);al=d['wa'] in(0,2);bar=lambda l,h_,t,u,y,r,**kw:vic.bx(k,wd,l if al else t,h_,t if al else l,(u,y,z) if al else (z,y,u),r=r,seg=.5)
+        if d.get('way') and Hs.get('waybar'):k=g_((d['a'],5),Hs['waybar']);wd=Hs['waybar']   # bar() takes these two when it runs
         if d.get('way'):bar(W,.05,.17,c,d['lo']-.016,.006);continue   # a way through at the head or the foot of half a flight
+        if gs:
+            hr=RMS[d['b']];flight.gallery(lambda r,mt:g_((r,5),mt),gs,d['a'],d['p'],d['q'],d['lo'],z,al,1 if z<((hr[4]+hr[5])/2 if al else (hr[2]+hr[3])/2) else -1);continue
         bar(W,.05,.08,c,d['lo']+.92,.01);bar(W,.035,.05,c,d['lo']+.10,.005)
         for x in np.arange(d['p']+.06,d['q']-.02,.115):bar(.024,.80,.024,x,d['lo']+.50,.003)
     b=.11;t=.016
@@ -494,7 +499,7 @@ if __name__=='__main__':
             Q+=list(c);N_+=[nn]*4
         Q=np.array(Q);k=np.arange(0,len(Q),4)[:,None];f=np.concatenate([k+[0,1,2],k+[0,2,3]]);parts.append(dict(n='pane',r=EXT,w=25,m='pane',v=len(Q),i=int(f.size)));blob+=mesh(Q,np.array(N_,float),f)
     hdr=json.dumps(dict(name=nm,parts=parts,H=H,rooms=[dict(id=R[0],n=R[1],lo=[R[2],Y0[i],R[4]],hi=[R[3],Y0[i]+HH[i],R[5]],c0=c,yaw=R[7],out=sorted(OUT[i]) if i in OUT else None,**({'wt':[round(v,3) for v in WT[i]]} if i not in OUT and max(WT[i])>.141 else {}),**({'vault':[[round(float(c_),5) for c_ in q_] for q_ in VLT[i]]} if i in VLT else {}),**({'sides':[SDW[i,w].Q.round(4).tolist() for w in range(4)],**({'hole':RND[i]['hole']} if 'hole' in RND[i] else {})} if i in RND else {})) for i,(R,c) in enumerate(zip(RMS,C0))],doors=doors,over=OVR,sky=Hs['sky'],bare=Hs.get('bare',[]),win=[[r,w,a,b,s_,t,[q for q in OUT if w<4 and any(o[0]==r and o[1]==w and o[2]==a for k in OUT[q] if k<4 for o in outwin(q,k))]] for r,w,a,b,s_,t,n in Hs['win']],leaf=LV,lw=LW,grid=[gx,gy,gz],atlas=[512*AC,320*((NR+AC-1)//AC)],stairs=STR,ext=VIC,**({k:Hs[k] for k in('lift','cross','ground','gy','lot','path','foot','drive') if k in Hs} if VIC else {}),sun=SUN.tolist(),sunc=SC.tolist(),u0=U0),default=float).encode();hdr+=b' '*(-len(hdr)%4)
-    raw=struct.pack('<I',len(hdr))+hdr+blob+(tail if RT else b''.join(lm)+hf(G.transpose(4,3,2,0,1,5))+hf(atlas));open(f'site/{nm}.bin','wb').write(zlib.compress(raw,9));print(len(raw)>>10,'K',len(zlib.compress(raw,9))>>10,'K packed')
+    raw=struct.pack('<I',len(hdr))+hdr+blob+(tail if RT else b''.join(lm)+hf(G.transpose(4,3,2,0,1,5))+hf(atlas));open(f'site/{nm}.bin','wb').write(zlib.compress(raw,9));print(len(raw)>>10,'K',len(zlib.compress(raw,9))>>10,'K packed');__import__('carve').house(nm)
     if RT:sys.exit()
     from PIL import Image
     t=lambda a:Image.fromarray((np.clip(a*.55/(1+a*.55*.6),0,1)**(1/2.2)*255).astype('u1'));v=[t(a[:256]).resize((768,384)) for a in AT];O=Image.new('RGB',(1536,384*((NR+1)//2)))

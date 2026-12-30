@@ -49,8 +49,22 @@ def model7(h,L_=.50,n=5200):
         Q=(P-o)*k+[0,y0,0];m.add('matte',Q,F,Q[:,:2],c,N) if np.ndim(c)==1 else m.add('matte',Q,F,Q[:,:2],tuple(np.asarray(c).mean(0)),N)
     def box(mt,a,b,c):   # from corner a to corner b, in the house's own metres
         a,b=(np.asarray(v,float) for v in(a,b));w=(b-a)*k;q=((a+b)/2-o)*k+[0,y0,0];pbx(m,mt,max(.0012,w[0]),max(.0012,w[1]),max(.0012,w[2]),tuple(q),c)
-    fr=fc('ext.4')
-    for w,a,b,l,u,z in d['xw']:   # frame, glass and one bar, each a little prouder than the last
+    fr=fc('ext.4');PN=[]   # panes with slanting edges are taken as they are: under a steep gable a plain rectangle would stick out through the roof
+    for g in d.get('glass',()):
+        if g[0]!='q':continue
+        P=np.array(g[1],float);ax=int(np.argmin(np.ptp(P,0)));c=P[:,[2 if ax==0 else 0,1]];A=abs(np.dot(c[:,0],np.roll(c[:,1],-1))-np.dot(c[:,1],np.roll(c[:,0],-1)))/2;PN.append(((0,2) if ax==2 else(1,3),c.min(0),c.max(0),P[:,ax].mean(),A,P))
+    if h=='pent':d['xw']=list(d['xw'])+[tuple(g) for g in d['glass'] if g[0]!='q' and (g[2]-g[1])*(g[4]-g[3])>.5 and not any(v[0]==g[0] and abs(v[5]-g[5])<.4 and v[1]<(g[1]+g[2])/2<v[2] and v[3]<(g[3]+g[4])/2<v[4] for v in d['xw'])]   # the flats of the tower have files of their own; their windows are only panes here
+    cutw=[]
+    for v in d['xw']:
+        w,a,b,l,u,z=v;I=[p for p in PN if w in p[0] and abs(p[3]-z)<.35 and p[1][0]>a-.08 and p[2][0]<b+.08 and p[1][1]>l-.1 and p[2][1]<u+.1];A=sum(p[4] for p in I)
+        if A and A<.80*(b-a)*(u-l):
+            cutw.append(v)
+    for w,z in {(v[0],round(v[5],2)) for v in cutw}:
+        q=1 if w in(2,3) else -1;ax=2 if w in(0,2) else 0
+        for p in PN:
+            if w not in p[0] or abs(p[3]-z)>.35:continue
+            P=p[5].copy();P[:,ax]=z+q*.12;nn=np.zeros(3);nn[ax]=q;F=np.array([(0,1,2),(0,2,3)]);f=np.cross(P[F[:,1]]-P[F[:,0]],P[F[:,2]]-P[F[:,0]])@nn;F=np.where(f[:,None]<0,F[:,::-1],F)[abs(f)>1e-4];Q=(P-o)*k+[0,y0,0];U=[m.add('gloss',Q[t],np.array([[0,1,2]]),Q[t][:,:2],(.055,.075,.095),np.tile(nn,(3,1))) for t in F]
+    for w,a,b,l,u,z in [v for v in d['xw'] if v not in cutw]:   # frame, glass and one bar, each a little prouder than the last
         q=1 if w in(2,3) else -1;bars=[((a+b)/2-.035,(a+b)/2+.035,l,u)] if b-a>1.5 else []
         for t_,mt,c,A,B_,L0,U0 in[(.10,'matte',fr,a-.09,b+.09,l-.11,u+.11),(.15,'gloss',(.055,.075,.095),a+.03,b-.03,l+.02,u-.02),(.20,'matte',fr,a,b,(l+u)/2-.035,(l+u)/2+.035)]+[(.20,'matte',fr,*v) for v in bars]:
             z0,z1=sorted((z-q*.05,z+q*t_));box(mt,(A,L0,z0) if w in(0,2) else (z0,L0,A),(B_,U0,z1) if w in(0,2) else (z1,U0,B_),c)

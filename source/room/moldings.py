@@ -107,7 +107,7 @@ def crown(h,g,RMS,OUT,Y0,HH,H,stairs,mold):
 
 # rooms whose woodwork differs from the rest of the house: the good rooms dark, the back rooms painted, or the other way round
 _FS='white#48554f'   # the enclosed stairs of the tower: painted steel frames, no wood
-WOODS=dict(pent=(('back','st1','cst','mech','emach','trash','plant','stor','gpass'),_FS,None),**{'pent'+p:(tuple(f'sw{n}' for n in range(1,9))+('sst',)+tuple(f'tr{n}' for n in range(2,9)),_FS,None) for p in 'abcd'},sanfr=(('hall','parlor','bay','lib','dining','landu'),'oak#8a5a34',None),glas=(('hall','landing','dining','library'),'walnut',None),brown=(('hall','parlor','dining','hallu','lib','main','den','hallg'),None,'white'))
+WOODS=dict(pent=(('back','st1','cst','mech','emach','trash','plant','stor','gpass'),_FS,None),**{'pent'+p:(tuple(f'sw{n}' for n in range(1,9))+('sst',)+tuple(f'tr{n}' for n in range(2,9)),_FS,None) for p in 'abcd'},sanfr=(('hall','parlor','bay','lib','dining','landu'),'oak#8a5a34',None),glas=(('hall','landing','dining','library'),'walnut',None),brown=(('hall','parlor','dining','hallu','lib','main','den','hallg'),None,'white'),libr=((),None,'oak#a48a68'))
 def wood(h,room,usual):
     q=WOODS.get(h)
     return usual if not q else (q[1] or usual) if room in q[0] else (q[2] or usual)

@@ -291,7 +291,7 @@ LOTS=dict(
   step=[(-1.95,1.95,10.15,11.05,-.02,-.75),(-8.30,-7.0,-11.85,-10.95,-.75,-.02),(13.24,14.50,-4.30,4.72,-.75,-.02)],
   low=[(-2.75,-1.95,9.8,11.35,-.75,1.),(1.95,2.75,9.8,11.35,-.75,1.),(14.42,14.55,4.70,6.40,0,1.05),(13.2,14.55,6.27,6.40,0,1.05),(14.46,14.62,-4.30,4.70,-.75,1.05)]+[(q*x-.24,q*x+.24,9.10,9.62,0,3.6) for q in(-1,1) for x in(1.42,2.04)],
   path=[(0,12.4),(0,11.0),(0,9.6)],back=[(-7.65,-12.9),(-7.65,-11.4),(-7.65,-10.3)],wstep=[(-2.0,2.0,10.1,11.2),(-8.4,-6.9,-12.0,-10.9),(13.2,14.6,-4.4,4.8),(14.3,15.5,-9.6,-8.4)],edge=[(-13.2,13.2,-9.8,8.8),(-3.0,3.0,-11.6,-9.7),(-2.75,2.75,8.7,11.2),(13.1,14.65,-4.3,6.45),(-8.55,-6.75,-11.0,-9.7),(13.1,14.45,-9.65,-8.35)],
-  lamps=[(0,9.6,3.2,.8),(13.8,5.5,2.8,.7),(-7.65,-10.3,2.6,.6)],park=[('car_van',17.3,-2.0,'#2f4a3a',pi*0,.0)]),
+  lamps=[(0,9.6,3.2,.8),(13.8,5.5,2.8,.7),(-7.65,-10.3,2.6,.6)],park=[('car_woody',17.3,-2.0,'#2f4a3a',pi*0,.0)]),
  lhouse=dict(n='Lighthouse keeper’s house',D=18.4,gy=.60,dx=9.75,px=-2.26,front=(-2.26,6.85),drive=(-1.6,1.4),ground='lawn',yard='lhouse',lab=18.6,letter='mblack',
   body=[(-6.34,3.26,-4.54,4.04),(3.16,7.54,-.44,4.64)],flat=[(-6.24,3.12,3.9,5.84),(-1.0,2.66,-6.44,-4.4)],step=[(-2.90,-1.62,5.80,6.72,-.02,-.60),(1.0,2.2,-7.36,-6.40,-.60,-.02)],
   low=[(-6.18,-2.96,5.54,5.70,0,1.),(-1.56,3.12,5.54,5.70,0,1.),(-6.18,-6.02,4.0,5.7,0,1.),(-1.04,.92,-6.42,-6.26,0,1.),(-1.06,-.90,-6.4,-4.54,0,1.),(2.50,2.66,-6.4,-4.54,0,1.)],
@@ -403,6 +403,7 @@ for i_,(mt,P,N,F,C_) in enumerate(d['trim']):
         f_=v_.reshape(-1,3);w_=own_[u_][f_[:,0]]
         for l_ in np.unique(w_):uu,vv=np.unique(f_[w_==l_],return_inverse=True);verts(m_,P[u_][uu],N[u_][uu],vv.reshape(-1,3),lid=None if l_<0 else int(l_))
 for g in d['glass']:pane(np.array(g[1],float),None,'pane',.3+.02*(len(g[1])%3)) if g[0]=='q' else wpane(*[int(g[0]),*map(float,g[1:])])
+__import__('carve').cut(LOT,PLN,VT,cur)   # outside walls never run on through a room
 _CAT=__import__('catl').cat();_DR=[r for r in json.load(open(f'site/start_{LOT}.json'))['i'] if r[1].startswith('dr')]
 for r in _DR:   # a painted door keeps its color with its finish
     if not r[2] and len(r)>9 and isinstance(r[9],dict) and r[9].get('oak'):r[2]=r[9]['oak'][1]
@@ -2649,6 +2650,7 @@ def libryard():
     c=[w2(-14.2,-5.5),w2(-13.45,-5.5),w2(-13.45,5.5),w2(-14.2,5.5)];flat('bed',Polygon(c),.055)
     for i in range(46):q=w2(-13.85+(rnd.random()-.5)*.5,-5.3+10.6*rnd.random());leaves('leafA',(q[0],.36,q[1]),(.22,.32,.22),16,.13,h='');leaves(('leafF','leafP')[i%2],(q[0],.62,q[1]),(.20,.12,.20),7,.12,h='')
     for u,v in((-7.6,10.7),(6.4,11.0)):p=w2(u,v);tree(p[0],p[1],6.2,'leafA',.9)
+    p=w2(15.23,-1.95);flat('stone',Point(p).buffer(.52,24),.045);flat('mblack',Point(p).buffer(.385,24),.055)   # the lid over the ladder out of the coal vault
     for u in(-11.5,-1.5,4.0,11.0):p=w2(u,-13.1);tree(p[0],p[1],6.8,'leafA',.9)
 GROUND=dict(libr=libryard,svalb=svalbyard,torf=torfyard,dacha=dachayard,pent=pentyard,cotta=cottayard,wmill=wmillyard,octa=octayard,sheph=shephyard,cabo=caboyard,afram=aframyard,earth=earthyard,dome=domeyard,cresc=crescyard,dutch=venezyard,calco=calyard,neco=capeyard,farmh=farmyard,bohem=castyard,chato=chatyard,bavar=alpyard,neocl=neoclyard,venez=venezyard,montr=montryard,wald=waldyard,row=rowyard,home=homeyard,jer=jeryard,prk=prkyard,grdn=grdnyard,club=clubyard,splt=spltyard,van=vanyard,camper=camperyard,tent=tentyard,bunkr=bunkryard,sovi=soviyard,mobil=mobilyard,desert=desert,meadow=meadow,lawn=wallyard,mountain=mountain,school=schoolyard,mill=millyard,barca=patioyard,deco=decoyard,greek=greekyard,glas=glasyard,pomo=pomoyard,shot=shotyard,prair=prairyard,kyoto=kyotoyard,vien=vienyard,brown=brownyard,riad=riadyard,cargo=cargoyard,tudor=tudoryard,treeh=treeyard,seven=sevenyard,castle=castleyard,paris=parisyard,lhouse=lightyard,chalet=alpyard,spanish=missionyard,finca=coffeeyard,palaf=tideyard,swah=swahyard,bauh=bauhyard,eigh=eighyard);
 _n0={k:len(v) for k,v in VT.items()};_s0=len(SOL);_fl=flat

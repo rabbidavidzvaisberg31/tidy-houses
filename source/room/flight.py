@@ -596,6 +596,8 @@ def draw(g,q,ya,yb,room=None):
             if k in done:continue
             done.add(k);wall=abs(p[0]-room[1])<.05 or abs(p[0]-room[2])<.05
             if not wall:p2(B_,*p,H2)
+def gallery(g,st,room,p,q,y,at,al,into,H=.95):   # the railing of an opening high in a tall room, in the style of its stair: from p to q along x (al) or z; into: which way the tall room lies
+    T=STY[st];o=(0,0,float(into)) if al else (float(into),0,0);R=Run(g,room,(p,y,at) if al else (at,y,p),(1,0,0) if al else (0,0,1),0.,q-p,o,H);T['inf'](R,.03,q-p-.03);R.rail(*T['rail'],0,q-p,H)
 # which house has which, flight by flight (winding ones not counted)
 STY['tower']={k:v for k,v in STY['castle'].items() if k!='runner'}
 USE=dict(libr=['libr']*3+['libri']*5,svalb=['plainw','plainw'],torf=['lodge'],pent=['fires']*2,penta=['fires']*3,pentb=['fires']*3,pentc=['fires']*3,pentd=['fires']*2,cotta=['tudor','plaino'],dacha=['chalet','plaino'],cabo=['tiny'],dome=['seven'],afram=['splt','splt'],tiny=['tiny'],bunkr=['gate'],sailb=['sail'],yach=['yach','yach'],hbot=['hbot'],vic=['vic','plainw'],craft=['craft'],villa=['villa','cave'],lodge=['lodge','lodge'],school=['school','school'],factory=['factory'],barca=['barca']*3,deco=['deco'],greek=['greek'],glas=['glas'],pomo=['pomo'],prair=['prair'],kyoto=['kyoto'],vien=['vien','vien','cave'],brown=['brown','brown','plaino'],sanfr=['vic','plainw','plaino'],riad=['riad'],cargo=['cargo'],tudor=['tudor','tudor'],dutch=['dutch']*3,treeh=['treeh','treeh'],seven=['seven'],castle=['castle','tower'],paris=['paris','paris'],chalet=['chalet'],spanish=['spanish'],finca=['finca'],palaf=['palaf'],swah=['swah'],bauh=['bauh'],eigh=['eigh'],splt=['splt','splt'],sovi=['sovi','sovi'])

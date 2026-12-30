@@ -19,7 +19,7 @@ def lgrn(m,x,y,z,s=1,ax=0):   # a green glass shade like a half barrel on a bras
 def books_(m,x0,L_,y,z,H,g,d=.19,ry=0,o=(0,0,0)):   # a filled shelf facing +z, z = the line of the backs
     m.merge(shelf4(lambda x:(np.array([x0+x,0,z]),0),L_,y,H,g,d),o,ry=ry)
 def grand(W=1.50,H=3.46,D=.44,seed=21):   # a bookcase as tall as the wall below a gallery: cupboards, a ledge, five shelves and a cornice
-    m=M();g=rnd(seed);B0=.78;D1=.30;zb=-D/2;b8(m,'oak',W,.10,D-.05,0,.05,-.02,OKD,r=.004);pbx(m,'oak',W-.02,H-.10,.016,0,H/2,zb+.009,OK)
+    m=M();g=rnd(seed);B0=.78;D1=.30;zb=-D/2;b8(m,'oak',W,.10,D-.05,0,.05,-.02,OKD,r=.004);pbx(m,'oak',W+.038,H-.10,.016,0,H/2,zb+.009,OKD)
     pbx(m,'oak',W-.01,B0-.10,D-.03,0,.10+(B0-.10)/2,-.012,OK);b8(m,'oak',W+.012,.036,D+.03,0,B0+.018,.004,OK,r=.008);nb=2;zf=zb+D1
     for i in range(nb):
         x=-W/4+i*W/2;w=W/2-.05;b8(m,'oak',w,B0-.18,.020,x,.10+(B0-.10)/2,D/2-.020,OK,r=.004);b8(m,'oak',w-.14,B0-.33,.014,x,.10+(B0-.10)/2,D/2-.008,OKD,r=.010);S(m,'brass',.014,(x+(w/2-.035)*(1 if i==0 else -1),.52,D/2+.004),BR4,n=10)
@@ -164,7 +164,7 @@ def sewfr():   # a sewing frame: the folded pages of a book are sewn one after a
 def gluek():   # paste pot, brushes, thread, a bone folder and rolls of mending cloth in a tray
     m=M();b8(m,'oak',.46,.014,.30,0,.007,0,OK,r=.004)
     for x,z,w,d in((0,-.145,.46,.012),(0,.145,.46,.012),(-.225,0,.012,.30),(.225,0,.012,.30)):b8(m,'oak',w,.045,d,x,.0225,z,OK,r=.003)
-    L(m,'ceramic',[(0,0),(.052,0),(.058,.02),(.056,.09),(.050,.105),(.053,.112),(.046,.112),(.044,.09),(0,.088)],(-.14,.014,-.05),(.86,.82,.72),n=24);cY(m,'soap',.044,.004,-.14,.100,-.05,(.93,.90,.80),n=20)
+    L(m,'ceramic',[(0,0),(.052,0),(.058,.02),(.056,.09),(.050,.105),(.053,.112),(.046,.112),(.044,.09),(0,.088)],(-.14,.014,-.05),(.86,.82,.72),n=24);cY(m,'matte',.044,.004,-.14,.100,-.05,(.93,.90,.80),n=20)
     for a,r_ in((.5,.18),(-.4,.15)):T(m,'oak',[(-.14+.02*a,.10,-.05),(-.14+.09*a,.26,-.07)],.0065,7,(.75,.55,.32));b8(m,'wool',.018,.045,.018,-.14+.016*a,.105,-.049,(.30,.24,.18),r=.004)
     for i,(x,z,C) in enumerate(((.03,-.09,(.92,.90,.84)),(.08,-.09,(.42,.30,.22)),(.13,-.09,(.20,.30,.26)))):cY(m,'oak',.018,.006,x,.014,z,OK,n=14);cY(m,'cord',.015,.040,x,.020,z,C,n=14);cY(m,'oak',.018,.006,x,.060,z,OK,n=14)
     for i,(z,C) in enumerate(((.03,CLO[0]),(.075,CLO[1]),(.12,CLO[2]))):cX(m,'linen',.020,.26,.06,.034,z-.02,C,n=14);cX(m,'paper',.008,.262,.06,.034,z-.02,PPR,n=8)
@@ -207,7 +207,7 @@ def lanter():   # a magic lantern on a stand: a lamp, a lens and glass slides
 def _case(m,W,D,H,y0,C=OK):   # a table case: turned legs, a tray and a glass top in a brass frame
     for x in(-W/2+.05,W/2-.05):
         for z in(-D/2+.05,D/2-.05):turn(m,'oak',x,z,0,y0-.10,.034,C)
-    b8(m,'oak',W,.11,D,0,y0-.055,0,C,r=.006);b8(m,'velvet',W-.05,.006,D-.05,0,y0+.002,0,(.24,.32,.36),r=.002);b8(m,'oak',W-.24,.018,D-.12,0,.20,0,C,r=.004)
+    b8(m,'oak',W,.11,D,0,y0-.055,0,C,r=.006);b8(m,'velvet',W-.05,.006,D-.05,0,y0+.002,0,(.24,.32,.36),r=.002);b8(m,'oak',W-.07,.018,D-.07,0,.20,0,C,r=.004)
     for x in(-W/2+.008,W/2-.008):
         for z in(-D/2+.008,D/2-.008):b8(m,'brass',.014,H,.014,x,y0+H/2,z,BR4,r=.002)
         b8(m,'brass',.014,.014,D,x,y0+H-.007,0,BR4,r=.002);pbx(m,'clear',.004,H-.014,D-.03,x,y0+H/2,0,(.92,.96,.95))
@@ -336,6 +336,20 @@ def steps_():   # two round steps with cushions for story time
         for i in range(7):
             t=-A+2*A*(i+.5)/7;o=M();b8(o,'oak',.24,y-.10,.008,0,(y-.026)/2,0,OK,r=.004);m.merge(o,((r0+.014)*np.sin(t),0,z0-(r0+.014)*np.cos(t)),ry=-t)
     return m
+LEA=[(.40,.22,.13),(.30,.15,.09),(.52,.33,.18),(.42,.12,.11),(.24,.16,.12),(.17,.24,.18),(.20,.21,.30),(.78,.70,.54),(.58,.42,.26)]
+def oldrow(L_=.86,seed=3,H=.29):   # a shelf of old books: leather backs with raised bands, gilt lines and a colored label, some in matching sets
+    m=M();g=rnd(seed);x=-L_/2
+    while x<L_/2-.03:
+        k=1 if g.rand()<.45 else 3+int(g.rand()*4);w=.024+.024*g.rand();h=H*(.66+.34*g.rand());d=.13+.055*g.rand();c=np.array(LEA[int(g.rand()*len(LEA))])*.60;lb=tuple(np.array(LEA[(3,5,6)[int(g.rand()*3)]])*.55);nb=3+int(g.rand()*3)
+        for i in range(k):
+            if x+w>L_/2:break
+            C=tuple(c*(.92+.16*g.rand()));X=x+w/2;f=.085;[pbx(m,'leather',.003,h,d,X+s*(w/2-.0015),h/2,f-d/2,C) for s in(-1,1)];pbx(m,'paper',w-.006,h-.010,d-.012,X,h/2,f-d/2-.004,(.82,.74,.58));b8(m,'leather',w,h,.012,X,h/2,f,C,r=.0045)
+            for j in range(nb):pbx(m,'leather',w*.96,.005,.010,X,h*(j+1)/(nb+1),f+.0035,C)
+            for q in(.035,.965):pbx(m,'brass',w*.80,.0022,.003,X,h*q,f+.0055,(.86,.70,.34))
+            if c.sum()<1.02:pbx(m,'leather',w*.80,h/(nb+1)*.72,.003,X,h*(nb-.5)/(nb+1),f+.0055,lb)
+            x+=w+.0012
+        x+=.004
+    return m
 def stallw(op=False):   # one bathroom stall: slabs of gray marble, a paneled door, brass hardware
     m=M();W=.98;D=1.52;H=2.02;MB=(.86,.86,.85);y0=.22
     for s in(-1,1):b8(m,'stone',.026,H-y0,D-.02,s*(W/2-.013),(H+y0)/2,0,MB,r=.004);[cY(m,'brass',.017,y0+.02,s*(W/2-.013),0,z,BR4,n=12) for z in(-D/2+.10,D/2-.12)]
@@ -354,6 +368,7 @@ add12(_n,'Lamps',[('lr_tor','Tall bronze standing lamp',_h+'torchere floor lamp 
 add12(_n,'Lamps',[('lr_chn','Bronze ring light with twelve globes',_h+'chandelier hanging hall chain',chand),('lr_ch2','Bronze ring light on a short chain',_h+'chandelier hanging',lambda:chand(1.32))],'c')
 add12(_n,'Workshop',[('lr_prs','Book press',_h+'binding mending repair glue iron screw',press),('lr_sew','Book sewing frame',_h+'binding mending repair thread cords pages',sewfr),('lr_glu','Tray of book mending tools',_h+'binding repair paste brush thread cloth',gluek)])
 add12(_n,'Little things',[('lr_cas','Glass case with shells, crystals and fossils',_h+'museum display science minerals ammonite',cabine,WTL),('lr_rar','Glass case with old books',_h+'museum display rare books',rarec,WTL),('lr_lan','Magic lantern on a stand',_h+'slide projector lecture lens slides',lanter)])
+add12(_n,'Little things',[('lr_old','Shelf of old leather books',_h+'antique rare volumes set row',oldrow,WTL),('lr_ol2','Another shelf of old leather books',_h+'antique rare volumes set row',lambda:oldrow(seed=11),WTL)])
 add12(_n,'Bathroom',[('lr_stl','Marble bathroom stall',_h+'toilet partition cubicle door public',stallw),('lr_stl_o','','',lambda:stallw(True))])
 LAMP.update(lr_bks=(0,.35),lr_bk2=(0,.35),lr_tab=(1,.8),lr_tor=(0,1.4),lr_lan=(0,.25),lr_chn=(1,2.6),lr_ch2=(1,2.0))
 KIT2+=KIT12[K112:]

@@ -29,18 +29,18 @@ DOORS=[d('vest','porch',-.95,.95,2.55),d('vest','news',5.70,7.50,2.55),d('vest',
  d('sent','bstep',-8.15,-7.20,2.20),d('exr','rstep',-9.47,-8.55,2.20),d('child','sporch',4.95,6.15,2.35),
  d('gal','mus',-.46,.94,2.30),d('gal','stu',6.10,7.0,2.15),d('gal','off',-8.15,-7.20,2.15),d('gar','rare',6.10,7.0,2.15),d('gar','star',1.75,2.75,2.20),d('gar','loc',-3.70,-2.70,2.20),d('gar','staff',7.20,8.10,2.15),d('uh','bathu',4.10,5.0,2.10),d('uh','c2',LX-.46,LX+.46,2.12),d('uh','sup',-6.20,-5.40,2.10)]
 w_=lambda n,w,a,b,lo,hi,k=1:(r_(n),w,a,b,lo,hi,k)
-WIN=[w_('news',2,*c_(-a),.95,3.35,2) for a in [3.64]+AX]+[w_('child',2,*c_(a),.95,3.35,2) for a in [3.64]+AX]+[w_('vest',2,-.95,.95,2.66,3.52,4)]
-WIN+=[w_('news',1,*c_(a,.80),.95,3.35,1) for a in(5.25,7.95)]+[w_('fict',1,*c_(a),1.55,3.35,2) for a in TH]+[w_('work',1,*c_(-8.17,1.0),1.05,3.10,2),w_('work',0,*c_(-12.06,1.0),1.05,3.10,2),w_('work',0,*c_(-9.86,1.0),1.05,3.10,2),w_('hl1',1,*c_(-5.37,1.0),.70,3.0,2)]
-WIN+=[w_('child',3,*c_(7.45),.95,3.35,2),w_('story',3,*c_(2.24,1.15),.75,2.35,2),w_('cat',3,*c_(-2.60),1.10,3.35,2),w_('maps',3,*c_(-5.44),1.10,3.35,2),w_('maps',3,*c_(-7.30),1.10,3.35,2),w_('exr',0,*c_(9.86,1.0),1.75,3.10,2)]
-WIN+=[w_('bath',0,*c_(a,.62),2.0,3.0) for a in(3.64,5.46)]+[w_('jan',0,*c_(-5.46,.62),2.0,3.0),w_('ld',0,-1.35,1.35,.90,4.75,4)]
-WIN+=[w_('gaf',2,*c_(a,1.02),.75,2.60,2) for a in A7]+[w_('gal',2,*c_(-7.66,1.02),.75,2.60,2),w_('gar',2,*c_(7.66,1.02),.75,2.60,2)]+[w_(n,2,*c_(q*a,1.02),.75,2.60,2) for n,q in(('stu',-1),('rare',1)) for a in AX[2:]]
-WIN+=[w_(n,w,*c_(a,1.02),.75,2.60,2) for n,w,Q in(('stu',1,(5.60,7.60)),('mus',1,TH),('off',1,(-8.90,)),('rare',3,(5.60,7.60)),('star',3,(1.20,3.28)),('loc',3,(-2.00,-4.50)),('staff',3,(-7.96,))) for a in Q]
-WIN+=[w_('off',0,*c_(a,1.02),.75,2.60,2) for a in(-12.06,-9.86,-7.66)]+[w_('staff',0,*c_(a,1.02),.75,2.60,2) for a in(7.66,9.86,12.06)]+[w_('bathu',0,*c_(a,.62),1.45,2.60) for a in(3.64,5.46)]+[w_('sup',0,*c_(-5.46,.62),1.45,2.60)]
+WIN=[w_('news',2,*c_(-a),.95,3.35) for a in [3.64]+AX]+[w_('child',2,*c_(a),.95,3.35) for a in [3.64]+AX]+[w_('vest',2,-.95,.95,2.66,3.52)]
+WIN+=[w_('news',1,*c_(a,.80),.95,3.35,1) for a in(5.25,7.95)]+[w_('fict',1,*c_(a),1.55,3.35) for a in TH]+[w_('work',1,*c_(-8.17,1.0),1.05,3.10),w_('work',0,*c_(-12.06,1.0),1.05,3.10),w_('work',0,*c_(-9.86,1.0),1.05,3.10),w_('hl1',1,*c_(-5.37,1.0),.70,3.0)]
+WIN+=[w_('child',3,*c_(7.45),.95,3.35),w_('story',3,*c_(2.24,1.15),.75,2.35),w_('cat',3,*c_(-2.60),1.10,3.35),w_('maps',3,*c_(-5.44),1.10,3.35),w_('maps',3,*c_(-7.30),1.10,3.35),w_('exr',0,*c_(9.86,1.0),1.75,3.10)]
+WIN+=[w_('bath',0,*c_(a,.62),2.0,3.0) for a in(3.64,5.46)]+[w_('jan',0,*c_(-5.46,.62),2.0,3.0),w_('ld',0,-1.35,1.35,.90,4.75,3)]
+WIN+=[w_('gaf',2,*c_(a,1.02),.75,2.60) for a in A7]+[w_('gal',2,*c_(-7.66,1.02),.75,2.60),w_('gar',2,*c_(7.66,1.02),.75,2.60)]+[w_(n,2,*c_(q*a,1.02),.75,2.60) for n,q in(('stu',-1),('rare',1)) for a in AX[2:]]
+WIN+=[w_(n,w,*c_(a,1.02),.75,2.60) for n,w,Q in(('stu',1,(5.60,7.60)),('mus',1,TH),('off',1,(-8.90,)),('rare',3,(5.60,7.60)),('star',3,(1.20,3.28)),('loc',3,(-2.00,-4.50)),('staff',3,(-7.96,))) for a in Q]
+WIN+=[w_('off',0,*c_(a,1.02),.75,2.60) for a in(-12.06,-9.86,-7.66)]+[w_('staff',0,*c_(a,1.02),.75,2.60) for a in(7.66,9.86,12.06)]+[w_('bathu',0,*c_(a,.62),1.45,2.60) for a in(3.64,5.46)]+[w_('sup',0,*c_(-5.46,.62),1.45,2.60)]
 ARH=2.95;GA=[(-6.10,-2.50),(-1.80,1.80),(2.50,6.10)];GS=[(-3.76,-1.36),(-.96,1.44),(1.84,4.24)]   # the arches of the galleries round the hall
 OVER=[(r_(n),r_('hall'),p,q,U,U+ARH) for n in('gaf','uh') for p,q in GA]+[(r_(n),r_('hall'),p,q,U,U+ARH) for n in('gal','gar') for p,q in GS]
 OVER+=[(r_('uh'),r_('stair'),-SW,-MW,U,U+2.9,1),(r_('uh'),r_('stair'),MW,SW,U,U+2.9,1),(r_('uh'),r_('stair'),-MW+.10,MW-.10,U,U+2.9),(r_('ld'),r_('stair'),-SW,SW,LD,LD+4.6,1),
  (r_('pl'),r_('es'),E0+.02,E3-.02,G,2.40,1),(r_('gal'),r_('es'),E2,E3-.02,U,U+2.40,1),(r_('gal'),r_('es'),E0+.02,E1,U,U+2.40),(r_('hl0'),r_('es'),E0+.02,E3-.02,LB,LB+2.9,1),(r_('hl1'),r_('es'),E0+.02,E3-.02,LD,LD+2.9,1)]
-WAY=[(r_('vest'),r_('hall'),-1.6,1.6,3.0),(r_('hall'),r_('fict'),-.96,1.44,3.0),(r_('hall'),r_('cat'),-3.06,-1.06,3.0),(r_('hall'),r_('sf'),-1.6,1.6,3.0),(r_('sf'),r_('stair'),-MW+.02,MW-.02,3.0),(r_('child'),r_('story'),10.01,11.51,2.30)]+[(r_(a),r_(b),p,q,2.75) for a,b,p,q in(('gaf','gal',5.30,7.90),('gaf','gar',5.30,7.90),('uh','gal',-5.95,-4.37),('uh','gar',-5.95,-4.37))]
+DOORS+=[(r_('vest'),r_('hall'),-1.6,1.6,3.0),(r_('hall'),r_('fict'),-.96,1.44,3.0),(r_('hall'),r_('cat'),-3.06,-1.06,3.0),(r_('hall'),r_('sf'),-1.6,1.6,3.0),(r_('sf'),r_('stair'),-MW+.02,MW-.02,3.0),(r_('child'),r_('story'),10.01,11.51,2.30)]+[(r_(a),r_(b),p,q,2.75) for a,b,p,q in(('gaf','gal',5.30,7.90),('gaf','gar',5.30,7.90),('uh','gal',-5.95,-4.37),('uh','gar',-5.95,-4.37))]
 fl=lambda a,b,z0,z1,s,y0,y1:dict(a=r_(a),b=r_(b),x0=EX0,x1=EX1,z0=z0,z1=z1,ax=0,s=s,n=11,ys=[y0,y1],rw=1)
 STAIRS=[dict(a=r_('stair'),b=r_('ld'),x0=-MW,x1=MW,z0=SZ0,z1=SZ1,ax=1,s=-1,n=11,ys=[G,LD],ra=('',-MW,MW,SZ0,SZ1)),dict(a=r_('stair'),b=r_('uh'),x0=-SW,x1=-MW,z0=SZ0,z1=SZ1,ax=1,s=1,n=11,ys=[LD,U]),dict(a=r_('stair'),b=r_('uh'),x0=MW,x1=SW,z0=SZ0,z1=SZ1,ax=1,s=1,n=11,ys=[LD,U]),
  fl('es','hl0',E0+.02,E1,-1,YB,LB),fl('es','pl',E2,E3-.02,1,LB,G),fl('es','hl1',E0+.02,E1,-1,G,LD),fl('es','gal',E2,E3-.02,1,LD,U)]
@@ -48,16 +48,16 @@ STAIRS=[dict(a=r_('stair'),b=r_('ld'),x0=-MW,x1=MW,z0=SZ0,z1=SZ1,ax=1,s=-1,n=11,
 _hw=HZ1-ZC;_r=HV-TOPR;RV=(_hw*_hw+_r*_r)/(2*_r);YC=HV-RV;TV=asin(_hw/RV);ANG=[(k-4)*2*TV/9 for k in range(9)]
 VP=[(0.,-tan(a),tan(a)*ZC+RV/cos(a)+YC) for a in ANG]
 SD=vault.Dome(10.76,2.24,2.24,2.62,3.68,3,.2)   # and the round ceiling of the story circle
-PLAN=dict(H=H1,tx=.13,u0=.73,hdri='je_gray_park',style='libr',midrail=False,rail='black',ground=1,gy=GY,lot=[0,0,18,16],path=[0,0,12],foot=[0,0,14.6,13.0],clip=99.,cliptop=.02,rooms=ROOMS,win=WIN,doors=DOORS,over=OVER,way=WAY,out={i:(5,) for i in range(EXT,EXT+4)},bare=[],sky=[],stairs=STAIRS,
+PLAN=dict(H=H1,tx=.13,u0=.73,hdri='je_gray_park',style='libr',midrail=False,rail='black',gallery=dict(hall='libr',stair='libr'),waybar='limest#d8cdb6',ground=1,gy=GY,lot=[0,0,18,16],path=[0,0,12],foot=[0,0,14.6,13.0],clip=99.,cliptop=.02,rooms=ROOMS,win=WIN,doors=DOORS,over=OVER,out={i:(5,) for i in range(EXT,EXT+4)},bare=[],sky=[],stairs=STAIRS,
  round={r_('story'):dict(flat=.80)},vault={r_('hall'):dict(p=VP,open=[3,4,5]),r_('story'):dict(p=SD.planes().tolist(),open=[])})
 import base as Bs
 KI=len(ROOMS)
 Bs.cellar(PLAN,[('sort','Sorting and storage room',6.72,X,ZB,-4.12,Bs.CO,-.5,'conc'),('bcor','Lower hall',-HX,HX,-6.20,-4.12,TIL,pi,'plain'),('lect','Lecture hall',-HX,HX,HZ0,HZ1,CRK,-pi/2,'fin'),('stk','Closed book stacks',-X,-6.72,HZ0,ZF,Bs.CO,.4,'conc'),
  ('boil','Boiler room',6.72,X,HZ0,ZF,Bs.CO,-.4,'conc'),('mend','Book repair room',-X,-6.72,ZB,-6.74,TIL,.5,'plain'),('exh','Club and craft room',-HX,HX,4.6,ZF,CRK,.2,'fin'),('bathb','Lower bathrooms',2.56,HX,ZB,SZ1,TIL,-.4,'plain'),
- ('pb','Foot of the back stair',-8.60,-6.72,E0,E3,TIL,.4,'plain'),('c0','Elevator',LX-.97,LX+.97,LZ-.97,LZ+.97,OAK,0,'plain')],
- [(1,2,-5.60,-4.0,2.30),(1,7,4.10,5.0,2.10),(1,0,-5.70,-4.70,2.15),(1,8,-5.70,-4.75,2.15),(1,9,LX-.46,LX+.46,2.12),(2,6,-1.0,1.0,2.30),(2,3,2.0,2.95,2.15),(8,3,-8.15,-7.20,2.15),(8,5,-8.15,-7.20,2.15),(0,4,8.40,9.40,2.15),(6,4,6.0,6.95,2.15)],
+ ('pb','Foot of the back stair',-8.60,-6.72,E0,E3,TIL,.4,'plain'),('c0','Elevator',LX-.97,LX+.97,LZ-.97,LZ+.97,OAK,0,'plain'),('vlt','Coal vault under the lawn',X+.12,15.75,-3.80,-1.40,Bs.CO,-pi/2,'conc')],
+ [(1,2,-5.60,-4.0,2.30),(1,7,4.10,5.0,2.10),(1,0,-5.70,-4.70,2.15),(1,8,-5.70,-4.75,2.15),(1,9,LX-.46,LX+.46,2.12),(2,6,-1.0,1.0,2.30),(2,3,2.0,2.95,2.15),(8,3,-8.15,-7.20,2.15),(8,5,-8.15,-7.20,2.15),(0,4,8.40,9.40,2.15),(6,4,6.0,6.95,2.15),(4,10,-2.42,-1.52,2.10)],
  dict(b=r_('exr'),x0=6.80,x1=11.88,z0=ZB,z1=ZB+1.18,ax=0,s=1,n=19,well=[6.80,11.55,ZB,ZB+1.18],main=1),y=YB,h=HB)
-IX.update({q[0]:i for i,q in enumerate(PLAN['rooms'])})
+IX.update({q[0]:i for i,q in enumerate(PLAN['rooms'])});PLAN['rooms'][IX['vlt']]=(*PLAN['rooms'][IX['vlt']][:9],2.70)   # its ceiling stays below the grass
 PLAN['over'].append((IX['pb'],r_('es'),E0+.02,E1,YB,YB+2.4,1))
 SPAN=[U,G,YB];PLAN['lift']=dict(cx=LX,cz=LZ,r=.95,a=pi/2,solid=1,rooms=[r_('uh'),r_('sf'),IX['bcor']],cells=[r_('c2'),r_('c1'),IX['c0']],names=['Galleries','Reading hall','Lecture hall'],tags=['2','1','B'],span=SPAN)
 # ---------- the outside
@@ -78,7 +78,7 @@ def planes(PL,wins,doors,tw=None):
     for w,a,b,at in((2,-2.3,2.3,10.15),(1,ZA,10.15,-2.3),(3,ZA,10.15,2.3),(3,4.70,6.40,14.55),(2,XA,14.55,6.40),(0,XA,14.55,4.70),(0,-8.50,-6.80,-10.95),(1,-10.95,ZR,-8.50),(3,-10.95,ZR,-6.80),(3,-9.60,-8.40,14.40),(2,XA,14.40,-8.40),(0,XA,14.40,-9.60)):W(w,3,a,b,GY,-.02,at)
 def outside(g,wins,doors,glass):
     from greek import column
-    t=Trim(g,EXT,GY);B,bar,m=t.B,t.bar,t.m;BR='black#5b4630'   # bronze gone brown
+    t=Trim(g,EXT,GY);B,bar,m=t.B,t.bar,t.m;BR='walnut'
     sg=lambda w:1 if w>1 else -1
     def arch(w,c,r,ys,at,wd=.30,dp=.09,key=True,n=11):   # cut stones round a half circle
         for i in range(n):
@@ -119,11 +119,12 @@ def outside(g,wins,doors,glass):
         bar(w,c,hi+.13,at,.055,W+.56,.26,.12);bar(w,c,hi+.31,at,.16,W+.80,.09,.36);[bar(w,u,hi+.13,at,.11,.13,.25,.20) for u in(a-.20,b+.20)]
     # the walls: a granite foot, long cut blocks below, a carved band, brick with stone corners above, the great cornice
     SIDES=[(2,ZA,-XA,XA),(0,ZR,-XA,-BX),(0,ZR,BX,XA),(1,-XA,ZR,ZA),(3,XA,ZR,ZA),(0,BZ,-BX,BX),(1,-BX,BZ,ZR),(3,BX,BZ,ZR)]
+    HL=[(w,a-.32,b+.32,lo-.12,hi+.20,at) for w,a,b,lo,hi,at in list(wins)+list(doors)]
     def band(y,h,e):
         for w,at,l0,l1 in SIDES:
-            o=e if (w in(0,2) and abs(l0)>XA-.1 and abs(l1)>XA-.1 or at==BZ) else 0;p=e if w==0 and at==ZR and l0<0 else 0;q=e if w==0 and at==ZR and l1>XA-.1 else 0;bar(w,(l0-o-p+l1+o+q)/2,y,at,e/2,l1-l0+2*o+p+q,h,e)
+            o=e if (w in(0,2) and abs(l0)>XA-.1 and abs(l1)>XA-.1 or at==BZ) else 0;p=e if w==0 and at==ZR and l0<0 else 0;q=e if w==0 and at==ZR and l1>XA-.1 else 0;u=l0-o-p
+            for a,b in sorted((a,b) for ww,a,b,lo,hi,z in HL if ww==w and abs(z-at)<.1 and lo+.12<y<hi-.20)+[(l1+o+q,0)]:bar(w,(u+a)/2,y,at,e/2,a-u,h,e);u=b   # never across a window
     for y,h,e in((-.62,.26,.10),(.02,.16,.08),(YS+.10,.24,.05),(YS+.24,.07,.11),(U+.54,.08,.06),(TOPR+.10,.16,.05),(TOPR+.21,.06,.10),(TOPR+.36,.24,.035),(EV-.12,.10,.16),(EV-.02,.10,.36),(EV+.05,.05,.44)):band(y,h,e)
-    HL=[(w,a-.32,b+.32,lo-.12,hi+.20,at) for w,a,b,lo,hi,at in list(wins)+list(doors)]
     y0,y1=.12,YS-.06;n=8;h=(y1-y0)/n
     for i in range(n):   # the courses of the ground floor, cut where a window or a door stands
         y=y0+h*(i+.5)
@@ -281,5 +282,5 @@ REG=dict(n='Public library',model='Public library',style='Community goods',look=
   step=[(-1.95,1.95,10.15,11.05,-.02,-.75),(-8.30,-7.0,-11.85,-10.95,-.75,-.02),(13.24,14.50,-4.30,4.72,-.75,-.02)],
   low=[(-2.75,-1.95,9.8,11.35,-.75,1.),(1.95,2.75,9.8,11.35,-.75,1.),(14.42,14.55,4.70,6.40,0,1.05),(13.2,14.55,6.27,6.40,0,1.05),(14.46,14.62,-4.30,4.70,-.75,1.05)]+[(q*x-.24,q*x+.24,9.10,9.62,0,3.6) for q in(-1,1) for x in(1.42,2.04)],
   path=[(0,12.4),(0,11.0),(0,9.6)],back=[(-7.65,-12.9),(-7.65,-11.4),(-7.65,-10.3)],wstep=[(-2.0,2.0,10.1,11.2),(-8.4,-6.9,-12.0,-10.9),(13.2,14.6,-4.4,4.8),(14.3,15.5,-9.6,-8.4)],edge=[(-13.2,13.2,-9.8,8.8),(-3.0,3.0,-11.6,-9.7),(-2.75,2.75,8.7,11.2),(13.1,14.65,-4.3,6.45),(-8.55,-6.75,-11.0,-9.7),(13.1,14.45,-9.65,-8.35)],
-  lamps=[(0,9.6,3.2,.8),(13.8,5.5,2.8,.7),(-7.65,-10.3,2.6,.6)],park=[('car_van',17.3,-2.0,'#2f4a3a',pi*0,.0)]""",
+  lamps=[(0,9.6,3.2,.8),(13.8,5.5,2.8,.7),(-7.65,-10.3,2.6,.6)],park=[('car_woody',17.3,-2.0,'#2f4a3a',pi*0,.0)]""",
  yard="('potcl',-3.4,9.6,0),('potcl',3.4,9.6,0)")
