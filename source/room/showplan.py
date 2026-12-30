@@ -8,7 +8,8 @@ SECT=[('Classic American',(-3.7,-8.1),0,['vic','craft','prair','greek','farmh','
  ('Around the world',(12.5,16.9),0,['villa','spanish','jer','riad','swah','kyoto','bavar','cotta','dacha','finca','palaf']),
  ('Castles and manors',(-3.7,-8.1),1,['castle','bohem','chato','tudor']),
  ('Small and on wheels',(3.7,8.1),1,['tiny','wald','cabo','sheph','mobil','camper','van','tent']),
- ('One of a kind',(-12.5,-16.9),1,['treeh','bunkr','dome','octa','mill','earth','school','lhouse']),
+ ('One of a kind',(-12.5,-16.9),1,['treeh','bunkr','octa','mill','school','lhouse']),
+ ('Avant-garde',(-12.5,-16.9),4,['onda','dome','earth']),
  ('Snow country',(-3.7,-8.1),3,['lodge','chalet','afram','torf','svalb']),
  ('Community goods',(12.5,16.9),2,['prk','grdn','club','libr','recre'])]
 BOATS=['hbot','yach','sailb']
@@ -17,7 +18,8 @@ LD=10.4;Z1=ZL-LD-1.6;NB=max(math.ceil(len(s[3])/2) for s in SECT if s[2]==1);PL_
 CG=[s for s in SECT if s[2]==2][0]
 Z2=PL_[2]-2.6;Z3=Z1-DZ*(math.ceil(len([s for s in SECT if s[0]=='Castles and manors'][0][3])/2)-1)-5.2   # a second section behind the castles
 D=-min(Z1-DZ*(NB-1),Z3-DZ*(max(math.ceil(len(s[3])/2) for s in SECT if s[2]==3)-1),Z2-DZ*(math.ceil(len(CG[3])/2)-1))+3.4
-ZS=(Z0,Z1,Z2,Z3)
+Z4=Z1-DZ*(math.ceil(len([s for s in SECT if s[0]=='One of a kind'][0][3])/2)-1)-5.2   # and one behind those
+ZS=(Z0,Z1,Z2,Z3,Z4);assert Z4-DZ*(math.ceil(len([s for s in SECT if s[2]==4][0][3])/2)-1)>-D+2.4
 def stands():
     for n,xs,b,L in SECT:
         for i,h in enumerate(L):yield h,xs[i%2],ZS[b]-DZ*(i//2)
@@ -33,7 +35,7 @@ def paint(path):
     y0=1024;d.rectangle((0,y0,1024,2048),fill=(246,241,230));ink=(36,33,30);k=min(590/(2*W),900/D);X=lambda x:36+(x+W)*k;Y=lambda z:y0+960+z*k   # the door at the bottom
     f=F(44);t='Showroom';d.text((662,y0+44),t,font=f,fill=ink)
     d.rectangle((X(-W),Y(-D),X(W),Y(0)),outline=ink,width=5);d.rectangle((X(-1.4),Y(0)-6,X(1.4),Y(0)+6),fill=(246,241,230))
-    PAL=[(196,92,62),(58,110,140),(150,110,60),(94,128,84),(122,84,120),(204,150,60),(88,92,104),(108,150,90),(96,140,158)];leg=[]
+    PAL=[(196,92,62),(58,110,140),(150,110,60),(94,128,84),(122,84,120),(204,150,60),(88,92,104),(108,150,90),(96,140,158),(176,72,110)];leg=[]
     for i,(n,xs,b,L) in enumerate(SECT):
         nr=math.ceil(len(L)/2);a,c=min(xs)-1.5,max(xs)+1.5;zf=ZS[b]+1.5;zb=ZS[b]-DZ*(nr-1)-1.5;d.rounded_rectangle((X(a),Y(zb),X(c),Y(zf)),8,fill=PAL[i]);s=str(i+1);f=F(40);w=d.textlength(s,font=f);d.text(((X(a)+X(c))/2-w/2,(Y(zf)+Y(zb))/2-24),s,font=f,fill='white');leg.append((PAL[i],s,n))
     a,c,zb,zf=PL_;d.rounded_rectangle((X(a),Y(zb),X(c),Y(zf)),8,fill=(70,150,175));d.text(((X(a)+X(c))/2-20,(Y(zf)+Y(zb))/2-24),str(len(SECT)+1),font=F(36),fill='white');leg.append(((70,150,175),str(len(SECT)+1),'On the water'))

@@ -11,6 +11,13 @@ def section(st,k):   # one of the four sections, lying in x-y with its middle at
         for y in(-1,1):B(m,F_,W-.02,s,.045,(0,y*(h-s)/2,0),C,r=.003,seg=.2)
         for i in range(n+1):B(m,F_,s,h-2*s,.045,(-W/2+.01+s/2+i*(W-.02-s)/n,0,0),C,r=.003,seg=.2)
         B(m,'clear',W-.08,h-2*s+.01,.008,(0,0,0),r=.001,seg=.3);return m
+    if st=='w':   # narrow boards of hardwood with shadow gaps, on a dark back
+        B(m,'black',W-.02,h,.016,(0,0,.010),(.5,.45,.42),r=.001,seg=.4);n=6;q=h/n
+        for i in range(n):c=[(.62,.41,.27),(.56,.36,.235),(.66,.45,.30)][(i*2+k)%3];B(m,'oak',W-.02,q-.010,.022,(0,-h/2+(i+.5)*q,-.008),c,r=.002,seg=.4)
+        B(m,'oak',W-.05,h-.010,.006,(0,0,.021),(.86,.72,.56),r=.001,seg=.4)   # seen from the garage: pale boards on upright battens
+        for i in range(5):B(m,'oak',.07,h-.012,.018,((i-2)*(W-.16)/4,0,.032),(.74,.58,.42),r=.003,seg=.3)
+        if k==1:T(m,'steel',[(-.30,.0,-.019),(-.28,0,-.060),(.28,0,-.060),(.30,0,-.019)],.009,k=8)
+        return m
     if st=='s':   # flush, with ribs pressed into each section and three diamond panes
         t=k==N-1;q=(W-.02)/3
         if not t:
@@ -43,9 +50,9 @@ def section(st,k):   # one of the four sections, lying in x-y with its middle at
             if k==1 and i in(1,2):T(m,'black',[(x+(.42 if i==1 else -.42),-.09,-.028),(x+(.42 if i==1 else -.42),-.07,-.062),(x+(.42 if i==1 else -.42),.07,-.062),(x+(.42 if i==1 else -.42),.09,-.028)],.009,k=6)
             if i in(0,3) and k in(0,2):B(m,'black',.36,.035,.008,(x+(-1 if i==0 else 1)*(q/2-.20),0,-.030),r=.002)
     return m
-SP=lambda st:(H+.13,2.50) if st=='s' else (H+.30,.075)   # the springs: over the opening, or behind the rails where the ceiling is low
+SP=lambda st:(H+.13,2.50) if st in'sw' else (H+.30,.075)   # the springs: over the opening, or behind the rails where the ceiling is low
 def door(st,o=False):
-    global W;W=3.04 if st=='s' else 4.70;m=M();yo=H+.115
+    global W;W=3.04 if st in'sw' else 4.70;m=M();yo=H+.115
     for k in range(N):
         l=section(st,k)
         if not o:m.merge(l,(0,.004+H/N*(k+.5),.0))
@@ -56,4 +63,4 @@ def door(st,o=False):
     y,z=SP(st);T(m,'alu',[(-W/2-.035,y,z),(0,y,z),(W/2+.035,y,z)],.013,n=8)
     return m
 CT=['#f4f2ec','#d8cfc0','#26374a','#5d7468','#8fb8c4','#c8453c','#35373a','#17171a','#6b4a33','#a97b52']
-GAR=[(i+('_o' if o else ''),n if not o else '',w+' garage door overhead roll up car' if not o else '','d','Doors',OO(door,s,bool(o)),CT) for i,n,w,s in(('drgar','Carriage garage door','classic craftsman farmhouse','c'),('drgam','Glass-panel garage door','modern aluminium window','m'),('drgas','Single garage door with diamond windows','1950s fifties ranch split level narrow','s')) for o in(0,1)]
+GAR=[(i+('_o' if o else ''),n if not o else '',w+' garage door overhead roll up car' if not o else '','d','Doors',OO(door,s,bool(o)),CT) for i,n,w,s in(('drgar','Carriage garage door','classic craftsman farmhouse','c'),('drgam','Glass-panel garage door','modern aluminium window','m'),('drgas','Single garage door with diamond windows','1950s fifties ranch split level narrow','s'),('drgasw','Single garage door of hardwood boards','modern slatted timber narrow','w')) for o in(0,1)]

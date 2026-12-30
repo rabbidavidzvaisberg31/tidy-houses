@@ -34,8 +34,33 @@ def wedge(m,mat,cx,cz,r0,r1,a,b,y0,y1,k=4):   # a slice of a ring, from height y
 def tube(m,mat,P,r,n=7):P=np.asarray(P,float);K.tube(m,mat,P,r,n)
 _BL=[(0,0),(.038,0),(.038,.05),(.020,.075),(.022,.13),(.044,.30),(.045,.38),(.028,.56),(.020,.80),(.036,.88),(.036,.94),(0,.94)]
 def baluster(m,mat,p,h,k=1.):P,F,U=K.lathe([(r*k,y*h/.94) for r,y in _BL],8);m.add(mat,P+np.array(p),F,U)
+def band(m,mat,cx,cz,r0,r1,u,lo,hi):   # a curved wall between two heights that change along the way: u angles, lo and hi one height each
+    u,lo,hi=(np.asarray(v,float) for v in(u,lo,hi));n=len(u);e=lambda r,y:np.stack([cx+r*np.cos(u),y,cz+r*np.sin(u)],1);O=np.stack([np.cos(u),0*u,np.sin(u)],1);P=[];N=[];F=[]
+    def strip(A,B,nn):
+        i=len(P);P.extend(A);P.extend(B);N.extend(nn);N.extend(nn);f=np.cross(A[1]-A[0],B[0]-A[0])@nn[0]>0
+        for j in range(n-1):q=[[i+j,i+j+1,i+n+j+1],[i+j,i+n+j+1,i+n+j]];F.extend(q if f else [c[::-1] for c in q])
+    def flat(y,r,up):
+        d=np.gradient(y,u)[:,None]/r;t=np.stack([-np.sin(u),0*u,np.cos(u)],1);nn=np.array([0,1.,0])-d*t;return nn/np.linalg.norm(nn,axis=1,keepdims=True)*up
+    strip(e(r1,lo),e(r1,hi),O);strip(e(r0,lo),e(r0,hi),-O);strip(e(r0,hi),e(r1,hi),flat(hi,r1,1));strip(e(r0,lo),e(r1,lo),flat(lo,r1,-1))
+    for k,s in((0,-1),(n-1,1)):
+        s*=np.sign(u[-1]-u[0]);nn=np.array([-np.sin(u[k]),0,np.cos(u[k])])*s;A=[e(r0,lo)[k],e(r1,lo)[k],e(r1,hi)[k],e(r0,hi)[k]];i=len(P);P.extend(A);N.extend([nn]*4);f=np.cross(A[1]-A[0],A[2]-A[0])@nn>0;F.extend([[i,i+1,i+2],[i,i+2,i+3]] if f else [[i,i+2,i+1],[i,i+3,i+2]])
+    m.add(mat,np.array(P),np.array(F),np.zeros((len(P),2)),N=np.array(N))
+def ribbon(g,q,ya,yb,hi,on):   # a stair cast in one piece: a curved white parapet on its outer side, a smooth underside, wooden treads round a slim post
+    cx,cz,r0,r1,a0,sw,s,n=(q[k] for k in('cx','cz','r0','r1','a0','sw','s','n'));fr,mt,hr=q['frame'],q['mt'],q['hr'];ri=(yb-ya)/(n+1);A=lambda u:a0+s*u*sw/n;y_=lambda u:ya+ri*(u+.5);f=g(q['a'],fr);b=g(q['b'],fr);t=g(q['a'],mt);T,HR=.055,q.get('Hr',1.02);R=r1+.006;end=a0+s*2*pi
+    K.cyl(f,fr,r0,yb-ya+(0 if on else 1.12),(cx,ya,cz),n=20)
+    if not on:K.cyl(g(q['b'],hr),hr,r0+.012,.035,(cx,yb+1.10,cz),n=20)
+    for k in range(n):y=ya+ri*(k+1);wedge(t,mt,cx,cz,r0-.005,r1,A(k)-s*.03,A(k+1),y-.035,y);wedge(f,fr,cx,cz,r0-.005,r1,A(k)+s*.012,A(k)+s*.030,y-ri-(0 if k else 0),y-.034,3)
+    u=np.linspace(.0,n,n*2+1);lo=np.maximum(y_(u)-ri*.5-.17,ya);band(f,fr,cx,cz,r0,R,A(u),np.maximum(y_(u)-ri*.5-.17,ya+.001),np.maximum(y_(u)-ri*.5-.03,ya+.004))   # the smooth underside
+    v=np.linspace(-.12,n,n*2+1);top=np.minimum(y_(v)+ri*.5+HR,9e9);band(f,fr,cx,cz,R,R+T,A(v),np.maximum(y_(v)-ri*.5-.17,ya),top)
+    w=np.linspace(-.20,n+.02,n*2+3);band(g(q['a'],hr),hr,cx,cz,R-.018,R+T+.018,A(w),y_(w)+ri*.5+HR,y_(w)+ri*.5+HR+.035)
+    wedge(g(q['b'],mt),mt,cx,cz,r0-.005,r1+.032,A(n)-s*.03,end,yb-.05,yb-.001,8);wedge(f,fr,cx,cz,r0-.005,r1+.03,A(n)-s*.01,end,yb-.17,yb-.051,8)
+    if not on:   # nothing goes on up from here: a low wall straight across the end of the landing
+        c=end-s*.022;d=np.array([cos(c),0,sin(c)]);L=R+T-r0;p=np.array([cx,yb+.55,cz])+d*(r0+L/2);vic.bx(b,fr,L,1.10,T,tuple(p),ry=-c,r=.004,seg=.5);p[1]=yb+1.118;vic.bx(g(q['b'],hr),hr,L,.035,T+.036,tuple(p),ry=-c,r=.004,seg=.5)
+    c=np.linspace(a0+s*.0,a0+s*(sw-.0),46);band(b,fr,cx,cz,R+.028,R+.028+T,c,0*c+yb-.02,0*c+yb+1.10);band(g(q['b'],hr),hr,cx,cz,R+.010,R+.046+T,c,0*c+yb+1.10,0*c+yb+1.135)
+    ring(g((q['a'],4),'white'),'white',cx,cz,r1+.03,hi-.003,yb-.004)
 def draw(g,q,ya,yb,hi,on=False):   # g(room, material); hi: the ceiling below; on: another flight goes on up from this landing
     if q.get('void'):round_rail(g(q['b'],q['frame']),q['frame'],q['cx'],q['cz'],q['r1']+.09,yb);ring(g((q['a'],4),'white'),'white',q['cx'],q['cz'],q['r1']+.03,hi-.003,yb-.004);return
+    if q.get('rib'):return ribbon(g,q,ya,yb,hi,on)
     cx,cz,r0,r1,a0,sw,s,n=(q[k] for k in('cx','cz','r0','r1','a0','sw','s','n'));LF=q.get('lift');fr=q.get('frame','black');mt=q.get('mt','oak');ri=(yb-ya)/(n+1);da=sw/n;A=lambda k:a0+s*k*da;at=lambda r,a,y:(cx+r*cos(a),y,cz+r*sin(a))
     f=g(q['a'],fr);t=g(q['a'],mt);b=g(q['b'],fr);end=a0+s*2*pi
     DB=q.get('dbl')   # one of two flights that wind round each other: 1 also draws what they share

@@ -420,6 +420,7 @@ STY=dict(
  factory=dict(tread=('steel#8d9196',.030,.0,-.03),riser=None,side='steel',str='black',inf=mesh,rail=('black',ROUND(.021,10)),post=n_pipe(.021)),
  yach=dict(tread=('nero',.045,.0,0),riser=None,side='mono',str='steel',inf=sheets,rail=('steel',CAPR(.045,.022)),post=n_box('steel',.040,.0,.0),led=1),
  gate=dict(tread=('oak',.060,.0,0),riser=None,side='mono',str='black',inf=sheets,rail=('oak',CAPR(.055,.030)),post=n_box('black',.040,.0,.0),led=1),
+ onda=dict(tread=('oak#6b432a',.045,.0,0),riser=None,side='mono',str='white',inf=sheets,rail=('oak#6b432a',CAPR(.060,.034)),post=n_box('white',.050,.0,.0)),
  sail=dict(tread=('oak',.036,.0,-.03),riser=None,side='steel',str='steel',inf=sheets,rail=('oak',CAPR(.050,.030)),post=n_box('steel',.036,.0,.0)),
  hbot=dict(tread=('oak',.042,.0,-.03),riser=None,side='steel',str='steel',inf=wires,rail=('oak',CAPR(.055,.032)),post=n_box('steel',.042,.0,.0)),
  tiny=dict(bays=2,tread=('oak',.032,.012,0),riser=paint('oak'),side='mass',mass='oak',inset=.016,inf=lambda R,a,b:[R.tube('black',[(u,R.base(u) if R.td else 0),(u,R.H+.01)],.0055,6) for u in R.slots(a,b,.10)],rail=('oak',CAPR(.042,.030)),post=n_box('oak',.045,.0,.0)),
@@ -599,6 +600,7 @@ def draw(g,q,ya,yb,room=None):
             done.add(k);wall=abs(p[0]-room[1])<.05 or abs(p[0]-room[2])<.05
             if not wall:p2(B_,*p,H2)
 def gallery(g,st,room,p,q,y,at,al,into,H=.95):   # the railing of an opening high in a tall room, in the style of its stair: from p to q along x (al) or z; into: which way the tall room lies
+    if st=='onda':H=1.10   # Brazil asks for 1.10 m
     if st in('recre','recrt'):H=1.07   # 42 inches: a building that is open to everybody
     T=STY[st];o=(0,0,float(into)) if al else (float(into),0,0);R=Run(g,room,(p,y,at) if al else (at,y,p),(1,0,0) if al else (0,0,1),0.,q-p,o,H);T['inf'](R,.03,q-p-.03);R.rail(*T['rail'],0,q-p,H)
 # which house has which, flight by flight (winding ones not counted)

@@ -425,10 +425,11 @@ func _gdoors(dt):
 		if g[4] == to: continue
 		g[4] = move_toward(g[4], to, dt * 1.5); M.wake = 20; g[1].visible = g[4] < M.ROLL; g[2].visible = not g[1].visible
 		for m in g[3]: m.set_shader_parameter("roll", g[4])
+const GDS = {"splt": Vector2(3.05, 2.125), "onda": Vector2(2.65, 2.225)}   # one-car garage doors: how wide and high on the street
 func _garage(w, hm):
 	var n = Node3D.new(); var id = str(w.e[1]).trim_suffix("_o"); var t = w.e[5]; add_child(n); things.append(n)
 	if not M.assets.has(id) or not M.assets.has(id + "_o"): return
-	n.transform = Transform3D(Basis(Vector3.UP, hm.a), Vector3(hm.x, hm.y, hm.z)) * Transform3D(Basis(Quaternion(t[0], t[1], t[2], t[3]).normalized()), M._v(w.e[3])) * Transform3D(Basis.from_scale(Vector3((3.05 if hm.get("kind", hm.id) == "splt" else 4.75) / (3.02 if id.begins_with("drgas") else 4.68), (2.125 if hm.get("kind", hm.id) == "splt" else 2.225) / 2.2, 1)), Vector3.ZERO)   # as wide as its opening, and a little over
+	n.transform = Transform3D(Basis(Vector3.UP, hm.a), Vector3(hm.x, hm.y, hm.z)) * Transform3D(Basis(Quaternion(t[0], t[1], t[2], t[3]).normalized()), M._v(w.e[3])) * Transform3D(Basis.from_scale(Vector3(GDS.get(hm.get("kind", hm.id), Vector2(4.75, 2.225)).x / (3.02 if id.begins_with("drgas") else 4.68), GDS.get(hm.get("kind", hm.id), Vector2(4.75, 2.225)).y / 2.2, 1)), Vector3.ZERO)   # as wide as its opening, and a little over
 	var a = Node3D.new(); var b2 = Node3D.new(); n.add_child(a); n.add_child(b2); var f = w.e[9] if w.e.size() > 9 and w.e[9] != null else {}; var ms = _piece(a, id, w.e[2], f, false); var up = str(w.e[1]).ends_with("_o"); tmat.append_array(ms + _piece(b2, id + "_o", w.e[2], f, false)); a.visible = not up; b2.visible = up
 	var rm = []; for i in ms.size(): if not M.assets[id].mats[i] in ["steel", "alu"]: rm.append(ms[i])
 	gds.append([n, a, b2, rm, M.ROLL if up else 0.0, up, false])

@@ -67,7 +67,7 @@ class Trim:
         for e in(1,-1):s.B(t,w,l+.06,(x,ry-g*sl/2-w/2*.8,cz+e*g/2),rx=e*a)
 
 def within(P):   # whatever of the outside dress would come through into a room is left away; P['clip']: only for rooms whose floor lies lower than this
-    X=[(q[2],q[3],q[4],q[5],q[8] if len(q)>8 else 0,q[9] if len(q)>9 else P['H']) for k,q in enumerate(P['rooms']) if k not in P['out'] and k not in P.get('round',{})]
+    X=[(q[2],q[3],q[4],q[5],q[8] if len(q)>8 else 0,q[9] if len(q)>9 else P['H']) for k,q in enumerate(P['rooms']) if k not in P['out'] and k not in P.get('round',{}) and k not in P.get('noclip',())]
     R=P['rooms']
     for a,b,p,q,h in [d[:5] for d in P['doors']]:   # nor across an inner doorway
         if a in P['out'] or b in P['out']:continue

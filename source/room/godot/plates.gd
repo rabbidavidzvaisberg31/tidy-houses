@@ -4,7 +4,7 @@ const HI = Vector2(0.036, 0.058)
 var rows = []; var mm = {}; var key = 0; var sl = []; var sm = {}   # sl: thresholds
 func setup(M, d):
 	rows = d.r; var mt = M._mat(d.m, null)
-	for k in [0, 1, 2, 3]:
+	for k in 5:
 		if not rows.any(func(q): return int(q[0]) == k): continue
 		var m = MultiMesh.new(); m.transform_format = MultiMesh.TRANSFORM_3D; m.mesh = _mesh(k); m.instance_count = rows.size(); m.visible_instance_count = 0
 		var mi = MultiMeshInstance3D.new(); mi.multimesh = m; mi.material_override = mt; mi.custom_aabb = M.HB.grow(2.0); add_child(mi); mm[k] = m
@@ -44,7 +44,7 @@ func at(o: Vector3, d: Vector3, far: float, now) -> int:   # the room whose swit
 	return res
 func _mesh(k: int) -> ArrayMesh:
 	var s = SurfaceTool.new(); s.begin(Mesh.PRIMITIVE_TRIANGLES); var W = Color(1, 1, 1, 1); var D = Color(0.05, 0.05, 0.05, 1); var L = Color(1.06, 1.06, 1.06, 1)
-	var pw = 0.036 if k < 2 else 0.042; var ph = 0.058 if k < 2 else 0.042
+	var pw = 0.036 if k < 2 or k == 4 else 0.042; var ph = 0.058 if k < 2 or k == 4 else 0.042
 	_slab(s, 0, 0, pw, ph, -0.02, 0.006, 0.0035, W)
 	if k == 0:   # a rocker, pressed in at the bottom
 		_face(s, [Vector3(-0.0165, 0, 0.0085), Vector3(0.0165, 0, 0.0085), Vector3(0.0165, 0.033, 0.012), Vector3(-0.0165, 0.033, 0.012)], L); _face(s, [Vector3(-0.0165, -0.033, 0.0068), Vector3(0.0165, -0.033, 0.0068), Vector3(0.0165, 0, 0.0085), Vector3(-0.0165, 0, 0.0085)], L)
@@ -58,6 +58,10 @@ func _mesh(k: int) -> ArrayMesh:
 	elif k == 2:
 		_disc(s, 0.0205, 0.0066, Color(0.72, 0.72, 0.72, 1), 20); _disc(s, 0.0185, 0.007, Color(0.9, 0.9, 0.9, 1), 20)
 		for x in [-0.0095, 0.0095]: _dot(s, x, 0, 0.0026, 0.0026, D)
+	elif k == 4:   # Brazil since 2007: a long six-sided dip with three round holes
+		_face(s, [Vector3(-0.0100, -0.0085, 0.0066), Vector3(0.0100, -0.0085, 0.0066), Vector3(0.0100, 0.0085, 0.0066), Vector3(-0.0100, 0.0085, 0.0066)], Color(0.86, 0.86, 0.86, 1))
+		for x in [-1.0, 1.0]: _face(s, [Vector3(x * 0.0100, -0.0085 * x, 0.0066), Vector3(x * 0.0178, 0, 0.0066), Vector3(x * 0.0139, 0.00425 * x, 0.0066), Vector3(x * 0.0100, 0.0085 * x, 0.0066)], Color(0.86, 0.86, 0.86, 1))
+		_dot(s, 0, -0.003, 0.0023, 0.0023, D); for x in [-0.0095, 0.0095]: _dot(s, x, 0.001, 0.0023, 0.0023, D)
 	else:
 		_dot(s, 0, 0.012, 0.0022, 0.0045, D); for x in [-0.011, 0.011]: _dot(s, x, -0.009, 0.0036, 0.002, D)
 	return s.commit()
