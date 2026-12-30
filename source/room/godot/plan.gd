@@ -35,7 +35,8 @@ func show_plan(d):
 func item(it):
 	if not it.has("mi") or not is_instance_valid(it.mi): return
 	var b = on and not fitted(it.id); it.mi.material_override = blue if b else null
-	for k in ["sh", "sh2", "fl", "mg"]: if it.has(k) and is_instance_valid(it[k]): it[k].transparency = 0.0; it[k].scale = Vector3.ZERO if b and k != "sh2" else it[k].scale if k == "sh2" else Vector3.ONE
+	if it.has("gl"): for g in it.gl: g.mg.scale = Vector3.ZERO if b else Vector3.ONE
+	for k in ["sh", "sh2", "fl"]: if it.has(k) and is_instance_valid(it[k]): it[k].transparency = 0.0; it[k].scale = Vector3.ZERO if b and k != "sh2" else it[k].scale if k == "sh2" else Vector3.ONE
 	var v = it.mi.get_node_or_null("veil")
 	if on and not b and (v == null or v.mesh != it.mi.mesh):
 		if v == null: v = MeshInstance3D.new(); v.name = "veil"; v.layers = 64; v.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF; it.mi.add_child(v)

@@ -12,7 +12,12 @@ def facing(i):
         for a,t in zip(A,I):v=N[t].mean(0);k=tuple(np.round(v,1)+0.);best.setdefault(k,np.zeros(4));best[k]+=[a,*(v*a)]
     if not best:return None
     s=lambda k:best[k][0]*(3 if k[2]>.7 else 1);k=max(best,key=s);v=best[k][1:].copy();v/=np.linalg.norm(v)
-    return [round(float(x),5) for x in v] if best[k][0]>.02 and abs(v[1])<.5 else None
+    if best[k][0]<=.02 or abs(v[1])>=.5:return None
+    V=[v]   # folding mirrors: every further leaf that faces the room gets a reflection of its own
+    for q in sorted(best,key=lambda q:-best[q][0]):
+        w=best[q][1:]/max(np.linalg.norm(best[q][1:]),1e-9)
+        if v[2]>.9 and best[q][0]>max(.12,.25*best[k][0]) and w[2]>.3 and abs(w[1])<.2 and all(-.3<w@u<.96 for u in V):V.append(w)
+    return [round(float(x),5) for u in V[:3] for x in u]
 def tag(K):
     skip={'mirr','mirg','mirf','mirw','vanityt','bc_mir','bc_war'};n=0
     for e in K:

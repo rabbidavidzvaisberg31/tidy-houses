@@ -103,7 +103,7 @@ def part(p):
             if r[0][:2]=='sw' and r[0]!='sw1':n=int(r[0][2:]);i=I[r[0]];number(g(i,'white'),n,(2.9,r[8]+1.42,-5.34-.003),2,1.25,TONE[n]);number(g(i,'white'),n,(xi-.003,r[8]+1.55,-5.62),3,.34,TONE[n]);T.stairbars(g,i,0,4.18,5.62,r[8]);T.stairbars(g,i,3,-6.92,-5.48,r[8])
         if p=='d':T.firedoor(g,I['sst'],.82,-7.50,-6.65,T.V,1)
     M.planes=planes;M.outside=outside;M.inside=inside
-    M.REG=dict(n='Penthouse',model='City penthouse',style='Penthouse',look=0,after='factory',heat='rad()',ent=[f'lh{lo}',-.85,-3.1,0])
+    M.REG=dict(n='Apartment tower',model='Apartment tower',style='Apartment tower',look=0,after='factory',heat='rad()',ent=[f'lh{lo}',-.85,-3.1,0])
     return M
 TONE={2:(.70,.36,.10),3:(.12,.38,.40),4:(.68,.20,.16),5:(.16,.40,.20),6:(.78,.55,.12),7:(.18,.28,.52),8:(.42,.20,.36)}
 def number(m,n,c,w,h,C):   # a big numeral painted on a wall (w: 2 the wall that faces -z, 3 the one that faces -x)

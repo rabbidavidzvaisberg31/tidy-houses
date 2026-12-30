@@ -4,7 +4,7 @@ var LAMPS = {   # bulb position, kind of shade (0 bare, 1 solid, 2 fabric), stre
 	"flamp": [Vector3(0, 1.37, 0), 2.0, 1.5], "arc": [null, 1.0, 2.6], "tlamp": [Vector3(0, 0.34, 0), 2.0, 0.8], "pend": [null, 1.0, 2.6], "globe": [Vector3(0, -0.8, 0), 0.0, 2.0],
 	"chand": [Vector3(0, -0.45, 0), 0.0, 2.6], "dlamp": [Vector3(0.013, 0.75, -0.2), 1.0, 1.1, Vector3(0, -0.94, -0.34)], "candle": [Vector3(0, 0.1, 0), 0.0, 0.09], "candst": [Vector3(0, 0.236, 0), 0.0, 0.09]}
 const GLOW = {"shade": 0.85, "glow": 3.0, "@globe0": 0.9, "@globe2": 3.0, "@chand1": 3.0, "@chand0": 0.7, "@dlamp1": 3.0, "neon": 0.8}
-var MIRRORS = {"mirr": Vector3(0, 0, 1), "mirg": Vector3(0, 0, 1), "mirf": Vector3(0, 0.0998334, 0.9950042), "mirw": Vector3(0, 0, 1), "bc_mir": Vector3(0, 0, 1), "bc_war": Vector3(0, 0, 1)}
+var MIRRORS = {"mirr": [Vector3(0, 0, 1)], "mirg": [Vector3(0, 0, 1)], "mirf": [Vector3(0, 0.0998334, 0.9950042)], "mirw": [Vector3(0, 0, 1)], "bc_mir": [Vector3(0, 0, 1)], "bc_war": [Vector3(0, 0, 1)]}
 const BOX = {"kdraw": [[0.0], 0.24, 0.3, [0.133, 0.463, 0.713]], "kdraw2": [[0.0], 0.39, 0.3, [0.133, 0.463, 0.713]], "vanity": [[-0.4, 0.4], 0.155, 0.26, [0.32, 0.59]], "fridge": [[0.0], 0.37, 0.36, [0.205]], "ts_dr1": [[0.0], 0.2, 0.316, [0.045]], "ts_dr2": [[0.0], 0.2, 0.316, [0.045, 0.365]]}   # open drawers: middles, half width, cabinet front, floors
 const PULL = {"kdraw": [[0.1, 0.43, 0.42, 0.0], [0.43, 0.68, 0.30, 0.0], [0.68, 0.86, 0.18, 0.0]], "kdraw2": [[0.1, 0.43, 0.42, 0.0], [0.43, 0.68, 0.30, 0.0], [0.68, 0.86, 0.18, 0.0]], "vanity": [[0.29, 0.56, 0.28, 0.2], [0.56, 0.82, 0.16, 0.2]], "fridge": [[0.1, 0.64, 0.36, 0.0]], "ts_dr1": [[0.0, 0.17, 0.4, 0.0]], "ts_dr2": [[0.0, 0.33, 0.44, 0.0], [0.33, 0.61, 0.28, 0.0]]}   # drawers: from, to, how far they slide, only beyond this x
 # time of day: when, daylight, sun, sky, glow at the horizon, sun height and direction (degrees), how far your eyes adapt
@@ -63,11 +63,12 @@ func _casters(f: bool):   # while something is being carried, only the rooms in 
 	few = f
 	for u in items: var it = items[u]; if it.has("z"): it.z.layers = 0 if f and not it.get("see", true) else 2 if LAMPS.has(it.id) else 10
 func _pix() -> float: var s = get_viewport().get_visible_rect().size; return maxf(s.x * s.y, 1.0)
-var fine = 0.0; var crisp = false; var calm = 0.0   # the sharpness for a view that stands still
+var fine = 0.0; var crisp = false; var calm = 0.0; var calm_n = 0   # the sharpness for a view that stands still
 func _calm(dt, still: bool):
 	if fine < scale3 * 1.12 or hq or desk or lite: return
+	if calm_n > 0: calm_n -= 1; still = still or wake <= calm_n   # the few pictures that sharpening itself asks for are no movement
 	calm = calm + dt if still and touches.is_empty() and need.is_empty() and jobs.is_empty() and sm_left == 0 else 0.0
-	if crisp != (calm > 0.3): crisp = calm > 0.3; get_viewport().scaling_3d_scale = fine if crisp else scale3; fpsn = 0; fpst = 0.0; wake = maxi(wake, 3 if crisp else 1); if crisp: mir_n = 2
+	if crisp != (calm > 0.3): crisp = calm > 0.3; get_viewport().scaling_3d_scale = fine if crisp else scale3; fpsn = 0; fpst = 0.0; wake = maxi(wake, 3 if crisp else 1); calm_n = wake if crisp else 0; if crisp: mir_n = 2
 var up_n = 0; var up_was = 0.0
 var eased = []; var cap_at = -99999   # what was eased, and when easing last turned out to be no help
 func tune(dt):   # when the pictures come too slowly, ease off a step at a time: sharpness, smooth edges, then the street beyond the windows
@@ -123,7 +124,7 @@ func _js(args):
 					var q = []
 					for j in range(1, c.pk.size(), 3): q.append(Vector3(c.pk[j], c.pk[j + 1], c.pk[j + 2]))
 					PEGS[c.id] = [q, c.pk[0]]
-				if c.has("mi"): MIRRORS[c.id] = Vector3(c.mi[0], c.mi[1], c.mi[2])
+				if c.has("mi"): MIRRORS[c.id] = range(0, c.mi.size(), 3).map(func(i): return Vector3(c.mi[i], c.mi[i + 1], c.mi[i + 2]))   # which way each of its glasses faces
 		"room": _room(d)
 		"street": strt = Node3D.new(); strt.set_script(load("res://street.gd")); add_child(strt); strt.build(self, buf(d.b), d.look, d.get("from"), "", _lots(d), d.get("built", []))
 		"hood":
@@ -234,7 +235,7 @@ func _js(args):
 				if strt != null:
 					for k in strt.peeps: o["peep " + k] = [strt.peeps[k].t.get_width(), strt.peeps[k].t.get_height(), 4]
 				emit("texs", o); return
-			var ri = RenderingServer; emit("perf", {"draws": ri.get_rendering_info(ri.RENDERING_INFO_TOTAL_DRAW_CALLS_IN_FRAME), "tris": ri.get_rendering_info(ri.RENDERING_INFO_TOTAL_PRIMITIVES_IN_FRAME), "objs": ri.get_rendering_info(ri.RENDERING_INFO_TOTAL_OBJECTS_IN_FRAME), "tex": ri.get_rendering_info(ri.RENDERING_INFO_TEXTURE_MEM_USED) / 1048576.0, "buf": ri.get_rendering_info(ri.RENDERING_INFO_BUFFER_MEM_USED) / 1048576.0, "proc": Performance.get_monitor(Performance.TIME_PROCESS) * 1000.0, "nodes": Performance.get_monitor(Performance.OBJECT_NODE_COUNT), "ram": OS.get_static_memory_usage() / 1048576.0, "size": [get_viewport().get_visible_rect().size.x, get_viewport().get_visible_rect().size.y], "scale": scale3, "frames": Engine.get_process_frames(), "sd": sm_left, "sun": vdraws(svp), "main": vdraws(get_viewport()), "lamps": lsv.map(func(q): return vdraws(q[0])), "mir": items.values().filter(func(i): return i.has("mv")).map(func(i): return vdraws(i.mv))})
+			var ri = RenderingServer; emit("perf", {"draws": ri.get_rendering_info(ri.RENDERING_INFO_TOTAL_DRAW_CALLS_IN_FRAME), "tris": ri.get_rendering_info(ri.RENDERING_INFO_TOTAL_PRIMITIVES_IN_FRAME), "objs": ri.get_rendering_info(ri.RENDERING_INFO_TOTAL_OBJECTS_IN_FRAME), "tex": ri.get_rendering_info(ri.RENDERING_INFO_TEXTURE_MEM_USED) / 1048576.0, "buf": ri.get_rendering_info(ri.RENDERING_INFO_BUFFER_MEM_USED) / 1048576.0, "proc": Performance.get_monitor(Performance.TIME_PROCESS) * 1000.0, "nodes": Performance.get_monitor(Performance.OBJECT_NODE_COUNT), "ram": OS.get_static_memory_usage() / 1048576.0, "size": [get_viewport().get_visible_rect().size.x, get_viewport().get_visible_rect().size.y], "scale": scale3, "frames": Engine.get_process_frames(), "sd": sm_left, "sun": vdraws(svp), "main": vdraws(get_viewport()), "lamps": lsv.map(func(q): return vdraws(q[0])), "mir": items.values().filter(func(i): return i.has("gl")).map(func(i): return vdraws(i.gl[0].mv))})
 		"spot": var q = cam.unproject_position(Vector3(d.p[0], d.p[1], d.p[2])) / px; emit("spot", {"x": q.x, "y": q.y})
 
 # ---------- pictures and models arriving from the page
@@ -526,7 +527,7 @@ func _cloth(d):
 	_dress(it); _changed(); _emit_sel()
 func _dress(it):
 	for c in it.n.get_children(): c.queue_free()
-	for k in ["ly", "fl", "sh", "sh2", "mg"]: it.erase(k)
+	for k in ["ly", "fl", "sh", "sh2", "gl"]: it.erase(k)
 	var a = assets[it.id]; var mi = MeshInstance3D.new(); mi.mesh = a.mesh; var lf = []; it.n.add_child(mi); var solid = false
 	for i in a.mats.size():
 		var nm = a.mats[i]; var main = nm == _main(a.mats, it.id) or (nm.begins_with("@") and not nm.ends_with("!") and _main(a.mats, it.id).begins_with("@")); mi.set_surface_override_material(i, _mat(it.f[nm][0] if it.f.has(nm) and not nm.begins_with("@") else nm, _lit(it, nm, it.f[nm][1] if it.f.has(nm) else it.t if main or (it.id in ["bed", "bedt", "canop"] and nm in ["linen", "velvet"]) else null), it.on)); lf.append(nm.trim_prefix("@").trim_suffix("!") if nm.ends_with("!") else null)
@@ -559,10 +560,14 @@ func _dress(it):
 		q2.material_override = mcache[bk]; q2.top_level = true; it.n.add_child(q2); it.sh2 = q2
 	if it.has("rl"): _rollmat(it)
 	_place(it); sm_dirty = 2; if plan and plan.on: plan.item(it)
+func _hooded(it) -> bool:   # a range with a hood over it cooks with gas or electricity: no smoke pipe up through the hood
+	if it.wl >= 0 or it.k != "f" or defs[it.id].g != "Kitchen": return false
+	for o in items.values(): if o.wl >= 0 and o.r == it.r and o.has("up") and o.n.position.y > it.n.position.y + 0.9 and Vector2(o.n.position.x - it.n.position.x, o.n.position.z - it.n.position.z).length() < 0.62: return true
+	return false
 func _ups():
 	for it in items.values():
 		if not it.has("up") or it.r >= RM.size(): continue
-		var r = RM[it.r]; var ok = r.out == null and it.tip.is_equal_approx(Basis.IDENTITY)
+		var r = RM[it.r]; var ok = r.out == null and it.tip.is_equal_approx(Basis.IDENTITY) and not _hooded(it)
 		for q in it.up:
 			var u_ = it.n.position + it.n.basis * Vector3(q[0].position.x, 0, q[0].position.z); var h = _top_y(it.r, u_.x, u_.z) - it.n.position.y - q[1] * it.n.scale.y; q[0].visible = ok and h > 0.012 and h < 12.0
 			if q[0].visible: h /= it.n.scale.y; q[0].scale.y = h; q[0].position.y = q[1] + h * 0.5
@@ -1938,7 +1943,7 @@ func _see():
 			for i in n:   # and look down (or up) the stairwell of any room in sight
 				if now[i] == 1: for q in RM[i].wells: if now[q[5]] == 0 and RM[q[5]].lo.y < RM[i].lo.y: now[q[5]] = 1
 		for u in items:   # a mirror can show rooms that you are not facing
-			if items[u].has("mg") and now[items[u].r] == 1:
+			if items[u].has("gl") and now[items[u].r] == 1:
 				for q in RM[items[u].r].dr + RM[items[u].r].wn:
 					if now[q[4]] == 0: now[q[4]] = 2
 					for z in RM[q[4]].dr: if now[z[4]] == 0: now[z[4]] = 2
@@ -1995,7 +2000,7 @@ func _see():
 		if it.mi.layers == ly and it.get("ly") == ly: continue
 		it.ly = ly; it.mi.layers = ly
 		if it.has("fl"): it.fl.layers = ly
-		if it.has("mg"): it.mg.layers = 4 | (it.mg.layers & 128) if ly == 1 else 0
+		if it.has("gl"): for g in it.gl: g.mg.layers = 4 | (g.mg.layers & 128) if ly == 1 else 0
 		if it.has("up"): for q in it.up: q[0].layers = ly
 		if it.has("sh"): it.sh.layers = ly; it.sh2.layers = ly
 var turns = []; var sa = 0.0   # the sails of a mill
@@ -2208,16 +2213,20 @@ func _blobs():   # soft shadow under anything that lies tilted
 
 # ---------- mirrors: for each one, a camera stands where your reflected eye would be and looks out through the glass
 func _glass(it, a):
-	if not a.has("mm"):
-		var n0 = MIRRORS[it.id]; var A = a.mesh.surface_get_arrays(a.mats.find("mirror")); var P = A[Mesh.ARRAY_VERTEX]; var N = A[Mesh.ARRAY_NORMAL]; var I = PackedInt32Array(); var src = A[Mesh.ARRAY_INDEX]
-		var up = (Vector3.UP - n0 * n0.y).normalized(); var r = n0.cross(up); var lo = Vector2(9, 9); var hi = -lo; var top = -9.0
-		for k in range(0, src.size(), 3): if N[src[k]].dot(n0) > 0.99 and N[src[k + 1]].dot(n0) > 0.99 and N[src[k + 2]].dot(n0) > 0.99: top = maxf(top, P[src[k]].dot(n0))
-		for k in range(0, src.size(), 3):
-			if N[src[k]].dot(n0) < 0.99 or P[src[k]].dot(n0) < top - 0.004: continue
-			for j in 3: var v = P[src[k + j]]; I.append(src[k + j]); lo = lo.min(Vector2(v.dot(r), v.dot(up))); hi = hi.max(Vector2(v.dot(r), v.dot(up)))
-		var mm = ArrayMesh.new(); mm.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, _arr(P, N, I)); a.mm = mm; var c = (lo + hi) / 2.0; a.mc = r * c.x + up * c.y + n0 * top; a.mr = r; a.mup = up; a.mn = n0; a.ms = hi - lo
-	var vp = SubViewport.new(); vp.size = Vector2i(256, 256); vp.msaa_3d = Viewport.MSAA_2X if px > 1.5 else Viewport.MSAA_4X; vp.render_target_update_mode = SubViewport.UPDATE_DISABLED; it.n.add_child(vp); var c2 = Camera3D.new(); c2.cull_mask = 17 | 128; vp.add_child(c2)
-	var mg = MeshInstance3D.new(); mg.mesh = a.mm; mg.layers = 4; var m = ShaderMaterial.new(); m.shader = load("res://mirror.gdshader"); m.set_shader_parameter("mt", vp.get_texture()); mg.material_override = m; it.n.add_child(mg); it.mg = mg; it.mv = vp; it.mcam = c2
+	if not a.has("gl"):
+		var A = a.mesh.surface_get_arrays(a.mats.find("mirror")); var P = A[Mesh.ARRAY_VERTEX]; var N = A[Mesh.ARRAY_NORMAL]; var src = A[Mesh.ARRAY_INDEX]; a.gl = []
+		for n0 in MIRRORS[it.id]:
+			var I = PackedInt32Array(); var up = (Vector3.UP - n0 * n0.y).normalized(); var r = n0.cross(up); var lo = Vector2(9, 9); var hi = -lo; var top = -9.0
+			for k in range(0, src.size(), 3): if N[src[k]].dot(n0) > 0.99 and N[src[k + 1]].dot(n0) > 0.99 and N[src[k + 2]].dot(n0) > 0.99: top = maxf(top, P[src[k]].dot(n0))
+			for k in range(0, src.size(), 3):
+				if N[src[k]].dot(n0) < 0.99 or P[src[k]].dot(n0) < top - 0.004: continue
+				for j in 3: var v = P[src[k + j]]; I.append(src[k + j]); lo = lo.min(Vector2(v.dot(r), v.dot(up))); hi = hi.max(Vector2(v.dot(r), v.dot(up)))
+			if I.is_empty(): continue
+			var mm = ArrayMesh.new(); mm.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, _arr(P, N, I)); var c = (lo + hi) / 2.0; a.gl.append({"mm": mm, "mc": r * c.x + up * c.y + n0 * top, "mr": r, "mup": up, "mn": n0, "ms": hi - lo})
+	it.gl = []
+	for q in a.gl:
+		var vp = SubViewport.new(); vp.size = Vector2i(256, 256); vp.msaa_3d = Viewport.MSAA_2X if px > 1.5 else Viewport.MSAA_4X; vp.render_target_update_mode = SubViewport.UPDATE_DISABLED; it.n.add_child(vp); var c2 = Camera3D.new(); c2.cull_mask = 17 | 128; vp.add_child(c2)
+		var mg = MeshInstance3D.new(); mg.mesh = q.mm; mg.layers = 4; var m = ShaderMaterial.new(); m.shader = load("res://mirror.gdshader"); m.set_shader_parameter("mt", vp.get_texture()); mg.material_override = m; it.n.add_child(mg); it.gl.append({"mg": mg, "mv": vp, "cam": c2, "a": q, "n": it.n, "eo": Vector3.INF, "t": 0})
 var mir_at = 0; var me = null
 func _me():   # what the mirrors show of you: wisps of cloud in the shape of a person
 	if vm != "walk" or roam.on:
@@ -2228,40 +2237,40 @@ func _me():   # what the mirrors show of you: wisps of cloud in the shape of a p
 	if s == null: me.show_at(gt + up - Vector3(0, 1.55, 0), yaw, false, h / 1.55, 0.016)
 	elif s.k == 2: me.lie(s.p, s.yaw)
 	else: me.show_at(s.p - Vector3(0, 0.74, 0), s.yaw, true, 1.0, 0.016)
-var mir_in = false
-func _mirrors() -> int:   # one looking glass a picture, in turn: each is a second look at the whole room. Says how many are in view
-	var eye = cam.global_position; var vs = get_viewport().get_visible_rect().size; var L = []
-	for u in items:
-		var it = items[u]
-		if not it.has("mg") or it.mg.layers == 0: continue
-		var a = assets[it.id]; var T = it.n.global_transform; var c = T * a.mc; var n = T.basis * a.mn; var up = T.basis * a.mup; var r = T.basis * a.mr; var d = (eye - c).dot(n)
+var mir_in = false; var mir_no = 0
+func _mirrors() -> int:   # one looking glass a picture, whichever has aged the most: each is a second look at the whole room. Says how many are in view
+	var eye = cam.global_position; var vs = get_viewport().get_visible_rect().size; var L = []; var G = []
+	for u in items: if items[u].has("gl"): for g in items[u].gl: if g.mg.layers != 0: G.append(g)
+	for g in G:
+		var a = g.a; var T = g.n.global_transform; var c = T * a.mc; var n = T.basis * a.mn; var up = T.basis * a.mup; var r = T.basis * a.mr; var d = (eye - c).dot(n)
 		if d < 0.01: continue
 		var seen = false
 		for q in [Vector2.ZERO, Vector2(-0.5, -0.5), Vector2(0.5, -0.5), Vector2(-0.5, 0.5), Vector2(0.5, 0.5)]: seen = seen or cam.is_position_in_frustum(c + r * a.ms.x * q.x + up * a.ms.y * q.y)
-		if seen: L.append([it, a, c, n, up, r, d])
+		if seen: L.append([g, a, c, n, up, r, d, eye])
 	if L.is_empty(): return 0
 	var n0 = L.size(); mir_in = false   # a glass that faces another one: it is pictured as the first one sees it, and each shows the other's last picture, so the two go on into the distance
 	for k in n0:
 		var z = L[k]; var e1 = eye - z[3] * z[6] * 2.0
-		for u in items:
-			var it = items[u]
-			if not it.has("mg") or it.mg.layers == 0 or it == z[0]: continue
-			var a = assets[it.id]; var T = it.n.global_transform; var c = T * a.mc; var n = T.basis * a.mn
+		for g in G:
+			if is_same(g, z[0]): continue
+			var a = g.a; var T = g.n.global_transform; var c = T * a.mc; var n = T.basis * a.mn
 			if n.dot(z[3]) > -0.5 or (c - z[2]).dot(z[3]) < 0.05 or (z[2] - c).dot(n) < 0.05 or (c - z[2]).length() > 7.0: continue
-			var t = z[6] / maxf((c - e1).dot(z[3]), 0.01); var g = e1 + (c - e1) * t - z[2]; var o = a.ms * t * 0.5   # where it stands in the first glass
-			if absf(g.dot(z[5])) > z[1].ms.x * 0.5 + o.x or absf(g.dot(z[4])) > z[1].ms.y * 0.5 + o.y: continue
+			var t = z[6] / maxf((c - e1).dot(z[3]), 0.01); var h = e1 + (c - e1) * t - z[2]; var o = a.ms * t * 0.5   # where it stands in the first glass
+			if absf(h.dot(z[5])) > z[1].ms.x * 0.5 + o.x or absf(h.dot(z[4])) > z[1].ms.y * 0.5 + o.y: continue
 			mir_in = true
-			if L.any(func(q): return q[0] == it): continue
-			L.append([it, a, c, n, T.basis * a.mup, T.basis * a.mr, (e1 - c).dot(n), e1])
-	_me(); mir_at = (mir_at + 1) % L.size()
-	for z in [L[mir_at]]:
-		var it = z[0]; var a = z[1]; var c = z[2]; var n = z[3]; var up = z[4]; var r = z[5]; var d = z[6]; if z.size() > 7: eye = z[7]
-		var far = maxf((eye - c).length() - 0.3 * a.ms.length(), 0.15); var want = maxf(a.ms.x, a.ms.y) / far / (2.0 * tan(deg_to_rad(cam.fov * 0.5))) * vs.y * (fine if crisp else scale3); var px2 = 1536
-		for q in [256, 384, 512, 768, 1024]: if want <= q: px2 = q; break
-		var k = px2 / maxf(a.ms.x, a.ms.y); var sz = Vector2i(maxi(int(a.ms.x * k), 8), maxi(int(a.ms.y * k), 8))
-		if it.mv.size != sz: it.mv.size = sz
-		var h = a.ms.y; var w = h * sz.x / float(sz.y); var e2 = eye - n * d * 2.0; it.mcam.global_transform = Transform3D(Basis(r, up, -n), e2); it.mcam.set_frustum(h, Vector2((c - e2).dot(r), (c - e2).dot(up)), d, 80.0); it.mv.render_target_update_mode = SubViewport.UPDATE_ONCE; it.mg.layers |= 128
-		var m = it.mg.material_override; m.set_shader_parameter("mo", c - r * w * 0.5 + up * h * 0.5); m.set_shader_parameter("mu", r / w); m.set_shader_parameter("mv", -up / h)
+			if L.any(func(q): return is_same(q[0], g)): continue
+			L.append([g, a, c, n, T.basis * a.mup, T.basis * a.mr, (e1 - c).dot(n), e1])
+	_me(); mir_no += 1; var z = L[0]; var worst = -1.0
+	for q in L:   # how far off its picture has become, for where the eye is now
+		var off = mir_no - q[0].t + 40.0 * minf(q[7].distance_to(q[0].eo), 9.0) / maxf((q[7] - q[2]).length(), 0.2)
+		if off > worst: worst = off; z = q
+	var g = z[0]; var a = z[1]; var c = z[2]; var n = z[3]; var up = z[4]; var r = z[5]; var d = z[6]; eye = z[7]; g.t = mir_no; g.eo = eye
+	var far = maxf((eye - c).length() - 0.3 * a.ms.length(), 0.15); var want = maxf(a.ms.x, a.ms.y) / far / (2.0 * tan(deg_to_rad(cam.fov * 0.5))) * vs.y * (fine if crisp else scale3); var px2 = 1536
+	for q in [256, 384, 512, 768, 1024]: if want <= q: px2 = q; break
+	var k = px2 / maxf(a.ms.x, a.ms.y); var sz = Vector2i(maxi(int(a.ms.x * k), 8), maxi(int(a.ms.y * k), 8))
+	if g.mv.size != sz: g.mv.size = sz
+	var h = a.ms.y; var w = h * sz.x / float(sz.y); var e2 = eye - n * d * 2.0; g.cam.global_transform = Transform3D(Basis(r, up, -n), e2); g.cam.set_frustum(h, Vector2((c - e2).dot(r), (c - e2).dot(up)), d, 80.0); g.mv.render_target_update_mode = SubViewport.UPDATE_ONCE; g.mg.layers |= 128
+	var m = g.mg.material_override; m.set_shader_parameter("mo", c - r * w * 0.5 + up * h * 0.5); m.set_shader_parameter("mu", r / w); m.set_shader_parameter("mv", -up / h); m.set_shader_parameter("eo", eye); m.set_shader_parameter("mn", n); m.set_shader_parameter("ms", minf(a.ms.x, a.ms.y))
 	return L.size()
 
 # ---------- pegs: things turn themselves to hang properly

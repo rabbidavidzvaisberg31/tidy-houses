@@ -97,8 +97,8 @@ C=[ # id, name, words, kind(f floor/surface, w wall, c ceiling), group, maker, t
 ('frame_tree','Tree photo','picture art frame poster wall nature','w','Wall art',lambda:K.frame(.5,.7,'pic_tree','black'),None),
 ('frame_hills','Fields photo','picture art frame poster wall nature','w','Wall art',lambda:K.frame(.5,.7,'pic_hills','black'),None),
 ('frame_wood','Forest photo','picture art frame poster wall nature','w','Wall art',lambda:K.frame(.7,.5,'pic_forest'),None),
-('paint1','Gold frame painting','picture art frame wall landscape','w','Wall art',PF('fancy_picture_frame_01')),
-('paint2','Ornate painting','picture art frame wall city gold','w','Wall art',PF('fancy_picture_frame_02')),
+('paint1','Jalais Hill, Pontoise','painting picture art gold frame wall real museum landscape hill village camille pissarro','w','Art',PF('fancy_picture_frame_01')),
+('paint2','Rue de l’Épicerie, Rouen','painting picture art ornate gold frame wall real museum city street market camille pissarro','w','Art',PF('fancy_picture_frame_02')),
 ('mirr','Round mirror','mirror wall','w','Wall art',K.roundmirror,None),
 ('mirf','Full length mirror','mirror standing floor bedroom','f','Wall art',K.fullmirror,None),
 ('mirg','Gold arch mirror','mirror wall','w','Wall art',PF('ornate_mirror_01',k=1.3)),
@@ -330,7 +330,7 @@ def build(c):
     for p in src:
         n=len(p['P']);U=p['U'];ulo,uhi=U.min(0),U.max(0);us=np.maximum(uhi-ulo,1e-6);nn=np.where(np.linalg.norm(p['N'],axis=1,keepdims=True)<.5,[[0,1.,0]],p['N']);l1=np.abs(nn).sum(1,keepdims=True)+1e-9;q=nn/l1;e=q[:,[0,2]].copy();neg=q[:,1]<0;e[neg]=((1-np.abs(q[:,[2,0]]))*np.where(q[:,[0,2]]>=0,1,-1))[neg]
         F=p['F'][:,::-1].astype(np.uint32);big=n>65535
-        if p['mat'].startswith('@art') or p['mat'].startswith('pic_') and grp!='Rugs' and (kind=='w' or n<=16):occ[o:o+n]=1   # a flat picture: its corners sit under the frame, the picture itself is not in shade
+        if p['mat'].startswith(('@art','@paint10','@paint20')) or p['mat'].startswith('pic_') and grp!='Rugs' and (kind=='w' or n<=16):occ[o:o+n]=1   # a flat picture: its corners sit under the frame, the picture itself is not in shade
         b=np.round((p['P']-lo)/span*65535).astype('<u2').tobytes()+np.round((e*.5+.5)*65535).astype('<u2').tobytes()+np.round((U-ulo)/us*65535).astype('<u2').tobytes()+np.round(np.clip(np.column_stack([np.clip(p['C'],0,1.0),occ[o:o+n]]),0,1)*255).astype('u1').tobytes();b+=b'\0'*(-len(b)%4);b+=F.astype('<u4').tobytes();o+=n
         meta.append(dict(m=p['mat'],n=n,i=int(F.size),u=[float(x) for x in(*ulo,*us)]));blob+=b
     L=[]

@@ -1,4 +1,4 @@
-"""For the penthouse of 1928: a stepped marble hearth, a chandelier like an upside-down tower, the lobby's desk and wall of brass mailboxes, a telescope for the terrace, shade for the roof. All our own drawing."""
+"""For the apartment tower of 1928: a stepped marble hearth, a chandelier like an upside-down tower, the lobby's desk and wall of brass mailboxes, a telescope for the terrace, shade for the roof. All our own drawing."""
 from math import sin,cos,pi,hypot,atan2,sqrt
 K104=len(KIT12);_k='1920s 1928 penthouse apartment tower city '
 BR=(.86,.66,.34);BZ=(.52,.38,.22);BK=(.08,.08,.09);IV=(.95,.92,.84);WA=(.44,.26,.15);EB=(.12,.09,.08);GM=(.30,.42,.36);W1=(1,1,1);MB=(.94,.93,.90);NO=(.62,.62,.64)
@@ -92,7 +92,7 @@ def phban(R=1.35):   # a curved bench for a corner of the lobby: channels in vel
     for i in range(n):
         a=a0+(a1-a0)*(i+.5)/n;w=(R-.09)*(a1-a0)/n;o=M();BW(o,'velvet',w*1.05,.52,.13,(0,.66,0),W1,r=.05,seg=.05,puff=.012,rx=0);m.merge(o,((R-.09)*sin(a),0,z0+(R-.09)*cos(a)),ry=a)
     m2=M();m2.merge(m,(0,0,0),ry=pi);m3=M();m3.merge(m2,(0,0,-R+.36+.585));return m3
-_n='1920s penthouse';VT=['#ffffff','#3f6a5a','#8a3440','#c79a4a','#3a4a70']
+_n='1920s apartment tower';VT=['#ffffff','#3f6a5a','#8a3440','#c79a4a','#3a4a70']
 add12(_n,'Heating and cooling',[('ph_fir','Stepped marble hearth with a bronze fan','fireplace fire mantel art deco '+_k,phfir)])
 add12(_n,'Lamps',[('ph_cha','Tower chandelier of glass rods','light ceiling bronze tiers art deco '+_k,phcha)],'c')
 add12(_n,'Storage',[('ph_des','Front desk of an apartment lobby','reception doorman counter bell book lamp art deco '+_k,phdes)])

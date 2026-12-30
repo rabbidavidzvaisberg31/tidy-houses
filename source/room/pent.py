@@ -296,10 +296,10 @@ def firedoor(g,room,x,z0,z1,y,s,label=True):   # a painted steel door in a steel
     b('black',.24,.62,.012,1.52,c+.0,.040);b('white#39454a',.19,.57,.004,1.52,c,.047)   # a narrow pane
     for i in range(4):b('steel',.004,.57,.003,1.52,c-.07+.047*i,.050)
     b('steel',z1-z0-.16,.035,.03,.98,c,.075);[b('steel',.05,.07,.06,.98,z,.05) for z in(z0+.12,z1-.12)]   # the bar you push
-REG=dict(n='Penthouse',model='City penthouse',style='Penthouse',look=0,after='factory',heat='rad()',tp="[('bt_porc','#9fb39b'),('bt_porc','#2f3336'),('bt_porc',None)]",ent=['lobby',0,6.4,0],
+REG=dict(n='Apartment tower',model='Apartment tower',style='Apartment tower',look=0,after='factory',heat='rad()',tp="[('bt_porc','#9fb39b'),('bt_porc','#2f3336'),('bt_porc',None)]",ent=['lobby',0,6.4,0],
  note='After 1916 New York City made tall buildings step back as they rose, so that daylight could reach the street. The steps became terraces, and rooms on the roof that had been for staff turned into the most wanted apartments in town.',
  hs=dict(sky='sky2',yr=1930,sz='Large',r0=9,d='An apartment tower with its best home on top: a two-floor penthouse with terraces on three levels, a library, a curving stair, a sun room and a garden on the roof under a wooden water tank. The elevator takes you up from the lobby.'),
- lot="""n='Penthouse',D=17.6,gy=.30,dx=9.9,px=0,front=(0,10.6),drive=(2.0,1.4),ground='lawn',yard='pent',lab=43.0,letter='mblack',
+ lot="""n='Apartment tower',D=17.6,gy=.30,dx=9.9,px=0,front=(0,10.6),drive=(2.0,1.4),ground='lawn',yard='pent',lab=43.0,letter='mblack',
   body=[(-6.90,6.90,-8.0,8.0)],flat=[(-1.70,1.70,8.0,9.90)],step=[(-1.70,1.70,9.90,10.20,-.02,-.30)],
   low=[],path=[(0,12.4),(0,11.4),(0,10.4)],back=[(3.0,-11.0),(3.0,-10.0),(3.0,-9.0)],wstep=[(-1.70,1.70,9.70,10.6)],edge=[(-1.70,1.70,8.0,9.90)],
   lamps=[(-2.14,8.17,2.1,.7),(2.14,8.17,2.1,.7)],park=[('car_classic',9.9,1.2,'#2f3b46',0,.0)]""",
