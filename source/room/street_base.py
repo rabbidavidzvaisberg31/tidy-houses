@@ -5,7 +5,7 @@ for h in('vic','craft','villa'):
     moves(d)
     for i_,q_ in enumerate(d['trim']):trim(d,i_,'ext.4' if q_[0]=='ext' else '')
     for g in d['glass']:pane(np.array(g[1],float),None,'pane',.3+.02*(len(g[1])%3)) if g[0]=='q' else wpane(*[int(g[0]),*map(float,g[1:])])
-    for w,a,b,lo,hi,z in d['xd']:garage(d,w,a,b,lo,hi,z) if b-a>4 else leaf(w,a,b,lo,hi,z)
+    for w,a,b,lo,hi,z in d["xd"]:garage(d,[(w,a,b,lo,hi,z)]) if b-a>4 else leaf(w,a,b,lo,hi,z)
     for w,a,b,lo,hi,z in d['xw']:frame(w,a,b,lo,hi,z,.13)
 # the beach house from outside: white walls, big black-framed glass, cedar, wide flat roofs
 at('beach');T=3.35

@@ -77,11 +77,19 @@ CAPR=lambda w,t:[(-w/2+.012,0),(w/2-.012,0),(w/2,.012),(w/2,t-.012),(w/2-.012,t)
 VASE=[(.021,0),(.021,.13),(.013,.15),(.019,.17),(.013,.19),(.012,.21),(.021,.32),(.020,.38),(.012,.52),(.010,.62),(.012,.70),(.019,.73),(.012,.76),(.017,.80),(.017,1)]
 SLIM=[(.012,0),(.0125,.3),(.011,.7),(.0085,1)]
 BULB=[(.022,0),(.022,.12),(.012,.15),(.020,.18),(.012,.22),(.026,.36),(.020,.46),(.012,.50),(.020,.53),(.012,.57),(.015,.72),(.012,.82),(.020,.85),(.020,1)]
+COLM=[(.021,0),(.021,.13),(.012,.145),(.019,.165),(.012,.185),(.016,.20),(.0165,.22),(.0165,.40),(.0105,.88),(.016,.90),(.011,.92),(.015,.95),(.015,1)]
 SPOOL=[(.014,0),(.014,.08),(.008,.11),(.016,.17),(.008,.23),(.013,.42),(.008,.60),(.016,.66),(.008,.72),(.013,.80),(.013,1)]
 # ---------- what fills a railing. each gets (R, u0, u1)
 def turned(prof,mat,n=8,p=.118,k=2):
     def f(R,u0,u1):
         for u in R.slots(u0,u1,p,k):R.turn(mat,u,R.base(u),R.H+.006,prof,n=n)
+    return f
+def three(mat,p=.105):   # three different balusters on every step, always in the same order: a slim column, a rope twist, a vase
+    def f(R,u0,u1):
+        for i,u in enumerate(R.slots(u0,u1,p,3)):
+            b=R.base(u);T=R.H+.006;h=T-b
+            if i%3!=1:R.turn(mat,u,b,T,(COLM,VASE)[i%3>0],n=8);continue
+            R.turn(mat,u,b,b+h*.20,[(.021,0),(.021,.66),(.012,.74),(.019,.86),(.012,1)],n=8);R.turn(mat,u,b+h*.90,T,[(.012,0),(.017,.22),(.012,.42),(.015,.62),(.015,1)],n=8);t=np.linspace(0,1,15);R.path(mat,[(u,b+h*(.19+.72*v)) for v in t],.024,tw=t*2.5*pi)
     return f
 def twist(R,u,h0,h1,mat='black',w=.015):   # an iron bar, square at its ends and twisted between
     a,b=h0+(h1-h0)*.22,h1-(h1-h0)*.22;n=13;R.bar(mat,u,h0,a+.01,w);R.path(mat,[(u,h) for h in np.linspace(a,b,n)],w,tw=np.linspace(0,1.5*pi,n));R.bar(mat,u,b-.01,h1,w)
@@ -382,6 +390,8 @@ STY=dict(
  spanish=dict(tread=('terra',.030,.022,.016),riser=tiles(('1f4e8c','c9772b','2f7d5b')),side='mass',mass='white#f4ecdc',inf=spanish,rail=('black',FLAT(.044,.014)),post=n_iron(),arch=1,wall='black'),
  villa=dict(tread=('limest',.034,.024,.020),riser=tiles(('2b6a8f','d2a13a','7a9a4d'),'gloss#f6f0e2'),side='mass',mass='white#efe6d3',inf=bombe,rail=('walnut',MOLD),post=n_iron(.06,'brass'),wall='walnut'),
  cave=dict(tread=('limest',.045,.02,.0),riser=paint('limest'),side='mass',mass='limest',inf=lambda R,a,b:[R.bar('black',u,R.base(u),R.H,.014) for u in R.slots(a,b,.13)],rail=('black',FLAT(.040,.012)),post=n_iron(.03),wall='black'),
+ colon=dict(tread=('walnut',.030,.030,.030),riser=paint(W0),side='cut',str=W0,inf=three(W0),rail=('walnut',MOLD),post=n_turn('walnut',.105,[(.95,0),(.95,.03),(.58,.07),(.92,.13),(.98,.20),(.62,.30),(.54,.34),(.70,.36),(.66,.60),(.52,.88),(.72,.91),(.90,.95),(.9,1)],.06),runner=('55684f','d8c9a2')),
+ cape=dict(tread=('oak',.030,.028,.026),riser=paint(W0),side='cut',str=W0,inf=pickets(W0,.024),rail=('walnut',OVAL),post=n_turn('walnut',.090,[(.80,0),(.80,.20),(.50,.24),(.78,.30),(.46,.36),(.62,.62),(.40,.82),(.74,.86),(.74,1)],.07)),
  vic=dict(tread=('walnut',.030,.030,.030),riser=paint(W0),side='cut',str=W0,inf=turned(VASE,W0),rail=('walnut',MOLD),post=n_turn('walnut',.13),post2=n_turn(W0,.095,top='walnut'),runner=('6d1f2a','c9a25a'),wall=None),
  plainw=dict(tread=('oak',.032,.024,0),riser=paint(W0),side='closed',str=W0,inf=pickets(W0),rail=('oak',CAPR(.06,.045)),post=n_box(W0,.085),wall='oak'),
  plaino=dict(tread=('oak',.032,.024,0),riser=paint('oak'),side='closed',str='oak',inf=pickets('oak'),rail=('oak',CAPR(.06,.045)),post=n_box('oak',.09),wall='oak'),
@@ -604,8 +614,9 @@ def gallery(g,st,room,p,q,y,at,al,into,H=.95):   # the railing of an opening hig
     if st in('recre','recrt'):H=1.07   # 42 inches: a building that is open to everybody
     T=STY[st];o=(0,0,float(into)) if al else (float(into),0,0);R=Run(g,room,(p,y,at) if al else (at,y,p),(1,0,0) if al else (0,0,1),0.,q-p,o,H);T['inf'](R,.03,q-p-.03);R.rail(*T['rail'],0,q-p,H)
 # which house has which, flight by flight (winding ones not counted)
+STY['colona']={**STY['cape'],'belly':(W0,W0)}
 STY['tower']={k:v for k,v in STY['castle'].items() if k!='runner'}
-USE=dict(recre=['recre']*4+['fires']*4,libr=['libr']*3+['libri']*5,svalb=['plainw','plainw'],torf=['lodge'],pent=['fires']*2,penta=['fires']*3,pentb=['fires']*3,pentc=['fires']*3,pentd=['fires']*2,cotta=['tudor','plaino'],dacha=['chalet','plaino'],cabo=['tiny'],dome=['seven'],afram=['splt','splt'],tiny=['tiny'],bunkr=['gate'],sailb=['sail'],yach=['yach','yach'],hbot=['hbot'],vic=['vic','plainw'],craft=['craft'],villa=['villa','cave'],lodge=['lodge','lodge'],school=['school','school'],factory=['factory'],barca=['barca']*3,deco=['deco'],greek=['greek'],glas=['glas'],pomo=['pomo'],prair=['prair'],kyoto=['kyoto'],vien=['vien','vien','cave'],brown=['brown','brown','plaino'],sanfr=['vic','plainw','plaino'],riad=['riad'],cargo=['cargo'],tudor=['tudor','tudor'],dutch=['dutch']*3,treeh=['treeh','treeh'],seven=['seven'],castle=['castle','tower'],paris=['paris','paris'],chalet=['chalet'],spanish=['spanish'],finca=['finca'],palaf=['palaf'],swah=['swah'],bauh=['bauh'],eigh=['eigh'],splt=['splt','splt'],sovi=['sovi','sovi'])
+USE=dict(cape=['cape','plaino'],colon=['colon','colon','colona','plaino'],recre=['recre']*4+['fires']*4,libr=['libr']*3+['libri']*5,svalb=['plainw','plainw'],torf=['lodge'],pent=['fires']*2,penta=['fires']*3,pentb=['fires']*3,pentc=['fires']*3,pentd=['fires']*2,cotta=['tudor','plaino'],dacha=['chalet','plaino'],cabo=['tiny'],dome=['seven'],afram=['splt','splt'],tiny=['tiny'],bunkr=['gate'],sailb=['sail'],yach=['yach','yach'],hbot=['hbot'],vic=['vic','plainw'],craft=['craft'],villa=['villa','cave'],lodge=['lodge','lodge'],school=['school','school'],factory=['factory'],barca=['barca']*3,deco=['deco'],greek=['greek'],glas=['glas'],pomo=['pomo'],prair=['prair'],kyoto=['kyoto'],vien=['vien','vien','cave'],brown=['brown','brown','plaino'],sanfr=['vic','plainw','plaino'],riad=['riad'],cargo=['cargo'],tudor=['tudor','tudor'],dutch=['dutch']*3,treeh=['treeh','treeh'],seven=['seven'],castle=['castle','tower'],paris=['paris','paris'],chalet=['chalet'],spanish=['spanish'],finca=['finca'],palaf=['palaf'],swah=['swah'],bauh=['bauh'],eigh=['eigh'],splt=['splt','splt'],sovi=['sovi','sovi'])
 def use(h,stairs):
     q=[s for s in stairs if 'cx' not in s and not s.get('own')]
     for s,t in zip(q,USE.get(h,())):s['st']=t

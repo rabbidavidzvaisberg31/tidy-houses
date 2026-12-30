@@ -1707,6 +1707,7 @@ func _foot(p) -> Variant:   # the floor to stand on here, no more than a step up
 			continue
 		if p.z >= q.z0 + g and p.z <= q.z1 - g and p.x >= q.x0 + f and p.x <= q.x1 - f: c.append(lerpf(q.y0, q.y1, t))
 		elif q.has("lo") and t * (int(q.n) + 1) < q.lo + 0.2 and p.x < RM[int(q.a)].hi.x - 0.25 and p.x > RM[int(q.a)].lo.x + 0.25: c.append(lerpf(q.y0, q.y1, t))   # its first steps are open at the side
+	var tr = c.any(func(v): return absf(v - y) < 0.42)   # standing on a stair, not only above or below one
 	for i in RM.size():
 		var q = RM[i]
 		if p.x < q.lo.x + 0.25 or p.x > q.hi.x - 0.25 or p.z < q.lo.z + 0.25 or p.z > q.hi.z - 0.25: continue
@@ -1724,7 +1725,7 @@ func _foot(p) -> Variant:   # the floor to stand on here, no more than a step up
 	for q in R.get("over", []):   # where half a flight begins or ends
 		if not q.get("way"): continue
 		var al = p.x if int(q.wa) in [0, 2] else p.z; var ac = p.z if int(q.wa) in [0, 2] else p.x
-		if al > q.p + 0.2 and al < q.q - 0.2 and absf(ac - q.at) < (0.4 if on.is_empty() else 0.12): c.append(q.lo)
+		if al > q.p + 0.2 and al < q.q - 0.2 and absf(ac - q.at) < (0.12 if tr else 0.4): c.append(q.lo)
 	var b = null
 	for v in c: if absf(v - y) < 0.42 and (b == null or absf(v - y) < absf(b - y)): b = v
 	return b

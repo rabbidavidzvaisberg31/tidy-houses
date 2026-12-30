@@ -97,6 +97,12 @@ def frame(w,a,b,lo,hi,at_,dp,mat='ext',key='ext.4'):   # boards lining an openin
     for y in(lo-.012,hi+.012):f((a+b)/2,y,b-a,.034)
 def leaf(w,a,b,lo,hi,at_,mat='doorw',glass=False):   # a front door with panels
     q=1 if w>1 else -1;c=(a+b)/2;W=b-a;pt=lambda s,y,o:(s,y,at_+q*o) if w in(0,2) else (at_+q*o,y,s);bx=lambda s,y,ww,hh,d,o,m=mat:B(m,*((ww,hh,d) if w in(0,2) else (d,hh,ww)),pt(s,y,o),div=.7)
+    def fielded(u,y,ww,hh):   # a panel raised off the door, its edges sloping, so that light and shade draw it
+        e=min(.05,ww*.22);r=lambda k,o:[np.array(pt(u+sx*(ww/2-k),y+sy*(hh/2-k),o),float) for sx,sy in((-1,-1),(1,-1),(1,1),(-1,1))];A,C,D=r(0,-.0745),r(e,-.056),r(e+.007,-.051)
+        for Q in [[A[j],A[(j+1)%4],C[(j+1)%4],C[j]] for j in range(4)]+[[C[j],C[(j+1)%4],D[(j+1)%4],D[j]] for j in range(4)]+[D]:
+            n=np.cross(Q[1]-Q[0],Q[2]-Q[0]);n/=np.linalg.norm(n);o_=np.array(pt(0,0,1),float)-np.array(pt(0,0,0),float);f=[[0,1,2],[0,2,3]]
+            if n@o_<0:n=-n;f=[[0,2,1],[0,3,2]]
+            verts(mat,Q,[n]*4,f)
     bx(c,(lo+hi)/2,W+.03,hi-lo+.02,.05,-.10);frame(w,a,b,lo,hi,at_,.17);bx(c,lo+.012,W+.02,.03,.24,-.055,'stonec' if mat!='white' else mat)
     if glass=='full':   # one sheet of glass in a thin frame
         n=2 if W>1.3 else 1;[wpane(w,c-W/2+W*(k+.05 if k else .05)/n,c-W/2+W*(k+.95)/n,lo+.09,hi-.09,at_-q*.066) for k in range(n)];[bx(c+(e*.05 if n>1 else W*.40),lo+1.05,.03,1.1,.04,-.045,'steel') for e in((-1,1) if n>1 else(1,))];return
@@ -106,12 +112,18 @@ def leaf(w,a,b,lo,hi,at_,mat='doorw',glass=False):   # a front door with panels
             y0=lo+(hi-lo)*y0;y1=lo+(hi-lo)*y1
             if glass and y0>lo+.8:   # panes with thin bars
                 u=c+i*W*.23;g=W*.36;wpane(w,u-g/2,u+g/2,y0,y1,at_-q*.066);n=1 if g<.36 else 2;[bx(u+g*(k/n-.5) if n>1 else u,(y0+y1)/2,.018,y1-y0,.02,-.062) for k in range(1,max(n,2)) ];[bx(u,y0+(y1-y0)*k/4,g,.018,.02,-.062) for k in(1,2,3)];continue
-            bx(c+i*W*.22,(y0+y1)/2,W*.32,y1-y0,.02,-.07);bx(c+i*W*.22,(y0+y1)/2,W*.25,y1-y0-.09,.02,-.06)
+            fielded(c+i*W*.22,(y0+y1)/2,W*.32,y1-y0)
     bx(b-.09,lo+1.0,.03,.16,.05,-.05,'brass')
-def garage(d,w,a,b,lo,hi,z):   # behind a garage door: the room itself, for when it stands open
-    frame(w,a,b,lo,hi,z,.14);x0,x1,z0,z1,y,H_=next(q for q in d['rooms'] if q[0]=='garage')[2:8];t=y+H_
-    rect('garage.0',(x0,t,z0),(1,0,0),(0,-1,0),x1-x0,H_,(0,0,1));rect('garage.1',(x0,t,z0),(0,0,1),(0,-1,0),z1-z0,H_,(1,0,0));rect('garage.3',(x1,t,z0),(0,0,1),(0,-1,0),z1-z0,H_,(-1,0,0));rect('garage.2',(x0,t,z1),(1,0,0),(0,-1,0),x1-x0,H_,(0,0,-1),[(a-x0,b-x0,t-hi,H_+.1)])
-    rect('garage.5',(x0,y,z0),(1,0,0),(0,0,1),x1-x0,z1-z0+.08,(0,1,0));rect('garage.4',(x0,t,z0),(1,0,0),(0,0,1),x1-x0,z1-z0,(0,-1,0));leaf(3,*((3.2,4.05) if cur[0]=='eigh' else (-.75,.1)),y,y+2.12,x0+.11,'white')
+def garage(d,G):   # behind the garage doors: the room itself, for when one stands open
+    _t=__import__('thick').T.get(LOT)   # the floor runs on through the wall
+    for q in G:frame(*q,.14)
+    lo,hi,z=G[0][3:];x0,x1,z0,z1,y,H_=next(q for q in d['rooms'] if q[0]=='garage')[2:8];H_=H_ if H_<3 else hi-y+.2;t=y+H_
+    rect('garage.0',(x0,t,z0),(1,0,0),(0,-1,0),x1-x0,H_,(0,0,1));rect('garage.1',(x0,t,z0),(0,0,1),(0,-1,0),z1-z0,H_,(1,0,0));rect('garage.3',(x1,t,z0),(0,0,1),(0,-1,0),z1-z0,H_,(-1,0,0));rect('garage.2',(x0,t,z1),(1,0,0),(0,-1,0),x1-x0,H_,(0,0,-1),[(a-x0,b-x0,t-hi,H_+.1) for _,a,b,*_ in sorted(G,key=lambda q:q[1])])
+    rect('garage.5',(x0,y,z0),(1,0,0),(0,0,1),x1-x0,z1-z0+max(.08,_t if isinstance(_t,float) else 0),(0,1,0));rect('garage.4',(x0,t,z0),(1,0,0),(0,0,1),x1-x0,z1-z0,(0,-1,0));i_=[q[0] for q in d['rooms']].index('garage')
+    for q in d['doors']:   # the doors into the house
+        if i_ in(q['a'],q['b']):
+            k=q['wa'] if q['a']==i_ else q['wb'];at=(z0,x0,z1,x1)[k]
+            if abs(at-z)>.3:leaf(2-k if k%2==0 else 4-k,q['p'],q['q'],y,y+2.12,at+(.11 if k<2 else -.11),'white')
 CUT=[] if LOT else [-500.,ZB,ZB+PIT,ZB+2*PIT,ZT,700.]
 def flat(mat,g,y,sides=None):
     for t in (cdt(g).geoms if LOT else [t for a,b in zip(CUT[:-1],CUT[1:]) for q in [g.intersection(box(-300,a,300,b))] for p_ in (q.geoms if hasattr(q,'geoms') else [q]) if p_.geom_type=='Polygon' and p_.area>1e-6 for t in cdt(p_).geoms]):
@@ -210,6 +222,7 @@ def pull(P,F,N):   # where to measure the light of a corner: a little in from th
     d=q/np.maximum(n,1)[:,None]-P;d-=N*np.minimum(0,(d*N).sum(1))[:,None];l=np.linalg.norm(d,axis=1,keepdims=True);return P+d*np.minimum(.45,.11/np.maximum(l,1e-6))
 def light(a):   # sun, open sky and light off nearby things, at spots O facing N
     O,N=a;n=len(O);r=np.random.default_rng(3);out=np.zeros((n,3));O=O+N*.012;nl=np.maximum(0,N@SUN);K=4
+    f=SC.run(O.astype('f4'),N.astype('f4'),query='DISTANCE');m=(f<.045)&(np.abs(N[:,1])<.5);O[m]+=N[m]*(f[m]+.012)[:,None]   # a corner covered by a raised board, as on a paneled door, takes the light in front of the board
     for k in range(K):d=SUN+r.normal(size=(n,3))*.012;out[:,0]+=(SC.run(O.astype('f4'),d.astype('f4'),query='DISTANCE')>90)*nl/K
     A=np.where(np.abs(N[:,[1]])<.9,[[0,1.,0]],[[1.,0,0]]);T=np.cross(A,N);T/=np.linalg.norm(T,axis=1,keepdims=True);Bn=np.cross(N,T);ph=r.uniform(0,2*pi,n);c,s=np.cos(ph)[:,None],np.sin(ph)[:,None]
     for g in gd:

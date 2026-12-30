@@ -2,7 +2,7 @@
 import math
 W=19.5;HT=6.2
 # section: its sign, the two rows of stands it has (x), front or back half, houses
-SECT=[('Classic American',(-3.7,-8.1),0,['vic','craft','prair','greek','farmh','neocl','neco','ranch','shot']),
+SECT=[('Classic American',(-3.7,-8.1),0,['vic','craft','prair','greek','farmh','neocl','neco','cape','colon','ranch','shot']),
  ('Modern and retro',(3.7,8.1),0,['beach','calco','bauh','deco','glas','eigh','seven','pomo','splt','cargo']),
  ('City homes',(-12.5,-16.9),0,['brown','sanfr','cresc','montr','venez','dutch','paris','barca','vien','factory','pent','sovi']),
  ('Around the world',(12.5,16.9),0,['villa','spanish','jer','riad','swah','kyoto','bavar','cotta','dacha','finca','palaf']),

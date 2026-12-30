@@ -109,6 +109,8 @@ for l in lots:   # the lawn that a house brings its own for, and the rest, which
     if l['id'] in G_.WZONE and k!='R':   # the strip under the quay wall goes with the wall where a house has an inlet of its own
         d_=l.get('dp',G_.DEP[k]);b_=r_.intersection(inlot(l,d_-.03,d_+1.5,-min(13.4,8.95 if k=='S' else 99),min(13.4,8.95 if k=='S' else 99)));r_=r_.difference(b_)
         if b_.area>.02:REG.append(('bk'+l['id'],'lawn',0.,b_))
+    j_=g.intersection(inlot(l,6.6,6.84,-60,60)).difference(TRL)   # the few centimeters between the sidewalk and the lot: concrete, or a line of grass shows there
+    if j_.area>.02:REG.append(('s'+unitof(l),'walk',.05,j_));r_=r_.difference(j_)
     if r_.area>.05:REG.append(('ring'+l['id'],'lawn',0.,r_))
 gxs=lambda z:-37.4+.9*sin(z*2*pi/28)+.4*sin(z*4*pi/28+1);SANDG=Polygon([(G_.X0,G_.Z_0),(G_.X0,G_.Z_1)]+[(gxs(z),z) for z in np.arange(G_.Z_1,G_.Z_0-1,-2.)]);SHZ=SANDG;SANDG=SANDG.difference(BANK)
 WORLD=box(G_.X0,G_.Z_0,G_.X1,G_.Z_1);taken=unary_union([corU,lotsU])

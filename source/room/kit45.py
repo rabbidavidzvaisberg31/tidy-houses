@@ -14,8 +14,27 @@ def bnd5(m,mat,w,h,d,x,y,z,C,n):   # a face of matched boards: grooves only
     for i in range(1,n):bv2(m,mat,.005,h,.003,x-w/2+w*i/n,y,z,tuple(c*.62 for c in C),r=.0005)
 def leg5(m,x,z,h,x2=None,z2=None,r=.020,C=PN5,mat='oak'):   # a turned leg that may splay
     x2=x if x2 is None else x2;z2=z if z2 is None else z2;P=[(0,.62),(.10,.80),(.28,1.12),(.40,.80),(.44,1.02),(.48,.80),(.75,1.0),(1,.70)];limb(m,mat,[(x2+(x-x2)*t,h*t,z2+(z-z2)*t) for t,_ in P],[2*r*q for _,q in P],None,C,k=0,n=10)
+def tick5(m,mat,w,h,d,c,C,at,ax=0,r5=.0055,K5=(.30,.38,.52),rx=0,**k):   # a rounded box of striped cloth: the stripes are woven in, so they follow every bulge
+    k.setdefault('seg',.09);P,F,U=box(w,h,d,**k);N=smooth(P,F);C=np.asarray(C,float);A=np.c_[P,N,U];E=sorted(e for q in at for e in(q-r5,q+r5));T_=[A[f] for f in F];O=[]
+    for t in T_:
+        lo,hi=t[:,ax].min(),t[:,ax].max();L_=[e for e in E if lo+1e-6<e<hi-1e-6];q=t
+        for e in L_+[None]:
+            if e is None:a=q;q=None
+            else:
+                a=[];b=[]
+                for u,v in zip(q,np.roll(q,-1,0)):
+                    su,sv=u[ax]-e,v[ax]-e
+                    if su<=1e-9:a.append(u)
+                    if su>=-1e-9:b.append(u)
+                    if su*sv<-1e-18:x_=u+(v-u)*su/(su-sv);a.append(x_);b.append(x_)
+                a,q=np.array(a),np.array(b)
+            if len(a)>2:mid=a[:,ax].mean();O.append((a,sum(mid>z for z in E)%2))
+            if q is None or len(q)<3:break
+    V=np.concatenate([a for a,_ in O]);c_=np.concatenate([np.tile(K5 if o else C,(len(a),1)) for a,o in O]);F=[];n=0
+    for a,_ in O:F+=[(n,n+i,n+i+1) for i in range(1,len(a)-1)];n+=len(a)
+    q,i=np.unique(np.round(np.c_[V,c_],5),axis=0,return_inverse=True);i=i.ravel();F=i[np.array(F)];F=F[(F[:,0]!=F[:,1])&(F[:,1]!=F[:,2])&(F[:,0]!=F[:,2])];N=q[:,3:6]/(np.linalg.norm(q[:,3:6],axis=1,keepdims=True)+1e-9);m.merge(M().add(mat,q[:,:3],F,q[:,6:8],q[:,8:11],N),c,rx=rx)
 def cush5(m,w,d,x,y,z,h=.09,mat='linen',st=True,C=(1,1,1),n=9):   # a cushion with ticking stripes
-    BW(m,mat,w,h,d,(x,y+h/2,z),C,r=.035,seg=.06,puff=.016);st and [BW(m,mat,.010,h+.008,d-.05,(x-w/2+w*(i+.5)/n,y+h/2+.012,z),(.30,.38,.52),r=.003,seg=.08) for i in range(n)]
+    tick5(m,mat,w,h,d,(x,y+h/2,z),C,[-w/2+w*(i+.5)/n for i in range(n)] if st else [],r=.035,seg=.06,puff=.016)
 # ---------- seats
 def lhwin():   # a bow-back armchair with a saddle seat
     m=M();h=.44;sq=lambda a,p:np.sign(np.cos(a))*abs(np.cos(a))**p;Q=[(.27*np.sign(np.cos(a))*abs(np.cos(a))**.7,.22*np.sign(np.sin(a))*abs(np.sin(a))**.8) for a in np.linspace(0,2*pi,41)[:-1]];slab(m,'gloss',Q,h-.02,.040,r=.014);[leg5(m,x*.17,z*.13,h-.01,x*.25,z*.22,.018,(1,1,1),'gloss') for x in(-1,1) for z in(-1,1)];[T(m,'gloss',[(x*.215,.17,-.18),(x*.215,.17,.18)],.010,7) for x in(-1,1)];T(m,'gloss',[(-.215,.17,0),(.215,.17,0)],.010,7)
@@ -47,7 +66,7 @@ def lhsof(w=1.86,n=3):   # a roll-arm sofa in ticking stripes on turned feet wit
     for x in(-w/2+.10,w/2-.10):
         for z in(-d/2+.10,d/2-.10):L(m,'oak',[(0,.045),(.016,.045),(.030,.09),(.024,.13),(.032,.16),(0,.16)],(x,0,z),OK5,n=14);cyl2(m,'brass',.022,.018,x-.009,.022,z,BR5,n=14,rz=-pi/2)
     BW(m,K,w-.10,.17,d-.08,(0,.235,0),(.86,.87,.88),r=.03,seg=.08);e=(w-.36)/n
-    for i in range(n):x=(i-(n-1)/2)*e;cush5(m,e-.012,d-.24,x,h-.115,.08,.15,K,n=7);BW(m,K,e-.02,.46,.17,(x,h+.265,-d/2+.23),(1,1,1),r=.06,seg=.05,puff=.03,rx=-.16);[BW(m,K,.010,.42,.012,(x-e/2+e*(j+.5)/7,h+.272,-d/2+.318),(.30,.38,.52),r=.003,seg=.08,rx=-.16) for j in range(7)]
+    for i in range(n):x=(i-(n-1)/2)*e;cush5(m,e-.012,d-.24,x,h-.115,.08,.15,K,n=7);tick5(m,K,e-.02,.46,.17,(x,h+.265,-d/2+.23),(1,1,1),[-e/2+e*(j+.5)/7 for j in range(7)],rx=-.16,r=.06,seg=.05,puff=.03)
     BW(m,K,w-.20,.56,.16,(0,h+.12,-d/2+.10),r=.06,seg=.07,rx=-.10);limb(m,K,[(-w/2+.14,h+.40,-d/2+.045),(0,h+.42,-d/2+.045),(w/2-.14,h+.40,-d/2+.045)],.13,.12,(1,1,1),k=4)
     for s in(-1,1):BW(m,K,.15,.32,d-.10,(s*(w/2-.10),h-.06,.02),r=.035,seg=.07);limb(m,K,[(s*(w/2-.085),h+.15,-d/2+.10),(s*(w/2-.085),h+.14,0),(s*(w/2-.085),h+.13,d/2-.05)],.19,.17,(1,1,1),k=3);ring(m,'cord',.082,.007,(s*(w/2-.085),h+.13,d/2-.042),(.30,.38,.52),n=26,rx=pi/2,q=5)
     BW(m,'wool',.40,.34,.13,(-w/2+.36,h+.22,.0),(.30,.40,.56),r=.05,seg=.05,puff=.03,rx=-.30);return m
@@ -158,7 +177,7 @@ def lhoar(w=1.70):   # two crossed oars that hold coats
     [T(m,'brass',[(x,-.02-.0*abs(x),.03),(x,-.05,.075),(x,-.03,.105),(x,.005,.11)],.006,6,BR5,k=4) for x in(-.55,-.28,.28,.55)];rop5(m,[(.055*np.cos(a),.055*np.sin(a),.055) for a in np.linspace(0,2*pi,17)],.010,k=0);return m
 # ---------- beds
 def bed5(m,w,l,h,x=0,z=0,C=(1,1,1),mat='linen',st=True):   # mattress, a cover turned down at the top, pillows
-    BW(m,'cotton',w,.17,l,(x,h+.085,z),WH5,r=.045,seg=.10);BW(m,mat,w+.03,.10,l*.70,(x,h+.140,z+l*.15),C,r=.045,seg=.07,puff=.014);st and [BW(m,mat,w+.034,.012,.016,(x,h+.192,z-l*.14+.05*i),(.30,.38,.52),r=.004) for i in(0,1,3)];BW(m,'cotton',w+.02,.05,.20,(x,h+.170,z-l*.22),WH5,r=.02,seg=.07);n=2 if w>1.1 else 1;[BW(m,'cotton',(w-.12)/n-.03,.13,.36,(x+(i-(n-1)/2)*(w-.08)/n,h+.215,z-l/2+.23),(.97,.96,.93),r=.055,seg=.05,puff=.03,rx=.10) for i in range(n)]
+    BW(m,'cotton',w,.17,l,(x,h+.085,z),WH5,r=.045,seg=.10);tick5(m,mat,w+.03,.10,l*.70,(x,h+.140,z+l*.15),C,[-l*.29+.05*i for i in(0,1,3)] if st else [],ax=2,r5=.008,r=.045,seg=.07,puff=.014);BW(m,'cotton',w+.02,.05,.20,(x,h+.170,z-l*.22),WH5,r=.02,seg=.07);n=2 if w>1.1 else 1;[BW(m,'cotton',(w-.12)/n-.03,.13,.36,(x+(i-(n-1)/2)*(w-.08)/n,h+.215,z-l/2+.23),(.97,.96,.93),r=.055,seg=.05,puff=.03,rx=.10) for i in range(n)]
 def lhbed(w=1.56,l=2.02):   # a four-post bed: low turned posts, a rope laced along the rails
     m=M();h=.40;K='gloss'
     for s in(-1,1):
@@ -174,7 +193,7 @@ def lhbnk(w=1.0,l=2.02,H=2.02):   # ship's bunks: board sides, a curtain on a br
     m=M();K='gloss';[bv2(m,K,.032,H,w,s*(l/2+.016),0,0) for s in(-1,1)];bv2(m,K,l,H-.02,.016,0,0,-w/2+.010);[bnd5(m,K,l,.72,0,0,y,-w/2+.0195,(1,1,1),15) for y in(.62,1.34)];bv2(m,K,l+.12,.055,w+.06,0,H-.03,0,r=.012);bv2(m,K,l,.38,w-.04,0,.02,-.01,(.97,.97,.97),uvrot=False);[(bv2(m,K,l/2-.04,.28,.016,s*l/4,.07,w/2-.028,(.94,.94,.94),r=.003,uvrot=False),bv2(m,'brass',.10,.035,.006,s*l/4,.20,w/2-.019,BR5,r=.002)) for s in(-1,1)]
     for y in(.40,1.14):bv2(m,K,l,.05,w-.03,0,y-.05,0,uvrot=False);bv2(m,K,l,.15,.028,0,y-.03,w/2-.016,r=.006,uvrot=False);o=M();bed5(o,w-.07,l-.05,0);m.merge(o,(0,y-.03,-.012),ry=pi/2)
     bv2(m,K,l,.030,.028,0,1.44,w/2-.016,uvrot=False);[bv2(m,K,.028,.20,.026,x,1.25,w/2-.016) for x in(-.90,-.50)] if 0 else None;x=l/2-.24;[limb(m,'oak',[(x+s*.17,0,w/2+.10),(x+s*.17,1.48,w/2+.016)],.042,.026,PN5,k=0) for s in(-1,1)];[T(m,'oak',[(x-.17,.24+.25*i,w/2+.10-.014*(i+1)),(x+.17,.24+.25*i,w/2+.10-.014*(i+1))],.014,8,PN5) for i in range(5)]
-    for y in(1.04,1.94):T(m,'brass',[(-l/2,y,w/2-.05),(l/2,y,w/2-.05)],.008,7,BR5)
+    for y in(1.04,1.94):T(m,'gloss',[(-l/2,y,w/2-.05),(l/2,y,w/2-.05)],.008,7,(.80,.60,.27))
     for y0,y1 in((.46,1.035),(1.20,1.935)):
         nx=16;V=[];ny=6
         for j in range(ny+1):
@@ -282,7 +301,8 @@ def lhtub(w=1.62,d=.76,h=.58):   # a plain white tub cased in painted boards wit
     lv=[(1.03,h-.030),(1.0,h-.045),(.96,h-.12),(.90,.24),(.78,.145),(.50,.125),(0,.12)]
     for k_,y in lv:V+=[(a*k_*sg(np.cos(q),.62),y,b*k_*sg(np.sin(q),.62)) for q in t]
     V=np.array(V);i=np.arange(len(V)).reshape(len(lv),-1);p,r_,t_,w_=i[:-1,:-1].ravel(),i[:-1,1:].ravel(),i[1:,1:].ravel(),i[1:,:-1].ravel();F=np.concatenate([np.c_[p,r_,t_],np.c_[p,t_,w_]]);N_=smooth(V,F);up=N_[i[-2,5]][1]>0;F=F if up else F[:,::-1];m.add('enamel',V,F,V[:,[0,2]],(.96,.96,.94),N_ if up else -N_)
-    Qo=[(w/2+.01)*0];[bv2(m,'oak',w+.03,.032,f+.040,0,h-.032,s*(d/2-f/2-.005),OK5,r=.008) for s in(-1,1)];[bv2(m,'oak',f+.040,.032,d-2*f+.0,s*(w/2-f/2-.005),h-.032,0,OK5,r=.008) for s in(-1,1)];x=-w/2+.03;[T(m,'brass',[(x,h,s*.07),(x,h+.10,s*.07)],.012,8,BR5) for s in(-1,1)];T(m,'brass',[(x,h+.10,-.10),(x,h+.10,.10)],.012,8,BR5);T(m,'brass',[(x,h+.10,0),(x+.05,h+.17,0),(x+.12,h+.16,0),(x+.15,h+.11,0)],.012,8,BR5,k=5);[S(m,'ceramic',.019,(x,h+.10,s*.115),WH5,n=11) for s in(-1,1)];return m
+    A_,B_=w/2-f+.03,d/2-f+.03;I_=V[:n+1];O_=np.array([(x*k_,h-.031,z*k_) for x,_,z in I_ for k_ in[min(A_/max(abs(x),1e-6),B_/max(abs(z),1e-6))]]);P_=np.concatenate([I_,O_]);j=np.arange(n);G_=np.concatenate([np.c_[j,j+1,n+2+j],np.c_[j,n+2+j,n+1+j]]);q_=P_[G_[5]];G_=G_ if np.cross(q_[1]-q_[0],q_[2]-q_[0])[1]*(1 if up else -1)*(1 if np.cross(V[F[5,1]]-V[F[5,0]],V[F[5,2]]-V[F[5,0]])@(N_[F[5,0]]*(1 if up else -1))>0 else -1)*(1 if up else -1)>0 else G_[:,::-1];m.add('enamel',P_,G_,P_[:,[0,2]],(.96,.96,.94),np.tile([0,1.,0],(len(P_),1)))   # its flat flange, right up to the wooden rim
+    [bv2(m,'oak',w+.03,.032,f+.040,0,h-.032,s*(d/2-f/2-.005),OK5,r=.008) for s in(-1,1)];[bv2(m,'oak',f+.040,.032,d-2*f+.0,s*(w/2-f/2-.005),h-.032,0,OK5,r=.008) for s in(-1,1)];x=-w/2+.03;[T(m,'brass',[(x,h,s*.07),(x,h+.10,s*.07)],.012,8,BR5) for s in(-1,1)];T(m,'brass',[(x,h+.10,-.10),(x,h+.10,.10)],.012,8,BR5);T(m,'brass',[(x,h+.10,0),(x+.05,h+.17,0),(x+.12,h+.16,0),(x+.15,h+.11,0)],.012,8,BR5,k=5);[S(m,'ceramic',.019,(x,h+.10,s*.115),WH5,n=11) for s in(-1,1)];return m
 def lhvan(w=.84):   # a washstand like a ship's locker, a blue-striped bowl
     m=M();h,d=.84,.48;K='gloss';bv2(m,K,w-.04,h-.13,d-.03,0,.10,-.01,uvrot=False);[bv2(m,K,.05,.11,.05,x*(w/2-.05),0,z*(d/2-.05)) for x in(-1,1) for z in(-1,1)];bv2(m,'oak',w+.03,.035,d+.03,0,h-.035,0,OK5,r=.008);bv2(m,'oak',w+.03,.09,.020,0,h,-d/2,OK5,r=.006,uvrot=False);[(bv2(m,K,w/2-.03,h-.24,.018,s*(w/4-.008),.13,d/2-.024,(.97,.97,.97),r=.003),bnd5(m,K,w/2-.04,h-.26,0,s*(w/4-.008),.14,d/2-.0145,(1,1,1),4),S(m,'brass',.012,(s*.035,.56,d/2-.004),BR5,n=9)) for s in(-1,1)];BL_=(.22,.36,.58);L(m,'ceramic',[(0,0),(.07,0),(.075,.012),(.155,.060),(.188,.115),(.193,.125),(.183,.126),(.145,.070),(0,.035)],(0,h,.02),WH5,n=40);[ring(m,'ceramic',r,.0045,(0,h+y,.02),BL_,n=36,q=5) for r,y in((.186,.105),(.172,.084),(.150,.060))];T(m,'brass',[(0,h,-.17),(0,h+.18,-.17),(0,h+.25,-.13),(0,h+.22,-.06),(0,h+.18,-.045)],.012,9,BR5,k=5);[(cyl2(m,'brass',.013,.05,s*.12,h,-.17,BR5,n=12),T(m,'brass',[(s*.12-.03,h+.058,-.17),(s*.12+.03,h+.058,-.17)],.006,6,BR5)) for s in(-1,1)];T(m,'brass',[(w/2-.02,h-.16,-.14),(w/2+.05,h-.16,-.14),(w/2+.05,h-.16,.14),(w/2-.02,h-.16,.14)],.008,7,BR5);BW(m,'cotton',.016,.40,.22,(w/2+.052,h-.34,0),(.93,.94,.95),r=.007,seg=.06);[BW(m,'cotton',.018,.014,.224,(w/2+.052,h-.49+.022*k,0),BL_,r=.003) for k in(0,1)];return m
 def lhtoi():   # a plain white toilet with a low boarded tank

@@ -1,7 +1,7 @@
 """Which pieces are out of sight when a room opens, and from which side would more be seen? python3 nofront.py [house ...] (same rule as _blocks in godot/main.gd)"""
 import json,zlib,struct,math,sys
 C=__import__('catl').cat();V=json.load(open('views.json'))
-H=sys.argv[1:] or 'beach vic craft villa ranch tiny lodge school factory barca deco greek glas pomo shot prair kyoto vien brown riad cargo tudor treeh seven castle paris lhouse onda recre libr svalb torf dacha pent cotta mill octa sheph cabo afram sanfr earth dome dutch cresc chato bavar bohem calco neco farmh neocl venez montr wald club sailb jer grdn prk splt van camper tent yach hbot bunkr sovi mobil eigh bauh swah palaf finca spanish chalet'.split()
+H=sys.argv[1:] or 'beach vic craft villa ranch tiny lodge school factory barca deco greek glas pomo shot prair kyoto vien brown riad cargo tudor treeh seven castle paris lhouse colon cape onda recre libr svalb torf dacha pent cotta mill octa sheph cabo afram sanfr earth dome dutch cresc chato bavar bohem calco neco farmh neocl venez montr wald club sailb jer grdn prk splt van camper tent yach hbot bunkr sovi mobil eigh bauh swah palaf finca spanish chalet'.split()
 def hid(q,r,yaw):
     c=C[r[1]];s=c['s']
     if s[1]<1.15 or s[0]*s[2]<.1 or r[7]>=0:return 0

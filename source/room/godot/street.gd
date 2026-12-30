@@ -425,7 +425,7 @@ func _gdoors(dt):
 		if g[4] == to: continue
 		g[4] = move_toward(g[4], to, dt * 1.5); M.wake = 20; g[1].visible = g[4] < M.ROLL; g[2].visible = not g[1].visible
 		for m in g[3]: m.set_shader_parameter("roll", g[4])
-const GDS = {"splt": Vector2(3.05, 2.125), "onda": Vector2(2.65, 2.225)}   # one-car garage doors: how wide and high on the street
+const GDS = {"splt": Vector2(3.05, 2.125), "onda": Vector2(2.65, 2.225), "colon": Vector2(2.65, 2.225)}   # one-car garage doors: how wide and high on the street
 func _garage(w, hm):
 	var n = Node3D.new(); var id = str(w.e[1]).trim_suffix("_o"); var t = w.e[5]; add_child(n); things.append(n)
 	if not M.assets.has(id) or not M.assets.has(id + "_o"): return

@@ -10,7 +10,7 @@ def rad(t=None):return dict(big=[(i,t) for i in RAD],mid=[('radc',t),('radcs',t)
 def one(*i):return dict(big=list(i),mid=list(i),small=list(i))
 IV,DK,SV,BZ='#f2efe6','#2b2c2e','#8d9a8c','#b58a4a'
 AC=dict(big=[('minis',None),('baseb',None)],mid=[('minis',None),('baseb',None),('regis',None)],small=[('minis',None),('regvi',None),('regis',None)])
-KIND=dict(barca=rad(),castle=rad(DK),deco=rad(),factory=rad(DK),glas=rad(),greek=rad(),lhouse=rad(),onda=one(('minis',None)),recre=one(('regis',None)),libr=rad(DK),svalb=rad(),torf=rad(),dacha=rad(),pent=rad(),penta=rad(),pentb=rad(),pentc=rad(),pentd=rad(),cotta=rad(),mill=rad(),octa=rad(),sheph=None,cabo=one(('regis',None)),afram=one(('regis',None)),sanfr=rad(),earth=one(('regis',None)),dome=one(('regis',None)),dutch=rad(),cresc=rad(),chato=rad(),bavar=rad(),bohem=rad(),calco=one(('regis',None)),neco=rad(),farmh=rad(),neocl=rad(),venez=rad(),montr=rad(),wald=one(('wd_hrt',None)),club=one(('regis',None)),sailb=one(('regis',None)),jer=rad(),grdn=one(('regis',None)),prk=one(('regis',None)),splt=one(('regis',None)),yach=one(('regis',None)),van=one(('regis',None)),camper=one(('regis',None)),tent=None,hbot=rad(),bunkr=None,sovi=rad(),mobil=one(('regis',None)),eigh=one(('regis',None)),bauh=rad(),swah=AC,palaf=rad(),finca=AC,spanish=rad(BZ),chalet=rad(),paris=rad(),school=rad(),vic=rad(BZ),villa=rad(),
+KIND=dict(barca=rad(),castle=rad(DK),deco=rad(),factory=rad(DK),glas=rad(),greek=rad(),lhouse=rad(),colon=rad(),cape=rad(),onda=one(('minis',None)),recre=one(('regis',None)),libr=rad(DK),svalb=rad(),torf=rad(),dacha=rad(),pent=rad(),penta=rad(),pentb=rad(),pentc=rad(),pentd=rad(),cotta=rad(),mill=rad(),octa=rad(),sheph=None,cabo=one(('regis',None)),afram=one(('regis',None)),sanfr=rad(),earth=one(('regis',None)),dome=one(('regis',None)),dutch=rad(),cresc=rad(),chato=rad(),bavar=rad(),bohem=rad(),calco=one(('regis',None)),neco=rad(),farmh=rad(),neocl=rad(),venez=rad(),montr=rad(),wald=one(('wd_hrt',None)),club=one(('regis',None)),sailb=one(('regis',None)),jer=rad(),grdn=one(('regis',None)),prk=one(('regis',None)),splt=one(('regis',None)),yach=one(('regis',None)),van=one(('regis',None)),camper=one(('regis',None)),tent=None,hbot=rad(),bunkr=None,sovi=rad(),mobil=one(('regis',None)),eigh=one(('regis',None)),bauh=rad(),swah=AC,palaf=rad(),finca=AC,spanish=rad(BZ),chalet=rad(),paris=rad(),school=rad(),vic=rad(BZ),villa=rad(),
  beach=one(('regis',None)),craft=one(('regvi',None),('regis',None)),brown=one(('bs_reg',None)),kyoto=one(('regis',None)),lodge=one(('regvi',None)),pomo=one(('regis',None)),prair=one(('pr_rad',None),('radcs',DK),('regvi',None)),
  ranch=dict(big=[('basel',None),('baseb',None),('regis',None)],mid=[('baseb',None),('regis',None)],small=[('regis',None)]),seven=dict(big=[('basel',None),('baseb',None),('regis',None)],mid=[('baseb',None),('regis',None)],small=[('regis',None)]),
  riad=AC,cargo=AC,shot=dict(big=[('no_htr',None)],mid=[('no_htr',None)],small=[('regvi',None)]),tiny=AC,treeh=one(('baseb',None),('regis',None)),tudor=one(('regvi',None)),vien=one(('regvi',None)))
@@ -21,12 +21,12 @@ def run(h,write):
     f=f'site/start_{h}.json';J=json.load(open(f));J['i']=[r for r in J['i'] if not 70000<r[0]<71001];I=J['i'];H=hdr(h);R=H['rooms'];uid=70000;note=[];PL=importlib.import_module(h).PLAN if os.path.exists(h+'.py') else {}
     B=[(r,box(r)) for r in I if r[1] in C]
     for k,r in enumerate(R):
-        if r.get('out') or r['id'] in SKIP or k in (H.get('lift') or {}).get('cells',()) or (h=='dome' and r['id'] in('great','main','loft','two','green')) or (h,r['id']) in(('castle','cellar'),('sanfr','landv'),('dacha','pre'),('dacha','wash'),('dacha','steam'),('pentd','sst'),('pentc','bclo')):continue   # wine likes the cold
+        if r.get('out') or r['id'] in SKIP or k in (H.get('lift') or {}).get('cells',()) or (h=='dome' and r['id'] in('great','main','loft','two','green')) or (h,r['id']) in(('castle','cellar'),('sanfr','landv'),('dacha','pre'),('dacha','wash'),('dacha','steam'),('pentd','sst'),('pentc','bclo'),('colon','cold'),('cape','jam')):continue   # wine likes the cold
         lo,hi=r['lo'],r['hi'];w,d=hi[0]-lo[0],hi[2]-lo[2];area=w*d
         inr=[(a,b) for a,b in B if lo[0]-.3<=a[3][0]<=hi[0]+.3 and lo[2]-.3<=a[3][2]<=hi[2]+.3 and lo[1]-.2<=a[3][1]<=hi[1]+.3]
         if any(C[a[1]]['g']=='Heating and cooling' and a[1] not in NOT for a,b in inr) and area<45:continue
         if area<2.4 or KIND[h] is None:continue   # (a tent: stoves only)
-        vl=(PL.get('vault') or {}).get(k);ov=[(a,q) for q in PL.get('over',()) if k in q[:2] for a in range(4) if vl and abs([lo[2]-R[q[0]+q[1]-k]['hi'][2],lo[0]-R[q[0]+q[1]-k]['hi'][0],R[q[0]+q[1]-k]['lo'][2]-hi[2],R[q[0]+q[1]-k]['lo'][0]-hi[0]][a])<.3]   # a curved ceiling, and the openings into the next room high up
+        vl=(PL.get('vault') or {}).get(k);ov=[(a,q) for q in PL.get('over',()) if k in q[:2] for a in range(4) if abs([lo[2]-R[q[0]+q[1]-k]['hi'][2],lo[0]-R[q[0]+q[1]-k]['hi'][0],R[q[0]+q[1]-k]['lo'][2]-hi[2],R[q[0]+q[1]-k]['lo'][0]-hi[0]][a])<.3]   # a curved ceiling, and the openings into the next room high up
         n=1 if area<34 else 2;size='small' if area<7 else 'mid' if area<20 else 'big';done=[]
         zone=[]   # kept free: doorways and the way through them, stairs
         for q in H['doors']:
@@ -52,7 +52,8 @@ def run(h,write):
                         if sd is not None:l_=c;c=on_(l_,0)
                         if vl and i=='minis':   # below the curve, along the whole length of the unit
                             cy=min(hi[1]-lo[1]-.36,min(float(vault.top(vl['p'],*((g,f_) if ax==0 else (f_,g)))) for g in(c-ew/2,c,c+ew/2) for f_ in((lo[2-ax]+.2,lo[2-ax]+.02) if wl<2 else (hi[2-ax]-.2,hi[2-ax]-.02)))-lo[1]-.09-eh/2,3.2);y0,y1=cy-eh/2,cy+eh/2
-                            if cy<1.75 or any(a==wl and q[2]-.05<c+ew/2 and q[3]+.05>c-ew/2 and q[4]<lo[1]+y1+.05 and q[5]>lo[1]+y0-.05 for a,q in ov):continue
+                            if cy<1.75:continue
+                        if any(a==wl and q[2]-.05<c+ew/2 and q[3]+.05>c-ew/2 and q[4]<lo[1]+y1+.05 and q[5]>lo[1]+y0-.05 for a,q in ov):continue   # nothing in front of a railing
                         if any(q[2]-.04<c+ew/2 and q[3]+.04>c-ew/2 and q[4]<y1+.03 and q[5]>y0-.03 for q in wins) and not flat:continue
                         dep=off+ed/2 if not wall else ed/2;o=2-ax;P=[0,0,0];P[ax]=c;P[o]=lo[o]+dep if wl<2 else hi[o]-dep;yaw=YAW[wl]
                         if sd is not None:

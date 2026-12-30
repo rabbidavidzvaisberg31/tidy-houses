@@ -4,7 +4,7 @@ import sys,json,os,pickle,math,importlib,numpy as np
 from embreex import rtcore_scene as rs
 from embreex.mesh_construction import TriangleMesh
 S=os.environ.get('S','')+'/'
-MAT=dict(dacha='white',vic='white',craft='mgreen',prair='copper',farmh='white',neco='white',ranch='white',spanish='copper',villa='copper',finca='copper',shot='white',chalet='copper',bavar='copper',lodge='black',eigh='white',seven='black',palaf='white',tiny='black',greek='white',beach='alu')
+MAT=dict(cape='white',colon='copper',dacha='white',vic='white',craft='mgreen',prair='copper',farmh='white',neco='white',ranch='white',spanish='copper',villa='copper',finca='copper',shot='white',chalet='copper',bavar='copper',lodge='black',eigh='white',seven='black',palaf='white',tiny='black',greek='white',beach='alu')
 def load(h):
     it=pickle.load(open(S+f'geo_{h}.pkl','rb'))['items'];P=[];F=[];R=[];n=0
     for q in it:
@@ -84,5 +84,8 @@ def of(h):
     p=os.path.join(os.path.dirname(os.path.abspath(__file__)),'gutters.json');return json.load(open(p)).get(h) if os.path.exists(p) else None
 if __name__=='__main__':
     J=json.load(open('gutters.json')) if os.path.exists('gutters.json') else {}
-    for h in sys.argv[1:]:J[h]=run(h);print(h,len(J[h]['g']),'gutters',round(sum(math.hypot(g[2]-g[0],g[3]-g[1]) for g in J[h]['g']),1),'m',len(J[h]['d']),'downspouts',[round(d[3][1],1) for d in J[h]['d']])
+    for h in sys.argv[1:]:
+        J[h]=run(h)
+        if h=='colon':J[h]['g']=[]   # its gutters lie inside the white cornice; only the pipes show
+        print(h,len(J[h]['g']),'gutters',round(sum(math.hypot(g[2]-g[0],g[3]-g[1]) for g in J[h]['g']),1),'m',len(J[h]['d']),'downspouts',[round(d[3][1],1) for d in J[h]['d']])
     json.dump(J,open('gutters.json','w'),separators=(',',':'))
