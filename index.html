@@ -120,10 +120,10 @@ const ev={ready(){G_ready=true;if(cur)begin()},
  hud(d){hud=d;if(running)draw()},toast(d){toast(d.text,d.big)},finishing(){$('extra').hidden=$('tabs').hidden=$('tip').hidden=$('clues').hidden=true},
  pic(d){const c=document.createElement('canvas');c.width=d.w;c.height=d.h;const b=atob(d.b),a=new Uint8ClampedArray(b.length);for(let i=0;i<b.length;i++)a[i]=b.charCodeAt(i);for(let i=3;i<a.length;i+=4)a[i]=255;c.getContext('2d').putImageData(new ImageData(a,d.w,d.h),0,0);pics[d.name]=c},
  finished(d){if(running){cur.done=d.done;cur.total=d.total;survey()}}};
-const files={'engine.wasm':24255802,'game.pck':9247436};let got={};
-function boot(){if(engine)return;const s=document.createElement('script');s.src='engine.js';s.onerror=()=>fail('The game could not load. Check your connection and reload the page.');
+const files={'room/engine.wasm':24255802,'game.pck':9247436};let got={};
+function boot(){if(engine)return;const s=document.createElement('script');s.src='room/engine.js';s.onerror=()=>fail('The game could not load. Check your connection and reload the page.');
  s.onload=()=>{const miss=Engine.getMissingFeatures({threads:false});if(miss.length)return fail('This browser is missing something the game needs: '+miss.join(', '));
-  engine=new Engine({canvas:$('canvas'),executable:'engine',mainPack:'game.pck',canvasResizePolicy:2,focusCanvas:false,args:['--audio-driver','Dummy'],fileSizes:files,onProgress:(a,b)=>{const t=b||files['engine.wasm']+files['game.pck'];$('lp').style.width=Math.min(100,a/t*100)+'%';$('lm').textContent=a>=t?'Unpacking the furniture':`${(a/1e6).toFixed(0)} of ${(t/1e6).toFixed(0)} MB. Only the first house takes this long.`},onPrintError:(...a)=>console.error(...a)});
+  engine=new Engine({canvas:$('canvas'),executable:'room/engine',mainPack:'game.pck',canvasResizePolicy:2,focusCanvas:false,args:['--audio-driver','Dummy'],fileSizes:files,onProgress:(a,b)=>{const t=b||files['room/engine.wasm']+files['game.pck'];$('lp').style.width=Math.min(100,a/t*100)+'%';$('lm').textContent=a>=t?'Unpacking the furniture':`${(a/1e6).toFixed(0)} of ${(t/1e6).toFixed(0)} MB. Only the first house takes this long.`},onPrintError:(...a)=>console.error(...a)});
   engine.startGame().catch(e=>{console.error(e);fail('The game could not start on this device. Try closing other tabs and reloading.')})};document.head.append(s)}
 function fail(m){$('lt').textContent='Something went wrong';$('lm').textContent=m;$('lb').hidden=false}
 $('lb').onclick=()=>hub();
