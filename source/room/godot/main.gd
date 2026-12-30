@@ -239,17 +239,24 @@ func _js(args):
 		"spot": var q = cam.unproject_position(Vector3(d.p[0], d.p[1], d.p[2])) / px; emit("spot", {"x": q.x, "y": q.y})
 
 # ---------- pictures and models arriving from the page
-func _img(k, w, h, f = Image.FORMAT_RGBA8, mip = true):
-	var im = Image.create_from_data(w, h, false, f, buf(k)); if mip: im.generate_mipmaps()
+func _img(k, w, h, f = Image.FORMAT_RGBA8, mip = true, gray = false):
+	var im = Image.create_from_data(w, h, false, f, buf(k)); if gray: im.convert(Image.FORMAT_R8)
+	if mip: im.generate_mipmaps()
 	return ImageTexture.create_from_image(im)
 func _tex(d):
-	var t = {"d": _img(d.d, d.w, d.h)}; if d.has("n"): t.n = _img(d.n, d.get("nw", d.w), d.get("nh", d.h))
+	var t = {"d": _img(d.d, d.w, d.h, Image.FORMAT_RGBA8, true, d.name == "pic_titles")}; if d.has("n"): t.n = _img(d.n, d.get("nw", d.w), d.get("nh", d.h))
 	tex[d.name] = t
 	if d.name == "sky" and sky: sky.material_override.set_shader_parameter("t", t.d)
 func _sp(m, extra = {}):
 	allm.append(m)
 	for k in com: m.set_shader_parameter(k, com[k])
 	for k in extra: m.set_shader_parameter(k, extra[k])
+func _first(it) -> int: return int(it.f.title[1]) if it.f.has("title") else 0 if it.id == "lr_lcs" else int(it.u) * 7 % 15
+func _titles(it):   # the lettering on the backs of books: every shelf starts elsewhere in the list, and a book taken out of its row keeps its title
+	var k = _first(it); var key = "title|%d" % k
+	if not mcache.has(key):
+		var m = ShaderMaterial.new(); m.shader = load("res://title.gdshader"); m.render_priority = -1; _sp(m, {"td": tex.pic_titles.d, "k": float(k)}); mcache[key] = m
+	return mcache[key]
 func _mat(name: String, tint, on = false):
 	var leaf = name.ends_with("!"); var own = name.begins_with("@"); var gl = GLOW.get(name, 0.0) if on else 0.0; var key = name + "|" + str(tint) + ("*" if gl > 0.0 else "")
 	if mcache.has(key): return mcache[key]
@@ -530,6 +537,7 @@ func _dress(it):
 	for k in ["ly", "fl", "sh", "sh2", "gl"]: it.erase(k)
 	var a = assets[it.id]; var mi = MeshInstance3D.new(); mi.mesh = a.mesh; var lf = []; it.n.add_child(mi); var solid = false
 	for i in a.mats.size():
+		if a.mats[i] == "title": mi.set_surface_override_material(i, _titles(it)); lf.append(null); continue
 		var nm = a.mats[i]; var main = nm == _main(a.mats, it.id) or (nm.begins_with("@") and not nm.ends_with("!") and _main(a.mats, it.id).begins_with("@")); mi.set_surface_override_material(i, _mat(it.f[nm][0] if it.f.has(nm) and not nm.begins_with("@") else nm, _lit(it, nm, it.f[nm][1] if it.f.has(nm) else it.t if main or (it.id in ["bed", "bedt", "canop"] and nm in ["linen", "velvet"]) else null), it.on)); lf.append(nm.trim_prefix("@").trim_suffix("!") if nm.ends_with("!") else null)
 		if not (mats.has(nm) and mats[nm].has("glass")): solid = true
 	it.mi = mi
@@ -574,7 +582,7 @@ func _ups():
 func _main(ms, id):
 	if defs[id].has("mm") and defs[id].mm in ms: return defs[id].mm
 	for m in ["front", "linen", "velvet", "teddy", "knit", "cotton", "cord", "terry", "denim", "wool", "canvas", "enamel", "card", "ceramic", "white", "shade", "oak"]: if m in ms: return m
-	for m in ms: if not m.ends_with("!") and not m in ["glow", "neon", "led", "clear", "water", "mirror", "leafm", "petal", "soil"]: return m
+	for m in ms: if not m.ends_with("!") and not m in ["glow", "neon", "led", "clear", "water", "mirror", "leafm", "petal", "soil", "title"]: return m
 	return ms[0]
 func ext(it) -> AABB:   # box around the piece as it is turned, relative to its spot
 	var a = assets.get(it.id)
@@ -634,8 +642,10 @@ func _split():   # take a set apart into its pieces, each left where it was
 	if it == null or not defs[it.id].has("sp") or not assets.has(it.id): return
 	var u0 = it.u; var us = []; _select(0)
 	for q in defs[it.id].sp:
-		var c = _new(q[0], it.t); c.r = it.r; c.yaw = it.yaw; c.tip = it.tip; c.wl = it.wl; c.p = it.p; c.f = it.f.duplicate(true); c.n.visible = false; _place(c); c.n.position = it.n.transform * Vector3(q[1], q[2], q[3]); us.append(c.u)
-	for n in 75:
+		var c = _new(q[0], it.t); c.r = it.r; c.yaw = it.yaw; c.tip = it.tip; c.wl = it.wl; c.p = it.p; c.f = it.f.duplicate(true); c.n.visible = false
+		if assets[it.id].mats.has("title"): c.f.title = ["title", _first(it)]
+		_place(c); c.n.position = it.n.transform * Vector3(q[1], q[2], q[3]); us.append(c.u)
+	for n in 300:
 		if us.all(func(u): return not items.has(u) or assets.has(items[u].id)): break
 		await get_tree().create_timer(0.1).timeout
 	if not items.has(u0): return
@@ -647,7 +657,9 @@ func _split():   # take a set apart into its pieces, each left where it was
 	if it.wl < 0 and it.k != "w":
 		us.sort_custom(func(a, b): return items[a].n.position.y < items[b].n.position.y)
 		for i in us.size():
-			var c = items[us[i]]; var y = c.n.position.y; _settle(c, us.slice(i + 1))
+			var c = items[us[i]]; var y = c.n.position.y
+			if not assets.has(c.id): continue   # still on its way: it stays where it stood
+			_settle(c, us.slice(i + 1))
 			if absf(c.n.position.y - y) < 0.012: c.n.position.y = y
 	for k in ks: _fall(k)
 	sm_dirty = 2; wake = 30; emit("drop", {"n": 1}); emit("splitted", {"n": us.size()}); _changed()
@@ -1104,7 +1116,7 @@ func _select(u):
 	sel = u; _sel_box(); _emit_sel(); _where()
 func _emit_sel():
 	var it = items.get(sel); var mv = [] if it == null else movers(sel); var w = [] if it == null else kids(sel).map(func(k): return [k, items[k].id, items[k].t, k in mv])
-	emit("sel", {} if it == null else {"w": w, "u": it.u, "id": it.id, "t": it.t, "k": it.k, "lamp": LAMPS.has(it.id), "on": it.on, "lc": null if not LAMPS.has(it.id) or fires.has(it.id) else it.f["@lc"][1] if it.f.has("@lc") else "", "cl": _clo(it), "pk": it.get("pk", false), "open": 2 if it.id.ends_with("_o") else 1 if defs.has(it.id + "_o") or (assets.has(it.id) and assets[it.id].get("op", false)) else 0})
+	emit("sel", {} if it == null else {"w": w, "u": it.u, "id": it.id, "t": it.t, "k": it.k, "lamp": LAMPS.has(it.id), "on": it.on, "lc": null if not LAMPS.has(it.id) or fires.has(it.id) else it.f["@lc"][1] if it.f.has("@lc") else "", "cl": _clo(it), "tk": _first(it), "pk": it.get("pk", false), "open": 2 if it.id.ends_with("_o") else 1 if defs.has(it.id + "_o") or (assets.has(it.id) and assets[it.id].get("op", false)) else 0})
 func _clo(it):   # null: no cloth on it; otherwise the cloth picked for it
 	var c = _cloths(it); return null if c.is_empty() else it.f[c[0]][0] if it.f.has(c[0]) else ""
 func _where():   # lets the page keep its buttons off the selected piece
@@ -2359,7 +2371,7 @@ func _paint(sp):
 	if h != null:
 		var it = items[h.u]; var a = assets[it.id]; var i = 0
 		while i < a.fc.size() - 1 and h.f >= a.fc[i]: i += 1
-		var nm = a.mats[i]
+		var nm = a.mats[i]; if nm == "title": nm = "leather" if "leather" in a.mats else "card"   # painting a title paints the book
 		if nm == "mirror" or (mats.has(nm) and mats[nm].has("glass")): emit("painted", {"no": "glass"}); return
 		var own = nm.begins_with("@")
 		if own: f = ["tint", "=" + str(brush.get("c") if brush.get("c") != null else brush.a).trim_prefix("=")]

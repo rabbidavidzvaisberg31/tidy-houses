@@ -394,7 +394,7 @@ func _smat(nm: String, tint):   # a piece's own material, in the daylight of the
 			var t = M.tex[d.t]; e.td = t.d; e.tex = true; e.pic = d.has("pic")
 			if t.has("n"): e.tn = t.n
 		if d.has("rg"): M._rug(e, d, tint, tc)
-	m.shader = sh("yardg" if not own and M.mats[nm].has("glass") else "yard" if leaf else "yardf")
+	m.shader = sh("nil" if not own and M.mats[nm].has("ink") else "yardg" if not own and M.mats[nm].has("glass") else "yard" if leaf else "yardf")
 	if nm == "water": m.set_shader_parameter("wat", true)
 	for k in e: m.set_shader_parameter(k, e[k])
 	for k in base: m.set_shader_parameter(k, base[k])

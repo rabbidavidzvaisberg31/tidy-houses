@@ -58,7 +58,7 @@ func _shade(e):   # the shadow it throws on the ground
 			m = ShaderMaterial.new(); m.shader = S.sh("cast"); m.render_priority = -5; m.set_shader_parameter("sun", S.sun); m.set_shader_parameter("nt", S.nt); e.sm.append(m)
 			if lf: m.set_shader_parameter("leaf", true); m.set_shader_parameter("td", M.tex[nm.trim_prefix("@").trim_suffix("!")].d)
 			else: pl = m
-		if M.mats.has(nm) and M.mats[nm].has("glass"): m = ShaderMaterial.new(); m.shader = S.sh("nil")
+		if M.mats.has(nm) and (M.mats[nm].has("glass") or M.mats[nm].has("ink")): m = ShaderMaterial.new(); m.shader = S.sh("nil")
 		mi.set_surface_override_material(i, m)
 	e.n.add_child(mi); e.shn = mi
 func _basis(e) -> Basis: return e.sl * Basis(Vector3.UP, e.yaw) * e.tip
