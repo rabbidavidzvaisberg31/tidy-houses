@@ -15,7 +15,8 @@ const at=k=>{if(DOCK.test(k))return[-74,M.p[2]];const[,s,t,x,z,a]=l(k),o=s*({S:1
 const ADR=(()=>{const o={},c={};for(const k of Object.keys(M.l).sort((a,b)=>M.l[b][4]-M.l[a][4]||(a<b?-1:1))){const st=M.u[M.l[k][0]][1],q=st+M.l[k][1];c[q]=(c[q]||0)+1;o[k]=2*c[q]-(M.l[k][1]<0?1:0)+' '+M.n[st]}return o})();
 const name=k=>{const n=+String(k).split('.')[1];return DOCK.test(k)?'The pier':(ADR[base(k)]||'').replace(' ',(n?String.fromCharCode(64+n):'')+' ')};
 /* which lots a house of this sort can stand on: f names the sizes it was built for */
-const fits=(x,k)=>x.dock?k===x.dock:!DOCK.test(k)&&(x.f||'ML').includes(l(k)[2]);
+const wet=k=>!!(l(k)||[])[6],   // a lot whose back is on the river
+ fits=(x,k)=>x.dock?k===x.dock:!DOCK.test(k)&&(!x.w||wet(k))&&(x.f||'ML').includes(l(k)[2]);
 /* room on it? for a row: where along it the next house of this width goes, right beside the others */
 const slot=(k,w,L)=>{const q=Object.keys(L).filter(a=>a.startsWith(k+'.')&&RO[a]).map(a=>[RO[a][0]-RO[a][1],RO[a][0]+RO[a][1]]).sort((a,b)=>b[1]-a[1]);let e=28;for(const[a,b]of[...q,[-28.01,-28.01]]){if(e-b>=w-.005)return e-w/2;e=Math.min(e,a)}return null},
  free=(x,k,L)=>fits(x,k)&&(l(k)[2]==='R'?slot(k,x.rw,L)!=null:!L[k]),
@@ -29,10 +30,17 @@ const load=(store,HS)=>{let q=store.get('house.land',null);
   q.b=[...b];store.set('house.land',q);if(seen)store.set('house.mine',[...new Set([...Object.keys(START),...store.get('house.mine',[])])]);else store.set('house.mine',['beach'])}
  /* the map has changed since: the roads that are always there are there, and a house whose lot is gone or too small now moves to one that suits it */
  const b=new Set([...M.c,...(q.b||[]).filter(u=>M.u[u])]),n0=(q.b||[]).length;let mv=b.size!==n0;RO=q.r||{};
- for(const k of Object.keys(q.l)){const h=q.l[k],x=HS[KD(h)];if(!x||isLot(k)&&fits(x,k))continue;const o={...q.l};delete o[k];const t=x.dock||ORDER.filter(a=>l(a)[2]!=='R'&&!o[a]&&fits(x,a)).sort((a,c)=>(b.has(M.l[a][0])?0:1)-(b.has(M.l[c][0])?0:1))[0];if(!t||o[t]){if(isLot(k))continue;delete q.l[k];mv=true;continue}
+ for(const k of Object.keys(q.l)){const h=q.l[k],x=HS[KD(h)];if(!x||isLot(k)&&fits(x,k))continue;const o={...q.l};delete o[k];
+  if(x.w){   // a home with water of its own has to stand on the river: next to where it stood in its row if it can, on a free lot by the water, or it changes places with a house that does not need the water
+   const has=a=>b.has(M.l[a][0])?0:1,R=a=>(l(a)[2]==='R')===k.includes('.')?0:1,L=ORDER.filter(a=>fits(x,a)),go=(h,a,x)=>{put(q,h,a,x);for(const u of way(b,M.l[a][0]))b.add(u);mv=true};
+   const f=L.filter(a=>free(x,a,o)).sort((a,c)=>R(a)-R(c)||has(a)-has(c))[0];if(f){go(h,f,x);continue}
+   let ok=0;for(const a of L.filter(a=>l(a)[2]!=='R')){const h2=q.l[a],y=h2&&HS[KD(h2)];if(!y||y.w)continue;const t=[...(isLot(k)&&l(k)[2]!=='R'?[k]:[]),...ORDER.filter(c=>l(c)[2]!=='R'&&!wet(c)&&!o[c]).sort((c,d)=>has(c)-has(d))].find(c=>fits(y,c));if(!t)continue;delete q.l[k];go(h2,t,y);go(h,a,x);ok=1;break}
+   if(!ok){delete q.l[k];mv=true}continue}
+  const t=x.dock||ORDER.filter(a=>l(a)[2]!=='R'&&!o[a]&&fits(x,a)).sort((a,c)=>(b.has(M.l[a][0])?0:1)-(b.has(M.l[c][0])?0:1))[0];if(!t||o[t]){if(isLot(k))continue;delete q.l[k];mv=true;continue}
   delete q.l[k];q.l[t]=h;for(const u of way(b,(M.l[t]||[])[0]))b.add(u);mv=true}
  /* a house in a row that has become wider since (the Montreal pair): it takes a new place in a row, or a lot of its own */
  for(const k of Object.keys(RO)){const h=q.l[k],x=h&&HS[KD(h)];if(!x||!x.rw||Math.abs(RO[k][1]-x.rw/2)<.02)continue;const o={...q.l};delete o[k];const near1=a=>(b.has(M.l[a][0])?0:1),t=[base(k),...ORDER.filter(a=>l(a)[2]==='R'),...ORDER.filter(a=>l(a)[2]!=='R')].filter(a=>fits(x,a)&&(l(a)[2]==='R'||!o[a])).sort((a,c)=>near1(a)-near1(c));for(const a of t){delete q.l[k];delete q.r[k];if(put(q,h,a,x)){for(const u of way(b,M.l[a][0]))b.add(u);mv=true;break}}}
+ for(const k of Object.keys(RO))if(!q.l[k]){delete RO[k];mv=true}   // a place in a row that nobody stands on any more
  if(mv){q.b=[...b];store.set('house.land',q)}
  return q};
 /* the packs come small; the engine wants plain numbers. Opened up here, where that is quick */
@@ -50,5 +58,5 @@ const line=l=>'M'+l.map(p=>p.join(' ')).join('L'),
  map=(have,on,more='')=>{const all=Object.entries(M.u),rd=(c,f)=>`<path class="${c}" d="${all.filter(([u])=>f(u)).flatMap(([,q])=>q[2]).map(line).join('')}"/>`,sh=M.p[1],W=`M-150 -340H${sh}`;
  const lots=Object.entries(M.l).map(([k,[u,s,t,x,z,a]])=>{const q=on(k);if(!q)return'';const w={S:17,L:41,R:56,X:95,K:95}[t]||26,d={S:19,L:35,R:23,X:69,K:69}[t]||28;return`<g class="lt ${q.c}" transform="translate(${x} ${z}) rotate(${-a*180/Math.PI})"${q.p?` role="button" tabindex="0" data-k="${k}" aria-label="${q.a||q.t||name(k)}"`:''}><rect x="${s>0?7.5:-7.5-d}" y="${-w/2+.6}" width="${d}" height="${w-1.2}" rx="2.5"/></g>`}).join('');
  const names=Object.keys(M.l).map(k=>{const q=on(k);if(!q||!q.t)return'';const[x,z]=at(k);return`<text x="${x}" y="${z+1.8}">${q.t}</text>`}).join('');
- return`<svg viewBox="-140 -322 630 650" role="group" aria-label="Map of the neighborhood"><rect x="-140" y="-322" width="630" height="650" class="gr"/><path class="sea" d="M-140 -322H-52C-44 -240 -58 -160 -48 -80S-56 80 -46 160S-54 260 -44 328H-140Z"/><path class="riv" d="${line(M.r)}"/>${Object.values(M.t).map(l=>`<path class="trl" d="${line(l)}"/>`).join('')}<path class="pr" d="M${M.p[0]} ${M.p[2]}H${M.p[1]+4}"/>${rd('rno',u=>!have.has(u))}${rd('rda',u=>have.has(u))}${rd('rdc',u=>have.has(u))}${lots}${names}${more}</svg>`};
-return{M,KD,DOCK,isLot,l,base,row:k=>RO[k],way,ORDER,at,name,fits,free,put,load,open,map}})();
+ return`<svg viewBox="-140 -322 630 650" role="group" aria-label="Map of the neighborhood"><rect x="-140" y="-322" width="630" height="650" class="gr"/><path class="sea" d="M-140 -322H-52C-44 -240 -58 -160 -48 -80S-56 80 -46 160S-54 260 -44 328H-140Z"/><path class="riv" d="${line(M.r)}"/><path class="sea" d="${line(M.w)}Z"/>${Object.values(M.t).map(l=>`<path class="trl" d="${line(l)}"/>`).join('')}<path class="pr" d="M${M.p[0]} ${M.p[2]}H${M.p[1]+4}"/>${rd('rno',u=>!have.has(u))}${rd('rda',u=>have.has(u))}${rd('rdc',u=>have.has(u))}${lots}${names}${more}</svg>`};
+return{M,KD,DOCK,isLot,l,base,row:k=>RO[k],way,ORDER,at,name,wet,fits,free,put,load,open,map}})();

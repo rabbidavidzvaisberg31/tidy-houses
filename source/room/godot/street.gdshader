@@ -33,7 +33,7 @@ void fragment(){
 	if(kind==2){ vec4 q=texture(td,UV); float tw_=0.0; if(dc_>0.5&&d_ws.w>0.0){ float h=wh(vec2(floor(vc.a*61.0),3.0)); if(h<d_ws.w){ q=vec4(vec3(h<0.62*d_ws.w?twig(UV):0.0),1.0); tw_=1.0; } } if(q.g<0.42) discard; if(tw_>0.5) a=vec3(0.085,0.062,0.046); else { a=mix(c1_,c2_,vc.a); if(dc_>0.5&&d_ws.z>0.0) a=wleaf(a,wp.xz,d_ws.z); a*=0.45+1.0*q.r; } float th=pow(max(dot(-v,sun),0.0),3.0); l.r=max(l.r,l.b*0.35); a*=1.0+0.9*th*l.r; if(!FRONT_FACING) a*=0.9; }
 	if(kind==5) a=pow(texture(td,UV).rgb,vec3(2.2))*1.2;
 	if(kind==3&&(gk==0||gk==4)&&d_ws.z+d_ws.w>0.0&&d_wx.x<0.9){ float ds_=length(CAMERA_POSITION_WORLD-wp); vec4 q=wlitter(wp.xz); float k=min(d_ws.z+d_ws.w,1.0)*(d_ws.z>0.0?1.0:0.22),fq_=smoothstep(12.0,34.0,ds_); a=mix(a,mix(q.rgb,vec3(0.30,0.19,0.075),fq_),fq_*0.22*k+q.a*(1.0-fq_)*step(wh(floor(wp.xz/0.17)+0.5),k)); }
-	if(d_wx.x+d_wx.y+d_wx.z>0.0&&kind<4||d_wx.x>0.0&&kind==6){ float op=kind==3?1.0:l.g*l.g*1.6; float top=smoothstep(0.35,0.7,n.y)*smoothstep(0.2,0.5,op);
+	if(flow==0.0&&(d_wx.x+d_wx.y+d_wx.z>0.0&&kind<4||d_wx.x>0.0&&kind==6)){ float op=kind==3?1.0:l.g*l.g*1.6; float top=smoothstep(0.35,0.7,n.y)*smoothstep(0.2,0.5,op);
 		if(d_wx.y>0.0){ float w=d_wx.y*(kind==2?0.3:0.35+0.65*top); a*=1.0-0.42*w; if(kind==3&&gk!=0&&gk!=4&&gk!=3){ float pu=smoothstep(0.56,0.62,wn_(wp.xz*0.42)*0.75+wn_(wp.xz*1.9)*0.25); sp=max(sp,w*(0.35+1.45*pu)); a*=1.0-0.45*pu*w; } else if(kind==0&&n.y>0.9) sp=max(sp,w*top*0.4); }
 		if(d_wx.z>0.0&&n.y>0.4){ float ic=d_wx.z*top*smoothstep(0.38,0.58,wn_(wp.xz*0.7+3.0)*0.65+wn_(wp.xz*2.9)*0.35); if(kind==2||kind==3&&(gk==0||gk==4)) a=mix(a,vec3(0.50,0.58,0.60),d_wx.z*(0.22+0.20*wn_(wp.xz*3.0+wp.y))); else { a=mix(a,a*0.45+vec3(0.16,0.20,0.25),ic*0.85); sp=max(sp,ic*1.3); } }
 		if(d_wx.x>0.0){ float s; if(kind==2) s=(1.0-d_wt.w*0.6)*d_wx.x*0.92*smoothstep(-0.25,0.55,n.y-0.05); else { s=wsnow(wp,n.y,op); if(gk==3&&kind==3) s*=1.0-sp; else if(shov>0.5) s*=wpave(wp.xz); } a=mix(a,wwhite(wp),s); sp*=1.0-s; } }
@@ -45,6 +45,7 @@ void fragment(){
 	c+=d_lit*em_*vec3(1.0,0.74,0.42)*2.6*nt; c*=1.0+hi*0.35;
 	if(pond>0.0&&n.y>0.9){ sp=pond; vec2 fl=flow*TIME*vec2(-0.55,0.12); float w1=ns(wp.xz*1.3+3.0+fl)+0.5*ns(wp.xz*3.7+fl*2.3); c*=0.82+0.24*w1; if(flow>0.0) c+=vec3(0.75,0.85,0.88)*(d_sun*l.r+d_amb*0.5)*(1.0-nt)*0.20*smoothstep(0.60,0.86,ns(wp.xz*vec2(1.1,3.1)+fl*3.0)*0.6+ns(wp.xz*5.0+fl*5.0)*0.4+vc.a*0.25-0.05); }
 	if(sp>0.0){ vec3 r=reflect(-v,pond>0.0?normalize(vec3((ns(wp.xz*2.3+flow*TIME*vec2(-0.9,0.2))-0.5)*0.10,1.0,(ns(wp.zx*2.9+5.0+flow*TIME*vec2(0.3,-1.1))-0.5)*0.10)):vec3(0.0,1.0,0.0)); c=mix(c,mix(skyc(vec3(r.x,max(r.y,0.42),r.z)),vec3(0.02,0.03,0.06),nt),sp*(0.03+0.6*pow(1.0-max(v.y,0.0),5.0))); }
+	if(flow>0.0&&wp.x<-46.0) c=mix(c,vec3(0.060,0.058,0.050)*e*ex,smoothstep(-46.5,-51.5,wp.x));   /* at the mouth the sea takes over */
 	float hz=smoothstep(140.0,520.0,length(wp-CAMERA_POSITION_WORLD))*0.85*exp(min(-v.y,0.0)*16.0); if(hz>0.0){ vec3 s=mix(mix(vec3(0.25,0.36,0.42),vec3(0.27,0.30,0.31),d_cl)*d_sky+d_hz*0.5,vec3(0.020,0.028,0.058),nt); c=mix(c,s,hz); }
 	if(d_wx.w>0.0) c=wmist(c,length(wp-CAMERA_POSITION_WORLD),d_sky,nt); ALBEDO=tone(c);
 }

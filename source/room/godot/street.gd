@@ -23,11 +23,14 @@ func sh(n) -> Shader:   # round a house, the same surfaces are drawn in the hous
 		if not shc.has(n): var q = sh(n.substr(2)); var f = Shader.new(); f.code = q.code.replace("void vertex(){ wp=VERTEX; wn=NORMAL;", "void vertex(){ mat4 mm_=" + ("MODEL_MATRIX" if own == "" else "d_w*MODEL_MATRIX") + "; wp=(mm_*vec4(VERTEX,1.0)).xyz; wn=normalize(mat3(mm_)*NORMAL);"); shc[n] = f
 		return shc[n]
 	if own == "":
+		if n in ["river", "sea"] and not shc.has(n): shc[n] = _dry(load("res://" + ("street" if n == "river" else n) + ".gdshader").code)
+		if shc.has(n): return shc[n]
 		if not n in ["streetf", "yardf"]: return load("res://" + n + ".gdshader")
 		if not shc.has(n): var f = Shader.new(); f.code = load("res://" + n.trim_suffix("f") + ".gdshader").code.replace("if(q.g<0.42) discard;", "").replace("if(hn>0&&hole(wp.xz)>0.5) discard;", "").replace("if(leaf&&d.a<0.45) discard;", ""); shc[n] = f   # solid things: the graphics chip can then skip whatever they cover
 		return shc[n]
 	if n in ["streetf", "yardf"]: n = n.trim_suffix("f")
 	if shc.has(n): return shc[n]
+	var n0 = n; if n == "river": n = "street"
 	var c = load("res://" + n + ".gdshader").code; var i = c.find(";", c.find("shader_type spatial;") + 20) + 1
 	c = c.substr(0, i) + "\nglobal uniform mat4 d_w; global uniform mat4 d_iw; global uniform vec3 d_blo; global uniform vec3 d_bhi; global uniform vec3 d_bg; global uniform float d_ins; " + ("uniform int fn_=0; uniform vec4 fr_[8]; " if n in ["street", "town"] else "uniform int dn_=0; uniform vec4 db_[16]; " if n == "sea" else "") + ("uniform int kn_=0; uniform vec3 ka_[24]; uniform vec3 kb_[24]; " if n in ["street", "pane", "clearp"] else "") + c.substr(i)   # ka_, kb_: doorways of the house you are in, where its own doors hang
 	c = c.replace("CAMERA_POSITION_WORLD", "((d_w*vec4(CAMERA_POSITION_WORLD,1.0)).xyz)")
@@ -36,7 +39,25 @@ func sh(n) -> Shader:   # round a house, the same surfaces are drawn in the hous
 	var j = c.find("void fragment(){") + 16; var k = c.rfind("}"); var ex = ("" if n == "town" else "if(kind==3) ") + "for(int i=0;i<fn_;i++) if(hp_.x>fr_[i].x&&hp_.x<fr_[i].z&&hp_.z>fr_[i].y&&hp_.z<fr_[i].w) hc_=true; " if n in ["street", "town"] else "for(int i=0;i<dn_;i++) if(hp_.x>db_[i].x&&hp_.x<db_[i].z&&hp_.z>db_[i].y&&hp_.z<db_[i].w) hc_=true; " if n == "sea" else ""
 	if n in ["street", "pane", "clearp"]: ex += "for(int i=0;i<kn_;i++) if(all(greaterThan(hp_,ka_[i]))&&all(lessThan(hp_,kb_[i]))) hc_=true; "
 	c = c.substr(0, j) + (CLIP if n != "cast" else CLIP.replace("(INV_VIEW_MATRIX*vec4(VERTEX,1.0)).xyz", "cw_")) + (ex + "if(hc_) discard; " + c.substr(j) if n != "streetsky" else c.substr(j, k - j) + " if(hc_) ALBEDO=d_bg; }")
+	if n0 in ["river", "sea"]: shc[n0] = _dry(c); return shc[n0]
 	var s = Shader.new(); s.code = c; shc[n] = s; return s
+func _dry(c: String) -> Shader:   # water that stays out of open boats
+	var i = c.find(";", c.find("shader_type spatial;") + 20) + 1; c = c.substr(0, i) + "\nuniform int zn_=0; uniform vec4 za_[6]; uniform vec4 zb_[6]; " + c.substr(i); var j = c.find("void fragment(){") + 16; var s = Shader.new()
+	s.code = c.substr(0, j) + " for(int i=0;i<zn_;i++){ vec2 d_=wp.xz-za_[i].xy; float u_=abs(d_.x*zb_[i].y-d_.y*zb_[i].x),w_=d_.x*zb_[i].x+d_.y*zb_[i].y; float q_=w_>0.0?w_/za_[i].z:-w_/za_[i].w; if(q_<1.0&&-w_<zb_[i].w&&u_<zb_[i].z*(1.0-q_*q_*q_)) discard; } " + c.substr(j); return s
+var rivm = []; var dry_ = 0
+func hulls():   # the open boats nearest to where you are
+	if TOWN.is_empty() or sea == null: return
+	var W = hlm().W; var L = []
+	for c in hl.cars(): if c.has("b") and W[c.id][9] != null: var t = loc(c.n.global_transform); L.append([t.origin.distance_squared_to(tgt), t, W[c.id][9], c.id in hl.hm_.ACROSS])
+	if L.is_empty() and dry_ == 0: return
+	L.sort_custom(func(x, y): return x[0] < y[0]); L = L.slice(0, 6); dry_ = L.size(); var A = PackedVector4Array(); var B = PackedVector4Array()
+	for e in L: var f = e[1].basis.x if e[3] else e[1].basis.z; f = Vector2(f.x, f.z).normalized(); A.append(Vector4(e[1].origin.x, e[1].origin.z, e[2][1], e[2][2])); B.append(Vector4(f.x, f.y, e[2][0], e[2][3]))
+	A.resize(6); B.resize(6)
+	for m in rivm + [sea]: m.set_shader_parameter("zn_", dry_); m.set_shader_parameter("za_", A); m.set_shader_parameter("zb_", B)
+var hl = null
+func hlm():   # the water, for everything here that has to know about it
+	if hl == null: hl = preload("res://cart.gd").new(); hl.S = self; hl.M = M
+	return hl.helm()
 func shcut() -> Shader:   # for building: only what is done so far shows, with its bare frame or its rough walls where it is still unfinished, and bare earth where nothing grows yet
 	if not shc.has("cut"):
 		var c = load("res://street.gdshader").code.replace("cull_back", "cull_disabled").replace("void vertex(){", load("res://raise.gdshaderinc").code + """
@@ -119,8 +140,19 @@ const LD = {"M": [13.4, 35.4], "S": [8.95, 27.0], "L": [20.9, 43.0], "R": [28.4,
 var TOWN = {}; var hb: PackedByteArray; var wb: PackedByteArray; var hw = 0; var hh = 0; var built = {}; var tn = []; var tmt = null; var tmw = null; var LT = {}; var show_h = null; var pz = 0.0; var flora = null; var lamps0 = []
 func _town(q):   # what the file of the town says about the land and its lots
 	TOWN = q.R; var e = TOWN.bin.h; hw = int(e[0]); hh = int(e[1]); hb = q.b.slice(q.o + int(e[2]), q.o + int(e[2]) + hw * hh * 2); e = TOWN.bin.wet; wb = q.b.slice(q.o + int(e[2]), q.o + int(e[2]) + hw * hh); pz = float(TOWN.pier[2])
-	for l in TOWN.lots: l.T = Transform3D(Basis(Vector3.UP, l.a), Vector3(l.x, l.y, l.z)); l.inv = l.T.affine_inverse(); l.hw = LD[l.t][0]; l.dp = LD[l.t][1]; l.mid = l.T * Vector3(l.s * (l.dp + 6.83) * 0.5, 0, 0); LT[l.id] = l
+	for l in TOWN.lots: l.T = Transform3D(Basis(Vector3.UP, l.a), Vector3(l.x, l.y, l.z)); l.inv = l.T.affine_inverse(); l.hw = LD[l.t][0]; l.dp = float(l.get("dp", LD[l.t][1])); l.mid = l.T * Vector3(l.s * (l.dp + 6.83) * 0.5, 0, 0); LT[l.id] = l
 	show_h = TOWN.houses[0]; RenderingServer.global_shader_parameter_set("d_ze", 414.0)
+const RIV = -0.2   # how high the river stands along the lots
+var coves = {}   # lots with a house whose own water joins the river: where its shore runs
+func _cove(id: String, L: Array):
+	coves.erase(id)
+	if L.is_empty(): return
+	var p = PackedVector2Array(); for q in L: p.append(Vector2(q[0], q[1]))
+	var r = Rect2(p[0], Vector2()); for q in p: r = r.expand(q)
+	coves[id] = [r, p]
+func in_cove(p: Vector3) -> bool:   # in the inlet of a house
+	for k in coves: var q = LT[k].inv * p; var v = Vector2(q.x, q.z); if coves[k][0].has_point(v) and Geometry2D.is_point_in_polygon(v, coves[k][1]): return true
+	return false
 var rows = {}   # row lots: which stretches along them are taken by houses standing wall to wall
 func _row(l):   # a place on such a lot: like a lot of its own, as wide as the house
 	if not l.has("on") or not LT.has(l.on): return
@@ -134,6 +166,7 @@ func at_of(id: String) -> Transform3D: return Transform3D(Basis(), Vector3(0, 0,
 func _on(w: String) -> bool:   # is this part of the town there now?
 	if w == "" or w == "show" or w[0] == "t": return true
 	if w.begins_with("lot"): return not packs_at.has(w.substr(3))
+	if w.begins_with("bk"): return not coves.has(w.substr(2))   # the quay wall behind a lot, unless the water comes in there
 	if w.begins_with("row"): return not rows.has(w.substr(3))   # the sign of a row lot
 	if w.contains("|"): var q = w.split("|"); return built.has(q[2]) and not built.has(q[1] if q[2] == q[0] else q[0])
 	if w[0] == "s": return built.has(w.substr(1))
@@ -167,7 +200,7 @@ func ht(x: float, z: float) -> float:   # how high the land is
 		i = int(a); j = int(b); a -= i; b -= j; w = int(q[2]); k = j * w + i; y += lerpf(lerpf(q[4][k], q[4][k + 1], a), lerpf(q[4][k + w], q[4][k + w + 1], a), b) * 0.01
 	return y
 var wilds = []
-func wet(p: Vector3) -> bool: return p.x < -46.0 or wb[clampi(roundi(p.z + 330.0), 0, hh - 1) * hw + clampi(roundi(p.x + 52.0), 0, hw - 1)] != 0
+func wet(p: Vector3) -> bool: return in_cove(p) or p.x < -46.0 or wb[clampi(roundi(p.z + 330.0), 0, hh - 1) * hw + clampi(roundi(p.x + 52.0), 0, hw - 1)] != 0
 func sl(p: Vector3) -> Vector3: return (p - Vector3(show_h.x, show_h.y, show_h.z)).rotated(Vector3.UP, -show_h.a)   # as seen from the showroom: its door looks along +z
 func in_show(p: Vector3) -> bool: var l = sl(p); return absf(l.x) < 19.8 and l.z < 1.0 and l.z > -deep
 func _bins(L, ext, xi, zi) -> Dictionary:   # what is where, so only what is close has to be looked at
@@ -231,7 +264,11 @@ func _groups(q, at, gl, sk, u0, S, taken, into = null):
 				if into != null: into.append(mi); mi.visible = false
 				continue
 			tn.append([mi, g.h]); meshes.append(["", "town", me]); continue
-		if g.m == "river": mt = sm("street"); mt.set_shader_parameter("kind", 1); mt.set_shader_parameter("col", Vector3(0.020, 0.075, 0.070)); mt.set_shader_parameter("pond", 1.7); mt.set_shader_parameter("flow", 1.0); mt.set_shader_parameter("t", sk); mt.set_shader_parameter("u0", u0); mt.set_shader_parameter("sun", sun); mi.material_override = mt; mi.set_meta("g", {"h": "", "t": "corner", "m": "river"}); add_child(mi); grp.append(["", mt]); continue
+		if g.m == "river":
+			mt = sm("river"); rivm.append(mt); mt.set_shader_parameter("kind", 1); mt.set_shader_parameter("col", Vector3(0.020, 0.075, 0.070)); mt.set_shader_parameter("pond", 1.7); mt.set_shader_parameter("flow", 1.0); mt.set_shader_parameter("t", sk); mt.set_shader_parameter("u0", u0); mt.set_shader_parameter("sun", sun); mi.material_override = mt; mi.set_meta("g", {"h": g.h if q.mv else "", "t": "corner", "m": "river"}); add_child(mi); grp.append([g.h if q.mv else "", mt])
+			if q.mv: mi.position.y = RIV - 0.019 - q.T.origin.y - float(g.lo[1])   # the inlet of a house: as high as the river, wherever the lot lies
+			if into != null: into.append(mi); mi.visible = false
+			continue
 		if g.m in ["pane", "clearp"]:
 			mt = sm("pane" if g.m == "pane" else "clearp"); mt.set_shader_parameter("t", sk); mt.set_shader_parameter("u0", u0)
 			if g.m == "pane": pmat[g.h] = pmat.get(g.h, []) + [mt]; _peep(g.h)
@@ -295,7 +332,7 @@ func build(m, bytes, lk, pos = null, hood = "", more = [], blt = []):   # more: 
 	for l in more: _row(l)
 	for l in more:
 		if l.id.length() != 2 and not LT.has(l.id): continue
-		var q = _read(l.b, l.id, l.get("h", "")); q.far = l.get("far", false); packs.append(q); H.append_array(q.R.houses); packs_at[l.id] = q.R.houses[0].id
+		var q = _read(l.b, l.id, l.get("h", "")); q.far = l.get("far", false); packs.append(q); H.append_array(q.R.houses); packs_at[l.id] = q.R.houses[0].id; _cove(l.id, q.R.houses[0].get("lot", {}).get("cove", []))
 		for k in ["sol", "floor", "lamps", "park"]: R[k].append_array(q.R[k])
 		if q.R.has("models"): R.models.append_array(q.R.models)
 		if q.R.has("hill"): hills.append([q.R.hill, q.T.affine_inverse(), q.T.origin.y])
@@ -401,6 +438,12 @@ func _seats() -> Array: return seats + yd.it.keys().filter(func(u): return M.pos
 func sit(d):
 	if not walk or (cart and cart.on): return
 	for q in _seats(): if q[2] == int(d.get("u", 0)): goal = null; way = []; gy = M.pose.sit(q[0], q[1], Vector3(gt.x, fy, gt.z), gy); gp = 0.05 if M.pose.seat == null or M.pose.seat.k != 2 else -0.12; return
+const HELM = preload("res://helm.gd")
+func _afloat(q, n) -> float:   # a boat lies in the water where it was left, or where it belongs if there is no water any more
+	var y = hlm().afloat(q[0], n.position)
+	if y < -90.0 and q.size() > 7: n.position = M._v(q[7]); n.rotation = Vector3(0, q[7][3], 0); y = hl.hm_.afloat(q[0], n.position)
+	if y > -90.0: n.position.y = y
+	return y if y > -90.0 else 99.0
 func _things(L, more_ = false):   # [id, [x, y, z], turn, color] in the street, or {h: house, e: a saved row of that house}: whatever stands outside
 	if not more_:
 		if cart and cart.on and cart.nd != cart: cart.get_out()   # it is about to be laid out anew
@@ -418,6 +461,8 @@ func _things(L, more_ = false):   # [id, [x, y, z], turn, color] in the street, 
 		if not M.assets.has(q[0]): continue
 		var a = M.assets[q[0]]; var n = Node3D.new(); n.position = M._v(q[1]); n.rotation.y = q[2]; var tilt = hm == null and q.size() > 4
 		if tilt: n.rotation.x = q[4]   # parked on a slope
+		var boat = 99.0
+		if hm == null and q.size() > 6 and HELM.W.has(q[0]): boat = _afloat(q, n)
 		if hm == null and q.size() > 6: n.set_meta("key", q[6]); n.set_meta("id", q[0])   # a car: this is how it is known when it has been driven elsewhere
 		var big = float(q[5]) if hm == null and q.size() > 5 else 1.0; n.scale = Vector3.ONE * big; if_seat(n, q[0])
 		if hm != null: var t = w.e[5]; n.transform = Transform3D(Basis(Vector3.UP, hm.a), Vector3(hm.x, hm.y, hm.z)) * Transform3D(Basis(Quaternion(t[0], t[1], t[2], t[3]).normalized()), n.position)
@@ -432,7 +477,8 @@ func _things(L, more_ = false):   # [id, [x, y, z], turn, color] in the street, 
 			if hm == null and q.size() == 6: m.set_shader_parameter("cov", 1.0); m.set_shader_parameter("room", 1.0)
 			if hm == null and q.size() > 6: m.set_shader_parameter("veh", 1.0)
 		if M.fires.has(q[0]): var bf = M._burn(n, q[0], on, mi, true); if bf: bf.visibility_range_end = 90.0
-		if a.shw != null and (hm == null and q[1][1] < hill(n.position) + 0.15 and flat or hm != null and q[1][1] < 0.1 and flat or tilt):
+		if boat < 90.0 and hm == null: pass
+		elif a.shw != null and (hm == null and q[1][1] < hill(n.position) + 0.15 and flat or hm != null and q[1][1] < 0.1 and flat or tilt):
 			var s = MeshInstance3D.new(); var pm = PlaneMesh.new(); pm.size = Vector2(a.shw[2], a.shw[3]); s.mesh = pm; var m = ShaderMaterial.new(); m.shader = sh("contact"); m.set_shader_parameter("t", a.sh); m.set_shader_parameter("g", 2.0); m.set_shader_parameter("ms_", 1.0); m.render_priority = 1; s.material_override = m; s.visibility_range_end = mi.visibility_range_end; s.position = Vector3(a.shw[0] + a.shw[2] / 2, a.lo.y + 0.02, a.shw[1] + a.shw[3] / 2); n.add_child(s)
 		if hm != null:   # the same rules as indoors: under a parasol is fine, through a table is not
 			if q[1][1] < 0.5:
@@ -442,7 +488,7 @@ func _things(L, more_ = false):   # [id, [x, y, z], turn, color] in the street, 
 					for k in cl: r2 = maxf(r2, Vector2(k).length())
 					tbox.append([Transform3D(Basis(Vector3.UP, tw), n.position).affine_inverse(), cl, r2 * M.CELL + 0.3, hm.y])
 		elif (flat or tilt) and a.sp.y > 0.32: tbox.append([n.global_transform.affine_inverse(), AABB(a.lo, a.sp)]); n.set_meta("tb", tbox[-1])
-	lamp_now = lamp_all + more.slice(0, 24 - lamp_all.size()); relight()
+	lamp_now = lamp_all + more.slice(0, 24 - lamp_all.size()); relight(); hulls()
 var lamp_now = []
 func relight():
 	var al = lamp_now if lamp_now else lamp_all
@@ -471,7 +517,7 @@ var swt = 0.0
 func _stream(dt):   # the houses near you in full, the others as seen from down the street
 	swt += dt
 	if swt < 0.35 or (own != "" and not walk): return
-	swt = 0.0; var L = lotn.keys().filter(func(k): return lotn[k].far)
+	swt = 0.0; var L = lotn.keys().filter(func(k): return lotn[k].far and k != adrift)
 	if L.is_empty() or (grow and grow.on): return
 	var z = {}
 	for k in L: var o = LT[k].mid if LT.has(k) else Vector3(-80, 0, pz); z[k] = (Vector2(tgt.x - o.x, tgt.z - o.z).length() + Vector2(cam.position.x - o.x, cam.position.z - o.z).length()) * 0.5 - (7.0 if lotn[k].hi.size() else 0.0)
@@ -480,7 +526,7 @@ func _stream(dt):   # the houses near you in full, the others as seen from down 
 		var e = lotn[L[i]]; var w = i < most and z[L[i]] < 80.0
 		if w and e.hi.is_empty() and not asked.has(L[i]): asked[L[i]] = 1; M.emit("lotwant", {"id": L[i]})
 		elif not w and e.hi.size() and i >= most: _swap(L[i], false)
-	if queue.size() and not busy: _hi(queue.pop_front())
+	if queue.size() and not busy and queue[0].id != adrift: _hi(queue.pop_front())
 func _hi(l):
 	busy = true; var e = lotn[l.id]; var q = _read(l.b, l.id, packs_at[l.id]); b = q.b; o0 = q.o; t_ms = Time.get_ticks_msec(); var g0 = grp.size(); var m0 = meshes.size(); var k0 = gmats.size(); var N = []
 	await _groups(q, _img(q.R.atlas), _img(q.R.glight), gdat.sk, gdat.u0, gdat.S, {}, N)
@@ -500,7 +546,7 @@ func _film(x):   # the next picture of a film, x seconds in
 	elif sail >= 0.0: _sail(d)
 var sailk = ""; var sail = -1.0; var sails = []; var sailh = ""
 const GANG = {"yach": [-5.2, -3.6, 3.735, 6.3, -2.05, 2.40], "sailb": [4.8, 6.0, 2.80, 4.2, -0.78, 1.20], "hbot": [2.3, 3.7, 3.075, 4.1, 0.0, 0.98]}   # the gangway of each boat: from x to x, from the hull outward to z, how far it goes down and how long it is
-var gwy = []; var gwt = 0.0
+var gwy = []; var gwt = 0.0; var adrift = ""; var pivs = {}; var ropes = []
 func _gangway(u):   # it slides out of the side of the boat, along its own slope
 	var g = GANG[gwy[0][3]]; var h = gwy[0][2]; var d = (1.0 - u) * (g[5] + 0.12); var v = Vector3(0, -g[4] / g[5] * d, -d).rotated(Vector3.UP, h.a); var mv = gwy[0][4].position - gwy[0][4].get_meta("s0")
 	for w in gwy:
@@ -513,7 +559,7 @@ func _gangoff():   # one whole boat again
 		w[5].set_shader_parameter("bn_", 0); w[5].shader = w[6]
 	gwy = []
 func _gangset():   # the boat without its gangway, and the gangway by itself
-	for n in sails: if n.has_meta("g") and n.get_meta("g").h == "": n.visible = false   # the lines are made fast once it lies at the pier
+	for n in sails: if n.has_meta("g") and n.get_meta("g").h == "" and n.visible: n.visible = false; ropes.append(n)   # the lines are made fast once it lies at the pier
 	var h = null; for q in H: if q.id == sailh: h = q
 	var k = sailh.split("~")[0]; if h == null or not GANG.has(k): return
 	var g = GANG[k]; var hv = Vector4(h.x, h.y, h.z, h.a)
@@ -523,10 +569,23 @@ func _gangset():   # the boat without its gangway, and the gangway by itself
 		for x in [[m, 1.0], [m0, -1.0]]: x[0].set_shader_parameter("ba_", PackedVector3Array([Vector3(g[0], -4.0, g[2] + 0.004)])); x[0].set_shader_parameter("bb_", PackedVector3Array([Vector3(g[1], 3.0, g[3] + 0.3)])); x[0].set_shader_parameter("bn_", 1); x[0].set_shader_parameter("bm_", x[1]); x[0].set_shader_parameter("bh_", hv)
 		gwy.append([c, m, h, k, n, m0, s0])
 const grow_roll = preload("res://roll.gd")
+func _moor():
+	for n in ropes: if is_instance_valid(n): n.visible = true
+	ropes = []
+func pivot(h) -> Node3D:   # a large boat can be taken hold of there
+	if not pivs.has(h.id) or not is_instance_valid(pivs[h.id]): var n = Node3D.new(); add_child(n); n.transform = Transform3D(Basis(Vector3.UP, h.a), Vector3(h.x, h.y, h.z)); pivs[h.id] = n
+	return pivs[h.id]
+func aboard(h) -> Array:   # what stands on its decks
+	var o = []; var r = h.lot.bb
+	for n in things:
+		var l = (n.position - Vector3(h.x, h.y, h.z)).rotated(Vector3.UP, -h.a)
+		if l.x > float(r[0]) - 0.7 and l.x < float(r[1]) + 0.7 and l.z > float(r[2]) - 0.7 and l.z < float(r[3]) + 0.7: o.append(n)
+	if yd.root.has(h.id): o.append(yd.root[h.id])
+	return o
 func _sail(dt):   # a new boat comes in from the sea to its berth, and only then puts out its gangway
 	if sail >= 1.0:
 		gwt += dt / 2.2; M.wake = 20
-		if gwt > 0.1: for n in sails: if is_instance_valid(n): n.visible = true
+		if gwt > 0.1: _moor()
 		if gwy.size() and is_instance_valid(gwy[0][4]): _gangway(smoothstep(0.12, 1.0, minf(gwt, 1.0)) if gwt < 1.0 else 1.0)
 		if gwt >= 1.0 or gwy.is_empty(): _gangoff(); sail = -1.0; M.emit("sailed", {})
 		return
@@ -545,7 +604,10 @@ func _sail(dt):   # a new boat comes in from the sea to its berth, and only then
 		if not n.has_meta("s0"): n.set_meta("s0", n.position)
 		n.position = n.get_meta("s0") + Vector3(-70.0 * k, 0.03 * sin(sail * 40.0) * k, side * smoothstep(0.0, 0.034, k))
 	M.wake = 20
-func sailin(k): sailk = k; sail = 0.0; sailh = packs_at.get(k, ""); sails = lotn.get(k, {}).get("n", []).duplicate(); _gangoff(); gwt = 0.0; _gangset(); _sail(0.0)
+func sailin(k):
+	sailk = k; sail = 0.0; sailh = packs_at.get(k, ""); var e = lotn.get(k, {"n": [], "hi": []}); sails = e.n + e.hi
+	for n in things: if n.has_meta("s1"): n.remove_meta("s1")
+	_gangoff(); _moor(); gwt = 0.0; _gangset(); _sail(0.0)
 func _swap(id, _on):   # far enough away again: the light version comes back and the memory with it
 	var e = lotn[id]
 	for n in e.hi: n.queue_free()
@@ -567,6 +629,15 @@ func _whole(key, ch) -> ImageTexture:   # the light, or the lawn, of the whole t
 				var k = so + (clampi(int((lz - G[1]) * kz), 0, Hh - 1) * W + clampi(int((lx - G[0]) * kx), 0, W - 1)) * ch; var t = (j * w + i) * ch
 				if ch == 1: o[t] = B[k]
 				else: o[t] = B[k]; o[t + 1] = B[k + 1]; o[t + 2] = B[k + 2]
+	if ch == 1:   # nothing grows on the water of an inlet
+		for k in coves:
+			var r = coves[k][0].grow(1.2); var a = LT[k].T * Vector3(r.position.x, 0, r.position.y); var z = a
+			for e in [Vector2(r.end.x, r.position.y), r.end, Vector2(r.position.x, r.end.y)]: var p = LT[k].T * Vector3(e.x, 0, e.y); a = a.min(p); z = z.max(p)
+			for j in range(maxi(0, int((a.z - gr[1]) / sz)), mini(h, int((z.z - gr[1]) / sz) + 1)):
+				for i in range(maxi(0, int((a.x - gr[0]) / sx)), mini(w, int((z.x - gr[0]) / sx) + 1)):
+					if o[j * w + i] == 0: continue
+					var q = LT[k].inv * Vector3(gr[0] + (i + 0.5) * sx, 0, gr[1] + (j + 0.5) * sz)
+					for m in [0.0, 0.5, 1.0]: if Geometry2D.is_point_in_polygon(Vector2(q.x - m * signf(q.x), q.z), coves[k][1]): o[j * w + i] = 0; break   # and where the quay wall was
 	return ImageTexture.create_from_image(Image.create_from_data(w, h, false, Image.FORMAT_RGB8 if ch == 3 else Image.FORMAT_L8, o))
 func _blades(gl):   # real blades of grass near the player
 	var gi = _whole("gmask", 1)
@@ -583,11 +654,12 @@ func _finish(mt, f):
 	if not M.mats.has(f[0]) or not M.tex.has(M.mats[f[0]].get("t", "")): f = ["paint", f[1]]
 	var d = M.mats[f[0]]; var c = Color(f[1]).srgb_to_linear() if f[1] != null else Color.WHITE; mt.set_shader_parameter("tex", true); mt.set_shader_parameter("td", M.tex[d.t].d); mt.set_shader_parameter("tn", M.tex[d.t].n); mt.set_shader_parameter("rep", d.rep); mt.set_shader_parameter("col", Vector3(c.r * d.c[0], c.g * d.c[1], c.b * d.c[2]))
 func _wd(h, p: Vector3) -> Vector3: return Vector3(h.x, h.y, h.z) + p.rotated(Vector3.UP, h.a)
+func way_out(h) -> float: return h.a + (PI if h.has("lot") and h.lot.has("turn") else 0.0)   # which way you go from the house to the road: some homes look onto the water behind them
 func start_at(f):   # where you came out of the house, or by the front path looking back at the street
 	var id = f.h if f is Dictionary else f
 	for h in H:
 		if h.id == id:
-			var d = Vector3(sin(h.a), 0, cos(h.a)); gt = Vector3(h.door[0], 1.62, h.door[1]) + d * 1.6; gy = h.a + PI; fy = _floor(gt, hill(gt) + 0.2); fy = hill(gt) if fy > 90.0 else fy; gt.y = fy + 1.62
+			var d = Vector3(sin(way_out(h)), 0, cos(way_out(h))); gt = Vector3(h.door[0], 1.62, h.door[1]) + d * 1.6; gy = way_out(h) + PI; fy = _floor(gt, hill(gt) + 0.2); fy = hill(gt) if fy > 90.0 else fy; gt.y = fy + 1.62
 			if f is Dictionary and f.has("p"):
 				var p = _wd(h, Vector3(f.p[0], 0, f.p[1])); var y = _floor(p, h.y + 0.05)
 				if not _blocked(p, y): gt = Vector3(p.x, y + 1.62, p.z); fy = y; gy = h.a + f.yaw
@@ -603,6 +675,7 @@ func mound(p: Vector3) -> float:   # how high the earth lies over a house that i
 	return -99.0
 func top(p: Vector3) -> float: return maxf(hill(p), mound(p))   # the ground, or the grass on such a house
 func hill(p: Vector3) -> float:   # how high the ground is, on the hilly lots too
+	if in_cove(p): return RIV
 	var h0 = ht(p.x, p.z)
 	for e in hills:
 		var q = e[0]; var l = e[1] * Vector3(p.x, 0, p.z); var x = (l.x - q[0]) / q[2]; var z = (l.z - q[1]) / q[2]
@@ -610,7 +683,7 @@ func hill(p: Vector3) -> float:   # how high the ground is, on the hilly lots to
 		var i = int(x); var j = int(z); var w = int(q[3]); var k = j * w + i; x -= i; z -= j; return maxf(h0, e[2] + lerpf(lerpf(q[5][k], q[5][k + 1], x), lerpf(q[5][k + w], q[5][k + w + 1], x), z) * 0.01 + 0.03)
 	return h0
 func _floor(p: Vector3, y: float) -> float:   # what is underfoot, no more than a step up from height y
-	var best = hill(p)
+	var best = hill(p); var dk = -99.0
 	if mounds.size():
 		var mo = mound(p)
 		if mo > best:
@@ -621,9 +694,15 @@ func _floor(p: Vector3, y: float) -> float:   # what is underfoot, no more than 
 		var x = p.x - s[0]; var z = p.z - s[1]; var c = cos(s[2]); var q = sin(s[2]); var lx = x * c - z * q; var lz = x * q + z * c
 		if lx > s[3] and lx < s[4] and lz > s[5] and lz < s[6]:
 			var h = lerpf(s[7], s[8], (lz - s[5]) / (s[6] - s[5]))
-			if h <= y + 0.36: best = maxf(best, h)
+			if h <= y + 0.36: dk = maxf(dk, h)
 			elif h < y + 1.7: return 99.0   # the side of a porch: no way through
-	return best
+	return dk if dk > best or (dk > best - 0.8 and wet(p)) else best   # steps that go down into the water are lower than the bank they cut through
+func _deck(p: Vector3, y: float) -> bool:   # standing on something built: steps, a landing, a dock
+	for s in flrb.get(cell(p), []):
+		if s.size() > 9 and not built.has(s[9]): continue
+		var x = p.x - s[0]; var z = p.z - s[1]; var c = cos(s[2]); var q = sin(s[2]); var lx = x * c - z * q; var lz = x * q + z * c
+		if lx > s[3] and lx < s[4] and lz > s[5] and lz < s[6] and absf(lerpf(s[7], s[8], (lz - s[5]) / (s[6] - s[5])) - y) < 0.1: return true
+	return false
 var push = 0.0; var prn = null   # footprints and tracks in the snow
 var pmat = {}; var peeps = {}
 func _peep(id):   # the rooms of one house, put behind its windows
@@ -680,7 +759,7 @@ func cmd(d):
 		else: cart = Node3D.new(); cart.set_script(load("res://cart.gd")); add_child(cart); cart.start(self, d.cart)
 	if d.has("drive") and cart:
 		if d.drive and walk and not cart.on: M.pose.reset(); cart.get_in(cart.cand if cart.cand != null and is_instance_valid(cart.cand.n) else null)
-		elif not d.drive and cart.on: cart.get_out()
+		elif not d.drive and cart.on: cart.get_out(true)
 	if d.has("take") and cart and walk and not cart.on:   # the car somebody was standing beside, once it is here
 		var p = M._v(d.take)
 		for c in cart.cars():
@@ -711,13 +790,15 @@ func cmd(d):
 				if cart and not cart.free_at(o, t, f): bad.append(["cart", o.x, o.z, f]); break
 		M.emit("trail", {"bad": bad, "n": L.size()})
 	if d.has("leave") and cart: M.emit("leave", {"c": cart.leave()})
+	if d.has("sail") and cart.on and cart.car.has("b"): M.emit("sailed", {"r": cart.hm_.trial(d.sail)})
+	if d.has("boat"): var o = cart.nd.global_position; M.emit("boat", {"on": cart.on, "id": cart.car.get("id", ""), "p": [snappedf(o.x, 0.01), snappedf(o.y, 0.001), snappedf(o.z, 0.01)], "a": snappedf(cart.a, 0.01), "v": snappedf(cart.v, 0.01), "bad": cart.helm().bad(Vector3(o.x, 0, o.z), cart.a + cart.hm_.off) if cart.on and cart.car.has("b") else 0, "why": cart.helm().why, "me": [gt.x, gt.y, gt.z]})   # for the tests
 	if d.has("info"): M.emit("streetinfo", {"cars": cart.cars().map(func(c): var o = c.n.global_position; return [c.id, snappedf(o.x, 0.01), snappedf(o.y, 0.01), snappedf(o.z, 0.01), snappedf(c.n.global_rotation.y, 0.01)]) if cart else [], "things": things.size(), "yard": yd.it.size(), "sel": yd.sel, "edit": yd.h, "want": yd.want.size(), "dist": dist, "rows": yd.rows(yd.h) if yd.h != "" else [], "at": [tgt.x, tgt.y, tgt.z], "yaw": yaw, "pitch": pitch, "walk": walk, "near": near, "cart": [cart.position.x, cart.position.z, cart.a, cart.on, cart.v, cart.near] if cart else null, "full": lotn.keys().filter(func(k): return (not lotn[k].far or lotn[k].hi.size())), "built": built.keys(), "door": nd, "fy": fy, "pick": picked, "fps": Engine.get_frames_per_second(), "draws": RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_DRAW_CALLS_IN_FRAME)})
 func _edit(id):   # come close to one house and change what stands round it
 	for g in grp: g[1].set_shader_parameter("hi", 0.0)
 	yd.edit(id)
 	if id == "": gd = 34.0; return
 	walk = false; M.pose.reset(); goal = null
-	for h in H: if h.id == id: gt = Vector3(h.x, h.g + 1.2 + (h.up if h.up > 1.0 else 0.0), h.z) + Vector3(sin(h.a), 0, cos(h.a)) * 7.0; gd = 24.0; gp = 0.42; gy = h.a + 0.35
+	for h in H: if h.id == id: gt = Vector3(h.x, h.g + 1.2 + (h.up if h.up > 1.0 else 0.0), h.z) + Vector3(sin(way_out(h)), 0, cos(way_out(h))) * 7.0; gd = 24.0; gp = 0.42; gy = way_out(h) + 0.35
 func _step(n):   # on to the next house along the street, or back to the one before; from the air or on foot
 	var od = {}; for l in TOWN.lots: od[l.id] = od.size()
 	var L = H.duplicate(); L.sort_custom(func(a, b): return od.get(str(a.get("at", "")).get_slice(".", 0), 999 if a.id == "show" else 900) < od.get(str(b.get("at", "")).get_slice(".", 0), 999 if b.id == "show" else 900))
@@ -735,7 +816,7 @@ func _step(n):   # on to the next house along the street, or back to the one bef
 	if walk: _front(L[i].id)
 	pick(L[i].id); M.emit("stepped", {"i": i, "n": L.size()})
 func _spot(h, back = false) -> Array:   # where to stand before a house, and where its door is
-	var p = M._v(h.path[0]) if h.path.size() else Vector3(h.door[0], 0, h.door[1]); var c = Vector3(h.door[0], 0, h.door[1]); var f = Vector3(sin(h.a), 0, cos(h.a)); var o = p - c; o.y = 0
+	var p = M._v(h.path[0]) if h.path.size() else Vector3(h.door[0], 0, h.door[1]); var c = Vector3(h.door[0], 0, h.door[1]); var f = Vector3(sin(way_out(h)), 0, cos(way_out(h))); var o = p - c; o.y = 0
 	if o.length() < 11.0: p = c + f * 11.0
 	if h.id == "show" and back: p = c + f * 5.0
 	var y = _floor(p, hill(p) + 0.2)
@@ -800,7 +881,11 @@ func _tapcart(o, d, h) -> bool:   # a tap on the cart gets in; from the seat a t
 		var c = cart.tapped(o, d) if walk and not in_show(gt) else null
 		if c != null: M.pose.reset(); cart.get_in(c); return true
 		return false
-	var p = _ray(o, d); way = []; cart.stuck = 0.0
+	way = []; cart.stuck = 0.0
+	if cart.car.has("b"):   # over the water
+		if d.y < -0.01: var w = o + d * ((cart.y - cart.hm_.DECK.get(cart.car.id, 0.0) - o.y) / d.y); if Vector2(w.x - gt.x, w.z - gt.z).length() < 140.0: cart.hm_.to(w)
+		return true
+	var p = _ray(o, d)
 	if h != "":
 		for q in H: if q.id == h: p = _road(M._v(q.path[0]) if q.path.size() else Vector3(q.door[0], 0, q.door[1]))
 	if p != null and Vector2(p.x - gt.x, p.z - gt.z).length() < 90.0: goal = Vector3(p.x, gt.y, p.z)
@@ -863,7 +948,7 @@ func _way(a: Vector3, z: Vector3) -> Array:   # from a to z along the roads and 
 func _to(id):   # along the road, up the path, up the steps, to the front door
 	for q in H:
 		if q.id == id:
-			var lz = (gt - Vector3(q.x, 0, q.z)).rotated(Vector3.UP, -q.a).z
+			var lz = (gt - Vector3(q.x, 0, q.z)).rotated(Vector3.UP, -way_out(q)).z
 			way = (q.back if lz < -4.0 and q.back.size() and Vector2(gt.x - q.x, gt.z - q.z).length() < 26.0 else q.path).map(func(p): return M._v(p))
 			var k = 0   # from where you stand, skip what is already behind you
 			if h_up(q): for i in way.size(): if Vector2(gt.x - way[i].x, gt.z - way[i].z).length() < Vector2(gt.x - way[k].x, gt.z - way[k].z).length(): k = i
@@ -895,7 +980,7 @@ func _round(a: Vector3, g: Vector3) -> Array:   # a way round whatever is standi
 	return out
 func _blocked(p: Vector3, y: float) -> bool:
 	if cart and not cart.on and cart.inside(p): return true
-	if p.x > 508.0 or p.x < TOWN.pier[0] + 0.4 or p.z < -326.0 or p.z > 410.0 or (wet(p) and y < hill(p) + 0.25): return true
+	if p.x > 508.0 or p.x < TOWN.pier[0] + 0.4 or p.z < -326.0 or p.z > 410.0 or (wet(p) and y < hill(p) + 0.25 and not _deck(p, y)): return true
 	for s in solb.get(cell(p), []):
 		if s[0] == "c":
 			if Vector2(p.x - s[1], p.z - s[2]).length() < s[3] + 0.3: return true
@@ -936,7 +1021,7 @@ func _process(dt):
 	if walk and M.WX and M.WX.snow > 0.3:
 		if not prn: prn = MultiMeshInstance3D.new(); prn.set_script(load("res://prints.gd")); add_child(prn); prn.setup(self)
 		if not (cart and cart.on): prn.foot(gt, fy)
-		elif absf(cart.v) > 0.1: var wide = cart.track(); prn.roll(cart.nd.global_position + cart.ahead() * cart.ax, cart.a, wide[0], wide[1], cart.y)
+		elif absf(cart.v) > 0.1 and not cart.car.has("b"): var wide = cart.track(); prn.roll(cart.nd.global_position + cart.ahead() * cart.ax, cart.a, wide[0], wide[1], cart.y)
 	elif prn and prn.n and M.WX and M.WX.snow <= 0.05: prn.clear()
 	if walk:
 		var v = Vector3()

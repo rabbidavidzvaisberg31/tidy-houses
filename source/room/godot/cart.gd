@@ -1,5 +1,5 @@
 extends Node3D
-# driving: the golf cart, which stands where it was left, and every car, truck and motorcycle in the street or a yard
+# driving: the golf cart, which stands where it was left, every car, truck and motorcycle in the street or a yard, and (with helm.gd) every boat that lies in the water
 var S; var M; var on = false; var v = 0.0; var st = 0.0; var a = 0.0; var y = 0.0; var tip = 0.0; var wh: Node3D; var near = false; var stuck = 0.0; var hum = -1.0
 const WH = preload("res://wheels.gd").W
 var nd: Node3D = self; var car = {}   # what is being driven: the cart itself, or something else with wheels {n, id, key or u}
@@ -14,7 +14,10 @@ func start(s, d):
 	on = true; var stay = may_stay(); on = false   # (standing, it would count as in its own way)
 	if not stay: home(position)   # something was built there since
 	S.relight()
-var ms = []; var room = false
+var ms = []; var room = false; var hm_ = null
+func helm():   # the water
+	if hm_ == null: hm_ = load("res://helm.gd").new().setup(S, M, self)
+	return hm_
 func keep(): S.tmat.append_array(ms)   # the street's things were laid out anew: stay among those that are lit
 func put(p: Vector3, turn: float):
 	a = turn; var g = S.hill(p); y = S._floor(p, maxf(g, p.y) + 0.4); if y > 90.0: y = g
@@ -56,14 +59,19 @@ func get_in(c = null):   # c: something other than the golf cart
 	if c == null:
 		a = rotation.y; y = position.y
 		if Vector2(S.gt.x - position.x, S.gt.z - position.z).length() > 14.0: on = true; come(); on = false
+	elif c.has("b"):
+		var f = nd.global_basis.z; a = atan2(f.x, f.z); hum = -1.0; look_ = 0.0; helm().start(c.id)
+		if nd.has_meta("tb"): S.tbox.erase(nd.get_meta("tb"))
+		if c.has("u"): S.yd.it[c.u].drv = true; grip = S.yd._grip(c.u); S.yd._world()
 	else:
 		_foot(); _wheels(); var f = nd.global_basis.z; a = atan2(f.x, f.z); y = nd.global_position.y; tip = -asin(clampf(f.y, -0.5, 0.5))
 		if nd.has_meta("tb"): S.tbox.erase(nd.get_meta("tb"))
 		if c.has("u"): S.yd.it[c.u].drv = true; grip = S.yd._grip(c.u); S.yd._world()
-	clt = [-1.0, -1.0]; on = true; v = 0.0; st = 0.0; S.goal = null; S.way = []; S.face = null; S.gy = a + PI; S.gp = 0.16 if c == null else 0.24; near = false; seat(); M.emit("cart", {"on": true, "at": [position.x, position.z], "y": position.y, "yaw": rotation.y, "id": car.get("id", "")})
+	clt = [-1.0, -1.0]; on = true; v = 0.0; st = 0.0; S.goal = null; S.way = []; S.face = null; S.gy = a + PI + (hm_.off if c != null and c.has("b") else 0.0); S.gp = 0.16 if c == null else 0.24; near = false; seat(); M.emit("cart", {"on": true, "at": [position.x, position.z], "y": position.y, "yaw": rotation.y, "id": car.get("id", ""), "b": car.has("b"), "big": car.has("hs")})
 func seat():
 	S.fy = y
 	if car.is_empty(): S.gt = global_transform * EYE; return
+	if car.has("b"): hm_.seat(); return
 	var s = M.assets[car.id].sp; var c = nd.global_position + Vector3(0, s.y * 0.7 + 0.5, 0); var d = Vector3(sin(S.gy) * cos(S.gp), sin(S.gp), cos(S.gy) * cos(S.gp)); var far = s.z * 0.75 + 3.0; var r = s.z * 0.5 + 0.2
 	while r < far:   # from behind, as far back as nothing stands between
 		var p = c + d * (r + 0.4)
@@ -71,20 +79,32 @@ func seat():
 		r += 0.4
 	look_ = lerpf(look_, minf(r, far), 0.12) if look_ > 0.0 else minf(r, far); S.gt = c + d * look_; S.gt.y = maxf(S.gt.y, S.hill(S.gt) + 0.6)
 func _beams(dt: float):   # they come on by themselves when it gets dark
-	var id = car.get("id", "gc_body"); var h = HB.get(id); var to = smoothstep(0.12, 0.5, S.nt) if h != null and on else 0.0; beam = move_toward(beam, to, dt * 2.5)
+	var id = car.get("id", "gc_body"); var h = hm_.lamp() if car.has("b") else HB.get(id); var to = smoothstep(0.12, 0.5, S.nt) if h != null and on else 0.0; beam = move_toward(beam, to, dt * 2.5); var tw = Basis(Vector3.UP, hm_.off if car.has("b") else 0.0)
 	if beam > 0.0 and lit.is_empty():
 		for k in 2:
 			if h[k] == null: continue
 			for s in ([1.0, -1.0] if h[k][0] > 0.0 else [0.0]):
-				var g = MeshInstance3D.new(); var q = QuadMesh.new(); q.size = Vector2.ONE * (1.1 if k == 0 else 0.7); g.mesh = q; var m = S.sm("glow"); m.set_shader_parameter("gc", Vector3(2.6, 2.4, 2.0) if k == 0 else Vector3(1.6, 0.10, 0.05)); g.material_override = m; g.position = Vector3(h[k][0] * s, h[k][1], h[k][2]); nd.add_child(g); lit.append([g, m])
+				var g = MeshInstance3D.new(); var q = QuadMesh.new(); q.size = Vector2.ONE * (1.1 if k == 0 else 0.7); g.mesh = q; var m = S.sm("glow"); m.set_shader_parameter("gc", Vector3(2.6, 2.4, 2.0) if k == 0 else Vector3(1.6, 0.10, 0.05)); g.material_override = m; g.position = tw * Vector3(h[k][0] * s, h[k][1], h[k][2]); nd.add_child(g); lit.append([g, m])
 	for e in lit: if is_instance_valid(e[0]): e[1].set_shader_parameter("nt", beam)
 	if beam <= 0.0: _dark(); return
-	var b = nd.global_basis.orthonormalized(); var p = nd.global_transform * Vector3(0, h[0][1], h[0][2]); var f = b.z
+	var b = nd.global_basis.orthonormalized() * tw; var p = nd.global_position + b * Vector3(0, h[0][1], h[0][2]); var f = b.z
 	RenderingServer.global_shader_parameter_set("d_hl", Vector4(p.x, p.y, p.z, beam)); RenderingServer.global_shader_parameter_set("d_hf", Vector4(f.x, f.y, f.z, h[0][0]))
 func _dark():
 	for e in lit: if is_instance_valid(e[0]): e[0].queue_free()
 	lit = []; beam = 0.0; RenderingServer.global_shader_parameter_set("d_hl", Vector4.ZERO)
-func get_out():
+func get_out(ask = false):   # ask: from a boat only where there is somewhere to step to; otherwise it goes back to where it lay
+	if car.has("b"):
+		if hm_.big: _berth(); return
+		var l = hm_.land()
+		if l == null and ask: hm_.said = 0.0; hm_.say("land"); return
+		var c0 = car; var n0 = nd; tip = 0.0; roll = 0.0; y = hm_.afloat(car.id, nd.global_position)
+		if l == null: hm_.back()
+		else: nd.global_position.y = y; _pose(0.0)
+		_dark(); hm_.stop(); on = false; v = 0.0; st = 0.0; S.goal = null; S.way = []; look_ = 0.0; var o1 = n0.global_position; var a1 = a
+		if n0.has_meta("tb"): var e = n0.get_meta("tb"); e[0] = n0.global_transform.affine_inverse(); S.tbox.append(e)
+		if c0.has("u"): S.yd.it[c0.u].erase("drv"); S.yd._world()
+		if l != null: S.fy = l.y; S.gt = Vector3(l.x, l.y + 1.62, l.z); S.gy = atan2(l.x - o1.x, l.z - o1.z)
+		car = {}; nd = self; R.clear(); S.tgt = S.gt; S.gp = 0.0; S.hulls(); _said(c0, o1, a1, 0.0); return
 	_dark(); _whole(); on = false; v = 0.0; wh.rotation.z = 0.0; st = 0.0; S.goal = null; S.way = []; look_ = 0.0; var c = car; var s = Vector3(1.51, 1.9, 2.98) if c.is_empty() else M.assets[c.id].sp
 	if not c.is_empty():
 		roll = 0.0; _pose(0.0)
@@ -96,22 +116,35 @@ func get_out():
 		var p = o + q.rotated(Vector3.UP, a); var f = S._floor(p, y)
 		if f < 90.0 and absf(f - y) < 0.5 and not S._blocked(p, f): S.fy = f; S.gt = Vector3(p.x, f + 1.62, p.z); break
 	if not c.is_empty() and S.gt.distance_to(o) > z + 2.5: S.gt = o + Vector3(x, 0, 0).rotated(Vector3.UP, a); S.fy = y; S.gt.y = y + 1.62
-	S.tgt = S.gt; S.gp = 0.0; var d = {"on": false, "at": [position.x, position.z], "y": position.y, "yaw": rotation.y}
+	S.tgt = S.gt; S.gp = 0.0; _said(c, o, a, tip)
+func _berth():   # a large boat goes home by itself, and you wait for it on the pier
+	var s = hm_.ship_; var c = car; var h = c.hs; var g = S.GANG[h.kind]; var w = Transform3D(Basis(Vector3.UP, h.a), Vector3(h.x, 0, h.z)); var p = w * Vector3((g[0] + g[1]) * 0.5, 0, g[3] + 1.6); p.y = 0.9; var f = S._floor(p, 0.9); if f > 90.0: f = float(S.TOWN.pier[4])
+	tip = 0.0; roll = 0.0; _dark(); hm_.stop(); on = false; v = 0.0; st = 0.0; S.goal = null; S.way = []; look_ = 0.0; s.home(nd); car = {}; nd = self; R.clear()
+	S.fy = f; S.gt = Vector3(p.x, f + 1.62, p.z); S.gy = atan2(p.x - h.x, p.z - h.z); S.tgt = S.gt; S.gp = 0.0; _said({}, p, 0.0, 0.0)
+func _said(c, o: Vector3, turn: float, tilt: float):   # tell the page where it stands now, so that it stays there
+	var d = {"on": false, "at": [position.x, position.z], "y": position.y, "yaw": rotation.y}
 	if c.has("u"): var h = S.yd.it[c.u].h; d.yard = h; d.i = S.yd.rows(h)
-	elif c.has("key"): d.key = c.key; d.to = [o.x, o.y, o.z, a, tip]
-	M.emit("cart", d); near = false; cand = null; a = rotation.y; y = position.y
+	elif c.has("key"): d.key = c.key; d.to = [o.x, o.y, o.z, turn, tilt]
+	M.emit("cart", d); near = false; cand = null; a = rotation.y; y = position.y; tip = 0.0
 
 # ---------- cars, trucks and motorcycles
-func cars() -> Array:   # everything with wheels that stands about
-	var o = []
+func cars() -> Array:   # everything with wheels that stands about, and the boats that are in the water
+	var o = []; var B = helm().W
 	for n in S.things: if is_instance_valid(n) and n.has_meta("key") and WH.has(n.get_meta("id")): o.append({"n": n, "id": n.get_meta("id"), "key": n.get_meta("key")})
+	for n in S.things: if is_instance_valid(n) and n.has_meta("key") and B.has(n.get_meta("id")) and _wet(n, n.get_meta("id")): o.append({"n": n, "id": n.get_meta("id"), "key": n.get_meta("key"), "b": true})
+	for u in S.yd.it: var e = S.yd.it[u]; if B.has(e.id) and M.assets.has(e.id) and e.n.get_child_count() and _wet(e.n, e.id): o.append({"n": e.n, "id": e.id, "u": u, "b": true})
+	for h in S.H: if hm_.DECK.has(h.get("kind", "")) and S.lotn.has(h.get("at", "")) and not (S.sail >= 0.0 and S.sailk == h.at): o.append({"n": S.pivot(h), "id": h.kind, "h": h.id, "hs": h, "b": true})
 	for u in S.yd.it: var e = S.yd.it[u]; if WH.has(e.id) and M.assets.has(e.id) and e.n.get_child_count(): o.append({"n": e.n, "id": e.id, "u": u})
 	return o
+func _wet(n, id) -> bool: var p = S.loc(n.global_transform).origin; return absf(hm_.afloat(id, p) - p.y) < 0.3
 func gap(c, p: Vector3) -> float:   # how far p is from its sides
-	var s = M.assets[c.id]; var l = c.n.global_transform.affine_inverse() * p
+	var l = c.n.global_transform.affine_inverse() * p
+	if c.has("hs"): var w = hm_.W[c.id]; return Vector2(maxf(0.0, maxf(-w[5] - l.x, l.x + w[4])), maxf(0.0, absf(l.z) - w[3])).length() if l.y > -2.5 and l.y < 9.0 else 99.0
+	var s = M.assets[c.id]
 	return Vector2(maxf(0.0, absf(l.x - s.lo.x - s.sp.x * 0.5) - s.sp.x * 0.5), maxf(0.0, absf(l.z - s.lo.z - s.sp.z * 0.5) - s.sp.z * 0.5)).length() if absf(l.y - 1.6) < 1.6 else 99.0
 func tapped(o: Vector3, d: Vector3):   # a vehicle under the finger, close enough to get into
 	for c in cars():
+		if c.has("hs"): continue
 		var s = M.assets[c.id]; var i = c.n.global_transform.affine_inverse()
 		if gap(c, S.gt) < 3.5 and AABB(s.lo, s.sp).intersects_ray(i * o, i.basis * d) != null: return c
 	return null
@@ -176,6 +209,7 @@ func _pose(dt: float):   # the thing itself, and what lies on it
 	for w in parts: w[0].rotation.x = spin / w[2]; w[1].rotation.y = st * 0.9 if w[3] else 0.0
 func track() -> Array: return [0.44, 0.15] if car.is_empty() else [0.0, 0.13] if parts.size() == 2 else [maxf(0.5, (R[0].x if R.size() else 0.9) * 0.84), 0.20]   # half the way between the wheels, and how wide they are
 func drive(dt: float):
+	if car.has("b"): hm_.drive(dt); return
 	var thr = -M.stick.y; var turn = -M.stick.x; dt = minf(dt, 0.1); tk += dt; var at = nd.global_position
 	if M.stick.length() > 0.05: S.goal = null; S.way = []
 	elif S.goal != null:   # tapped somewhere: steer there
@@ -217,7 +251,9 @@ func _close(L: Array, p: Vector3, k: int) -> Array:   # only what stands near en
 	cl[k] = o; return o
 func step(dt: float):   # on foot: are you standing beside it?
 	if on:
-		if not is_instance_valid(nd): nd = self; car = {}; parts = []; on = false; _dark(); M.emit("cart", {"on": false, "at": [position.x, position.z], "y": position.y, "yaw": rotation.y}); return
+		if not is_instance_valid(nd):
+			if car.has("b"): hm_.stop()
+			nd = self; car = {}; parts = []; on = false; _dark(); M.emit("cart", {"on": false, "at": [position.x, position.z], "y": position.y, "yaw": rotation.y}); return
 		drive(dt); return
 	var r = S.walk and (S.in_show(S.gt) or absf(S.sl(S.gt).x) < 11.0 and absf(S.sl(S.gt).z - 3.0) < 3.5)   # in the showroom there is no driving
 	if r != room: room = r; M.emit("cartroom", {"on": r})
@@ -230,10 +266,11 @@ func step(dt: float):   # on foot: are you standing beside it?
 		for c in cars(): var g = gap(c, Vector3(S.gt.x, S.gt.y, S.gt.z)); if g < bd: bd = g; b = c
 	var k0 = null if cand == null or not is_instance_valid(cand.n) else cand.n; var k1 = null if b == null else b.n; var lost = cand != null and b == null
 	cand = b
-	if k1 != k0 or lost: M.emit("carnear", {"id": b.id} if b != null else {})
+	if k1 != k0 or lost: M.emit("carnear", {"id": b.id, "b": b.has("b"), "big": b.has("hs")} if b != null else {})
 func leave(side = 0.0) -> Array:   # for the tests: can every parked car be driven straight out to the road? [id, x, z, meters driven, meters needed, what is in the way]
 	var o = []
 	for c in cars():
+		if c.has("b"): continue
 		get_in(c); var p0 = nd.global_position; var r = _rd(p0); var y0 = y; var tp = tip; var f = 1.0 if ahead().dot(r - p0) > 0.0 else -1.0; var need = 0.0; var q = p0
 		while need < 60.0 and Vector2(_rd(q).x - q.x, _rd(q).z - q.z).length() > 2.6: need += 0.2; q += ahead() * f * 0.2
 		var n = 0.0; var p = p0; var why = ""; tk += 1.0; var B = S.tbox; var D = S.yd.boxes

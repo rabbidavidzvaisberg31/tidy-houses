@@ -118,7 +118,7 @@ func _car():
 		if g < bd: bd = g; b = c
 	var a = cand.n if cand != null and is_instance_valid(cand.n) else null; var z = b.n if b != null else null; var lost = cand != null and b == null
 	cand = b
-	if a != z or lost: M.emit("carnear", {"id": b.id} if b != null else {})
+	if a != z or lost: M.emit("carnear", {"id": b.id, "b": b.has("b"), "big": b.has("hs")} if b != null else {})
 func drive():   # over to the street, in that very car
 	if not on or cand == null or not is_instance_valid(cand.n): return
 	var o = M.hood.OX * cand.n.global_position; M.emit("enter", {"h": "street", "p": [M.gt.x, M.gt.z], "yaw": M.yaw, "car": [o.x, o.y, o.z], "j": M.still()})

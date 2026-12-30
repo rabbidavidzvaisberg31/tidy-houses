@@ -4,6 +4,9 @@ from scipy.interpolate import CubicSpline; from scipy.spatial import cKDTree; fr
 X0,X1,Z_0,Z_1=-52.,512.,-330.,414.   # the world: west to east, north to south
 gx_=np.arange(X0,X1+.5,1.);gz_=np.arange(Z_0,Z_1+.5,1.);XX,ZZ=np.meshgrid(gx_,gz_);PT=np.c_[XX.ravel(),ZZ.ravel()]
 SEA=-.35
+def wbed(P,far=1.4):   # the bed of the river and the little harbor, and the foot of their banks: height, and where it counts
+    P=np.asarray(P,float);g=shapely.points(P);shapely.prepare(RIVER);d=shapely.distance(shapely.boundary(RIVER),g);ins=shapely.contains(RIVER,g);dr,j=cKDTree(RL[:,:2]).query(P);lv=RL[j,2];m=ins|(d<far)
+    return np.where(ins,lv-.15-.75*(1-(1-np.minimum(d/3.9,1))**2),lv+.30*np.clip(d/1.2,0,1)-.10*(d<.4)),m
 ss=lambda t:t*t*(3-2*t)
 # every piece of road: its middle line, every half meter, with height and how far along
 SECS=[]
@@ -31,7 +34,7 @@ for s in SECS:
     d=np.array([RIVER.distance(Point(p)) for p in s['P']])<2.0
     if d.any():
         a,b=np.flatnonzero(d)[[0,-1]];m=(a+b)/2;hw=(b-a)/4;i0,i1=max(1,int(a-2)),min(len(d)-2,int(b+2));w=float(np.interp(0,[0,1],[0,1]))
-        lv=float(RL[np.argmin(np.hypot(*(RL[:,:2]-s['P'][int(m)]).T)),2]);need=lv+1.75-s['y'][int(m)];hump=max(.35,min(need,1.0));L_=len(d)-1
+        lv=float(RL[np.argmin(np.hypot(*(RL[:,:2]-s['P'][int(m)]).T)),2]);need=lv+(2.32 if lv<0 else 1.75)-s['y'][int(m)];hump=max(.35,min(need,1.6 if lv<0 else 1.0));L_=len(d)-1
         t=np.clip((np.arange(len(d))-m)/max(m-2,L_-m-2) if s['k']=='gap' else (np.arange(len(d))-m)/((i1-i0)/2+14),-1,1);s['y']=s['y']+hump*np.cos(t*pi/2)**2;s['br']=(i0,i1);DECK.append((s,i0,i1,lv));print('bridge',s['id'],'from',i0/2,'to',i1/2,'of',s['len'].__round__(1),'water',round(lv,2),'road',round(float(s['y'][int(m)]),2),'steepest',round(float(np.abs(np.diff(s['y'])/.5).max()),2))
 RP=np.concatenate([s['P'] for s in SECS]);RY=np.concatenate([s['y'] for s in SECS]);RT=np.concatenate([s['u']/s['len'] for s in SECS]);RS=np.concatenate([[i]*len(s['P']) for i,s in enumerate(SECS)]);TR=cKDTree(RP)
 def road_h(x,z,k=6):   # height of the road at a spot on it: a blend of the nearest points, so corners stay smooth
@@ -46,9 +49,8 @@ def solve(extra=None):
     for k,(a,b) in TURNS.items():m=np.hypot(XX-a,ZZ-b)<TURNR+4.6;fix[m]=KY[k]
     m=shapely.contains_xy(PLAZA.buffer(1.),PT[:,0],PT[:,1]).reshape(XX.shape);fix[m]=YS['A'][0]
     if extra is not None:m=~np.isnan(extra)&np.isnan(fix);fix[m]=extra[m]
-    t=cKDTree(RL[:,:2]);dr,j=t.query(PT);dr=dr.reshape(XX.shape);j=j.reshape(XX.shape);hw=RWD[j];lv=RL[j,2]
-    m=dr<hw+1.4;bed=np.where(dr<hw,lv-.15-.75*(1-(dr/hw)**2),lv+.30*np.clip((dr-hw)/1.2,0,1)+(-.10)*(dr<hw+.4));fix[m]=np.minimum(bed,np.where(np.isnan(fix),99,99))[m]
-    mouth=(XX<SHX+1);fix[(XX<=SHX)&~m]=gz(XX)[(XX<=SHX)&~m]
+    bed,m=wbed(PT);bed=bed.reshape(XX.shape);m=m.reshape(XX.shape);fix[m]=np.minimum(bed,np.where(np.isnan(fix),99,99))[m]
+    fix[(XX<=SHX)&~m]=gz(XX)[(XX<=SHX)&~m];w=(XX<=SHX)&m;fix[w]=np.minimum(fix,gz(XX))[w]   # at the mouth the banks fall away with the beach
     e=np.zeros(XX.shape,bool);e[:3]=e[-3:]=True;e[:,-3:]=True;edge=np.where(ZZ<0,np.interp(XX,[-52,-34,-10,60,170,300,412,512],[-.6,.6,7,11,17,24,27,23]),np.interp(XX,[-52,-34,-10,60,150,300,412,512],[-.6,.6,6,9,12,18,25,21]));mid_=np.interp(ZZ,[-330,-120,60,414],[22,24,24,19]);edge=np.where(XX>X1-2.5,mid_,edge);yr=float(SECS[[q['id'] for q in SECS].index('H3')]['y'][-1]);zr=HARB['H3'][-1][1];w_=ss(np.clip((np.abs(ZZ-zr)-7)/95.,0,1));edge=np.where(XX>X1-2.5,yr+(edge-yr)*w_,edge);m2=e&np.isnan(fix);fix[m2]=edge[m2]
     free=np.isnan(fix);n=free.sum();idx=np.full(XX.shape,-1);idx[free]=np.arange(n);R=[];C=[];V=[];rhs=np.zeros(n);jj,ii=np.nonzero(free)
     for dj,di in((1,0),(-1,0),(0,1),(0,-1)):
@@ -71,7 +73,7 @@ def smooth(L,step=1.):
 rside=lambda off,z0,z1:[(p[0]+off,p[1]) for p in RL if z0<p[1]<z1 and p[0]>30 and p[0]<140][::9]
 BX=-41.6;ZP=ZH   # the path on the sand; where the public pier goes out
 TRAILS['beach']=smooth([(-19,ZH-6.4),(-23,ZH-10.5),(-31,ZH-13),(BX,ZH-24),(BX-.4,200),(BX+.5,175),(BX,150),(BX+.3,A_[1]+24),(BX+6,A_[1]+15.5),(-20,A_[1]+14.6),(-4,A_[1]+13.4),(A_[0]-5,A_[1]+12.6)])
-TRAILS['beach2']=smooth([(A_[0]-6,A_[1]-13.4),(-4,A_[1]-13.6),(-22,A_[1]-14),(BX+6,A_[1]-16),(BX,A_[1]-26),(BX+.4,50),(BX,0),(BX-.8,-50),(BX+.3,-110),(BX,-180),(BX+1,-250),(BX+14,-270),(-8,-268),(ends['A',2][0],ends['A',2][1]-6)])
+TRAILS['beach2']=smooth([(A_[0]-6,A_[1]-13.),(-5,A_[1]-12.1),(-14,A_[1]-10.7),(-24,A_[1]-9.5),(-33,A_[1]-10.3),(BX+2.2,A_[1]-14.4),(BX,A_[1]-23),(BX+.4,50),(BX,0),(BX-.8,-50),(BX+.3,-110),(BX,-180),(BX+1,-250),(BX+14,-270),(-8,-268),(ends['A',2][0],ends['A',2][1]-6)])
 E2=lambda z:float(stx('D',z))
 TRAILS['hill']=smooth([(ends['D',0][0]+6,ends['D',0][1]+1),(E2(128)+44,150),(E2(100)+58,100),(E2(60)+62,55),(E2(0)+54,0),(E2(-60)+52,-60),(E2(-110)+50,-105),(E2(-140)+50,-138)])
 TRAILS['wood']=smooth([(ends['B',2][0],ends['B',2][1]-6),(ends['B',2][0]+6,-272),(160,-290),(220,-282),(270,-292),(ends['D',2][0]+8,-272),(ends['D',2][0],ends['D',2][1]-6)])

@@ -84,7 +84,7 @@ func _lp(x, z) -> Vector3: var p = T * Vector3(sd * x, 0, z); p.y = S.hill(p) + 
 func _team():   # the crew: wisps of cloud like everyone here, in hard hats, at work round what is being built
 	var x = hs.lot.bb; var o = 1.1; var L = hs.get("out", []) if roll else [[x[0], x[1], x[2], x[3]]]
 	for r in L:
-		for i in 6: var f = (i + 0.5) / 6.0; spots.append([Vector3(lerpf(r[0], r[1], f), 0, r[3] + o), 0.0]); spots.append([Vector3(r[0] - o, 0, lerpf(r[2], r[3], f)), PI * 0.5 * -1.0]); spots.append([Vector3(r[1] + o, 0, lerpf(r[2], r[3], f)), PI * 0.5])
+		for i in 6: var f = (i + 0.5) / 6.0; spots.append([Vector3(lerpf(r[0], r[1], f), 0, r[3] + o), 0.0] if not hs.lot.has("turn") else [Vector3(lerpf(r[0], r[1], f), 0, r[2] - o), PI]); spots.append([Vector3(r[0] - o, 0, lerpf(r[2], r[3], f)), PI * 0.5 * -1.0]); spots.append([Vector3(r[1] + o, 0, lerpf(r[2], r[3], f)), PI * 0.5])
 	if roll: spots = spots.filter(func(p): return p[0].x < x[0] - 0.6 or p[0].x > x[1] + 0.6 or p[0].z > x[3] or p[0].z < x[2] - 0.6)
 	if rz: for s in rz.shafts: spots = spots.filter(func(p): return Vector2(s[2].x, s[2].y).distance_to(Vector2(rz.w3(p[0]).x, rz.w3(p[0]).z)) > s[2].z + 0.7)
 	if spots.is_empty(): return
@@ -106,10 +106,10 @@ func _where(m, b) -> Array:   # the next place for one of the crew: [x, height, 
 	var N = rz.near(b); var L = N[0]; var x = hs.lot.bb; var st = null
 	match m.j:
 		"p":   # in a line on the rope, pulling away from the house
-			return [Vector3(lerpf(x[0], x[1], 0.62) + m.k * 0.12, 0, x[3] + 2.2 + m.k * 1.0), 0.0, 0.0]
+			return [Vector3(lerpf(x[0], x[1], 0.62) + m.k * 0.12, 0, x[3] + 2.2 + m.k * 1.0), 0.0, 0.0] if not hs.lot.has("turn") else [Vector3(lerpf(x[0], x[1], 0.62) + m.k * 0.12, 0, x[2] - 2.2 - m.k * 1.0), 0.0, PI]
 		"s": for q in rz.stock: if q[1] in ["saw", "mixer"]: st = q[0]
 		"c": if not m.full and rz.stock.size(): st = rz.stock[randi() % rz.stock.size()][0]
-	if st != null: var v = hloc(st.position); return [Vector3(v.x + randf_range(-0.8, 0.8), 0, v.z + 1.0), 0.0, 0.0]
+	if st != null: var v = hloc(st.position); return [Vector3(v.x + randf_range(-0.8, 0.8), 0, v.z + (-1.0 if hs.lot.has("turn") else 1.0)), 0.0, PI if hs.lot.has("turn") else 0.0]
 	var E = []; for p in L: E.append_array(rz._walk(p, 1.6))
 	if E.is_empty(): return [m.p, 0.0, m.a]
 	var c = E[randi() % E.size()]
@@ -170,7 +170,7 @@ func _open(v):   # the lawn of the lot without the shadow of what is not there y
 func _yard(v):   # what stands in the yard waits until the house is done
 	for u in S.yd.it: if S.yd.it[u].h == hs.id: S.yd.it[u].n.visible = v
 	if boat: return
-	var l = S.LT[id]; for n in S.things: var q = l.inv * n.position; if absf(q.z) < l.hw and q.x * sd > 6.0 and q.x * sd < l.dp: n.visible = v
+	var l = S.LT[id]; for n in S.things: var q = l.inv * n.position; if absf(q.z) < l.hw and q.x * sd > 6.0 and q.x * sd < l.dp + (8.0 if n.has_meta("id") and S.HELM.W.has(n.get_meta("id")) else 0.0): n.visible = v
 func tap(ev) -> bool:   # a tap ends it, a drag looks round
 	if ev is InputEventScreenTouch:
 		if ev.pressed: down = ev.position
@@ -204,7 +204,7 @@ func _show(dt):
 		var hill = rz and rz.geo.get("g", []).is_empty(); n.visible = t >= road and (roll == null or b > -0.4) and (rz == null or hill or gu > 0.04 or n.get_meta("g").t == "ground"); n.material_override.set_shader_parameter("er", (1.0 - smoothstep(len_ - 3.2, len_ - 1.2, b)) * (1.0 if roll == null and not hill else 0.8 if not hill else 0.55)); n.material_override.set_shader_parameter("up", 1.0 if rz and (hill or n.get_meta("g").t == "ground") else gu * (1.0 + 0.12 * sin(clampf((b - len_ + 1.8) / 1.2, 0.0, 1.0) * PI)))
 	if pit: pit.visible = b > (0.0 if roll == null else -0.4) and b < 4.2
 	var bare0 = b <= -0.4 if roll else t < road
-	if not boat and (roll or rz or road > 0.0): for n in S.tn: if n[1] == "lot" + id: n[0].visible = bare0   # the empty lot, until work begins
+	if not boat and (roll or rz or road > 0.0): for n in S.tn: if n[1] == "lot" + id or n[1] == "bk" + id and S.coves.has(id): n[0].visible = bare0   # the empty lot, until work begins
 	if roll: for n in bare: n.visible = b > -0.4
 	if not boat and (roll or road > 0.0) and open_ != bare0: _open(bare0)
 	var sg = S.things.size() + S.yd.it.size() * 1000 + (S.things[0].get_instance_id() if S.things.size() else 0) + (S.things[-1].get_instance_id() if S.things.size() else 0)
@@ -259,7 +259,7 @@ func _aim(dt):
 	if true:
 		var e = 1.0 - exp(-dt * 1.6)
 		if t < road: var g = _front(maxf(_far(clampf(t / laid, 0.0, 1.0)) - 4.0, 0.0)); S.gt = S.gt.lerp(g[0] + Vector3(0, 2, 0) - g[1] * 6.0, 1.0 - exp(-dt * 3.0)); S.gd = 58.0; S.gy = lerp_angle(S.gy, atan2(-g[1].x, -g[1].z) + 0.45, 1.0 - exp(-dt * 0.9))
-		else: S.gt = S.gt.lerp(Vector3(hs.x, y0 + (top - y0) * (0.35 if rz == null else 0.78), hs.z) if roll == null or t - road > late else roll.at.lerp(Vector3(hs.x, hs.y + 1.0, hs.z), 0.45), e); S.gd = lerpf(S.gd, clampf(maxf(26.0 + (top - y0) * (1.7 if rz == null else 2.0), 13.0 + 1.25 * (0.0 if rz == null else maxf(hs.lot.bb[1] - hs.lot.bb[0], hs.lot.bb[3] - hs.lot.bb[2]))), 34.0, 96.0), 1.0 - exp(-dt * 1.2)); S.gp = lerpf(S.gp, 0.30, 1.0 - exp(-dt)); S.gy = lerp_angle(S.gy, T.basis.get_euler().y - sd * lerpf(1.10, 1.25 if id.contains(".") else 0.70, clampf((t - road - late) / len_ + (1.0 if id.contains(".") else 0.0), 0.0, 1.0)), 1.0 - exp(-dt * 0.9))
+		else: S.gt = S.gt.lerp(Vector3(hs.x, y0 + (top - y0) * (0.35 if rz == null else 0.78), hs.z) if roll == null or t - road > late else roll.at.lerp(Vector3(hs.x, hs.y + 1.0, hs.z), 0.45), e); S.gd = lerpf(S.gd, clampf(maxf(26.0 + (top - y0) * (1.7 if rz == null else 2.0), 13.0 + 1.25 * (0.0 if rz == null else maxf(hs.lot.bb[1] - hs.lot.bb[0], hs.lot.bb[3] - hs.lot.bb[2]))), 34.0, 96.0), 1.0 - exp(-dt * 1.2)); S.gp = lerpf(S.gp, 0.30, 1.0 - exp(-dt)); S.gy = lerp_angle(S.gy, T.basis.get_euler().y - sd * lerpf(1.10, 1.25 if id.contains(".") else -0.95 if hs.lot.has("turn") else 0.70, clampf((t - road - late) / len_ + (1.0 if id.contains(".") else 0.0), 0.0, 1.0)), 1.0 - exp(-dt * 0.9))
 func _done():
 	on = false
 	if open_: _open(false)

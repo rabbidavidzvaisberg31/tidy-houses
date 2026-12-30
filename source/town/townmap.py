@@ -5,7 +5,7 @@ from shapely.geometry import LineString,Point,Polygon,box; from shapely.ops impo
 RW=3.8; IN=6.83; HW=6.8          # half the road; where a lot begins; road, verge and walk
 LEN=dict(M=28.,L=43.,S=36.,R=58.,X=96.,Y=68.,K=96.) # how long a bay is
 DEP=dict(M=35.4,L=43.,S=27.,R=38.,X=78.,K=78.)
-Z0=150.; HALF_=199.; GAP=9.4; RGAP=23.; MAR=14.
+Z0=150.; HALF_=199.; GAP=9.4; RGAP=dict(A=32.,B=23.,C=23.,D=23.); MAR=14.
 # street: how much it sways, then two halves of bays; '~' the river passes here, '=' the way to the pier
 ST=dict(A=(8.,('M','~','M','M','S'),('L','M','=','M','M')),
         B=(13.,('R','S','L'),('M','~','M','M','M')),
@@ -13,7 +13,7 @@ ST=dict(A=(8.,('M','~','M','M','S'),('L','M','=','M','M')),
         D=(17.,('S','L','M','M'),('M','M','M','~','L')))
 XS=dict(A=11.,B=114.,C=217.,D=317.);PH=dict(A=.35,B=.15,C=-.1,D=-.35);WL_=300.
 sway=lambda s,z:ST[s][0]*sin(2*pi*(Z0-z)/WL_+PH[s])
-YS=dict(A=(.55,.8,1.1),B=(2.4,3.3,4.6),C=(6.6,8.4,11.),D=(11.4,14.6,19.))   # how high at the south, middle and north cross street
+YS=dict(A=(.55,.8,1.1),B=(.8,3.3,4.6),C=(6.6,8.4,11.),D=(11.4,14.6,19.))   # how high at the south, middle and north cross street
 NAMES=dict(A='Shore Road',B='River Street',C='Orchard Lane',D='Hill Road',S='South Bridge Way',M='Middle Way',N='North Way',H='Harbor Road',E='Harbor Road',K='Castle Hill')
 rd=lambda a:np.array([sin(radians(a)),cos(radians(a))])   # toward the south, for a bay turned by a
 def herm(p,q,a,b,n=16,k=1.):
@@ -26,7 +26,7 @@ for s,(am,*hv) in ST.items():
         for a,b in zip(it[:-1],it[1:]):
             if a in '~=':continue
             kinds.append(b if b in '~=' else '')
-        g0=[RGAP if k=='~' else 12. if k=='=' else GAP for k in kinds];sp=HALF_-2*MAR-need-sum(g0)
+        g0=[RGAP[s] if k=='~' else 12. if k=='=' else GAP for k in kinds];sp=HALF_-2*MAR-need-sum(g0)
         assert sp>-1,(s,h,sp)
         g0=[g+sp/len(g0) for g in g0]
         zc=p[1]-MAR;T=[]
@@ -51,7 +51,7 @@ HARB=dict(H1=[(XS['A'],ZH),(PIERX[1]+.4,ZH)],H2=[(XS['A'],ZH),(ESTX[0]-48,ZH)],H
 # the streets as one line each, with their height along the way
 ESTB=[dict(st='E',h=0,i=i,t='X',c=np.array([x,ZH]),a=90.,s=np.array([x-48.,ZH]),e=np.array([x+48.,ZH]),y=ESTY[i]) for i,x in enumerate(ESTX)]   # the estates: four very large lots on the road out of town
 def ysm(v,t):return v[0]+(v[1]-v[0])*min(1,max(0,t))+(v[2]-v[1])*min(1,max(0,t-1))
-for b in bays:t=max(0,(Z0-b['c'][1])/HALF_);b['y']=round(ysm(YS[b['st']],t),2)
+for b in bays:t=max(0,(Z0-b['c'][1])/HALF_);b['y']=.72 if b['st']=='B' and b['t']=='R' else round(ysm(YS[b['st']],t),2)   # the long lots for houses wall to wall lie as low as the quays
 for g in gaps:
     y=[next((b['y'] for b in bays if b['st']==g['st'] and b['h']==g['h'] and b['i']==j),None) for j in(g['i'],g['i']+1)]
     if g['h']==-1:y=[YS['A'][0]]*2
@@ -87,8 +87,12 @@ for n,b in enumerate(bays):
         elif b['t']=='Y':lots+=[lot(b['id']+q+'ab'[i],b,s,o,'M') for i,o in enumerate((17.,-17.))]
         else:lots.append(lot(b['id']+q,b,s,0.,'X'))
 def lrect(l,x0=None,x1=None,hw=None):   # the ground of a lot
-    w={'M':13.4,'L':20.9,'S':8.95,'R':28.4,'X':48.,'K':48.}[l['t']] if hw is None else hw;x0=IN if x0 is None else x0;x1=DEP[l['t']] if x1 is None else x1;c,s_=cos(l['a']),sin(l['a'])
+    w={'M':13.4,'L':20.9,'S':8.95,'R':28.4,'X':48.,'K':48.}[l['t']] if hw is None else hw;x0=IN if x0 is None else x0;x1=l.get('dp',DEP[l['t']]) if x1 is None else x1;c,s_=cos(l['a']),sin(l['a'])
     f=lambda x,z:(l['x']+x*c+z*s_,l['z']-x*s_+z*c);return Polygon([f(l['s']*x0,-w),f(l['s']*x1,-w),f(l['s']*x1,w),f(l['s']*x0,w)])
+WATER=('A1R','A2R','A3R','A4Ra','A4Rb','A5R','B1L');WY=-.20   # the lots whose back lies on the level reach of the river, where the tide comes in: homes with water of their own stand only there
+for l in lots:
+    if l['id'] in WATER:l['w']=1
+    if l['id']=='A5R':l['dp']=35.4
 D_,C_,B_,A_=(gm(s) for s in 'DCBA');C_=C_+np.array([0,-2.]);mid=lambda a,b,z,f=.5:stx(a,z)*(1-f)+stx(b,z)*f
 def river():   # it starts from a rough line and is then pushed clear of the lots, round bend by round bend
     K=[(D_[0]+206,D_[1]-70,31.),(D_[0]+92,D_[1]-52,25.),(D_[0]+60,D_[1]-24,21.),(D_[0],D_[1],16.),(mid('C','D',(D_[1]+C_[1])/2),(D_[1]+C_[1])/2,12.),(C_[0],C_[1],8.),(mid('B','C',C_[1],.52),C_[1]-2,6.2),(mid('B','C',(B_[1]+C_[1])/2),(B_[1]+C_[1])/2,4.6),(B_[0],B_[1],1.9),(mid('A','B',B_[1]+40),B_[1]+40,.10),(mid('A','B',Z0-HALF_),Z0-HALF_,-.05),(mid('A','B',A_[1]-40),A_[1]-40,-.16),(A_[0],A_[1],-.25),(-46.,A_[1]+4,-.34),(-66.,A_[1]+4,-.36)]
@@ -109,14 +113,37 @@ def river():   # it starts from a rough line and is then pushed clear of the lot
                     else:Q[i]+=v/d*(w-d)*.9
         for i,q in pin.items():Q[i]=Q[i]*.5+q*.5
         P=Q
-    t2=np.r_[0,np.cumsum(np.hypot(*np.diff(P,axis=0).T))];return np.c_[P,y(np.linspace(0,t[-1],n))]
+    H_=y(np.linspace(0,t[-1],n))   # height of the water: down a short run of rapids below the bridge on River Street, then level all the way to the sea
+    i0=int(np.argmin(np.hypot(*(P-B_).T)));i1=i0+int(np.argmax(P[i0:,0]<66.));i2=int(np.argmin(np.hypot(*(P-A_).T)))+4;H_[i0:i1+1]=PchipInterpolator([i0-2,i0,i1,i1+1],[H_[i0-2],H_[i0],WY,WY])(np.arange(i0,i1+1));H_[i1:i2]=WY;H_[i2:]=np.interp(-P[i2:,0],[-P[i2,0],44.,60.],[WY,-.35,-.36]);return np.c_[P,H_]
 from scipy.interpolate import PchipInterpolator
 WANT=lambda f:6.4 if f>.42 else 5.0
-RL=river()
-RWD=np.interp(RL[:,1]-RL[:,1].min(),[0,1],[3.2,3.2]);_s=np.linspace(0,1,len(RL));RWD=2.6+1.3*np.clip(_s*2.2,0,1)+np.clip((_s-.93)/.07,0,1)*3.2   # half the width
+def hug(RL):   # below the rapids it keeps close to the backs of the lots on Shore Road
+    from scipy.ndimage import maximum_filter1d,gaussian_filter1d
+    G=unary_union([lrect(l) for l in lots if l['st']=='A' and l['s']>0]);o=RL.copy()
+    def env(z):q=G.intersection(LineString([(0,z),(90,z)]));return 0. if q.is_empty else q.bounds[2]
+    zs=np.arange(-112.,84.,1.);e=np.array([env(z) for z in zs]);ok=e>5;e=np.interp(zs,zs[ok],e[ok]);e=gaussian_filter1d(maximum_filter1d(e,9),5.)
+    for i,(x,z,y) in enumerate(RL):
+        if x<68 and -106<z<90:
+            k=min(1,max(0,(z+106)/14))*min(1,max(0,(90-z)/9));k=k*k*(3-2*k);o[i,0]=x*(1-k)+(np.interp(z,zs,e)+6.3)*k
+    for _ in range(9):q=o.copy();q[1:-1,:2]=o[1:-1,:2]*.6+(o[:-2,:2]+o[2:,:2])*.2;m=(o[:,0]<72)&(o[:,1]>-108)&(o[:,1]<94)&(o[:,0]>30);o[m]=q[m]
+    return o
+RL=hug(river())
+_s=np.linspace(0,1,len(RL));RWD=2.6+1.3*np.clip(_s*2.2,0,1)+.35*np.clip((66-RL[:,0])/10,0,1)+np.clip((_s-.93)/.07,0,1)*2.8   # half the width
 def ribbon(L,w):   # the outline of a band of changing width
     L=np.asarray(L)[:,:2];T=np.gradient(L,axis=0);T/=np.linalg.norm(T,axis=1,keepdims=True);N=np.c_[-T[:,1],T[:,0]];return Polygon(np.r_[L+N*np.asarray(w)[:,None],(L-N*np.asarray(w)[:,None])[::-1]]).buffer(0)
-RIVER=ribbon(RL,RWD);BANK=ribbon(RL,RWD+1.5)
+RIBBON=ribbon(RL,RWD)
+QW=.35;WZONE={l['id']:lrect(l,6.,l.get('dp',DEP[l['t']])+QW,{'M':13.4,'S':8.95,'L':20.9,'R':28.4}[l['t']]+(1.2 if l['t']!='S' else .05)) for l in lots if l['id'] in WATER}   # a quay wall stands at the back of these lots, right in the water
+def basin():
+    L={l['id']:l for l in lots};out=[];a,b=L['A1R'],L['B1L']
+    ea=np.array(lrect(a,34.,DEP['M']+QW,13.4).exterior.coords)[1:3];eb=np.array(lrect(b,36.,DEP['R']+QW,28.4).exterior.coords)[1:3];ea=ea[np.argsort(ea[:,1])];eb=eb[np.argsort(eb[:,1])];d=eb[1]-eb[0]   # a small harbor between Shore Road and River Street, open to the river
+    b0=RL[(RL[:,1]>56)&(RL[:,1]<72)&(RL[:,0]<70)][-1,:2];b1=RL[(RL[:,1]>76)&(RL[:,0]>26)&(RL[:,0]<60)][-1,:2]
+    out.append(Polygon([b1,b0,b0+[3.6,0],eb[0]+d*.02,eb[0]+d*.945,ea[1]+[2.,4.5],ea[1],ea[0],ea[0]-[8.,1.2]]))
+    for k in WATER:   # and a little bay behind every lot that the river itself does not touch
+        if k in('A1R','B1L'):continue
+        l=L[k];u=l.get('dp',DEP[l['t']])+QW;out.append(lrect(l,u,u+9.5,{'M':14.2,'S':8.95,'L':21.4}[l['t']]).intersection(RIBBON.buffer(14.)))
+    keep=unary_union([lrect(q).buffer(1.5,join_style=2) for q in lots if q['id'] not in WATER]+list(WZONE.values()));kw=unary_union([lrect(L['B4L']).buffer(1.5,join_style=2),*WZONE.values()]);one=lambda U:max(U.geoms,key=lambda q:q.area) if hasattr(U,'geoms') else U
+    U=unary_union([RIBBON]+out).difference(keep);U=one(U.buffer(-1.6).buffer(4.).buffer(-2.4)).difference(keep);return one(unary_union([one(U),RIBBON.difference(kw)]).buffer(.6).buffer(-.6)).simplify(.03)
+RIVER=basin();BANK=RIVER.buffer(1.5,quad_segs=6).difference(unary_union(list(WZONE.values())))
 SHOW=(XS['A'],SHOWZ,180.)   # the showroom: across the south street
 if __name__=='__main__':
     import cv2;K=2.6;X0,Y0=-95.,ends['A',2][1]-45;W_,H_=int(480*K),int((SHOWZ+100-Y0)*K);im=np.full((H_,W_,3),(150,190,150),'u1');px=lambda c:((np.asarray(c)[:,:2]-[X0,Y0])*K).round().astype('i4')

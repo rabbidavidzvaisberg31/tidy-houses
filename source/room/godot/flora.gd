@@ -15,7 +15,7 @@ func take(h: String, me: Mesh, mt: Material):   # one part of a kind; p_: for ne
 	var mi = MultiMeshInstance3D.new(); mi.multimesh = mm; mi.material_override = mt; mi.custom_aabb = AABB(Vector3(-200, -20, -500), Vector3(800, 160, 1100)); add_child(mi); K[k].parts.append({"m": mm, "n": mi, "lv": lv, "leaf": mt.get_meta("leaf", false)})
 	if lv > 0: K[k].lv = true
 func who():   # which of them are there now
-	for k in K: var W = K[k].w; K[k].on = range(W.size()).filter(func(i): return W[i] == "" or S._who(W[i]) and not wait.has(W[i])); 
+	for k in K: var W = K[k].w; var P = K[k].p; K[k].on = range(W.size()).filter(func(i): return (W[i] == "" or S._who(W[i]) and not wait.has(W[i])) and not S.in_cove(P[i]))
 	key = null
 func follow(cam: Camera3D):
 	var T = S.OX * cam.global_transform if S.own != "" else cam.global_transform; var o = T.origin; var f = -T.basis.z; var k_ = Vector3i(roundi(o.x / 6.0), roundi(o.y / 6.0), roundi(o.z / 6.0)); var y_ = roundi(atan2(f.x, f.z) / 0.3)

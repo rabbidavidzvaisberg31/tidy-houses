@@ -6,7 +6,7 @@ def load(p):
 out={}
 R0,b0,o0=load('site/h_street.bin')
 for h in 'beach vic craft villa ranch tiny lodge school factory barca deco greek glas pomo shot prair kyoto vien brown riad cargo tudor treeh seven castle paris lhouse recre libr svalb torf dacha pent penta pentb pentc pentd cotta mill octa sheph cabo afram sanfr earth dome dutch cresc chato bavar bohem calco neco farmh neocl venez montr wald club sailb jer grdn prk splt van camper tent yach hbot bunkr sovi mobil eigh bauh swah palaf finca spanish chalet'.split():
-    R,b,o=load(f'site/h_{h}.bin');hb='pent' if h[:4]=='pent' else h;lot=f'site/h_lot_{hb}_L.bin';lot=lot if os.path.exists(lot) else f'site/h_lot_{hb}_D.bin';S,sb,so=load(lot) if os.path.exists(lot) else (R0,b0,o0)
+    R,b,o=load(f'site/h_{h}.bin');hb='pent' if h[:4]=='pent' else h;lot=f'site/h_lot_{hb}_L.bin';lot=next((q for q in [lot]+[f'site/h_lot_{hb}_{k}.bin' for k in('R','Lr','D')] if os.path.exists(q)),lot);S,sb,so=load(lot) if os.path.exists(lot) else (R0,b0,o0)
     H=[q for q in S['houses'] if q['id']==hb][0];T=[]
     for g in S['groups']:
         if g['h']!=hb or g['t'] in('ground','leaf'):continue

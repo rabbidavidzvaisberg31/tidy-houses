@@ -102,6 +102,9 @@ func _fit(hh, L) -> Dictionary:   # things that would stand outside a smaller lo
 	for r in L:
 		if int(r[6]) or int(r[7]) >= 0 or r[3][1] > low or not M.defs.has(r[1]): continue
 		var p = M._v(r[3])
+		if _afloat(hh, p, r[1]) > -90.0: continue
+		var d = _ashore(hh, p, r[1]) - p
+		if d != Vector3(): o[int(r[0])] = d; at.append(p + d); continue
 		if p.x < Y[0] or p.x > Y[1] or p.z < Y[2] or p.z > Y[3]: out.append(r)
 		else: at.append(p)
 	for r in out:
@@ -127,6 +130,7 @@ func load_rows(hh, L):
 		else: e.tip = Basis(Vector3.UP, -e.yaw) * q
 		if r.size() > 10 and r[10]: e.lo = true
 		if r.size() > 11 and r[11]: e.pk = true
+		if e.wl < 0 and int(r[6]) == 0: var fy = _afloat(hh, e.n.position, e.id); if fy > -90.0: e.n.position.y = fy
 		if M.assets.has(e.id): _dress(e)
 		else: _place(e)
 	for x in mine: x[0].p = m.get(x[1], 0)
@@ -173,7 +177,7 @@ func _world():
 			for k in c: r2 = maxi(r2, k.length_squared())
 			rad[sk] = sqrt(r2)
 		boxes.append([Transform3D(Basis(Vector3.UP, r.a + e.yaw), o).affine_inverse(), c, rad[sk] * M.CELL + 0.3, y0])
-	_holes(); lamps(true); _sees(); M.wake = 30
+	_holes(); lamps(true); _sees(); S.hulls(); M.wake = 30
 class _At:
 	var position; var basis; var global_basis
 	func _init(p, b): position = p; basis = b; global_basis = b
@@ -258,12 +262,23 @@ func _holds(e) -> bool: return M.defs[e.id].g in HOLDG or e.id in HOLDI
 func _down(p: Vector3, skip) -> Dictionary:   # what lies under a spot
 	var R = root[h].global_transform; var r = _hit(R * p, Vector3.DOWN, skip, "ghi", _holds)
 	return {"y": fl(), "u": 0} if r == null else {"y": r.p.y, "u": r.u}
-func _keep(p: Vector3) -> Vector3:   # on the lot and off the road
-	var L = LOT[h]; p.x = clampf(p.x, L[0], L[1]); p.z = clampf(p.z, L[2], L[3]); var w = root[h].global_transform * p; var s = signf(hs[h].x)
-	if absf(w.x) < 4.1 or w.x * s < 0: if w.z > -17.0: w.x = 4.1 * s
-	var c = Vector2(w.x, w.z + 17.0)
-	if c.length() < 9.9: c = c.normalized() * 9.9; w.x = c.x; w.z = c.y - 17.0
-	return root[h].global_transform.affine_inverse() * w
+func _keep(p: Vector3, id = "") -> Vector3:   # on the lot, and dry
+	var L = LOT[h]; var w = Vector3(clampf(p.x, L[0], L[1]), p.y, clampf(p.z, L[2] - 5.0, L[3] + 5.0))
+	if S.HELM.W.has(id) and w.z != clampf(w.z, L[2], L[3]) and S.hlm().afloat(id, S.loc(root[h].global_transform) * w) > -90.0: return w   # a boat may lie on the river behind the lot
+	return _ashore(h, Vector3(w.x, p.y, clampf(p.z, L[2], L[3])), id)
+func _afloat(hh, p: Vector3, id) -> float:   # how high a boat lies there, seen from the house, or -99 on land
+	if not S.HELM.W.has(id): return -99.0
+	var w = S.loc(root[hh].global_transform) * p; var y = S.hlm().afloat(id, w); return y - hs[hh].y if y > -90.0 and p.y < y - hs[hh].y + 1.6 else -99.0
+func _wet(hh, p: Vector3) -> bool: var w = S.loc(root[hh].global_transform) * p; return S.in_cove(w) and S._floor(w, w.y) < w.y - 0.2 and w.y < S.RIV + 1.4
+func _ashore(hh, p: Vector3, id = "") -> Vector3:   # what would stand in the water of the garden comes to its bank
+	if S.coves.is_empty() or _afloat(hh, p, id) > -90.0 or not _wet(hh, p): return p
+	var L = LOT[hh]; var B = hs[hh].get("lot", {}).get("bb", [0, 0, 0, 0]); var up = Vector3(0, -hs[hh].up - p.y, 0)
+	for r in range(1, 40):
+		for i in 24:
+			var d = Vector3(cos(i * TAU / 24), 0, sin(i * TAU / 24)); var q = p + d * r * 0.4
+			if q.x < L[0] or q.x > L[1] or q.z < L[2] or q.z > L[3] or q.x > B[0] - 0.3 and q.x < B[1] + 0.3 and q.z > B[2] - 0.3 and q.z < B[3] + 0.3: continue
+			if not _wet(hh, q + up) and not _wet(hh, q + d * 0.7 + up): return q + d * 0.5 if q.x + d.x * 0.5 > L[0] and q.x + d.x * 0.5 < L[1] else q
+	return p
 func _aim(e, sp: Vector2) -> bool:   # put a piece where the finger points
 	var r = M.ray(sp); var o = r[0]; var d = r[1]; var sk = [e.u] + kids(e.u); var df = M.defs[e.id]; var yd = df.get("yd", ""); var q = _hit(o, d, sk, "g" if yd == "s" else "ghi", func(x): return _holds(x) or (e.k == "w" and x.id in WALLY))
 	if q == null:
@@ -291,13 +306,15 @@ func _put(e, q, sk) -> bool:
 	if n.y <= 0.35 and yd == "":   # a wall is in the way: stand in front of it
 		_place(e); var x = ext(e); var nf = Vector3(n.x, 0, n.z).normalized(); var c = x.get_center(); var half = absf(nf.x) * x.size.x / 2 + absf(nf.z) * x.size.z / 2; p = p + nf * (half + 0.03) - Vector3(c.x, 0, c.z); var g = _down(p + Vector3(0, 0.25, 0), sk); p.y = g.y; e.p = g.u
 	if q.w == "g" or p.y < fl() + 0.2:
-		var k = _keep(p)
+		var k = _keep(p, e.id)
 		if k.distance_to(p) > 0.01: p = k; p.y = maxf(p.y, land(p)); var g = _down(p + Vector3(0, 0.6, 0), sk); p.y = g.y; e.p = g.u
 	_place(e)
 	if df.g == "Fences": p = _snap(e, p, sk)
 	var bot = 0.0 if yd != "" or not M.assets.has(e.id) else ext(e).position.y
 	if df.g in ["Fences", "Garden", "Water"]: bot = 0.0 if e.tip.is_equal_approx(Basis.IDENTITY) else bot
-	e.n.position = Vector3(p.x, p.y - bot, p.z); return true
+	e.n.position = Vector3(p.x, p.y - bot, p.z); var fy = _afloat(h, p, e.id)
+	if fy > -90.0: e.n.position.y = fy; e.p = 0
+	return true
 func _ends(e) -> Array:
 	var v = e.n.basis.x * float(M.defs[e.id].fn) / 2.0; return [v, -v]
 func _snap(e, p, sk) -> Vector3:   # fence panels meet end to end
@@ -478,7 +495,7 @@ func _copy():
 		else: s = c * (x.size.x * absf(c.x) + x.size.z * absf(c.z) + 0.06)
 	n.n.position = e.n.position + s
 	if n.wl < 0:
-		var k = _keep(n.n.position); n.n.position = Vector3(k.x, n.n.position.y, k.z)
+		var k = _keep(n.n.position, n.id); n.n.position = Vector3(k.x, n.n.position.y, k.z)
 		if M.defs[e.id].get("yd", "") == "": var g = _down(n.n.position + Vector3(0, 0.5, 0), [n.u, sel]); n.n.position.y = g.y + (e.n.position.y - _down(e.n.position + Vector3(0, 0.5, 0), [n.u, sel]).y); n.p = g.u
 	_select(n.u); M.emit("drop", {"n": 0}); _changed()
 func _free(e) -> bool:   # nothing else is standing there
@@ -539,9 +556,10 @@ func _fence(id):   # all the way round, with a gate on the path and the drive le
 	var gid = id if id.ends_with("g") and M.defs.has(id + "_o") else (id + "g" if M.defs.has(id + "g") else ""); var pid = id.trim_suffix("g") if gid == id else id; var F = FY[h]; var fn = float(M.defs[pid].fn); var t = it[sel].t if it.has(sel) else null; var L = []
 	var run = func(a: Vector2, d: Vector2, l: float, yaw):   # whole panels only, so that every post is shared
 		for n in floori(l / fn + 0.02): L.append([pid, a + d * fn * (n + 0.5), yaw])
-	var g2 = (float(M.defs[gid].fn) if gid != "" else 1.4) / 2.0; var s = -signf(F[5] - F[4]); var X = Vector2(s, 0); var Z = Vector2(0, -1); var z = F[3]; var gap = 2.6 if h.begins_with("craft") else F[6] if F.size() > 6 else 1.8
+	var g2 = (float(M.defs[gid].fn) if gid != "" else 1.4) / 2.0; var s = -signf(F[5] - F[4]); var X = Vector2(s, 0); var tn = F.size() > 7 and F[7] < 0; var Z = Vector2(0, 1 if tn else -1); var z = F[2] if tn else F[3]; var gap = 2.6 if h.begins_with("craft") else F[6] if F.size() > 6 else 1.8
 	var c1 = F[4] + s * (g2 + floorf((absf((F[1] if s > 0 else F[0]) - F[4]) - g2) / fn) * fn); var wd = floorf(absf(c1 - (F[0] if s > 0 else F[1])) / fn) * fn; var c2 = c1 - s * wd; var dp = floorf((F[3] - F[2]) / fn) * fn
-	run.call(Vector2(F[4] + s * g2, z), X, absf(c1 - F[4]) - g2, 0.0); run.call(Vector2(F[4] - s * g2, z), -X, absf(F[5] - F[4]) - gap - g2, 0.0); run.call(Vector2(c2, z), X, absf(F[5] - c2) - gap, 0.0); run.call(Vector2(c1, z), Z, dp, PI / 2); run.call(Vector2(c2, z), Z, dp, PI / 2); run.call(Vector2(c2, z - dp), X, wd, 0.0)
+	run.call(Vector2(F[4] + s * g2, z), X, absf(c1 - F[4]) - g2, 0.0); run.call(Vector2(F[4] - s * g2, z), -X, absf(F[5] - F[4]) - gap - g2, 0.0); run.call(Vector2(c2, z), X, absf(F[5] - c2) - gap, 0.0); run.call(Vector2(c1, z), Z, dp, PI / 2); run.call(Vector2(c2, z), Z, dp, PI / 2)
+	if not tn: run.call(Vector2(c2, z - dp), X, wd, 0.0)   # where the house looks onto the water, the house itself closes the garden
 	if gid != "": L.append([gid, Vector2(F[4], z), 0.0])
 	var one = sel; var cnt = 0
 	_select(0)

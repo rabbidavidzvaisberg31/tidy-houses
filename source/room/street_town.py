@@ -82,8 +82,7 @@ def wild():
     X,Z=G_.XX,G_.ZZ;pt=np.c_[X.ravel(),Z.ravel()];RL=G_.RL;oth=lambda k:unary_union([u['cor'] for j,u in UNITS.items() if j!=k]+[lotsU,TRL])
     for d in DECKS:
         k=d['id'];z=d['g'].buffer(17.).intersection(UNITS[k]['cor'].buffer(11.)).difference(oth(k).buffer(.6));z=max(z.geoms,key=lambda q:q.area) if hasattr(z,'geoms') else z
-        m=shapely.contains_xy(z.buffer(-1.),pt[:,0],pt[:,1]).reshape(X.shape);jj,ii=np.nonzero(m);dr,j=cKDTree(RL[:,:2]).query(np.c_[X[m],Z[m]]);hw=G_.RWD[j];lv=RL[j,2]
-        bed=np.where(dr<hw,lv-.15-.75*(1-(dr/hw)**2),lv+.30*np.clip((dr-hw)/1.2,0,1)-.10*(dr<hw+.4));isb=dr<hw+1.4;n=len(jj);idx=np.full(X.shape,-1);idx[m]=np.arange(n);A=sparse.lil_matrix((n,n));b=np.zeros(n)
+        m=shapely.contains_xy(z.buffer(-1.),pt[:,0],pt[:,1]).reshape(X.shape);jj,ii=np.nonzero(m);bed,isb=G_.wbed(np.c_[X[m],Z[m]]);n=len(jj);idx=np.full(X.shape,-1);idx[m]=np.arange(n);A=sparse.lil_matrix((n,n));b=np.zeros(n)
         for q in range(n):
             if isb[q]:A[q,q]=1;b[q]=bed[q];continue
             A[q,q]=4
@@ -107,16 +106,24 @@ corrA=[u['cor'] for u in UNITS.values()];corU=unary_union(corrA);ROADS=unary_uni
 REG=[(h,m,up,g if h[:1]!='s' or m=='road' else g.difference(ROADS)) for h,m,up,g in REG]
 for l in lots:   # the lawn that a house brings its own for, and the rest, which always stays
     g=LOTG[l['id']].difference(corU);k=l['t'];i_=g if k in 'RXK' else g.intersection(inlot(l,6.83,27.,-8.87,8.87) if k=='S' else inlot(l,6.83,35.4,-13.32,13.32));REG.append(('lot'+l['id'],'lawn',0.,i_));r_=g.difference(i_)
+    if l['id'] in G_.WZONE and k!='R':   # the strip under the quay wall goes with the wall where a house has an inlet of its own
+        d_=l.get('dp',G_.DEP[k]);b_=r_.intersection(inlot(l,d_-.03,d_+1.5,-min(13.4,8.95 if k=='S' else 99),min(13.4,8.95 if k=='S' else 99)));r_=r_.difference(b_)
+        if b_.area>.02:REG.append(('bk'+l['id'],'lawn',0.,b_))
     if r_.area>.05:REG.append(('ring'+l['id'],'lawn',0.,r_))
-gxs=lambda z:-37.4+.9*sin(z*2*pi/28)+.4*sin(z*4*pi/28+1);SANDG=Polygon([(G_.X0,G_.Z_0),(G_.X0,G_.Z_1)]+[(gxs(z),z) for z in np.arange(G_.Z_1,G_.Z_0-1,-2.)]).difference(BANK)
+gxs=lambda z:-37.4+.9*sin(z*2*pi/28)+.4*sin(z*4*pi/28+1);SANDG=Polygon([(G_.X0,G_.Z_0),(G_.X0,G_.Z_1)]+[(gxs(z),z) for z in np.arange(G_.Z_1,G_.Z_0-1,-2.)]);SHZ=SANDG;SANDG=SANDG.difference(BANK)
 WORLD=box(G_.X0,G_.Z_0,G_.X1,G_.Z_1);taken=unary_union([corU,lotsU])
 BX_,BZ_=G_.BUS;BUSG=box(BX_-3.5,BZ_-1.7,BX_+3.5,BZ_+1.25);SHOWG=unary_union([FORE,PLOT,PDR,HALL,BUSG]).difference(corU)
-trails=TRL.difference(unary_union([taken,BANK,SHOWG.buffer(.01)]))
-REG+=[('','gravel',.02,trails),*[('','gravel',0.,g_.intersection(WORLD).difference(trails)) for g_ in(BANK.difference(RIV),RIV.difference(RIV.buffer(-1.)),RIV.buffer(-1.))],('','walk',.05,FORE.difference(corU)),('','road',0.,unary_union([PLOT,PDR]).difference(corU)),('','drive',.05,Polygon())]
+DPATH=Polygon([(60.7,138.9),(62.5,138.9),(62.6,143.4),(60.6,143.4)]).difference(BANK);trails=unary_union([TRL,DPATH]).difference(unary_union([taken,BANK,SHOWG.buffer(.01)]))
+REG+=[('','gravel',.02,trails),*[('','gravel',0.,g_.intersection(WORLD).difference(trails)) for g_ in(BANK.difference(RIV).difference(SHZ),RIV.difference(RIV.buffer(-1.)),RIV.buffer(-1.))],('','sand',0.,BANK.difference(RIV).intersection(SHZ).difference(trails)),('','walk',.05,FORE.difference(corU)),('','road',0.,unary_union([PLOT,PDR]).difference(corU)),('','drive',.05,Polygon())]
 beds=unary_union([box(_x-19.6,_z-8.6,_x-5.6,_z-6.4),box(_x+5.6,_z-8.6,_x+19.6,_z-6.4)])
 REG[-3]=('','walk',.05,FORE.difference(corU).difference(beds));REG+=[('','bed',.05,beds),('','walk',.05,BUSG.difference(corU))]
 sand=SANDG.difference(unary_union([taken,trails,SHOWG]));REG.append(('','sand',0.,sand))
-REG.append(('','alpine',0.,WORLD.difference(unary_union([taken,trails,BANK,SANDG,SHOWG]))));REG.append(('','alpine',-.35,decks.difference(BANK)))
+open_=WORLD.difference(unary_union([taken,trails,BANK,SANDG,SHOWG]))
+for l in lots:   # and what lies under the quay walls goes with them, too
+    if l['id'] in G_.WZONE and l['t']!='R':
+        d_=l.get('dp',G_.DEP[l['t']]);w_=8.95 if l['t']=='S' else 13.4;b_=open_.intersection(inlot(l,d_-.03,d_+1.5,-w_,w_))
+        if b_.area>.01:REG.append(('bk'+l['id'],'alpine',0.,b_));open_=open_.difference(b_)
+REG.append(('','alpine',0.,open_));REG.append(('','alpine',-.35,decks.difference(BANK)))
 for k,(z,_) in WILD.items():
     wet=[g_ for g_ in(BANK.difference(RIV),RIV.difference(RIV.buffer(-1.)),RIV.buffer(-1.))]
     for g_ in wet:REG+=[('s'+k,'gravel',0.,g_.intersection(z)),('m'+k,'gravel',0.,g_.intersection(z))]
@@ -171,13 +178,21 @@ def put(h,m,P,N,F):
     if len(F):SOIL.setdefault((h,m),[]).append((np.asarray(P,float),np.asarray(N,float),np.asarray(F)))
 def shared(P,N):
     k=np.round(np.c_[P*500,N*50]).astype(int);_,i,v=np.unique(k,axis=0,return_index=True,return_inverse=True);return P[i],N[i],v.ravel().reshape(-1,3)
+LY_={l['id']:l['y'] for l in lots}
 def lay(h,m,up,g):
     if g.is_empty:return 0
     T=mesh2(g).reshape(-1,2)
     if not len(T):return 0
     wd=h[:1]=='m' and h[1:] in WILD;y_=hx(T) if not wd else G_.terr(WILD[h[1:]][1])(T[:,0],T[:,1])
     if h[:1]=='s' and m not in('gravel','alpine') and any(d['g'].distance(g)<1. for d in DECKS):r_h=G_.road_h(T[:,0],T[:,1]);y_=np.where(np.abs(r_h-y_)>.03,r_h,y_)
-    P=np.c_[T[:,0],y_+up,T[:,1]];n=nrm(T);tile=lambda q:''
+    n=nrm(T)
+    if m in('lawn','alpine') or(m=='gravel' and up==0.):   # behind a quay wall the ground is level right up to it, and in front of it lies the bed of the river
+        for k_,g_ in G_.WZONE.items():
+            if not g_.buffer(3.).intersects(g):continue
+            i_=shapely.contains_xy(g_.buffer(.02),T[:,0],T[:,1])
+            if m!='gravel':y_=np.where(i_,LY_[k_],y_);n[i_]=(0,1.,0)
+            else:i_=shapely.contains_xy(g_.buffer(3.),T[:,0],T[:,1])&(shapely.distance(RIV,shapely.points(T))<.02);y_=np.where(i_,np.minimum(y_,np.minimum(G_.wbed(T)[0],G_.WY-.12)),y_)
+    P=np.c_[T[:,0],y_+up,T[:,1]];tile=lambda q:''
     if wd:e_=.5;f_=G_.terr(WILD[h[1:]][1]);n=np.c_[f_(T[:,0]-e_,T[:,1])-f_(T[:,0]+e_,T[:,1]),np.full(len(T),2*e_),f_(T[:,0],T[:,1]-e_)-f_(T[:,0],T[:,1]+e_)];n/=np.linalg.norm(n,axis=1,keepdims=True)
     if h=='':   # the open land in tiles, so that what lies behind you need not be drawn
         c=P.reshape(-1,3,3).mean(1);k=(np.floor((c[:,0]+52)/78).astype(int)*100+np.floor((c[:,2]+330)/75).astype(int))
@@ -210,21 +225,23 @@ print('ground faces',cnt_,round(time.time()-_t),'s')
 def strip():
     coast=lambda z:(lambda t:(1-exp(-t/30))*(8*sin(t*.027)+3.2*sin(t*.081+.6)+1.1*sin(t*.23)))(max(0.,G_.Z_0-z,z-G_.Z_1));T=[]
     def quad(a,b,c,d):T.extend([(a,b,c),(a,c,d)])
-    zs=np.r_[np.linspace(-480,G_.Z_0,30),np.arange(G_.Z_0+8,G_.Z_1,8),np.linspace(G_.Z_1,560,30)];gz_=lambda x:-.045*max(0.,-40-x)
+    zs=np.r_[np.linspace(-480,G_.Z_0,30),np.arange(G_.Z_0+8,G_.Z_1,8),np.linspace(G_.Z_1,560,30)];_e=np.concatenate([np.asarray(q[0]) for k,L in SOIL.items() for q in L if k[0][:1] in('','t')]);_e=_e[np.abs(_e[:,0]-G_.X0)<.01];_o=np.argsort(_e[:,2]);_e=_e[_o];_e=_e[np.r_[True,np.diff(_e[:,2])>.01]];edge=lambda z:float(np.interp(z,_e[:,2],_e[:,1]));zs=np.unique(np.r_[np.linspace(-480,G_.Z_0,30),_e[:,2],np.linspace(G_.Z_1,560,30)].round(3));print('sea floor edge',len(_e));gz_=lambda x:-.045*max(0.,-40-x)
     for a,b in zip(zs[:-1],zs[1:]):
         out=b<=G_.Z_0+.01 or a>=G_.Z_1-.01;X=[-72.,-60.,G_.X0]+([-46.,-40.,-37.] if out else [])
-        for u,v in zip(X[:-1],X[1:]):quad(*[(x+coast(z),(yat(-52.,np.clip(z,G_.Z_0,G_.Z_1)) if x==-52. and not out else gz_(x)),z) for x,z in((u,a),(v,a),(v,b),(u,b))])
+        for u,v in zip(X[:-1],X[1:]):quad(*[(x+coast(z),(edge(z) if x==-52. and not out else gz_(x)),z) for x,z in((u,a),(v,a),(v,b),(u,b))])
     T=np.array(T,float);cr=np.cross(T[:,1]-T[:,0],T[:,2]-T[:,0]);T=np.where((cr[:,1]<0)[:,None,None],T[:,::-1],T);P=T.reshape(-1,3);put('tsea','sand',*shared(P,np.tile([0,1.,0],(len(P),1))))
 strip()
 cur[:]=['',np.eye(3),np.zeros(3)]
 W_=lambda mat,P,N,F,h='',t=.5:verts(mat,P,N,F,'',np.full(len(P),t),False,h)
 # ---------- the river
 def water():
-    L=G_.RL;T=np.gradient(L[:,:2],axis=0);T/=np.linalg.norm(T,axis=1,keepdims=True);n=np.c_[-T[:,1],T[:,0]];w=G_.RWD+.55
-    for a in range(0,len(L)-1,24):
-        b=min(len(L),a+25);k=b-a;P=[];s=np.linspace(-1,1,5)
+    L=G_.RL;k0=int(np.argmax(L[:,2]<G_.WY+.002))+1;T=np.gradient(L[:,:2],axis=0);T/=np.linalg.norm(T,axis=1,keepdims=True);n=np.c_[-T[:,1],T[:,0]];w=G_.RWD+.55
+    for a in range(0,k0-1,24):
+        b=min(k0,a+25);k=b-a;P=[];s=np.linspace(-1,1,5)
         for i in range(a,b):P+=[[L[i,0]+n[i,0]*w[i]*q,L[i,2]-.02,L[i,1]+n[i,1]*w[i]*q] for q in s]
         i=(np.arange(k-1)[:,None]*5+np.arange(4)).ravel();F=np.r_[np.c_[i,i+1,i+6],np.c_[i,i+6,i+5]];P=np.array(P);c=np.cross(P[F[0,1]]-P[F[0,0]],P[F[0,2]]-P[F[0,0]]);F=F if c[1]>0 else F[:,::-1];g=np.gradient(L[:,2])/np.maximum(np.hypot(*np.gradient(L[:,:2],axis=0).T),.1);VT.setdefault(('','','river'),[]).append((P,np.tile([0,1.,0],(len(P),1)),F,np.repeat(np.clip(-g[a:b]*8,0,1),5)));PV.setdefault(('','','river'),[]).append(0)
+    g_=RIV.buffer(.55).difference(G_.ribbon(L[:k0],w[:k0]));t_=mesh2(g_).reshape(-1,2);d_,j_=G_.cKDTree(L[k0-1:,:2]).query(t_,k=2);d_=1/(d_+.05);lv=(L[k0-1:,2][j_]*d_).sum(1)/d_.sum(1)   # the level reach with its harbor, down to the sea
+    P,N,F=shared(np.c_[t_[:,0],lv-.02,t_[:,1]],np.tile([0,1.,0],(len(t_),1)));VT[('','','river')].append((P,N,F,np.zeros(len(P))));PV[('','','river')].append(0);print('level water',len(F),'faces',round(g_.area),'m2')
 water()
 # ---------- bridges: a stone arch under road and sidewalks
 FLR=[]
@@ -239,7 +256,7 @@ def bridge(d):
     for e,d_ in((0,-1),(n_-1,1)):   # a stone sill just under the joint, so that no gap shows where the bridge meets a road that bends
         k_=np.array([-.35,.7])*d_;c=P[e]+np.outer(k_,T[e]);sl=np.gradient(y,L)[e]
         for m_,q0,q1 in(('curb',-6.8,-RW),('road',-RW,RW),('curb',RW,6.8)):Q=np.array([[*(c[i]+S_[e]*q),0.] for i in(0,1) for q in(q0,q1)]);Q=np.c_[Q[:,0],[y[e]+k_[i]*sl-.035 for i in(0,0,1,1)],Q[:,1]];F=np.array([[0,1,3],[0,3,2]]);cc=np.cross(Q[1]-Q[0],Q[3]-Q[0]);F=F if cc[1]>0 else F[:,::-1];put(h,m_,Q,np.tile([0,1.,0],(4,1)),F)
-    t=(L/Ln-.5)*2;a0=.74;crown=y-.42;foot=np.full(n_,wl-1.0);arch=np.where(np.abs(t)<a0,foot+(np.interp(0,t,crown)-foot)*np.sqrt(np.clip(1-(t/a0)**2,0,1))**.75,foot);arch=np.minimum(arch,crown)
+    t=(L/Ln-.5)*2;a0=.74;crown=y-.36;foot=np.full(n_,wl-1.0);arch=np.where(np.abs(t)<a0,foot+(np.interp(0,t,crown)-foot)*np.sqrt(np.clip(1-(t/a0)**2,0,1))**.75,foot);arch=np.minimum(arch,crown)
     for q in(-1,1):
         o_=P+S_*q*7.12;gr_=np.minimum(np.maximum(arch,np.maximum(hx(o_),wl)+.05),y);side('stoneb',q*7.08,arch,gr_,q);side('stoneb',q*7.08,gr_,y+.06,q);side('stoneb',q*6.62,y+.02,y+.86,-q);side('stoneb',q*7.02,y+.06,y+.86,q)
         a,b=(6.52,7.14);band('stonec',q*a,q*b,.95,soil=False);side('stonec',q*7.14,y+.86,y+.95,q);side('stonec',q*6.52,y+.86,y+.95,-q);side('stonec',q*7.14,y-.12,y+.06,q);band('stonec',q*7.0,q*7.14,.06,soil=False)
@@ -252,6 +269,57 @@ exec(compile(open('bench.py').read(),'bench.py','exec'))
 def box_(h,m,w,hh,d,c,ry=0.):
     k=cur[0];cur[0]=h;B(m,w,hh,d,c,ry=ry);cur[0]=k
 for d in DECKS:bridge(d)
+# ---------- quay walls at the back of the lots on the water, a small dock in the harbor, a float for small boats at the pier
+def quay(l,a,b,h):   # from a to b along the lot; big blocks in courses, a flat coping at the height of the lawn
+    dp=l.get('dp',G_.DEP[l['t']]);c_,s_=cos(l['a']),sin(l['a']);f=lambda x,z:(l['x']+l['s']*x*c_+z*s_,l['z']-l['s']*x*s_+z*c_);y1=l['y']-.02;q_=np.random.default_rng(int(abs(a*7+l['x']*3))+5)
+    def bx(m,w,h0,h1,z0,z1,x):p=f(x,(z0+z1)/2);box_(h,m,w,h1-h0,z1-z0,(p[0],(h0+h1)/2,p[1]),l['a'])
+    n=max(1,round((b-a)/4.5));e=np.linspace(a,b,n+1)
+    for u,v in zip(e[:-1],e[1:]):bx('stoneb',G_.QW-.04,-1.4,y1,u,v,dp+G_.QW/2-.02);bx('stonec',G_.QW+.10,y1,l['y']+.05,u+.006,v-.006,dp+G_.QW/2-.01)
+    y=y1-.03;i=0
+    while y>-.42:
+        z=a+(.0 if i%2 else -.62)
+        while z<b-.05:
+            w=1.24+q_.uniform(-.12,.12);u,v=max(a,z),min(b,z+w);z+=w
+            if v-u>.12:bx('stoneb',.05,y-.36,y,u+.014,v-.014,dp+G_.QW-.032+q_.uniform(0,.012))
+        y-=.385;i+=1
+for l in lots:
+    if l['id'] not in G_.WZONE:continue
+    hw={'M':13.4,'S':8.95,'L':20.9,'R':28.4}[l['t']];e=hw+(1.2 if l['t']!='S' else .05);k='bk'+l['id'];m=min(hw,13.4)
+    if l['t']=='R':quay(l,-e,e,'')
+    else:
+        quay(l,-m,m,k)
+        if e-m>.1:quay(l,-e,-m,'');quay(l,m,e,'')
+for l in lots:   # and round the corner, as far as the water reaches along the side of a lot
+    if l['id'] not in G_.WZONE:continue
+    hw={'M':13.4,'S':8.95,'L':20.9,'R':28.4}[l['t']];e=hw+(1.2 if l['t']!='S' else .05);dp=l.get('dp',G_.DEP[l['t']])+G_.QW;c_,s_=cos(l['a']),sin(l['a']);f=lambda x,z:(l['x']+l['s']*x*c_+z*s_,l['z']-l['s']*x*s_+z*c_)
+    for q in(-1,1):
+        n=0
+        while n<60 and RIV.distance(Point(f(dp-.25*(n+.5),q*(e+.12))))<.02:n+=1
+        if any(o!=l['id'] and G_.WZONE[o].contains(Point(f(dp-1.,q*(e+.3)))) for o in G_.WZONE):continue
+        if n<2:   # the end of the wall: a stout pier that reaches back into the bank
+            for m_,w_,h0,h1,x_ in(('stoneb',.56,-1.4,l['y']+.16,1.55),('stonec',.68,l['y']+.16,l['y']+.26,1.67)):p=f(dp+.06-1.55/2,q*(e-.06));box_('',m_,x_,h1-h0,w_,(p[0],(h0+h1)/2,p[1]),l['a'])
+            p=f(dp+.06-1.55/2,q*(e-.06));SOL.append(['r',float(p[0]),float(p[1]),l['a'],-.78,.78,-.28,.28])
+            continue
+        x0=dp-.25*n-1.5;y1=l['y']-.02;box_('','stoneb',dp-x0-.05,y1+1.4,G_.QW-.04,(*(lambda p:(p[0],(y1-1.4)/2,p[1]))(f((x0+dp-.05)/2,q*(e-G_.QW/2-.02))),),l['a']);box_('','stonec',dp-x0,.07,G_.QW+.08,(*(lambda p:(p[0],y1+.035,p[1]))(f((x0+dp)/2,q*(e-G_.QW/2+.01))),),l['a'])
+        for i in range(3):
+            y=y1-.03-.385*i;x=x0-(.6 if i%2 else 0)
+            while x<dp-.1:u,v=max(x,x0),min(x+1.2,dp-.03);x+=1.2;v-u>.12 and box_('','stoneb',v-u-.028,.36,.05,(*(lambda p:(p[0],y-.18,p[1]))(f((u+v)/2,q*(e-.012))),),l['a'])
+        print('side wall',l['id'],q,round(.25*n,1))
+def dock(x0,x1,z0,z1,y,along,open_=()):   # boards on piles, posts to tie up to
+    X_,Z_=(x0+x1)/2,(z0+z1)/2;box_('','palmt',x1-x0-.10,.16,z1-z0-.10,(X_,y-.14,Z_));n=int(((z1-z0) if along=='z' else(x1-x0))/.16)
+    for i in range(n):
+        if along=='z':box_('','cedarc',x1-x0,.045,(z1-z0)/n-.012,(X_,y-.0225,z0+(z1-z0)*(i+.5)/n))
+        else:box_('','cedarc',(x1-x0)/n-.012,.045,z1-z0,(x0+(x1-x0)*(i+.5)/n,y-.0225,Z_))
+    FLR.append([0,0,0,round(x0,3),round(x1,3),round(z0,3),round(z1,3),round(y,3),round(y,3)])
+def pile(x,z,y,r=.10):cyl('palmt',[(x,-2.6,z,r),(x,y,z,r),(x,y+.05,z,r*.55)],9,local=False,h='');SOL.append(['c',round(float(x),2),round(float(z),2),.10])
+WD=G_.WY+.36;DX,DZ0,DZ1=61.6,125.2,137.6   # the dock in the harbor: 36 cm over the water, down its middle
+dock(DX-1.15,DX+1.15,DZ0,DZ1,WD,'z')
+for z in(DZ0+.2,DZ0+4.2,DZ0+8.2):
+    for q in(-1,1):pile(DX+q*1.24,z,WD+.62)
+_n=6;_yl=yat(DX,DZ1+1.9)
+for i in range(_n):   # steps of thick boards up to the grass
+    y=WD+(_yl+.02-WD)*(i+1)/_n;z=DZ1+.32*i;box_('','cedarc',2.1,.07,.33,(DX,y-.035,z+.16));box_('','palmt',2.0,.30,.05,(DX,y-.22,z+.30));FLR.append([0,0,0,DX-1.05,DX+1.05,round(z,3),round(z+.33,3),round(y,3),round(y,3)])
+
 # ---------- the showroom and what lies round it
 _s=open('street_base.py').read();exec(compile(_s.split('# ---------- the showroom\n')[1].split('# ---------- ground\n')[0],'street_base.py(showroom)','exec'))
 DOOR={};LAB={};DRS={};PATH={};BACK={};OUTR={}
@@ -270,6 +338,9 @@ for i in range(9):   # 4.2 m deep bays on both sides of the lane
         y=LEVEL+.012;P=np.array([[x-.06,y,z0],[x+.06,y,z0],[x+.06,y,z1],[x-.06,y,z1]])[::-1];W_('white',P,[[0,1.,0]]*4,[[0,1,2],[0,2,3]])
 CARS=[('car_classic','#a3211f'),('car_suv','#33533f'),('car_hatch','#6fa3b5'),('car_sedan','#f3f2ee'),('car_minivan','#8d9196')];_cat={i['id'] for i in json.load(open('site/catalog.json'))};CARS=[c for c in CARS if c[0] in _cat]
 for i,(id,t) in enumerate(CARS):PARKED.append([id,[round(_px+5.2+i*8.0,3) if i<4 else round(_px+9.2,3),round(LEVEL+.02,3),round(_pz+3.1 if i<4 else _z-9.8-3.1,3)],0. if i<4 else round(pi,4),t])
+# boats for anyone to take out: at the dock in the harbor and at the float beside the pier (the game sets each one down in the water)
+BOATS=[('wb_can',59.10,128.3,0.,None),('wb_skf',59.30,134.2,0.,None),('wb_dng',65.05,127.2,pi/2,None),('wb_ped',64.35,130.7,pi/2,None),('wb_row',65.05,134.2,pi/2,None),('wb_lau',-94.2,G_.ZP+10.55,-pi/2,None),('wb_jet',-98.5,G_.ZP+8.2,0.,None)]
+PARKED+=[[id,[x,-.2 if x>0 else -.35,round(z,3)],round(a,4),t] for id,x,z,a,t in BOATS if id in _cat]
 for i in range(8):
     for zz in(_pz+.75,_z-9.8-.75):box_('','stonec',1.7,.13,.16,(_px+5.2+i*4.0,LEVEL+.065,zz))
 # ---------- the covered bus stop, made like the showroom: white roof, black frame, glass, cedar
@@ -301,6 +372,7 @@ _hz=G_.ZH   # the bay on the road where the bus stops
 for x0,x1,z0,z1 in((-6.5,6.5,.75,.87),(-6.5,6.5,3.45,3.57),(-6.5,-6.38,.75,3.57),(6.38,6.5,.75,3.57)):
     P=np.array([[_bx+x0,yat(_bx+x0,_hz+z0)+.012,_hz+z0],[_bx+x1,yat(_bx+x1,_hz+z0)+.012,_hz+z0],[_bx+x1,yat(_bx+x1,_hz+z1)+.012,_hz+z1],[_bx+x0,yat(_bx+x0,_hz+z1)+.012,_hz+z1]])[::-1];W_('white',P,[[0,1.,0]]*4,[[0,1,2],[0,2,3]])
 # ---------- the public pier
+FY=-.35+.40;FX0,FX1=-97.6,-88.4;FZ0=G_.ZP+7.06;FZ1=FZ0+2.2;FGX=-93.   # the float for small boats beside the pier
 PIER=(*G_.PIERX,G_.ZP,7.,G_.PIERY)   # wide and level: a truck can drive out, turn and unload
 BERTH=dict(D1=(1,-75.30,-73.90),D2=(-1,-72.70,-71.30),D3=(-1,-104.30,-102.90));GATES={};SOLP=[]
 _pl=PIER[1]-PIER[0]+.6;_pc=(PIER[0]+PIER[1]+.6)/2
@@ -315,18 +387,21 @@ for x in np.arange(PIER[0]+2.4,-46,4.8):   # heavy piles under it
 for x in np.arange(PIER[0]+.2,PIER[1],2.4):
     for q in(-1,1):t_=x<-44;cyl('palmt',[(x,-3,PIER[2]+q*(PIER[3]+.05),.10),(x,PIER[4]+(.95 if t_ else -.02),PIER[2]+q*(PIER[3]+.05),.10)],9,local=False,h='')
 for q in(-1,1):
-    z_=PIER[2]+q*(PIER[3]+.05);g_=sorted((a,b,'lot'+k) for k,(s_,a,b) in BERTH.items() if s_==q);e_=[PIER[0]+.2]+[v for a,b,_ in g_ for v in(a,b)]+[-44.]
-    for a,b,h_ in [(e_[i],e_[i+1],'') for i in range(0,len(e_),2)]+g_:
+    z_=PIER[2]+q*(PIER[3]+.05);g_=sorted([(a,b,'lot'+k) for k,(s_,a,b) in BERTH.items() if s_==q]+([(FGX-.75,FGX+.75,None)] if q==1 else []));e_=[PIER[0]+.2]+[v for a,b,_ in g_ for v in(a,b)]+[-44.]
+    for a,b,h_ in [(e_[i],e_[i+1],'') for i in range(0,len(e_),2)]+[g for g in g_ if g[2]]:
         for y in(.50,.90):box_(h_,'cedarc',b-a-(.06 if h_ else 0),.07,.045,((a+b)/2,PIER[4]+y,z_))
         if h_:[box_(h_,'cedarc',.07,.62,.05,(x,PIER[4]+.62,z_)) for x in(a+.09,b-.09)];box_(h_,'black',.10,.05,.08,(b-.02,PIER[4]+.72,z_));GATES[h_[3:]]=[['r',0,0,0,round(a,2),round(b,2),round(z_-.05,2),round(z_+.05,2),-1,1.3]]
         else:SOLP.append(['r',0,0,0,round(a,2),round(b,2),round(z_-.05,2),round(z_+.05,2),-1,1.3])
     for a,b,_ in g_:[cyl('palmt',[(x,-3,z_,.10),(x,PIER[4]+.95,z_,.10)],9,local=False,h='') for x in(a,b)]
+dock(FX0,FX1,FZ0,FZ1,FY,'x')
+for x in(FX0+.2,(FX0+FX1)/2-2.,(FX0+FX1)/2+2.,FX1-.2):pile(x,FZ1+.09,FY+.7)
+for i in range(1):box_('','cedarc',1.5,.05,.34,(FGX,(PIER[4]+FY)/2,FZ0+.15));FLR.append([0,0,0,FGX-.75,FGX+.75,round(FZ0-.06,3),round(FZ0+.32,3),round((PIER[4]+FY)/2,3),round((PIER[4]+FY)/2,3)])
 for y in(.9,.5):box_('','cedarc',.045,.07,PIER[3]*2,(PIER[0]+.2,PIER[4]+y,PIER[2]))
 for z in np.arange(-PIER[3]+2.3,PIER[3]-1,2.3):cyl('palmt',[(PIER[0]+.2,PIER[4]-.3,PIER[2]+z,.08),(PIER[0]+.2,PIER[4]+.95,PIER[2]+z,.08)],9,local=False,h='')
 rsol=lambda x0,x1,z0,z1,h=1.6:SOL.append(['r',0,0,0,round(x0,2),round(x1,2),round(PIER[2]+z0,2),round(PIER[2]+z1,2),-1,h])
 for x in np.arange(-128,-46,9.):   # bollards for the lines, and lamps
     for q in(-1,1):
-        if any(s_==q and a-1.<x<b+1. for s_,a,b in BERTH.values()):continue
+        if any(s_==q and a-1.<x<b+1. for s_,a,b in BERTH.values()) or q==1 and abs(x-FGX)<1.5:continue
         cyl('black',[(x,PIER[4],PIER[2]+q*6.35,.16),(x,PIER[4]+.34,PIER[2]+q*6.35,.13),(x,PIER[4]+.36,PIER[2]+q*6.35,.21),(x,PIER[4]+.46,PIER[2]+q*6.35,.19)],12,local=False,h='');SOL.append(['c',round(float(x),2),round(PIER[2]+q*6.35,2),.22])
 # where things are unloaded: a small crane, a stack of crates, sacks on pallets
 _y,_z0=PIER[4],PIER[2];_cx=-121.;_cz=_z0+4.5
@@ -381,7 +456,7 @@ def setd(k,x,z,a=0.,s=1.,who='',y=None):
     PLACE[k].append([round(float(x),2),round(yat(x,z) if y is None else float(y),2),round(float(z),2),round(float(a),3),round(float(s),3),who])
     if PRO[k]['r']:SOL.append(['c',round(float(x),2),round(float(z),2),round(PRO[k]['r']*s,2)]+([who] if who else []))
 # where trees may stand
-bad=unary_union([corU.buffer(1.),lotsU.buffer(1.7),TRL.buffer(1.3),BANK.buffer(.6),SHOWG.buffer(3.5),box(G_.X0,G_.Z_0,-37.,G_.Z_1)]);shapely.prepare(bad);cy=unary_union([lotsU,corU]);noise=lambda x,z:sin(x*.043+1.3)*sin(z*.037+.4)+.6*sin(x*.097+z*.061)+.4*sin(z*.13-x*.05);got=[];CELL={}
+bad=unary_union([corU.buffer(1.),Point(61.6,140).buffer(4.5),*[g_.buffer(4.5) for g_ in G_.WZONE.values()],lotsU.buffer(1.7),TRL.buffer(1.3),BANK.buffer(.6),SHOWG.buffer(3.5),box(G_.X0,G_.Z_0,-37.,G_.Z_1)]);shapely.prepare(bad);cy=unary_union([lotsU,corU]);noise=lambda x,z:sin(x*.043+1.3)*sin(z*.037+.4)+.6*sin(x*.097+z*.061)+.4*sin(z*.13-x*.05);got=[];CELL={}
 def room_(x,z,d):
     i,j=int(x//8),int(z//8)
     return all((x-a)**2+(z-b)**2>max(d,e)**2 for u in(-1,0,1) for v in(-1,0,1) for a,b,e in CELL.get((i+u,j+v),()))
@@ -403,12 +478,12 @@ for _ in range(9000):   # bushes, flowers, stones in the meadows
     setd(k,x,z,r_.uniform(-3,3) if k[0]=='r' else r_.uniform(-.5,.5),r_.uniform(.7,1.25));take(x,z,1.6)
     if sum(len(PLACE[k]) for k in('bs1','bs2','fl','rk1','rk2'))>=420:break
 Lr=G_.RL;_T=np.gradient(Lr[:,:2],axis=0);_T/=np.linalg.norm(_T,axis=1,keepdims=True)
-for i in range(4,len(Lr)-6):   # stones and grasses along the river
-    for q in(-1,1):
-        if r_.random()<.62:
-            w=G_.RWD[i]+r_.uniform(.35,1.3);x,z=Lr[i,0]-_T[i,1]*q*w+r_.uniform(-.8,.8),Lr[i,1]+_T[i,0]*q*w+r_.uniform(-.8,.8)
-            if decks.buffer(1.).intersects(Point(x,z)) or SHAD.intersects(Point(x,z)):continue
-            k=('rk2','dn','rk2','rk1','dn')[int(r_.integers(5))];setd(k,x,z,r_.uniform(-3,3),r_.uniform(.6,1.1))
+_lb=[(p.x,p.y) for g_ in [RIV.buffer(.75).boundary] for q in getattr(g_,'geoms',[g_]) for t in np.arange(0,q.length,3.2) for p in [q.interpolate(t)]]
+for x,z in _lb:   # stones and grasses along the river and the harbor
+    if r_.random()<.62:
+        x,z=x+r_.uniform(-.55,.55),z+r_.uniform(-.55,.55)
+        if x<-28 or x>500 or abs(x-61.6)<1.9 and 120<z<146 or decks.buffer(1.).intersects(Point(x,z)) or any(g_.distance(Point(x,z))<.55 for g_ in G_.WZONE.values()) or SHAD.intersects(Point(x,z)):continue
+        k=('rk2','dn','rk2','rk1','dn')[int(r_.integers(5))];setd(k,x,z,r_.uniform(-3,3),r_.uniform(.6,1.1))
 for z in np.arange(-320,404,3.4):   # dune grass where the lawn ends
     x=gxs(z)-r_.uniform(-.4,2.4)
     if r_.random()<.7 and not TRL.buffer(.6).intersects(Point(x,z)) and not BANK.buffer(2).intersects(Point(x,z)) and abs(z-PIER[2])>PIER[3]+.8:setd('dn',x,z,r_.uniform(-.5,.5),r_.uniform(.7,1.2))

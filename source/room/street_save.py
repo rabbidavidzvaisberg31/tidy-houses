@@ -4,7 +4,7 @@ for q in PLN:
     q['w']=max(3,q['w']);X,Y=np.meshgrid(np.linspace(0,1,q['w']),np.linspace(0,1,q['hh']));O.append(q['o']+q['u']*(np.clip(X.ravel(),.004,.996)*q['sw'])[:,None]+q['v']*(np.clip(Y.ravel(),.004,.996)*q['sh'])[:,None]);N.append(np.tile(q['n'],(len(O[-1]),1)));cnt.append(len(O[-1]))
 X,Y=np.meshgrid(GR[0]+(np.arange(gw)+.5)*gs,GR[1]+(np.arange(gh)+.5)*(GR[3]-GR[1])/gh);
 def gmesh():   # the land as it is really drawn
-    t=[P[F] for (h,m),L in SOIL.items() if h[:1] in('t','m','s') or h[:3]=='lot' or h[:4]=='ring' for P,N,F in L];sc=rs.EmbreeScene();TriangleMesh(sc,np.concatenate(t).astype('f4'));return sc
+    t=[P[F] for (h,m),L in SOIL.items() if h[:1] in('t','m','s') or h[:3]=='lot' or h[:4]=='ring' or h[:2]=='bk' for P,N,F in L];sc=rs.EmbreeScene();TriangleMesh(sc,np.concatenate(t).astype('f4'));return sc
 _gs=gmesh()
 def down(X,Y):O_=np.c_[X.ravel(),np.full(X.size,90.),Y.ravel()].astype('f4');t=_gs.run(O_,np.tile([0,-1.,0],(X.size,1)).astype('f4'),query='DISTANCE').reshape(X.shape);return np.where(t<200,90.-t,Y_(X,Y))
 h_=down(X,Y)
@@ -13,7 +13,7 @@ for r in FLR:   # on the bridges the light of the road, not of the river bed
     if r[7]>LEVEL+.5 or r[7]<LEVEL-.05:h_[m]=np.maximum(h_[m],(r[7]+(r[8]-r[7])*(v-r[5])/(r[6]-r[5]))[m]+.05)
 gy_,gx_=np.gradient(h_,(GR[3]-GR[1])/gh,gs);GN=np.stack([-gx_,np.ones_like(h_),-gy_],-1).reshape(-1,3);GN/=np.linalg.norm(GN,axis=1,keepdims=True);GO=np.c_[X.ravel(),h_.ravel()+.14,Y.ravel()]
 for k in VT:
-    if not k[2].startswith('leaf') and k[2] not in('sign','shops','pane','clearp','river') and k[0][:2]!='p_':VT[k]=[split(*x,m=1.6 if k[2] in('stoneb','stonec') else .8) for x in VT[k]]
+    if not k[2].startswith('leaf') and k[2] not in('sign','shops','pane','clearp') and k[0][:2]!='p_':VT[k]=[split(*x,m=2.4 if k[2]=='river' else 1.6 if k[2] in('stoneb','stonec') else .8) for x in VT[k]]
 keys=list(VT);VO=[p[0] if k[2].startswith('leaf') or k[2]=='granr' else pull(p[0],p[2],p[1]) for k in keys for p in VT[k]];VN=[p[1] for k in keys for p in VT[k]];print('patches',sum(cnt),'ground',gw,gh,'corners',sum(map(len,VO)),flush=True)
 L=run(np.concatenate(O+[GO]+VO),np.concatenate(N+[GN]+VN));i=0
 for q,n in zip(PLN,cnt):q['L']=cv2.GaussianBlur(np.pad(L[i:i+n].reshape(q['hh'],q['w'],3),((1,1),(1,1),(0,0)),'edge'),(3,3),.7);i+=n
@@ -22,6 +22,9 @@ for k in keys:
     PL[k]=[]
     for p in VT[k]:PL[k].append(L[i:i+len(p[0])]);i+=len(p[0])
 undark(keys,PL)
+for k in keys:   # the water runs on a little under its banks: there it takes the light of the open water beside it
+    if k[2]=='river':
+        A=np.concatenate([p[0] for p in VT[k]]);B_=np.concatenate(PL[k]).copy();in_=shapely.contains_xy(RIV.buffer(-.25),A[:,0],A[:,2]);j_=G_.cKDTree(A[in_][:,[0,2]]).query(A[:,[0,2]])[1];B_=np.where(in_[:,None],B_,B_[in_][j_]);n_=np.cumsum([0]+[len(p[0]) for p in VT[k]]);PL[k]=[B_[a:b] for a,b in zip(n_[:-1],n_[1:])]
 gm=np.full((gh,gw),255,'u1');px=lambda c:np.stack([(np.asarray(c)[:,0]-GR[0])/gs,(np.asarray(c)[:,1]-GR[1])/(GR[3]-GR[1])*gh],1).round().astype('i4')
 for q in NOG.geoms if hasattr(NOG,'geoms') else [NOG]:
     if q.geom_type=='Polygon':
@@ -39,7 +42,9 @@ for q in sorted(PLN,key=lambda q:-q['hh']):
 AH=y+rh;at_=np.zeros((max(AH,1),AW,3))
 for q in PLN:at_[q['ay']-1:q['ay']+q['hh']+1,q['ax']-1:q['ax']+q['w']+1]=q['L']
 hd['gmask']=[gw,gh,put(gm)];hd['atlas']=[AW,at_.shape[0],put(q8(at_))];hd['glight']=[gw,gh,put(q8(GL_))]
-hm_=down(np.clip(G_.XX,GR[0]+.02,GR[2]-.02),np.clip(G_.ZZ,GR[1]+.02,GR[3]-.02));_d=np.abs(hm_-G_.H);print('drawn land against the plan, m:',np.percentile(_d,[50,90,99,100]).round(2));_dk=shapely.contains_xy(decks.buffer(.4),G_.PT[:,0],G_.PT[:,1]).reshape(G_.XX.shape);hm_=np.where(_dk,np.minimum(hm_,G_.H),hm_);hc=np.round(hm_*100).astype('<i2');wet=(cv2.distanceTransform((~shapely.contains_xy(RIV,G_.PT[:,0],G_.PT[:,1]).reshape(G_.XX.shape)).astype('u1'),cv2.DIST_L2,5)<.6).astype('u1');wet[(G_.XX<-46)]=1
+hm_=down(np.clip(G_.XX,GR[0]+.02,GR[2]-.02),np.clip(G_.ZZ,GR[1]+.02,GR[3]-.02));_d=np.abs(hm_-G_.H);print('drawn land against the plan, m:',np.percentile(_d,[50,90,99,100]).round(2));_dk=shapely.contains_xy(decks.buffer(.4),G_.PT[:,0],G_.PT[:,1]).reshape(G_.XX.shape);hm_=np.where(_dk,np.minimum(hm_,G_.H),hm_);hc=np.round(hm_*100).astype('<i2');_wz=unary_union(list(G_.WZONE.values()))
+for k_,g_ in G_.WZONE.items():i_=shapely.contains_xy(g_.buffer(1.5).difference(_wz.difference(g_)),G_.PT[:,0],G_.PT[:,1]).reshape(G_.XX.shape);hc[i_]=round(LY_[k_]*100)
+wet=(cv2.distanceTransform((~shapely.contains_xy(RIV,G_.PT[:,0],G_.PT[:,1]).reshape(G_.XX.shape)).astype('u1'),cv2.DIST_L2,5)<.6).astype('u1');wet[(G_.XX<-46)]=1
 hd['wild']={}   # how much the land lies otherwise while a road with a bridge is not built
 for k,(z,H0) in WILD.items():
     d_=np.round(np.where((np.abs(H0-G_.H)>.005)|(_dk&shapely.contains_xy(z,G_.PT[:,0],G_.PT[:,1]).reshape(G_.XX.shape)),H0-hm_,0)*100).astype(int);jj,ii=np.nonzero(d_);a,b,c,e=ii.min()-1,ii.max()+2,jj.min()-1,jj.max()+2;hd['wild'][k]=[float(G_.gx_[a]),float(G_.gz_[c]),int(b-a),int(e-c),d_[c:e,a:b].ravel().tolist()]
@@ -99,6 +104,6 @@ for e in list(hd['groups']):
 dn_=lambda P,st=4:[[round(float(a),2) for a in p] for p in list(P[::st])+([P[-1]] if (len(P)-1)%st else [])]
 yl=lambda P:np.array([next((float(np.interp(0,[0],[d['y'][int(np.argmin(np.hypot(*(d['P']-p).T)))]])) for d in DECKS if np.hypot(*(d['P']-p).T).min()<.3),yat(*p)) for p in P])
 hd['units']=[dict(id=k,k=u['k'],st=u['st'],L=[dn_(np.c_[L[:,0],yl(L),L[:,1]]) for L in u['L']]) for k,u in UNITS.items()];hd['edges']=[[a,b,round(float(p[0]),2),round(float(p[1]),2)] for a,b,p,_ in EDGES]
-hd['lots']=[dict(id=l['id'],u=unitof(l),s=l['s'],t=l['t'],x=l['x'],y=l['y'],z=l['z'],a=l['a']) for l in lots];hd['trails']={k:dn_(np.c_[T[:,0],T[:,2],T[:,1]],3) for k,T in G_.TL.items()};hd['river']=[[round(float(v),2) for v in (*p,w)] for p,w in zip(G_.RL[::3],G_.RWD[::3])];hd['place']=PLACE;hd['pro']={k:round(p['r'],2) for k,p in PRO.items()};hd['names']=G_.NAMES
+hd['lots']=[dict(id=l['id'],u=unitof(l),s=l['s'],t=l['t'],x=l['x'],y=l['y'],z=l['z'],a=l['a'],**({'w':1} if 'w' in l else {}),**({'dp':l['dp']} if 'dp' in l else {})) for l in lots];hd['trails']={k:dn_(np.c_[T[:,0],T[:,2],T[:,1]],3) for k,T in G_.TL.items()};hd['river']=[[round(float(v),2) for v in (*p,w)] for p,w in zip(G_.RL[::3],G_.RWD[::3])];hd['place']=PLACE;_wt=RIV.difference(box(64,-400,300,-60));_wt=max(_wt.geoms,key=lambda q:q.area) if hasattr(_wt,'geoms') else _wt;hd['sail']=dict(poly=[[round(a,2),round(b,2)] for a,b in _wt.simplify(.06).exterior.coords[:-1]],arch=[dict(id=d['id'],x=round(float(d['P'][len(d['P'])//2][0]),2),z=round(float(d['P'][len(d['P'])//2][1]),2),a=round(float(np.arctan2(*(d['P'][-1]-d['P'][0]))),4),l=round(float(np.hypot(*np.diff(d['P'],axis=0).T).sum()),2),c=round(float(d['y'].max())-.36,3),f=round(d['w']-1.,3)) for d in DECKS if d['w']<0]);hd['pro']={k:round(p['r'],2) for k,p in PRO.items()};hd['names']=G_.NAMES
 fo=OUT+'h_town.bin';j=json.dumps(hd,separators=(',',':')).encode();j+=b' '*(-len(j)%4);z=zlib.compress(struct.pack('<I',len(j))+j+b''.join(blob),9);open(fo,'wb').write(z);print(fo,'groups',len(hd['groups']),'faces',sum(g['i'] for g in hd['groups'])//3,'header',len(j),'size',len(z));import far;far.run(fo)
-json.dump(dict(units=[dict(id=u['id'],k=u['k'],st=u['st'],L=[[[p[0],p[2]] for p in L[::2]+[L[-1]]] for L in u['L']]) for u in hd['units']],edges=[e[:2] for e in hd['edges']],lots=hd['lots'],trails={k:[[p[0],p[2]] for p in T[::3]] for k,T in hd['trails'].items()},river=[[p[0],p[1],p[3]] for p in hd['river']],names=hd['names'],show=[hs[0],hs[1]],pier=hd['pier'],ground=hd['ground']),open('web/town.json' if OUT=='site/' else OUT+'town.json','w'),separators=(',',':'))
+json.dump(dict(units=[dict(id=u['id'],k=u['k'],st=u['st'],L=[[[p[0],p[2]] for p in L[::2]+[L[-1]]] for L in u['L']]) for u in hd['units']],edges=[e[:2] for e in hd['edges']],lots=hd['lots'],trails={k:[[p[0],p[2]] for p in T[::3]] for k,T in hd['trails'].items()},river=[[p[0],p[1],p[3]] for p in hd['river']],pool=[[round(a,1),round(b,1)] for a,b in RIV.simplify(.35).exterior.coords[:-1]],names=hd['names'],show=[hs[0],hs[1]],pier=hd['pier'],ground=hd['ground']),open('web/town.json' if OUT=='site/' else OUT+'town.json','w'),separators=(',',':'))

@@ -49,7 +49,13 @@ How do I find a house in the showroom?
 A plan of the floor stands just inside the door, and a sign hangs over every section. Walk up to a model, or tap it, to read about the house, look inside, or put it on your street. When you leave a house you were looking at, you are back where you stood.
 
 Where are the boats?
-At the public pier, down the road by the showroom, after you choose one in the showroom.
+Boats you can live in wait at the public pier, down the road by the showroom, after you choose one in the showroom. Small boats lie at the harbor dock, at the pier and in the gardens of the houses on the river.
+
+Can I steer a boat?
+Yes, all of them. Walk up to one and tap Take the boat. Push the round pad to go and pull it back to go backward. Small boats fit under the road bridges; one with a mast or a high cabin does not. You can go a good way out to sea, but not forever. Come close to a dock, a jetty or the bank to get out. A big boat brings itself home when you tap Back to the pier.
+
+Why can I put some houses only on certain lots?
+A house with its own water, like the canal houses and the house on stilts, has to stand on the river, so that its water is the river's water. The map shows which lots those are.
 
 Where are the trails?
 On the street, tap the name at the top and choose Woods trail, Hill trail or Beach path. You can also walk or drive onto one wherever it crosses a road. The paths join up, so you can go all the way around.

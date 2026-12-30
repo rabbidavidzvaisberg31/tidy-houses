@@ -271,10 +271,10 @@ func _crane():
 		var wn = give(W); wn.position = Vector3(1.4, r + 0.35, 0); rail.append(wn)
 	elif c == "hoist":   # three poles, a pulley, and hands on the rope
 		tip = h + 1.6; arm = clampf(j * 0.5, 4.0, 8.0); p.z = x[2] - 1.6; m.bar(Vector3.ZERO, Vector3(0, tip, arm * 0.55), 0.20, dk); m.bar(Vector3(-2.0, 0, 0.4), Vector3(0, tip, arm * 0.55), 0.17, dk); m.bar(Vector3(2.0, 0, 0.4), Vector3(0, tip, arm * 0.55), 0.17, dk); m.ring(Vector3(0, tip - 0.3, arm * 0.55), Vector3(0, 1, 0), Vector3(0, 0, 1), 0.10, 0.22, Vector3(0.05, 0, 0), 1, 12)
-	elif c == "gable": tip = H - 1.6; arm = 1.4; p = Vector3((x[0] + x[1]) * 0.5, 0, x[3] - 1.2)
+	elif c == "gable": tip = H - 1.6; arm = 1.4; p = Vector3((x[0] + x[1]) * 0.5, 0, x[2] + 1.2 if hs.lot.has("turn") else x[3] - 1.2)
 	crane = give(m); var w = w3(p); var gy = ground(w) if c != "gable" else hs.y
 	for n in rail + [crane]: n.position += Vector3(w.x, gy, w.z)
-	tip += gy; turn = hs.a; crane.rotation.y = turn; for n in rail: n.rotation.y = hs.a if n == rail[0] else hs.a + 0.5
+	tip += gy; turn = S.way_out(hs) if c == "gable" else hs.a; crane.rotation.y = turn; for n in rail: n.rotation.y = hs.a if n == rail[0] else hs.a + 0.5
 	if rail.size() > 1: rail[1].position = Vector3(w.x, gy, w.z) + Vector3(1.5, 0.0, 0.0).rotated(Vector3.UP, hs.a) + Vector3(0, rail[1].position.y - gy, 0)
 	var k = mk(); k.box(Vector3(0, -0.5, 0), Vector3(0.035, 0, 0), Vector3(0, 0.5, 0), Vector3(0, 0, 0.035), 8); cable = give(k); load_ = give(_thing(q.c[1])); goal = w + Vector3(0, 3, 0); hook = goal
 func _thing(n) -> Mk:   # what hangs on the hook, its top at 0
@@ -322,7 +322,7 @@ func _stock():   # what the house is made of lies ready in front of it, and dwin
 		var n = Node3D.new(); add_child(n)
 		if L[i] in ["saw", "mixer"] and S.M.assets.has({"saw": "ws_saw2", "mixer": "rd_mix"}[L[i]]): S._piece(n, {"saw": "ws_saw2", "mixer": "rd_mix"}[L[i]], null if L[i] == "saw" else "#e9a820", {}, false)
 		elif m.P.size(): var a = MeshInstance3D.new(); a.mesh = m.mesh(); a.material_override = mat; n.add_child(a)
-		var c = Vector3(lerpf(x[0] + minf(1.8, w * 0.2), x[1] - minf(1.8, w * 0.2), (i + 0.5) / L.size()), 0, minf(maxf(x[3], f) + 2.3, x[3] + 2.3)); var g = w3(c); n.position = Vector3(g.x, ground(g) + 0.02, g.z); n.rotation.y = hs.a + rn.randf_range(-0.25, 0.25); stock.append([n, L[i]])
+		var c = Vector3(lerpf(x[0] + minf(1.8, w * 0.2), x[1] - minf(1.8, w * 0.2), (i + 0.5) / L.size()), 0, x[2] - 2.3 if hs.lot.has("turn") else minf(maxf(x[3], f) + 2.3, x[3] + 2.3)); var g = w3(c); n.position = Vector3(g.x, ground(g) + 0.02, g.z); n.rotation.y = hs.a + rn.randf_range(-0.25, 0.25); stock.append([n, L[i]])
 func _struts(nodes):   # the dome's skeleton: every edge of its triangles
 	var got = {}; var m = mk()
 	for n in nodes:
@@ -381,7 +381,7 @@ func _swing(t, dt):
 		var e = L[(i * 7 + 3) % L.size()] if L.size() else [0, 0, 0, 0, 1]; goal = w3(Vector3(e[0], maxf(N[1], 0.0) + 1.6, e[1])); if q.c[1] == "ring": var sx = q.sh[i % q.sh.size()]; goal = w3(Vector3(sx[0], -3.6, sx[1])); from.y += 1.0; load_.scale = Vector3((sx[2] - 0.35) / 2.05, 1.5, (sx[2] - 0.35) / 2.05)
 	var h = from.lerp(goal, smoothstep(0.25, 0.75, u)); var hi = maxf(from.y, goal.y) + 2.4; h.y = lerpf(lerpf(from.y, hi, smoothstep(0.0, 0.3, u)), goal.y, smoothstep(0.7, 1.0, u)) if u > 0.5 else lerpf(from.y, hi, smoothstep(0.0, 0.3, u))
 	if lift: h = lift.at; load_.visible = false
-	if c == "gable": h = crane.position + Vector3(0, 0, 1.6).rotated(Vector3.UP, hs.a); h.y = lerpf(hs.y + 1.4, tip - 0.8, smoothstep(0.05, 0.85, u))
+	if c == "gable": h = crane.position + Vector3(0, 0, 1.6).rotated(Vector3.UP, S.way_out(hs)); h.y = lerpf(hs.y + 1.4, tip - 0.8, smoothstep(0.05, 0.85, u))
 	h.y = minf(h.y, tip - 0.5); var v = Vector2(h.x - o.x, h.z - o.z); var r = clampf(v.length(), 1.5, arm) if c != "gable" else v.length(); var an = atan2(v.x, v.y); turn = lerp_angle(turn, an, 1.0 - exp(-dt * 7.0)) if dt > 0.0 else an
 	if c != "hoist" and c != "gable": crane.rotation.y = turn; r = r if c == "tower" else arm; hook = o + Vector3(sin(turn) * r, 0, cos(turn) * r); hook.y = h.y
 	elif c == "hoist": hook = o + Vector3(0, 0, arm * 0.55).rotated(Vector3.UP, hs.a); hook.y = h.y

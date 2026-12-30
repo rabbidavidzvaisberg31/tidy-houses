@@ -35,6 +35,7 @@
     chest: t => { tone(210, t, .3, .07, 'sawtooth', out, 330); bell(note(5), t + .25); bell(note(7), t + .35); bell(note(9), t + .45); }, drop: t => { tone(120, t + .16, .16, .45, 'sine', out, 60); noise(t + .16, .09, .24, 500, .6, 'lowpass'); },
     flatten: t => { noise(t, .18, .3, 900, .7, 'lowpass'); tone(140, t, .14, .3, 'sine', out, 70); }, cloth: (t, p) => { noise(t, .17, .24, 1100 + p * 250, .7); },
     scrub: (t, p) => { noise(t, .1, .13, 1900 + p * 170, 3, 'bandpass', 2700 + p * 200); tone(620 + p * 45, t, .07, .035, 'triangle', out, 800 + p * 50); }, leaf: t => { noise(t, .08, .15, rnd(3000, 5200), .7); noise(t + .04, .06, .1, rnd(2500, 4000), .7); },
+    oar: (t, p) => { noise(t, .05 + .07 * p, .42, 760, .8, 'bandpass', 1500); noise(t + .30, .03 + .03 * p, .3, 2400, 1.4, 'bandpass', 1300); tone(rnd(300, 420), t + .06, .09, .02, 'sine', out, 700); },
     pour: (t, p) => { tone(note(0) * .5 * 2 ** (p / 20), t, .05, .09, 'triangle'); noise(t, .03, .1, 2600 + p * 110, 2); },
     ding: t => { bell(midi(84), t, .16); bell(midi(79), t + .22, .14); }, sparkle: t => [0, 2, 4, 7].forEach((n, i) => bell(note(n + 5), t + i * .05, .08)), arp: (t, p) => bell(note(2 + p % 13), t, .09), clue: t => [0, 4, 7].forEach((n, i) => bell(midi(76 + n), t + i * .08, .15)),
     paint: t => { noise(t, .32, .16, 600, .8, 'lowpass', 1800); bell(note(6), t + .22, .1); }, win: t => { [0, 2, 4, 5, 7, 9, 10, 12].forEach((n, i) => bell(note(n), t + i * .09, .15)); [60, 64, 67, 72].forEach(m => tone(midi(m), t + .75, 1.8, .09, 'triangle')); },
@@ -60,8 +61,14 @@
     for (let i = 0; i < len; i++) { const u = i / len; p = p * .985 + (Math.random() * 2 - 1) * .015; x[i] = p * 9 * Math.min(1, u * 14) * Math.pow(1 - u, 1.8) * (.6 + .4 * Math.sin(u * 23 + 3 * Math.sin(u * 9))); }
     const s = ac.createBufferSource(), f = ac.createBiquadFilter(), g = ac.createGain(); s.buffer = b; f.type = 'lowpass'; f.frequency.value = 260; g.gain.value = air_ || /[?&]house=street/.test(location.search) ? .5 : .28; s.connect(f); f.connect(g); g.connect(out); s.start(t);
   }
-  let mo;   // the golf cart's electric hum, higher as it goes faster
-  function motor(v) {
+  let mo, wa;   // the golf cart's electric hum, higher as it goes faster; a boat's motor is deeper, and one without only has the water along its sides
+  function motor(v, k) {
+    if (ac && (k || wa)) {
+      if (!wa) { const len = Math.floor(ac.sampleRate * 2.5), b = ac.createBuffer(1, len, ac.sampleRate), x = b.getChannelData(0); let p = 0; for (let i = 0; i < len; i++) { p = p * .96 + (Math.random() * 2 - 1) * .04; x[i] = p * 5 * (.7 + .3 * Math.sin(i / len * 6.2832 * 3)); } for (let i = 0; i < 3000; i++) { const q = i / 3000; x[i] = x[i] * q + x[len - 3000 + i] * (1 - q); }
+        const s = ac.createBufferSource(), f = ac.createBiquadFilter(), g = ac.createGain(); s.buffer = b; s.loop = true; s.loopEnd = (len - 3000) / ac.sampleRate; f.type = 'lowpass'; g.gain.value = 0; s.connect(f); f.connect(g); g.connect(out); s.start(); wa = { f, g }; }
+      wa.f.frequency.setTargetAtTime(500 + 1500 * v, ac.currentTime, .3); wa.g.gain.setTargetAtTime(k ? .03 + .16 * v : 0, ac.currentTime, .3); if (k && k !== 'm' && k !== 'e') return;
+      if (k === 'm') v = v ? .05 + v * .45 : 0;
+    }
     if (!ac) return; if (!mo) { if (!v) return; const a = ac.createOscillator(), b = ac.createOscillator(), f = ac.createBiquadFilter(), g = ac.createGain(); a.type = 'triangle'; b.type = 'sawtooth'; f.type = 'lowpass'; f.frequency.value = 520; g.gain.value = 0; a.connect(f); b.connect(f); f.connect(g); g.connect(out); a.start(); b.start(); mo = { a, b, f, g }; }
     const t = ac.currentTime; mo.a.frequency.setTargetAtTime(70 + 190 * v, t, .15); mo.b.frequency.setTargetAtTime(141 + 384 * v, t, .15); mo.f.frequency.setTargetAtTime(300 + 700 * v, t, .2); mo.g.gain.setTargetAtTime(v ? .025 + .045 * v : 0, t, .12);
   }
