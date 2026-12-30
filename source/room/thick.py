@@ -3,14 +3,15 @@ so that the rooms, and everything in them, stay where they are. Used by house.py
 import numpy as np
 BASE=.14
 # whole thickness in meters
-T=dict(colon=.34,recre=.28,libr=.42,pent=.36,penta=.36,pentb=.36,pentc=.36,pentd=.36,cotta=.60,villa=.50,brown=.36,paris=.50,dutch=.36,school=.46,factory=.50,vien=.55,venez=.46,neocl=.40,montr=.36,cresc=.42,riad=.50,jer=.70,swah=.50,
+T=dict(havel=.60,himal=.46,colon=.34,recre=.28,libr=.42,pent=.36,penta=.36,pentb=.36,pentc=.36,pentd=.36,cotta=.60,villa=.50,brown=.36,paris=.50,dutch=.36,school=.46,factory=.50,vien=.55,venez=.46,neocl=.40,montr=.36,cresc=.42,riad=.50,jer=.70,swah=.50,
  bavar=.46,bauh=.30,sovi=.32,lodge=.30,octa=.40,castle=.80,lhouse=.60,chato=.80,bohem=.90,earth=.28)
-PARTY={'brown','paris','dutch','vien','venez','cresc','riad','swah','montr','sovi','barca','jer','sanfr','factory'}   # stand wall to wall with their neighbors: the walls between them keep their place
+PARTY={'brown','paris','dutch','vien','venez','cresc','riad','swah','montr','sovi','barca','jer','sanfr','factory','havel'}   # stand wall to wall with their neighbors: the walls between them keep their place
 THINR={'octa':('cup',),'lhouse':('lamp',)}   # light lookouts on top: wood, iron and glass, as thin as ever
 TOWER={'lhouse'}   # only the round tower is masonry, the keeper's house beside it is a light frame
-OWN={'octa','pent','penta','pentb','pentc','pentd'}   # drawn with its thick walls in its own file
+OWN={'himal','octa','pent','penta','pentb','pentc','pentd'}   # drawn with its thick walls in its own file
+PORCH={'himal'}   # of these, the ones whose porches still move out by themselves
 STOOP={'bohem':('porch',-2.5,2.5,16.14,17.70)}   # a landing in front of a gateway: the gateway grows narrower, the landing moves out with the front
-COURT={'riad','jer','swah'}   # houses round a court: only the walls to the street and the back grow, the court keeps its size
+COURT={'riad','jer','swah','havel'}   # houses round a court: only the walls to the street and the back grow, the court keeps its size
 THATCH={'cotta':('trenc','pine')}
 MANSARD={'paris'}   # steep attic roofs move out whole, with their dormers
 MAPONLY=dict(barca=.60,deco=.26,mill=.60,bunkr=.60,glas=.24,calco=.22,spanish=.24,greek=.18,tudor=.20,finca=.22,kyoto=.14,dacha=.20,torf=1.0,svalb=.24)   # only drawn so on the floor map: earth all round, or a light wall that is right as it is
@@ -25,7 +26,7 @@ class Thick:
         s.thin={i for i,r in enumerate(s.R) if r[0] in THINR.get(nm,())};ins=[i for i in range(len(s.R)) if i not in s.out];s.ins=ins;s.ytop=min(s.y[i] for i in s.thin) if s.thin else None;s.xm=(min(s.R[i][2] for i in ins),max(s.R[i][3] for i in ins));s.W=[];s.s={};s.new=list(s.R);s.zm=(min(s.R[i][4] for i in ins),max(s.R[i][5] for i in ins)) if s.nm in COURT else None
         if s.on:
             for k in s.out:
-                if s.nm not in TOWER and s.nm not in OWN:s._outdoor(k)
+                if s.nm not in TOWER and (s.nm not in OWN or s.nm in PORCH):s._outdoor(k)
             K=[k for k in s.out if k in s.s]
             for a in K:   # two courts that moved into one another: the paving of the one that moved ends where the other begins
                 for b in K:
@@ -191,6 +192,7 @@ class Thick:
         if w['M'] is None or np.hypot(*(P[:,[0,2]]-w['M']).T).max()>w['ap']*(1.09 if s.nm=='octa' else 1.)+1.7:return None
         return (P[:,[0,2]]-w['M'])*w['d']/w['ap']
     def zone(s,lo,hi):   # which porch, balcony or stoop a piece belongs to
+        if s.nm in PORCH:return None   # already drawn in its place
         c=(lo+hi)/2;b=None
         for k,(v,side) in s.s.items():
             r=s.R[k]

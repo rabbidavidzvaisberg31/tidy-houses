@@ -172,6 +172,14 @@ def lattice(mat,p=.118,w=.013,bead=.013):   # turned-wood screen work: crossing 
                 R.ball(mat,u0+q*(i+.5),b+r*(j+.5),bead,6)
                 if j and i:R.ball(mat,u0+q*i,b+r*j,bead,6)
     return f
+def screen(mat,p=.150,w=.022):   # a pierced stone screen of slanting bars, as in the balconies
+    def f(R,u0,u1):
+        b=(R.shoe if R.shoe is not None else .07)+.01;t=R.H-.02;R.line(mat,b,u0,u1,.05,.05);H=t-b;n=max(1,round((u1-u0)/p));q=(u1-u0)/n;k=max(1,round(H/p));r=H/k
+        for i in range(-k+1,n):
+            a=max(0,-i);e=min(k,n-i)
+            if e>a:
+                for s in(1,-1):R.path(mat,[(u0+q*(i+a),b+r*a),(u0+q*(i+e),b+r*e)] if s>0 else [(u0+q*(i+a),t-r*a),(u0+q*(i+e),t-r*e)],w,.040)
+    return f
 def wires(R,u0,u1):cables(R,u0,u1,'steel')
 def cables(R,u0,u1,B='black'):   # stretched steel wire
     n=max(1,round((u1-u0)/1.05))
@@ -195,6 +203,12 @@ def sp_heart(v):   # a heart above, a drop below, waisted between
         return [(-w,-.015-k),(-.015+k,.015-k),(.015+k,w)] if k<.0145 else [(-w,-.030),(.030,w)]
     a=(v-.24)/.14
     return [(-w,-.016*sin(pi*a**.7)-1e-4),(.016*sin(pi*a**.7)+1e-4,w)] if 0<a<1 else [(-w,w)]
+def sp_square(v):   # a square standing on its corner near the top, a smaller one below, cusps at the edges
+    w=.053-.011*abs(sin(v*5*pi))*(.02<v<.98)
+    for c,h,r in((.70,.085,.031),(.33,.060,.021)):
+        k=r*(1-abs(v-c)/h)
+        if k>.0004:return [(-w,-k),(k,w)]
+    return [(-w,w)]
 def sp_wave(v):w=.040+.012*sin(v*4*pi-pi/2);return [(-w,w)] if not .45<v<.55 else [(-w,-.014*sin(pi*(v-.45)/.1)-1e-4),(.014*sin(pi*(v-.45)/.1)+1e-4,w)]
 def branches(R,u0,u1):   # peeled branches, no two alike
     rd=np.random.RandomState(int(abs(R.o.sum())*97)%9999);t=np.linspace(0,1,6)
@@ -414,6 +428,8 @@ STY=dict(
  lodge=dict(tread=('pine',.085,.012,.03),riser=None,side='logs',str='pine',inf=poles,rail=('pine',ROUND(.040,10)),post=n_log(.080),logt=1),
  seven=dict(tread=('oak',.060,.0,0),riser=None,side='mono',str='black',inf=boards,rail=('oak',CAPR(.11,.040)),post=n_box('walnut',.075,.0,.0),carpet='b5622e'),
  castle=dict(tread=('limest',.060,.024,.020),riser=paint('limest'),side='mass',mass='limest',inf=quatre,rail=('black',FLAT(.05,.018)),post=n_stone(),runner=('6a1c26','b98d3e'),wall='black',arch=1),
+ havel=dict(tread=('limest#ffe3ac',.045,.022,.012),riser=paint('limest#f0cd94'),side='mass',mass='limest#f0cd94',inf=screen('limest#ffe3ac'),rail=('limest#ffe3ac',CAPR(.100,.060)),post=n_box('limest#ffe3ac',.150,.045,.10,('limest#f0cd94',.05),pyr=.07),wall='oak#8c6238',H=.95),
+ himal=dict(tread=('oak#9a7450',.055,.022,0),riser=paint('oak#9a7450'),side='closed',str='oak#9a7450',shoe=.11,inf=splats('oak#9a7450',sp_square,.122,.024,40),rail=('oak#9a7450',CAPR(.080,.050)),post=n_box('oak#9a7450',.120,.032,.10,('pine',.034),pyr=.05),wall='oak#9a7450'),
  chalet=dict(tread=('oak',.045,.024,0),riser=None,side='closed',str='pine',shoe=.11,inf=splats('pine',sp_heart,.128,.022,34),rail=('pine',CAPR(.075,.045)),post=n_box('pine',.115,.03,.09,pyr=.06),wall='pine'),
  palaf=dict(tread=('pine',.036,.022,0),riser=paint('white#e9e2cd'),side='closed',str='pine',shoe=.10,inf=splats('white#e9e2cd',sp_wave,.125,.020,24),rail=('pine',CAPR(.07,.045)),post=n_box('pine',.10,.03,.07,pyr=.045),wall='pine'),
  swah=dict(tread=('walnut',.040,.020,.010),riser=paint('white#efe7d6'),side='mass',mass='white#f1eadb',inf=arches('darkw'),rail=('darkw',CAPR(.07,.045)),post=n_turn('darkw',.10,over=.07),wall='darkw',niche=1),
@@ -616,7 +632,7 @@ def gallery(g,st,room,p,q,y,at,al,into,H=.95):   # the railing of an opening hig
 # which house has which, flight by flight (winding ones not counted)
 STY['colona']={**STY['cape'],'belly':(W0,W0)}
 STY['tower']={k:v for k,v in STY['castle'].items() if k!='runner'}
-USE=dict(cape=['cape','plaino'],colon=['colon','colon','colona','plaino'],recre=['recre']*4+['fires']*4,libr=['libr']*3+['libri']*5,svalb=['plainw','plainw'],torf=['lodge'],pent=['fires']*2,penta=['fires']*3,pentb=['fires']*3,pentc=['fires']*3,pentd=['fires']*2,cotta=['tudor','plaino'],dacha=['chalet','plaino'],cabo=['tiny'],dome=['seven'],afram=['splt','splt'],tiny=['tiny'],bunkr=['gate'],sailb=['sail'],yach=['yach','yach'],hbot=['hbot'],vic=['vic','plainw'],craft=['craft'],villa=['villa','cave'],lodge=['lodge','lodge'],school=['school','school'],factory=['factory'],barca=['barca']*3,deco=['deco'],greek=['greek'],glas=['glas'],pomo=['pomo'],prair=['prair'],kyoto=['kyoto'],vien=['vien','vien','cave'],brown=['brown','brown','plaino'],sanfr=['vic','plainw','plaino'],riad=['riad'],cargo=['cargo'],tudor=['tudor','tudor'],dutch=['dutch']*3,treeh=['treeh','treeh'],seven=['seven'],castle=['castle','tower'],paris=['paris','paris'],chalet=['chalet'],spanish=['spanish'],finca=['finca'],palaf=['palaf'],swah=['swah'],bauh=['bauh'],eigh=['eigh'],splt=['splt','splt'],sovi=['sovi','sovi'])
+USE=dict(havel=['havel','havel'],himal=['himal','himal'],cape=['cape','plaino'],colon=['colon','colon','colona','plaino'],recre=['recre']*4+['fires']*4,libr=['libr']*3+['libri']*5,svalb=['plainw','plainw'],torf=['lodge'],pent=['fires']*2,penta=['fires']*3,pentb=['fires']*3,pentc=['fires']*3,pentd=['fires']*2,cotta=['tudor','plaino'],dacha=['chalet','plaino'],cabo=['tiny'],dome=['seven'],afram=['splt','splt'],tiny=['tiny'],bunkr=['gate'],sailb=['sail'],yach=['yach','yach'],hbot=['hbot'],vic=['vic','plainw'],craft=['craft'],villa=['villa','cave'],lodge=['lodge','lodge'],school=['school','school'],factory=['factory'],barca=['barca']*3,deco=['deco'],greek=['greek'],glas=['glas'],pomo=['pomo'],prair=['prair'],kyoto=['kyoto'],vien=['vien','vien','cave'],brown=['brown','brown','plaino'],sanfr=['vic','plainw','plaino'],riad=['riad'],cargo=['cargo'],tudor=['tudor','tudor'],dutch=['dutch']*3,treeh=['treeh','treeh'],seven=['seven'],castle=['castle','tower'],paris=['paris','paris'],chalet=['chalet'],spanish=['spanish'],finca=['finca'],palaf=['palaf'],swah=['swah'],bauh=['bauh'],eigh=['eigh'],splt=['splt','splt'],sovi=['sovi','sovi'])
 def use(h,stairs):
     q=[s for s in stairs if 'cx' not in s and not s.get('own')]
     for s,t in zip(q,USE.get(h,())):s['st']=t
