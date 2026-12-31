@@ -5,9 +5,10 @@ import sys,json,math,re,os
 from fixlib import C
 from alarms import mesh,hit
 NO={'wald','tent','prk','grdn'}
-EU={'jord','levan','persi','tashk','hoop','hoopa','hoopb','hoopc','svalb','torf','dacha','villa','paris','vien','barca','venez','dutch','chalet','bavar','chato','bohem','finca','bauh','sovi','jer','riad','castle','greekx','mill'};BR={'onda'};IND={'himal','havel'};UK={'cresc','cotta','sheph'}
+EU={'cairo','jord','levan','persi','tashk','hoop','hoopa','hoopb','hoopc','svalb','torf','dacha','villa','paris','vien','barca','venez','dutch','chalet','bavar','chato','bohem','finca','bauh','sovi','jer','riad','castle','greekx','mill'};BR={'onda'};IND={'himal','havel'};UK={'cresc','cotta','sheph'}
 MAT={'brass':'vic brown paris vien barca neocl greek chato bohem castle cresc sanfr octa tudor montr venez libr','steel':'recre glas calco factory yach sailb bunkr camper hoop hoopa hoopb hoopc marin tokyo stak','black':'cargo pomo'}
 ADD={'jord':[(0,1,2,.08,1.58,0.,3.142)]}   # switches where no door asks for one: kind, room, wall, x, y, z, turn
+HIDE={'cairo':[(7,1)]}   # a switch the lining of an arch would cover
 MOVE={'levan':[(1,3,-1.43,-2.80)],'himal':[(13,0,-.93,-2.17)],'persi':[(13,2,3.12,3.74)]}
 FIN={h:m for m,L in MAT.items() for h in L.split()}
 SKIP=re.compile(r'elevator|closet|dress|wardrobe|pantry|cupboard|lamp room|lantern|cap$|root|wine|passage|crawl',re.I);WET=re.compile(r'bath|powder|toilet|wash|shower|sauna|steam|plunge|pool',re.I);KIT=re.compile(r'kitch|galley',re.I)
@@ -85,6 +86,7 @@ def run(h):
     for r,w,x0,x1 in MOVE.get(h,()):   # a switch the open door would hide, set further along
         for v in PL:
             if v[0]==0 and v[1]==r and v[2]==w and abs(v[3+2*(w%2)]-x0)<.04:v[3+2*(w%2)]=x1
+    PL=[v for v in PL if v[0] or (v[1],v[2]) not in HIDE.get(h,())]
     J['sw']=dict(m=FIN.get(h,'white'),r=[[v[0],v[1],v[2]]+[round(float(x),3) for x in v[3:]] for v in PL]);json.dump(J,open(f'site/start_{h}.json','w'),separators=(',',':'))
     ins=[i for i,r in enumerate(R) if r.get('out') is None];no=[R[i]['n'] for i in ins if i not in cnt and any(i in(q['a'],q['b']) for q in H['doors'])]
     print(h,len(ins),'rooms',sum(v[0]==0 for v in PL),'switches',sum(v[0]>0 for v in PL),'outlets; no switch:',', '.join(no)[:150],flush=True)

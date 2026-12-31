@@ -172,7 +172,7 @@ def ways():   # the way up to each house and every door into it
             A_,B_=d['rooms'][q['a']],d['rooms'][q['b']]
             if not B_[-1] or A_[-1]:A_,B_=B_,A_;w=q['wb']
             else:w=q['wa']
-            if not B_[-1] or A_[-1] or (min(abs(B_[6]),abs(B_[6]+GY[h]))>.1 and (h,B_[0][:4])!=('montr','balc')):continue   # the duplex has a stair outside to its upper door
+            if not B_[-1] or A_[-1] or (min(abs(B_[6]),abs(B_[6]+GY[h]))>.1 and (h,B_[0][:4]) not in(('montr','balc'),('cairo','back'))):continue   # the duplex has a stair outside to its upper door
             nx,nz=((0,-1),(-1,0),(0,1),(1,0))[w];m=(q['p']+q['q'])/2;at_z=(A_[4],A_[2],A_[5],A_[3])[w];x,z=(m,at_z) if w in(0,2) else (at_z,m);r=a*pi/180
             L.append(dict(p=spot(h,x+nx*.14,z+nz*.14,B_[6] if abs(B_[6])>.1 else 0),n=A_[1],i=[A_[0],round(x-nx*.95,2),round(z-nz*.95,2),round(float(np.arctan2(nx,nz)),3)],f=int(B_[0] in('porch','patio','court') and A_[0] in('hall','living','foyer'))))
         OUTR[h]=[[round(float(v),2) for v in(r[2],r[3],r[4],r[5],r[6])] for r in d['rooms'] if r[-1]];DRS[h]=sorted(L,key=lambda d:-d['f'])
