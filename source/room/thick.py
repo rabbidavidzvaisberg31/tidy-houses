@@ -14,7 +14,7 @@ STOOP={'bohem':('porch',-2.5,2.5,16.14,17.70)}   # a landing in front of a gatew
 COURT={'andal','riad','jer','swah','havel','tashk','persi','cairo','oasis'}   # houses round a court: only the walls to the street and the back grow, the court keeps its size
 THATCH={'cotta':('trenc','pine')}
 MANSARD={'paris'}   # steep attic roofs move out whole, with their dormers
-MAPONLY=dict(barca=.60,deco=.26,mill=.60,bunkr=.60,glas=.24,calco=.22,spanish=.24,greek=.18,tudor=.20,finca=.22,kyoto=.14,dacha=.20,torf=1.0,svalb=.24,stak=.22)   # only drawn so on the floor map: earth all round, or a light wall that is right as it is
+MAPONLY=dict(nasr=.44,barca=.60,deco=.26,mill=.60,bunkr=.60,glas=.24,calco=.22,spanish=.24,greek=.18,tudor=.20,finca=.22,kyoto=.14,dacha=.20,torf=1.0,svalb=.24,stak=.22)   # only drawn so on the floor map: earth all round, or a light wall that is right as it is
 def total(nm):return T.get(nm,MAPONLY.get(nm,.16))
 def comps(P,F):
     from scipy.sparse import coo_matrix;from scipy.sparse.csgraph import connected_components as cc

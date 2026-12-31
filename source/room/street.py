@@ -166,7 +166,7 @@ def ways():   # the way up to each house and every door into it
     global SOL,FLR
     for h,k in WK.items():
         X,Z,a,_=H[h];T=[X,Z,a*pi/180];SOL+=[['r',*T,*b] for b in k['body']]+[['r',*T,*b[:4],b[4]+GY[h],b[5]+GY[h]] for b in k['low']]
-        FLR+=[[*T,*b,GY[h],GY[h]] for b in k['flat']]+[[*T,*b[:4],b[4]+GY[h],b[5]+GY[h]] for b in k['step']];BACK[h]=[spot(h,*p) for p in BACKS[h]];PATH[h]=[spot(h,*FRONT[h],-GY[h])]+[spot(h,*p) for p in k['path']]
+        FLR+=[[*T,*b,GY[h],GY[h]] for b in k['flat']]+[[*T,*b[:4],b[4]+GY[h],b[5]+GY[h]] for b in k['step']]+[[X,Z,T[2]+pi/2,-b[3],-b[2],b[0],b[1],b[4]+GY[h],b[5]+GY[h]] for b in k.get('stepx',[])];BACK[h]=[spot(h,*p) for p in BACKS[h]];PATH[h]=[spot(h,*FRONT[h],-GY[h])]+[spot(h,*p) for p in k['path']]
         d=pickle.load(open(S+f'ext_{h}.pkl','rb'));L=[]   # every way in from outside
         for q in d['doors']:
             A_,B_=d['rooms'][q['a']],d['rooms'][q['b']]
