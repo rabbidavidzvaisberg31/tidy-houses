@@ -197,7 +197,7 @@ func _js(args):
 		"pose": pose.act(d)
 		"lift": _lift(d)
 		"sit": _sit(d)
-		"stick": stick = Vector2(d.x, d.y); goal = null; stk = 0.0 if d.has("hb") else -1.0
+		"stick": stick = Vector2(d.x, d.y); gas = d.get("g"); goal = null; stk = 0.0 if d.has("hb") else -1.0
 		"lift":   # the page has lost sight of the fingers (another app, a call): none of them is down any more
 			stick = Vector2(); stk = -1.0
 			if vm == "walk": touches.clear()
@@ -234,7 +234,9 @@ func _js(args):
 				if items[u].k != "d" or _gar(items[u]): continue
 				_swing(items[u]); var it = items[u]; o.append([u, it.id, RM[it.r].id, it.wl, it.get("mir", false), it.get("sw", -1), snappedf(it.n.position.x, 0.01), snappedf(it.n.position.y, 0.01), snappedf(it.n.position.z, 0.01)])
 			emit("debug", {"doors": o})
-		"debug": hold = d.get("hold", hold); lite = lite and not hold; blind = lite and blind; _thin(d.get("thin", false)); emit("debug", _debug())
+		"debug":
+			if d.has("fov"): set_meta("fov", d.fov)
+			hold = d.get("hold", hold); lite = lite and not hold; blind = lite and blind; _thin(d.get("thin", false)); emit("debug", _debug())
 		"pick": emit("pick", {"u": _pick(Vector2(d.x, d.y) * px), "g": ghosts.keys()})
 		"cost": emit("cost", _cost())
 		"perf":
@@ -1914,6 +1916,12 @@ func _sit(d):   # on the thing with this number, or up again
 	if strt: strt.sit(d); return
 	if vm != "walk" or not items.has(int(d.get("u", 0))): return
 	var it = items[int(d.u)]; _select(0); goal = null; stick = Vector2(); gy = yaw + wrapf(pose.sit(it.n, it.id, gt, gy) - yaw, -PI, PI); gp = 0.05 if pose.seat == null or pose.seat.k != 2 else -0.12; pose.seat = pose.seat if pose.seat == null else pose.seat.merged({"t": it.n.global_transform})
+var gas = null   # the pedals: 1 go, -1 back, 0 neither (then the pad only steers); null: only the pad is used
+func wheel() -> Vector2:   # driving and steering boats: x to the left, y ahead. Soft in the middle, so that a thumb that wobbles does not make the car swerve
+	var t = clampf((absf(stick.x) - 0.1) / 0.9, 0.0, 1.0); var x = -signf(stick.x) * (0.4 * t + 0.6 * t * t * t); var l = minf(stick.length(), 1.0)
+	if gas != null: return Vector2(x, gas if gas != 0 else -signf(stick.y) if absf(stick.y) > 0.6 else 0.0)
+	if l < 0.15: return Vector2.ZERO
+	return Vector2(x, -l if stick.y > 0.3 and stick.y > absf(stick.x) * 0.6 else l)   # pushed to the side it goes on, in a bend
 func _stroll(dt):
 	if pose.step(dt): wake = 30
 	pose.look(func(): return items.keys().map(func(u): return [items[u].n, items[u].id, u]), gt, yaw, gt.y - 1.55, dt)
@@ -1930,13 +1938,14 @@ func _stroll(dt):
 		else: var g = goal[0] - gt; g.y = 0; v = g.normalized() * minf(left, g.length())
 	if v.length() > 0.0: var p = roam.step(gt, v); var mv = p.distance_to(gt) > v.length() * 0.2; stuck = 0.0 if mv else stuck + dt; gt = p; roam.tick(dt, v, mv); wake = 30; stroll = 0.5; _walk_doors(); _cross()   # shadows are drawn again when you stop: doing it in mid-step is what made the picture hitch
 func _reach(d):   # for the tests: which rooms can be walked to from here
+	if d.has("to"): goal = _path(gt, _v(d.to)); stuck = 0.0; emit("reach", {"way": 0 if goal == null else goal.size()}); return
 	var rs = {}; var cl = 0
 	var pts = []
 	for o in _path(gt, null, 150000): rs[_near(o - Vector3(0, 1.0, 0))] = true; cl += 1; pts.append([snappedf(o.x, 0.01), snappedf(o.y - 1.55, 0.01), snappedf(o.z, 0.01)])
 	emit("reach", {"drs": R.doors, "rm": RM.map(func(q): return [q.lo.x, q.lo.y, q.lo.z, q.hi.x, q.hi.y, q.hi.z]), "ids": RM.map(func(q): return q.id), "r": rs.keys(), "n": cl, "pts": pts, "at": d.get("at", []).map(func(q): return [q, _foot(Vector3(q[0], q[1] + 1.55, q[2])), items.keys().filter(func(u): var c = _solid(items[u], q[1]); return c != null and not c.is_empty() and _bump_one(items[u], c, Vector3(q[0], q[1] + 1.55, q[2])) > 0).map(func(u): return items[u].id)])})
 func _at(): return {"r": cur, "y": tgt.y, "x": (tgt if vm == "walk" else cam.position).x, "z": (tgt if vm == "walk" else cam.position).z, "yaw": yaw, "m": vm}
 func _cam():
-	var vs = get_viewport().get_visible_rect().size; var asp = vs.x / maxf(vs.y, 1.0); cam.fov = clampf(rad_to_deg(2.0 * atan(tan(deg_to_rad(33.0)) / maxf(asp, 0.62))), 42.0, 74.0)
+	var vs = get_viewport().get_visible_rect().size; var asp = vs.x / maxf(vs.y, 1.0); cam.fov = clampf(rad_to_deg(2.0 * atan(tan(deg_to_rad(33.0)) / maxf(asp, 0.62))), 42.0, 74.0) if not has_meta("fov") else get_meta("fov")
 	var dir = Vector3(sin(yaw) * cos(pitch), sin(pitch), cos(yaw) * cos(pitch)); cam.position = tgt + dir * dist; cam.position.y = cam.position.y if roam.on else clampf(cam.position.y, (RM[cur].lo.y if vm != "ext" else -0.3) + 0.12, 6.5 if RM.size() == 1 else RM[cur].lo.y + 32.0); cam.position = pose.at(cam.position) if vm == "walk" else cam.position; cam.look_at(cam.position - dir if vm == "walk" else tgt); var kk = tan(deg_to_rad(cam.fov * 0.5)); cam.set_frustum(2.0 * kk * cam.near, Vector2(0, -kk * cam.near * low * 0.9), cam.near, cam.far)
 	if RM.size() > 1:
 		var n = -1
@@ -2128,9 +2137,9 @@ func _see():
 var turns = []; var sa = 0.0   # the sails of a mill
 var stk = -1.0
 func _process(dt):
-	if stk >= 0.0 and stick != Vector2():   # the page says several times a second that the stick is held; when it falls silent, stop
+	if stk >= 0.0 and (stick != Vector2() or gas):   # the page says several times a second that the stick is held; when it falls silent, stop
 		stk += minf(dt, 0.1)
-		if stk > 1.0: stick = Vector2(); stk = -1.0
+		if stk > 1.0: stick = Vector2(); gas = null; stk = -1.0
 	if R.is_empty() or thumb: return
 	if drag_uid == 0: _swings()
 	var k = 1.0 - exp(-dt * 14.0); yaw = lerpf(yaw, gy, k); pitch = lerpf(pitch, gp, k); dist = lerpf(dist, gd, k)

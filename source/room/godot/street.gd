@@ -781,6 +781,7 @@ func cmd(d):
 		if cart: cart.put(Vector3(d.cart.at[0], 0, d.cart.at[1]), d.cart.yaw)
 		else: cart = Node3D.new(); cart.set_script(load("res://cart.gd")); add_child(cart); cart.start(self, d.cart)
 	if d.has("behind") and cart and cart.on and cart.car.has("b"): cart.hm_.view(d.behind); return
+	if d.has("help"): help = d.help; return
 	if d.has("drive") and cart:
 		if d.drive and walk and not cart.on: M.pose.reset(); cart.get_in(cart.cand if cart.cand != null and is_instance_valid(cart.cand.n) else null)
 		elif not d.drive and cart.on: cart.get_out(true)
@@ -815,6 +816,7 @@ func cmd(d):
 				y = f; if _blocked(o, f): bad.append(["walk", o.x, o.z]); break
 				if cart and not cart.free_at(o, t, f): bad.append(["cart", o.x, o.z, f]); break
 		M.emit("trail", {"bad": bad, "n": L.size()})
+	if d.has("race") and cart and cart.on: M.emit("race", {"r": cart.hm_.race(d.race) if cart.car.has("b") else cart.race(d.race)})
 	if d.has("leave") and cart: M.emit("leave", {"c": cart.leave()})
 	if d.has("put") and cart.on: cart.nd.global_position = Vector3(d.put[0], cart.nd.global_position.y, d.put[1]); cart.a = d.put[2]; gy = cart.a + PI   # for tests
 	if d.has("sail") and cart.on and cart.car.has("b"): M.emit("sailed", {"r": cart.hm_.trial(d.sail)})
@@ -889,6 +891,7 @@ func _free(p: Vector3):   # the nearest place to stand
 			var o = p + Vector3(i * 0.9, 0, 0).rotated(Vector3.UP, j * TAU / (8.0 + i * 2)); o.y = 0.0; var y = _floor(o, maxf(hill(o), p.y) + 0.3)
 			if y < 90.0 and not _blocked(o, y) and (not wet(o) or _deck(o, y)): return Vector3(o.x, y, o.z)
 	return null
+var help = true   # the road helps with steering
 var jog = 0.0   # how long the stick has been pushed right up: a long way goes faster
 func _above(p: Vector3):   # up from a walk: over the spot where you stood
 	if Vector2(p.x - show_h.x, p.z - show_h.z).length() < 30.0: _over("show"); return

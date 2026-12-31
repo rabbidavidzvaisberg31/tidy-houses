@@ -121,8 +121,14 @@ func say(k: String):
 func drive(dt: float):
 	dt = minf(dt, 0.1); t += dt; if said > t + TALK: said = 0.0
 	if big and not ship_.off(): _cast(dt); return
-	var w = W[id]; var n = C.nd; var at = n.global_position; var a = C.a + off; var thr = -M.stick.y; var turn = -M.stick.x; var len = w[5] - w[4]; var hand = w[2] in ["o", "p", "f"]
-	if M.stick.length() > 0.05: S.goal = null; S.way = []
+	var w = W[id]; var n = C.nd; var at = n.global_position; var a = C.a + off; var wl = M.wheel(); var thr = wl.y; var turn = wl.x; var len = w[5] - w[4]; var hand = w[2] in ["o", "p", "f"]
+	if M.gas == null and absf(M.stick.y) < 0.35: thr *= 0.4   # pushed to the side it turns nearly on the spot
+	if wl.length() > 0.05:
+		S.goal = null; S.way = []
+		if S.help and not big:
+			if bk > 0.0: bk -= dt; thr = -0.8; turn = side
+			elif thr > 0.0 and stuck > 0.6: bk = 1.4; stuck = 0.0; side = _open(at)   # against the bank: back off a little and turn to the open water
+			elif thr > 0.0: turn = _stream(at, turn)
 	elif S.goal != null:   # tapped somewhere: steer there
 		var d = S.goal - at; d.y = 0; var l = d.length(); var e = angle_difference(a, atan2(d.x, d.z)); var on = S.way.size() > 0
 		if stuck > 0.5 and bk <= 0.0: bk = 1.6; tries += 1; stuck = 0.0
@@ -163,6 +169,40 @@ func drive(dt: float):
 	if W[id][9] != null: S.hulls()
 	var hm = snappedf(clampf(absf(C.v) / w[0], 0.0, 1.0), 0.05)
 	if hm != C.hum: C.hum = hm; M.emit("cartgo", {"v": hm, "k": w[2]})
+var side = 1.0; var lean = 0.0
+func _open(at: Vector3) -> float:   # the side with more water: 1 left, -1 right
+	var n = [0, 0]; var w = W[id]
+	for j in 2:
+		for i in range(1, 9): var e = C.a + off + (1.0 if j == 0 else -1.0); var p = Vector3(at.x, 0, at.z) + Vector3(sin(e), 0, cos(e)) * i * 1.2; if not _deep(p, w[1]) or _hits(p, C.y, w[6]): n[j] += 1
+	return 1.0 if n[0] <= n[1] else -1.0
+func _stream(at: Vector3, turn: float) -> float:   # on the river the boat follows the water and lines up with the bridges by itself, unless you turn
+	lean = lerpf(lean, turn, 0.12); var R = S.TOWN.river; var b = 1; var m = 1e9; var p = Vector3(at.x, 0, at.z)
+	for i in range(1, R.size()):
+		if R[i][2] > 0.05: continue
+		var c = Geometry3D.get_closest_point_to_segment(p, Vector3(R[i - 1][0], 0, R[i - 1][1]), Vector3(R[i][0], 0, R[i][1])); var l = c.distance_squared_to(p); if l < m: m = l; b = i
+	if m > 90.0 or absf(lean) > 0.4: return turn
+	var d = Vector3(R[b][0] - R[b - 1][0], 0, R[b][1] - R[b - 1][1]); var s = 1 if d.dot(ahead()) > 0.0 else -1
+	if absf(d.normalized().dot(ahead())) < 0.5: return turn
+	var g = null; var i = b if s > 0 else b - 1; var need = 7.0 + absf(C.v) * 1.2
+	while i >= 0 and i < R.size() and R[i][2] < 0.05:
+		g = Vector3(R[i][0], 0, R[i][1]); if g.distance_to(p) > need: break
+		i += s
+	if g == null or g.distance_to(p) < need * 0.6: return turn
+	return clampf(turn + clampf(angle_difference(C.a + off, atan2(g.x - p.x, g.z - p.z)) * 1.6, -1.0, 1.0) * clampf(1.0 - absf(lean) * 2.4, 0.0, 1.0), -1.0, 1.0)
+func race(d) -> Array:   # for the tests: a wobbling thumb steers every small boat. [id, meters, times it lay still, seconds against something, longest, m/s]
+	var o = []; var id0 = id; var T0 = C.nd.global_transform; var a0 = C.a; var y0 = C.y
+	for k in d.get("ids", W.keys()):
+		if DECK.has(k): continue
+		id = k; off = PI * 0.5 * ACROSS.get(k, 0.0); _hull(); C.nd.global_position = Vector3(d.at[0], 0, d.at[1]); C.a = d.at[2] - off; C.y = afloat(k, C.nd.global_position); C.v = 0.0; vel = Vector3(); yr = 0.0; stuck = 0.0; bk = 0.0
+		seed(int(d.get("seed", 1))); var wob = 0.0; var m = 0.0; var n = int(float(d.get("t", 60.0)) / 0.05); var hit = 0.0; var halt = 0; var was = false; var tr = []; var best = 0.0; var run = 0.0
+		for i in n:
+			if i % 8 == 0: wob = randfn(0.0, float(d.get("wob", 0.25)))
+			M.stick = Vector2(clampf(wob, -1, 1), -1.0).limit_length(1.0); M.gas = d.get("g"); var q = C.nd.global_position; drive(0.05); var z = C.nd.global_position; m += Vector2(z.x - q.x, z.z - q.z).length()
+			var h = stuck > 0.0 or bk > 0.0; hit += 0.05 if h else 0.0; run = run + 0.05 if h else 0.0; best = maxf(best, run); if h and not was: halt += 1
+			was = h
+			if i % 80 == 0: tr.append([snappedf(z.x, 0.1), snappedf(z.z, 0.1)])
+		o.append([k, roundi(m), halt, snappedf(hit, 0.1), snappedf(best, 0.1), snappedf(m / float(d.get("t", 60.0)), 0.1)] + ([tr] if d.has("tr") else []))
+	id = id0; off = PI * 0.5 * ACROSS.get(id, 0.0); _hull(); C.nd.global_transform = T0; C.a = a0; C.y = y0; C.v = 0.0; vel = Vector3(); M.stick = Vector2(); M.gas = null; return o
 func _cast(dt: float):   # away from the pier first
 	var at = C.nd.global_position + ship_.leaving(dt); S.goal = null; S.way = []; M.wake = 30; _ride(dt, at, level(at), false); C._beams(dt)
 func _ride(dt: float, at: Vector3, _y: float, hand: bool):   # how it lies in the water, and everybody and everything on it

@@ -67,7 +67,7 @@ func get_in(c = null):   # c: something other than the golf cart
 		_foot(); _wheels(); var f = nd.global_basis.z; a = atan2(f.x, f.z); y = nd.global_position.y; tip = -asin(clampf(f.y, -0.5, 0.5))
 		if nd.has_meta("tb"): S.tbox.erase(nd.get_meta("tb"))
 		if c.has("u"): S.yd.it[c.u].drv = true; grip = S.yd._grip(c.u); S.yd._world()
-	clt = [-1.0, -1.0]; on = true; v = 0.0; st = 0.0; S.goal = null; S.way = []; S.face = null; S.gy = a + PI + (hm_.off if c != null and c.has("b") else 0.0); S.gp = 0.16 if c == null else 0.10 if c.has("b") and not hm_.big else 0.24; near = false; seat(); M.emit("cart", {"on": true, "at": [position.x, position.z], "y": position.y, "yaw": rotation.y, "id": car.get("id", ""), "b": car.has("b"), "big": car.has("hs")})
+	aim = []; bk = 0.0; stuck = 0.0; zip = 1.0; clt = [-1.0, -1.0]; on = true; v = 0.0; st = 0.0; S.goal = null; S.way = []; S.face = null; S.gy = a + PI + (hm_.off if c != null and c.has("b") else 0.0); S.gp = 0.16 if c == null else 0.10 if c.has("b") and not hm_.big else 0.24; near = false; seat(); M.emit("cart", {"on": true, "at": [position.x, position.z], "y": position.y, "yaw": rotation.y, "id": car.get("id", ""), "b": car.has("b"), "big": car.has("hs")})
 func seat():
 	S.fy = y
 	if car.is_empty(): S.gt = global_transform * EYE; return
@@ -211,8 +211,13 @@ func _pose(dt: float):   # the thing itself, and what lies on it
 func track() -> Array: return [0.44, 0.15] if car.is_empty() else [0.0, 0.13] if parts.size() == 2 else [maxf(0.5, (R[0].x if R.size() else 0.9) * 0.84), 0.20]   # half the way between the wheels, and how wide they are
 func drive(dt: float):
 	if car.has("b"): hm_.drive(dt); return
-	var thr = -M.stick.y; var turn = -M.stick.x; dt = minf(dt, 0.1); tk += dt; var at = nd.global_position
-	if M.stick.length() > 0.05: S.goal = null; S.way = []
+	var wl = M.wheel(); var thr = wl.y; var turn = wl.x; dt = minf(dt, 0.1); tk += dt; var at = nd.global_position; var top = 1.0
+	if wl.length() > 0.05:
+		S.goal = null; S.way = []
+		if S.help:
+			if bk > 0.0: bk -= dt; thr = -0.7; turn = -side
+			elif thr > 0.0 and stuck > 0.45: tries = tries + 1 if calm < 5.0 else 0; calm = 0.0; bk = 0.8 + 0.6 * mini(tries, 4); stuck = 0.0; aim = []; side = -_free(at) if tries < 2 else side   # up against something: back off a little and turn away from it
+			elif thr > 0.0: calm += dt; lean = lerpf(lean, turn, 1.0 - exp(-dt * 2.5)); var q = _lane(at, turn, thr); turn = q[0]; thr = q[1]; top = q[2]
 	elif S.goal != null:   # tapped somewhere: steer there
 		var d = S.goal - at; d.y = 0; var l = d.length(); var e = angle_difference(a, atan2(d.x, d.z))
 		if l < maxf(1.6, base * 0.8) or stuck > 0.6:
@@ -220,7 +225,7 @@ func drive(dt: float):
 			if S.way.size(): S.goal = S.way.pop_front()
 		else: turn = clampf(e * 1.6, -1.0, 1.0); thr = clampf(l / 7.0, 0.22, 1.0) * clampf(1.25 - absf(e), 0.3, 1.0) if S.way.is_empty() else clampf(1.25 - absf(e), 0.25, 0.8)
 	else: thr = 0.0
-	var to = thr * (fast if thr > 0.0 else BACK); v = move_toward(v, to, dt * ((4.5 if fast < 13.0 else 6.0) if absf(to) > absf(v) else 9.0))
+	zip = move_toward(zip, top, dt * (0.25 if top > zip else 3.0)); var to = thr * (fast * zip if thr > 0.0 else BACK); v = move_toward(v, to, dt * ((4.5 if fast < 13.0 else 6.0) if absf(to) > absf(v) else 9.0))
 	st = move_toward(st, turn * lerpf(0.85, 0.20, sqrt(clampf((absf(v) - 1.8) / 7.7, 0.0, 1.0))), dt * 1.7); wh.rotation.z = -st * 3.2 if car.is_empty() else 0.0
 	if absf(v) > 0.01:
 		var B = S.tbox; var D = S.yd.boxes; S.tbox = _close(B, at, 0); S.yd.boxes = _close(D, at, 1)
@@ -250,6 +255,63 @@ func _close(L: Array, p: Vector3, k: int) -> Array:   # only what stands near en
 	clt[k] = tk + 0.35; var o = []
 	for q in L: var i = q[0].affine_inverse().origin; if absf(i.x - p.x) < 16.0 and absf(i.z - p.z) < 16.0: o.append(q)
 	cl[k] = o; return o
+var bk = 0.0; var side = 1.0; var zip = 1.0; var segs = []; var segp = Vector3(1e9, 0, 0)
+func _mid(p: Vector3) -> Vector3:   # the middle of the road nearest to p, from the stretches round about
+	if Vector2(p.x - segp.x, p.z - segp.z).length() > 25.0:
+		segp = p; segs = []
+		for u in S.TOWN.units:
+			if S.built.has(u.id):
+				for L in u.L:
+					for i in range(1, L.size()):
+						var s = [Vector3(L[i - 1][0], 0, L[i - 1][2]), Vector3(L[i][0], 0, L[i][2])]; var c = Geometry3D.get_closest_point_to_segment(Vector3(p.x, 0, p.z), s[0], s[1])
+						if Vector2(c.x - p.x, c.z - p.z).length() < 65.0: segs.append(s)
+	var b = p; var m = 1e9
+	for s in segs: var c = Geometry3D.get_closest_point_to_segment(Vector3(p.x, 0, p.z), s[0], s[1]); var l = Vector2(c.x - p.x, c.z - p.z).length(); if l < m: m = l; b = c; mdir = (s[1] - s[0]).normalized()
+	return b
+var mdir = Vector3(); var aim = []; var lean = 0.0; var tries = 0; var calm = 0.0
+func _lane(at: Vector3, turn: float, thr: float) -> Array:   # help with steering: on a road the car follows the bends by itself, unless you turn; long straights go faster, hard turns slower. [turn, go, how much of its speed]
+	thr *= 1.0 - 0.45 * turn * turn; var A = ahead()
+	if absf(lean) > 0.4: aim = []; return [turn, thr, 1.0]   # you mean it
+	while aim.size():   # round a corner, or back
+		var g = aim[0] - at; g.y = 0; var l = g.length(); var t = angle_difference(a, atan2(g.x, g.z))
+		if aim.size() > 1:
+			if l > 2.5 and g.dot(A) > 0.0: return [clampf(t * 1.6, -1.0, 1.0), minf(thr, (3.6 + sqrt(l * 9.0)) / fast), 1.0]
+		elif absf(t) > 0.2 and l > 4.0: return [clampf(t * 2.0, -1.0, 1.0), minf(thr, 3.6 / fast), 1.0]
+		aim.pop_front()
+	var w = at + A * (8.0 + absf(v) * 0.7)
+	if w.x > 506.0 or w.z < -324.0 or w.z > 408.0: aim = [at + Vector3(220.0 - at.x, 0, 20.0 - at.z).normalized() * 40.0]; return [turn, minf(thr, 5.0 / fast), 1.0]   # the end of the world: it turns round
+	var r = _mid(at); var along = mdir if mdir.dot(A) > 0.0 else -mdir
+	if Vector2(r.x - at.x, r.z - at.z).length() > 5.5 or along.dot(A) < 0.6: return [turn, thr, 1.0]
+	var E = at + A * (6.0 + absf(v) * 0.35 + v * v / 15.0); var c = _mid(E); c.y = 0
+	if (E - c).dot(along) > 2.0 and Vector2(E.x - c.x, E.z - c.z).length() > 2.0 and absf(Vector3(E.x - c.x, 0, E.z - c.z).normalized().dot(along)) > 0.75:   # the road ends there: on along the one it meets, to the side you lean to, or back where it came from
+		var sd = signf(lean) if absf(lean) > 0.08 else -1.0; var o = c - along * 20.0
+		for q in [-sd, sd]: var z = c + Vector3(along.z, 0, -along.x) * q * 16.0; var n = _mid(z); if Vector2(n.x - z.x, n.z - z.z).length() < 7.0: o = n
+		aim = [c - along * 3.0, o]; return [turn, minf(thr, 0.7), 1.0]
+	var L = 5.0 + absf(v) * 0.55; var d = _mid(at + A * L) - at; d.y = 0; var e = angle_difference(a, atan2(d.x, d.z)); var k = clampf(1.0 - absf(lean) * 2.4, 0.0, 1.0)
+	if d.length() < L * 0.4 or absf(e) > 1.0: return [turn, thr, 1.0]
+	var f = _mid(at + A * (L + 22.0)) - at; var e2 = absf(angle_difference(a, atan2(f.x, f.z)))
+	return [clampf(turn + clampf(e * 1.6, -1.0, 1.0) * k, -1.0, 1.0), thr * lerpf(1.0, clampf(1.3 - absf(e), 0.45, 1.0), k), 1.4 if absf(e) < 0.08 and e2 < 0.1 and f.length() > L + 14.0 and k > 0.8 else 1.0]
+func race(d) -> Array:   # for the tests: a wobbling thumb drives every kind of vehicle round the roads. [id, meters, % of the time on the road, top speed, times it stood still, m/s]
+	var o = []; var ids = d.get("ids", [car.id]); var p0 = nd.global_position; var a0 = a; var c0 = car; var ps = parts; parts = []
+	for id in ids:
+		car = {"n": nd, "id": id}; var w = WH[id][1]; fast = WH[id][0]; ax = w[0][2]; base = maxf(0.8, w[-1][2] - ax); a = d.at[2]; var g = Vector3(d.at[0], 0, d.at[1]); y = S.hill(g); g.y = y; nd.global_position = g; v = 0.0; st = 0.0; stuck = 0.0; bk = 0.0; zip = 1.0; aim = []; tries = 0; clt = [-1.0, -1.0]; tip = 0.0
+		seed(int(d.get("seed", 1))); var wob = 0.0; var on_ = 0; var m = 0.0; var top = 0.0; var n = int(float(d.get("t", 60.0)) / 0.05); var halt = 0; var was = false; var tr = []
+		for i in n:
+			if i % 8 == 0: wob = randfn(0.0, float(d.get("wob", 0.25)))
+			M.stick = Vector2(clampf(wob + float(d.get("x", 0.0)), -1, 1), -1.0).limit_length(1.0); M.gas = d.get("g"); var q = nd.global_position; tk += 0.05; drive(0.05); var r = nd.global_position; m += Vector2(r.x - q.x, r.z - q.z).length(); top = maxf(top, v)
+			var e = _mid(r); if Vector2(e.x - r.x, e.z - r.z).length() < 3.6: on_ += 1
+			var h = stuck > 0.0; if h and not was: halt += 1
+			was = h
+			if i % 40 == 0: tr.append([snappedf(r.x, 0.1), snappedf(r.z, 0.1)])
+			if h and halt == int(d.get("why", -1)) and tr[-1].size() == 2:
+				for w9 in R: var k9 = r + Vector3(w9.x, 0, w9.y + 0.3).rotated(Vector3.UP, a); var f9 = S._floor(k9, y); if f9 > 90.0 or S._blocked(k9, f9) or absf(f9 - y) > 0.3: tr[-1].append([snappedf(k9.x, 0.1), snappedf(k9.z, 0.1), snappedf(f9 - y, 0.01), S.solb.get(S.cell(k9), []).filter(func(q9): return Vector2(q9[1] - k9.x, q9[2] - k9.z).length() < 3.0).slice(0, 2), S.wet(k9)])
+		o.append([id, roundi(m), roundi(100.0 * on_ / n), snappedf(top, 0.1), halt, snappedf(m / float(d.get("t", 60.0)), 0.1)] + ([tr] if d.has("tr") else []))
+	M.stick = Vector2(); M.gas = null; nd.global_position = p0; a = a0; car = c0; parts = ps; v = 0.0; return o
+func _free(at: Vector3) -> float:   # which side has more room: 1 left, -1 right
+	var n = [0, 0]
+	for j in 2:
+		for i in range(1, 7): var e = a + (0.7 if j == 0 else -0.7); var p = at + Vector3(sin(e), 0, cos(e)) * i * 0.7; if S._blocked(p, S._floor(p, y)) or S._floor(p, y) > 90.0: n[j] += 1
+	return 1.0 if n[0] < n[1] or n[0] == n[1] and angle_difference(a, atan2(_mid(at).x - at.x, _mid(at).z - at.z)) > 0.0 else -1.0
 func step(dt: float):   # on foot: are you standing beside it?
 	if on:
 		if not is_instance_valid(nd):
