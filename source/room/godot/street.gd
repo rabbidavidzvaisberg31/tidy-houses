@@ -323,7 +323,7 @@ func _groups(q, at, gl, sk, u0, S, taken, into = null):
 		if into != null: into.append(mi); mi.visible = false
 		if holes.size() and g.t == "ground": mt.set_shader_parameter("fn_", holes.size()); mt.set_shader_parameter("fr_", holes)
 		meshes.append([g.h, g.m, me])
-		if g.t == "ground" and g.m in ["lawn", "bed", "drive", "walk", "desert", "meadow", "alpine", "gravel", "courtb", "courtg", "courtw"]: gmats.append(mt)
+		if g.t == "ground" and g.m in ["lawn", "bed", "drive", "walk", "desert", "meadow", "alpine", "gravel", "grav", "courtb", "courtg", "courtw"]: gmats.append(mt)
 func _plain(g) -> Vector3:   # the color of a plain part
 	var c = M._v(COL.get(g.m, [0.7, 0.69, 0.66]))
 	if "#" in g.m: var hc = Color("#" + g.m.get_slice("#", 1)).srgb_to_linear(); c = Vector3(hc.r, hc.g, hc.b) * M._v(COL.get(g.m.get_slice("#", 0), [0.92, 0.92, 0.92]))   # a color, or a material with a tint

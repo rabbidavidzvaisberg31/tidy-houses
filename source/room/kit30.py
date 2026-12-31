@@ -319,7 +319,7 @@ def gwbas():   # wash basin in a white stand, tile behind
         for sz in(-1,1):   # the corners between the round bowl and the square top
             V=[(sx*(R_+.021),h,.03+sz*(R_+.021))]+[(sx*(R_+.02)*np.cos(t),h,.03+sz*(R_+.02)*np.sin(t)) for t in q];F=np.array([[0,i,i+1] for i in range(1,9)]);V=np.array(V);e=np.cross(V[2]-V[0],V[1]-V[0])[1];m.add('gloss',V,F if e<0 else F[:,::-1],V[:,[0,2]],(.93,.92,.90),np.tile((0,1.,0),(10,1)))
     [bx0(m,'gloss',.148,.148,.010,(i-2)*.15,h+.15*j,-d/2-.003,(.95,.95,.93),r=.003) for i in range(5) for j in range(2)];[rose0(m,s*.30,h+.225,-d/2+.003,.045) for s in(-1,1)]
-    for s in(-1,1):cy(m,'brass',.012,.07,(s*.09,h,-d/2+.045),n=12);T(m,'brass',[(s*.09,h+.055,-d/2+.045),(s*.085,h+.065,-d/2+.10),(s*.08,h+.035,-d/2+.115)],.009,8,k=4);T(m,'brass',[(s*.09-.026,h+.08,-d/2+.045),(s*.09+.026,h+.08,-d/2+.045)],.0055,8)
+    for s in(-1,1):cy(m,'brass',.012,.07,(s*.09,h,-d/2+.045),n=12);T(m,'brass',[(s*.09,h+.055,-d/2+.045),(s*.085,h+.070,-d/2+.13),(s*.08,h+.040,-d/2+.165)],.009,8,k=4);T(m,'brass',[(s*.09-.026,h+.08,-d/2+.045),(s*.09+.026,h+.08,-d/2+.045)],.0055,8)
     return m
 def gwwc():   # high tank, long chain, white boxed seat
     m=M();E='enamel';C=(1,1,1);W_=(.98,.98,.97);D=.62

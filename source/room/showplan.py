@@ -5,8 +5,8 @@ W=19.5;HT=6.2
 # the regions of the world by the alphabet, each with a sign of its own, then the kinds of homes that belong to no region
 SECT=[('Africa',2,0,['riad','swah','cairo','oasis']),
  ('Asia',1,0,['kyoto','tokyo','havel','himal','tashk','hoop']),
- ('Europe: cities',1,1,['andal','nasr','venez','dutch','cresc','paris','barca','vien','glas','bauh','sovi']),
- ('Europe: country',0,0,['villa','cotta','tudor','chalet','bavar','mill','dacha','torf','svalb','castle','chato','bohem']),
+ ('Europe: cities',1,1,['andal','nasr','venez','dutch','cresc','paris','barca','vien','glas','bauh','cargo','sovi']),
+ ('Europe: country',0,0,['villa','cotta','chalet','bavar','mill','dacha','torf','svalb','castle','chato','bohem']),
  ('Latin America',3,1,['finca','palaf']),
  ('Middle East',2,0,['jer','jord','levan','persi','gyre']),
  ('North America: cities',2,1,['brown','sanfr','shot','montr','factory','pent']),
@@ -14,7 +14,7 @@ SECT=[('Africa',2,0,['riad','swah','cairo','oasis']),
  ('Oceania',1,1,['queen']),
  ('Cabins and camps',0,1,['treeh','wald','afram','tent']),
  ('Homes on wheels',1,0,['tiny','cabo','sheph','mobil','camper','van']),
- ('Modern and retro',0,1,['beach','calco','deco','eigh','seven','pomo','splt','cargo']),
+ ('Modern and retro',0,1,['beach','calco','deco','eigh','splt']),
  ('One of a kind',2,1,['stak','onda','dome','earth','bunkr','lhouse','school','octa']),
  ('Community goods',3,1,['prk','grdn','club','libr','recre','marin'])]
 BOATS=['hbot','yach','sailb']

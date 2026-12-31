@@ -166,8 +166,11 @@ def lofir(w=2.10,H=5.08):   # the great chimney breast: field stone up to the ce
     [T(m,'matte',[(-.36,y0+.16+y,z),(0,y0+.175+y,z+.01),(.37,y0+.155+y,z-.01)],.050,9,(.24,.15,.10),k=4) for y,z in((0,.07),(0,-.06),(.09,0))]
     import kit2;kit2.flames0(m,0,y0+.25,.0,.54)
     return m
+def cbody(m,mat,w,top,d,z,snk):   # the body of a floor cabinet from .10 up; under a sink it stops below the bowl, with only its sides and back above
+    y1=.62 if snk else top;BW(m,mat,w,y1-.10,d,(0,(y1+.10)/2,z),r=.003)
+    if snk:[BW(m,mat,.018,top-.60,d,(s*(w/2-.009),(top+.60)/2,z),r=.002) for s in(-1,1)];BW(m,mat,w-.02,top-.60,.018,(0,(top+.60)/2,z-d/2+.009),r=.002)
 def lobas(w=.60,k='door'):
-    m=M();h=.90;D=.60;z=D/2-.02;BW(m,'enamel',w,h-.14,D-.05,(0,h/2+.03,-.025),r=.003);BW(m,'black',w-.02,.10,D-.12,(0,.05,-.03),IR4);H=h-.17
+    m=M();h=.90;D=.60;z=D/2-.02;cbody(m,'enamel',w,h-.04,D-.05,-.025,k=='sink');BW(m,'black',w-.02,.10,D-.12,(0,.05,-.03),IR4);H=h-.17
     if k!='sink':BW(m,'oak',w,.05,D+.03,(0,h-.025,.0),(.95,.72,.48),r=.006,uvrot=True)
     pull=lambda x,y,v=0:lgk(m,(x-(0 if v else .055),y-(.055 if v else 0),z+.030),(x+(0 if v else .055),y+(.055 if v else 0),z+.030),.0085,C=PIN)
     if k=='draw':[(BW(m,'enamel',w-.012,H*f-.008,.02,(0,.115+H*(o+f/2),z),r=.004),pull(0,.115+H*(o+f/2))) for f,o in((.42,0),(.32,.42),(.26,.74))]

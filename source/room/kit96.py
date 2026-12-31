@@ -182,7 +182,9 @@ def ehrug():   # a rug with the outline of a river pebble
     for s,c_ in((.80,(.62,.55,.42)),(.56,(.40,.44,.28)),(.30,(.58,.36,.22))):Q=np.array(f(s));P=np.r_[np.c_[Q[:,0],np.full(48,.0145+(1-s)*.002),Q[:,1]],[[0,.0145+(1-s)*.002,0]]];F=np.array([[48,(i+1)%48,i] for i in range(48)]);v=np.cross(P[F[0][1]]-P[F[0][0]],P[F[0][2]]-P[F[0][0]]);F=F if v[1]>0 else F[:,::-1];m.add('wool',P,F,P[:,[0,2]],c_,np.tile((0,1.,0),(49,1)))
     return m
 def _base(w,top=1,d=.62,h=.91):   # a kitchen cupboard with a front of staves and a stone top
-    m=M();X(m,'black',w-.02,.09,d-.09,(0,.045,-.03),(.14,.12,.11),r=0);X(m,'oak',w,h-.13,d-.04,(0,.09+(h-.13)/2,-.012),_OK,r=.003)
+    m=M();X(m,'black',w-.02,.09,d-.09,(0,.045,-.03),(.14,.12,.11),r=0);y1=h-.04 if top else .64;X(m,'oak',w,y1-.09,d-.04,(0,(y1+.09)/2,-.012),_OK,r=.003)
+    if not top:   # under a sink the body stops below the bowl
+        [X(m,'oak',.018,.25,d-.04,(s*(w/2-.009),.75,-.012),_OK,r=.002) for s in(-1,1)];X(m,'oak',w-.02,.25,.018,(0,.75,-d/2+.017),_OK,r=.002);[X(m,'oak',w/2-.33,.25,.018,(s*(w/4+.165),.75,d/2-.041),_OK,r=.002) for s in(-1,1)]
     if top:_pr(m,'stone',_rrc(w+.004,d+.03,.012,2),h-.04,h,_ST,.006)
     return m
 def ehbas(w=.90,drw=0):

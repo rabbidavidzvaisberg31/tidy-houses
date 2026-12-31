@@ -139,8 +139,11 @@ def gopan(w=.55,h=1.05):   # leaded window saved from the building, framed to ha
     [bar7(m,'black',((-.5+i/cols)*(w-.03),-h/2,.018),((-.5+i/cols)*(w-.03),-h/2+(h-.03 if i==2 else p[4][1]),.018),.0035,IR3,6) for i in range(1,cols)];[bar7(m,'black',(-w/2+.01,-h/2+(h-.03)*j/rows,.018),(w/2-.01,-h/2+(h-.03)*j/rows,.018),.0035,IR3,6) for j in range(1,rows) if (h-.03)*j/rows<ys+.05]
     ring(m,'black',.014,.0025,(0,h/2+.032,.018),IR3,n=14,rx=pi/2);return m
 def gocan():m=M();[(L(m,'black',[(0,0),(.045,0),(.048,.008),(.018,.022),(.010,.04),(.014,h*.5),(.009,h*.55),(.012,h-.02),(.030,h-.01),(.032,h),(0,h)],(x,0,z),IR3,n=22,sm=1),cndl(m,x,h,z,c,.011)) for x,z,h,c in((-.085,.02,.17,.13),(.0,-.04,.26,.15),(.085,.03,.12,.10))];return m
+def cbody(m,mat,w,top,d,z,snk):   # the body of a floor cabinet from .10 up; under a sink it stops below the bowl, with only its sides and back above
+    y1=.62 if snk else top;BW(m,mat,w,y1-.10,d,(0,(y1+.10)/2,z),r=.003)
+    if snk:[BW(m,mat,.018,top-.60,d,(s*(w/2-.009),(top+.60)/2,z),r=.002) for s in(-1,1)];BW(m,mat,w-.02,top-.60,.018,(0,(top+.60)/2,z-d/2+.009),r=.002)
 def gobas(w=.60,k='door'):   # kitchen cabinet: pointed panels under a slab of stone
-    m=M();h=.90;D=.60;z=D/2-.02;BW(m,'enamel',w,h-.14,D-.05,(0,h/2+.03,-.025),r=.003);BW(m,'black',w-.02,.10,D-.12,(0,.05,-.03),IR3)
+    m=M();h=.90;D=.60;z=D/2-.02;cbody(m,'enamel',w,h-.04,D-.05,-.025,k=='sink');BW(m,'black',w-.02,.10,D-.12,(0,.05,-.03),IR3)
     if k!='sink':BW(m,'concr',w,.045,D+.02,(0,h-.0225,0),(1.15,1.12,1.05),r=.006)
     q=w/2 if w>.5 else w;n=2 if w>.5 else 1;H=h-.18 if k!='sink' else .50
     if k=='draw':

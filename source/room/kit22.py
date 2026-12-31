@@ -77,8 +77,11 @@ def ctrang():   # compact stove, two burners and an oven
     m=M();w,h,d=.50,.90,.56;BW(m,'enamel',w,h-.06,d-.02,(0,h/2+.02,0),r=.016,rs=3);BW(m,'black',w-.06,.05,d-.08,(0,.03,0),IR2);BW(m,'alu',w-.02,.010,d-.05,(0,h-.004,0),(1.05,1.05,1.05),r=.003);BW(m,'enamel',w,.12,.02,(0,h+.045,-d/2+.02),r=.006)
     for z in(-.12,.12):cy(m,'black',.034,.014,(0,h+.001,z),IR2,n=22);[bar7(m,'black',(.0+.03*np.cos(a),h+.026,z+.03*np.sin(a)),(.105*np.cos(a),h+.026,z+.105*np.sin(a)),.005,IR2,6) for a in np.arange(4)*pi/2+.785];ring(m,'black',.105,.005,(0,h+.012,z),IR2,n=30);[bar7(m,'black',(.105*np.cos(a),h+.012,z+.105*np.sin(a)),(.105*np.cos(a),h+.026,z+.105*np.sin(a)),.005,IR2,6) for a in np.arange(4)*pi/2+.785]
     z=d/2;BW(m,'enamel',w-.05,.46,.022,(0,.47,z),r=.010);BW(m,'black',.26,.17,.004,(0,.50,z+.012),(1.0,1.0,1.0),r=.006);T(m,'alu',[(-.17,.665,z+.008),(-.17,.665,z+.045),(.17,.665,z+.045),(.17,.665,z+.008)],.008,8,(1.1,1.1,1.1));BW(m,'enamel',w-.05,.13,.018,(0,.155,z),r=.006);BW(m,'alu',.12,.012,.016,(0,.175,z+.014),(1.1,1.1,1.1),r=.004);[cy(m,'ceramic',.019,.022,(x,.795,z-.008),n=18,rx=pi/2) for x in(-.13,0,.13)];return m
+def cbody(m,mat,w,top,d,z,snk):   # the body of a floor cabinet from .10 up; under a sink it stops below the bowl, with only its sides and back above
+    y1=.62 if snk else top;BW(m,mat,w,y1-.10,d,(0,(y1+.10)/2,z),r=.003)
+    if snk:[BW(m,mat,.018,top-.60,d,(s*(w/2-.009),(top+.60)/2,z),r=.002) for s in(-1,1)];BW(m,mat,w-.02,top-.60,.018,(0,(top+.60)/2,z-d/2+.009),r=.002)
 def ctbase(w=.60,k='door'):   # kitchen cabinet: boarded doors under a butcher block
-    m=M();h=.90;D=.58;z=D/2-.02;BW(m,'enamel',w,h-.14,D-.05,(0,h/2+.03,-.025),r=.003);BW(m,'black',w-.02,.10,D-.12,(0,.05,-.03),IR2);n=max(1,round(w/.09))
+    m=M();h=.90;D=.58;z=D/2-.02;cbody(m,'enamel',w,h-.04,D-.05,-.025,k=='sink');BW(m,'black',w-.02,.10,D-.12,(0,.05,-.03),IR2);n=max(1,round(w/.09))
     if k!='sink':[BW(m,'oak',w/n-.001,.038,D+.01,(-w/2+w/n*(i+.5),h-.019,0),tuple(np.array(BUT)*(.90+.05*((i*7)%5))),r=.003) for i in range(n)]
     if k=='door':q=w/2 if w>.5 else w;[cdoor(m,q-.008,h-.17,((i-.5)*q if w>.5 else 0,h/2+.032,z),1 if (i==0) else -1) for i in range(2 if w>.5 else 1)]
     elif k=='draw':H=h-.16;[cdraw(m,w-.012,H*f-.008,(0,.115+H*(o+f/2),z)) for f,o in((.42,0),(.32,.42),(.26,.74))]

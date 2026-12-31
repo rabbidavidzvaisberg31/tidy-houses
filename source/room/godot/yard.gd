@@ -234,7 +234,7 @@ func edit(id):
 	_select(0); h = id; mode = ""; touches = {}
 	if id == "": return
 	if not tri.has(id): tri[id] = S.meshes.filter(func(q): return q[0] == id).map(func(q): return q[2].generate_triangle_mesh())
-	if gtri.is_empty(): gtri = S.meshes.filter(func(q): return q[0] == "" and q[1] in ["lawn", "sand", "walk", "drive", "bed", "road", "desert", "meadow", "alpine", "gravel", "courtb", "courtg", "courtw"]).map(func(q): return q[2].generate_triangle_mesh())
+	if gtri.is_empty(): gtri = S.meshes.filter(func(q): return q[0] == "" and q[1] in ["lawn", "sand", "walk", "drive", "bed", "road", "desert", "meadow", "alpine", "gravel", "grav", "courtb", "courtg", "courtw"]).map(func(q): return q[2].generate_triangle_mesh())
 func renew(k):   # the full house has taken the place of the light one
 	tri.erase(k); _holes()
 	if h == k: tri[k] = S.meshes.filter(func(q): return q[0] == k).map(func(q): return q[2].generate_triangle_mesh())
