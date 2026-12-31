@@ -341,6 +341,7 @@ func _room(d):
 	for q in R.get("over", []): RM[int(q.a)].dr.append([int(q.wa), q.p, q.q, q.hi, int(q.b), 0, q.at, q.lo]); RM[int(q.b)].dr.append([int(q.wb), q.p, q.q, q.hi, int(q.a), 0, q.at, q.lo])   # high in the wall, where a loft looks down
 	for q in R.get("win", []): winr[int(q[0])] = true
 	for i in RM.size(): if RM[i].out != null: winr[i] = true
+	court_ = RM.any(func(r): return r.id == "court")
 	tall = HB.position.y < -0.6 or RM.any(func(q): return q.lo.y > 0.6)
 	stairs = R.get("stairs", [])   # a below, b above; ax 0 along x, 1 along z; s the way up
 	for q in stairs:
@@ -1983,6 +1984,7 @@ func _once(m, k, v):   # tell a surface something only when it is news
 	pushed[k] = v
 	if m == null: RenderingServer.global_shader_parameter_set(k, v)
 	else: m.set_shader_parameter(k, v)
+var court_ = false   # galleries round a court: from the upper one you look down on the doors of the lower
 func _see():
 	var k0 = hash([vm, roam.on, cur, items.size(), need.size(), sel != 0, seen_key == null]); see_n += 1
 	if k0 == see_k and not see_all and seen_key != null and see_n % 3: return   # while only the view turns, every third picture is plenty
@@ -1994,7 +1996,7 @@ func _see():
 			now.fill(0); var i0 = cur if inside else _near(c); thr_T = cam.get_camera_projection() * Projection(cam.global_transform.affine_inverse()); thr_shut = []
 			for u in items: if items[u].k == "d" and _shut(items[u]): thr_shut.append(items[u].n.position)
 			_thru(i0, Rect2(-1.12, -1.12, 2.24, 2.24), [i0], now)
-			if range(n).any(func(i): return now[i] > 0 and (RM[i].out != null or winr.has(i))): for i in n: if RM[i].out != null and absf(RM[i].lo.y - q0.lo.y) < 1.6 and now[i] != 1: now[i] = 1   # out in the open, or through a window, every deck and porch has its floor
+			if range(n).any(func(i): return now[i] > 0 and (RM[i].out != null or winr.has(i))): for i in n: if RM[i].out != null and (absf(RM[i].lo.y - q0.lo.y) < 1.6 or (q0.out != null and court_)) and now[i] != 1: now[i] = 1   # out in the open, or through a window, every deck and porch has its floor
 		else:
 			var b0 = AABB(q0.lo, q0.hi - q0.lo).grow(-0.4); var ps = [b0.get_center()]
 			for k in 8: ps.append(b0.get_endpoint(k))

@@ -15,7 +15,7 @@ def outdoors():   # the names of all rooms out of doors
 def table():
     T=[]
     for n,L in [(s[0],s[3]) for s in sp.SECT]+[('On the water',sp.BOATS)]:
-        A={h:sum(area(q) for q in(('pent','penta','pentb','pentc','pentd') if h=='pent' else ('hoop','hoopa','hoopb','hoopc') if h=='hoop' else (h,))) for h in L if h not in OPEN}
+        A={h:sum(area(q) for q in(('pent','penta','pentb','pentc','pentd') if h=='pent' else ('hoop','hoopa','hoopb','hoopc') if h=='hoop' else ('gyre','gyrea','gyreb','gyrec') if h=='gyre' else (h,))) for h in L if h not in OPEN}
         r=sorted(A,key=A.get)
         if n=='Community goods':r=['grdn','prk']+[h for h in r if A[h]<2000]+['club']+[h for h in r if A[h]>=2000]
         T.append([n,[[h,round(A.get(h,0))] for h in r]])

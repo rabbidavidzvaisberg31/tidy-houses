@@ -4,7 +4,7 @@ import json,math,zlib,struct,sys,glob,os
 C={e['id']:e for e in json.load(open('site/catalog.json'))}
 V=json.load(open('views.json'))
 only=[a for a in sys.argv[1:] if a[0]!='-'];n=bad=0
-H=[h for h in 'beach vic craft villa ranch tiny lodge school factory barca deco greek glas pomo shot prair kyoto vien brown riad cargo tudor treeh seven castle paris lhouse oasis cairo levan jord stak tokyo marin queen persi tashk hoop havel himal colon cape onda recre libr svalb torf dacha pent cotta mill octa sheph cabo afram sanfr earth dome dutch cresc chato bavar bohem calco neco farmh neocl venez montr wald club sailb jer grdn prk splt van camper tent yach hbot bunkr sovi mobil eigh bauh swah palaf finca spanish chalet'.split() if not only or h in only]
+H=[h for h in 'beach vic craft villa ranch tiny lodge school factory barca deco greek glas pomo shot prair kyoto vien brown riad cargo tudor treeh seven castle paris lhouse andal gyre oasis cairo levan jord stak tokyo marin queen persi tashk hoop havel himal colon cape onda recre libr svalb torf dacha pent cotta mill octa sheph cabo afram sanfr earth dome dutch cresc chato bavar bohem calco neco farmh neocl venez montr wald club sailb jer grdn prk splt van camper tent yach hbot bunkr sovi mobil eigh bauh swah palaf finca spanish chalet'.split() if not only or h in only]
 for h in H:
     b=open(f'site/{h}.bin','rb').read();b=zlib.decompress(b) if b[0]==0x78 else b;hl=struct.unpack('<I',b[:4])[0];R=json.loads(b[4:4+hl]);rooms=R['rooms']
     for q in rooms:q['yaw']=V.get(h,{}).get(q['id'],q['yaw'])

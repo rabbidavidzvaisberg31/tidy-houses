@@ -5,10 +5,10 @@ W=19.5;HT=6.2
 # the regions of the world by the alphabet, each with a sign of its own, then the kinds of homes that belong to no region
 SECT=[('Africa',2,0,['riad','swah','cairo','oasis']),
  ('Asia',1,0,['kyoto','tokyo','havel','himal','tashk','hoop']),
- ('Europe: cities',1,1,['venez','dutch','cresc','paris','barca','vien','glas','bauh','sovi']),
+ ('Europe: cities',1,1,['andal','venez','dutch','cresc','paris','barca','vien','glas','bauh','sovi']),
  ('Europe: country',0,0,['villa','cotta','tudor','chalet','bavar','mill','dacha','torf','svalb','castle','chato','bohem']),
- ('Latin America',2,0,['finca','palaf']),
- ('Middle East',2,0,['jer','jord','levan','persi']),
+ ('Latin America',3,1,['finca','palaf']),
+ ('Middle East',2,0,['jer','jord','levan','persi','gyre']),
  ('North America: cities',2,1,['brown','sanfr','shot','montr','factory','pent']),
  ('North America: country',3,0,['vic','craft','prair','greek','farmh','neocl','neco','cape','colon','ranch','spanish','lodge']),
  ('Oceania',1,1,['queen']),

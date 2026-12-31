@@ -150,6 +150,9 @@ func _show(dt):
 	if roll: roll.show(maxf(t - road, 0.0))
 	if roll and b > -0.4 and not dug: dug = true; for i in 40: _puff(_lp(randf_range(8.0, 24.0), randf_range(-9.0, 9.0)), 1, 1.0, 1.6)
 	var gu = smoothstep(len_ - 3.0, len_ - 1.0, b)
+	if way.has("tg"):   # gardens high up: their earth is brought in floor by floor, once the floors are there
+		var hg = hs.y + 2.0 + (top - hs.y) * smoothstep(len_ - 5.2, len_ - 2.8, b)
+		for n in land: if n.get_meta("g").t == "ground": for k in ["cy", "cf"]: n.material_override.set_shader_parameter(k, hg)
 	for n in land:
 		var hill = rz and rz.geo.get("g", []).is_empty(); n.visible = t >= road and (roll == null or b > -0.4) and (rz == null or hill or gu > 0.04 or n.get_meta("g").t == "ground"); n.material_override.set_shader_parameter("er", (1.0 - smoothstep(len_ - 3.2, len_ - 1.2, b)) * (1.0 if roll == null and not hill else 0.8 if not hill else 0.55)); n.material_override.set_shader_parameter("up", 1.0 if rz and (hill or n.get_meta("g").t == "ground") else gu * (1.0 + 0.12 * sin(clampf((b - len_ + 1.8) / 1.2, 0.0, 1.0) * PI)))
 	if pit: pit.visible = b > (0.0 if roll == null else -0.4) and b < 4.2
@@ -206,7 +209,7 @@ func _process(dt):
 	if t >= end: _done(); return
 	_show(dt)
 	if S.touches.is_empty(): _aim(dt)
-func _gd() -> float: return clampf(maxf(26.0 + (top - y0) * (1.7 if rz == null else 2.0), 13.0 + 1.25 * (0.0 if rz == null else maxf(hs.lot.bb[1] - hs.lot.bb[0], hs.lot.bb[3] - hs.lot.bb[2]))), 34.0, 96.0)
+func _gd() -> float: return clampf(maxf(26.0 + (top - y0) * (1.7 if rz == null else 2.0), 13.0 + 1.25 * (0.0 if rz == null else maxf(hs.lot.bb[1] - hs.lot.bb[0], hs.lot.bb[3] - hs.lot.bb[2]))), 34.0, 118.0)
 var sweep = null   # from which side to look on: [first turn, last turn, height of the eye]
 func _clear():   # a view that no other building stands in the way of. Houses in one row keep the view from the road
 	sweep = [-sd * 1.10, sd * (0.95 if hs.lot.has("turn") else -0.70), 0.30]
@@ -239,7 +242,7 @@ func _aim(dt):
 		if sweep == null: _clear()
 		var e = 1.0 - exp(-dt * 1.6)
 		if t < road: var g = _front(maxf(_far(clampf(t / laid, 0.0, 1.0)) - 4.0, 0.0)); S.gt = S.gt.lerp(g[0] + Vector3(0, 2, 0) - g[1] * 6.0, 1.0 - exp(-dt * 3.0)); S.gd = 58.0; S.gy = lerp_angle(S.gy, atan2(-g[1].x, -g[1].z) + 0.45, 1.0 - exp(-dt * 0.9))
-		else: S.gt = S.gt.lerp(Vector3(hs.x, y0 + (top - y0) * (0.35 if rz == null else 0.78), hs.z) if roll == null or t - road > late else roll.at.lerp(Vector3(hs.x, hs.y + 1.0, hs.z), 0.45), e); S.gd = lerpf(S.gd, _gd(), 1.0 - exp(-dt * 1.2)); S.gp = lerpf(S.gp, sweep[2], 1.0 - exp(-dt)); S.gy = lerp_angle(S.gy, T.basis.get_euler().y + lerpf(sweep[0], sweep[1], clampf((t - road - late) / len_, 0.0, 1.0)), 1.0 - exp(-dt * 0.9))
+		else: S.gt = S.gt.lerp(Vector3(hs.x, y0 + (top - y0) * (0.35 if rz == null else lerpf(0.78, 0.40, smoothstep(14.0, 32.0, top - y0))), hs.z) if roll == null or t - road > late else roll.at.lerp(Vector3(hs.x, hs.y + 1.0, hs.z), 0.45), e); S.gd = lerpf(S.gd, _gd(), 1.0 - exp(-dt * 1.2)); S.gp = lerpf(S.gp, sweep[2], 1.0 - exp(-dt)); S.gy = lerp_angle(S.gy, T.basis.get_euler().y + lerpf(sweep[0], sweep[1], clampf((t - road - late) / len_, 0.0, 1.0)), 1.0 - exp(-dt * 0.9))
 func _done():
 	on = false
 	if open_: _open(false)
