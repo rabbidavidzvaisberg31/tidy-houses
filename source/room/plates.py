@@ -5,8 +5,9 @@ import sys,json,math,re,os
 from fixlib import C
 from alarms import mesh,hit
 NO={'wald','tent','prk','grdn'}
-EU={'persi','tashk','hoop','hoopa','hoopb','hoopc','svalb','torf','dacha','villa','paris','vien','barca','venez','dutch','chalet','bavar','chato','bohem','finca','bauh','sovi','jer','riad','castle','greekx','mill'};BR={'onda'};IND={'himal','havel'};UK={'cresc','cotta','sheph'}
+EU={'jord','persi','tashk','hoop','hoopa','hoopb','hoopc','svalb','torf','dacha','villa','paris','vien','barca','venez','dutch','chalet','bavar','chato','bohem','finca','bauh','sovi','jer','riad','castle','greekx','mill'};BR={'onda'};IND={'himal','havel'};UK={'cresc','cotta','sheph'}
 MAT={'brass':'vic brown paris vien barca neocl greek chato bohem castle cresc sanfr octa tudor montr venez libr','steel':'recre glas calco factory yach sailb bunkr camper hoop hoopa hoopb hoopc marin tokyo stak','black':'cargo pomo'}
+ADD={'jord':[(0,1,2,.08,1.58,0.,3.142)]}   # switches where no door asks for one: kind, room, wall, x, y, z, turn
 MOVE={'himal':[(13,0,-.93,-2.17)],'persi':[(13,2,3.12,3.74)]}
 FIN={h:m for m,L in MAT.items() for h in L.split()}
 SKIP=re.compile(r'elevator|closet|dress|wardrobe|pantry|cupboard|lamp room|lantern|cap$|root|wine|passage|crawl',re.I);WET=re.compile(r'bath|powder|toilet|wash|shower|sauna|steam|plunge|pool',re.I);KIT=re.compile(r'kitch|galley',re.I)
@@ -80,6 +81,7 @@ def run(h):
                 if not f or open_(i,f[0],lo[1]+y0,f[1]) or not clear(f[0],lo[1]+y0,f[1],(f[2],f[3])) or any(math.hypot(f[0]-v[3],f[1]-v[5])<(1.0 if kit else 2.2) for v in have) or any(v[0]==0 and v[1]==i and abs(v[4]-lo[1]-y0)<.16 and math.hypot(f[0]-v[3],f[1]-v[5])<.14 for v in PL):continue
                 have.append([kd,i,side(i,f[0],f[1]) if rnd(r) else w,f[0],lo[1]+y0,f[1],math.atan2(f[2],f[3])])
         PL+=have
+    PL+=[list(v) for v in ADD.get(h,())]
     for r,w,x0,x1 in MOVE.get(h,()):   # a switch the open door would hide, set further along
         for v in PL:
             if v[0]==0 and v[1]==r and v[2]==w and abs(v[3+2*(w%2)]-x0)<.04:v[3+2*(w%2)]=x1
