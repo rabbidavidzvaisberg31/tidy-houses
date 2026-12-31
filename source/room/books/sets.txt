@@ -1,0 +1,108 @@
+# many volumes: title | editor or place | e encyclopedia with letters, v numbered volumes, y one binding a year, n numbers of a magazine | first year or how many
+Encyclopedia of Nearly Everything|Knott & Quite|e
+The Encyclopedia of Things Found in Pockets|Dr. L. Int|e
+Universal Encyclopedia of Biscuits|Crumb & Sons|e
+The Great Encyclopedia of Small Things|Tina Lenz|e
+Encyclopaedia of Unnecessary Knowledge|Fakt & Foyle|e
+The Illustrated Encyclopedia of Hats|Brimley|e
+Encyclopedia of Excellent Excuses|D. O. G. Ateit|e
+Encyclopedia of Clouds|Nimbus Gray|e
+The Encyclopedia of Doorknobs|Handel & Turner|e
+Encyclopedia of Imaginary Birds|Fether & Wynge|e
+The Complete Encyclopedia of Incomplete Things|Almo St.|e
+Encyclopedia of Puddings|T. Rifle|e
+World Encyclopedia of Cheese|Rind & Mold|e
+The Encyclopedia of Lost Keys|Lockhart|e
+Encyclopedia of Polite Arguments|Withall & Respect|e
+Encyclopedia of Soup|Ladle & Bowles|e
+Encyclopedia of Bridges|Archer & Span|e
+Encyclopedia of Noises|Bangs & Whimper|e
+The Children’s Encyclopedia of Why|Asa Child|e
+The Encyclopedia of Stairs|Rise & Tread|e
+Dictionary of Forgotten Words|Whatsit|e
+Dictionary of Family Sayings|Nana|e
+A Dictionary of Sighs|A. Lass|e
+Dictionary of Imaginary Languages|Babble|e
+The Procrastinator’s Quarterly|Appears late|y
+Annals of Improbable Gardening|Rake & Hoe|y
+Journal of Applied Napping|Doz Zing|y
+Proceedings of the Teapot Society|The Spout|y
+The Journal of Lost Causes|Hopeful Press|y
+Transactions of the Royal Sandwich Society|Upper Crust|y
+The Weekly Umbrella|Rain or shine|y
+The Left-Handed Gazette|Sinister Press|y
+Annals of the Society for Slow Walking|Amble|y
+The Journal of Unsent Letters|Postage Due|y
+The Pigeon Fancier’s Review|Coo & Co.|y
+Bulletin of the Button Museum|Four Holes|y
+The Nocturnal Baker|Before Dawn|y
+The Monthly Muddle|Mixed Press|y
+Journal of Cat Diplomacy|Embassy Row|y
+The Lighthouse Keepers’ Newsletter|One Copy|y
+The Ladder Review|Step by Step|y
+Archives of Minor Inconveniences|Drat & Co.|y
+Puddle: A Journal of Rain|Splash|y
+The Cartographers’ Quarrel|North Up|y
+The Journal of Suspicious Noises|Attic Press|y
+Annual Report on the Moon|No Change|y
+The Accordion Quarterly|In and Out|y
+Proceedings of the Yawning Institute|Ho Hum|y
+The Pickle Fanciers’ Monthly|Brine|y
+The Gentle Critic|Rather Good|y
+The Kite Flyers’ Almanac|High Winds|y
+The Insomniac’s Digest|3 A.M.|y
+The Beekeepers’ Buzz|Hive Press|y
+The Almanac of Missed Trains|Platform 9|y
+The Weekly Crumb|Bakers’ Row|y
+Spoon|The Magazine for Stirrers|y
+Hinge: The Door Quarterly|Ajar Press|y
+Minutes of the Committee on Committees|Seconded|y
+The Overthinker|On reflection|y
+The Snail Racing Calendar|In due course|y
+The Marmalade Correspondence|Peel & Pith|y
+The Echo, the Echo|the Echo|y
+Journal of Theoretical Gardening|Someday|y
+The Provincial Ghost|Boo Press|y
+The Mapmaker’s Apology|Errata|y
+Sock and Buskin and Sock|Pairs|y
+The Tea Drinkers’ Observer|Four O’Clock|y
+The Ferry Timetable, with Poems|Late Boat|y
+The Journal of Good Neighbors|Fence Press|y
+Letters to the Editor, from the Editor|Ed.|y
+The Collected Shopping Lists|A Household|v
+The Complete Works of Anonymous|Anon.|v
+A History of the Sandwich|Upper Crust|v
+Lives of the Great Uncles|Nephew|v
+Memoirs of a Middle Child|Mid Dell|v
+Great Speeches Made to Mirrors|Bathroom Press|v
+The Decline and Fall of the Soufflé|Gib Bonne|v
+Tales Told by the Dentist|Open Wide|v
+A Natural History of the Sofa|Crumb Finder|v
+The Lord Mayor’s Diaries, Mostly Lunch|Alderman|v
+Famous Goats of the World|Cliff Hooves|v
+Voyages of a Reluctant Sailor|Hugh Rolling|v
+The Cat’s Autobiography|Herself|v
+A Thousand Uses for String|Ty Knott|v
+Conversations with Plants|Fern Listener|v
+The Tidy House, a Saga|Dustin Sweeps|v
+Sagas of the Very Short|Brev Ity|v
+Reports from the Bottom Drawer|Filed Under|v
+The Philosopher’s Laundry|Spin Osa|v
+The Long Goodbye at the Door|Aunt Linger|v
+Ballads of the Night Bus|N. Twelve|v
+The World’s Worst Maps|Lost & Found|v
+Weather We Have Had|Old Farmer|v
+The Law of the Kitchen|Judge Whisk|v
+Great Staircases of Fiction|Rise & Tread|v
+The Unwritten Novels|Someday|v
+Legends of the Lower Village|Elder Folk|v
+An Inquiry into Buttons|Four Holes|v
+The Museum of Small Regrets|Curator|v
+Songs My Neighbor Practices|Thin Wall|v
+A Survey of Benches|Sit Downe|v
+Knots, Bows, and Tangles|Ty Knott|v
+Recipes from Memory, Mostly|Nana Pinch|v
+The Great Book of Small Talk|Lofty Chatt|v
+Riddles for Long Winters|Old Hearth|v
+The Clock Collector’s Letters|Tick & Tock|v
+The Annotated Doodles|Margin|v

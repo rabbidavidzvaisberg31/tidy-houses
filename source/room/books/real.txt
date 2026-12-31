@@ -1,0 +1,25 @@
+# real works in many volumes: title | author | volumes | about
+Decline and Fall of the Roman Empire|Gibbon|6|Edward Gibbon|England, 1776 to 1788
+Life of Johnson|Boswell|2|James Boswell|England, 1791
+Cosmos|Humboldt|5|Alexander von Humboldt|Germany, 1845 to 1862
+Histoire naturelle|Buffon|36|the Comte de Buffon|France, 1749 to 1789
+Encyclo-pédie|Diderot & d’Alembert|28|Diderot and d’Alembert|France, 1751 to 1772
+Goethes Werke|Cotta|20|Johann Wolfgang von Goethe|Germany, 1800s
+Schillers Werke|Cotta|12|Friedrich Schiller|Germany, 1800s
+Œuvres de Voltaire|Voltaire|30|Voltaire|France, 1700s
+Œuvres de Molière|Molière|6|Molière|France, 1600s
+La Comédie humaine|Balzac|17|Honoré de Balzac|France, from 1842 on
+Works of Shake-speare|Shake-speare|12|William Shakespeare|England, 1590s to 1610s
+Works of Dickens|Dickens|24|Charles Dickens|England, 1800s
+Works of Jane Austen|Austen|6|Jane Austen|England, 1810s
+Waverley Novels|Scott|24|Walter Scott|Scotland, 1814 to 1832
+Commen-taries on the Laws|Blackstone|4|William Blackstone|England, 1765 to 1769
+Principles of Geology|Lyell|3|Charles Lyell|Scotland, 1830 to 1833
+Lives of the Artists|Vasari|3|Giorgio Vasari|Italy, 1550
+Clarissa|Richardson|7|Samuel Richardson|England, 1747 to 1748
+Tristram Shandy|Sterne|9|Laurence Sterne|1759 to 1767
+History of England|Macaulay|5|Thomas Babington Macaulay|England, 1848 to 1861
+The French Revolution|Carlyle|3|Thomas Carlyle|Scotland, 1837
+Stones of Venice|Ruskin|3|John Ruskin|England, 1851 to 1853
+Pepys’s Diary|Pepys|9|Samuel Pepys|England, 1660 to 1669
+Birds of America|Audubon|7|John James Audubon|1840 to 1844

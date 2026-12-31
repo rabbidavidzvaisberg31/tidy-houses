@@ -1,0 +1,35 @@
+[who]
+Admiral’s Baker’s Beekeeper’s Botanist’s Clockmaker’s Cobbler’s Conductor’s Cousin’s Dentist’s Diplomat’s Explorer’s Ferryman’s Florist’s Fox’s Gardener’s Giant’s Goose’s Hatter’s Heron’s Hermit’s Inventor’s Juggler’s King’s Knitter’s Landlord’s Librarian’s Magician’s Mayor’s Milliner’s Moth’s Neighbor’s Owl’s Painter’s Parrot’s Pianist’s Pilot’s Pirate’s Plumber’s Poet’s Porter’s Potter’s Queen’s Referee’s Sailor’s Sculptor’s Shepherd’s Sphinx’s Spy’s Squirrel’s Sultan’s Swimmer’s Tailor’s Tortoise’s Umpire’s Uncle’s Viscount’s Waiter’s Weaver’s Widow’s Wizard’s Archer’s Astronomer’s Butler’s Captain’s Duke’s Editor’s Fisherman’s Gondolier’s Horse’s Jeweler’s Miner’s Mole’s Nurse’s Tutor’s Usher’s
+[thing]
+Accordion Alibi Almanac Anchor Apology Armchair Bagpipes Balcony Banana Bathtub Birthday Bicycle Biscuit Breakfast Buttons Candle Canary Carpet Cactus Cello Compass Cousin Cupboard Diary Disguise Doorbell Dumpling Echo Elbow Elevator Ferry Garden Ghost Hammock Handshake Haircut Holiday Kettle Kite Ladder Lantern Laundry Marmalade Mirror Mistake Moustache Nap Nephew Octopus Omelet Orchard Parade Password Piano Picnic Pillow Pocket Postcard Pudding Puzzle Rival Sandwich Secret Shadow Sneeze Snowman Sofa Soup Spoon Staircase Suitcase Teapot Telescope Tomato Trombone Trousers Umbrella Violin Waltz Whistle Window Acrobat Attic Balloon Bluff Chandelier Confession Cricket Daydream Encore Feast Fiddle Goldfish Harmonica Inheritance Igloo Jigsaw Lighthouse Lullaby Map Mittens Monocle Pancake Pyjamas Recipe Riddle Scarf Shortcut Snore Tango Tunnel Typewriter Yo-Yo
+[many]
+Accordions Acorns Alibis Anchors Apologies Attics Aunts Bagpipes Balconies Bananas Bathtubs Beards Bells Biscuits Blankets Bubbles Buttons Camels Candles Carpets Cellars Clouds Cobwebs Compasses Cousins Crumbs Cupboards Doorbells Doorknobs Dumplings Echoes Elbows Elevators Fables Ferries Fireflies Footnotes Ghosts Gondolas Hammocks Handshakes Hats Hiccups Icicles Islands Keyholes Kites Knots Ladders Lanterns Lullabies Marbles Mirrors Mittens Moustaches Naps Noodles Nostrils Olives Owls Pancakes Parades Pigeons Pillows Pockets Porches Puddles Pumpkins Raisins Rumors Sandcastles Scarecrows Seashells Shadows Slippers Sneezes Snowmen Socks Staircases Stamps Suitcases Teacups Teapots Thimbles Trapdoors Trombones Tunnels Turnips Twins Umbrellas Uncles Volcanoes Wallpaper Whispers Whistles Windmills Yawns Zippers
+[beast]
+Badger Bear Camel Crab Crocodile Donkey Duchess Ferret Flamingo Goat Goose Heron Hippo Lobster Magpie Mole Moose Ostrich Otter Parrot Peacock Pelican Penguin Pigeon Raccoon Rooster Seagull Sloth Squirrel Swan Tortoise Toucan Turkey Walrus Weasel Yak
+[verb]
+Befriend Bribe Charm Console Convince Distract Flatter Forgive Impress Interview Outwit Sketch Thank Tickle Waltz=Waltz_with Amuse Invite Reason=Reason_with Reassure
+[frame]
+A Brief/History of|*
+The Secret/Life of|*
+In Praise/of|*
+The Trouble/with|*
+Living/with|*
+An Ode/to|*
+My Life/in|*
+Notes on|*
+The Golden/Age of|*
+A Child’s/Book of|*
+The Art/of Hiding|*
+Seven/Famous|*
+Secrets/of the Royal|*
+The Last/of the|*
+Famous/Haunted|*
+The Great/Museum of|*
+Beware/of|*
+Thirty/Forbidden|*
+Letters/about|*
+A Theory/of|*
+[first]
+Adaeze Amir Anneke Anselm Beatriz Bram Calliope Chidi Cosmo Dagny Dimitri Elif Emeka Esme Farah Felix Giulia Hanako Ines Ivo Jacinta Jomo Kaveh Leocadia Lior Ludo Mirela Nadir Nils Oriel Otis Paloma Quentin Rafi Ravi Saoirse Soren Tavi Thandi Ulla Vasco Wen Xenia Yael Yuki Zora
+[last]
+Abara Aldercott Amsel Baptista Bellweather Birdwhistle Calloway Castellan Corvane Dalgaard Drumlin Eberwyn Falkirk Fennimore Finchley Galanis Grubb Halloran Hazelnut Holloway Ibarra Inkpen Jellicoe Karimov Kettering Lindqvist Loomis Marchetti Merriweather Montrose Nakagawa Nightingale Okonjo Orlov Pembury Penhale Pettibone Quill Rahimi Ravenscroft Rosenblum Sallow Sato Silversmith Sundaram Tamsin Teague Thistlewood Tremaine Umberleigh Vandermeer Varga Whitlock Wigglesworth Winterbourne Yarrow Zabriskie Zeligman

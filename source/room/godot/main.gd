@@ -254,17 +254,43 @@ func _img(k, w, h, f = Image.FORMAT_RGBA8, mip = true, gray = false):
 	return ImageTexture.create_from_image(im)
 func _tex(d):
 	var t = {"d": _img(d.d, d.w, d.h, Image.FORMAT_RGBA8, true, d.name == "pic_titles")}; if d.has("n"): t.n = _img(d.n, d.get("nw", d.w), d.get("nh", d.h))
+	if d.has("l"): t.l = _img(d.l, 2048, int(d.q.h), Image.FORMAT_RGBA8, false); t.q = d.q   # where the letters of every book title go
 	tex[d.name] = t
 	if d.name == "sky" and sky: sky.material_override.set_shader_parameter("t", t.d)
 func _sp(m, extra = {}):
 	allm.append(m)
 	for k in com: m.set_shader_parameter(k, com[k])
 	for k in extra: m.set_shader_parameter(k, extra[k])
-func _first(it) -> int: return int(it.f.title[1]) if it.f.has("title") else 0 if it.id == "lr_lcs" else int(it.u) * 7 % 15
-func _titles(it):   # the lettering on the backs of books: every shelf starts elsewhere in the list, and a book taken out of its row keeps its title
-	var k = _first(it); var key = "title|%d" % k
+func _first(it) -> Vector4i:   # where this shelf begins in the lists of titles: along the back, across it, rows of matching volumes across, along
+	if not it.f.has("title"): _deal()
+	var k = int(it.f.title[1]) if it.f.has("title") else 0; return Vector4i(k & 16383, (k >> 14) & 16383, (k >> 28) & 2047, k >> 39)
+func _deal():   # every shelf gets its own stretch of the lists, so that no book stands twice in one home; it is saved with the shelf, and a book taken out of its row keeps its title
+	var Q = tex.pic_titles.q; var us = items.keys(); us.sort(); var h = str(RM.map(func(r): return r.id)).hash(); var occ = {}
+	for ph in 2:
+		for u in us:
+			var it = items[u]; if not Q.n.has(it.id) or it.f.has("title") == (ph == 1): continue
+			var c = Q.n[it.id]; var one = c.size() == 2; var kid = c[0] in [3, 4] if one else c[4] == 1; var L = ["qK" if kid else "qS", "qJ" if kid else "qL", "qV", "qU"]; var k = [0, 0, 0, 0]
+			if ph == 0: var p = int(it.f.title[1]); k = [p & 16383, (p >> 14) & 16383, (p >> 28) & 2047, p >> 39]
+			for j in 4:
+				var off = int(c[1]) if one else 0; var n = int(c[j]) if not one else 1 if j == (3 if c[0] >= 30 else 2 if c[0] >= 10 else int(c[0]) % 3) else 0
+				if n == 0: continue
+				if ph == 1: k[j] = _gap(occ.get(L[j], []), n, int(Q[L[j]][0]), int(Q[L[j]][1]), h, off)
+				if not occ.has(L[j]): occ[L[j]] = []
+				occ[L[j]].append([k[j] + off, k[j] + off + n])
+			if ph == 1: it.f.title = ["title", k[0] | k[1] << 14 | k[2] << 28 | k[3] << 39]
+func _gap(o: Array, n: int, len_: int, m: int, h: int, off: int) -> int:   # the next free stretch: first among the single titles, from a place of this house's own, then among the rest
+	var b = h % m
+	for s in [[b, m], [0, b], [m, len_], [0, len_]]:
+		var p = maxi(s[0], off)
+		while p + n <= s[1]:
+			var hit = o.filter(func(q): return q[0] < p + n and q[1] > p)
+			if hit.is_empty(): return p - off
+			p = hit.map(func(q): return q[1]).max()
+	return (h + o.size() * 97) % maxi(1, len_ - n)
+func _titles(it):   # the lettering on the backs of books
+	var k = _first(it); var key = "title|%s" % k
 	if not mcache.has(key):
-		var m = ShaderMaterial.new(); m.shader = load("res://title.gdshader"); m.render_priority = -1; _sp(m, {"td": tex.pic_titles.d, "k": float(k)}); mcache[key] = m
+		var m = ShaderMaterial.new(); var t = tex.pic_titles; m.shader = load("res://title.gdshader"); m.render_priority = -1; _sp(m, {"td": t.d, "ld": t.l, "k": k, "at": Vector4i(t.q.s, t.q.l, t.q.xs, t.q.xl), "hv": Vector4i(t.q.ca, t.q.cb, t.q.cu, t.q.cl), "hn": Vector4i(t.q.cm, t.q.nh[0], t.q.nh[1], t.q.nh[2]), "q": PackedInt32Array([t.q.S[0], t.q.qS[0], t.q.L[0], t.q.qL[0], t.q.V[0], t.q.qV[0], t.q.K[0], t.q.qK[0], t.q.J[0], t.q.qJ[0], t.q.U[0], t.q.qU[0]])}); mcache[key] = m
 	return mcache[key]
 func _mat(name: String, tint, on = false):
 	var leaf = name.ends_with("!"); var own = name.begins_with("@"); var gl = GLOW.get(name, 0.0) if on else 0.0; var key = name + "|" + str(tint) + ("*" if gl > 0.0 else "")
@@ -657,7 +683,7 @@ func _split():   # take a set apart into its pieces, each left where it was
 	var u0 = it.u; var us = []; _select(0)
 	for q in defs[it.id].sp:
 		var c = _new(q[0], it.t); c.r = it.r; c.yaw = it.yaw; c.tip = it.tip; c.wl = it.wl; c.p = it.p; c.f = it.f.duplicate(true); c.n.visible = false
-		if assets[it.id].mats.has("title"): c.f.title = ["title", _first(it)]
+		if assets[it.id].mats.has("title"): _first(it); c.f.title = it.f.title.duplicate()
 		_place(c); c.n.position = it.n.transform * Vector3(q[1], q[2], q[3]); us.append(c.u)
 	for n in 300:
 		if us.all(func(u): return not items.has(u) or assets.has(items[u].id)): break
@@ -1074,7 +1100,7 @@ func _tint(c):
 func _copy():
 	var it = items.get(sel)
 	if it == null: return
-	var n = _new(it.id, it.t); n.yaw = it.yaw; n.tip = it.tip; n.wl = it.wl; n.p = it.p; n.on = it.on; n.r = it.r; n.f = it.f.duplicate(true); _place(n)
+	var n = _new(it.id, it.t); n.yaw = it.yaw; n.tip = it.tip; n.wl = it.wl; n.p = it.p; n.on = it.on; n.r = it.r; n.f = it.f.duplicate(true); n.f.erase("title"); _place(n)
 	if assets.has(it.id): _dress(n)
 	var e = ext(it); var s = cam.global_basis.x; s.y = 0; s = s.normalized() * (e.size.x * absf(s.x) + e.size.z * absf(s.z) + 0.02)
 	if it.wl >= 0: var ax = [Vector3(1, 0, 0), Vector3(0, 0, 1)][it.wl % 2]; s = ax * signf(ax.dot(cam.global_basis.x)) * (absf(e.size.dot(ax)) + 0.03)
@@ -1130,7 +1156,7 @@ func _select(u):
 	sel = u; _sel_box(); _emit_sel(); _where()
 func _emit_sel():
 	var it = items.get(sel); var mv = [] if it == null else movers(sel); var w = [] if it == null else kids(sel).map(func(k): return [k, items[k].id, items[k].t, k in mv])
-	emit("sel", {} if it == null else {"w": w, "u": it.u, "id": it.id, "t": it.t, "k": it.k, "lamp": LAMPS.has(it.id), "on": it.on, "lc": null if not LAMPS.has(it.id) or fires.has(it.id) else it.f["@lc"][1] if it.f.has("@lc") else "", "cl": _clo(it), "tk": _first(it), "pk": it.get("pk", false), "open": 2 if it.id.ends_with("_o") or (CURT.has(it.id) and it.f.has("@cu") != (it.id == "no_cft")) else 1 if CURT.has(it.id) else 1 if defs.has(it.id + "_o") or (assets.has(it.id) and assets[it.id].get("op", false)) else 0})
+	emit("sel", {} if it == null else {"w": w, "u": it.u, "id": it.id, "t": it.t, "k": it.k, "lamp": LAMPS.has(it.id), "on": it.on, "lc": null if not LAMPS.has(it.id) or fires.has(it.id) else it.f["@lc"][1] if it.f.has("@lc") else "", "cl": _clo(it), "tk": [_first(it).x, _first(it).y, _first(it).z, _first(it).w] if tex.has("pic_titles") and it.f.has("title") else [0, 0, 0, 0], "pk": it.get("pk", false), "open": 2 if it.id.ends_with("_o") or (CURT.has(it.id) and it.f.has("@cu") != (it.id == "no_cft")) else 1 if CURT.has(it.id) else 1 if defs.has(it.id + "_o") or (assets.has(it.id) and assets[it.id].get("op", false)) else 0})
 func _clo(it):   # null: no cloth on it; otherwise the cloth picked for it
 	var c = _cloths(it); return null if c.is_empty() else it.f[c[0]][0] if it.f.has(c[0]) else ""
 func _where():   # lets the page keep its buttons off the selected piece

@@ -1,0 +1,126 @@
+# series on thick backs: short words
+Lives of the Doorkeepers|Porter|y
+The Goose Gazette|Honk & Co.|y
+The Button Review|Four Holes|y
+Teapot Times|The Spout|y
+The Ladle|Soup Press|y
+Annals of Fog|Misty|y
+The Slipper|Hearth|y
+Cloud Reports|Nimbus|y
+The Cheese Letters|Rind|y
+Fern World|Frond|y
+The Night Owl|Hoo & Co.|y
+Moss Monthly|Damp Press|y
+The Bell Ringer|Ding|y
+Acts of Kindness|Various|y
+Journal of Echoes|Echoes|y
+The Yawn|Ho Hum|y
+Bridge and Tunnel|Span|y
+The Old Farmer’s Guesses|Barn Door|y
+Notes on Nothing|Blank|y
+The Honest Barber|Snip|y
+Rumors of the Sea|Shell|y
+The Spoon Review|Stir|y
+Porch Talk|Rocker|y
+The Weather Diaries|Old Coat|y
+The Candle Post|Wick|y
+Court Jester|Motley|y
+The Dog Star|Kennel|y
+Papers on Puddles|Splash|y
+Letters to a Cat|No Reply|y
+The Cat Replies|Meow|y
+Notable Naps|Pillow|y
+The Lost Glove|Pairs|y
+The Stamp Hunter|Perfs|y
+Village Quarrels|The Well|y
+Minor Miracles|Small Press|y
+The Snail Post|In Time|y
+The Parrot|Repeats|y
+Almanac of Tides|Ebb|y
+Echo Lake Record|Lakeside|y
+The Clock Tower|Quarter To|y
+The Whistle|Kettle|y
+Harbor News|Gull|y
+Garden Gossip|Hedge|y
+The Compass|North Up|y
+The Mountain Mail|Goat Post|y
+Riddles Weekly|Sphinx|y
+Tales of the Tram|All Stops|y
+The Quiet Hour|Shh|y
+Great Sneezes|Pepper|y
+The Idler’s Year|Hammock|y
+Rain Studies|Gutter|y
+The Lamp|Wick|y
+Curious Hats|Brim|y
+The Humble Bee|Hive|y
+Journal of Jam|Sticky|y
+The Kettle Papers|Steam|y
+The Old Mill Record|Grist|y
+River Reports|Upstream|y
+The Merry Miser|One Cent|y
+The Sleepy Consul|Embassy|y
+The Daily Yarn|Woolly|y
+Attic News|Top Floor|y
+The Late Edition|Tardy|y
+Annals of Toast|Crust|y
+Ghosts at Law|Boo & Boo|y
+Second Thoughts|Hmm|y
+The Friendly Rival|Draw|y
+The Potato Record|Tuber|y
+World of Hinges|Ajar|y
+The Sundial|Weather permitting|y
+Encyclo-pedia of Ants|Formica|e
+Encyclo-pedia of Bread|Crust|e
+Encyclo-pedia of Chairs|Four Legs|e
+Encyclo-pedia of Dust|Mote|e
+Encyclo-pedia of Games|Checkers|e
+Encyclo-pedia of Islands|Knowhere|e
+Encyclo-pedia of Kites|High Winds|e
+Encyclo-pedia of Moons|Luna|e
+Encyclo-pedia of Myths|Hearsay|e
+Encyclo-pedia of Naps|Doz Zing|e
+Encyclo-pedia of Pickles|Brine|e
+Encyclo-pedia of Rivers|Bend|e
+Encyclo-pedia of Robes|Sash|e
+Encyclo-pedia of Trees|Root|e
+Encyclo-pedia of Whales|Blubber|e
+Encyclo-pedia of Wind|Gail Force|e
+Encyclo-pedia of Yarn|Skein|e
+Dictionary of Bells|Ding|e
+Dictionary of Snores|Zzz|e
+Dictionary of Smells|Nose|e
+Dictionary of Rumor|Psst|e
+Atlas of Lost Socks|Solo|v
+The Great Book of Soup|Ladle|v
+Tales of Tall Men|Lofty|v
+The Potato in Art|Spud|v
+Songs for Goats|Cliff|v
+The Art of Waiting|Q. Line|v
+Works of A. Nonymous|A. N.|v
+Kings I Forget|Regent|v
+History of Mud|Boots|v
+Lives of the Moths|Lumen|v
+Wars of the Aunts|Uncle|v
+Odes to Lunch|Noon|v
+The Giant’s Diary|Fee Fi|v
+Treaty of Biscuits|Crumb|v
+Seven Seas, Eight Ports|Oar|v
+Clockwork Birds|Tick|v
+The Owl Trials|Judge Hoo|v
+Dreams of Cows|Meadow|v
+The Mustard Wars|Dijon Yellow|v
+Ladders of Fate|Rung|v
+The Velvet Rope|Usher|v
+Plays for Two Hands|Glove|v
+The Moon’s Bills|Luna|v
+Fables for Foxes|Grapes|v
+The Turnip Times|Root & Co.|y
+Owls Abroad|Night Post|y
+The Slow Train|Platform 2|y
+Journal of Knots|Tangle|y
+The Lazy River|Drift|y
+Acts of Mischief|Imp|y
+The Pepper Mill|Achoo|y
+Umbrella News|Drip|y
+The Marble Run|Down Hill|y
+Letters to a Moose|Antler|y
