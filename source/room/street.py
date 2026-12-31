@@ -324,6 +324,8 @@ elif __name__=='__main__':
         if LOT and globals().get('PITS'):hd['pit']=PITS
         if LOT:import setcar;setcar.run(hd)
         j=json.dumps(hd,separators=(',',':')).encode();j+=b' '*(-len(j)%4);z=zlib.compress(struct.pack('<I',len(j))+j+b''.join(blob),9);open(f,'wb').write(z);print(f,'groups',len(hd['groups']),'corners',sum(g['n'] for g in hd['groups']),'faces',sum(g['i'] for g in hd['groups'])//3,'size',len(z));import far;far.run(f);far.lo(f) if LOT else 0
-        if LOT:import rimfix,halo;open(f,'wb').write(zlib.compress(halo.run(rimfix.run(zlib.decompress(open(f,'rb').read()))[0])[0],9))
+        if LOT:
+            import rimfix,halo;b_=zlib.compress(halo.run(rimfix.run(zlib.decompress(open(f,'rb').read()))[0])[0],9)   # read whole before the file is opened anew
+            with open(f,'wb') as o_:o_.write(b_)
     if LOT:save(f"{OUT}h_lot_{LOT}_{'D' if 'dock' in Q else 'LR'[SIDE>0]+TP}.bin",-500,700,0)
     else:save(OUT+'h_street.bin',-500,ZB,0);save(OUT+'h_bay_a.bin',ZB,ZB+PIT,ZB+PIT/2);save(OUT+'h_bay_b.bin',ZB+PIT,ZB+2*PIT,ZB+PIT*1.5);save(OUT+'h_tail.bin',ZT,700,ZT)

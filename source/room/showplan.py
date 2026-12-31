@@ -4,7 +4,7 @@ W=19.5;HT=6.2
 # section: its sign, its pair of stand columns (0 left .. 3 right, seen from the door), front or back half, houses. The order here is the order of the house list:
 # the regions of the world by the alphabet, each with a sign of its own, then the kinds of homes that belong to no region
 SECT=[('Africa',2,0,['riad','swah','cairo','oasis']),
- ('Asia',1,0,['kyoto','tokyo','havel','himal','tashk','hoop']),
+ ('Asia',1,0,['kyoto','tokyo','havel','himal','tashk','hanoi','hoop']),
  ('Europe: cities',1,1,['andal','nasr','venez','dutch','cresc','paris','barca','vien','glas','bauh','cargo','sovi']),
  ('Europe: country',0,0,['villa','cotta','chalet','bavar','mill','dacha','torf','svalb','castle','chato','bohem']),
  ('Latin America',3,1,['finca','palaf']),
@@ -12,8 +12,8 @@ SECT=[('Africa',2,0,['riad','swah','cairo','oasis']),
  ('North America: cities',2,1,['brown','sanfr','shot','montr','factory','pent']),
  ('North America: country',3,0,['vic','craft','prair','greek','farmh','neocl','neco','cape','colon','ranch','spanish','lodge']),
  ('Oceania',1,1,['queen']),
- ('Cabins and camps',0,1,['treeh','wald','afram','tent']),
- ('Homes on wheels',1,0,['tiny','cabo','sheph','mobil','camper','van']),
+ ('Cabins and camps',1,0,['treeh','wald','afram','tent']),
+ ('Homes on wheels',0,1,['tiny','cabo','sheph','mobil','camper','van']),
  ('Modern and retro',0,1,['beach','calco','deco','eigh','splt']),
  ('One of a kind',2,1,['stak','onda','dome','earth','bunkr','lhouse','school','octa']),
  ('Community goods',3,1,['prk','grdn','club','libr','recre','marin'])]

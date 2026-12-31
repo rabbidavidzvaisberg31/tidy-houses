@@ -163,6 +163,7 @@ INFO={i:dict(lid=0) for i in 'toych gr_blk gw_blk pm_box no_trk tu_che tu_trk th
 INFO['tf_chs']=dict(lid=.372);INFO['lv_buf']=dict(kind={0:'door',1:'door'},side={0:-1,1:1})
 INFO.update({i:dict(port=1) for i in ('dryer','washer','tk_dru')});INFO['lh_che'].update(solid=1)
 SKIP=set('hydrb hydrp hydrw lh_hyd ri_org cn_pan pbell dfanb dfanm moven mmoka uz_san de_gra de_fan dhifi sv_tv tu_grm or_pod gw_des pr_med pr_chs gr_pis vroll_ kachl vn_stv ck_stv da_stv da_kam wstov hl_stv lh_stv th_stv ct_stov cg_stv gr_ran gw_ran bs_rng og_rng vstove sc_snk_ gw_cab tu_mdc ws_drb'.split())
+OWN={}   # things that draw their own open self (id: function)
 def opened(m,name='',**o):
     """the open version of m; o: only=[numbers], kind={number:'door'}, side={number:-1|1}, deep=, mat="""
     L=pieces(m);P=np.concatenate([p.P for p in L]);lo,hi=P.min(0),P.max(0);R=plan(L,lo,hi,name)

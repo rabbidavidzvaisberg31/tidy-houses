@@ -261,9 +261,23 @@ have=set();D=[]
 for c in C[::-1]:   # the newer version of a piece wins
     if c[0] not in have:have.add(c[0]);D.append(c if c[0] not in MV else (*c[:4],MV[c[0]],*c[5:]))
 C=D[::-1]
+# hanging lamps on a short chain, for low rooms: the plain length of chain or rod is taken out of the long one
+SHC='cd_oni ironl ironc cage ch_pnd tu_ch2 tu_lan sw_lan ky_rnd ri_lan ri_ln2 lo_ant eg_lan da_lam gr_hal ko_lan ct_enam on_pnd og_lam ps_chd pr_pen no_gas sp_chd ar_lmp ky_pen bellp'.split()
+def short(m,keep=.07):
+    P=np.concatenate([np.asarray(q[0]) for l in m.p.values() for q in l]);hi,lo=P[:,1].max(),P[:,1].min();T=np.concatenate([np.stack([t[:,:,1].min(1),t[:,:,1].max(1),abs(t[:,:,[0,2]]).max((1,2))],1) for l in m.p.values() for q in l if len(q[1]) for t in[np.asarray(q[0])[np.asarray(q[1])[:,:3]]]])
+    n=200;st=(hi-lo)/n;W=[(lambda q:q[:,2].max() if len(q) else 0)(T[(T[:,1]>hi-(k+1)*st)&(T[:,0]<hi-k*st)]) for k in range(n)];a=next(k for k in range(n) if W[k]<.034);b=a
+    while b<n and W[b]<.034:b+=1
+    y1,y0=hi-a*st-.004,hi-b*st+.004;d=max(0,y1-y0-keep);f=lambda y:np.where(y>=y1,y-d,np.where(y>y0,y0+(y-y0)*(y1-y0-d)/(y1-y0),y))
+    for l in m.p.values():
+        for j,q in enumerate(l):Q=np.array(q[0],float);Q[:,1]=f(Q[:,1]);l[j]=(Q,*q[1:])
+    m.cut=d;return m
+_s={c[0]:c for c in C};C+=[(i+'_c',_s[i][1]+', on a short chain',_s[i][2]+' low ceiling',*_s[i][3:5],lambda i=i:short(_s[i][5]()),*_s[i][6:7]) for i in SHC]
+kit2.LAMP.update({i+'_c':(lambda L:L if L[0]>=0 else (L[0]+short(_s[i][5]()).cut,*L[1:]))(kit2.LAMP[i]) for i in SHC if i in kit2.LAMP})
 import opener   # cabinets, desks, chests and ovens: their open selves are made out of the closed ones
 OPN=set(json.load(open('opn.json')));_have={c[0] for c in C}
 def _opn(c):
+    if c[0] in opener.OWN:
+        o=opener.OWN[c[0]]();P=np.concatenate([q[0] for l in c[5]().p.values() for q in l]);o.sh=(P.min(0),P.max(0));o.pull=[];return o
     r=c[5]();return r if not isinstance(r,K.M) else opener.opened(r,c[1],**opener.INFO.get(c[0],{}))
 C+=[(c[0]+'_o','','',c[3],c[4],lambda c=c:_opn(c),*c[6:7]) for c in C if c[0] in OPN and c[0]+'_o' not in _have]
 _o=[c[0] for c in C]
@@ -275,7 +289,7 @@ PHL={'chan2':(0,2.4),'chan3':(0,2.6),'chanl':(0,2.2),'chanc':(0,2.0),'diya':(0,.
 kit2.LAMP.update({i+'_o':kit2.LAMP[i] for i in OPN if i in kit2.LAMP})
 MM.update({c[0]:'gloss' for c in kitcar.CAR+kitveh.VEH+kitveh.HID[:1]})
 MM.update(json.load(open('kmain.json')));MM.update({i:'leather' for i in 'morrs morrr settl setts misdc misda frcha frcar savon cfots mbars'.split()});MM.update({i:'oak' for i in 'misbk canes'.split()});MM.update(kit2.KM21);MM.update(kit2.KM79);MM.update(kit2.KM80);MM.update(kit2.KM22);MM.update(kit2.KM23);MM.update(kit2.KM24);MM.update(kit2.KM25);MM.update(kit2.KM26);MM.update(kit2.KM27);MM.update(kit2.KM28);MM.update(kit2.KM29);MM.update(kit2.KM30);MM.update(kit2.KM31);MM.update(kit2.KM32);MM.update(kit2.KM33);MM.update(kit2.KM34);MM.update(kit2.KM35);MM.update(kit2.KM36);MM.update(kit2.KM37);MM.update(kit2.KM38);MM.update(kit2.KM39);MM.update(kit2.KM40);MM.update(kit2.KM41);MM.update(kit2.KM42);MM.update(kit2.KM43);MM.update(kit2.KM44);MM.update(kit2.KM45);MM.update(kit2.KM46);MM.update(kit2.KM47);MM.update(kit2.KM48);MM.update(kit2.KM49);MM.update(kit2.KM50);MM.update(kit2.KM52);MM.update(kit2.KM53);MM.update(kit2.KM54);MM.update(kit2.KM55);MM.update(kit2.KM56);MM.update(kit2.KM57);MM.update(kit2.KM58);MM.update(kit2.KM59);MM.update(kit2.KM60);MM.update(kit2.KM61);MM.update(kit2.KM62);MM.update(kit2.KM64);MM.update(kit2.KM65);MM.update(kit2.KM66);MM.update(kit2.KM67);MM.update(kit2.KM68);MM.update(kit2.KM69)   # STYLE12: what takes the color;MM.update(kit2.KM71);MM.update(kit2.KM74)
-MM.update({i+'_o':MM[i] for i in OPN if i in MM})
+MM.update({i+'_o':MM[i] for i in OPN if i in MM});MM.update({i+'_c':MM[i] for i in SHC if i in MM})
 def build(c):
     id,nm,wd,kind,grp,fn=c[:6];tn=c[6] if len(c)>6 else None;r=fn();parts=[];tex=0
     if isinstance(r,list):src=r;ph=False

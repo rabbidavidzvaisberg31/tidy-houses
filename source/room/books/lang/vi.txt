@@ -1,0 +1,20 @@
+name Vietnamese
+f Lược sử;Đời sống bí mật của;Ca ngợi;Triết học về;Cuốn sách lớn về;Hồi ký của;Bí ẩn của;Cuộc phiêu lưu của;Giấc mơ của;Nghệ thuật;Khoa học về;Sự trở lại của;Lý thuyết về;Bảo tàng;Vương quốc của;Phiên tòa xử;Những người bạn của;Trí tuệ của;Ngôn ngữ của;Địa lý của;Những bài hát về;Bản đồ;Từ điển;Cuộc nổi dậy của;Nguồn gốc của;Nghịch lý của;Thời hoàng kim của;Ngữ pháp của;Những bí mật của;Giải phẫu;Đế chế của;Cái bóng của;Hài kịch về;Sân khấu nhỏ của;Ngôi nhà của;Lịch sử tự nhiên của
+n trà;cà phê;bánh mì;món súp;quả chanh;củ hành;muối;mật ong;chiếc ô;chiếc mũ;chiếc cúc áo;đôi dép;chiếc tất thất lạc;chìa khóa;cánh cửa;cửa sổ;cầu thang;chiếc ghế;ấm trà;chiếc thìa;đồng hồ;tấm gương;ngọn đèn;mặt trăng;cơn gió;cơn mưa;đám mây;con mèo;con dê;con ốc sên;con muỗi;chim sẻ;xe đạp;lòng kiên nhẫn;sự im lặng;tiếng cười;giấc ngủ trưa;cái ngáp;lời thì thầm;chiếc túi áo
+a Trần Bút Chì;Lê Thị Mực;Nguyễn Văn Trang;Phạm Thu Giấy;Đỗ Minh Sách;Hoàng Kim Bìa;Vũ Hồng Chương;Bùi Thị Vở;Đặng Quang Thơ;Ngô Mai Chữ
+Truyện Kiều|Nguyễn Du|The Tale of Kiều, a story in verse, Vietnam, early 1800s
+Chinh phụ ngâm|Đặng Trần Côn|Lament of a Soldier’s Wife, a poem, Vietnam, 1700s
+Cung oán ngâm khúc|Nguyễn Gia Thiều|a long poem, Vietnam, 1700s
+Lục Vân Tiên|Nguyễn Đình Chiểu|a story in verse, Vietnam, 1850s
+Truyền kỳ mạn lục|Nguyễn Dữ|a collection of strange tales, Vietnam, 1500s
+Quốc âm thi tập|Nguyễn Trãi|poems in the Vietnamese language, 1400s
+Hoàng Lê nhất thống chí|Ngô gia văn phái|a historical novel by several writers of one family, Vietnam, about 1800
+Thơ Nôm|Hồ Xuân Hương|poems, Vietnam, about 1800
+Giấc mộng con|Tản Đà|A Little Dream, Vietnam, 1917
+Số đỏ|Vũ Trọng Phụng|Dumb Luck, a comic novel, Vietnam, 1936
+Giông tố|Vũ Trọng Phụng|The Storm, a novel, Vietnam, 1936
+Gió đầu mùa|Thạch Lam|First Wind of the Season, stories, Vietnam, 1937
+Hà Nội băm sáu phố phường|Thạch Lam|Hanoi’s Thirty-Six Streets, Vietnam, 1943
+Chí Phèo|Nam Cao|a story, Vietnam, 1941
+Tắt đèn|Ngô Tất Tố|When the Light Is Out, a novel, Vietnam, 1937
+Gái quê|Hàn Mặc Tử|Country Girl, poems, Vietnam, 1936
