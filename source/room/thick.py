@@ -3,12 +3,12 @@ so that the rooms, and everything in them, stay where they are. Used by house.py
 import numpy as np
 BASE=.14
 # whole thickness in meters
-T=dict(jord=.60,tokyo=.26,hoop=.30,hoopa=.30,hoopb=.30,hoopc=.30,havel=.60,persi=.55,tashk=.50,himal=.46,colon=.34,recre=.28,libr=.42,pent=.36,penta=.36,pentb=.36,pentc=.36,pentd=.36,cotta=.60,villa=.50,brown=.36,paris=.50,dutch=.36,school=.46,factory=.50,vien=.55,venez=.46,neocl=.40,montr=.36,cresc=.42,riad=.50,jer=.70,swah=.50,
+T=dict(jord=.60,levan=.50,tokyo=.26,hoop=.30,hoopa=.30,hoopb=.30,hoopc=.30,havel=.60,persi=.55,tashk=.50,himal=.46,colon=.34,recre=.28,libr=.42,pent=.36,penta=.36,pentb=.36,pentc=.36,pentd=.36,cotta=.60,villa=.50,brown=.36,paris=.50,dutch=.36,school=.46,factory=.50,vien=.55,venez=.46,neocl=.40,montr=.36,cresc=.42,riad=.50,jer=.70,swah=.50,
  bavar=.46,bauh=.30,sovi=.32,lodge=.30,octa=.40,castle=.80,lhouse=.60,chato=.80,bohem=.90,earth=.28)
 PARTY={'brown','paris','dutch','vien','venez','cresc','riad','swah','montr','sovi','barca','jer','sanfr','factory','havel','tashk','persi'}   # stand wall to wall with their neighbors: the walls between them keep their place
 THINR={'octa':('cup',),'lhouse':('lamp',)}   # light lookouts on top: wood, iron and glass, as thin as ever
 TOWER={'lhouse'}   # only the round tower is masonry, the keeper's house beside it is a light frame
-OWN={'jord','hoop','hoopa','hoopb','hoopc','himal','octa','pent','penta','pentb','pentc','pentd'}   # drawn with its thick walls in its own file
+OWN={'jord','levan','hoop','hoopa','hoopb','hoopc','himal','octa','pent','penta','pentb','pentc','pentd'}   # drawn with its thick walls in its own file
 PORCH={'himal'}   # of these, the ones whose porches still move out by themselves
 STOOP={'bohem':('porch',-2.5,2.5,16.14,17.70)}   # a landing in front of a gateway: the gateway grows narrower, the landing moves out with the front
 COURT={'riad','jer','swah','havel','tashk','persi'}   # houses round a court: only the walls to the street and the back grow, the court keeps its size
