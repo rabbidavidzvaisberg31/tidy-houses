@@ -1,0 +1,28 @@
+name German
+f Kleine Geschichte;Das geheime Leben;Lob;Die Philosophie;Das große Buch;Die Memoiren;Das Geheimnis;Die Abenteuer;Der Traum;Die Kunst;Die Wissenschaft;Die Rückkehr;Die Theorie;Das Museum;Das Königreich;Der Prozess;Die Freunde;Die Weisheit;Die Sprache;Die Geographie;Die Lieder;Atlas;Wörterbuch;Der Aufstand;Der Ursprung;Das Paradox;Das goldene Zeitalter;Die Grammatik;Die Rätsel=The Riddles of;Die Anatomie;Die Heimkehr=The Homecoming of;Der Schatten;Die Komödie;Das kleine Theater;Das Haus;Naturgeschichte
+n des Tees;des Kaffees;des Brotes;der Suppe;der Zitrone;der Zwiebel;des Salzes;des Honigs;des Regenschirms;des Hutes;des Knopfes;der Pantoffeln;der verlorenen Socke;des Schlüssels;der Tür;des Fensters;der Treppe;des Stuhls;der Teekanne;des Löffels;der Uhr;des Spiegels;der Lampe;des Mondes;des Windes;des Regens;der Wolke;der Katze;der Ziege;der Schnecke;der Mücke;des Sperlings;des Fahrrads;der Geduld;der Stille;des Lachens;des Mittagsschlafs;des Gähnens;des Flüsterns;der Hosentasche
+a Greta Lesezeichen;Emil Tintenfass;Klara Papier;Otto Komma;Lotte Federkiel;Anton Kapitel;Ida Bücherwurm;Karl Einband;Marie Seitenzahl;Paul Vorwort
+Faust|Goethe|Germany, 1808
+Die Räuber|Friedrich Schiller|The Robbers, Germany, 1781
+Der Zauberberg|Thomas Mann|The Magic Mountain, Germany, 1924
+Der Prozess|Franz Kafka|The Trial, by a writer from Prague, printed in 1925
+Das Schloss|Franz Kafka|The Castle, by a writer from Prague, printed in 1926
+Der Sandmann|E. T. A. Hoffmann|The Sandman, Germany, 1816
+Max und Moritz|Wilhelm Busch|Germany, 1865
+Leonce und Lena|Georg Büchner|Germany, 1836
+Der Schimmelreiter|Theodor Storm|The Rider on the White Horse, Germany, 1888
+Buch der Lieder|Heinrich Heine|Book of Songs, Germany, 1827
+Heidi|Johanna Spyri|Switzerland, 1880
+Der grüne Heinrich|Gottfried Keller|Green Henry, Switzerland, 1850s
+Kleider machen Leute|Gottfried Keller|Clothes Make the Man, Switzerland, 1874
+Traumnovelle|Arthur Schnitzler|Dream Story, Austria, 1926
+Bunte Steine|Adalbert Stifter|Colorful Stones, Austria, 1853
+Die Traumdeutung|Sigmund Freud|The Interpretation of Dreams, Vienna, 1899
+Duineser Elegien|Rainer Maria Rilke|Duino Elegies, 1923
+Radetzkymarsch|Joseph Roth|The Radetzky March, Austria, 1932
+Irrungen, Wirrungen|Theodor Fontane|Berlin, 1888
+Der zerbrochne Krug|Heinrich von Kleist|The Broken Jug, Germany, 1808
+Aus dem Leben eines Taugenichts|Eichendorff|Life of a Good-for-Nothing, Germany, 1826
+Peter Schlemihl|Adelbert von Chamisso|a man sells his shadow, Germany, 1814
+Der Mann ohne Eigenschaften|Robert Musil|The Man Without Qualities, Austria, from 1930 on
+Kritik der reinen Vernunft|Immanuel Kant|Critique of Pure Reason, Germany, 1781

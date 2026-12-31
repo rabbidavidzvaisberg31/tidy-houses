@@ -1,0 +1,16 @@
+name Czech
+f Stručné dějiny;Tajný život;Chvála;Filozofie;Velká kniha;Paměti;Záhada;Dobrodružství;Sen;Umění;Svět=The World of;Návrat;Teorie;Muzeum;Království;Proces;Přátelé;Moudrost;Řeč;Zeměpis;Písně;Atlas;Slovník;Vzpoura;Původ;Paradox;Zlatý věk;Gramatika;Tajemství;Anatomie;Říše;Stín;Komedie;Malé divadlo;Dům;Přírodopis
+n čaje;kávy;chleba;polévky;citronu;cibule;soli;medu;deštníku;klobouku;knoflíku;pantoflí;ztracené ponožky;klíče;dveří;okna;schodů;židle;čajové konvice;lžíce;hodin;zrcadla;lampy;měsíce;větru;deště;mraku;kočky;kozy;hlemýždě;komára;vrabce;jízdního kola;trpělivosti;ticha;smíchu;odpoledního spánku;zívání;šepotu;kapsy
+a Alžběta Papírová;Vojtěch Kalamář;Anežka Záložková;Matěj Čárka;Klára Kapitolová;Ondřej Pero;Tereza Hřbetová;Jakub Regál;Eliška Stránková;Filip Rukopis
+Osudy dobrého vojáka Švejka|Jaroslav Hašek|The Good Soldier Švejk, in Czech, 1921
+Povídky malostranské|Jan Neruda|Tales of the Lesser Quarter, Prague, 1878
+Máj|Karel Hynek Mácha|May, a poem in Czech, 1836
+Kytice|Karel Jaromír Erben|A Bouquet, ballads in Czech, 1853
+Krakatit|Karel Čapek|in Czech, 1924
+Zahradníkův rok|Karel Čapek|The Gardener’s Year, in Czech, 1929
+Povídky z jedné kapsy|Karel Čapek|Tales from One Pocket, in Czech, 1929
+Povídky z druhé kapsy|Karel Čapek|Tales from the Other Pocket, in Czech, 1929
+Staré pověsti české|Alois Jirásek|Old Czech Legends, 1894
+Rozmarné léto|Vladislav Vančura|Capricious Summer, in Czech, 1926
+V zámku a v podzámčí|Božena Němcová|The Castle and Below the Castle, in Czech, 1850s
+Orbis Pictus|Jan Amos Komenský|The World in Pictures, a schoolbook, 1658

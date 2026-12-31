@@ -1,0 +1,19 @@
+name Hindi
+rev
+f का संक्षिप्त इतिहास;का गुप्त जीवन;की प्रशंसा में;का दर्शन;की बड़ी किताब;के संस्मरण;का रहस्य;के कारनामे;का सपना;की कला;का विज्ञान;की वापसी;का सिद्धांत;का संग्रहालय;का राज्य;का मुक़दमा;के दोस्त;की बुद्धिमानी;की भाषा;का भूगोल;के गीत;का मानचित्र=The Map of;का शब्दकोश;का विद्रोह
+n चाय;कॉफ़ी;रोटी;सूप;नींबू;प्याज़;नमक;शहद;छाते;टोपी;बटन;चप्पलों;खोए मोज़े;चाबी;दरवाज़े;खिड़की;सीढ़ियों;कुर्सी;केतली;चम्मच;घड़ी;आईने;दीपक;चाँद;हवा;बारिश;बादल;बिल्ली;बकरी;घोंघे;मच्छर;गौरैया;साइकिल;धैर्य;ख़ामोशी;हँसी;झपकी;जम्हाई;फुसफुसाहट;जेब
+a मीरा काग़ज़ी;अर्जुन स्याही;कविता पन्ना;रोहन क़लम;नेहा किताबवाला;विक्रम अध्याय;सुधा अलमारी;करण अल्पविराम;गीता पुस्तकी;अमित जिल्द
+गोदान|प्रेमचंद|by Premchand, in Hindi, 1936
+निर्मला|प्रेमचंद|by Premchand, in Hindi, 1920s
+रंगभूमि|प्रेमचंद|The Arena, by Premchand, in Hindi, 1925
+कामायनी|जयशंकर प्रसाद|a poem by Jaishankar Prasad, in Hindi, 1936
+अंधेर नगरी|भारतेन्दु हरिश्चन्द्र|City of Darkness, a comedy by Bharatendu Harishchandra, in Hindi, 1881
+परीक्षा गुरु|लाला श्रीनिवास दास|by Lala Srinivas Das, in Hindi, 1882, often called the first Hindi novel
+भूतनाथ|देवकीनन्दन खत्री|by Devaki Nandan Khatri, in Hindi, from 1907 on
+उसने कहा था|चन्द्रधर शर्मा गुलेरी|a story by Chandradhar Sharma Guleri, in Hindi, 1915
+सिंहासन बत्तीसी||Thirty-Two Tales of the Throne, old folktales of India
+बेताल पचीसी||Twenty-Five Tales of the Betal, old folktales of India
+अभिज्ञानशाकुन्तलम्|कालिदासः|The Recognition of Shakuntala, a play by Kalidasa, in Sanskrit
+हितोपदेश|नारायण|animal fables, in Sanskrit, by Narayana
+कथासरित्सागर|सोमदेव|The Ocean of the Streams of Story, by Somadeva, in Sanskrit, 1000s
+बिहारी सतसई|बिहारी|seven hundred short verses by Bihari, 1600s

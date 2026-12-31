@@ -1,0 +1,22 @@
+name Japanese
+rev
+f の小さな歴史;の秘密の生活;礼賛;の哲学;大全=The Complete Book of;の回想録;の謎;の冒険;の夢;の作法=The Good Manners of;の科学;の帰還;の理論;博物館;の王国;の裁判;の友;の知恵;の言葉;の地理学;の歌;図鑑=The Illustrated Book of;辞典;の反乱
+n お茶;コーヒー;パン;味噌汁=Miso Soup;レモン;玉ねぎ;塩;蜂蜜;傘;帽子;ボタン;スリッパ;なくした靴下;鍵;扉;窓;階段;椅子;急須;匙;時計;鏡;ランプ;月;風;雨;雲;猫;山羊;かたつむり;蚊;雀;自転車;忍耐;沈黙;笑い;昼寝;あくび;ささやき;ポケット
+a 本間栞;紙谷文子;筆本一郎;墨田葉子;棚橋巻人;表紙花;余白次郎;句読点太
+こころ|夏目漱石|by Natsume Soseki, Japan, 1914
+吾輩は猫である|夏目漱石|I Am a Cat, by Natsume Soseki, Japan, from 1905 on
+三四郎|夏目漱石|Sanshiro, by Natsume Soseki, Japan, 1908
+草枕|夏目漱石|The Grass Pillow, by Natsume Soseki, Japan, 1906
+源氏物語|紫式部|The Tale of Genji, by Murasaki Shikibu, Japan, early 1000s
+枕草子|清少納言|The Pillow Book, by Sei Shonagon, Japan, about 1000
+徒然草|吉田兼好|Essays in Idleness, by Yoshida Kenko, Japan, 1300s
+方丈記|鴨長明|The Ten-Foot-Square Hut, by Kamo no Chomei, Japan, 1212
+銀河鉄道の夜|宮沢賢治|Night on the Galactic Railroad, by Kenji Miyazawa, Japan, 1934
+春と修羅|宮沢賢治|Spring and Asura, poems by Kenji Miyazawa, Japan, 1924
+鼻|芥川龍之介|The Nose, by Ryunosuke Akutagawa, Japan, 1916
+蜘蛛の糸|芥川龍之介|The Spider’s Thread, by Ryunosuke Akutagawa, Japan, 1918
+舞姫|森鷗外|The Dancing Girl, by Mori Ogai, Japan, 1890
+東海道中膝栗毛|十返舎一九|Shank’s Mare, a comic journey, by Jippensha Ikku, Japan, from 1802 on
+雨月物語|上田秋成|Tales of Moonlight and Rain, by Ueda Akinari, Japan, 1776
+みだれ髪|与謝野晶子|Tangled Hair, poems by Yosano Akiko, Japan, 1901
+遠野物語|柳田國男|The Legends of Tono, by Kunio Yanagita, Japan, 1910

@@ -1,0 +1,18 @@
+name Portuguese
+f Breve história;A vida secreta;Elogio;A filosofia;O grande livro;As memórias;O mistério;As aventuras;O sonho;A arte;A ciência;A volta;A teoria;O museu;O reino;O julgamento;Os amigos;A sabedoria;A linguagem;A geografia;As canções;Atlas;Dicionário;A revolta
+n do chá;do café;do pão;da sopa;do limão;da cebola;do sal;do mel;do guarda-chuva;do chapéu;do botão;dos chinelos;da meia perdida;da chave;da porta;da janela;da escada;da cadeira;do bule;da colher;do relógio;do espelho;da lâmpada;da lua;do vento;da chuva;da nuvem;do gato;da cabra;do caracol;do mosquito;do pardal;da bicicleta;da paciência;do silêncio;do riso;da soneca;do bocejo;do sussurro;do bolso
+a Clarice Caderno;Bento Papel;Iara Tinteiro;Caio Rascunho;Lia Prateleira;Davi Parágrafo;Nara Vírgula;Otto Capítulo;Rita Lombada;Tito Marcador
+Dom Casmurro|Machado de Assis|Brazil, 1899
+Quincas Borba|Machado de Assis|Brazil, 1891
+Senhora|José de Alencar|Brazil, 1875
+A Moreninha|Joaquim Manuel de Macedo|Brazil, 1844
+O Ateneu|Raul Pompéia|The Athenaeum, Brazil, 1888
+Memórias de um Sargento de Milícias|M. A. de Almeida|Memoirs of a Militia Sergeant, Brazil, 1854
+Inocência|Visconde de Taunay|Brazil, 1872
+Macunaíma|Mário de Andrade|Brazil, 1928
+Úrsula|Maria Firmina dos Reis|Brazil, 1859
+Broquéis|Cruz e Sousa|Shields, poems, Brazil, 1893
+Espumas Flutuantes|Castro Alves|Floating Foam, poems, Brazil, 1870
+O Primo Basílio|Eça de Queirós|Cousin Bazilio, Portugal, 1878
+Mensagem|Fernando Pessoa|Message, poems, Portugal, 1934
+Amor de Perdição|Camilo Castelo Branco|Doomed Love, Portugal, 1862

@@ -1,0 +1,16 @@
+name Persian
+f تاریخچهٔ;زندگی پنهان;در ستایش;فلسفهٔ;کتاب بزرگ;خاطرات;راز;ماجراهای;رؤیای;هنر;دانش;بازگشت;نظریهٔ;موزهٔ;سرزمین=The Land of;محاکمهٔ;دوستان;خرد;زبان;جغرافیای;ترانه‌های;اطلس;لغت‌نامهٔ;شورش
+n چای;قهوه;نان;آش;لیمو;پیاز;نمک;عسل;چتر;کلاه;دکمه;دمپایی;جوراب گمشده;کلید;در;پنجره;پله‌ها;صندلی;قوری;قاشق;ساعت;آینه;چراغ;ماه;باد;باران;ابر;گربه;بز;حلزون;پشه;گنجشک;دوچرخه;صبر;سکوت;خنده;چرت;خمیازه;پچ‌پچ;جیب
+a پری کاغذی;بهرام قلمی;نسرین دفتری;سیامک کتابی;مینا دواتی;آرش صحافی;گلنار ورقی;کاوه نقطه‌ای;شیرین قفسه‌ای;رامین نوشته‌ای
+شاهنامه|فردوسی|The Book of Kings, by Ferdowsi of Tus, in Persian, 1010
+رباعیات|عمر خیام|The Quatrains of Omar Khayyam of Nishapur, in Persian
+هفت پیکر|نظامی|The Seven Beauties, by Nizami, in Persian, 1197
+خسرو و شیرین|نظامی|Khosrow and Shirin, by Nizami, in Persian, about 1180
+سفرنامه|ناصر خسرو|Book of Travels, by Nasir Khusraw, in Persian, 1000s
+چهار مقاله|نظامی عروضی|Four Discourses, by Nizami Aruzi, in Persian, 1100s
+قابوس‌نامه|کیکاووس بن اسکندر|advice from a father, in Persian, 1082
+موش و گربه|عبید زاکانی|Mouse and Cat, by Ubayd Zakani, in Persian, 1300s
+بهارستان|جامی|The Spring Garden, by Jami, in Persian, 1487
+تاریخ بیهقی|بیهقی|the history by Bayhaqi, in Persian, 1000s
+سمک عیار||Samak the Ayyar, a tale of adventure, in Persian, 1100s
+ویس و رامین|فخرالدین گرگانی|Vis and Ramin, by Fakhruddin Gurgani, in Persian, 1050s

@@ -7,6 +7,7 @@ for f in index.html kinds.js feast.js cab.js plan.js build.js PRIVACY.txt privac
   case $n in craft|villa) grep -q "$n:{n:" site/index.html || continue;; esac; case $f in h_town.bin) cp site/$f $R/room/;; h_*) cp site/$f $F/;; *) cp site/$f $R/room/;; esac; done   # the houses go into the second repository
 for f in $(python3 packs.py); do cp site/$f $F/; done; (cd $R/room; for f in h_street.bin h_bay_a.bin h_bay_b.bin h_tail.bin; do rm -f -- $f; done)   # every house on every kind of lot, near and far
 [ ! -d site/hd ] || cp -r site/hd $R/room/
+cp site/books_*.json $R/room/   # what the books say, one file for every region
 cp -r site/mats site/fin site/fonts site/shop site/tut site/peek $R/room/; mkdir -p $R/room/items $R/room/thumbs
 python3 - "$R" <<'PY'
 import json,shutil,sys,os,filecmp

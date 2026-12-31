@@ -1,0 +1,18 @@
+name Norwegian
+rev
+f korte historie;hemmelige liv;gleder=The Joys of;filosofi;store bok;memoarer;mysterium;eventyr;drøm;kunst;vitenskap;tilbakekomst;teori;museum;kongerike;rettssak;venner;visdom;språk;geografi;sanger;atlas;ordbok;opprør
+n Teens;Kaffens;Brødets;Suppens;Sitronens;Løkens;Saltets;Honningens;Paraplyens;Hattens;Knappens;Tøflenes;Den tapte sokkens;Nøkkelens;Dørens;Vinduets;Trappens;Stolens;Tekannens;Skjeens;Klokkens;Speilets;Lampens;Månens;Vindens;Regnets;Skyens;Kattens;Geitens;Sneglens;Myggens;Spurvens;Sykkelens;Tålmodighetens;Stillhetens;Latterens;Middagslurens;Gjespets;Hviskingens;Lommens
+a Ingrid Bokmerke;Olav Blekkhus;Astrid Papir;Nils Komma;Solveig Bokhylle;Lars Kapittel;Marit Skrivebok;Einar Gåsefjær
+Et dukkehjem|Henrik Ibsen|A Doll’s House, Norway, 1879
+Hedda Gabler|Henrik Ibsen|Norway, 1890
+Vildanden|Henrik Ibsen|The Wild Duck, Norway, 1884
+Norske folkeeventyr|Asbjørnsen & Moe|Norwegian Folktales, from 1841 on
+Garman & Worse|Alexander Kielland|Norway, 1880
+Synnøve Solbakken|Bjørnstjerne Bjørnson|Norway, 1857
+Amtmandens Døttre|Camilla Collett|The District Governor’s Daughters, Norway, 1854
+Constance Ring|Amalie Skram|Norway, 1885
+Familien paa Gilje|Jonas Lie|The Family at Gilje, Norway, 1883
+Haugtussa|Arne Garborg|poems, Norway, 1895
+Fram over Polhavet|Fridtjof Nansen|Farthest North, Norway, 1897
+Sydpolen|Roald Amundsen|The South Pole, Norway, 1912
+Jenny|Sigrid Undset|Norway, 1911

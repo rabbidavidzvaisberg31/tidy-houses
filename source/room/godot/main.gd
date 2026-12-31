@@ -261,14 +261,15 @@ func _sp(m, extra = {}):
 	allm.append(m)
 	for k in com: m.set_shader_parameter(k, com[k])
 	for k in extra: m.set_shader_parameter(k, extra[k])
+func _dealt(it) -> bool: return it.f.has("title") and it.f.title.size() > 2 and it.f.title[2] == tex.pic_titles.q.reg   # a stretch from the lists of this house's own languages
 func _first(it) -> Vector4i:   # where this shelf begins in the lists of titles: along the back, across it, rows of matching volumes across, along
-	if not it.f.has("title"): _deal()
-	var k = int(it.f.title[1]) if it.f.has("title") else 0; return Vector4i(k & 16383, (k >> 14) & 16383, (k >> 28) & 2047, k >> 39)
+	if not _dealt(it): _deal()
+	var k = int(it.f.title[1]) if _dealt(it) else 0; return Vector4i(k & 16383, (k >> 14) & 16383, (k >> 28) & 2047, k >> 39)
 func _deal():   # every shelf gets its own stretch of the lists, so that no book stands twice in one home; it is saved with the shelf, and a book taken out of its row keeps its title
 	var Q = tex.pic_titles.q; var us = items.keys(); us.sort(); var h = str(RM.map(func(r): return r.id)).hash(); var occ = {}
 	for ph in 2:
 		for u in us:
-			var it = items[u]; if not Q.n.has(it.id) or it.f.has("title") == (ph == 1): continue
+			var it = items[u]; if not Q.n.has(it.id) or _dealt(it) == (ph == 1): continue
 			var c = Q.n[it.id]; var one = c.size() == 2; var kid = c[0] in [3, 4] if one else c[4] == 1; var L = ["qK" if kid else "qS", "qJ" if kid else "qL", "qV", "qU"]; var k = [0, 0, 0, 0]
 			if ph == 0: var p = int(it.f.title[1]); k = [p & 16383, (p >> 14) & 16383, (p >> 28) & 2047, p >> 39]
 			for j in 4:
@@ -277,7 +278,7 @@ func _deal():   # every shelf gets its own stretch of the lists, so that no book
 				if ph == 1: k[j] = _gap(occ.get(L[j], []), n, int(Q[L[j]][0]), int(Q[L[j]][1]), h, off)
 				if not occ.has(L[j]): occ[L[j]] = []
 				occ[L[j]].append([k[j] + off, k[j] + off + n])
-			if ph == 1: it.f.title = ["title", k[0] | k[1] << 14 | k[2] << 28 | k[3] << 39]
+			if ph == 1: it.f.title = ["title", k[0] | k[1] << 14 | k[2] << 28 | k[3] << 39, Q.reg]
 func _gap(o: Array, n: int, len_: int, m: int, h: int, off: int) -> int:   # the next free stretch: first among the single titles, from a place of this house's own, then among the rest
 	var b = h % m
 	for s in [[b, m], [0, b], [m, len_], [0, len_]]:
@@ -2011,12 +2012,38 @@ func _once(m, k, v):   # tell a surface something only when it is news
 	if m == null: RenderingServer.global_shader_parameter_set(k, v)
 	else: m.set_shader_parameter(k, v)
 var court_ = false   # galleries round a court: from the upper one you look down on the doors of the lower
+var cwl = null; var cws = []   # a court seen from above: the walls round it, which are the outside of the house, cut off as high as those of the rooms
+func _court(q0):
+	var lv = snappedf(q0.lo.y, 0.01)
+	if cwl == lv: return
+	cwl = lv; var bb = null; var top = 99.0; var cb = null
+	for q in RM: if q.out == null and absf(q.lo.y - q0.lo.y) < 0.6: var a = AABB(q.lo, q.hi - q.lo); bb = a if bb == null else bb.merge(a)
+	if bb != null: for q in RM: if q.out != null and q.lo.y < q0.lo.y + 0.6 and q.lo.x > bb.position.x - 0.05 and q.lo.z > bb.position.z - 0.05 and q.hi.x < bb.end.x + 0.05 and q.hi.z < bb.end.z + 0.05: var a = AABB(q.lo, q.hi - q.lo); cb = a if cb == null else cb.merge(a)
+	for w in cws: w[0].visible = cb != null
+	if cb == null: return
+	var near = cb.grow(0.6)
+	for q in RM: if q.out == null and absf(q.lo.y - q0.lo.y) < 0.6 and near.intersects(AABB(q.lo, q.hi - q.lo)): top = minf(top, maxf(q.hi.y, q.lo.y + 2.6))
+	if top > 90.0: top = q0.hi.y
+	var lo = cb.position - Vector3(0.45, 0.25, 0.45); var hi = Vector3(cb.end.x + 0.45, top - 0.01, cb.end.z + 0.45)
+	if cws.is_empty():
+		var S2 = {}; var wb = AABB(lo, hi - lo); wb.position.y = -99.0; wb.size.y = 198.0
+		for e in SH:
+			if not e.m in ["plane", "trim"] or not (e.x or (RM[e.r].id == "court" and e.w == 4)) or not e.n.mesh or not wb.intersects(e.n.mesh.get_aabb()): continue
+			var m0 = e.n.material_override; if m0 == null or not m0 is ShaderMaterial or m0.shader == null: continue
+			var k = m0.shader.resource_path
+			if not S2.has(k):
+				var s = Shader.new(); var sc = m0.shader.code; if not "varying vec3 wp" in sc: sc = sc.replace("void fragment(){", "varying vec3 wp; void vertex(){ wp=VERTEX; }\nvoid fragment(){")
+				s.code = sc.replace("void fragment(){", "uniform vec3 clo; uniform vec3 chi;\nvoid fragment(){ if(any(lessThan(wp,clo))||any(greaterThan(wp,chi))) discard;")
+				S2[k] = s
+			var m = m0.duplicate(); m.shader = S2[k]; allm.append(m); var n = MeshInstance3D.new(); n.mesh = e.n.mesh; n.material_override = m; n.layers = 0; add_child(n); cws.append([n, m, e])
+	for w in cws: w[1].set_shader_parameter("clo", lo); w[1].set_shader_parameter("chi", hi)
 func _see():
 	var k0 = hash([vm, roam.on, cur, items.size(), need.size(), sel != 0, seen_key == null]); see_n += 1
 	if k0 == see_k and not see_all and seen_key != null and see_n % 3: return   # while only the view turns, every third picture is plenty
 	see_k = k0; edge = {}
 	var c = cam.position; var q0 = RM[cur]; inside = not roam.on and not vm in ["over", "ext"] and c.x > q0.lo.x and c.x < q0.hi.x and c.z > q0.lo.z and c.z < q0.hi.z and c.y < _top_y(cur, c.x, c.z) and c.y > q0.lo.y and (q0.rd == null or q0.rd.depth(Vector2(c.x, c.z)) > 0.0); var n = RM.size(); var now = []; now.resize(n); now.fill(1)
-	if tall and vm == "over": for i in n: now[i] = int(absf(RM[i].lo.y - q0.lo.y) < 0.6)
+	if tall and vm == "over": for i in n: now[i] = int(absf(RM[i].lo.y - q0.lo.y) < 0.6 or (court_ and RM[i].out != null and RM[i].id == "court" and RM[i].lo.y < q0.lo.y))
+	if tall and vm == "over" and court_: for i in n: if RM[i].id == "court" and RM[i].lo.y < q0.lo.y - 0.6: for q in RM[i].dr: now[q[4]] = 1   # and what its doors and arches open on
 	if n > 1 and not vm in ["over", "ext"]:
 		if inside or vm == "walk":
 			now.fill(0); var i0 = cur if inside else _near(c); thr_T = cam.get_camera_projection() * Projection(cam.global_transform.affine_inverse()); thr_shut = []
@@ -2061,6 +2088,8 @@ func _see():
 	if peeping or (key == seen_key and not see_all): return
 	see_all = false
 	if now != st: st = now; lamp_dirty = true; mir_n = 3
+	if vm == "over" and n > 1: _court(q0)
+	for w in cws: w[0].layers = 1 if vm == "over" else 0
 	seen_key = key; var xon = inside or vm == "walk" or (q0.out != null and vm == "orbit" and not outs[cur][int(q0.out[0])])
 	if lift: lift.see(now, vm != "ext")
 	if plates: plates.see(now, outs, vm == "ext")

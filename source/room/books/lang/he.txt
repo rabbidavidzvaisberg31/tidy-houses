@@ -1,0 +1,19 @@
+name Hebrew
+f קיצור תולדות;החיים הסודיים של;בשבח;הפילוסופיה של;הספר הגדול של;זיכרונות;תעלומת;הרפתקאות;חלום;אמנות;מדע;שיבת;התאוריה של;מוזיאון;ממלכת;משפט;ידידי;חוכמת;שפת;הגאוגרפיה של;שירי;אטלס;מילון;מרד
+n התה;הקפה;הלחם;המרק;הלימון;הבצל;המלח;הדבש;המטרייה;הכובע;הכפתור;נעלי הבית;הגרב האבודה;המפתח;הדלת;החלון;המדרגות;הכיסא;קומקום התה;הכפית;השעון;המראה;המנורה;הירח;הרוח;הגשם;הענן;החתול;העז;החילזון;היתוש;הדרור;האופניים;הסבלנות;השתיקה;הצחוק;תנומת הצהריים;הפיהוק;הלחישה;הכיס
+a נעמה דפדפן;אורי כורך;תמר נייר;גיל עיפרון;יעל מדפי;עמית דיו;שירה אותיות;נדב כריכה;דנה פסיק;רועי סופר;הילה גיליון;איתי קולמוס
+אשמת שומרון|אברהם מאפו|The Guilt of Samaria, by Abraham Mapu, 1865
+עיט צבוע|אברהם מאפו|The Hypocrite, by Abraham Mapu, from 1858 on
+התועה בדרכי החיים|פרץ סמולנסקין|The Wanderer in the Paths of Life, by Peretz Smolenskin, from 1868 on
+קוצו של יוד|יהודה ליב גורדון|The Tip of the Letter Yud, a poem by Judah Leib Gordon, 1870s
+מחברות עמנואל|עמנואל הרומי|The Notebooks of Immanuel of Rome, early 1300s
+תחכמוני|יהודה אלחריזי|tales in rhymed prose by Judah al-Harizi, early 1200s
+משלי שועלים|ברכיה הנקדן|Fox Fables, by Berechiah ha-Nakdan, about 1200
+משל הקדמוני|יצחק אבן סהולה|The Fable of the Ancient, by Isaac ibn Sahula, 1281
+מסעות בנימין מטודלה|בנימין מטודלה|The Travels of Benjamin of Tudela, 1100s
+מאחורי הגדר|חיים נחמן ביאליק|Behind the Fence, by Hayim Nahman Bialik, 1909
+שכול וכישלון|יוסף חיים ברנר|Breakdown and Bereavement, by Yosef Haim Brenner, 1920
+לאן|מ. ז. פיירברג|Whither?, by Mordecai Ze’ev Feierberg, 1899
+מילון הלשון העברית|אליעזר בן־יהודה|the great dictionary of Eliezer Ben-Yehuda, first volume 1908
+על פרשת דרכים|אחד העם|At the Crossroads, essays by Ahad Ha’am, 1895
+ספיח|רחל|Aftergrowth, poems by Rachel, 1927

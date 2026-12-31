@@ -1,0 +1,23 @@
+name Italian
+f Breve storia;La vita segreta;Elogio;La filosofia;Il grande libro;Le memorie;Il mistero;Le avventure;Il sogno;L’arte;La scienza;Il ritorno;La teoria;Il museo;Il regno;Il processo;Gli amici;La saggezza;Il linguaggio;La geografia;Le canzoni;Atlante;Dizionario;La rivolta;Le origini;Il paradosso;L’età dell’oro;La grammatica;I segreti;L’anatomia;L’impero;L’ombra;La commedia;Il piccolo teatro;La casa;Storia naturale
+n del tè;del caffè;del pane;della zuppa;del limone;della cipolla;del sale;del miele;dell’ombrello;del cappello;del bottone;delle pantofole;del calzino perduto;della chiave;della porta;della finestra;della scala;della sedia;della teiera;del cucchiaio;dell’orologio;dello specchio;della lampada;della luna;del vento;della pioggia;della nuvola;del gatto;della capra;della lumaca;della zanzara;del passero;della bicicletta;della pazienza;del silenzio;della risata;del pisolino;dello sbadiglio;del sussurro;della tasca
+a Livia Cartapesta;Bruno Calamaio;Ada Scaffale;Nino Segnalibro;Elsa Virgola;Carlo Inchiostro;Gaia Pergamena;Ugo Capitolo;Rosa Quaderno;Dino Prefazione
+Decameron|Giovanni Boccaccio|Italy, 1300s
+Canzoniere|Francesco Petrarca|Songbook, Italy, 1300s
+Orlando furioso|Ludovico Ariosto|Italy, 1516
+Il Principe|Niccolò Machiavelli|The Prince, Italy, printed in 1532
+I Malavoglia|Giovanni Verga|The House by the Medlar Tree, Italy, 1881
+Mastro-don Gesualdo|Giovanni Verga|Italy, 1889
+Cuore|Edmondo De Amicis|Heart, Italy, 1886
+Canti|Giacomo Leopardi|Songs, Italy, 1831
+La locandiera|Carlo Goldoni|The Mistress of the Inn, Venice, 1753
+Il servitore di due padroni|Carlo Goldoni|The Servant of Two Masters, Venice, 1740s
+Le baruffe chiozzotte|Carlo Goldoni|The Squabbles of Chioggia, Venice, 1762
+Uno, nessuno e centomila|Luigi Pirandello|One, No One and One Hundred Thousand, Italy, 1926
+Sei personaggi in cerca d’autore|Luigi Pirandello|Six Characters in Search of an Author, Italy, 1921
+Senilità|Italo Svevo|by a writer from Trieste, 1898
+Canne al vento|Grazia Deledda|Reeds in the Wind, Sardinia, 1913
+La scienza in cucina|Pellegrino Artusi|Science in the Kitchen, a famous cookbook, Italy, 1891
+I Viceré|Federico De Roberto|The Viceroys, Sicily, 1894
+Il Milione|Marco Polo|The Travels of Marco Polo of Venice, about 1298
+Le vite|Giorgio Vasari|The Lives of the Artists, Italy, 1550

@@ -1,0 +1,12 @@
+name Catalan
+f Breu història;La vida secreta;Elogi;La filosofia;El gran llibre;Les memòries;El misteri;Les aventures;El somni;L’art;La ciència;El retorn;La teoria;El museu;El regne;El judici;Els amics;La saviesa;El llenguatge;La geografia;Les cançons;Atles;Diccionari;La revolta
+n del te;del cafè;del pa;de la sopa;de la llimona;de la ceba;de la sal;de la mel;del paraigua;del barret;del botó;de les sabatilles;del mitjó perdut;de la clau;de la porta;de la finestra;de l’escala;de la cadira;de la tetera;de la cullera;del rellotge;del mirall;del llum;de la lluna;del vent;de la pluja;del núvol;del gat;de la cabra;del cargol;del mosquit;del pardal;de la bicicleta;de la paciència;del silenci;del riure;de la migdiada;del badall;del xiuxiueig;de la butxaca
+a Núria Paper;Jordi Tinta;Mercè Ploma;Pau Quadern;Roser Coma;Oriol Prestatge;Laia Pàgina;Biel Capítol;Marta Full;Arnau Llom
+Terra baixa|Àngel Guimerà|Lowlands, a play in Catalan, 1890s
+L’Atlàntida|Jacint Verdaguer|Atlantis, a poem in Catalan, 1877
+La punyalada|Marià Vayreda|The Stab, in Catalan, 1904
+Els sots feréstecs|Raimon Casellas|Dark Vales, in Catalan, 1901
+L’auca del senyor Esteve|Santiago Rusiñol|the story of a shopkeeper of Barcelona, in Catalan, 1907
+La febre d’or|Narcís Oller|Gold Fever, in Catalan, from 1890 on
+Tirant lo Blanc|Joanot Martorell|a tale of chivalry from Valencia, 1490
+Visions i cants|Joan Maragall|Visions and Songs, in Catalan, 1900

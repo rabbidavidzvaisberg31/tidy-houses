@@ -1,0 +1,44 @@
+name French
+f Petite histoire;La vie secrète;Éloge;La philosophie;Le grand livre;Les mémoires;Le mystère;Les aventures;Le rêve;L’art;La science;Le retour;La théorie;Le musée;Le royaume;Le procès;Les amis;La sagesse;Le langage;La géographie;Les chansons;Atlas;Dictionnaire;La révolte;Les origines;Le paradoxe;L’âge d’or;La grammaire;Les secrets;L’anatomie;L’empire;L’ombre;La comédie;Le petit théâtre;La maison;Histoire naturelle
+n du thé;du café;du pain;de la soupe;du citron;de l’oignon;du sel;du miel;du parapluie;du chapeau;du bouton;des pantoufles;de la chaussette perdue;de la clé;de la porte;de la fenêtre;de l’escalier;de la chaise;de la théière;de la cuillère;de l’horloge;du miroir;de la lampe;de la lune;du vent;de la pluie;du nuage;du chat;de la chèvre;de l’escargot;du moustique;du moineau;de la bicyclette;de la patience;du silence;du rire;de la sieste;du bâillement;du murmure;de la poche
+a Colette Marquepage;Hugo Papier;Lise Plume;Marcel Virgule;Odette Chapitre;Julien Reliure;Agathe Parenthèse;Basile Encrier;Zoé Feuillet;Félix Majuscule;Inès Brouillon;Théo Grimoire
+Les Misérables|Victor Hugo|France, 1862
+Notre-Dame de Paris|Victor Hugo|France, 1831
+Le Père Goriot|Balzac|France, 1835
+Eugénie Grandet|Balzac|France, 1833
+Illusions perdues|Balzac|Lost Illusions, France, 1837 to 1843
+Les Trois Mousquetaires|Alexandre Dumas|The Three Musketeers, France, 1844
+Le Comte de Monte-Cristo|Alexandre Dumas|France, 1844 to 1846
+Vingt mille lieues sous les mers|Jules Verne|Twenty Thousand Leagues Under the Seas, France, 1870
+Le Tour du monde en 80 jours|Jules Verne|Around the World in Eighty Days, France, 1872
+Voyage au centre de la Terre|Jules Verne|Journey to the Center of the Earth, France, 1864
+L’Île mystérieuse|Jules Verne|The Mysterious Island, France, 1875
+La Chartreuse de Parme|Stendhal|The Charterhouse of Parma, France, 1839
+L’Éducation sentimentale|Gustave Flaubert|Sentimental Education, France, 1869
+Au Bonheur des Dames|Émile Zola|The Ladies’ Paradise, about a department store, France, 1883
+Bel-Ami|Guy de Maupassant|France, 1885
+Cyrano de Bergerac|Edmond Rostand|France, 1897
+Le Misanthrope|Molière|France, 1666
+L’Avare|Molière|The Miser, France, 1668
+Le Bourgeois gentilhomme|Molière|The Middle-Class Gentleman, France, 1670
+Phèdre|Jean Racine|France, 1677
+Le Cid|Pierre Corneille|France, 1637
+Fables|La Fontaine|France, from 1668 on
+Contes|Charles Perrault|Fairy Tales, France, 1697
+La Princesse de Clèves|Madame de La Fayette|France, 1678
+Lettres persanes|Montesquieu|Persian Letters, France, 1721
+Les Confessions|Jean-Jacques Rousseau|printed from 1782 on
+Le Neveu de Rameau|Denis Diderot|Rameau’s Nephew, France, 1700s
+La Mare au diable|George Sand|The Devil’s Pool, France, 1846
+Indiana|George Sand|France, 1832
+Corinne|Madame de Staël|France, 1807
+Arsène Lupin|Maurice Leblanc|the gentleman burglar, France, 1907
+Le Fantôme de l’Opéra|Gaston Leroux|The Phantom of the Opera, France, 1910
+Gargantua|Rabelais|France, 1534
+Alcools|Guillaume Apollinaire|poems, France, 1913
+Lettres de mon moulin|Alphonse Daudet|Letters from My Windmill, France, 1869
+Poil de carotte|Jules Renard|Carrot Top, France, 1894
+Sans famille|Hector Malot|Nobody’s Boy, France, 1878
+Les Anciens Canadiens|P. Aubert de Gaspé|The Canadians of Old, Quebec, 1863
+Angéline de Montbrun|Laure Conan|Quebec, 1880s
+La Légende d’un peuple|Louis Fréchette|The Legend of a People, Quebec, 1887

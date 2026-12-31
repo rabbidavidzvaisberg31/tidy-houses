@@ -1,0 +1,21 @@
+name Russian
+f Краткая история;Тайная жизнь;Радости=The Joys of;Философия;Большая книга;Мемуары;Тайна;Приключения;Сон;Искусство;Мир=The World of;Возвращение;Теория;Музей;Царство;Дом=The House of;Друзья;Мудрость;Язык;География;Песни;Атлас;Словарь;Бунт
+n чая;кофе;хлеба;супа;лимона;луковицы;соли;мёда;зонтика;шляпы;пуговицы;домашних тапочек;потерянного носка;ключа;двери;окна;лестницы;стула;чайника;ложки;часов;зеркала;лампы;луны;ветра;дождя;облака;кошки;козы;улитки;комара;воробья;велосипеда;терпения;тишины;смеха;дневного сна;зевоты;шёпота;кармана
+a Вера Закладкина;Пётр Чернилов;Анна Страницына;Лев Запятой;Ольга Полкина;Иван Перьев;Нина Бумагина;Фёдор Главин;Майя Тетрадкина;Егор Переплётов
+Евгений Онегин|А. С. Пушкин|Eugene Onegin, by Alexander Pushkin, in Russian, 1833
+Капитанская дочка|А. С. Пушкин|The Captain’s Daughter, by Alexander Pushkin, in Russian, 1836
+Пиковая дама|А. С. Пушкин|The Queen of Spades, by Alexander Pushkin, in Russian, 1834
+Герой нашего времени|М. Ю. Лермонтов|A Hero of Our Time, by Mikhail Lermontov, in Russian, 1840
+Ревизор|Николай Гоголь|The Government Inspector, by Nikolai Gogol, in Russian, 1836
+Анна Каренина|Л. Н. Толстой|by Leo Tolstoy, in Russian, 1870s
+Детство|Л. Н. Толстой|Childhood, by Leo Tolstoy, in Russian, 1852
+Обломов|И. А. Гончаров|by Ivan Goncharov, in Russian, 1859
+Белые ночи|Ф. М. Достоевский|White Nights, by Fyodor Dostoevsky, in Russian, 1848
+Горе от ума|А. С. Грибоедов|Woe from Wit, by Alexander Griboyedov, in Russian, 1820s
+Вишнёвый сад|А. П. Чехов|The Cherry Orchard, by Anton Chekhov, in Russian, 1904
+Дядя Ваня|А. П. Чехов|Uncle Vanya, by Anton Chekhov, in Russian, 1890s
+Каштанка|А. П. Чехов|a story about a dog, by Anton Chekhov, in Russian, 1887
+Басни|И. А. Крылов|Fables, by Ivan Krylov, in Russian, from 1809 on
+Левша|Н. С. Лесков|The Left-Handed Craftsman, by Nikolai Leskov, in Russian, 1881
+Конёк-Горбунок|П. П. Ершов|The Little Humpbacked Horse, by Pyotr Yershov, in Russian, 1834
+Алые паруса|Александр Грин|Scarlet Sails, by Alexander Grin, in Russian, 1923

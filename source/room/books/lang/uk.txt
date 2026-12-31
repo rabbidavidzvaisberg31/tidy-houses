@@ -1,0 +1,13 @@
+name Ukrainian
+f Коротка історія;Таємне життя;Радощі=The Joys of;Філософія;Велика книга;Спогади;Таємниця;Пригоди;Сон;Мистецтво;Світ=The World of;Повернення;Теорія;Музей;Королівство;Дім=The House of;Друзі;Мудрість;Мова;Географія;Пісні;Атлас;Словник;Бунт
+n чаю;кави;хліба;супу;лимона;цибулі;солі;меду;парасольки;капелюха;ґудзика;капців;шкарпетки=the Sock;ключа;дверей;вікна;сходів;стільця;чайника;ложки;годинника;дзеркала;лампи;місяця;вітру;дощу;хмари;кота;кози;равлика;комара;горобця;велосипеда;терпіння;тиші;сміху;пообіднього сну;позіхання;шепоту;кишені
+a Оксана Закладка;Тарас Чорнило;Леся Сторінка;Богдан Кома;Галина Полиця;Остап Перо;Соломія Папір;Данило Розділ
+Лісова пісня|Леся Українка|The Forest Song, by Lesya Ukrainka, in Ukrainian, 1911
+Захар Беркут|Іван Франко|by Ivan Franko, in Ukrainian, 1883
+Лис Микита|Іван Франко|Mykyta the Fox, by Ivan Franko, in Ukrainian, 1890
+Наталка Полтавка|Іван Котляревський|Natalka from Poltava, by Ivan Kotliarevsky, in Ukrainian, 1819
+Кайдашева сім’я|І. Нечуй-Левицький|The Kaidash Family, by Ivan Nechui-Levytsky, in Ukrainian, 1879
+Земля|Ольга Кобилянська|Land, by Olha Kobylianska, in Ukrainian, 1902
+Царівна|Ольга Кобилянська|The Princess, by Olha Kobylianska, in Ukrainian, 1896
+За двома зайцями|Михайло Старицький|Chasing Two Hares, by Mykhailo Starytsky, in Ukrainian, 1883
+Місто|Валер’ян Підмогильний|The City, by Valerian Pidmohylny, in Ukrainian, 1928

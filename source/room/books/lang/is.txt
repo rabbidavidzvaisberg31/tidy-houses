@@ -1,0 +1,16 @@
+name Icelandic
+f Stutt saga;Leynilíf;Lof;Heimspeki;Bók=The Book of;Endurminningar;Ráðgáta;Ævintýri;Draumur;List;Vísindi;Endurkoma;Rödd=The Voice of;Safn;Konungsríki;Heimur=The World of;Vinir;Viska;Tungumál;Landafræði;Söngvar;Hús=The House of;Orðabók;Uppreisn
+n tesins;kaffisins;brauðsins;súpunnar;sítrónunnar;lauksins;saltsins;hunangsins;regnhlífarinnar;hattsins;hnappsins;inniskónna;týnda sokksins;lykilsins;dyranna;gluggans;stigans;stólsins;tekönnunnar;skeiðarinnar;klukkunnar;spegilsins;lampans;tunglsins;vindsins;regnsins;skýsins;kattarins;geitarinnar;snigilsins;moskítóflugunnar;spörfuglsins;reiðhjólsins;þolinmæðinnar;þagnarinnar;hlátursins;blundsins;geispans;hvíslsins;vasans
+a Sigrún Bókamerki;Einar Blekbytta;Hildur Fjöður;Jón Kaflaskil;Guðrún Pappír;Helgi Hilla;Ásta Komma;Örn Handrit
+Laxdæla saga||The Saga of the People of Laxardal, Iceland, 1200s
+Grettis saga||The Saga of Grettir the Strong, Iceland, about 1300
+Eyrbyggja saga||Iceland, 1200s
+Gísla saga Súrssonar||Iceland, 1200s
+Heimskringla|Snorri Sturluson|The Circle of the World, Iceland, about 1230
+Íslenskar þjóðsögur og ævintýri|Jón Árnason|Icelandic Folktales, from 1862 on
+Piltur og stúlka|Jón Thoroddsen|Lad and Lass, Iceland, 1850
+Íslendingabók|Ari fróði|The Book of Icelanders, 1100s
+Landnámabók||The Book of Settlements, Iceland, 1100s
+Ferðabók|Eggert Ólafsson|Travels in Iceland, 1772
+Halla|Jón Trausti|Iceland, 1906
+Ljóðmæli|Jónas Hallgrímsson|poems, Iceland, 1847

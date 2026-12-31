@@ -1,0 +1,22 @@
+name Arabic
+f موجز تاريخ;أسرار حياة=The Secrets in the Life of;في مديح;فلسفة;موسوعة=The Encyclopedia of;مذكرات;لغز;مغامرات;حلم;فن;علم;عودة;نظرية;متحف;مملكة;محاكمة;أصدقاء;حكمة;لغة;جغرافيا;أغاني;أطلس;قاموس;تمرد
+n الشاي;القهوة;الخبز;الحساء;الليمونة;البصلة;الملح;العسل;المظلة;القبعة;الزر;النعال;الجورب الضائع;المفتاح;الباب;النافذة;الدرج;الكرسي;إبريق الشاي;الملعقة;الساعة;المرآة;المصباح;القمر;الريح;المطر;الغيمة;القطة;الماعز;الحلزون;البعوضة;العصفور;الدراجة;الصبر;الصمت;الضحك;القيلولة;التثاؤب;الهمس;الجيب
+a ليلى الورّاق;سامي النحّاس;نور البستاني;هالة الخيّاط;كريم الحدّاد;سلمى الصبّاغ;رامي العطّار;دينا الحلواني;يوسف النجّار;مها السقّا;طارق الفخّار;ريم الزيّات
+ألف ليلة وليلة||The Thousand and One Nights, stories in Arabic, gathered over many centuries
+كتاب الأغاني|أبو الفرج الأصفهاني|The Book of Songs, by Abu al-Faraj al-Isfahani, 900s
+البخلاء|الجاحظ|The Book of Misers, by al-Jahiz of Basra, 800s
+كتاب الحيوان|الجاحظ|The Book of Animals, by al-Jahiz of Basra, 800s
+ديوان المتنبي|المتنبي|the collected poems of al-Mutanabbi, 900s
+طوق الحمامة|ابن حزم|The Ring of the Dove, on love, by Ibn Hazm of Córdoba, about 1022
+حي بن يقظان|ابن طفيل|a story of a child growing up alone on an island, by Ibn Tufayl of al-Andalus, 1100s
+الساق على الساق|أحمد فارس الشدياق|Leg over Leg, by Ahmad Faris al-Shidyaq, 1855
+الأجنحة المتكسرة|جبران خليل جبران|The Broken Wings, by Kahlil Gibran, 1912
+القانون في الطب|ابن سينا|The Canon of Medicine, by Ibn Sina, finished about 1025
+كتاب الطبيخ|ابن سيار الوراق|The Book of Dishes, from Baghdad, 900s
+نزهة المشتاق|الإدريسي|a geography of the world with maps, by al-Idrisi, 1154
+كتاب المناظر|ابن الهيثم|The Book of Optics, by Ibn al-Haytham, 1000s
+لسان العرب|ابن منظور|a great dictionary of Arabic, by Ibn Manzur, about 1290
+صور الكواكب|الصوفي|The Book of Fixed Stars, by al-Sufi, 964
+تخليص الإبريز|رفاعة الطهطاوي|a traveler from Egypt describes Paris, by Rifa’a al-Tahtawi, 1834
+حديث عيسى بن هشام|محمد المويلحي|What Isa ibn Hisham Told Us, Egypt, 1907
+شجرة الدر|جرجي زيدان|a novel about a queen of Egypt, by Jurji Zaydan, 1914

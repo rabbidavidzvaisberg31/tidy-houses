@@ -1,0 +1,31 @@
+name Spanish
+f Breve historia;La vida secreta;Elogio;La filosofía;El gran libro;Las memorias;El misterio;Las aventuras;El sueño;El arte;La ciencia;El regreso;La teoría;El museo;El reino;El juicio;Los amigos;La sabiduría;El lenguaje;La geografía;Las canciones;Atlas;Diccionario;La rebelión;Los orígenes;La paradoja;La edad de oro;La gramática;Los secretos;La anatomía;El imperio;La sombra;La comedia;El pequeño teatro;La casa;Historia natural
+n del té;del café;del pan;de la sopa;del limón;de la cebolla;de la sal;de la miel;del paraguas;del sombrero;del botón;de las pantuflas;del calcetín perdido;de la llave;de la puerta;de la ventana;de la escalera;de la silla;de la tetera;de la cuchara;del reloj;del espejo;de la lámpara;de la luna;del viento;de la lluvia;de la nube;del gato;de la cabra;del caracol;del mosquito;del gorrión;de la bicicleta;de la paciencia;del silencio;de la risa;de la siesta;del bostezo;del susurro;del bolsillo
+a Lucía Pergamino;Mateo Tintero;Carmen Renglón;Diego Papel;Inés Capítulo;Andrés Pluma;Marta Estante;Pablo Margen;Rosa Cuaderno;Hugo Prólogo;Elena Lomo;Tomás Epílogo
+Don Quijote de la Mancha|Miguel de Cervantes|Spain, 1605
+Novelas ejemplares|Miguel de Cervantes|Exemplary Tales, Spain, 1613
+La Celestina|Fernando de Rojas|Spain, 1499
+La Regenta|Leopoldo Alas|Spain, 1884
+Fortunata y Jacinta|Benito Pérez Galdós|Spain, 1887
+Marianela|Benito Pérez Galdós|Spain, 1878
+Pepita Jiménez|Juan Valera|Spain, 1874
+Los pazos de Ulloa|Emilia Pardo Bazán|The House of Ulloa, Spain, 1886
+Rimas y leyendas|Gustavo Adolfo Bécquer|Rhymes and Legends, Spain, 1871
+El sombrero de tres picos|P. A. de Alarcón|The Three-Cornered Hat, Spain, 1874
+Don Juan Tenorio|José Zorrilla|Spain, 1844
+Luces de bohemia|Ramón del Valle-Inclán|Bohemian Lights, Spain, 1920
+Canciones|Federico García Lorca|Songs, Spain, 1927
+Cañas y barro|Vicente Blasco Ibáñez|Reeds and Mud, Spain, 1902
+Cantar de mio Cid||an epic poem, Spain, about 1200
+El conde Lucanor|Don Juan Manuel|Tales of Count Lucanor, Spain, 1335
+Soledades|Luis de Góngora|Solitudes, poems, Spain, 1613
+El perro del hortelano|Lope de Vega|The Dog in the Manger, Spain, 1618
+El alcalde de Zalamea|Calderón de la Barca|The Mayor of Zalamea, Spain, 1600s
+Azul|Rubén Darío|Blue, by a poet from Nicaragua, printed in Chile, 1888
+Cuentos de la selva|Horacio Quiroga|Jungle Tales, by a writer from Uruguay, 1918
+Tradiciones peruanas|Ricardo Palma|Peruvian Traditions, Peru, from 1872 on
+La vorágine|José Eustasio Rivera|The Vortex, Colombia, 1924
+Aves sin nido|Clorinda Matto de Turner|Birds Without a Nest, Peru, 1889
+Versos sencillos|José Martí|Simple Verses, by a poet from Cuba, 1891
+La Edad de Oro|José Martí|The Golden Age, a magazine for children, by a poet from Cuba, 1889
+Martín Rivas|Alberto Blest Gana|Chile, 1862

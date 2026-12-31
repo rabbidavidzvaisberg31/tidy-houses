@@ -1,0 +1,20 @@
+name Korean
+rev
+f 짧은 역사;비밀스러운 삶;기쁨=The Joys of;철학;모든 것=Everything About;회고록;수수께끼;모험;꿈;예술;과학;귀환;이론;박물관;왕국;재판;친구들;지혜;언어;지리학;노래;지도=The Map of;사전;반란
+n 차의;커피의;빵의;국의;레몬의;양파의;소금의;꿀의;우산의;모자의;단추의;슬리퍼의;잃어버린 양말의;열쇠의;문의;창문의;계단의;의자의;찻주전자의;숟가락의;시계의;거울의;등불의;달의;바람의;비의;구름의;고양이의;염소의;달팽이의;모기의;참새의;자전거의;인내의;침묵의;웃음의;낮잠의;하품의;속삭임의;주머니의
+a 문서연;한글샘;지필묵;서책방;이책갈피;하쪽지;오붓한;단필립
+구운몽|김만중|The Cloud Dream of the Nine, by Kim Man-jung, Korea, 1600s
+심청전||The Story of Sim Cheong, Korea, 1700s
+흥부전||The Story of Heungbu, Korea, 1700s
+한중록|혜경궁 홍씨|The Memoirs of Lady Hyegyeong, Korea, about 1800
+금오신화|김시습|New Tales of the Golden Turtle, by Kim Si-seup, Korea, 1400s
+운수 좋은 날|현진건|A Lucky Day, by Hyun Jin-geon, Korea, 1924
+메밀꽃 필 무렵|이효석|When Buckwheat Flowers Bloom, by Lee Hyo-seok, Korea, 1936
+동백꽃|김유정|The Camellias, by Kim You-jeong, Korea, 1936
+봄봄|김유정|Spring, Spring, by Kim You-jeong, Korea, 1935
+날개|이상|Wings, by Yi Sang, Korea, 1936
+하늘과 바람과 별과 시|윤동주|The Sky, the Wind, the Stars and Poetry, by Yun Dong-ju, Korea, 1948
+님의 침묵|한용운|The Silence of the Beloved, by Han Yong-un, Korea, 1926
+난중일기|이순신|The War Diary of Admiral Yi Sun-sin, Korea, 1590s
+목민심서|정약용|a guide for just officials, by Jeong Yak-yong, Korea, 1818
+별주부전||The Tale of the Rabbit and the Turtle, Korea, 1700s

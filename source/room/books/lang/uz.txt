@@ -1,0 +1,11 @@
+name Uzbek
+rev
+f qisqacha tarixi;yashirin hayoti;madhi;falsafasi;katta kitobi;xotiralari;siri;sarguzashtlari;tushi;sanʼati;ilmi;qaytishi;nazariyasi;muzeyi;saltanati;sudi;doʻstlari;donoligi;tili;geografiyasi;qoʻshiqlari;atlasi;lugʻati;isyoni
+n Choyning;Qahvaning;Nonning;Shoʻrvaning;Limonning;Piyozning;Tuzning;Asalning;Soyabonning;Shlyapaning;Tugmaning;Shippakning;Paypoqning=the Sock;Kalitning;Eshikning;Derazaning;Zinaning;Stulning;Choynakning;Qoshiqning;Soatning;Koʻzguning;Chiroqning;Oyning;Shamolning;Yomgʻirning;Bulutning;Mushukning;Echkining;Shilliqqurtning;Chivinning;Chumchuqning;Velosipedning;Sabrning;Sukunatning;Kulgining;Mizgʻishning;Esnoqning;Shivirning;Choʻntakning
+a Nodira Qogʻozova;Jasur Siyohdonov;Malika Kitobova;Sardor Qalamov;Zilola Daftarova;Bobur Muqovayev;Lola Sahifayeva;Aziz Javonov
+Mehrobdan chayon|Abdulla Qodiriy|Scorpion from the Altar, in Uzbek, 1928
+Kecha va kunduz|Choʻlpon|Night and Day, in Uzbek, 1930s
+Boburnoma|Zahiriddin Muhammad Bobur|The memoirs of Babur, 1500s
+Xamsa|Alisher Navoiy|five long poems by Navoiy of Herat, 1480s
+Zarbulmasal|Gulxaniy|a fable of birds and proverbs, 1800s
+Padarkush|Mahmudxoʻja Behbudiy|a play, 1911
