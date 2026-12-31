@@ -5,9 +5,9 @@ import sys,json,math,re,os
 from fixlib import C
 from alarms import mesh,hit
 NO={'wald','tent','prk','grdn'}
-EU={'tashk','hoop','hoopa','hoopb','hoopc','svalb','torf','dacha','villa','paris','vien','barca','venez','dutch','chalet','bavar','chato','bohem','finca','bauh','sovi','jer','riad','castle','greekx','mill'};BR={'onda'};IND={'himal','havel'};UK={'cresc','cotta','sheph'}
+EU={'persi','tashk','hoop','hoopa','hoopb','hoopc','svalb','torf','dacha','villa','paris','vien','barca','venez','dutch','chalet','bavar','chato','bohem','finca','bauh','sovi','jer','riad','castle','greekx','mill'};BR={'onda'};IND={'himal','havel'};UK={'cresc','cotta','sheph'}
 MAT={'brass':'vic brown paris vien barca neocl greek chato bohem castle cresc sanfr octa tudor montr venez libr','steel':'recre glas calco factory yach sailb bunkr camper hoop hoopa hoopb hoopc','black':'cargo pomo'}
-MOVE={'himal':[(13,0,-.93,-2.17)]}
+MOVE={'himal':[(13,0,-.93,-2.17)],'persi':[(13,2,3.12,3.74)]}
 FIN={h:m for m,L in MAT.items() for h in L.split()}
 SKIP=re.compile(r'elevator|closet|dress|wardrobe|pantry|cupboard|lamp room|lantern|cap$|root|wine|passage|crawl',re.I);WET=re.compile(r'bath|powder|toilet|wash|shower|sauna|steam|plunge|pool',re.I);KIT=re.compile(r'kitch|galley',re.I)
 N=((0,1),(1,0),(0,-1),(-1,0))
