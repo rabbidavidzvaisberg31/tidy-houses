@@ -38,7 +38,7 @@ def octd(N):
 def octe(v):
     v=v/abs(v).sum(1,keepdims=True);x,y,z=v.T;m=y<0;a=np.where(m,(1-abs(z))*np.where(x>=0,1,-1),x);c=np.where(m,(1-abs(x))*np.where(z>=0,1,-1),z);return np.round((np.stack([a,c],1)+1)*32767.5).astype(np.uint16)
 def do(i):
-    H,L,tail=read(i)
+    H,L,tail=read(i);io=i;i=i.removesuffix('_o')
     if any('h' in q['p'] for q in L):print(i,'done before');return
     lo,sp=np.array(H['lo']),np.array(H['sp']);W=lambda q,v:lo+q['P'][v]/65535*sp;new=[];gone={}
     def take(j,tris,kind,mid,face,turn,lift=0.,ln=None):   # these triangles of part j become a part of their own, turned back by so many degrees
@@ -118,7 +118,7 @@ def do(i):
         for q,a in zip(L,A):q['P']=np.round((a-l2)/s2*65535).astype(np.uint16)
         print('  box grew',(l2-lo).round(4),(h2-lo-sp).round(4))
     for q in new:q['P']=np.round((q.pop('w')-l2)/s2*65535).astype(np.uint16)
-    H['lo']=[round(float(x),6) for x in l2];H['sp']=[round(float(x),6) for x in s2];write(i,H,L+new,tail);print(i,[(q['p']['m'],q['p']['h'][0]) for q in new])
+    H['lo']=[round(float(x),6) for x in l2];H['sp']=[round(float(x),6) for x in s2];write(io,H,L+new,tail);print(i,[(q['p']['m'],q['p']['h'][0]) for q in new])
 ALL=[*P0,*UP,'ck_clk','tw_sta',*DIG]
 if __name__=='__main__':
-    for i in [x for x in sys.argv[1:] if x in ALL] if len(sys.argv)>1 else ALL:do(i)
+    for i in [x for x in sys.argv[1:] if x.removesuffix('_o') in ALL] if len(sys.argv)>1 else ALL:do(i)

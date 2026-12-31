@@ -269,9 +269,9 @@ func _keep(p: Vector3, id = "") -> Vector3:   # on the lot, and dry
 func _afloat(hh, p: Vector3, id) -> float:   # how high a boat lies there, seen from the house, or -99 on land
 	if not S.HELM.W.has(id): return -99.0
 	var w = S.loc(root[hh].global_transform) * p; var y = S.hlm().afloat(id, w); return y - hs[hh].y if y > -90.0 and p.y < y - hs[hh].y + 1.6 else -99.0
-func _wet(hh, p: Vector3) -> bool: var w = S.loc(root[hh].global_transform) * p; return S.in_cove(w) and S._floor(w, w.y) < w.y - 0.2 and w.y < S.RIV + 1.4
+func _wet(hh, p: Vector3) -> bool: var w = S.loc(root[hh].global_transform) * p; return S.in_cove(w) and S._floor(w, w.y) < w.y - 0.2 and w.y < S.RIV + 1.4 or w.x < -49.0 and S._floor(w, maxf(w.y, 0.1)) < -0.4   # a pond or canal of its own, or the open sea
 func _ashore(hh, p: Vector3, id = "") -> Vector3:   # what would stand in the water of the garden comes to its bank
-	if S.coves.is_empty() or _afloat(hh, p, id) > -90.0 or not _wet(hh, p): return p
+	if _afloat(hh, p, id) > -90.0 or not _wet(hh, p): return p
 	var L = LOT[hh]; var B = hs[hh].get("lot", {}).get("bb", [0, 0, 0, 0]); var up = Vector3(0, -hs[hh].up - p.y, 0)
 	for r in range(1, 40):
 		for i in 24:
@@ -279,8 +279,26 @@ func _ashore(hh, p: Vector3, id = "") -> Vector3:   # what would stand in the wa
 			if q.x < L[0] or q.x > L[1] or q.z < L[2] or q.z > L[3] or q.x > B[0] - 0.3 and q.x < B[1] + 0.3 and q.z > B[2] - 0.3 and q.z < B[3] + 0.3: continue
 			if not _wet(hh, q + up) and not _wet(hh, q + d * 0.7 + up): return q + d * 0.5 if q.x + d.x * 0.5 > L[0] and q.x + d.x * 0.5 < L[1] else q
 	return p
+func _solid(e, q) -> bool:   # a wall, and not a railing, a post or a branch: there is something to hang on behind most of the piece
+	var R = root[h].global_transform; var n = Vector3(q.n.x, 0, q.n.z).normalized(); var s = Vector3(n.z, 0, -n.x); var z = M.defs[e.id].s; var a = clampf(z[0] * 0.5, 0.12, 0.5); var b = clampf(z[1] * 0.5, 0.12, 0.5); var k = 0
+	for i in [[-1, -1], [1, -1], [-1, 1], [1, 1], [0, -1], [0, 1], [-1, 0], [1, 0]]:
+		var w = _hit(R * (q.p + n * 0.2 + s * a * i[0] + Vector3(0, b * i[1], 0)), R.basis * -n, [], q.w)
+		if w != null and w.t < 0.34: k += 1
+	return k >= 6
+func _behind(e, q, o, d, sk):   # what hangs on a wall passes over railings and posts to the wall behind them
+	if e.k != "w" or q == null or q.w == "i": return q
+	var r = q; var f = 0.0
+	for i in 16:
+		if absf(r.n.y) >= 0.35 or r.w == "i" or _solid(e, r): break
+		f += r.t + 0.03; r = _hit(o + d * f, d, sk, "ghi", func(x): return _holds(x) or x.id in WALLY)
+		if r == null: break
+	if r != null: r.t += f
+	return r if r != null and (absf(r.n.y) < 0.35 or e.wl >= 0) else q if e.wl < 0 else null
 func _aim(e, sp: Vector2) -> bool:   # put a piece where the finger points
 	var r = M.ray(sp); var o = r[0]; var d = r[1]; var sk = [e.u] + kids(e.u); var df = M.defs[e.id]; var yd = df.get("yd", ""); var q = _hit(o, d, sk, "g" if yd == "s" else "ghi", func(x): return _holds(x) or (e.k == "w" and x.id in WALLY))
+	if e.k == "w" and q != null:
+		q = _behind(e, q, o, d, sk)
+		if q == null: return false
 	if q == null:
 		if d.y > -0.02: return false
 		q = {"p": root[h].global_transform.affine_inverse() * (o + d * (-o.y / d.y)), "n": Vector3.UP, "u": 0, "w": "g"}
@@ -515,7 +533,7 @@ func _add(id, t):   # a tap on the picture: somewhere sensible in view
 	L.sort_custom(func(a, b): return a.distance_squared_to(c) < b.distance_squared_to(c))
 	for pas in 2:
 		for sp in L:
-			var r = M.ray(sp); var q = _hit(r[0], r[1], [e.u], "ghi")
+			var r = M.ray(sp); var q = _behind(e, _hit(r[0], r[1], [e.u], "ghi"), r[0], r[1], [e.u])
 			if q == null or q.t > 90.0: continue
 			var roof = q.w == "h" and q.p.y > 2.3 and q.n.y > 0.2
 			if yd in ["r", "u"] and not roof: continue

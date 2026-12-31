@@ -39,7 +39,10 @@ def spsben(W=2.10):   # two high benches of pale wood with a rest for the back
         for x in(-W/2+.06,0,W/2-.06):X(m,'pine',.05,.06,z1-z0-.06,(x,y-.060,(z0+z1)/2-.01),c,r=.003);X(m,'pine',.055,y-.03,.055,(x,(y-.03)/2,z1-.06),c,r=.004);X(m,'pine',.055,y-.03,.055,(x,(y-.03)/2,z0+.06),c,r=.004)
     for y in(1.12,1.24,1.36):X(m,'pine',W,.085,.022,(0,y,-.575),c,r=.006)
     for x in(-.75,.75):X(m,'pine',.05,.50,.03,(x,1.17,-.60),_CD,r=.003)
-    o=M();[X(o,'pine',.36,.022,.05,(0,.10+.02*i,-.12+.06*i),_CD,r=.005) for i in range(5)];[beam(o,'pine',(s*.15,.0,-.15),(s*.15,.18,.15),.02,.03,_CD) for s in(-1,1)];m.merge(o,(-.80,.92,-.30),ry=pi/2)   # a rest for the head
+    o=M();P=[(-.15,.012),(-.10,.045),(-.045,.085),(.01,.112),(.065,.120),(.12,.105)]   # a rest for the head: slats along a gentle curve, on two curved cheeks standing on the bench
+    for a,b in zip(P,P[1:]):q=np.arctan2(b[1]-a[1],b[0]-a[0]);t=M();X(t,'pine',.36,.016,np.hypot(b[0]-a[0],b[1]-a[1])-.010,(0,0,0),c,r=.005);[o.add(k,np.c_[p[:,0],p[:,1]*np.cos(q)+p[:,2]*np.sin(q)+(a[1]+b[1])/2+.012,-p[:,1]*np.sin(q)+p[:,2]*np.cos(q)+(a[0]+b[0])/2],f,u,l,None if n is None else np.c_[n[:,0],n[:,1]*np.cos(q)+n[:,2]*np.sin(q),-n[:,1]*np.sin(q)+n[:,2]*np.cos(q)]) for k,v in t.p.items() for p,f,u,l,n in v]
+    for x in(-.14,.14):[X(o,'pine',.022,y,.050,(x,y/2,z),_CD,r=.002) for z,y in[(-.125,.030),(-.075,.064),(-.025,.096),(.025,.112),(.075,.114),(.115,.106)]]
+    m.merge(o,(-.86,.92,-.30),ry=-pi/2)
     X(m,'terry',.52,.022,.46,(.52,.931,-.30),_TW,r=.010);return m
 def spsto():   # stove heaped with stones, a wooden rail round it
     m=M();W,D=.44,.40;[X(m,'steel',.035,.10,.035,(x*.18,.05,z*.16),(.3,.3,.31)) for x in(-1,1) for z in(-1,1)];X(m,'black',W,.60,D,(0,.40,0),(.55,.55,.56),r=.014)

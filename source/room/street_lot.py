@@ -344,6 +344,10 @@ LOTS=dict(
   low=[(-5.76,-.82,-7.76,7.16,-.3,3.4),(-.84,5.76,-7.76,5.16,-.3,3.4),(5.7,8.16,-7.76,-3.16,-.3,2.6),(-5.76,5.76,-7.76,-1.44,-2.7,-.2),(1.0,8.16,7.55,7.70,0,1.05),(7.95,8.10,-3.2,7.7,0,1.05),(-5.80,-5.62,-1.46,7.0,-2.7,-.4),(-5.7,-3.0,7.0,7.16,-2.7,-.4),(8.0,8.16,-3.0,2.3,-2.7,-.4),(-1.78,-.64,-9.38,-9.22,0,1.05),(.64,1.58,-9.38,-9.22,0,1.05),(-1.8,-1.64,-9.38,-7.7,0,1.05),(1.44,1.6,-9.38,-7.7,0,1.05),(-.80,-.66,7.8,11.5,-2.7,1.0),(.92,1.06,7.8,11.5,-2.7,1.0),(-.70,-.58,-13.0,-9.4,-2.7,1.0),(.58,.70,-13.0,-9.4,-2.7,1.0)],
   path=[(.13,12.6),(.13,11.5)],back=[],wstep=[(-.85,1.1,7.7,12.0),(-.8,.8,-13.4,-9.3)],edge=[(-5.76,5.76,-7.76,-1.44),(-5.76,8.12,-1.5,7.55),(-5.7,1.95,-9.45,-7.7)],
   lamps=[(1.12,5.3,1.8,.6),(.62,-7.9,1.8,.5),(2.7,3.0,-.6,.6)],park=[('car_classic',5.4,3.4,'#7fb0a4',pi*0,.0)]),
+ marin=dict(n='Marina and beach club',shore=1,D=32.0,gy=.30,dx=-1.5,px=2.0,front=(2.0,15.2),drive=(17.6,1.5),bend=[0,(-7.0,18.4),(-8.0,18.2)],ground='lawn',yard='marin',lab=9.6,letter='mblack',
+  body=[(-9.64,3.64,-12.14,12.14)],flat=[(-3.0,13.0,12.1,14.6),(3.6,13.0,-12.0,12.2)],step=[(-1.4,3.1,14.57,14.95,-.02,-.30),(9.0,12.6,-12.36,-11.97,-.30,-.02),(12.97,13.35,-10.6,9.4,-.02,-.30),(1.9,3.2,-18.64,-12.1,-.30,3.70)],
+  low=[],path=[(1.6,14.3),(.4,12.8)],back=[(-2.0,-13.6),(-2.0,-12.6),(-2.0,-10.0)],wstep=[(-1.5,3.2,14.5,15.0),(9.0,12.6,-12.4,-11.9)],edge=[(-9.68,3.7,-12.2,12.2),(-3.04,13.04,12.1,14.64),(3.6,13.04,-12.04,12.2)],
+  lamps=[(.15,13.4,2.7,.7),(5.0,0,3.3,.8)],park=[('car_suv',-10.6,18.2,'#d8c9a4',0,.0),('mr_slp',34.8,-13.7,None,3.1416,-.8),('mr_cab',39.2,-13.5,None,3.1416,-.8),('mr_slp',47.7,-13.7,'#8e2a2e',3.1416,-.8),('mr_bow',51.8,-14.3,None,3.1416,-.8),('mr_slp',60.3,-13.7,'#2f6148',3.1416,-.8),('wb_dng',34.9,-23.2,None,0,-.8),('mr_bow',39.2,-24.3,'#2f7f86',0,-.8),('bo_tnd',43.5,-22.7,None,0,-.8),('mr_cab',47.7,-25.1,'#ffffff',0,-.8),('wb_lau',56.2,-24.3,None,0,-.8),('mr_cat',60.3,-23.5,None,0,-.8),('kayak',31.2,-22.6,None,0,-.8),('supbd',32.4,-22.6,None,0,-.8)]),
  lhouse=dict(n='Lighthouse keeper’s house',D=18.4,gy=.60,dx=9.75,px=-2.26,front=(-2.26,6.85),drive=(-1.6,1.4),ground='lawn',yard='lhouse',lab=18.6,letter='mblack',
   body=[(-6.34,3.26,-4.54,4.04),(3.16,7.54,-.44,4.64)],flat=[(-6.24,3.12,3.9,5.84),(-1.0,2.66,-6.44,-4.4)],step=[(-2.90,-1.62,5.80,6.72,-.02,-.60),(1.0,2.2,-7.36,-6.40,-.60,-.02)],
   low=[(-6.18,-2.96,5.54,5.70,0,1.),(-1.56,3.12,5.54,5.70,0,1.),(-6.18,-6.02,4.0,5.7,0,1.),(-1.04,.92,-6.42,-6.26,0,1.),(-1.06,-.90,-6.4,-4.54,0,1.),(2.50,2.66,-6.4,-4.54,0,1.)],
@@ -445,6 +449,7 @@ if 'deep' in Q:BK=Q['deep']   # needs the whole depth of a large lot
 HL_=min(HALF,13.32) if not TP and 'big' not in Q else HALF   # the neighborhood lays the lawn beyond that
 _e=Q['edge'] or [(-5,5,-5,5)];_x0,_x1=min(e_[0] for e_ in _e),max(e_[1] for e_ in _e);_z0=min(e_[2] for e_ in _e)
 if 'big' in Q:HALF,BK,DRV=47.9,77.8,0.;HL_=48.04   # a very large lot; the house brings all of its lawn, right up to the edge
+if 'shore' in Q:HALF,BK,DRV=12.24,65.8,0.;HL_=12.3   # the place by the sea beside the showroom
 if TP=='s':HALF,BK,DRV=8.87,27.,5.9;Q['D']=COVES[LOT]['s']['D'] if LOT in COVES else min(Q['D'],round(BK-1.+_z0,2));HL_=HALF
 if TP=='r':HALF,BK,DRV=round((_x1-_x0)/2,3),38.,-(_x0+_x1)/2;Q.update(dx=0.,D=round(IN+.9+Q['front'][1],2),yard=Q['yard'] if 'turn' in Q else 'row',ground='lawn');HL_=HALF
 TURN='turn' in Q   # a home that looks onto the water behind its lot, with its back to the road
@@ -452,6 +457,7 @@ if TURN:Q['D']=round(BK-Q['turn'],3)
 OFF=(DRV if TP=='r' else -DRV-Q['dx']) if TURN else DRV-Q['dx'];Z0_=-SIDE*OFF if TURN else SIDE*OFF   # the lot runs along the road; the house's own x runs the same way on the right and the other way on the left
 H=dict({LOT:(*Q['dock'],Q['n']) if 'dock' in Q else (SIDE*Q['D'],Z0_,SIDE*90 if TURN else -SIDE*90,Q['n'])});GY[LOT]=Q['gy'];FRONT[LOT]=Q['front']
 LOTI=dict(yard=[-HALF-OFF+(.1 if TP=='r' else .4),HALF-OFF-(.1 if TP=='r' else .4),Q['D']-BK+.4,Q['D']-IN],fence=[-HALF-OFF+.8,HALF-OFF-.8,Q['D']-BK+.8,Q['D']-IN-.5,Q['px'],Q['dx'],2.0] if TP!='r' else [-HALF-OFF+.12,HALF-OFF-.12,Q['D']-BK+.3,Q['D']-IN-.25,Q['px'],Q['px']+1.,0.],bb=[*Q['bb'],Q['lab']] if 'bb' in Q else [min(e_[0] for e_ in Q['edge']),max(e_[1] for e_ in Q['edge']),min(e_[2] for e_ in Q['edge']),max(e_[3] for e_ in Q['edge']),Q['lab']]);
+if 'shore' in Q:LOTI['yard'][1]=73.2;LOTI['fence'][1]=10.4   # its beach and its docks belong to it
 if TURN:d_=IN-Q['D'];q_=min(e_[2] for e_ in Q['edge']) if TP=='r' else max(e_[3] for e_ in Q['edge']);LOTI.update(turn=1,yard=[*LOTI['yard'][:2],round(d_,3),round(Q['turn']-.05,3)],fence=[*LOTI['fence'][:2],round(d_+(.8 if TP!='r' else .7),3),round(q_,3),*LOTI['fence'][4:7],-1])
 at(LOT);d=pickle.load(open(S+f'ext_{LOT}.pkl','rb'))
 if LOT=='beach':t_=open('street_base.py').read();exec(compile(t_[t_.index("at('beach');T=3.35"):t_.index('# ---------- the showroom\n')],'street_base.py','exec'));d.update(planes=[],trim=[],glass=[],xd=[],xw=[]);cur[:]=[LOT,*cur[1:]]
@@ -1717,6 +1723,88 @@ def tashkyard():
     for zz in(-12.75,):   # the channel through the orchard, edged with brick
         for u0,u1 in((-6.6,-1.95),(1.95,6.6)):
             if all(LAND.contains(Point(*w2(u,zz)).buffer(.4)) for u in(u0,u1)):at(LOT);B('#5f7f7c',u1-u0,.03,.30,((u0+u1)/2,q+.045,zz));[B('#b5764f',u1-u0,.09,.10,((u0+u1)/2,q+.045,zz+s*.20)) for s in(-1,1)]
+    at(LOT)
+def marinyard():
+    # a beach club by the sea: gravel for cars, dune grass and three palms in front; behind it a yard for boats and a sand court; a boardwalk along the beach, a fixed pier over the shallows, a gangway, and docks that float
+    T_=[float(H[LOT][0]),float(H[LOT][1]),H[LOT][2]*pi/180];q=-Q['gy'];BWY,FLY=q+.03,-.67   # the boardwalk; the floating docks, 40 cm over the water
+    qd=lambda x0,x1,z0,z1:quad_(x0,x1,z0,z1)
+    flat('gravel',qd(-12.6,-4.6,14.9,21.4).intersection(LAND).difference(PTHL.buffer(.8)),.045);flat('gravel',qd(-9.3,.7,-32.6,-12.5).intersection(LAND),.03)
+    flat('walk',unary_union([qd(-2.8,-1.3,-20.0,-12.2),qd(-2.8,9.0,-20.0,-18.6)]),.055)
+    flat('sand',qd(1.1,10.5,-33.2,-20.4),.05);flat('sand',Polygon([w2(*p) for p in((4.4,24.6),(3.7,21.5),(4.6,18.6),(3.9,15.2),(10.7,15.0),(10.7,24.6))]).buffer(.5).buffer(-.5),.03)
+    at(LOT);cur[:]=['',cur[1],cur[2]]
+    for x0,x1,z0,z1 in((2.3,2.36,-32.2,-21.4),(9.2,9.26,-32.2,-21.4),(2.3,9.26,-32.2,-32.14),(2.3,9.26,-21.46,-21.4)):B('black',x1-x0,.012,z1-z0,((x0+x1)/2,q+.058,(z0+z1)/2))   # tape round the court
+    def deck(x0,x1,z0,z1,y,al,float_=False,w=.19):   # boards on beams; al: the way one walks, so the boards lie across it
+        X_,Z_=(x0+x1)/2,(z0+z1)/2;B('white' if float_ else 'palmt',x1-x0-.08,.40 if float_ else .16,z1-z0-.08,(X_,y-(.26 if float_ else .15),Z_),div=3)
+        if float_:B('palmt',x1-x0+.05,.12,z1-z0+.05,(X_,y-.115,Z_),div=3)
+        L=(x1-x0) if al=='x' else z1-z0;n=max(1,int(L/w))
+        for i in range(n):
+            if al=='x':B('cedars#bfae93',L/n-.012,.045,z1-z0,(x0+L*(i+.5)/n,y-.0225,Z_),div=3)
+            else:B('cedars#bfae93',x1-x0,.045,L/n-.012,(X_,y-.0225,z0+L*(i+.5)/n),div=3)
+        Q['step'].append((x0,x1,z0,z1,y,y))
+    def post(x,z,y,r=.11,mat='palmt',cap=None):
+        cyl(mat,[(x,-3.4,z,r),(x,y,z,r)],10,h='')
+        if cap:cyl(cap,[(x,y,z,r*1.12),(x,y+.05,z,r*1.12),(x,y+.20,z,.02)],10,h='')
+        SOL.append(['r',*T_,x-r,x+r,z-r,z+r])
+    # the boardwalk along the beach and its ways down to the sand
+    deck(8.9,15.2,-21.0,-12.36,BWY,'z');deck(13.35,15.2,-12.36,14.6,BWY,'z')
+    for z in np.arange(-20.8,14.7,2.36):cyl('palmt',[(15.05,-2.0,z,.09),(15.05,BWY-.05,z,.09)],8,h='')
+    for x in np.arange(9.1,15.,1.95):cyl('palmt',[(x,-2.0,-20.85,.09),(x,BWY-.05,-20.85,.09)],8,h='')
+    n=34;z0,z1,h1=14.6,21.4,-.80
+    for i in range(n):z=z0+(z1-z0)*(i+.5)/n;y=BWY+(h1-BWY)*(i+.5)/n;B('cedars#bfae93',1.85,.045,(z1-z0)/n-.012,(14.275,y-.0225,z))   # a ramp at the end toward the road
+    for x in(13.5,15.05):cyl('palmt',[(x,BWY-.14,z0,.07),(x,h1-.14,z1,.07)],6,h='')
+    Q['step'].append((13.35,15.2,z0,z1,BWY,h1))
+    for a,b in((-8.0,-4.6),(4.4,7.8)):
+        for i in range(3):
+            x=15.2+.36*i;y=BWY-.15*(i+1);B('cedars#bfae93',.35,.05,b-a,(x+.18,y-.025,(a+b)/2),div=2);B('palmt',.05,.16,b-a-.04,(x+.02,y+.045,(a+b)/2),div=2);Q['step'].append((x,x+.36,a,b,y,y))
+        for z in(a+.1,b-.1):B('palmt',1.05,.10,.09,(15.7,BWY-.42,z))
+    # the fixed pier with a rope rail, then the gangway
+    P0,P1,PX,GX=-20.7,-17.9,24.0,30.2;deck(15.2,PX,P0,P1,BWY,'x')
+    for z in(P0+.08,P1-.08):
+        xs=np.linspace(15.35,PX-.08,6)
+        for x in xs:cyl('palmt',[(x,-3.0,z,.10),(x,BWY+1.05,z,.10),(x,BWY+1.12,z,.06)],9,h='')
+        for a,b in zip(xs,xs[1:]):
+            for y in(.95,.55):cyl('white',[(a+(b-a)*t,BWY+y-.10*4*t*(1-t),z,.018) for t in np.linspace(0,1,7)],6,h='')
+        SOL.append(['r',*T_,15.2,PX,z-.08,z+.08])
+    gz=(P0+P1)/2;m=24
+    for i in range(m):x=PX+(GX-PX)*(i+.5)/m;y=BWY+(FLY+.03-BWY)*(i+.5)/m;B('cedars#bfae93',(GX-PX)/m-.01,.04,1.5,(x,y-.02,gz))
+    for i in range(12):a,b=[PX+(GX-PX)*(i+j)/12 for j in(0,1)];y=BWY+(FLY+.03-BWY)*(i+.5)/12;Q['step'].append((a,b,gz-.8,gz+.8,y,y))
+    for s in(-1,1):
+        z=gz+s*.80;f=lambda x,h:(x,BWY+(FLY+.03-BWY)*(x-PX)/(GX-PX)+h,z)
+        for h,r in((-.09,.055),(1.02,.028),(.62,.014),(.32,.014)):cyl('white',[(*f(PX,h),r),(*f(GX,h),r)],8,h='')
+        for x in np.linspace(PX+.05,GX-.05,6):cyl('white',[(*f(x,-.05),.022),(*f(x,1.02),.022)],7,h='')
+        SOL.append(['r',*T_,PX,GX,z-.05,z+.05])
+    # the docks: one long one, fingers on both sides, a wide place at the end to swim and lie in the sun
+    X0,X1,Z0,Z1=GX-.4,69.0,-20.5,-18.1;deck(X0,X1,Z0,Z1,FLY,'x',True,.21);F_=(37.,45.5,54.,62.5)
+    for x in F_:
+        for a,b,s in((Z1,Z1+9.2,1),(Z0-9.2,Z0,-1)):
+            deck(x-.55,x+.55,a,b,FLY,'z',True,.21);post(x,(b if s>0 else a)+s*.22,1.35,.13,'white','black')
+            for z in np.linspace(a+.8,b-.8,4):
+                for e in(-1,1):B('black',.05,.045,.24,(x+e*.44,FLY+.045,z));B('black',.05,.05,.05,(x+e*.44,FLY+.02,z))
+    deck(X1,X1+4.4,-29.6,-9.0,FLY,'z',True,.21)
+    for x,z in((33.4,Z1+.2),(49.75,Z1+.2),(58.25,Z1+.2),(49.75,Z0-.2),(58.25,Z0-.2),(X1+4.62,-28),(X1+4.62,-19.3),(X1+4.62,-10.6)):post(x,z,1.35,.13,'white','black')
+    for z in(-24.4,-14.2):   # ladders for swimmers
+        for e in(-.22,.22):cyl('steel' if 0 else 'white',[(X1+3.7,FLY,z+e,.022),(X1+3.9,FLY+.85,z+e,.022),(X1+4.5,FLY+.85,z+e,.022),(X1+4.62,FLY-.1,z+e,.022),(X1+4.62,FLY-1.5,z+e,.022)],8,h='')
+        for k in range(5):B('white',.07,.03,.44,(X1+4.62,FLY-.25-.28*k,z))
+    for z in(-26.6,-12.0):   # long benches
+        for k in(-1,1):B('white',.40,.42,.10,(X1+.55,FLY+.21,z+k*1.0))
+        [B('cedars#bfae93',.10,.045,2.5,(X1+.38+.115*k,FLY+.44,z)) for k in range(4)];SOL.append(['r',*T_,X1+.3,X1+.8,z-1.25,z+1.25])
+    # a breakwater of rough stones, with a light at its tip
+    from scipy.interpolate import CubicSpline as _C
+    p=np.array([(21.5,-37.4),(33,-40.4),(50,-41.2),(67,-39.4),(79,-33.6),(83.6,-23.6),(82.6,-13.0)],float);t=np.r_[0,np.cumsum(np.hypot(*np.diff(p,axis=0).T))];s_=_C(t,p);d_=s_.derivative();rl=__import__('numpy').random.default_rng(7);L_=np.arange(0,t[-1],1.62)
+    for i,u in enumerate(L_):
+        c=s_(u);v=d_(u);v/=np.hypot(*v);nn=np.array([-v[1],v[0]])
+        for o,r,y in((-1.35,1.25,-1.62),(1.35,1.25,-1.62),(rl.uniform(-.3,.3),1.18,-.98)):e=c+nn*(o+rl.uniform(-.2,.2))+v*rl.uniform(-.3,.3);X,Z=map(float,w2(*e));rock(X,Z,r*rl.uniform(.86,1.16),y+rl.uniform(-.1,.1),.66,'granr')
+        if i%2==0:X,Z=map(float,w2(*c));SOL.append(['c',round(X,2),round(Z,2),2.35])
+    at(LOT);cur[:]=['',cur[1],cur[2]];x,z=s_(t[-1]-1.6);cyl('stonec',[(x,-1.2,z,.95),(x,-.10,z,.85)],16,h='');cyl('white',[(x,-.10,z,.20),(x,2.5,z,.14)],14,h='');cyl('mgreen',[(x,1.2,z,.18),(x,1.75,z,.168)],14,h='');cyl('white',[(x,2.5,z,.30),(x,2.58,z,.30)],14,h='');cyl('lampg',[(x,2.58,z,.13),(x,2.86,z,.13)],12,h='');cyl('mgreen',[(x,2.86,z,.20),(x,3.02,z,.03)],12,h='')
+    Q['lamps']=[*Q['lamps'],(float(x),float(z),2.8,.8),(27.,gz,1.6,.5),(X1+2.2,-19.3,1.4,.6),(46.,-19.3,1.4,.6)]
+    # plants: palms by the road, dune grass on the sand and along the boardwalk
+    cur[:]=['',np.eye(3),np.zeros(3)]
+    for a,b,h_,l_ in((6.9,17.0,6.4,(.5,.3)),(9.0,21.8,5.6,(-.4,.5)),(-11.9,-31.6,6.0,(.3,-.4)),(-12.4,11.4,5.4,(-.2,.4))):X,Z=map(float,w2(a,b));palm(X,Z,h_,l_)
+    for i in range(70):
+        a,b=rl.uniform(4.2,10.6),rl.uniform(15.4,24.0);X,Z=map(float,w2(a,b))
+        if not pv.buffer(.4).intersects(Point(X,Z)):tuft(X,Z,rl.uniform(.35,.65),11)
+    for i in range(46):b=-33+1.45*i;X,Z=map(float,w2(-13.0+rl.uniform(-.25,.25),b));(b<24 and tuft(X,Z,rl.uniform(.4,.7),12))
+    for a,b in((-9.0,13.2),(-7.6,13.2),(-6.2,13.2),(-4.8,13.2)):X,Z=map(float,w2(a,b));leaves('leafB',(X,.34,Z),(.52,.34,.52),60,.16,h='');leaves('flowW',(X,.55,Z),(.46,.22,.46),22,.10,h='');SOL.append(['c',X,Z,.4])
     at(LOT)
 def queenyard():
     # a back street in warm Brisbane: a low white picket fence, a mango tree, violet trees in flower, frangipani colors in the beds, tree ferns and big leaves along the shady side
@@ -3222,7 +3310,7 @@ def recreyard():
         for i in range(int((x1-x0)/1.1)):p=w2(rnd.uniform(x0+.2,x1-.2),rnd.uniform(14.0,15.4));flower(p[0],p[1],rnd.uniform(.25,.42),('leafP','leafY','white')[i%3])
     for x_,z_,h_,r_,l_ in((-26.0,29.4,7.2,1.9,'leafA'),(-14.0,29.5,6.6,1.8,'leafA'),(-8.3,29.4,7.0,1.9,'leafA'),(13.6,29.5,6.8,1.8,'leafA'),(24.6,29.4,7.2,1.9,'leafA'),(36.0,29.5,6.6,1.8,'leafA'),(43.6,12.0,7.8,2.1,'leafA'),(44.0,2.0,7.0,1.9,'leafA'),(43.4,-9.0,7.6,2.0,'leafA'),(44.2,-18.0,6.8,1.8,'leafA'),(-40.6,14.0,7.4,2.0,'leafA'),(-44.6,21.0,7.0,1.9,'leafA'),(-36.0,-12.6,6.8,1.8,'leafA'),(-44.0,-13.0,7.4,2.0,'leafA'),(33.6,-39.0,7.0,1.9,'leafA'),(3.0,-38.4,6.6,1.7,'leafA'),(-6.0,-38.6,7.2,1.9,'leafA')):p=w2(x_,z_);tree(p[0],p[1],h_,l_,r_)
     for x_,z_,h_ in((46.2,-37.6,11.),(40.4,-38.6,9.5),(46.4,7.4,10.),(-46.8,28.0,9.5),(46.0,24.0,10.5),(-30.4,-39.4,8.5)):p=w2(x_,z_);pine(p[0],p[1],h_)
-GROUND=dict(hoop=hoopyard,tashk=tashkyard,persi=persiyard,queen=queenyard,havel=havelyard,himal=himalyard,brk=brkyard,cod=codyard,onda=ondayard,recre=recreyard,libr=libryard,svalb=svalbyard,torf=torfyard,dacha=dachayard,pent=pentyard,cotta=cottayard,wmill=wmillyard,octa=octayard,sheph=shephyard,cabo=caboyard,afram=aframyard,earth=earthyard,dome=domeyard,cresc=crescyard,dutch=venezyard,calco=calyard,neco=capeyard,farmh=farmyard,bohem=castyard,chato=chatyard,bavar=alpyard,neocl=neoclyard,venez=venezyard,montr=montryard,wald=waldyard,row=rowyard,home=homeyard,jer=jeryard,prk=prkyard,grdn=grdnyard,club=clubyard,splt=spltyard,van=vanyard,camper=camperyard,tent=tentyard,bunkr=bunkryard,sovi=soviyard,mobil=mobilyard,desert=desert,meadow=meadow,lawn=wallyard,mountain=mountain,school=schoolyard,mill=millyard,barca=patioyard,deco=decoyard,greek=greekyard,glas=glasyard,pomo=pomoyard,shot=shotyard,prair=prairyard,kyoto=kyotoyard,vien=vienyard,brown=brownyard,riad=riadyard,cargo=cargoyard,tudor=tudoryard,treeh=treeyard,seven=sevenyard,castle=castleyard,paris=parisyard,lhouse=lightyard,chalet=alpyard,spanish=missionyard,finca=coffeeyard,palaf=tideyard,swah=swahyard,bauh=bauhyard,eigh=eighyard);
+GROUND=dict(marin=marinyard,hoop=hoopyard,tashk=tashkyard,persi=persiyard,queen=queenyard,havel=havelyard,himal=himalyard,brk=brkyard,cod=codyard,onda=ondayard,recre=recreyard,libr=libryard,svalb=svalbyard,torf=torfyard,dacha=dachayard,pent=pentyard,cotta=cottayard,wmill=wmillyard,octa=octayard,sheph=shephyard,cabo=caboyard,afram=aframyard,earth=earthyard,dome=domeyard,cresc=crescyard,dutch=venezyard,calco=calyard,neco=capeyard,farmh=farmyard,bohem=castyard,chato=chatyard,bavar=alpyard,neocl=neoclyard,venez=venezyard,montr=montryard,wald=waldyard,row=rowyard,home=homeyard,jer=jeryard,prk=prkyard,grdn=grdnyard,club=clubyard,splt=spltyard,van=vanyard,camper=camperyard,tent=tentyard,bunkr=bunkryard,sovi=soviyard,mobil=mobilyard,desert=desert,meadow=meadow,lawn=wallyard,mountain=mountain,school=schoolyard,mill=millyard,barca=patioyard,deco=decoyard,greek=greekyard,glas=glasyard,pomo=pomoyard,shot=shotyard,prair=prairyard,kyoto=kyotoyard,vien=vienyard,brown=brownyard,riad=riadyard,cargo=cargoyard,tudor=tudoryard,treeh=treeyard,seven=sevenyard,castle=castleyard,paris=parisyard,lhouse=lightyard,chalet=alpyard,spanish=missionyard,finca=coffeeyard,palaf=tideyard,swah=swahyard,bauh=bauhyard,eigh=eighyard);
 _n0={k:len(v) for k,v in VT.items()};_s0=len(SOL);_fl=flat
 if TP=='s':
     _LR=box(min(SIDE*IN,SIDE*BK),-HALF,max(SIDE*IN,SIDE*BK),HALF).buffer(-.02,join_style=2)

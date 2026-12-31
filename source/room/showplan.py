@@ -16,7 +16,7 @@ SECT=[('Africa',2,0,['riad','swah']),
  ('Homes on wheels',1,0,['tiny','cabo','sheph','mobil','camper','van']),
  ('Modern and retro',0,1,['beach','calco','deco','eigh','seven','pomo','splt','cargo']),
  ('One of a kind',2,1,['onda','dome','earth','bunkr','lhouse','school','octa']),
- ('Community goods',3,1,['prk','grdn','club','libr','recre'])]
+ ('Community goods',3,1,['prk','grdn','club','libr','recre','marin'])]
 BOATS=['hbot','yach','sailb']
 XS=((-12.5,-16.9),(-3.7,-8.1),(3.7,8.1),(12.5,16.9));DZ=3.7;GAP=.9;Z0=-5.2;ROWS=lambda L:math.ceil(len(L)/2)
 def stack(half,c,z):   # where the sections of one pair of columns begin, one behind the other; and the row behind the last of them

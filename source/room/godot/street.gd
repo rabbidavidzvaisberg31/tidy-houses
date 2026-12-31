@@ -133,13 +133,15 @@ func front(asp: float) -> float:   # the side to stand on to have the house in f
 	return best
 func _court(mt):
 	for q in M.RM: if q.id == "court": mt.set_shader_parameter("ca_", q.lo); mt.set_shader_parameter("cb_", q.hi); mt.set_shader_parameter("cg_", 1.6)
+func thin():   # a plainer street for a slow device: only the nearest house in full, no blades of grass
+	full = 1; if blades: blades.visible = false
 func follow(vm):
 	dome.position = OX * M.cam.global_position; var e = vm == "ext"
 	if flora and visible: flora.follow(M.cam)
 	if mine.size() and mine[0][0].visible != e: for q in mine: q[0].visible = e
 var packs = []; var t_ms = 0; var lots = []; var hills = []; var mounds = []; var pits = []; var packs_at = {}
 var solb = {}; var flrb = {}; var lotn = {}; var queue = []; var busy = false; var asked = {}; var full = 6; var gdat = {}; var grow = null
-const LD = {"M": [13.4, 35.4], "S": [8.95, 27.0], "L": [20.9, 43.0], "R": [28.4, 38.0], "X": [48.0, 78.0], "K": [48.0, 78.0]}   # half as long, how deep
+const LD = {"M": [13.4, 35.4], "S": [8.95, 27.0], "L": [20.9, 43.0], "R": [28.4, 38.0], "X": [48.0, 78.0], "K": [48.0, 78.0], "W": [12.3, 66.0]}   # half as long, how deep
 var TOWN = {}; var hb: PackedByteArray; var wb: PackedByteArray; var hw = 0; var hh = 0; var built = {}; var tn = []; var tmt = null; var tmw = null; var LT = {}; var show_h = null; var pz = 0.0; var flora = null; var lamps0 = []
 func _town(q):   # what the file of the town says about the land and its lots
 	TOWN = q.R; var e = TOWN.bin.h; hw = int(e[0]); hh = int(e[1]); hb = q.b.slice(q.o + int(e[2]), q.o + int(e[2]) + hw * hh * 2); e = TOWN.bin.wet; wb = q.b.slice(q.o + int(e[2]), q.o + int(e[2]) + hw * hh); pz = float(TOWN.pier[2])
@@ -778,6 +780,7 @@ func cmd(d):
 	if d.has("cart"):
 		if cart: cart.put(Vector3(d.cart.at[0], 0, d.cart.at[1]), d.cart.yaw)
 		else: cart = Node3D.new(); cart.set_script(load("res://cart.gd")); add_child(cart); cart.start(self, d.cart)
+	if d.has("behind") and cart and cart.on and cart.car.has("b"): cart.hm_.view(d.behind); return
 	if d.has("drive") and cart:
 		if d.drive and walk and not cart.on: M.pose.reset(); cart.get_in(cart.cand if cart.cand != null and is_instance_valid(cart.cand.n) else null)
 		elif not d.drive and cart.on: cart.get_out(true)
@@ -813,6 +816,7 @@ func cmd(d):
 				if cart and not cart.free_at(o, t, f): bad.append(["cart", o.x, o.z, f]); break
 		M.emit("trail", {"bad": bad, "n": L.size()})
 	if d.has("leave") and cart: M.emit("leave", {"c": cart.leave()})
+	if d.has("put") and cart.on: cart.nd.global_position = Vector3(d.put[0], cart.nd.global_position.y, d.put[1]); cart.a = d.put[2]; gy = cart.a + PI   # for tests
 	if d.has("sail") and cart.on and cart.car.has("b"): M.emit("sailed", {"r": cart.hm_.trial(d.sail)})
 	if d.has("boat"): var o = cart.nd.global_position; M.emit("boat", {"on": cart.on, "id": cart.car.get("id", ""), "p": [snappedf(o.x, 0.01), snappedf(o.y, 0.001), snappedf(o.z, 0.01)], "a": snappedf(cart.a, 0.01), "v": snappedf(cart.v, 0.01), "bad": cart.helm().bad(Vector3(o.x, 0, o.z), cart.a + cart.hm_.off) if cart.on and cart.car.has("b") else 0, "why": cart.helm().why, "me": [gt.x, gt.y, gt.z]})   # for the tests
 	if d.has("info"): M.emit("streetinfo", {"cars": cart.cars().map(func(c): var o = c.n.global_position; return [c.id, snappedf(o.x, 0.01), snappedf(o.y, 0.01), snappedf(o.z, 0.01), snappedf(c.n.global_rotation.y, 0.01)]) if cart else [], "things": things.size(), "yard": yd.it.size(), "sel": yd.sel, "edit": yd.h, "want": yd.want.size(), "dist": dist, "rows": yd.rows(yd.h) if yd.h != "" else [], "at": [tgt.x, tgt.y, tgt.z], "yaw": yaw, "pitch": pitch, "walk": walk, "near": near, "cart": [cart.position.x, cart.position.z, cart.a, cart.on, cart.v, cart.near] if cart else null, "full": lotn.keys().filter(func(k): return (not lotn[k].far or lotn[k].hi.size())), "built": built.keys(), "door": nd, "fy": fy, "pick": picked, "fps": Engine.get_frames_per_second(), "draws": RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_DRAW_CALLS_IN_FRAME)})
@@ -1136,7 +1140,7 @@ func _cam():
 		if yd and yd.h != "":   # keep clear of the menu, and above the ground
 			cam.position -= cam.global_basis.y * (M.low * dist * tall * tan(deg_to_rad(cam.fov / 2.0)) * 0.9); cam.position.y = maxf(cam.position.y, top(cam.position) + 0.35)
 	dome.position = cam.position
-	if blades: blades.visible = walk
+	if blades: blades.visible = walk and full > 1
 func _ground(p: Vector2): return _ray(cam.project_ray_origin(p), cam.project_ray_normal(p))
 func _ray(o: Vector3, d: Vector3):   # where a line of sight meets the land
 	var t = 0.0

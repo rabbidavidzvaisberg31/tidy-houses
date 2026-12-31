@@ -4,7 +4,7 @@ import numpy as np; from math import sin,cos,pi,radians,hypot,atan2
 from shapely.geometry import LineString,Point,Polygon,box; from shapely.ops import unary_union; from shapely import affinity
 RW=3.8; IN=6.83; HW=6.8          # half the road; where a lot begins; road, verge and walk
 LEN=dict(M=28.,L=43.,S=36.,R=58.,X=96.,Y=68.,K=96.) # how long a bay is
-DEP=dict(M=35.4,L=43.,S=27.,R=38.,X=78.,K=78.)
+DEP=dict(M=35.4,L=43.,S=27.,R=38.,X=78.,K=78.,W=66.)
 Z0=150.; HALF_=199.; GAP=9.4; RGAP=dict(A=32.,B=23.,C=23.,D=23.); MAR=14.
 # street: how much it sways, then two halves of bays; '~' the river passes here, '=' the way to the pier
 ST=dict(A=(8.,('M','~','M','M','S'),('L','M','=','M','M')),
@@ -86,8 +86,9 @@ for n,b in enumerate(bays):
             if s>0:lots.append(lot(b['id']+q,b,s,0.,'K'))
         elif b['t']=='Y':lots+=[lot(b['id']+q+'ab'[i],b,s,o,'M') for i,o in enumerate((17.,-17.))]
         else:lots.append(lot(b['id']+q,b,s,0.,'X'))
+lots.append(dict(id='H1L',st='H',s=-1,t='W',x=-26.,z=ZH,y=.42,a=round(pi/2,5)))   # the place by the sea beside the showroom, for the marina
 def lrect(l,x0=None,x1=None,hw=None):   # the ground of a lot
-    w={'M':13.4,'L':20.9,'S':8.95,'R':28.4,'X':48.,'K':48.}[l['t']] if hw is None else hw;x0=IN if x0 is None else x0;x1=l.get('dp',DEP[l['t']]) if x1 is None else x1;c,s_=cos(l['a']),sin(l['a'])
+    w={'M':13.4,'L':20.9,'S':8.95,'R':28.4,'X':48.,'K':48.,'W':12.3}[l['t']] if hw is None else hw;x0=IN if x0 is None else x0;x1=l.get('dp',DEP[l['t']]) if x1 is None else x1;c,s_=cos(l['a']),sin(l['a'])
     f=lambda x,z:(l['x']+x*c+z*s_,l['z']-x*s_+z*c);return Polygon([f(l['s']*x0,-w),f(l['s']*x1,-w),f(l['s']*x1,w),f(l['s']*x0,w)])
 WATER=('A1R','A2R','A3R','A4Ra','A4Rb','A5R','B1L');WY=-.20   # the lots whose back lies on the level reach of the river, where the tide comes in: homes with water of their own stand only there
 for l in lots:

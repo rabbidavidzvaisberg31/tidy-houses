@@ -2,9 +2,9 @@ extends Node3D
 const Roll = preload("res://roll.gd")
 const Raise = preload("res://raise.gd")
 ## A house is put down: if its lot lies beyond the end of the road, the road is built on to it first (behind a road roller, over hills and bridges), then the house goes up, each kind in its own way (raise.gd); a home on wheels is driven or towed in, and the crew builds what belongs around it. A tap ends it.
-var S; var M; var on = false; var t = 0.0; var end = 0.0; var road = 0.0; var laid = 0.0; var id = ""; var hs = null; var house = []; var land = []; var panes = []; var mats = []; var crew = []; var dust; var puffs = []; var y0 = 0.0; var top = 8.0; var down = Vector2(); var kn = 0.0; var part = ""; var pit; var nth = -1
+var S; var M; var on = false; var sail_ = false; var t = 0.0; var end = 0.0; var road = 0.0; var laid = 0.0; var id = ""; var hs = null; var house = []; var land = []; var panes = []; var mats = []; var crew = []; var dust; var puffs = []; var y0 = 0.0; var top = 8.0; var down = Vector2(); var kn = 0.0; var part = ""; var pit; var nth = -1
 const OPEN = Vector3(0.839, 0.992, 0.12)
-var T; var sd = 1.0; var P = PackedVector3Array(); var D = PackedFloat32Array(); var U = []; var boat = false; var base = 0.0; var roll = null; var late = 0.0; var men = []; var spots = []; var dug = false; var bare = []; var open_ = false; var rz = null; var way = {}; var talk = -1; var len_ = 9.4; var hold = false; var still = false; var rope = null
+var T; var sd = 1.0; var P = PackedVector3Array(); var D = PackedFloat32Array(); var U = []; var boat = false; var base = 0.0; var roll = null; var late = 0.0; var dug = false; var bare = []; var open_ = false; var rz = null; var way = {}; var talk = -1; var len_ = 9.4; var hold = false; var still = false; var rope = null
 func start(s, d):   # d: {id: lot, road: [pieces of road in the order they are built]}
 	S = s; M = s.M; id = d.id; boat = not S.LT.has(id); var new = d.get("road", []); if not new is Array: new = []
 	for h in S.H: if h.id == S.packs_at.get(id, ""): hs = h
@@ -31,13 +31,13 @@ func start(s, d):   # d: {id: lot, road: [pieces of road in the order they are b
 				var me = ArrayMesh.new(); me.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, a); pit = MeshInstance3D.new(); pit.mesh = me; pit.material_override = n.material_override.duplicate(); pit.material_override.set_shader_parameter("er", 1.0); add_child(pit)
 	for i in [["rd_roll", 0], ["rd_truck", 1], ["rd_dig", 2], ["rd_crane", 3]]:
 		if M.assets.has(i[0]) and (road > 0.0 if i[1] < 2 else not boat and ((i[1] == 2 and (rz == null or (way.get("d", true) and rz.pitd > 0.0))) or (i[1] == 3 and rz == null and roll == null))): var n = Node3D.new(); add_child(n); S._piece(n, i[0], "#e9a820", {}, false); n.visible = false; crew.append([n, i[1]])
-	if not boat: _team()
+	if not boat: _stand()
 	var q = QuadMesh.new(); q.size = Vector2.ONE; dust = MultiMesh.new(); dust.transform_format = MultiMesh.TRANSFORM_3D; dust.use_colors = true; dust.mesh = q; dust.instance_count = 70; dust.visible_instance_count = 0
 	var sh = Shader.new(); sh.code = "shader_type spatial; render_mode unshaded, cull_disabled, depth_draw_never, shadows_disabled; global uniform vec3 d_out; varying vec4 c; void vertex(){ c=COLOR; mat4 m=MODEL_MATRIX; vec3 s=vec3(length(m[0].xyz)); POSITION=PROJECTION_MATRIX*(VIEW_MATRIX*vec4(m[3].xyz,1.0)+vec4(VERTEX.xy*s.x,0.0,0.0)); } void fragment(){ float r=length(UV-0.5)*2.0; ALBEDO=vec3(0.80,0.72,0.60)*min(d_out,vec3(1.2)); ALPHA=c.a*(1.0-smoothstep(0.25,1.0,r)); }"
 	var mt = ShaderMaterial.new(); mt.shader = sh; mt.render_priority = 4; var mi = MultiMeshInstance3D.new(); mi.multimesh = dust; mi.material_override = mt; mi.custom_aabb = AABB(Vector3(-100, -5, -400), Vector3(600, 100, 900)); add_child(mi)
 	_yard(false); _show(0.0)
 	if road > 0.0: var g = _front(0.0); S.gt = g[0] + Vector3(0, 2, 0); S.gy = atan2(-g[1].x, -g[1].z) + 0.45; S.gd = 58.0; S.gp = 0.42
-	else: S.gt = Vector3(hs.x, base + 2.0, hs.z); S.gd = 64.0; S.gp = 0.42; S.gy = T.basis.get_euler().y - 0.35 * sd
+	else: S.gt = Vector3(hs.x, base + 2.0, hs.z); S.gd = 64.0; S.gp = 0.42; _clear(); S.gy = T.basis.get_euler().y + sweep[0]; S.gp = maxf(0.42, sweep[2])
 	S.tgt = S.gt; S.dist = S.gd; S.yaw = S.gy; S.pitch = S.gp; S._cam()
 	if end <= 0.0: _done()
 func _path(new):   # the middle line of all new pieces, one after the other, each from the side where it is joined on
@@ -81,74 +81,22 @@ const BED = 11.0
 func _far(u: float) -> float: return (D[-1] + BED + 1.0) * lerpf(u, u * u * (3.0 - 2.0 * u), 0.7)
 func _at(x, y, z) -> Vector3: var p = S._wd(hs, Vector3(x, 0, z)); return Vector3(p.x, y, p.z)   # from the house's own frame
 func _lp(x, z) -> Vector3: var p = T * Vector3(sd * x, 0, z); p.y = S.hill(p) + 0.03; return p   # from the lot's: x away from the road
-func _team():   # the crew: wisps of cloud like everyone here, in hard hats, at work round what is being built
-	var x = hs.lot.bb; var o = 1.1; var L = hs.get("out", []) if roll else [[x[0], x[1], x[2], x[3]]]
-	for r in L:
-		for i in 6: var f = (i + 0.5) / 6.0; spots.append([Vector3(lerpf(r[0], r[1], f), 0, r[3] + o), 0.0] if not hs.lot.has("turn") else [Vector3(lerpf(r[0], r[1], f), 0, r[2] - o), PI]); spots.append([Vector3(r[0] - o, 0, lerpf(r[2], r[3], f)), PI * 0.5 * -1.0]); spots.append([Vector3(r[1] + o, 0, lerpf(r[2], r[3], f)), PI * 0.5])
-	if roll: spots = spots.filter(func(p): return p[0].x < x[0] - 0.6 or p[0].x > x[1] + 0.6 or p[0].z > x[3] or p[0].z < x[2] - 0.6)
-	if rz: for s in rz.shafts: spots = spots.filter(func(p): return Vector2(s[2].x, s[2].y).distance_to(Vector2(rz.w3(p[0]).x, rz.w3(p[0]).z)) > s[2].z + 0.7)
-	if spots.is_empty(): return
-	var m0 = way.get("m", ["wwwcs", "ws_hat"]); var np = 0
-	for i in m0[0].length():
-		var w = Node3D.new(); add_child(w); w.scale = Vector3.ONE * 1.2; var c = preload("res://wisp.gd").new().setup(M, 1); add_child(c); c.mt.set_shader_parameter("open", 1.0); c.visible = false; w.visible = false
-		if m0[1] != "" and M.assets.has(m0[1]): S._piece(w, m0[1], ["#f2c230", "#e8762c", "#f4f4f0"][i % 3] if m0[1] == "ws_hat" else ["#6b5a44", "#4a4a4c", "#8a7a5c"][i % 3] if m0[1] != "cl_shs" else null, {}, false)
-		var p = spots[(i * 7) % spots.size()]; var j = m0[0][i]; men.append({"c": c, "w": w, "p": p[0], "to": p, "a": p[1], "t": randf() * 2.0, "j": j, "y": 0.0, "k": np, "full": false})
-		if j == "p": np += 1
-		if j == "c" and rz:
-			var k = rz.mk(); var g = {"lumber": 1, "boards": 1, "timber": 2, "logs": 1, "poles": 2, "bamboo": 7, "bricks": 5, "adobe": 9, "blocks": 4, "stones": 6, "tiles": 9, "slates": 10, "shingles": 1, "thatch": 7, "turf": 14}; var q0 = way.get("p", []).filter(func(z): return g.has(z)); q0 = "tubs" if q0.is_empty() else q0[0]
-			if q0 in ["lumber", "boards", "timber", "logs", "poles", "bamboo"]: k.bar(Vector3(0.24, 0, -1.6), Vector3(0.24, 0, 1.6), 0.14, g[q0])
-			elif q0 == "thatch": k.rod(Vector3(-0.6, 0.1, 0.1), Vector3(0.6, 0.1, 0.1), 0.22, 7, 8)
-			else: k.at(Vector3(0, -0.35, -0.38), 0.42, 0.26, 0.30, g.get(q0, 13))
-			var n = rz.give(k); n.visible = false; men[-1]["load"] = n
+func _stand():   # what stands about on the site
 	for i in [["rd_lumb", 0.0], ["ws_saw2", 0.4]]:
 		if rz == null and M.assets.has(i[0]): var n = Node3D.new(); add_child(n); S._piece(n, i[0], null, {}, false); n.visible = false; var p = _lp(9.0 + i[1] * 3.0, -7.5 - i[1] * 2.0); n.position = p; n.rotation.y = T.basis.get_euler().y + i[1]; crew.append([n, 9])
-func _where(m, b) -> Array:   # the next place for one of the crew: [x, height, z, turned to]
-	var N = rz.near(b); var L = N[0]; var x = hs.lot.bb; var st = null
-	match m.j:
-		"p":   # in a line on the rope, pulling away from the house
-			return [Vector3(lerpf(x[0], x[1], 0.62) + m.k * 0.12, 0, x[3] + 2.2 + m.k * 1.0), 0.0, 0.0] if not hs.lot.has("turn") else [Vector3(lerpf(x[0], x[1], 0.62) + m.k * 0.12, 0, x[2] - 2.2 - m.k * 1.0), 0.0, PI]
-		"s": for q in rz.stock: if q[1] in ["saw", "mixer"]: st = q[0]
-		"c": if not m.full and rz.stock.size(): st = rz.stock[randi() % rz.stock.size()][0]
-	if st != null: var v = hloc(st.position); return [Vector3(v.x + randf_range(-0.8, 0.8), 0, v.z + (-1.0 if hs.lot.has("turn") else 1.0)), 0.0, PI if hs.lot.has("turn") else 0.0]
-	var E = []; for p in L: E.append_array(rz._walk(p, 1.6))
-	if E.is_empty(): return [m.p, 0.0, m.a]
-	var c = E[randi() % E.size()]
-	for i in 6: var e = E[randi() % E.size()]; if Vector2(e[0] - m.p.x, e[1] - m.p.z).length() < Vector2(c[0] - m.p.x, c[1] - m.p.z).length(): c = e
-	var o = 0.9; var h = 0.0
-	if m.j in ["u", "w"] and rz.levels.size():   # on the scaffold, as high as it stands
-		for i in rz.levels.size(): if rz.levels[i].visible and (m.j == "u" or i * 2.0 + 2.0 < N[1]): h = i * 2.0 + 1.98; o = 0.78
-		if h > 0.0:
-			var O = rz.geo.o[clampi(int(h / 2.0 - 0.9), 0, rz.geo.o.size() - 1)]; E = []; for p in O: E.append_array(rz._walk(p, 1.6))
-			if E.size(): c = E[randi() % E.size()]
-	elif m.j == "u" and N[1] > 2.2: h = N[1]; o = -0.35
-	return [Vector3(c[0] + c[2] * o, h, c[1] + c[3] * o), h, atan2(c[2], c[3])]
-func hloc(p: Vector3) -> Vector3: var x = p.x - hs.x; var z = p.z - hs.z; return Vector3(x * cos(hs.a) - z * sin(hs.a), 0, x * sin(hs.a) + z * cos(hs.a))
-func _men(b, dt):
-	for m in men:
-		var on_ = b > 0.2 and b < len_ - 0.8; m.c.visible = on_; m.w.visible = on_; if m.has("load"): m.load.visible = on_ and m.full
-		if not on_: continue
-		if rz and not m.has("go"): var q = _where(m, b); m.to = [q[0], q[2]]; m.y = q[1]; m.p = q[0]; m["go"] = q[1]
-		var v = m.to[0] - m.p; if rz: v.y = 0.0
-		var l = v.length(); var up = 0.0; var a = m.a
-		if rz and m.j != "p" and absf(m.go - m.y) > 0.05 and l < 9.0: m.y = move_toward(m.y, m.go, dt * 3.0)   # up or down a ladder
-		if l > 0.15: m.p += v / l * minf(l, dt * (2.6 if rz == null or m.j != "c" else 3.0)); a = atan2(-v.x, -v.z); up = absf(sin(t * 9.0 + m.t)) * 0.04; m.t = 0.8 + randf() * 1.4
-		else:
-			m.t -= dt; up = -0.05 - 0.06 * absf(sin(t * 7.0 + m.p.x)); a = m.to[1]
-			if rz and m.j == "p": var s = sin(t * 2.6); m.p.z = m.to[0].z + 0.22 * s; up = -0.10 - 0.06 * s
-			if m.t < 0.0:
-				if rz:
-					if m.j == "c": m.full = not m.full
-					var q = _where(m, b); m.to = [q[0], q[2]]; m.go = q[1]; m.t = 0.3 + randf() * 0.8
-				else: var L = spots.filter(func(s): return s[0].distance_to(m.p) < 4.0); m.to = L[randi() % L.size()] if L.size() else m.to
-		m.a = lerp_angle(m.a, a, 1.0 - exp(-dt * 8.0)); var g = _at(m.p.x, 0.0, m.p.z); g.y = lerpf(maxf(base, S.hill(g)), hs.y + m.y, clampf(m.y, 0.0, 1.0)) + up + 0.02
-		m.c.show_at(g, hs.a + m.a, false, 1.0, dt); m.w.position = g + Vector3(0, 1.70, 0); m.w.rotation.y = hs.a + m.a
-		if m.has("load"): m.load.position = g + Vector3(0, 1.36, 0); m.load.rotation.y = hs.a + m.a
-	if rz and rz.crane and way.has("m") and way.m[0].contains("p") and rz.cable.visible: _rope(true)
-	elif rope: rope.visible = false
-func _rope(v):   # from the hands of those who pull to the pulley
-	if rope == null: var k = rz.mk(); k.box(Vector3(0, 0, 0.5), Vector3(0.02, 0, 0), Vector3(0, 0.02, 0), Vector3(0, 0, 0.5), 7); rope = rz.give(k)
-	var L = men.filter(func(m): return m.j == "p"); if L.is_empty(): return
-	var a = L[-1].w.position - Vector3(0, 0.55, 0); var c = Vector3(rz.cable.position.x, rz.cable.position.y, rz.cable.position.z); rope.visible = v; rope.position = a; rope.look_at_from_position(a, c, Vector3.UP, true); rope.scale = Vector3(1, 1, a.distance_to(c))
+var drum = null
+func _rope(b, dt):   # from the windlass to the pulley
+	var v = b > 0.2 and b < len_ - 0.8 and rz != null and rz.crane != null and way.has("m") and way.m[0].contains("p") and rz.cable.visible
+	if rope == null:
+		if not v: return
+		var k = rz.mk(); k.box(Vector3(0, 0, 0.5), Vector3(0.02, 0, 0), Vector3(0, 0.02, 0), Vector3(0, 0, 0.5), 7); rope = rz.give(k); k = rz.mk()
+		for s in [-0.55, 0.55]: k.bar(Vector3(s, 0, -0.45), Vector3(s, 0.85, 0), 0.10, 2); k.bar(Vector3(s, 0, 0.45), Vector3(s, 0.85, 0), 0.10, 2)
+		var w = rz.give(k); k = rz.mk(); k.rod(Vector3(-0.72, 0, 0), Vector3(0.72, 0, 0), 0.09, 2, 10)
+		for s in [-0.66, 0.66]: k.bar(Vector3(s, -0.42, 0), Vector3(s, 0.42, 0), 0.05, 2); k.bar(Vector3(s, 0, -0.42), Vector3(s, 0, 0.42), 0.05, 2)
+		drum = rz.give(k); var x = hs.lot.bb; var t_ = hs.lot.has("turn"); var g = _at(lerpf(x[0], x[1], 0.62), 0.0, x[2] - 4.2 if t_ else x[3] + 4.2); g.y = maxf(base, S.hill(g)); w.position = g; w.rotation.y = hs.a; drum.position = g + Vector3(0, 0.80, 0)
+	rope.visible = v
+	if not v: return
+	drum.rotation = Vector3(t * 2.6, hs.a, 0); var a = drum.position; var c = rz.cable.position; rope.look_at_from_position(a, c, Vector3.UP, true); rope.scale = Vector3(1, 1, a.distance_to(c))
 func jump(x):   # for tests: stand still at one moment
 	hold = true; var b0 = maxf(t, 0.0); while b0 < x: b0 = minf(b0 + 0.05, x); t = b0; _show(0.05)
 	t = x
@@ -170,7 +118,9 @@ func _open(v):   # the lawn of the lot without the shadow of what is not there y
 func _yard(v):   # what stands in the yard waits until the house is done
 	for u in S.yd.it: if S.yd.it[u].h == hs.id: S.yd.it[u].n.visible = v
 	if boat: return
-	var l = S.LT[id]; for n in S.things: var q = l.inv * n.position; if absf(q.z) < l.hw and q.x * sd > 6.0 and q.x * sd < l.dp + (8.0 if n.has_meta("id") and S.HELM.W.has(n.get_meta("id")) else 0.0): n.visible = v
+	var l = S.LT[id]; for n in S.things:
+		var q = l.inv * n.position; var fl = n.has_meta("id") and S.HELM.W.has(n.get_meta("id"))
+		if absf(q.z) < l.hw + (70.0 if fl and str(hs.id).begins_with("marin") else 0.0) and q.x * sd > 6.0 and q.x * sd < l.dp + (8.0 if fl else 0.0): n.visible = v or fl and sail_
 func tap(ev) -> bool:   # a tap ends it, a drag looks round
 	if ev is InputEventScreenTouch:
 		if ev.pressed: down = ev.position
@@ -208,7 +158,8 @@ func _show(dt):
 	if roll: for n in bare: n.visible = b > -0.4
 	if not boat and (roll or road > 0.0) and open_ != bare0: _open(bare0)
 	var sg = S.things.size() + S.yd.it.size() * 1000 + (S.things[0].get_instance_id() if S.things.size() else 0) + (S.things[-1].get_instance_id() if S.things.size() else 0)
-	if sg != nth: nth = sg; _yard(false)   # laid out anew meanwhile
+	var sl = t > end - 2.4 and str(hs.id).begins_with("marin")   # the last step there: the boats come in
+	if sg != nth or sl != sail_: nth = sg; sail_ = sl; _yard(false)   # laid out anew meanwhile
 	var f = lerpf(y0 - 0.1, top, smoothstep(0.5, 3.2, b)); var k = lerpf(y0 - 0.1, top + 0.1, smoothstep(2.9, 6.4, b))
 	if rz:
 		for n in house: n.visible = b > 0.3
@@ -216,7 +167,7 @@ func _show(dt):
 	else: for n in house: n.visible = b > 0.5; n.material_override.set_shader_parameter("cf", f); n.material_override.set_shader_parameter("cy", k)
 	if rz == null: for n in panes: n.visible = b > 6.3
 	if rz and bare.size(): for n in bare: n.visible = b > len_ - 4.4
-	var a0 = T.basis.get_euler().y; _men(b, dt)
+	var a0 = T.basis.get_euler().y; _rope(b, dt)
 	for c in crew:
 		var n = c[0]
 		match c[1]:
@@ -255,11 +206,40 @@ func _process(dt):
 	if t >= end: _done(); return
 	_show(dt)
 	if S.touches.is_empty(): _aim(dt)
+func _gd() -> float: return clampf(maxf(26.0 + (top - y0) * (1.7 if rz == null else 2.0), 13.0 + 1.25 * (0.0 if rz == null else maxf(hs.lot.bb[1] - hs.lot.bb[0], hs.lot.bb[3] - hs.lot.bb[2]))), 34.0, 96.0)
+var sweep = null   # from which side to look on: [first turn, last turn, height of the eye]
+func _clear():   # a view that no other building stands in the way of. Houses in one row keep the view from the road
+	sweep = [-sd * 1.10, sd * (0.95 if hs.lot.has("turn") else -0.70), 0.30]
+	if id.contains("."): sweep = [-sd * 1.25, -sd * 1.25, 0.30]; return
+	var B = []; var c = Vector3(hs.x, hs.y, hs.z); var far = _gd() * 1.32
+	for o in S.H:
+		if o == hs or not o.has("lot") or not o.lot.has("bb") or Vector2(o.x - c.x, o.z - c.z).length() > far + 60.0: continue
+		var b = o.lot.bb; B.append([o, AABB(Vector3(b[0], -4.0, b[2]), Vector3(b[1] - b[0], 4.0 + (float(b[4]) if b.size() > 4 else 7.0), b[3] - b[2])).grow(0.6)])
+	if B.is_empty() or boat: return
+	var b0 = hs.lot.bb; var P0 = []; for x in [b0[0], b0[1]]: for z in [b0[2], b0[3]]: for f in [0.08, 0.5, 0.95]: P0.append(_at(x * 0.95, lerpf(y0, top, f), z * 0.95))
+	for f in [0.1, 0.5, 0.95]: P0.append(Vector3(c.x, lerpf(y0, top, f), c.z))
+	var e0 = T.basis.get_euler().y; var N = 48; var best = 1e9; var mid = (sweep[0] + sweep[1]) * 0.5; var go = signf(sweep[1] - sweep[0]); var W = [7, 5, 3, 1] if hs.lot.has("turn") else [2, 1, 0]; var way_ = sweep
+	for gp in [0.30, 0.45, 0.62, 0.85]:
+		var bad = []
+		for i in N:
+			var a = e0 + TAU * i / N; var eye = Vector3(c.x, y0 + (top - y0) * 0.5, c.z) + Vector3(sin(a) * cos(gp), sin(gp), cos(a) * cos(gp)) * far; var k = 0
+			for p in P0:
+				for q in B:
+					var u = p - Vector3(q[0].x, q[0].y, q[0].z); var v = eye - Vector3(q[0].x, q[0].y, q[0].z)
+					if q[1].intersects_segment(v.rotated(Vector3.UP, -q[0].a), u.rotated(Vector3.UP, -q[0].a)) != null: k += 1; break
+			bad.append(float(k) / P0.size())
+		for i in N:
+			for w in W:   # half the turn, in steps of 7.5 degrees
+				var m = 0.0; for j in range(-w, w + 1): m = maxf(m, bad[posmod(i + j, N)])
+				var a = TAU * i / N; var cost = m * 12.0 + absf(wrapf(a - mid, -PI, PI)) * 0.8 + (W[0] - w) * 0.16 + (gp - 0.30) * 3.0
+				if cost < best - 0.001: best = cost; way_ = [a - go * w * TAU / N, a + go * w * TAU / N, gp]
+	sweep = way_
 func _aim(dt):
 	if true:
+		if sweep == null: _clear()
 		var e = 1.0 - exp(-dt * 1.6)
 		if t < road: var g = _front(maxf(_far(clampf(t / laid, 0.0, 1.0)) - 4.0, 0.0)); S.gt = S.gt.lerp(g[0] + Vector3(0, 2, 0) - g[1] * 6.0, 1.0 - exp(-dt * 3.0)); S.gd = 58.0; S.gy = lerp_angle(S.gy, atan2(-g[1].x, -g[1].z) + 0.45, 1.0 - exp(-dt * 0.9))
-		else: S.gt = S.gt.lerp(Vector3(hs.x, y0 + (top - y0) * (0.35 if rz == null else 0.78), hs.z) if roll == null or t - road > late else roll.at.lerp(Vector3(hs.x, hs.y + 1.0, hs.z), 0.45), e); S.gd = lerpf(S.gd, clampf(maxf(26.0 + (top - y0) * (1.7 if rz == null else 2.0), 13.0 + 1.25 * (0.0 if rz == null else maxf(hs.lot.bb[1] - hs.lot.bb[0], hs.lot.bb[3] - hs.lot.bb[2]))), 34.0, 96.0), 1.0 - exp(-dt * 1.2)); S.gp = lerpf(S.gp, 0.30, 1.0 - exp(-dt)); S.gy = lerp_angle(S.gy, T.basis.get_euler().y - sd * lerpf(1.10, 1.25 if id.contains(".") else -0.95 if hs.lot.has("turn") else 0.70, clampf((t - road - late) / len_ + (1.0 if id.contains(".") else 0.0), 0.0, 1.0)), 1.0 - exp(-dt * 0.9))
+		else: S.gt = S.gt.lerp(Vector3(hs.x, y0 + (top - y0) * (0.35 if rz == null else 0.78), hs.z) if roll == null or t - road > late else roll.at.lerp(Vector3(hs.x, hs.y + 1.0, hs.z), 0.45), e); S.gd = lerpf(S.gd, _gd(), 1.0 - exp(-dt * 1.2)); S.gp = lerpf(S.gp, sweep[2], 1.0 - exp(-dt)); S.gy = lerp_angle(S.gy, T.basis.get_euler().y + lerpf(sweep[0], sweep[1], clampf((t - road - late) / len_, 0.0, 1.0)), 1.0 - exp(-dt * 0.9))
 func _done():
 	on = false
 	if open_: _open(false)

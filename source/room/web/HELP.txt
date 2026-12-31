@@ -4,10 +4,10 @@ Where is my house saved?
 Everything saves by itself on the device you play on. A house you build on a phone does not appear on a tablet. Taking the game off the device deletes its houses.
 
 I moved something by accident
-Tap the curved arrow at the top left to undo. To stop it from happening again, tap the gear in the corner and turn on "Tap before moving", or lock a piece, a room's furniture or the whole room.
+Tap the curved arrow at the top right to undo. To stop it from happening again, tap Done when you have finished decorating, or tap Menu, then Settings, and turn on "Tap before moving", or lock a piece, a room's furniture or the whole room.
 
 I can't find a piece
-Open the list, tap See all, and type what you want in the search box. Filter shows only some pieces: by room, style, period, color, size and more.
+Tap Decorate, tap See all, and type what you want in the search box. Filter shows only some pieces: by room, style, period, color, size and more.
 
 Can I open and close the curtains?
 Yes. Tap the curtains, shade or blinds in a window, then tap Close or Open. With Width, Height and Drawn you fit them to any window. You find them under Rugs and linens, Curtains and blinds.
@@ -19,7 +19,7 @@ Can a lamp shine in another color?
 Yes. Tap the lamp, then Light color. Go from candle to daylight, or to red, green, blue and purple like LED lights. Whole room changes every lamp in the room at once.
 
 How do I build a kitchen or a closet?
-Go into the room and tap Build. The room turns into a drawing on white paper, by itself, with the rest of the house out of the way. The arrows at the sides turn you to the next wall, the box at the top shows the whole room from above, and two fingers zoom. On a phone, tap the small arrow by the choices to fold them away and get more room; tap any heading to bring them back. Flip through the set-ups and the looks, or add single cabinets, shelves and appliances. Tap a piece to change its size, front or color, and drag it to move it. Your other things show as thin lines and can still be moved. Tap Place to keep it, or Cancel to put everything back as it was. To change it later, tap a cabinet, then Edit in builder.
+Go into the room, tap Decorate, then Cabinets. The room turns into a drawing on white paper, by itself, with the rest of the house out of the way. The arrows at the sides turn you to the next wall, the box at the top shows the whole room from above, and two fingers zoom. On a phone, tap the small arrow by the choices to fold them away and get more room; tap any heading to bring them back. Flip through the set-ups and the looks, or add single cabinets, shelves and appliances. Tap a piece to change its size, front or color, and drag it to move it. Your other things show as thin lines and can still be moved. Tap Place to keep it, or Cancel to put everything back as it was. To change it later, tap a cabinet, then Edit in builder.
 
 How do I open a window or a door?
 Tap a window to open it, and tap it again to close it. When it rains, you hear it better through an open one. Doors open by themselves as you walk up to them; to leave one open, tap it, then tap Open.
@@ -34,40 +34,43 @@ Can I have the same house twice?
 Yes. Choose it again in the showroom, as often as there is room. Every copy has its own furniture, yard and name.
 
 How do I give a house my own name?
-Tap the house on the map or on the street, open its card and tap Rename.
+Go into the house, tap Menu, then Change its name.
 
 Can I drive the cars?
 Yes. When you are walking outside, step up to any car, truck, bus or motorcycle and tap Drive. Get out anywhere; it stays where you leave it. The headlights come on by themselves after dark.
 
 What time is it in the game?
-The same time as where you are, inside and outside: the sun sets when yours does. To choose for yourself, tap Light and pick Morning, Day, Sunset or Night, or move the slider. Tap Real time to go back.
+The same time as where you are, inside and outside: the sun sets when yours does. To choose for yourself, tap Menu and pick Day, Sunset or Night. Now goes back to the real time.
 
 Can I light the fire?
-Yes. Tap a fireplace, stove or candle and choose Light or Put out. The Light menu also turns everything in the house on or off at once.
+Yes. Tap a fireplace, stove or candle and choose Light or Put out. Weather, lamps and more, in the Menu, also turns everything in the house on or off at once.
+
+How do I open cabinets, drawers and chests?
+Tap one, then tap Open. In a house you are looking at from the showroom, one tap is enough. Refrigerators, ovens, wardrobes, desks, trunks and washing machines open too, and whatever lies in a drawer comes out with it.
 
 How do I find a house in the showroom?
 A plan of the floor stands just inside the door, and a sign hangs over every section. Walk up to a model, or tap it, to read about the house, look inside, or put it on your street. When you leave a house you were looking at, you are back where you stood.
 
 Where are the boats?
-Boats you can live in wait at the public pier, down the road by the showroom, after you choose one in the showroom. Small boats lie at the harbor dock, at the pier and in the gardens of the houses on the river.
+Boats you can live in wait at the public pier, down the road by the showroom, after you choose one in the showroom. Small boats lie at the harbor dock, at the pier and in the gardens of the houses on the river. The marina with its beach club, among the community goods in the showroom, brings its own docks and a dozen more boats.
 
 Can I steer a boat?
-Yes, all of them. Walk up to one and tap Take the boat. Push the round pad to go and pull it back to go backward. Small boats fit under the road bridges; one with a mast or a high cabin does not. You can go a good way out to sea, but not forever. Come close to a dock, a jetty or the bank to get out. A big boat brings itself home when you tap Back to the pier.
+Yes, all of them. Walk up to one and tap Take the boat. Push the round pad to go and pull it back to go backward. You look out from your own seat; tap From above to see the boat from outside. Small boats fit under the road bridges; one with a mast or a high cabin does not. You can go a good way out to sea, but not forever. Come close to a dock, a jetty or the bank to get out. A big boat brings itself home when you tap Back to the pier.
 
 Why can I put some houses only on certain lots?
 A house with its own water, like the canal houses and the house on stilts, has to stand on the river, so that its water is the river's water. The map shows which lots those are.
 
 Where are the trails?
-On the street, tap the name at the top and choose Woods trail, Hill trail or Beach path. You can also walk or drive onto one wherever it crosses a road. The paths join up, so you can go all the way around.
+On the street, tap Places and choose Woods trail, Hill trail or Beach path. You can also walk or drive onto one wherever it crosses a road. The paths join up, so you can go all the way around.
 
 The weather is wrong
-The game guesses a town from your time zone. Tap Light, then Weather, to choose your own town, or to choose the weather yourself.
+The game guesses a town from your time zone. Tap Menu, then Weather, lamps and more, to choose your own town, or to choose the weather yourself.
 
 I want to start a house over
-Go to the house, tap More, then "Start again, furnished" or "Clear the house". Undo brings it back if you change your mind right away.
+Go to the house, tap Menu, then "Start again, furnished" or "Clear the house". Undo brings it back if you change your mind right away.
 
 All the controls
-In the game, tap the question mark at the top for the full list of what your fingers can do.
+In the game, tap Menu, then Help, for the full list of what your fingers can do.
 
 Something else
 Write to us here: https://github.com/rabbidavidzvaisberg31/tidy-houses/issues . Please don't put your name, age, address or other private details in a message there, because anyone can read it.

@@ -33,6 +33,10 @@ d_ze={
 "type": "float",
 "value": 146.0
 }
+d_lsk={
+"type": "vec4",
+"value": Vector4(0, 0, 0, 0)
+}
 d_wx={
 "type": "vec4",
 "value": Vector4(0, 0, 0, 0)

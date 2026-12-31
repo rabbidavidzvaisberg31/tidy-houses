@@ -59,7 +59,7 @@ DRVS=5.9;unitof=lambda l:l['id'].rstrip('ab')[:-1]
 for l in lots:
     z=l['s']*(DRVS if l['t']=='S' else DRV)
     if l['t']=='R':continue
-    openG.setdefault(unitof(l),[]).append(inlot(l,RW-.05,6.9,z-1.7,z+1.7) if l['t'] not in 'XK' else inlot(l,RW-.05,6.9,-3.4,3.4))
+    openG.setdefault(unitof(l),[]).append(inlot(l,RW-.05,6.9,z-1.7,z+1.7) if l['t'] not in 'XKW' else inlot(l,RW-.05,6.9,-3.4,3.4) if l['t']!='W' else inlot(l,RW-.05,6.9,-1.7,1.7))
 TRL=unary_union([LineString(T[:,:2]).buffer(1.25,quad_segs=4) for k,T in G_.TL.items()]);TRL=fil(TRL,1.)
 REG=[]   # (group, material, how much above the land, shape)
 corrA=[]
@@ -123,7 +123,7 @@ for k,u in UNITS.items():
 corrA=[u['cor'] for u in UNITS.values()];corU=unary_union(corrA);ROADS=unary_union([u['road'] for u in UNITS.values()]).buffer(.012)
 REG=[(h,m,up,g if h[:1]!='s' or m=='road' else g.difference(ROADS)) for h,m,up,g in REG]
 for l in lots:   # the lawn that a house brings its own for, and the rest, which always stays
-    g=LOTG[l['id']].difference(corU);k=l['t'];i_=g if k in 'RXK' else g.intersection(inlot(l,6.83,27.,-8.87,8.87) if k=='S' else inlot(l,6.83,35.4,-13.32,13.32));REG.append(('lot'+l['id'],'lawn',0.,i_));r_=g.difference(i_)
+    g=LOTG[l['id']].difference(corU);k=l['t'];i_=g if k in 'RXKW' else g.intersection(inlot(l,6.83,27.,-8.87,8.87) if k=='S' else inlot(l,6.83,35.4,-13.32,13.32));REG.append(('lot'+l['id'],'lawn',0.,i_));r_=g.difference(i_)
     if l['id'] in G_.WZONE and k!='R':   # the strip under the quay wall goes with the wall where a house has an inlet of its own
         d_=l.get('dp',G_.DEP[k]);b_=r_.intersection(inlot(l,d_-.03,d_+1.5,-min(13.4,8.95 if k=='S' else 99),min(13.4,8.95 if k=='S' else 99)));r_=r_.difference(b_)
         if b_.area>.02:REG.append(('bk'+l['id'],'lawn',0.,b_))
@@ -149,6 +149,12 @@ for k,(z,_) in WILD.items():
     for g_ in wet:REG+=[('s'+k,'gravel',0.,g_.intersection(z)),('m'+k,'gravel',0.,g_.intersection(z))]
     dry=z.difference(unary_union([BANK,SANDG]));REG+=[('s'+k,'alpine',0.,dry.difference(corU)),('m'+k,'alpine',0.,dry.difference(UNITS[k]['foot']))]
 REG=[(h,m,up,g if h!='' else g.difference(WZ)) for h,m,up,g in REG]
+_pb=box(-60.,G_.ZP-7.,G_.PIERX[1]+.58,G_.ZP+7.);_o=[]   # under the land end of the pier the ground lies lower, or the two would flicker
+for h,m,up,g in REG:
+    q=g.intersection(_pb)
+    if q.area>1e-3:_o.append((h,m,up-.35,q));g=g.difference(_pb)
+    _o.append((h,m,up,g))
+REG=_o
 NOG=unary_union([UNITS[k]['road'].buffer(.25) for k in UNITS]+[UNITS[k]['road'].buffer(3.0).difference(UNITS[k]['road'].buffer(1.45)) for k in UNITS]+[trails,BANK,SANDG,SHOWG,TRL,FOOTS]+[g for L in openG.values() for g in L]+[G_.WORLD if hasattr(G_,'WORLD') else Polygon()])
 # ---------- cells: small ones near people, large ones on the open hills
 near=unary_union([lotsU.buffer(3),corU.buffer(5),TRL.buffer(4),BANK.buffer(5)]);shapely.prepare(near);C6=[];C3=set()
@@ -560,6 +566,7 @@ for x in np.arange(-126,-46,19.5):
 for x in(-7.4,7.4):setd('lamp',_x+x,_z-9.9);LAMPS.append([_x+x,round(LEVEL+3.56,2),_z-9.9,1.5,1,''])
 for l in lots:
     if l['t'] in 'XK':zs=5.4
+    elif l['t']=='W':zs=4.
     else:zs=l['s']*2.07
     c_,s_=cos(l['a']),sin(l['a']);X=l['s']*8.6;x,z=l['x']+X*c_+zs*s_,l['z']-X*s_+zs*c_;setd('sign',x,z,l['a']-l['s']*pi/2,1.,('row' if l['t']=='R' else 'lot')+l['id'],l['y'])
 for a,b,p,d in EDGES:

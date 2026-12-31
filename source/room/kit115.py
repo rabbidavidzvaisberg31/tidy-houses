@@ -178,7 +178,7 @@ def btgon():
         m.add('steel',np.array(P),np.array(F),np.array(P)[:,1:],SS,np.tile((1. if f else -1.,0,0),(len(P),1)))
     [box_(m,'steel',.012,.045,.15,0,yb-.46+.105*i,zb+.10+.006*i,SS) for i in range(6)];T(m,'steel',[(0,H.s(0)-.10,H.z(0)-.0),(0,H.s(0)+.10,H.z(0)-.03),(0,H.s(0)+.20,H.z(0)+.05),(0,H.s(0)+.12,H.z(0)+.10)],.014,6,SS,k=4)
     # the crooked wooden rowlock and the long oar lying ready
-    T(m,'cherry',[(.50,H.s(.27),H.z(.27)),(.52,H.s(.27)+.20,H.z(.27)+.03),(.46,H.s(.27)+.34,H.z(.27)-.04),(.54,H.s(.27)+.46,H.z(.27)+.05),(.48,H.s(.27)+.55,H.z(.27)+.02)],.034,8,(.66,.40,.24),k=5);rod(m,'pine',(.40,H.s(.12)+.18,H.z(.10)),(.56,H.s(.6)+.04,H.z(.52)),.019,OKL,8);b0(m,'pine',.13,.012,.86,.575,H.s(.6)+.045,H.z(.555),OKL,r=.004);return m
+    T(m,'cherry',[(-.50,H.s(.27),H.z(.27)),(-.52,H.s(.27)+.20,H.z(.27)+.03),(-.46,H.s(.27)+.34,H.z(.27)-.04),(-.54,H.s(.27)+.46,H.z(.27)+.05),(-.48,H.s(.27)+.55,H.z(.27)+.02)],.034,8,(.66,.40,.24),k=5);rod(m,'pine',(-.40,H.s(.12)+.18,H.z(.10)),(-.56,H.s(.6)+.04,H.z(.52)),.019,OKL,8);b0(m,'pine',.13,.012,.86,-.575,H.s(.6)+.045,H.z(.555),OKL,r=.004);return m
 # ---------- a round wooden sloop as the Dutch use on their canals
 def btslo():
     m=M();H=Hull(5.8,lambda t:1.0*max(0,1-abs(2*t-.98)**2.9)**.58,lambda t:.74+.18*(2*t-.92)**2,lambda t:.0+.26*max(0,(t-.78)/.22)**2+.30*max(0,(.16-t)/.16)**2,p=1.9,th=.03,rake=.10,trans=.06)

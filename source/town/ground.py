@@ -45,7 +45,7 @@ def solve(extra=None):
     fix=np.full(XX.shape,np.nan)
     d,i=TR.query(PT);d=d.reshape(XX.shape);on=d<7.6;fix[on]=road_h(XX[on],ZZ[on])
     for l in lots:
-        m=shapely.contains_xy(lrect(l).buffer(1.45,join_style=2),PT[:,0],PT[:,1]).reshape(XX.shape);fix[m]=l['y']
+        m=shapely.contains_xy(lrect(l).buffer(1.45,join_style=2),PT[:,0],PT[:,1]).reshape(XX.shape);m=m&~on if l['t']=='W' else m;fix[m]=l['y']
     for k,(a,b) in TURNS.items():m=np.hypot(XX-a,ZZ-b)<TURNR+4.6;fix[m]=KY[k]
     m=shapely.contains_xy(PLAZA.buffer(1.),PT[:,0],PT[:,1]).reshape(XX.shape);fix[m]=YS['A'][0]
     if extra is not None:m=~np.isnan(extra)&np.isnan(fix);fix[m]=extra[m]

@@ -260,14 +260,22 @@ MOVE=dict(Food='apple lemon lime kiwi banan milk cereal cereal2 cracker pasta ja
 have=set();D=[]
 for c in C[::-1]:   # the newer version of a piece wins
     if c[0] not in have:have.add(c[0]);D.append(c if c[0] not in MV else (*c[:4],MV[c[0]],*c[5:]))
-C=D[::-1];_o=[c[0] for c in C]
+C=D[::-1]
+import opener   # cabinets, desks, chests and ovens: their open selves are made out of the closed ones
+OPN=set(json.load(open('opn.json')));_have={c[0] for c in C}
+def _opn(c):
+    r=c[5]();return r if not isinstance(r,K.M) else opener.opened(r,c[1],**opener.INFO.get(c[0],{}))
+C+=[(c[0]+'_o','','',c[3],c[4],lambda c=c:_opn(c),*c[6:7]) for c in C if c[0] in OPN and c[0]+'_o' not in _have]
+_o=[c[0] for c in C]
 # sets that can be taken apart: how many objects (the biggest pieces lead), or which material leads; then what one is called
 SETS=dict(tees=(10,'T-shirt'),jeans=(4,'Pair of jeans'),sweat=(2,'Sweater'),towel=(6,'Towel'),towelr=(3,'Rolled towel'),noteb=('paper','Notebook'),cards=(3,'Card deck'),boots=(4,'Rubber boot'),pads=(10,'Note pad'),statn=('touch','Desk supply'),postc=(20,'Postcard'),milk=(4,'Food carton'),plates=(6,'Plate'),bowls=(4,'Bowl'),mixbo=(3,'Mixing bowl'),caniset=(3,'Canister'),gobl=(3,'Goblet'),yogs=(4,'Yogurt'),soda6=(6,'Soda can'),spark=(6,'Sparkling water'),tomat=(3,'Tomato'),cucum=(2,'Cucumber'),cansn=(3,'Can of soup'),cansb=(3,'Can of beans'),cansv=(5,'Can'),cupck=(4,'Cupcake'),bagel=(4,'Everything bagel'),bagas=(4,['Everything bagel','Bagel','Bagel','Bagel']),bagmt=(4,'Montreal bagel'),donut=(6,['Plate']+['Donut']*5),cooki=(8,['Plate']+['Cookie']*7),polish=(6,'Nail polish'),shamp=(2,['Shampoo','Conditioner']),sneak=(2,'Sneaker'),dumbb=('pairs','Dumbbell'),recds=(18,'Record'),blocks=(6,'Block'),thrpl=(2,'Zigzag pillow'),bookr=(9,'Book'),bookr2=(6,'Book'),ency=(4,'Encyclopedias'),books=('paper','Book'),books2=('paper','Book'),booken=(18,'Book'),placeset=('touch','Place setting piece'),gloves=(2,'Glove'),kbm=('xhalf',['Keyboard','Mouse']),gallw=('pic','Framed photo'))
 PRE={}
 MM=dict(htee='cotton',hkid='cotton',hshirt='cotton',hdenj='denim',hknit='knit',hhood='cotton',hcard='knit',hblaz='wool',htrou='wool',hjean='denim',hshor='cotton',hskir='cotton',hsund='cotton',hgown='cotton',hbag='canvas',hgwood='oak',hgset='oak',hgvel='velvet',hgplas='plas',hgsat='cotton',dinc='gingm',dincp='linen',dincr='linen',osofa='linen',osofa3='linen',olounge='linen',ochair='linen',slounge='linen',umbp='linen',umbb='linen',adir='enamel',kgrill='enamel',surfb='enamel',cooler='enamel',cornh='enamel',grandp='enamel',babyg='enamel',piano='enamel',toypi='enamel',fan3='blade',airf='plas',lbask='plas',deterg='plas',sneak='canvas',dumbb='plas',umbst='enamel',printr='plas',spray2='plas',yogam='plas',bento='plas',lunchb='plas')
 PHL={'chan2':(0,2.4),'chan3':(0,2.6),'chanl':(0,2.2),'chanc':(0,2.0),'diya':(0,.6),'indpl':(1,2.2),'indwl':(0,.9),'indws':(0,.9),'pipel':(0,.8),'oill':(0,.35),'brlan':(0,.12),'wolan':(0,.12),'brcan':(0,.12)}
+kit2.LAMP.update({i+'_o':kit2.LAMP[i] for i in OPN if i in kit2.LAMP})
 MM.update({c[0]:'gloss' for c in kitcar.CAR+kitveh.VEH+kitveh.HID[:1]})
 MM.update(json.load(open('kmain.json')));MM.update({i:'leather' for i in 'morrs morrr settl setts misdc misda frcha frcar savon cfots mbars'.split()});MM.update({i:'oak' for i in 'misbk canes'.split()});MM.update(kit2.KM21);MM.update(kit2.KM79);MM.update(kit2.KM80);MM.update(kit2.KM22);MM.update(kit2.KM23);MM.update(kit2.KM24);MM.update(kit2.KM25);MM.update(kit2.KM26);MM.update(kit2.KM27);MM.update(kit2.KM28);MM.update(kit2.KM29);MM.update(kit2.KM30);MM.update(kit2.KM31);MM.update(kit2.KM32);MM.update(kit2.KM33);MM.update(kit2.KM34);MM.update(kit2.KM35);MM.update(kit2.KM36);MM.update(kit2.KM37);MM.update(kit2.KM38);MM.update(kit2.KM39);MM.update(kit2.KM40);MM.update(kit2.KM41);MM.update(kit2.KM42);MM.update(kit2.KM43);MM.update(kit2.KM44);MM.update(kit2.KM45);MM.update(kit2.KM46);MM.update(kit2.KM47);MM.update(kit2.KM48);MM.update(kit2.KM49);MM.update(kit2.KM50);MM.update(kit2.KM52);MM.update(kit2.KM53);MM.update(kit2.KM54);MM.update(kit2.KM55);MM.update(kit2.KM56);MM.update(kit2.KM57);MM.update(kit2.KM58);MM.update(kit2.KM59);MM.update(kit2.KM60);MM.update(kit2.KM61);MM.update(kit2.KM62);MM.update(kit2.KM64);MM.update(kit2.KM65);MM.update(kit2.KM66);MM.update(kit2.KM67);MM.update(kit2.KM68);MM.update(kit2.KM69)   # STYLE12: what takes the color;MM.update(kit2.KM71);MM.update(kit2.KM74)
+MM.update({i+'_o':MM[i] for i in OPN if i in MM})
 def build(c):
     id,nm,wd,kind,grp,fn=c[:6];tn=c[6] if len(c)>6 else None;r=fn();parts=[];tex=0
     if isinstance(r,list):src=r;ph=False
@@ -321,6 +329,7 @@ def build(c):
     elif id in kit2.KEEP7:sh=np.zeros(3)
     elif not ph or 1:sh=-np.array([(lo[0]+hi[0])/2 if 'pot' not in str(r) else 0,lo[1],(lo[2]+hi[2])/2 if 'pot' not in str(r) else 0])
     if id in KID:sh[0]=0;sh[2]=-lo[2] if kind=='w' else 0
+    if hasattr(r,'rows'):a,b=r.sh;sh=np.zeros(3) if id[:-2] in kit2.KEEP7 and kind!='w' else -np.array([(a[0]+b[0])/2,(a[1]+b[1])/2 if kind=='w' else a[1],a[2] if kind=='w' else (a[2]+b[2])/2])   # it stands where the closed one stood
     for p in src:p['P']=p['P']+sh
     P=P+sh;lo,hi=lo+sh,hi+sh;o=0;Fa=[];PRE[id]=sh
     kept=[{k:(v.copy() if hasattr(v,'copy') else v) for k,v in p.items()} for p in src] if id in SETS else None
@@ -342,7 +351,7 @@ def build(c):
             rr=np.sqrt((k+.5)/160);ph_=2*pi*(k*.618+rg.rand(len(O))*.05);D=np.stack([rr*np.cos(ph_),np.full(len(O),np.sqrt(1-rr*rr)),rr*np.sin(ph_)],1).astype('f4');t=s.run(O.astype('f4'),D,query='DISTANCE');acc+=np.clip(np.minimum(t,9)/1.1,0,1)
         v=acc/160;ed=np.minimum(np.minimum((X-W[0])/pad,(W[0]+W[2]-X)/pad),np.minimum((Z-W[1])/pad,(W[1]+W[3]-Z)/pad)).ravel();v=1-(1-v)*np.clip(ed*2,0,1);sha=np.round(v*255).astype('u1')
     else:W=None;sha=np.zeros(0,'u1')
-    hd=json.dumps(dict(lo=[float(x) for x in lo],sp=[float(x) for x in span],parts=meta,levels=L,shw=None if W is None else [float(x) for x in W],shr=48)).encode();raw=struct.pack('<I',len(hd))+hd;raw+=b'\0'*(-len(raw)%4)+blob+sha.tobytes();open(f'raw/{id}.bin','wb').write(zlib.compress(raw,9))
+    hd=json.dumps(dict(lo=[float(x) for x in lo],sp=[float(x) for x in span],parts=meta,levels=L,shw=None if W is None else [float(x) for x in W],shr=48,**(dict(pull=[[round(q[0]+float(sh[1]),3),round(q[1]+float(sh[1]),3),*q[2:]] for q in r.pull]) if getattr(r,'pull',None) else {}))).encode();raw=struct.pack('<I',len(hd))+hd;raw+=b'\0'*(-len(raw)%4)+blob+sha.tobytes();open(f'raw/{id}.bin','wb').write(zlib.compress(raw,9))
     e=dict(id=id,n=nm,w=wd,k=kind,g=grp,s=[round(float(x),3) for x in span])
     if tn:e['t']=tn
     if id.endswith('_o') or not nm or id[:3]=='gc_':e['h']=1

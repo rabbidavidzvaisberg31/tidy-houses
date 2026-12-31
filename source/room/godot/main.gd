@@ -55,11 +55,11 @@ func _ready():
 		if pq == "h": scale3 = fine if desk else clampf(2.4 / px, 0.5, 1.0); fine = scale3; get_viewport().scaling_3d_scale = scale3; get_viewport().msaa_3d = Viewport.MSAA_4X; get_viewport().mesh_lod_threshold = 0.4
 		elif pq == "l": scale3 = minf(scale3, clampf(sqrt(7.0e5 / _pix()), 0.4, 1.0)); fine = scale3; get_viewport().scaling_3d_scale = scale3; get_viewport().msaa_3d = Viewport.MSAA_DISABLED if px > 1.5 else Viewport.MSAA_2X; get_viewport().mesh_lod_threshold = 1.6
 		var low = int(js_g.low)   # this device ran out of graphics memory lately: 1 lighter, 2 lightest
-		if low > 0: fine = 0.0; scale3 = minf(scale3, 1.25 / px if low == 1 else 1.0 / px); get_viewport().scaling_3d_scale = scale3; get_viewport().msaa_3d = Viewport.MSAA_DISABLED; lite = low > 1
+		if low > 0: fine = 0.0; scale3 = minf(scale3, 1.25 / px if low == 1 else 1.0 / px); get_viewport().scaling_3d_scale = scale3; get_viewport().msaa_3d = Viewport.MSAA_DISABLED; lite = low > 1; blind = lite
 		emit("ready", {})
 
 var slow = 0.0; var jobs = []; var got_at = 0.0; var few = false; var lamp_dirty = false; var lamp_key = null; var lamp_at = [null, null, null, null]   # which lamps light the rooms in sight
-var tl = 0; var tf = -9; var pq = ""; var hq = false; var desk = false; var lite = false; var hold = false
+var tl = 0; var tf = -9; var pq = ""; var hq = false; var desk = false; var lite = false; var blind = false; var hold = false
 func _casters(f: bool):   # while something is being carried, only the rooms in sight throw shadows
 	if f == few: return
 	few = f
@@ -94,7 +94,9 @@ func tune(dt):   # when the pictures come too slowly, ease off a step at a time:
 	if scale3 > lo * 1.04: scale3 = maxf(scale3 * (0.72 if f < 15.0 else 0.85), lo); v.scaling_3d_scale = scale3; emit("eased", {"s": scale3})
 	elif v.msaa_3d == Viewport.MSAA_4X: v.msaa_3d = Viewport.MSAA_2X
 	elif f < 22.0 and v.msaa_3d == Viewport.MSAA_2X: v.msaa_3d = Viewport.MSAA_DISABLED
-	elif f < 16.0 and hood and hood.up and not lite and not hold: lite = true
+	elif f < 16.0 and hood and hood.up and not blind and not hold:   # first a plainer street, and only if that is still too much, none from indoors
+		if lite: blind = true
+		else: lite = true; hood.thin()
 	else: eased = []
 func vdraws(v): return [RenderingServer.viewport_get_render_info(v.get_viewport_rid(), RenderingServer.VIEWPORT_RENDER_INFO_TYPE_VISIBLE, RenderingServer.VIEWPORT_RENDER_INFO_DRAW_CALLS_IN_FRAME), RenderingServer.viewport_get_render_info(v.get_viewport_rid(), RenderingServer.VIEWPORT_RENDER_INFO_TYPE_VISIBLE, RenderingServer.VIEWPORT_RENDER_INFO_PRIMITIVES_IN_FRAME)] if v else null
 func _stale(v): see_all = true; sm_left = maxi(sm_left, v)   # something moved: look over what is in sight, and draw the shadows again (v times, for what is still settling)
@@ -232,7 +234,7 @@ func _js(args):
 				if items[u].k != "d" or _gar(items[u]): continue
 				_swing(items[u]); var it = items[u]; o.append([u, it.id, RM[it.r].id, it.wl, it.get("mir", false), it.get("sw", -1), snappedf(it.n.position.x, 0.01), snappedf(it.n.position.y, 0.01), snappedf(it.n.position.z, 0.01)])
 			emit("debug", {"doors": o})
-		"debug": hold = d.get("hold", hold); lite = lite and not hold; emit("debug", _debug())
+		"debug": hold = d.get("hold", hold); lite = lite and not hold; blind = lite and blind; _thin(d.get("thin", false)); emit("debug", _debug())
 		"pick": emit("pick", {"u": _pick(Vector2(d.x, d.y) * px), "g": ghosts.keys()})
 		"cost": emit("cost", _cost())
 		"perf":
@@ -1262,6 +1264,7 @@ func _unhandled_input(ev):
 	if thumb or R.is_empty(): return
 	wake = 30
 	if ev is InputEventMouseButton and ev.pressed and ev.button_index in [MOUSE_BUTTON_WHEEL_UP, MOUSE_BUTTON_WHEEL_DOWN]: _zoom(0.92 if ev.button_index == MOUSE_BUTTON_WHEEL_UP else 1.087)
+	elif ev is InputEventMouseMotion and ev.button_mask & MOUSE_BUTTON_MASK_RIGHT and vm == "over": gy -= ev.relative.x * 0.0042 / px; gp = clampf(gp + ev.relative.y * 0.0034 / px, 0.5, 1.45)
 	elif ev is InputEventScreenTouch:
 		if ev.pressed:
 			touches[ev.index] = ev.position
@@ -1273,7 +1276,7 @@ func _unhandled_input(ev):
 			elif touches.size() == 2: 
 				if mode == "move": _end_drag(false)
 				if mode == "pen": _pen_up(true)
-				mode = "pinch"; var v = touches.values(); pinch = v[0].distance_to(v[1]); pinch_mid = (v[0] + v[1]) / 2.0
+				mode = "pinch"; var v = touches.values(); pinch = v[0].distance_to(v[1]); pinch_mid = (v[0] + v[1]) / 2.0; turn2 = (v[1] - v[0]).angle()
 		else:
 			touches.erase(ev.index)
 			if mode == "tap" and not moved: _tap(ev.position)
@@ -1287,6 +1290,7 @@ func _unhandled_input(ev):
 			var v = touches.values(); var l = v[0].distance_to(v[1]); var m = (v[0] + v[1]) / 2.0; _zoom(pinch / maxf(l, 1.0)); var dm = (m - pinch_mid) * gd * 0.9 / get_viewport().get_visible_rect().size.y; var f = cam.global_basis.z; f.y = 0; f = f.normalized()
 			
 			if pen != null: var s = 0.0042 / px; var dd = m - pinch_mid; gy -= dd.x * s * (-1.0 if vm == "walk" else 1.0); gp = clampf(gp + dd.y * s * (-0.8 if vm == "walk" else 0.8), -0.12 if vm != "walk" else -1.1, 1.35 if vm != "walk" else 1.1)
+			elif vm == "over": _slide(m - pinch_mid); gy -= wrapf((v[1] - v[0]).angle() - turn2, -PI, PI) * -1.0; turn2 = (v[1] - v[0]).angle()
 			elif vm != "walk" and vm != "ext": gt += -cam.global_basis.x * dm.x + Vector3(0, dm.y * 0.5, 0) - f * dm.y * 0.9; gt = Vector3(clampf(gt.x, HB.position.x + 0.3, HB.end.x - 0.3), clampf(gt.y, RM[cur].lo.y + 0.3, RM[cur].lo.y + 2.0), clampf(gt.z, HB.position.z + 0.3, HB.end.z - 0.3)); gt = plan.hold(gt) if plan and plan.on else gt
 			pinch = l; pinch_mid = m
 		elif mode == "pen": _pen_move(ev.position)
@@ -1303,10 +1307,13 @@ func _unhandled_input(ev):
 					if hu and items.has(hu) and brush == null and pen == null and vm == "orbit":
 						if items[hu].get("pk", false): emit("fixed", {})
 						elif tap1 and not RM[items[hu].r].id in lock: emit("tapfirst", {})
-			if mode == "look": var s = 0.0042 / px; gy -= by.x * s * (-1.0 if vm == "walk" else 1.0); gp = clampf(gp + by.y * s * (-0.8 if vm == "walk" else 0.8), -0.12 if vm != "walk" else -1.1, 1.35 if vm != "walk" else 1.1)
+			if mode == "look" and vm == "over" and pen == null: _slide(by)   # the whole floor from above moves like a map
+			elif mode == "look": var s = 0.0042 / px; gy -= by.x * s * (-1.0 if vm == "walk" else 1.0); gp = clampf(gp + by.y * s * (-0.8 if vm == "walk" else 0.8), -0.12 if vm != "walk" else -1.1, 1.35 if vm != "walk" else 1.1)
 			elif mode == "move": _drag(ev.position)
 
-var over_d = 20.0
+var over_d = 20.0; var turn2 = 0.0
+func _slide(d):   # the floor stays under the finger
+	var h = get_viewport().get_visible_rect().size.y; var k = 2.0 * gd * tan(deg_to_rad(cam.fov) * 0.5) / h; var b = Basis(Vector3.UP, gy); gt += b * Vector3(-d.x * k, 0, -d.y * k / maxf(sin(gp), 0.4)); gt.x = clampf(gt.x, HB.position.x - 1.0, HB.end.x + 1.0); gt.z = clampf(gt.z, HB.position.z - 1.0, HB.end.z + 1.0)
 func _zoom(k):
 	if vm == "walk": return
 	if plan and plan.on: gd = clampf(gd * k, 0.9, plan.far()); return   # the builder never leaves its room
@@ -1632,6 +1639,7 @@ func _tap(sp):
 	if looking and vm == "walk" and not roam.on:   # curtains open in a showroom house too
 		var cu = _hit(ry[0], ry[1], [], _arm(ry[0], ry[1]))
 		if cu != null and items.has(cu.u) and CURT.has(items[cu.u].id) and _on_curtain(items[cu.u], ry[0], ry[1]): _curtain(items[cu.u]); return
+		if cu != null and items.has(cu.u) and _opens(items[cu.u]) and (cam.global_position - cu.p).length() < 3.2: _open(items[cu.u]); return   # and so do cabinets, chests and drawers within reach
 	if vm == "walk" and (roam.on or not hu and not sel and _win_at(ry[0], ry[1], (60.0 if w.has("miss") else w.t) + 0.3) < 0) and roam.tap(sp, 60.0 if w.has("miss") or w.w == 5 else w.t): return   # a window under the finger opens or closes instead
 	if lift and not hu and not sel and lift.hit(ry[0], ry[1]) < (60.0 if w.has("miss") else w.t): lift.ask(); return
 	if vm == "walk" and not hu and not sel and w.w == 5 and not w.has("miss") and _win_at(ry[0], ry[1], w.t) < 0: goal = _path(gt, w.p); stuck = 0.0; emit("goal", {}); return
@@ -1705,7 +1713,7 @@ func _outside(on):   # the whole house from the street, roof and all
 	seen_key = null; sm_dirty = 3; wake = 30; emit("mode", {"m": vm})
 func _lots(d): return d.get("lots", []).map(func(l): return {"id": l.id, "h": l.get("h", ""), "b": buf(l.b), "far": l.get("far", false)}.merged({"on": l.on, "off": l.off, "hw": l.hw} if l.has("on") else {}))
 func hood_up():   # the painted backdrop makes way for the real street
-	sky.visible = false; cam.far = 1000; seen_key = null; _shell_look(); _light()
+	sky.visible = false; cam.far = 1000; seen_key = null; _shell_look(); _light(); if lite: hood.thin()
 func _paint_ext(ry):
 	if hood and hood.up:   # the house as it stands in the street
 		var kk = hood.coat_at(hood.OX * ry[0], hood.OX.basis * ry[1], hood.own, [brush.f, brush.get("c")])
@@ -1908,7 +1916,7 @@ func _cam():
 		if n >= 0 and n != cur and not roam.on and not vm in ["over", "ext"]: cur = n; emit("room", {"r": cur})
 	_see()
 	if roam.want: roam.begin()
-	if hood and hood.up: hood.follow("ext" if roam.lk else vm); hood.visible = (view_out or roam.on) and not (plan and plan.on) and (not lite or roam.lk or vm in ["ext", "over"] or RM[cur].out != null or RM[cur].id == "garage"); sky.visible = not hood.visible and not (plan and plan.on); cam.near = 0.2 if vm in ["ext", "over"] else 0.1 if roam.on else 0.05
+	if hood and hood.up: hood.follow("ext" if roam.lk else vm); hood.visible = (view_out or roam.on) and not (plan and plan.on) and (not blind or roam.lk or vm in ["ext", "over"] or RM[cur].out != null or RM[cur].id == "garage"); sky.visible = not hood.visible and not (plan and plan.on); cam.near = 0.2 if vm in ["ext", "over"] else 0.1 if roam.on else 0.05
 	var a = Vector2(sky.position.x, sky.position.z); if a.distance_to(Vector2(cam.position.x, cam.position.z)) > 0.001: sky.position = Vector3(cam.position.x, 0, cam.position.z) * 0.85
 func _thru(i, rect, path, out):   # rooms you can see through the open doorways
 	out[i] = 1; var shut = thr_shut; var T = thr_T
@@ -2005,7 +2013,7 @@ func _see():
 					for z in RM[q[4]].dr: if now[z[4]] == 0: now[z[4]] = 2
 	if vm == "ext": for i in n: now[i] = int(RM[i].out != null)
 	if plan and plan.on: now.fill(0); now[plan.r] = 1; edge = {}
-	roam.lk = roam.on or (vm == "walk" and roam.ready() and not (plan and plan.on) and range(n).any(func(i): return now[i] == 1 and RM[i].out != null and (not lite or AABB(RM[i].lo, RM[i].hi - RM[i].lo).grow(3.0).has_point(c))))   # on foot the porches look as they do from the street
+	roam.lk = roam.on or (vm == "walk" and roam.ready() and not (plan and plan.on) and (RM[cur].out != null if blind else range(n).any(func(i): return now[i] == 1 and (RM[i].out != null or winr.has(i)))))   # on foot the outside of the house is the one you see from the street, through every window and on every porch
 	roam.cut(c)
 	var hides = [] ; var outs = []; var cuts = {}
 	for i in n: if RM[i].rd != null and RM[i].rd.hole == null and now[i] == 1 and not inside and not vm in ["walk", "ext"]: cuts[i] = RM[i].rd.behind(Vector2(c.x, c.z))
@@ -2095,7 +2103,12 @@ func _process(dt):
 	elif lamp_dirty: lamp_dirty = false; _lamps(false)
 	if jobs.size():
 		var j = jobs.pop_front(); j.render_target_update_mode = SubViewport.UPDATE_ONCE; wake = maxi(wake, 3)
-		if late.has(j): lcols[late[j][0]] = late[j][1]; lamp_at[late[j][0]] = late[j][2]; late.erase(j); _push({"lcol": lcols})   # one shadow picture at a time
+		if late.has(j): lsk_to[late[j][0]] = 1.0; late.erase(j)   # one shadow picture at a time
+	if lsk != lsk_to:
+		for i in 4:
+			var was = lsk[i]; lsk[i] = move_toward(was, lsk_to[i], minf(dt, 0.05) * 2.2)
+			if was > 0.0 and lsk[i] == 0.0: lamp_dirty = true
+		RenderingServer.global_shader_parameter_set("d_lsk", lsk); wake = maxi(wake, 3)
 	if wake > 0: mir_n = maxi(mir_n, 3)
 	if mir_n > 0: mir_n -= 1; if desk or mir_n < 2 or Engine.get_process_frames() % 2: var mc = _mirrors(); if wake > 0 and mc > 1: mir_n = (6 if mir_in else 2) * mc
 	_calm(dt, wake <= 0); wake -= 1; var wf = WX and WX.follow(cam.global_position, view_out or RM[cur].out != null or vm == "ext"); var tk = clk.tick(); Engine.max_fps = 0 if wake > 0 else 30 if tk or wf or burn or _flick() or (view_out and WX and WX.lights()) else 12
@@ -2195,22 +2208,33 @@ func _around(P) -> AABB:
 	var b = AABB(P[0], Vector3.ZERO)
 	for v in P: b = b.expand(v)
 	return b
-var slants = []; var stroll = 0.0; var held = 0.0; var late = {}; var lcols = PackedVector3Array()
+var slants = []; var stroll = 0.0; var held = 0.0; var late = {}; var lsk = Vector4.ZERO; var lsk_to = Vector4.ZERO   # how strongly the shadows of the first four lamps show: they fade in and out
 func _lamps(moved: bool):
 	var L = []
 	for u in items: if items[u].on and items[u].has("mi") and not items[u].has("wait"): L.append(items[u])
 	burn = fires.size() > 0 and L.any(func(a): return fires.has(a.id) and st[a.r] > 0)
 	if L.is_empty() and lit_n == 0: return
 	var all = L.duplicate(); var pr = func(a): return LAMPS[a.id][2] + (20.0 if a.r == cur else 10.0 if st[a.r] == 1 else 0.0)
-	L.sort_custom(func(a, b): return pr.call(a) > pr.call(b) or (pr.call(a) == pr.call(b) and a.u < b.u)); L = L.slice(0, 8); lit_n = L.size()
-	var hd = L.slice(0, 4); var o4 = []; o4.resize(hd.size())   # a lamp that already has its shadows keeps its place
-	for i in hd.size(): if lamp_at[i] != null: for a in hd: if a.u == lamp_at[i][0]: o4[i] = a
-	for a in hd: if not a in o4: o4[o4.find(null)] = a
-	L = o4 + L.slice(4)
-	var lk = L.map(func(a): return a.u)
+	L.sort_custom(func(a, b): return pr.call(a) > pr.call(b) or (pr.call(a) == pr.call(b) and a.u < b.u)); L = L.slice(0, 8)
+	var hd = L.slice(0, 4); var o4 = [null, null, null, null]   # a lamp that already has its shadows keeps its place, and one that must give it up lets them fade first
+	for i in 4:
+		if lamp_at[i] == null: continue
+		for a in L:
+			if a.u != lamp_at[i][0]: continue
+			if a in hd:
+				o4[i] = a
+				if not late.values().any(func(q): return q[0] == i): lsk_to[i] = 1.0
+			elif lsk[i] > 0.0:
+				o4[i] = a; lsk_to[i] = 0.0
+	for a in hd: if not a in o4 and null in o4: o4[o4.find(null)] = a
+	L = o4 + L.filter(func(a): return not a in o4); L = L.slice(0, 8)
+	while L.size() and L[-1] == null: L.pop_back()
+	lit_n = L.size(); var lk = L.map(func(a): return a.u if a != null else 0)
 	if not moved and lk == lamp_key: return   # the same lamps, and nothing has moved
-	lamp_key = lk; for j in late: jobs.erase(j)
+	lamp_key = lk
+	for j in late: jobs.erase(j); lamp_at[late[j][0]] = null
 	late = {}; var first = true
+	for i in range(lit_n, 4): lamp_at[i] = null
 	var pos = PackedVector4Array(); var col = PackedVector3Array(); var dir = PackedVector3Array(); var rt = PackedVector3Array(); var up = PackedVector3Array(); pos.resize(8); col.resize(8); dir.resize(8); rt.resize(4); up.resize(4); var amb = PackedVector3Array(); amb.resize(56); var rms = PackedInt32Array(); rms.resize(8); var o = {"ln": lit_n}
 	if R.get("lift") != null: for c in R.lift.get("cells", []): amb[int(c)] = Vector3(1.0, 0.80, 0.60) * 0.8 * day.k   # an elevator has a light of its own
 	for it in all:   # soft light that fills the room, with a little for the rooms next door
@@ -2218,20 +2242,22 @@ func _lamps(moved: bool):
 		for q in RM[it.r].dr: amb[q[4]] += c * 0.16
 		for q in RM[it.r].wells: amb[q[5]] += c * 0.3
 	for i in lit_n:
+		if L[i] == null: rms[i] = -1; lamp_at[i] = null; continue
 		var it = L[i]; var l = LAMPS[it.id]; var p = it.n.global_transform * _bulb(it); var dd = (it.n.global_basis * (l[3] if l.size() > 3 else Vector3.DOWN)).normalized(); var small = l[2] < 0.3
 		var lv = _lcv(it); var c = (lv if lv != null else Vector3(1.0, 0.52, 0.2) if small else Vector3(1.0, 0.78, 0.56)) * l[2] * day.k * 1.55; if fires.has(it.id): c = Vector3(1.0, 0.56, 0.24) * l[2] * day.k * 1.75
 		pos[i] = Vector4(p.x, p.y, p.z, -1.0 if fires.has(it.id) else l[1]); col[i] = c; dir[i] = dd; rms[i] = it.r
 		if i > 3: continue
-		if small: o["ls%d" % i] = null; continue
+		if lamp_at[i] == null or lamp_at[i][0] != it.u: lsk[i] = 0.0
+		if small: o["ls%d" % i] = null; lamp_at[i] = [it.u, p, dd]; lsk_to[i] = 1.0; continue
 		if lsv.size() <= i:
 			var vp = SubViewport.new(); vp.size = Vector2i(768, 768); vp.mesh_lod_threshold = 3.0; vp.render_target_update_mode = SubViewport.UPDATE_DISABLED; add_child(vp); var lc = Camera3D.new(); lc.fov = 130; lc.near = 0.02; lc.far = 8.0; lc.cull_mask = 8; lc.environment = white_env; vp.add_child(lc); lsv.append([vp, lc])
 		var q = lsv[i]; q[1].look_at_from_position(p, p + dd, Vector3.FORWARD if absf(dd.y) > 0.9 else Vector3.UP); rt[i] = q[1].global_basis.x; up[i] = q[1].global_basis.y; var at = [it.u, p, dd]
 		if moved and lamp_at[i] == at: jobs.append(q[0])   # the same lamp in the same place can wait its turn
 		elif lamp_at[i] == at: pass   # nothing about it has changed
-		elif first or (lamp_at[i] != null and lamp_at[i][0] == it.u): q[0].render_target_update_mode = SubViewport.UPDATE_ONCE; first = false
-		else: jobs.append(q[0]); late[q[0]] = [i, col[i], at]; col[i] = Vector3.ZERO; at = null   # lamps of a room just entered come one a picture
+		elif first or (lamp_at[i] != null and lamp_at[i][0] == it.u): q[0].render_target_update_mode = SubViewport.UPDATE_ONCE; first = false; lsk_to[i] = 1.0
+		else: jobs.append(q[0]); late[q[0]] = [i]; lsk_to[i] = 0.0   # lamps of a room just entered get their shadows one a picture
 		lamp_at[i] = at; o["ls%d" % i] = q[0].get_texture()
-	lcols = col; o.merge({"lpos": pos, "lcol": col, "ldir": dir, "lrt": rt, "lup": up, "rla": amb, "lrm": rms}); _push(o)
+	RenderingServer.global_shader_parameter_set("d_lsk", lsk); o.merge({"lpos": pos, "lcol": col, "ldir": dir, "lrt": rt, "lup": up, "rla": amb, "lrm": rms}); _push(o)
 var dark = false; var put_out = {}; var at_r = -1   # after sunset; the lamps the player has put out by hand; the room the lamps were last chosen for
 func _lamp(d):   # one switch, or all of them
 	for u in items:
@@ -2290,16 +2316,7 @@ func _glass(it, a):
 	for q in a.gl:
 		var vp = SubViewport.new(); vp.size = Vector2i(256, 256); vp.msaa_3d = Viewport.MSAA_2X if px > 1.5 else Viewport.MSAA_4X; vp.render_target_update_mode = SubViewport.UPDATE_DISABLED; it.n.add_child(vp); var c2 = Camera3D.new(); c2.cull_mask = 17 | 128; vp.add_child(c2)
 		var mg = MeshInstance3D.new(); mg.mesh = q.mm; mg.layers = 4; var m = ShaderMaterial.new(); m.shader = load("res://mirror.gdshader"); m.set_shader_parameter("mt", vp.get_texture()); mg.material_override = m; it.n.add_child(mg); it.gl.append({"mg": mg, "mv": vp, "cam": c2, "a": q, "n": it.n, "eo": Vector3.INF, "t": 0})
-var mir_at = 0; var me = null
-func _me():   # what the mirrors show of you: wisps of cloud in the shape of a person
-	if vm != "walk" or roam.on:
-		if me != null: me.visible = false
-		return
-	if me == null: me = preload("res://wisp.gd").new().setup(self, 16); add_child(me)
-	var s = pose.seat if pose.am > 0.5 else null; var h = 1.55 + pose.eye; var up = pose.at(gt) - gt - Vector3(0, pose.eye, 0) if s == null else Vector3.ZERO
-	if s == null: me.show_at(gt + up - Vector3(0, 1.55, 0), yaw, false, h / 1.55, 0.016)
-	elif s.k == 2: me.lie(s.p, s.yaw)
-	else: me.show_at(s.p - Vector3(0, 0.74, 0), s.yaw, true, 1.0, 0.016)
+var mir_at = 0
 var mir_in = false; var mir_no = 0
 func _mirrors() -> int:   # one looking glass a picture, whichever has aged the most: each is a second look at the whole room. Says how many are in view
 	var eye = cam.global_position; var vs = get_viewport().get_visible_rect().size; var L = []; var G = []
@@ -2323,7 +2340,7 @@ func _mirrors() -> int:   # one looking glass a picture, whichever has aged the 
 			mir_in = true
 			if L.any(func(q): return is_same(q[0], g)): continue
 			L.append([g, a, c, n, T.basis * a.mup, T.basis * a.mr, (e1 - c).dot(n), e1])
-	_me(); mir_no += 1; var z = L[0]; var worst = -1.0
+	mir_no += 1; var z = L[0]; var worst = -1.0
 	for q in L:   # how far off its picture has become, for where the eye is now
 		var off = mir_no - q[0].t + 40.0 * minf(q[7].distance_to(q[0].eo), 9.0) / maxf((q[7] - q[2]).length(), 0.2)
 		if off > worst: worst = off; z = q
@@ -2532,8 +2549,10 @@ func _pen_up(cancel):
 	_pen_done(); _changed()
 
 # ---------- cupboards, drawers and doors that open
-func _open():
-	var it = items.get(sel)
+func _opens(it) -> bool:   # does it have doors, drawers or a lid
+	return it.k != "d" and not CURT.has(it.id) and (it.id.ends_with("_o") or _known(it.id + "_o"))
+func _open(what = null):
+	var it = what if what != null else items.get(sel)
 	if it == null: return
 	if CURT.has(it.id): _curtain(it); return
 	if _gar(it): it.rs = true; auto.erase(it.u); _roll(it, not (it.id.ends_with("_o") or it.get("rd", 0.0) > 0.0)); return
@@ -2563,9 +2582,10 @@ func _open():
 	it.id = nx; it.erase("eb")
 	if assets.has(nx): _dress(it)
 	else:
-		if not need.has(nx): need[nx] = []; js_g.need(nx)
+		if not need.has(nx): need[nx] = []; js_g.need(nx, true)
 		need[nx].append(it.u)
-	emit("opened", {"o": not was}); _select(it.u); _changed()
+	emit("opened", {"o": not was}); wake = 30
+	if what == null: _select(it.u); _changed()
 
 # ---------- rugs in other sizes, and dressing a room in one set of colors
 func _known(id) -> bool:   # a piece from the menu, or one made to measure: its size is written in its name (see made.js)
@@ -2627,3 +2647,5 @@ func _scheme(d):   # c: {thing: color}, s: {surface: [finish, color]}
 		if assets.has(it.id): it.f.erase(_main(assets[it.id].mats, it.id)); _dress(it)
 	for k in d.s: if not k.get_slice(".", 0) in lock: surf[k] = d.s[k]
 	_shell_look(); sm_dirty = 3; _changed()
+func _thin(v):   # for tests: the plainer street a slow device gets
+	if v and hood: lite = true; hood.thin()

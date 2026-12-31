@@ -143,7 +143,7 @@ def backs(h,ps):   # every book's back: middle, facing, long way, thickness, hei
 GOLD=(.80,.58,.24);CREAM=(.86,.80,.66);INK=(.035,.022,.014);WINE=(.20,.03,.03);NAVY=(.03,.05,.14)
 KID=[2,3,4,11,12,14,15,49,43,48,52,53,54],[4,12,13,24,30]   # what stands on the low shelf for children
 def pick(i,B):   # -> for every back None or ('s'|'l', number)
-    g=np.random.RandomState(zlib.crc32(i.encode())&0x7fffffff);S=[];L=[];out=[]
+    g=np.random.RandomState(zlib.crc32(i.removesuffix('_o').encode())&0x7fffffff);S=[];L=[];out=[]
     old=(None,None)
     for b in B:
         if b['pl'] is not None:   # old bindings: matching volumes of one work stand together
@@ -295,7 +295,7 @@ def table(of):   # site/books.json: what the game says when one book is picked
     json.dump(dict(s=F[:NS],l=F[NS:],of=o),open(p,'w'),separators=(',',':'),ensure_ascii=False)
 if __name__=='__main__':
     if sys.argv[1:]==['atlas']:atlas();sys.exit()
-    cat={e['id']:e for e in json.load(open(R+'site/catalog.json'))};L=BOOKS if sys.argv[1:]==['all'] else [i for i in sys.argv[1:] if i in BOOKS];of={}
+    cat={e['id']:e for e in json.load(open(R+'site/catalog.json'))};L=BOOKS if sys.argv[1:]==['all'] else [i for i in sys.argv[1:] if i.removesuffix('_o') in BOOKS];of={}
     for i in L:
         B,Q=letter(i);print(i,len(B),'books',sum(q is not None for q in Q),'titles',end='; ')
         if cat.get(i,{}).get('sp'):

@@ -67,7 +67,7 @@ func get_in(c = null):   # c: something other than the golf cart
 		_foot(); _wheels(); var f = nd.global_basis.z; a = atan2(f.x, f.z); y = nd.global_position.y; tip = -asin(clampf(f.y, -0.5, 0.5))
 		if nd.has_meta("tb"): S.tbox.erase(nd.get_meta("tb"))
 		if c.has("u"): S.yd.it[c.u].drv = true; grip = S.yd._grip(c.u); S.yd._world()
-	clt = [-1.0, -1.0]; on = true; v = 0.0; st = 0.0; S.goal = null; S.way = []; S.face = null; S.gy = a + PI + (hm_.off if c != null and c.has("b") else 0.0); S.gp = 0.16 if c == null else 0.24; near = false; seat(); M.emit("cart", {"on": true, "at": [position.x, position.z], "y": position.y, "yaw": rotation.y, "id": car.get("id", ""), "b": car.has("b"), "big": car.has("hs")})
+	clt = [-1.0, -1.0]; on = true; v = 0.0; st = 0.0; S.goal = null; S.way = []; S.face = null; S.gy = a + PI + (hm_.off if c != null and c.has("b") else 0.0); S.gp = 0.16 if c == null else 0.10 if c.has("b") and not hm_.big else 0.24; near = false; seat(); M.emit("cart", {"on": true, "at": [position.x, position.z], "y": position.y, "yaw": rotation.y, "id": car.get("id", ""), "b": car.has("b"), "big": car.has("hs")})
 func seat():
 	S.fy = y
 	if car.is_empty(): S.gt = global_transform * EYE; return
