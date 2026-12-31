@@ -156,6 +156,7 @@ def inside(put,g,RMS,OUT,Y0,HH,cuts):
     for n,cols in(('entry',(CRM,OCH)),('kitchen',(CRM,OCH)),('iwan',(BLU,GLD,RED,CRM)),('iwanr',(BLU,GLD,RED,CRM)),('corr',(GRN,CRM)),('main',(BLU,CRM,GLD)),('two',(GRN,CRM,OCH)),('lat',(RED,GLD,CRM)),('hallu',(CRM,OCH))):
         r=IX[n];ceil_(g((r,4),'stain'),g((r,4),WOOD),*q(n),Y0[r]+HH[r],.60,None,cols)
     # the great arches between the middle and its raised sides; the edge of each raised floor
+    k_=IX['stair'];vic.bx(g((k_,5),ST),ST,.80,.298,.135,(3.85,.149,-2.655));vic.bx(g((k_,5),ST),ST,.98,.15,.30,(3.85,.075,-2.445))   # the step up from the stair hall
     d=IX['durq']
     for n,s,y1 in(('iwan',-1,4.95),('iwanr',1,2.95)):
         xo=s*(Q+.06);a,b=ZB_+.35,ZQ-.35;rise=1.5 if y1>4 else .8;f=pointed(a,b,y1,rise,.0);fill(g((d,1 if s<0 else 3),ST),ST,False,xo+.075,xo-.075,a,b,y1+.01,f,25);N_=27

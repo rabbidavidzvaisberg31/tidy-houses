@@ -583,7 +583,7 @@ pv=unary_union([*pads,*drives]);edge=EDGE[LOT][1].difference(pv);edge=edge.diffe
 cur[:]=['',np.eye(3),np.zeros(3)]
 [flat('bed',quad_(*r),.035) for r in Q.get('patch',())]   # soil where the round towers and bays leave their rectangles open
 BK_=BK+(.24 if 'big' in Q else 0);REST=box(min(SIDE*IN,SIDE*BK_),-HL_,max(SIDE*IN,SIDE*BK_),HL_).difference(LAND);REST=REST.difference(CV) if CV is not None else REST;REST=REST.difference(PIT) if PIT is not None else REST;REST=REST if HILL or Q['ground']=='lawn' else REST.buffer(.4).intersection(box(min(SIDE*IN,SIDE*BK_),-HL_,max(SIDE*IN,SIDE*BK_),HL_));flat('lawn',REST.union(LAND.exterior.buffer(.8).intersection(LAND)) if HILL else REST,.0)   # plain lawn from the ragged edge out to the end of the lot
-if not HILL:flat(Q['ground'],LAND.difference(g.buffer(-.4)),.0 if Q['ground']=='lawn' else .022);flat('bed',edge,.04) if Q['ground']!='desert' else None;flat('walk',unary_union(pads),.055);flat(Q.get('dmat') or next((m for m,L_ in DMAT.items() if LOT in L_),'drive'),unary_union(drives),.05)
+if not HILL:flat(Q['ground'],LAND.difference(g.buffer(-.9 if Q['ground']=='desert' else -.4)),.0 if Q['ground']=='lawn' else .022);flat('bed',edge,.04) if Q['ground']!='desert' else None;flat('walk',unary_union(pads),.055);flat(Q.get('dmat') or next((m for m,L_ in DMAT.items() if LOT in L_),'drive'),unary_union(drives),.05)
 clear=unary_union([pv.buffer(.5),g.buffer(.55)]+([PIT.buffer(.7)] if PIT is not None else [])+[quad_(s[0]-.35,s[1]+.35,s[2]-.8,s[3]+.8) for s in Q['wstep']])
 free=lambda x,z,r:LAND.contains(Point(x,z).buffer(r*.6)) and not clear.intersects(Point(x,z).buffer(r))
 TK=[]   # what is taken

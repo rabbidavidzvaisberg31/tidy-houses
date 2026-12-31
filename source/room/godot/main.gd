@@ -333,9 +333,9 @@ func _asset(d):
 	var go = []   # hands and pendulums
 	for p in d.parts:
 		if p.get("h") != null: go.append(clk.take(p, buf(p.P).to_vector3_array(), func(q): return _arr(q, buf(p.N).to_vector3_array(), buf(p.I).to_int32_array(), buf(p.U).to_vector2_array(), buf(p.C).to_color_array()))); continue
-		var P = buf(p.P).to_vector3_array(); var far = {}
-		for l in p.get("l", []): far[float(l[0])] = buf(l[1]).to_int32_array()   # lighter versions for when it is far away
-		am.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, _arr(P, buf(p.N).to_vector3_array(), buf(p.I).to_int32_array(), buf(p.U).to_vector2_array(), buf(p.C).to_color_array()), [], far); ms.append(p.m); nf += am.surface_get_array_index_len(ms.size() - 1) / 3; fc.append(nf)
+		var P = buf(p.P).to_vector3_array(); var J = buf(p.I).to_int32_array(); var far = {}
+		for l in p.get("l", []): var lj = buf(l[1]).to_int32_array(); if lj.size() < J.size(): far[float(l[0])] = lj   # lighter versions for when it is far away
+		am.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, _arr(P, buf(p.N).to_vector3_array(), J, buf(p.U).to_vector2_array(), buf(p.C).to_color_array()), [], far); ms.append(p.m); nf += am.surface_get_array_index_len(ms.size() - 1) / 3; fc.append(nf)
 	var L = []
 	for l in d.levels: l.c = buf(l.c); L.append(l)
 	var a = {"mesh": am, "mats": ms, "fc": fc, "lo": Vector3(d.lo[0], d.lo[1], d.lo[2]), "sp": Vector3(d.sp[0], d.sp[1], d.sp[2]), "levels": L, "shw": d.shw, "hull": buf(d.hull).to_vector3_array()}

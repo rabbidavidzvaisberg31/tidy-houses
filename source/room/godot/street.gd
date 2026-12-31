@@ -193,7 +193,7 @@ func refresh():   # after a house or a piece of road has come: which parts show,
 			q[0].material_override = bt
 	wilds = TOWN.get("wild", {}).keys().filter(func(k): return not built.has(k)).map(func(k): return TOWN.wild[k])
 	sol = sol0.filter(func(s): return not (s[-1] is String) or _who(s[-1])); _bin(); path = null
-	lps = lamps0.filter(func(q): return q.size() < 6 or q[5] == "" or built.has(q[5])).map(func(q): return Vector4(q[0], q[1], q[2], q[3])); _glows(lamps0.filter(func(q): return q.size() < 6 or q[5] == "" or built.has(q[5])))
+	lps = lamps0.filter(func(q): return q[3] > 0.0 and (q.size() < 6 or q[5] == "" or built.has(q[5]))).map(func(q): return Vector4(q[0], q[1], q[2], q[3])); _glows(lamps0.filter(func(q): return q.size() < 6 or q[5] == "" or built.has(q[5])))
 	if flora: flora.who()
 var sol0 = []; var path = null
 func ht(x: float, z: float) -> float:   # how high the land is
@@ -510,7 +510,7 @@ func relight():
 func _glows(L):
 	if glow: glow.queue_free()   # soft light round every lamp at night
 	var q = QuadMesh.new(); q.size = Vector2.ONE * 2.6; var mm = MultiMesh.new(); mm.transform_format = MultiMesh.TRANSFORM_3D; mm.mesh = q; L = L.filter(func(e): return e[4] > 0); mm.instance_count = L.size()
-	for i in L.size(): mm.set_instance_transform(i, Transform3D(Basis(), Vector3(L[i][0], L[i][1], L[i][2])))
+	for i in L.size(): mm.set_instance_transform(i, Transform3D(Basis.from_scale(Vector3.ONE * minf(float(L[i][4]), 1.0)), Vector3(L[i][0], L[i][1], L[i][2])))
 	var mt; mt = sm("glow"); mt.set_shader_parameter("nt", nt); glow = MultiMeshInstance3D.new(); glow.multimesh = mm; glow.material_override = mt; glow.visible = nt > 0.02; add_child(glow)
 var day2 = {"t": 0.3, "b": 0.0, "w": 0.0, "k": 1.0}
 const HOURS = [[0.0, Vector3(0.80, 0.58, 0.38), Vector3(0.72, 0.70, 0.74), Vector3(0.92, 0.80, 0.74), Vector3(0.40, 0.22, 0.10)], [0.3, Vector3.ONE, Vector3.ONE, Vector3.ONE, Vector3.ZERO], [0.62, Vector3(0.85, 0.42, 0.18), Vector3(0.62, 0.52, 0.50), Vector3(0.80, 0.55, 0.42), Vector3(0.80, 0.30, 0.08)], [0.8, Vector3(0.10, 0.05, 0.05), Vector3(0.28, 0.28, 0.36), Vector3(0.22, 0.22, 0.34), Vector3(0.25, 0.10, 0.10)], [1.0, Vector3.ZERO, Vector3.ONE * 0.15, Vector3.ONE * 0.1, Vector3.ZERO]]   # when, sun, open sky, what the sky shows, glow along the horizon

@@ -343,6 +343,11 @@ def quads0(p):
             for q,k in((d['a'],d['wa']),(d['b'],d['wb'])):
                 if q!=r:continue
                 R=RMS[r];s=1 if k>1 else -1;t0=(R[4],R[2],R[5],R[3])[k];lo,hi=sorted((t0,t0+s*(HG(d)+deepd(d))));y_=Y0[r];P.append([np.array(c,float)+[0,y_,0] for c in(((d['p'],0,lo),(d['q'],0,lo),(d['q'],0,hi),(d['p'],0,hi)) if k in(0,2) else ((lo,0,d['p']),(hi,0,d['p']),(hi,0,d['q']),(lo,0,d['q'])))])
+    if w==5 and r in OUT:   # two terraces joined by an open way: the first one's floor goes on to the second's, along all they share
+        for d in doors:
+            if not d['way'] or d['a']!=r or d['b'] not in OUT or abs(Y0[r]-Y0[d['b']])>.02 or r in RND or d['b'] in RND:continue
+            A_,B_=RMS[r],RMS[d['b']];k=d['wa'];t0=(A_[4],A_[2],A_[5],A_[3])[k];t1=(B_[4],B_[2],B_[5],B_[3])[d['wb']];l_=2 if k in(0,2) else 4;a_,b_=max(A_[l_],B_[l_]),min(A_[l_+1],B_[l_+1]);lo,hi=sorted((t0,t1))
+            if .02<hi-lo<.21:P.append([np.array(c,float)+[0,Y0[r],0] for c in(((a_,0,lo),(b_,0,lo),(b_,0,hi),(a_,0,hi)) if k in(0,2) else ((lo,0,a_),(hi,0,a_),(hi,0,b_),(lo,0,b_)))])
     if ARCH and w<5 and Y0[r]+HH[r]>ARCH[1]+1:P=arched(P,w)
     P=np.array(P).reshape(-1,3);k=np.arange(0,len(P),4)[:,None];F=np.concatenate([k+[0,1,2],k+[0,2,3]]);N=np.cross(P[1]-P[0],P[3]-P[0]);return P,(F[:,::-1] if N@np.array(nn)<0 else F)
 T=trims();import sashes;LV,LW=sashes.split(T,Hs['win'],RMS,Y0,nm,[d for d in doors if d['way']],WX);
