@@ -118,6 +118,7 @@ func _open(v):   # the lawn of the lot without the shadow of what is not there y
 func _yard(v):   # what stands in the yard waits until the house is done
 	for u in S.yd.it: if S.yd.it[u].h == hs.id: S.yd.it[u].n.visible = v
 	if boat: return
+	M.wat.seen(hs.id, v)
 	var l = S.LT[id]; for n in S.things:
 		var q = l.inv * n.position; var fl = n.has_meta("id") and S.HELM.W.has(n.get_meta("id"))
 		if absf(q.z) < l.hw + (70.0 if fl and str(hs.id).begins_with("marin") else 0.0) and q.x * sd > 6.0 and q.x * sd < l.dp + (8.0 if fl else 0.0): n.visible = v or fl and sail_

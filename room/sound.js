@@ -39,6 +39,7 @@
     pour: (t, p) => { tone(note(0) * .5 * 2 ** (p / 20), t, .05, .09, 'triangle'); noise(t, .03, .1, 2600 + p * 110, 2); },
     ding: t => { bell(midi(84), t, .16); bell(midi(79), t + .22, .14); }, sparkle: t => [0, 2, 4, 7].forEach((n, i) => bell(note(n + 5), t + i * .05, .08)), arp: (t, p) => bell(note(2 + p % 13), t, .09), clue: t => [0, 4, 7].forEach((n, i) => bell(midi(76 + n), t + i * .08, .15)),
     paint: t => { noise(t, .32, .16, 600, .8, 'lowpass', 1800); bell(note(6), t + .22, .1); }, win: t => { [0, 2, 4, 5, 7, 9, 10, 12].forEach((n, i) => bell(note(n), t + i * .09, .15)); [60, 64, 67, 72].forEach(m => tone(midi(m), t + .75, 1.8, .09, 'triangle')); },
+    tap: (t, p) => { tone(p ? 520 : 390, t, .05, .08, 'triangle', out, p ? 700 : 300); noise(t, .03, .10, 2600, 2); if (!p) noise(t + .18, .05, .06, 1500, 5); },
     curtain: (t, p) => { noise(t, .85, .10, p ? 1700 : 2300, .9, 'bandpass', p ? 2500 : 1500); for (let i = 0; i < 7; i++) tone(rnd(3100, 4300), t + .06 + i * .11 + rnd(0, .03), .035, .018, 'triangle'); },
     window: (t, p) => { noise(t, .42, .15, p ? 420 : 900, 1.2, 'bandpass', p ? 1300 : 380); tone(p ? 210 : 150, t + (p ? .02 : .40), .07, .16, 'triangle', out, p ? 150 : 95); noise(t + (p ? 0 : .42), .03, .14, 1500); },
     ui: t => { tone(620, t, .06, .12, 'sine', out, 860); }
@@ -57,6 +58,13 @@
       const s = ac.createBufferSource(), f = ac.createBiquadFilter(), g = ac.createGain(); s.buffer = b; s.loop = true; s.loopEnd = (len - 4000) / ac.sampleRate; f.type = 'lowpass'; f.frequency.value = 5200; g.gain.value = 0; s.connect(f); f.connect(g); g.connect(out); s.start(); rn = { f, g }; }
     const inn = !/[?&]house=street/.test(location.search); rn.f.frequency.setTargetAtTime(inn ? (air_ ? 3400 : 1100) : 5200, ac.currentTime, .4); rn.g.gain.setTargetAtTime(v * (inn ? (air_ ? .15 : .10) : .16), ac.currentTime, .8);
   }
+  let wn, wv = 0;   // running water: a taller, brighter noise than rain, with a slow gurgle in it
+  function water(v) {
+    wv = v; if (!ac) return; if (!wn) { if (!v) return; const len = ac.sampleRate * 2, b = ac.createBuffer(1, len, ac.sampleRate), d = b.getChannelData(0); for (let i = 0; i < len; i++) d[i] = (Math.random() * 2 - 1) * (.55 + .45 * Math.sin(i / ac.sampleRate * 2 * Math.PI * 7.5) * Math.sin(i / ac.sampleRate * 2 * Math.PI * 3));
+      const s = ac.createBufferSource(), f = ac.createBiquadFilter(), h = ac.createBiquadFilter(), g = ac.createGain(); s.buffer = b; s.loop = true; f.type = 'bandpass'; f.frequency.value = 1500; f.Q.value = .5; h.type = 'highpass'; h.frequency.value = 420; g.gain.value = 0; s.connect(f); f.connect(h); h.connect(g); g.connect(out); s.start();
+      const o = ac.createOscillator(), q = ac.createGain(); o.frequency.value = .9; q.gain.value = 260; o.connect(q); q.connect(f.frequency); o.start(); wn = { g }; }
+    wn.g.gain.setTargetAtTime(v * .13, ac.currentTime, .25);
+  }
   function thunder(t0) {   // a low, soft roll some seconds after the light
     if (!ac || !on) return; const t = ac.currentTime + (t0 || 1), d = 4.2, len = Math.floor(ac.sampleRate * d), b = ac.createBuffer(1, len, ac.sampleRate), x = b.getChannelData(0); let p = 0;
     for (let i = 0; i < len; i++) { const u = i / len; p = p * .985 + (Math.random() * 2 - 1) * .015; x[i] = p * 9 * Math.min(1, u * 14) * Math.pow(1 - u, 1.8) * (.6 + .4 * Math.sin(u * 23 + 3 * Math.sin(u * 9))); }
@@ -74,7 +82,7 @@
     const t = ac.currentTime; mo.a.frequency.setTargetAtTime(70 + 190 * v, t, .15); mo.b.frequency.setTargetAtTime(141 + 384 * v, t, .15); mo.f.frequency.setTargetAtTime(300 + 700 * v, t, .2); mo.g.gain.setTargetAtTime(v ? .025 + .045 * v : 0, t, .12);
   }
   const mute = v => { on = !v; if (ac) out.gain.setTargetAtTime(on ? .8 : 0, ac.currentTime, .05); };
-  const wakeup = () => { init(); if (rv && !rn) rain(rv); }; addEventListener('pointerdown', wakeup, true); addEventListener('touchend', wakeup, true);
+  const wakeup = () => { init(); if (rv && !rn) rain(rv); if (wv && !wn) water(wv); }; addEventListener('pointerdown', wakeup, true); addEventListener('touchend', wakeup, true);
   document.addEventListener('visibilitychange', () => { if (ac) document.hidden ? ac.suspend() : ac.resume(); });
-  window.Sound = { play(n, p = 0) { if (!ac || !on || !S[n]) return; try { S[n](ac.currentTime + .004, +p || 0); } catch (e) {} }, music, mute, rain, thunder, motor, air };
+  window.Sound = { play(n, p = 0) { if (!ac || !on || !S[n]) return; try { S[n](ac.currentTime + .004, +p || 0); } catch (e) {} }, music, mute, rain, water, thunder, motor, air };
 })();

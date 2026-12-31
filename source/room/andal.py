@@ -147,7 +147,9 @@ def outside(g,wins,doors,glass):
     # the patio floor: a star of colored stone round the basin
     B(2*CX-.10,.008,CF-CB-.10,(0,.002,(CB+CF)/2),'limest#e6dcc6');[B(2.30,.010,2.30,(0,.006+.003*i,(CB+CF)/2),('limest#8a5a48','limest#5f7078')[i],ry=i*pi/4) for i in(0,1)];B(1.7,.012,1.7,(0,.013,(CB+CF)/2),'limest#efe6d2')
     cz=(CB+CF)/2;t.lathe([(0,.0),(.86,.0),(.86,.30),(.92,.34),(.92,.42),(.78,.42),(.74,.34),(.70,.16),(0,.16)],(0,.012,cz),8,'limest#efe2c8');t.lathe([(0,.30),(.74,.30),(.74,.33),(0,.33)],(0,.012,cz),8,'gloss#6fb9bd')
-    t.lathe([(0,.16),(.16,.16),(.10,.26),(.075,.60),(.12,.72),(.40,.86),(.43,.92),(.38,.92),(.12,.80),(0,.80)],(0,.012,cz),16,MB);t.lathe([(0,.80),(.05,.80),(.035,1.02),(.06,1.06),(0,1.10)],(0,.012,cz),10,MB)
+    t.lathe([(0,.16),(.16,.16),(.10,.26),(.075,.60),(.12,.72),(.40,.86),(.43,.92),(.38,.92),(.12,.80),(0,.80)],(0,.012,cz),16,MB);t.lathe([(0,.80),(.05,.80),(.035,1.02),(.06,1.06),(0,1.10)],(0,.012,cz),10,MB);t.lathe([(.385,.90),(0,.90)],(0,.012,cz),16,'gloss#6fb9bd')
+    from drain import grate,slot
+    slot(B,0,.385,cz-.688,0,.16);slot(B,0,.385,cz+.688,pi,.16);grate(t,B,0,.019,cz+1.02,.10)
     # roof: a parapet round the opening over the patio, copings, a chimney with a tiled cap
     for al,at,a,b,s in((True,zf,-xm,xm,-1),(True,zb,-xm,xm,1),(False,-xm,zb,zf,1),(False,xm,zb,zf,-1)):
         L=b-a;B(*((L+.14,1.02,.14) if al else (.14,1.02,L-.14)),((a+b)/2,T+.51,at) if al else (at,T+.51,(a+b)/2),CR_);B(*((L+.24,.07,.24) if al else (.24,.07,L-.24)),((a+b)/2,T+1.05,at) if al else (at,T+1.05,(a+b)/2),OCR)

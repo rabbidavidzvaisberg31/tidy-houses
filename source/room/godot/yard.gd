@@ -205,18 +205,23 @@ func _holes():   # cut the lawn open over every pond and pool
 		m.set_shader_parameter("hn", A.size())
 		if A.size(): m.set_shader_parameter("ha", A); m.set_shader_parameter("hb", B); m.set_shader_parameter("hm", atlas.t)
 func lamps(force = false):   # the lit lamps nearest to where you are
-	var c = S.tgt
-	if not force and Vector2(c.x - lkey.x, c.z - lkey.z).length() < 4.0: return
-	lkey = c; var L = []
+	var c = S.tgt if S.own == "" else S.OX.origin
+	if not force and lkey.y != INF and Vector2(c.x - lkey.x, c.z - lkey.z).length() < 4.0: return
+	lkey = Vector3(c.x, 0, c.z); var L = []
 	for u in it:
 		var e = it[u]
 		if e.on and M.LAMPS.has(e.id) and M.LAMPS[e.id][0] != null: var q = S.loc(e.n.global_transform) * M.LAMPS[e.id][0]; L.append(Vector4(q.x, q.y, q.z, 0.30 if M.defs[e.id].s[1] < 1.2 else 0.5))
+	if S.own != "":   # the lanterns in the courts and on the terraces of the house you are in: its walls are drawn out here
+		for it_ in M.items.values():
+			if it_.on and M.LAMPS.has(it_.id) and it_.r < M.RM.size() and M.RM[it_.r].out != null and M.LAMPS[it_.id][0] != null: var p = S.OX * (it_.n.global_transform * M._bulb(it_)); L.append(Vector4(p.x, p.y, p.z, clampf(M.LAMPS[it_.id][2] * 1.1, 0.5, 1.5)))
+	L.append_array(S.porch)
 	var f = func(q): return Vector2(q.x - c.x, q.z - c.z).length_squared()
 	var A = L.map(func(q): return [f.call(q), q]) + S.lps.map(func(q): return [f.call(q) * 0.5, q]); A.sort_custom(func(a, b): return a[0] < b[0]); A = A.slice(0, 24).map(func(q): return Vector4(q[1].x, q[1].y, q[1].z, q[1].w * S.lampk)); S.lamp_all = A
 	for m in all_mats() + S.tmat + S.grp.map(func(e): return e[1]) + ([S.blades.material_override] if S.blades else []): m.set_shader_parameter("lp", A); m.set_shader_parameter("ln", A.size())
 func all_mats() -> Array:
 	var o = []
 	for u in it: o.append_array(it[u].ms)
+	for q in M.wat.live: if q.own: o.append_array(q.ms)
 	return o
 func night(v):
 	for m in all_mats(): m.set_shader_parameter("nt", v)
@@ -432,7 +437,11 @@ func cmd(n, d) -> bool:
 		"lamp" when d.has("all"):
 			for u in it: if it[u].h == h and M.LAMPS.has(it[u].id): it[u].on = d.all; _dress(it[u])
 			_emit(); _changed()
-		"lamp": var e = it.get(sel); if e: e.on = not e.on; _dress(e); _emit(); _changed()
+		"lamp":
+			var e = it.get(sel)
+			if e:
+				e.on = not e.on; _dress(e); _emit(); _changed()
+				if M.wat.W.has(e.id) and not M.LAMPS.has(e.id): M.emit("tapped", {"on": M.wat.runs(e.id, e.on), "k": int(M.wat.W[e.id].k)})
 		"copy": _copy()
 		"del": if it.has(sel): var u = sel; _select(0); _erase(u); _changed()
 		"desel": _select(0)
@@ -454,7 +463,7 @@ func _select(u):
 	_ring(); _emit(); _where()
 func _hi(e, v): for m in e.ms: m.set_shader_parameter("hi", v * 0.6)
 func _emit():
-	var e = it.get(sel); M.emit("sel", {} if e == null else {"w": [], "u": e.u, "id": e.id, "t": e.t, "k": e.k, "lamp": M.LAMPS.has(e.id), "on": e.on, "pk": e.get("pk", false), "open": 0, "fn": 1 if M.defs[e.id].has("fn") else 0})
+	var e = it.get(sel); M.emit("sel", {} if e == null else {"w": [], "u": e.u, "id": e.id, "t": e.t, "k": e.k, "lamp": M.LAMPS.has(e.id) or M.wat.W.has(e.id), "on": e.on, "wa": 0 if M.LAMPS.has(e.id) or not M.wat.W.has(e.id) else int(M.wat.W[e.id].k), "pk": e.get("pk", false), "open": 0, "fn": 1 if M.defs[e.id].has("fn") else 0})
 func _where():
 	var e = it.get(sel)
 	if e == null: return

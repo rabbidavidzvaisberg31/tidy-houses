@@ -379,6 +379,7 @@ func build(m, bytes, lk, pos = null, hood = "", more = [], blt = []):   # more: 
 	gdat = {"sk": sk, "u0": u0, "S": S}
 	if own == "": _blades(gl0); gmats.append(blades.material_override)
 	yd = Node3D.new(); yd.set_script(load("res://yard.gd")); add_child(yd); yd.setup(self)
+	for h in H: if LT.has(h.get("at", "")): M.wat.wells(self, h.id, self, h.id == own, Transform3D(Basis(Vector3.UP, h.a), Vector3(h.x, h.y, h.z)), LT[h.at].t == "r")
 	if own != "":
 		b = PackedByteArray(); packs = []; yd.set_process(false); _lit()
 		visible = true; up = true; M.hood_up(); M.emit("hoodready", {"h": H, "park": R.get("park", [])}); return
@@ -414,6 +415,7 @@ func _piece(n, id, tint, f, on) -> Array:   # a thing standing outdoors, put tog
 		mi.set_surface_override_material(i, m); ms.append(m)
 	if a.has("go"): M.clk.hang(a, mi, func(q): return _smat(q, null))
 	if M.fires.has(id): var bf = M._burn(n, id, on, mi, true); if bf: bf.visibility_range_end = 90.0
+	if M.wat.W.has(id): ms.append_array(M.wat.pour(n, id, on, mi, self).ms)
 	if a.shw != null:
 		var s = MeshInstance3D.new(); var pm = PlaneMesh.new(); pm.size = Vector2(a.shw[2], a.shw[3]); s.mesh = pm; var m = ShaderMaterial.new(); m.shader = sh("contact"); m.set_shader_parameter("t", a.sh); m.set_shader_parameter("g", 2.0); m.set_shader_parameter("ms_", 1.0); m.render_priority = 1; s.material_override = m; s.position = Vector3(a.shw[0] + a.shw[2] / 2, a.lo.y + 0.02, a.shw[1] + a.shw[3] / 2); n.add_child(s); s.visibility_range_end = mi.visibility_range_end if mi.visibility_range_end > 0.0 else 90.0
 	return ms
@@ -487,6 +489,7 @@ func _things(L, more_ = false):   # [id, [x, y, z], turn, color] in the street, 
 			if hm == null and q.size() == 6: m.set_shader_parameter("cov", 1.0); m.set_shader_parameter("room", 1.0)
 			if hm == null and q.size() > 6: m.set_shader_parameter("veh", 1.0)
 		if M.fires.has(q[0]): var bf = M._burn(n, q[0], on, mi, true); if bf: bf.visibility_range_end = 90.0
+		if M.wat.W.has(q[0]): tmat.append_array(M.wat.pour(n, q[0], on, mi, self).ms)
 		if boat < 90.0 and hm == null: pass
 		elif a.shw != null and (hm == null and q[1][1] < hill(n.position) + 0.15 and flat or hm != null and q[1][1] < 0.1 and flat or tilt):
 			var s = MeshInstance3D.new(); var pm = PlaneMesh.new(); pm.size = Vector2(a.shw[2], a.shw[3]); s.mesh = pm; var m = ShaderMaterial.new(); m.shader = sh("contact"); m.set_shader_parameter("t", a.sh); m.set_shader_parameter("g", 2.0); m.set_shader_parameter("ms_", 1.0); m.render_priority = 1; s.material_override = m; s.visibility_range_end = mi.visibility_range_end; s.position = Vector3(a.shw[0] + a.shw[2] / 2, a.lo.y + 0.02, a.shw[1] + a.shw[3] / 2); n.add_child(s)
@@ -498,7 +501,8 @@ func _things(L, more_ = false):   # [id, [x, y, z], turn, color] in the street, 
 					for k in cl: r2 = maxf(r2, Vector2(k).length())
 					tbox.append([Transform3D(Basis(Vector3.UP, tw), n.position).affine_inverse(), cl, r2 * M.CELL + 0.3, hm.y])
 		elif (flat or tilt) and a.sp.y > 0.32: tbox.append([n.global_transform.affine_inverse(), AABB(a.lo, a.sp)]); n.set_meta("tb", tbox[-1])
-	lamp_now = lamp_all + more.slice(0, 24 - lamp_all.size()); relight(); hulls()
+	porch = more if not more_ else porch + more; yd.lamps(true); hulls()
+var porch = []   # lit lamps on the porches and terraces of the houses, in the street's own frame
 var lamp_now = []
 func relight():
 	var al = lamp_now if lamp_now else lamp_all
@@ -1123,7 +1127,7 @@ func _process(dt):
 	if walk: yd.walk_gates(gt)
 	_gdoors(dt)
 	if absf(angle_difference(yaw, gy)) + absf(pitch - gp) + absf(dist - gd) * 0.05 + tgt.distance_to(gt) > 0.002: M.wake = 20
-	M.clk.tick(); M.wake -= 1; var wf = M.WX and M.WX.follow(M.cam.global_position, true); Engine.max_fps = 0 if M.wake > 0 else 30 if wf or sin(yaw) > -0.3 or (M.WX and M.WX.lights()) else 12   # the sea keeps moving when it is in view
+	M.clk.tick(); M.wake -= 1; var wf = M.WX and M.WX.follow(M.cam.global_position, true); var wt = M.wat.tick(dt, M.cam.global_position); Engine.max_fps = 0 if M.wake > 0 else 30 if wf or wt or sin(yaw) > -0.3 or (M.WX and M.WX.lights()) else 12   # the sea keeps moving when it is in view
 	if M.wake > 0: M.tune(dt)
 	else: M.fpsn = 0; M.fpst = 0.0
 	var key = [cam.global_transform, get_viewport().get_visible_rect().size]

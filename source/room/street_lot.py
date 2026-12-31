@@ -1670,7 +1670,7 @@ def missionyard():
     # the fountain: an eight-sided tiled basin with a bowl on a column
     c=w2(-.4,-11.6);R_=1.35
     for i in range(8):a=(i+.5)*pi/4;l=2*R_*np.tan(pi/8);B('skin',l+.10,.46,.18,(c[0]+R_*np.cos(a),.21,c[1]+R_*np.sin(a)),ry=pi/2-a,key='ext.0');B('terra',l+.16,.05,.28,(c[0]+R_*np.cos(a),.46,c[1]+R_*np.sin(a)),ry=pi/2-a)
-    lat=[(.16,.0),(.12,.12),(.09,.55),(.12,.80),(.40,.98),(.46,1.06),(.40,1.03),(.08,.96),(.06,1.22),(.17,1.33),(.15,1.31),(.02,1.29)];cyl('stonec',[(c[0],y_,c[1],r_) for r_,y_ in lat],18,local=False,h='');SOL.append(['c',float(c[0]),float(c[1]),1.55]);flat('walk',quad_(-2.7,1.9,-13.9,-9.3),.045);flat('walk',quad_(2.3,3.9,-9.4,-8.0),.045);flat('walk',quad_(1.8,3.9,-10.6,-9.3),.046)
+    lat=[(.16,.0),(.12,.12),(.09,.55),(.12,.80),(.40,.98),(.46,1.06),(.40,1.03),(.08,.96),(.06,1.22),(.17,1.33),(.15,1.31),(.02,1.29)];cyl('stonec',[(c[0],y_,c[1],r_) for r_,y_ in lat],18,local=False,h='');[cyl('#5fa9b0',[(c[0],y_,c[1],r_),(c[0],y_+.002,c[1],.01)],16,local=False,h='') for y_,r_ in((.335,1.36),(1.035,.40),(1.316,.145))];SOL.append(['c',float(c[0]),float(c[1]),1.55]);flat('walk',quad_(-2.7,1.9,-13.9,-9.3),.045);flat('walk',quad_(2.3,3.9,-9.4,-8.0),.045);flat('walk',quad_(1.8,3.9,-10.6,-9.3),.046)
     FT=Point(*c).buffer(1.55)
     for lx,lz,h_,l,k_ in((-9.8,-13.6,4.8,'leafB',.95),(9.0,-6.8,4.4,'leafB',.8)):g_=w2(lx,lz);tree(g_[0],g_[1],h_,l,k_)
 def coffeeyard():
@@ -1809,14 +1809,9 @@ def nasryard():
         if not -10.7<z<-9.1:oc(GX,z,.55)
     B('#efe7d6',1.5,.05,1.2,(GX,q+.175,-9.9))   # a slab to step over it, in line with the garden terrace
     for z in(Z0-1.0,Z1+1.0):   # the round dishes
-        p=W3(GX,z);cyl('#efe7d6',[(p[0],0,p[1],.86),(p[0],.10,p[1],.86),(p[0],.11,p[1],.30),(p[0],.20,p[1],.26),(p[0],.34,p[1],.62),(p[0],.40,p[1],.70),(p[0],.42,p[1],.70),(p[0],.421,p[1],.60)],20,local=False);cyl('#6fc4cf',[(p[0],.400,p[1],.62),(p[0],.402,p[1],.01)],20,local=False);oc(GX,z,.85)
+        p=W3(GX,z);cyl('#efe7d6',[(p[0],0,p[1],.86),(p[0],.10,p[1],.86),(p[0],.11,p[1],.30),(p[0],.20,p[1],.26),(p[0],.34,p[1],.62),(p[0],.40,p[1],.70),(p[0],.42,p[1],.70),(p[0],.421,p[1],.60),(p[0],.36,p[1],.58)],20,local=False);cyl('#6fc4cf',[(p[0],.400,p[1],.592),(p[0],.402,p[1],.01)],20,local=False);oc(GX,z,.85)
     LF()
-    def jet(a,b,h):   # a thin bow of water from one edge to the middle
-        t=np.linspace(0,1,9);P=np.array([[a[0]+(b[0]-a[0])*u,.16+4*h*u*(1-u)-.06*u,a[1]+(b[1]-a[1])*u] for u in t]);d=np.array([b[0]-a[0],0,b[1]-a[1]]);d/=np.linalg.norm(d);sd=np.array([-d[2],0,d[0]])
-        for o in(sd*.011,np.array([0,.011,0])):V=np.r_[P-o,P+o];n=len(t);F=[[i,i+1,n+i] for i in range(n-1)]+[[i+1,n+i+1,n+i] for i in range(n-1)];fan('#e4f1f4',V,F,np.tile([0,1.,0],(2*n,1)))
-    for z in np.arange(Z0+.9,Z1-.4,1.35):
-        if -10.9<z<-8.9:continue
-        for s in(-1,1):jet(W3(GX+s*.50,z),W3(GX-s*.10,z),.62)
+    # (its crossing jets run by themselves: wells.py)
     # walks of small brick on both sides, across at the ends and from the terrace and the drive
     BX=lambda *b:quad_(*b);walks=[BX(GX-1.95,GX-.68,Z0-2.2,Z1+2.2),BX(GX+.68,GX+1.95,Z0-2.2,Z1+2.2),BX(GX-1.95,GX+1.95,Z1+.25,Z1+2.2),BX(GX-1.95,GX+1.95,Z0-2.2,Z0-.25),BX(16.36,GX-1.9,-10.6,-9.2),BX(14.6,GX-1.9,3.6,5.0),BX(14.6,16.4,4.9,6.5)];dish=unary_union([Point(W3(GX,z)).buffer(.84) for z in(Z0-1.0,Z1+1.0)]);WK_=unary_union(walks).difference(dish);flat('gravel',WK_.intersection(LAND),.05)
     def hedge(x0,z0,x1,z1,h=.52,w=.24):   # a clipped line of myrtle
@@ -2388,7 +2383,7 @@ def alpyard():
     p=w2(4.7,8.2);q=w2(6.8,8.6);d=np.array([q[0]-p[0],q[1]-p[1]]);l=np.hypot(*d);d/=l;c=((p[0]+q[0])/2,(p[1]+q[1])/2);ry=np.arctan2(-d[1],d[0])
     B('bark',l,.10,.62,(c[0],.30,c[1]),ry=ry)
     for s_ in(-1,1):o=(c[0]-d[1]*.27*s_,c[1]+d[0]*.27*s_);B('bark',l,.36,.09,(o[0],.50,o[1]),ry=ry);o=(c[0]+d[0]*(l/2-.05)*s_,c[1]+d[1]*(l/2-.05)*s_);B('bark',.10,.36,.56,(o[0],.50,o[1]),ry=ry);o=(c[0]+d[0]*l*.3*s_,c[1]+d[1]*l*.3*s_);B('stonec',.26,.27,.58,(o[0],.12,o[1]),ry=ry)
-    B('pondw' if 'pondw' in globals() else 'white',.01,.01,.01,(c[0],.3,c[1]));g_=(c[0]+d[0]*(l/2+.16),c[1]+d[1]*(l/2+.16));cyl('bark',[(g_[0],-.05,g_[1],.11),(g_[0],1.25,g_[1],.095)],10,local=False,h='');cyl('cedarc',[(g_[0],.92,g_[1],.035),(g_[0]-d[0]*.42,.88,g_[1]-d[1]*.42,.030)],8,local=False,h='');SOL.append(['c',float(c[0]),float(c[1]),.75]);SOL.append(['c',float(g_[0]),float(g_[1]),.2])
+    B('#6f9f9c',l-.16,.012,.46,(c[0],.58,c[1]),ry=ry);g_=(c[0]+d[0]*(l/2+.16),c[1]+d[1]*(l/2+.16));cyl('bark',[(g_[0],-.05,g_[1],.11),(g_[0],1.25,g_[1],.095)],10,local=False,h='');cyl('cedarc',[(g_[0],.92,g_[1],.035),(g_[0]-d[0]*.42,.88,g_[1]-d[1]*.42,.030)],8,local=False,h='');SOL.append(['c',float(c[0]),float(c[1]),.75]);SOL.append(['c',float(g_[0]),float(g_[1]),.2])
     for x,z in [p for p in place(3,1.9,24,33)]+place(2,1.8,15,23,test=lambda x,z:abs(z)>7.5):pine(x,z,rnd.uniform(6.6,9.4))
     CLR=clear.buffer(-.1);dens=lambda x,z:sin(x*.55+1.3)+sin(z*.48+.4)+.6*sin(x*1.3-z*.9)
     for i in range(2300):
@@ -3476,7 +3471,7 @@ def pentyard():
         q=w2(x,9.05);cyl('stonef',[(q[0],.02,q[1],.30),(q[0],.10,q[1],.33),(q[0],.14,q[1],.26),(q[0],.60,q[1],.36),(q[0],.68,q[1],.40),(q[0],.70,q[1],.34)],16);cyl('barkd',[(q[0],.66,q[1],.03),(q[0],1.45,q[1],.025)],7);leaves('leafB',(q[0],1.75,q[1]),(.42,.42,.42),90,.085,h='');leaves('leafC',(q[0],.76,q[1]),(.28,.10,.28),20,.07,h='');SOL.append(['c',float(q[0]),float(q[1]),.40])
     z0,z1=zb+2.2,-10.4;c_=(-1.2,(z0+z1)/2)   # behind: gravel walk round a basin, hedge along the far end
     flat('gravel',R_(-4.6,2.2,z0+.6,z1),.032)
-    q=w2(*c_);cyl('stonef',[(q[0],.02,q[1],1.35),(q[0],.42,q[1],1.35),(q[0],.46,q[1],1.42),(q[0],.52,q[1],1.42),(q[0],.519,q[1],1.12)],28);cyl('water',[(q[0],.40,q[1],1.14),(q[0],.401,q[1],.01)],28);cyl('stonef',[(q[0],.3,q[1],.14),(q[0],.95,q[1],.10),(q[0],1.0,q[1],.52),(q[0],1.10,q[1],.58),(q[0],1.12,q[1],.52),(q[0],1.115,q[1],.10),(q[0],1.42,q[1],.05)],20);SOL.append(['c',float(q[0]),float(q[1]),1.45])
+    q=w2(*c_);cyl('stonef',[(q[0],.02,q[1],1.35),(q[0],.42,q[1],1.35),(q[0],.46,q[1],1.42),(q[0],.52,q[1],1.42),(q[0],.519,q[1],1.12),(q[0],.395,q[1],1.12)],28);[cyl('#5fa9b0',[(q[0],y_,q[1],r_),(q[0],y_+.002,q[1],.01)],28) for y_,r_ in((.408,1.11),(1.116,.50))];cyl('stonef',[(q[0],.3,q[1],.14),(q[0],.95,q[1],.10),(q[0],1.0,q[1],.52),(q[0],1.10,q[1],.58),(q[0],1.12,q[1],.52),(q[0],1.115,q[1],.10),(q[0],1.42,q[1],.05)],20);SOL.append(['c',float(q[0]),float(q[1]),1.45])
     for sx in(-1,1):
         for sz in(-1,1):
             x,z=c_[0]+sx*2.55,c_[1]+sz*max(1.6,(z1-z0)*.30);q=w2(x,z)

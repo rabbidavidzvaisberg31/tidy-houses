@@ -155,7 +155,12 @@ def outside(g,wins,doors,glass):
     t.lathe([(0,.28),(.16,.28),(.11,.34),(.07,.50),(.09,.62),(.07,.66),(0,.66)],(0,0,0),16,'white');t.lathe([(0,.64),(.10,.64),(.34,.74),(.40,.82),(.37,.82),(.30,.77),(0,.74)],(0,0,0),24,'white');t.lathe([(0,.72),(.03,.72),(.04,.80),(.02,.90),(0,.92)],(0,0,0),10,'white')
     V=[(0,.795,0)]+[(.35*np.cos(q),.795,.35*np.sin(q)) for q in np.arange(16)*pi/8];sm.add('stain',np.array(V,float),np.array([[0,(i+1)%16+1,i+1] for i in range(16)]),np.zeros((17,2)),(.20,.50,.52),np.tile((0,1.,0),(17,1)))
     # a fountain in the wall under the stair hall windows
-    x=Q;bar(1,0,1.42,x,.03,1.70,2.86,.07,'trenc');bar(1,0,.24,x,.26,1.50,.50,.52,'trenc');bar(1,0,.505,x,.27,1.58,.05,.58,'stonef')
+    x=Q;bar(1,0,1.42,x,.03,1.70,2.86,.07,'trenc')
+    B(.50,.12,1.50,(x-.27,.06,0),'trenc');B(.11,.40,1.50,(x-.475,.30,0),'trenc');[B(.40,.40,.11,(x-.23,.30,s_*.695),'trenc') for s_ in(-1,1)]   # the trough: hollow, with water in it
+    B(.16,.05,1.58,(x-.485,.505,0),'stonef');[B(.41,.05,.17,(x-.20,.505,s_*.705),'stonef') for s_ in(-1,1)]
+    V=np.array([(x-.42,.43,-.64),(x-.03,.43,-.64),(x-.03,.43,.64),(x-.42,.43,.64)],float);sm.add('stain',V,np.array([[0,2,1],[0,3,2]]),np.zeros((4,2)),(.30,.62,.64),np.tile((0,1.,0),(4,1)))
+    from drain import grate,slot
+    slot(B,x-.41,.462,.38,pi/2,.16);grate(t,B,x-.24,.121,.30,.05);grate(t,B,0,0,1.72,.10);grate(t,B,.42,.001,.10,.06);a_=pi/8+pi/16;[slot(B,.748*np.cos(q_),.345,.748*np.sin(q_),-pi/2-q_,.15) for q_ in(a_+pi/2,a_-pi/2)]
     def sx(p,c,xx):P=np.array([(xx,y,z_) for z_,y in p],float);k=len(P);F=np.array([[0,i,i+1] for i in range(1,k-1)]);F=F if np.cross(P[1]-P[0],P[2]-P[0])[0]<0 else F[:,::-1];sm.add('stain',P,F,np.zeros((k,2)),c,np.tile((-1.,0,0),(k,1)))
     q=np.linspace(0,pi,15);xx=x-.068;sx([(-.62,.55),(.62,.55),(.62,1.75)]+[(.62*np.cos(a),1.75+.66*np.sin(a)) for a in q[1:-1]]+[(-.62,1.75)],STAR[1],xx)
     for i in range(6):

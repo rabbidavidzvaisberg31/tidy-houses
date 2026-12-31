@@ -36,6 +36,7 @@ var allm = []; var sunmats = []; var lit_n = -1; var lsv = []; var day = {"t": 0
 # what each camera sees: 1 everything, 2 sun shadows, 4 your eye only, 8 lamp shadows, 16 mirrors only
 
 var clk = load("res://tick.gd").new()   # clocks
+var wat = load("res://water.gd").new()   # running water
 func _ready():
 	clk.M = self
 	get_viewport().msaa_3d = Viewport.MSAA_4X
@@ -112,10 +113,11 @@ func _js(args):
 	if strt and strt.yd and strt.yd.h != "" and strt.yd.cmd(str(args[0]), d): return
 	match str(args[0]):
 		"defs":
-			mats = d.mats
+			mats = d.mats; wat.M = self
 			for c in d.cat:
 				defs[c.id] = c
 				if c.has("fl"): fires[c.id] = c.fl; LAMPS.erase(c.id)
+				if c.has("wa"): wat.W[c.id] = c.wa
 				if c.has("l") and not LAMPS.has(c.id): LAMPS[c.id] = [Vector3(c.l[0], c.l[1], c.l[2]), float(c.l[3]), float(c.l[4])]
 				if c.has("hs"): HANG[c.id] = _v(c.hs)
 				if c.has("pg"):
@@ -363,6 +365,7 @@ func _v(a) -> Vector3: return Vector3(a[0], a[1], a[2])
 func _room(d):
 	HN = str(d.get("h", ""))
 	var b = buf(d.b); var hl = b.decode_u32(0); R = JSON.parse_string(b.slice(4, 4 + hl).get_string_from_utf8()); var o = 4 + hl; var raw = []
+	wat.wells.call_deferred(self, str(R.get("name", "")), null, true)
 	for q in R.rooms: RM.append({"id": q.id, "lo": _v(q.lo), "hi": _v(q.hi), "yaw": q.yaw, "dr": [], "wn": [], "wells": [], "out": q.get("out"), "rd": null}); st.append(1); HB = AABB(_v(q.lo), _v(q.hi) - _v(q.lo)) if RM.size() == 1 else HB.merge(AABB(_v(q.lo), _v(q.hi) - _v(q.lo)))
 	for i in R.rooms.size(): if R.rooms[i].has("vault"): RM[i].vt = R.rooms[i].vault.map(func(q): return _v(q))   # a ceiling of many planes
 	for i in R.rooms.size(): if R.rooms[i].has("sides"): RM[i].rd = load("res://ring.gd").new(); RM[i].rd.setup(R.rooms[i])
@@ -602,6 +605,7 @@ func _dress(it):
 		if LAMPS.has(it.id): it.z.layers = 2
 	if MIRRORS.has(it.id) and a.mats.has("mirror"): _glass(it, a)
 	if fires.has(it.id): it.fl = _burn(it.n, it.id, it.on, mi, false); if it.fl == null: it.erase("fl")
+	if wat.W.has(it.id): var wq = wat.pour(it.n, it.id, it.on, mi, null, it.get("lv")); it.lv = wq.lv; wq.it = it
 	if a.shw != null:
 		var q = MeshInstance3D.new(); var pm = PlaneMesh.new(); pm.size = Vector2(a.shw[2], a.shw[3]); q.mesh = pm; var kk = 0.92 if solid else 0.4
 		if not a.has("shm"): a.shm = ShaderMaterial.new(); a.shm.shader = load("res://contact.gdshader"); a.shm.set_shader_parameter("t", a.sh); a.shm.set_shader_parameter("k", kk); a.shm.render_priority = 1
@@ -1159,7 +1163,7 @@ func _select(u):
 	sel = u; _sel_box(); _emit_sel(); _where()
 func _emit_sel():
 	var it = items.get(sel); var mv = [] if it == null else movers(sel); var w = [] if it == null else kids(sel).map(func(k): return [k, items[k].id, items[k].t, k in mv])
-	emit("sel", {} if it == null else {"w": w, "u": it.u, "id": it.id, "t": it.t, "k": it.k, "lamp": LAMPS.has(it.id), "on": it.on, "lc": null if not LAMPS.has(it.id) or fires.has(it.id) else it.f["@lc"][1] if it.f.has("@lc") else "", "cl": _clo(it), "tk": [_first(it).x, _first(it).y, _first(it).z, _first(it).w] if tex.has("pic_titles") and it.f.has("title") else [0, 0, 0, 0], "pk": it.get("pk", false), "open": 2 if it.id.ends_with("_o") or (CURT.has(it.id) and it.f.has("@cu") != (it.id == "no_cft")) else 1 if CURT.has(it.id) else 1 if defs.has(it.id + "_o") or (assets.has(it.id) and assets[it.id].get("op", false)) else 0})
+	emit("sel", {} if it == null else {"w": w, "u": it.u, "id": it.id, "t": it.t, "k": it.k, "lamp": LAMPS.has(it.id) or wat.W.has(it.id), "on": it.on, "wa": 0 if LAMPS.has(it.id) or not wat.W.has(it.id) else int(wat.W[it.id].k), "lc": null if not LAMPS.has(it.id) or fires.has(it.id) else it.f["@lc"][1] if it.f.has("@lc") else "", "cl": _clo(it), "tk": [_first(it).x, _first(it).y, _first(it).z, _first(it).w] if tex.has("pic_titles") and it.f.has("title") else [0, 0, 0, 0], "pk": it.get("pk", false), "open": 2 if it.id.ends_with("_o") or (CURT.has(it.id) and it.f.has("@cu") != (it.id == "no_cft")) else 1 if CURT.has(it.id) else 1 if defs.has(it.id + "_o") or (assets.has(it.id) and assets[it.id].get("op", false)) else 0})
 func _clo(it):   # null: no cloth on it; otherwise the cloth picked for it
 	var c = _cloths(it); return null if c.is_empty() else it.f[c[0]][0] if it.f.has(c[0]) else ""
 func _where():   # lets the page keep its buttons off the selected piece
@@ -1269,14 +1273,14 @@ func _mend():   # a home furnished before some of its walls became round: whatev
 		for k in kids(u): items[k].n.position += by
 func _row(e, settle = false):   # one saved piece, back where it stood
 		if not _known(e[1]): return
-		var it = _new(e[1], e[2], int(e[0])); it.yaw = e[4]; it.wl = int(e[7]); it.p = int(e[6]); it.on = LAMPS.has(e[1]) and e.size() > 8 and int(e[8]) == 1; var q = Quaternion(e[5][0], e[5][1], e[5][2], e[5][3]).normalized(); it.tip = Basis(Vector3.UP, it.yaw).inverse() * Basis(q)
+		var it = _new(e[1], e[2], int(e[0])); it.yaw = e[4]; it.wl = int(e[7]); it.p = int(e[6]); it.on = (LAMPS.has(e[1]) or wat.W.has(e[1])) and e.size() > 8 and int(e[8]) == 1; var q = Quaternion(e[5][0], e[5][1], e[5][2], e[5][3]).normalized(); it.tip = Basis(Vector3.UP, it.yaw).inverse() * Basis(q)
 		if it.tip.get_rotation_quaternion().angle_to(Quaternion.IDENTITY) < 0.003: it.tip = Basis.IDENTITY
 		it.n.position = Vector3(e[3][0], e[3][1], e[3][2]); it.r = _near(it.n.position)
 		if e.size() > 9 and e[9] != null: it.f = e[9]
 		if e.size() > 10 and e[10]: it.lo = true
 		if e.size() > 11 and e[11]: it.pk = true
 		if settle and it.k == "f": it.settle = true
-		if (LAMPS.has(it.id) or it.f.size()) and assets.has(it.id): _dress(it)
+		if (LAMPS.has(it.id) or wat.W.has(it.id) or it.f.size()) and assets.has(it.id): _dress(it)
 		_place(it)
 func _swap(d):   # the builder: some pieces out, some in, everything else stays
 	for u in d.get("del", []):
@@ -1662,6 +1666,7 @@ func _tap(sp):
 		elif hood and hood.up: emit("nbr", {"h": hood._house(sp)})
 		return
 	if vm == "over": _hop(w.r if not w.has("miss") else cur); return
+	if not hu and not sel and pen == null and brush == null and wat.made.size() and wat.tap(ry[0], ry[1], minf(5.0 if vm == "walk" else 24.0, INF if w.has("miss") else w.t + 0.3)): return
 	if pen != null: return
 	if brush != null: _paint(sp); return
 	var sr = plates.at(ry[0], ry[1], 60.0 if w.has("miss") else w.t, st) if plates and not sel and not roam.on and (not hu or vm == "walk") else -1
@@ -1669,6 +1674,7 @@ func _tap(sp):
 	if looking and vm == "walk" and not roam.on:   # curtains open in a showroom house too
 		var cu = _hit(ry[0], ry[1], [], _arm(ry[0], ry[1]))
 		if cu != null and items.has(cu.u) and CURT.has(items[cu.u].id) and _on_curtain(items[cu.u], ry[0], ry[1]): _curtain(items[cu.u]); return
+		if cu != null and items.has(cu.u) and wat.W.has(items[cu.u].id) and wat.near(items[cu.u], ry[0], ry[1]) and (cam.global_position - cu.p).length() < 3.6: _tap_on(items[cu.u]); return   # taps and fountains run
 		if cu != null and items.has(cu.u) and _opens(items[cu.u]) and (cam.global_position - cu.p).length() < 3.2: _open(items[cu.u]); return   # and so do cabinets, chests and drawers within reach
 	if vm == "walk" and (roam.on or not hu and not sel and _win_at(ry[0], ry[1], (60.0 if w.has("miss") else w.t) + 0.3) < 0) and roam.tap(sp, 60.0 if w.has("miss") or w.w == 5 else w.t): return   # a window under the finger opens or closes instead
 	if lift and not hu and not sel and lift.hit(ry[0], ry[1]) < (60.0 if w.has("miss") else w.t): lift.ask(); return
@@ -1678,6 +1684,7 @@ func _tap(sp):
 		if q >= 0: _window(q); return
 	if hu and items.has(hu) and _lk(items[hu].r): _select(0); return
 	if vm == "walk" and not sel and hu and items.has(hu) and CURT.has(items[hu].id) and _on_curtain(items[hu], ry[0], ry[1]): _curtain(items[hu]); return
+	if vm == "walk" and not sel and hu and items.has(hu) and wat.W.has(items[hu].id) and int(wat.W[items[hu].id].k) != 3 and wat.near(items[hu], ry[0], ry[1]): _tap_on(items[hu]); return
 	if get_meta("far", 0) and items.has(get_meta("far")): emit("far", {"r": items[get_meta("far")].r})
 	_select(hu)
 func _win_at(o, d, far) -> int:   # the window under the finger, unless something stands before it
@@ -2177,7 +2184,7 @@ func _process(dt):
 		RenderingServer.global_shader_parameter_set("d_lsk", lsk); wake = maxi(wake, 3)
 	if wake > 0: mir_n = maxi(mir_n, 3)
 	if mir_n > 0: mir_n -= 1; if desk or mir_n < 2 or Engine.get_process_frames() % 2: var mc = _mirrors(); if wake > 0 and mc > 1: mir_n = (6 if mir_in else 2) * mc
-	_calm(dt, wake <= 0); wake -= 1; var wf = WX and WX.follow(cam.global_position, view_out or RM[cur].out != null or vm == "ext"); var tk = clk.tick(); Engine.max_fps = 0 if wake > 0 else 30 if tk or wf or burn or _flick() or (view_out and WX and WX.lights()) else 12
+	_calm(dt, wake <= 0); wake -= 1; var wf = WX and WX.follow(cam.global_position, view_out or RM[cur].out != null or vm == "ext"); var tk = clk.tick(); var wt = wat.tick(dt, cam.global_position); Engine.max_fps = 0 if wake > 0 else 30 if tk or wf or burn or wt or _flick() or (view_out and WX and WX.lights()) else 12
 	if wake > 0:
 		tune(dt)
 	else: fpsn = 0; fpst = 0.0
@@ -2277,7 +2284,7 @@ func _around(P) -> AABB:
 var slants = []; var stroll = 0.0; var held = 0.0; var late = {}; var lsk = Vector4.ZERO; var lsk_to = Vector4.ZERO   # how strongly the shadows of the first four lamps show: they fade in and out
 func _lamps(moved: bool):
 	var L = []
-	for u in items: if items[u].on and items[u].has("mi") and not items[u].has("wait"): L.append(items[u])
+	for u in items: if items[u].on and LAMPS.has(items[u].id) and items[u].has("mi") and not items[u].has("wait"): L.append(items[u])
 	burn = fires.size() > 0 and L.any(func(a): return fires.has(a.id) and st[a.r] > 0)
 	if L.is_empty() and lit_n == 0: return
 	var all = L.duplicate(); var pr = func(a): return LAMPS[a.id][2] + (20.0 if a.r == cur else 10.0 if st[a.r] == 1 else 0.0)
@@ -2297,7 +2304,7 @@ func _lamps(moved: bool):
 	while L.size() and L[-1] == null: L.pop_back()
 	lit_n = L.size(); var lk = L.map(func(a): return a.u if a != null else 0)
 	if not moved and lk == lamp_key: return   # the same lamps, and nothing has moved
-	lamp_key = lk
+	lamp_key = lk; if hood and hood.yd and hood.own != "": hood.yd.lamps(true)   # the walls of its courts are lit out there
 	for j in late: jobs.erase(j); lamp_at[late[j][0]] = null
 	late = {}; var first = true
 	for i in range(lit_n, 4): lamp_at[i] = null
@@ -2328,10 +2335,14 @@ var dark = false; var put_out = {}; var at_r = -1   # after sunset; the lamps th
 func _lamp(d):   # one switch, or all of them
 	for u in items:
 		var it = items[u]
+		if u == sel and wat.W.has(it.id) and not LAMPS.has(it.id) and not d.has("all"): _tap_on(it); continue
 		if not LAMPS.has(it.id) or (not d.has("all") and u != sel): continue   # a switch works in a locked room too
 		_put(it, bool(d.all) if d.has("all") else not it.on, true)
 	sm_dirty = 3; _changed()
 	if items.has(sel): _select(sel)
+func _tap_on(it):   # the water runs, or stops
+	it.on = not it.on; it.lv = it.get("lv", 0.0); if assets.has(it.id): _dress(it)
+	emit("tapped", {"on": wat.runs(it.id, it.on), "k": int(wat.W[it.id].k)}); if not looking: _changed()
 func _room_lamps(r: int):   # the switch on the wall
 	var L = items.keys().filter(func(u): return items[u].r == r and LAMPS.has(items[u].id) and not fires.has(items[u].id)); var on = not L.any(func(u): return items[u].on)
 	for u in L: _put(items[u], on, true)

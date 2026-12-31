@@ -3,11 +3,11 @@ wa={k:kind, t:[[radius,x,y,z,x,y,z,...],...] running water along a path, s:[[x,y
  q:[x,z,y bottom,y top,[radii at the bottom, cm],[radii at the top, cm]] a tub that fills}   kinds: 1 a tap, 2 a tub, 3 a fountain (runs until it is turned off), 4 a shower"""
 import sys,json,numpy as np,itemview as I
 from scipy import ndimage as nd
-SINK='bc_snk bc_van bs_sin bs_wst cbvan cg_snk cg_van cs_snk cs_van ct_sink da_wsh de_ped de_snk de_ves du_snk eh_snk go_snk go_wst gr_dry gw_bas gw_sin hu_kit ky_sin ky_wst je_snk ksink lf_snk lf_van lh_snk lh_van lo_snk lo_wst lv_wsh mbasn no_sin oc_bas oc_gal on_van pm_bsn pm_sin pr_sin pr_wst ps_snk ps_van psink qu_tub rc_snk ri_snk ri_wsh sc_snk sc_wst sl_snk sl_van sv_snk sv_van th_snk th_van tk_van tk_wsh tu_snk tu_van usink vanity vn_sin vn_wst ys_snk ys_van'.split()
+SINK='bc_snk bc_van bs_sin bs_wst cbvan cg_snk cg_van cs_snk cs_van ct_sink da_wsh de_ped de_snk du_snk eh_snk go_snk go_wst gr_dry gw_bas gw_sin hu_kit ky_sin ky_wst je_snk ksink lf_snk lf_van lh_snk lh_van lo_snk lo_wst lv_wsh mbasn no_sin oc_bas oc_gal on_van pm_bsn pm_sin pr_sin pr_wst ps_snk ps_van psink qu_tub rc_snk ri_snk ri_wsh sc_snk sc_wst sl_snk sl_van sv_snk sv_van th_snk th_van tk_van tk_wsh tu_snk tu_van usink vanity vn_sin vn_wst ys_snk ys_van'.split()
 TUB='bs_tub cg_tub cs_tub de_bth eh_tub gw_tub ky_tub lh_tub na_bth no_cft on_tub pm_tub pr_tub ps_tub ri_tub sl_tub sv_tub th_tub tk_tub tu_tub tub vn_tu2 ys_tub'.split()
 SHOW='cg_shw ct_shwr rc_shw ri_shw shower tc_sho wl_rai'.split()
 AT=dict(bs_sin=[(-.17,1.0,-.10),(.17,1.0,-.10)],vn_sin=[(-.28,.98,-.11),(.28,.98,-.11)],sc_wst=[(-.29,.92,-.06),(.29,.92,-.06)],gr_dry=[(-.40,.99,.05)],cg_van=[(0,1.0,-.03)],da_wsh=[(0,1.09,-.07)],gw_bas=[(-.09,.89,-.14),(.09,.89,-.14)],sv_tub=[(.56,.67,-.32)],tk_tub=[])   # where the spout is, for the few that are not found by themselves: id=[(x,y,z),...]
-FIX={}
+FIX=dict(gd_pmp=dict(k=1,t=[[.017,0,.70,.30,0,.345,.30]],s=[[0,.352,.30,.10]]));FIX.update({"rc_bot":{"k":1,"t":[[0.006,-0.345,-0.224,0.15,-0.333,-0.204,0.167,-0.321,-0.193,0.185,-0.309,-0.191,0.202,-0.297,-0.197,0.22,-0.286,-0.212,0.237,-0.274,-0.236,0.255,-0.262,-0.269,0.272,-0.25,-0.31,0.29],[0.006,0.115,-0.044,0.15,0.127,-0.024,0.167,0.139,-0.013,0.185,0.151,-0.011,0.202,0.163,-0.017,0.22,0.174,-0.032,0.237,0.186,-0.056,0.255,0.198,-0.089,0.272,0.21,-0.13,0.29],[0.007,0.23,0.325,0.085,0.23,-0.1,0.1]],"s":[[-0.25,-0.305,0.29,0.04],[0.21,-0.125,0.29,0.04]]},"pr_fnt":{"k":3,"t":[[0.011,0.168,0.688,0.407,0.182,0.68,0.439,0.189,0.62,0.457,0.193,0.52,0.467,0.195,0.4,0.471,0.197,0.265,0.476],[0.011,0.407,0.688,0.168,0.439,0.68,0.182,0.457,0.62,0.189,0.467,0.52,0.193,0.471,0.4,0.195,0.476,0.265,0.197],[0.011,0.407,0.688,-0.168,0.439,0.68,-0.182,0.457,0.62,-0.189,0.467,0.52,-0.193,0.471,0.4,-0.195,0.476,0.265,-0.197],[0.011,0.168,0.688,-0.407,0.182,0.68,-0.439,0.189,0.62,-0.457,0.193,0.52,-0.467,0.195,0.4,-0.471,0.197,0.265,-0.476],[0.011,-0.168,0.688,-0.407,-0.182,0.68,-0.439,-0.189,0.62,-0.457,-0.193,0.52,-0.467,-0.195,0.4,-0.471,-0.197,0.265,-0.476],[0.011,-0.407,0.688,-0.168,-0.439,0.68,-0.182,-0.457,0.62,-0.189,-0.467,0.52,-0.193,-0.471,0.4,-0.195,-0.476,0.265,-0.197],[0.011,-0.407,0.688,0.168,-0.439,0.68,0.182,-0.457,0.62,0.189,-0.467,0.52,0.193,-0.471,0.4,0.195,-0.476,0.265,0.197],[0.011,-0.168,0.688,0.407,-0.182,0.68,0.439,-0.189,0.62,0.457,-0.193,0.52,0.467,-0.195,0.4,0.471,-0.197,0.265,0.476]],"s":[[0.197,0.268,0.476,0.08],[0.476,0.268,0.197,0.08],[0.476,0.268,-0.197,0.08],[0.197,0.268,-0.476,0.08],[-0.197,0.268,-0.476,0.08],[-0.476,0.268,-0.197,0.08],[-0.476,0.268,0.197,0.08],[-0.197,0.268,0.476,0.08]]}})
 G=.008
 def scene(m):
     from embreex import rtcore_scene as rs;from embreex.mesh_construction import TriangleMesh
@@ -73,7 +73,7 @@ def one(i,kind):
             if tuple(c) in seen:continue
             seen.add(tuple(c));d=cast(S,[c-[0,.012,0]],(0,-1,0))[0];yb=c[1]-.012-d;o['t'].append([.0075 if kind==1 else .012,*R3(c),*R3((c[0],yb,c[2]))]);o['s'].append([*R3((c[0],yb+.004,c[2])),.05 if kind==1 else .09])
         if kind==2 and F is not None:
-            bot=float(np.percentile(H[F],12));top=lev-max(.09,(lev-bot)*.24);cx,cz=float(X[F].mean()),float(Z[F].mean());y0=bot+.03
+            hf=H[F];bot=float(np.percentile(hf[np.isfinite(hf)],12));top=lev-max(.09,(lev-bot)*.24);cx,cz=float(X[F].mean()),float(Z[F].mean());y0=bot+.03
             a,b_=[nd.binary_fill_holes(F&(H<y)) for y in(y0,top)];ra,rb=radii(a,X,Z,cx,cz,g),radii(b_,X,Z,cx,cz,g);sm=lambda r:[round(100*float(np.median([r[(k+j)%len(r)] for j in(-1,0,1)])+.008),1) for k in range(len(r))]
             o['q']=[*R3((cx,cz,y0,top)),sm(ra),sm(rb)]
             for q in o['s']:q[1]=round(min(q[1],y0),3)
@@ -93,7 +93,7 @@ def table():
     for i,v in FIX.items():o[i]=v
     return o
 def run(K):
-    T=json.load(open('water.json'))
+    T=json.load(open('water.json'));assert 'NaN' not in json.dumps(T)
     for e in K:
         e.pop('wa',None);i=e['id'].removesuffix('_o')
         if T.get(i):e['wa']=T[i]
@@ -120,7 +120,7 @@ def draw(i,w):   # the thing with its water in bright blue
     return m
 if __name__=='__main__':
     if sys.argv[1]=='make':
-        t=table();json.dump(t,open('water.json','w'),separators=(',',':'));print(len(t),'things; none for',[i for i,v in t.items() if not v]);sys.exit()
+        import flow;old=json.load(open('water.json'));t={**table(),**{i:v for i,v in old.items() if i in flow.K}};json.dump(t,open('water.json','w'),separators=(',',':'));print(len(t),'things; none for',[i for i,v in t.items() if not v]);sys.exit()
     import kitview as V;from PIL import Image,ImageDraw
     T=json.load(open('water.json'));c=int(sys.argv[2]);L=[]
     for i in [a for a in sys.argv[3:] if a[:3] not in('az=','el=')]:im=Image.fromarray(V.shot(draw(i,T.get(i))));ImageDraw.Draw(im).text((5,3),i,fill=(0,0,0));L.append(im.resize((im.width*3//4,im.height*3//4)))

@@ -63,10 +63,10 @@ def B(mat,w,h,d,c,ry=0,key='',div=1,**k):   # a box, long sides split so the lig
                 for j in range(nv):a=b+i*(nv+1)+j;F+=[[a,a+nv+1,a+nv+2],[a,a+nv+2,a+1]]
     R=rot(ry*180/pi);verts(mat,np.array(P)@R.T+np.array(c,float),np.array(N)@R.T,F,key,**k)
 def cyl(mat,pts,n=8,key='',**k):   # a tube through (x,y,z,radius)
-    P=[];N=[];F=[];pts=np.array(pts,float)
+    P=[];N=[];F=[];pts=np.array(pts,float);up=np.ptp(pts[:,[0,2]],axis=0).max()<1e-6   # a turned thing: where its outline comes back down (the inside of a bowl) the ring must not flip over
     for i,p in enumerate(pts):
-        d=pts[min(i+1,len(pts)-1),:3]-pts[max(i-1,0),:3];d/=np.linalg.norm(d);u=np.cross(d,[0,0,1] if abs(d[2])<.9 else [1,0,0]);u/=np.linalg.norm(u);v=np.cross(d,u)
-        for j in range(n):t=2*pi*j/n;q=u*cos(t)+v*sin(t);P.append(p[:3]+q*p[3]);N.append(q)
+        d=pts[min(i+1,len(pts)-1),:3]-pts[max(i-1,0),:3];d/=np.linalg.norm(d);e=-1. if up and d[1]*(pts[1,1]-pts[0,1]+1e-9)<0 else 1.;d=d*e;u=np.cross(d,[0,0,1] if abs(d[2])<.9 else [1,0,0]);u/=np.linalg.norm(u);v=np.cross(d,u)
+        for j in range(n):t=2*pi*j/n;q=u*cos(t)+v*sin(t);P.append(p[:3]+q*p[3]);N.append(q*e)
     for i in range(len(pts)-1):
         for j in range(n):a=i*n+j;b=i*n+(j+1)%n;F+=[[a,b,b+n],[a,b+n,a+n]]
     m=len(P);P+=[p for p in P[-n:]];N+=[[0,1,0]]*n;F+=[[m,m+j,m+j+1] for j in range(1,n-1)];verts(mat,P,N,F,key,**k)
