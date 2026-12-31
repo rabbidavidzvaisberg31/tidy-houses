@@ -8,13 +8,13 @@ def tray_(m,mat,w,h,d,x,y,z,C,t=.03,b=.04):   # an open box to hold water: floor
     b_(m,mat,w,b,d,x,y+b/2,z,C,.004)
     for s in(-1,1):b_(m,mat,t,h-b,d,x+s*(w-t)/2,y+b+(h-b)/2,z,C,.008);b_(m,mat,w-2*t,h-b,t,x,y+b+(h-b)/2,z+s*(d-t)/2,C,.008)
 def tub():   # a short, deep tub to sit in up to the shoulders; half its cover is rolled up
-    m=M();w,d,h=1.40,.74,.62;tray_(m,'gloss',w,h,d,0,0,0,W,.06,.12);b_(m,'gloss',w+.03,.03,d+.03,0,h-.012,0,W,.012) if 0 else None
+    m=M();w,d,h=1.40,.74,.62;tray_(m,'gloss',w,h,d,0,0,0,W,.06,.12)
     b_(m,'water',w-.12,.004,d-.12,0,h-.10,0,(.72,.90,.92),.001);b_(m,'gloss',.30,.20,d-.12,-w/2+.21,.22,0,W,.03)
     for i in range(11):b_(m,'plas',.052,.016,d-.02,w/2-.04-.057*i,h+.010,0,(.80,.86,.86),.006)
     for r in range(3):
         for i in range(10-2*r):
             a=2*pi*i/(10-2*r);R_=.085-.024*r;b_(m,'plas',.040,.014,d-.02,w/2-.04-.057*11-.03+R_*cos(a)*.95,h+.093+R_*sin(a)*.95,0,(.80,.86,.86),.005) if R_>.04 else None
-    b_(m,'glow',.10,.05,.006,-w/2+.35,h+.40,-d/2-.02,(.6,.85,1),.002) if 0 else None
+    None
     return m
 def wash():   # where you wash before the bath: a long mirror, a shelf, a tap and a hand shower on a bar
     m=M();b_(m,'mirror',.34,1.05,.012,-.13,1.27,.012,(1,1,1),.002);b_(m,'steel',.36,.012,.018,-.13,1.80,.012,SS,.003);b_(m,'steel',.36,.012,.018,-.13,.74,.012,SS,.003)
@@ -46,7 +46,7 @@ def van():   # a washstand: drawers, one wide basin, a cabinet behind three mirr
     b_(m,'gloss',w,.05,.17,0,1.98,-.185,W,.006);b_(m,'glow',w-.10,.012,.05,0,1.952,-.14,(1,.96,.88),.002);return m
 def drum():   # a washing machine whose drum leans back, so that you need not bend so low; it dries too
     m=M();w,d=.60,.66;b_(m,'gloss',w,.94,d,0,.52,-.01,W,.035);b_(m,'plas',.66,.05,.70,0,.028,0,(.80,.81,.81),.010)
-    o=M();cy(o,'gloss',.235,.05,(0,0,0),(.84,.85,.85),44,rx=pi/2);cy(o,'black',.195,.012,(0,0,.027),(.06,.065,.07),44,rx=pi/2);S(o,'clear',.17,(0,0,.018),(.35,.38,.40),sy=1,n=26) if 0 else ring(o,'steel',.200,.010,(0,0,.030),SS,44,rx=pi/2);b_(o,'plas',.03,.11,.03,.215,0,.04,GR,.010);m.merge(o,(0,.58,.318),rx=-.20)
+    o=M();cy(o,'gloss',.235,.05,(0,0,0),(.84,.85,.85),44,rx=pi/2);cy(o,'black',.195,.012,(0,0,.027),(.06,.065,.07),44,rx=pi/2);ring(o,'steel',.200,.010,(0,0,.030),SS,44,rx=pi/2);b_(o,'plas',.03,.11,.03,.215,0,.04,GR,.010);m.merge(o,(0,.58,.318),rx=-.20)
     b_(m,'black',.34,.055,.006,.08,.93,.322,(.06,.065,.07),.002);b_(m,'plas',.14,.075,.010,-.20,.93,.320,(.86,.87,.87),.004);[b_(m,'glow',.012,.012,.003,-.03+.05*i,.93,.3262,(.6,.88,1),.0005) for i in range(4)]
     for s in(-1,1):T(m,'plas',[(s*.20,.99,-.27),(s*.20,1.18,-.30),(s*.14,1.32,-.345)],.014,8,(.75,.76,.77))
     return m
@@ -65,7 +65,7 @@ def kitch():   # a whole kitchen in one run: sink with a drying rack, a worktop,
     b_(m,'black',.60,.012,.48,.70,h+.002,0,(.05,.055,.06),.004)
     for x,z,r in((.54,.06,.062),(.86,.06,.062),(.70,-.14,.045)):
         cy(m,'steel',r*.55,.020,(x,h+.018,z),(.55,.56,.57),24);ring(m,'black',r*1.25,.004,(x,h+.030,z),(.10,.10,.11),28)
-        for i in range(4):a=pi/4+i*pi/2;b_(m,'black',.006 if 0 else .05,.008,.007,x+r*1.05*cos(a),h+.030,z-r*1.05*sin(a),(.10,.10,.11),.001) if i%2 else None
+        for i in range(4):a=pi/4+i*pi/2;b_(m,'black',.05,.008,.007,x+r*1.05*cos(a),h+.030,z-r*1.05*sin(a),(.10,.10,.11),.001) if i%2 else None
     b_(m,'steel',w,.022,.018,0,h+.006,-d/2+.010,SS,.003);return m
 def upk():   # wall cupboards that come down low enough to reach, a rail with tools, and a slim hood
     m=M();w=2.10
@@ -106,19 +106,19 @@ def loft():   # a bed up high; under it a desk, shelves and a place to hang thin
     [b_(m,'oak',.09,.025,.42,w/2+.165-.165*y/h,y,d/2-.325,O,.004) for y in(.28,.56,.84,1.12,1.36)]
     b_(m,'oak',.50,.028,1.24,-w/2+.29,.72,-.30,O,.005);[b_(m,'gloss',.03,.70,.03,-w/2+.50,.35,z,W,.004) for z in(-.88,.28)]
     b_(m,'oak',.24,.022,1.24,-w/2+.16,1.12,-.30,O,.004)
-    for i in range(13):b_(m,'cloth' if 0 else 'matte',.16,.17+.03*((i*7)%4)/3,.022+.008*(i%3),-w/2+.16,1.131+.085+.015*((i*7)%4)/3,-.85+.040*i,(TC,IN,YL,SG,W,SK,PK)[i%7],.002)
+    for i in range(13):b_(m,'matte',.16,.17+.03*((i*7)%4)/3,.022+.008*(i%3),-w/2+.16,1.131+.085+.015*((i*7)%4)/3,-.85+.040*i,(TC,IN,YL,SG,W,SK,PK)[i%7],.002)
     b_(m,'black',.02,.24,.42,-w/2+.12,.88,-.22,(.05,.055,.06),.004);b_(m,'steel',.10,.02,.14,-w/2+.14,.745,-.22,SS,.003);b_(m,'plas',.12,.014,.32,-w/2+.32,.742,-.22,W,.004)
-    rod(m,'steel',(-.40,1.30,.62),(.40,1.30,.62),.012,SS,10) if 0 else rod(m,'steel',(0,1.38,.46),(0,1.38,.96),.012,SS,10);[rod(m,'steel',(0,1.38,z),(0,h-.03,z),.008,SS,8) for z in(.50,.92)]
+    rod(m,'steel',(0,1.38,.46),(0,1.38,.96),.012,SS,10);[rod(m,'steel',(0,1.38,z),(0,h-.03,z),.008,SS,8) for z in(.50,.92)]
     for i,C in enumerate((IN,W,SG,TC)):z=.54+.11*i;b_(m,'cotton',.40,.56,.045,0,1.02,z,C,.018);T(m,'steel',[(0,1.40,z),(0,1.34,z),(-.16,1.30,z)],.003,5,SS);T(m,'steel',[(0,1.34,z),(.16,1.30,z)],.003,5,SS)
     return m
 def pole():   # poles for the washing, hung from the balcony's ceiling, with a day's laundry on them
     m=M()
-    for x in(-.85,.85):b_(m,'alu' if 0 else 'steel',.05,.03,.62,x,-.015,0,SS,.005);[rod(m,'steel',(x,-.03,z),(x,-.62,z),.010,SS,10) for z in(-.20,.20)];[ring(m,'steel',.028,.006,(x,-.645,z),SS,16,rx=0,q=6) if 0 else b_(m,'steel',.03,.05,.05,x,-.63,z,SS,.008) for z in(-.20,.20)]
+    for x in(-.85,.85):b_(m,'steel',.05,.03,.62,x,-.015,0,SS,.005);[rod(m,'steel',(x,-.03,z),(x,-.62,z),.010,SS,10) for z in(-.20,.20)];[b_(m,'steel',.03,.05,.05,x,-.63,z,SS,.008) for z in(-.20,.20)]
     for z in(-.20,.20):rod(m,'steel',(-1.10,-.635,z),(1.10,-.635,z),.014,SS,12)
     for x,C,w_,h_ in((-.62,W,.44,.60),(-.12,SK,.42,.58),(.40,PK,.36,.50)):   # shirts on hangers
         b_(m,'cotton',w_,h_,.035,x,-.86-h_/2+.06,.20,C,.015);[(lambda o:(b_(o,'cotton',.15,.26,.030,0,-.10,0,C,.014),m.merge(o,(x+s*(w_/2+.015),-.86,.20),rz=s*.55)))(M()) for s in(-1,1)]
         T(m,'steel',[(x,-.61,.20),(x,-.68,.20),(x+.15,-.79,.20)],.003,5,SS);T(m,'steel',[(x,-.68,.20),(x-.15,-.79,.20)],.003,5,SS)
-    cush(m,.70,.035,.05,(-.45,-.62,-.20),'title' if 0 else 'cotton',puff=.004,C=YL);b_(m,'cotton',.70,.62,.014,-.45,-.95,-.215,YL,.005);b_(m,'cotton',.70,.40,.014,-.45,-.84,-.185,YL,.005)
+    cush(m,.70,.035,.05,(-.45,-.62,-.20),'cotton',puff=.004,C=YL);b_(m,'cotton',.70,.62,.014,-.45,-.95,-.215,YL,.005);b_(m,'cotton',.70,.40,.014,-.45,-.84,-.185,YL,.005)
     b_(m,'plas',.44,.02,.24,.42,-.76,-.20,SG,.006);[rod(m,'cord',(.42+x,-.65,-.20),(.42+x*1.0,-.75,-.20+z),.002,W,4) for x in(-.18,.18) for z in(-.10,.10)]
     for i in range(6):x=.24+.072*i;b_(m,'plas',.012,.045,.010,x,-.785,-.20+.09*(-1)**i,W,.002);b_(m,'cotton',.055,.16,.012,x,-.88,-.20+.09*(-1)**i,(IN,IN,TC,TC,GR,GR)[i],.006);b_(m,'cotton',.055,.045,.055,x,-.965,-.18+.09*(-1)**i,(IN,IN,TC,TC,GR,GR)[i],.012)
     return m
@@ -126,7 +126,7 @@ def mbox():   # steel letter boxes for five homes, with a small knob lock on eac
     m=M();w,h=.98,.62;b_(m,'steel',w,h,.26,0,0,.13,(.62,.64,.65),.005)
     for i in range(6):
         x=-w/3+(i%3)*w/3;y=.155-(i//3)*.31;b_(m,'steel',w/3-.014,.292,.012,x,y,.264,SS,.004);b_(m,'black',w/3-.09,.022,.006,x,y+.10,.271,DK,.001);cy(m,'steel',.016,.016,(x+.10,y-.03,.276),SS,18,rx=pi/2);b_(m,'gloss',.05,.05,.003,x-.10,y-.03,.2715,(TC,YL,SG,SK,PK,GR)[i],.001)
-    b_(m,'paper',.18,.10,.004,-w/3,.155+.10,.29,W,.001) if 0 else None;return m
+    None;return m
 def brack():   # bicycles stand in two layers: the upper rail tips down to load
     m=M()
     for x in(-.62,.62):b_(m,'steel',.06,1.42,.06,x,.71,-.62,GR,.005);b_(m,'steel',.06,.05,1.55,x,.025,.10,GR,.005)
@@ -176,7 +176,7 @@ def satch():   # a stiff school bag with a big flap, carried for six years
     for s in(-1,1):T(m,'leather',[(s*.06,.30,-.09),(s*.09,.27,-.14),(s*.10,.15,-.15),(s*.10,.04,-.09)],.010,8,(.62,.26,.18),k=1)
     T(m,'leather',[(-.03,.315,-.07),(-.02,.345,-.07),(.02,.345,-.07),(.03,.315,-.07)],.006,8,(.62,.26,.18));b_(m,'cotton',.05,.07,.03,.145,.16,.03,YL,.010);return m
 def layo():   # a table with a model railway: an oval of track, a little town, two trains
-    m=M();w,d=1.80,.95;legs(m,w,d,.72,.022,'oak',O,.08);b_(m,'oak',w,.06,d,0,.74,0,O,.008);b_(m,'moss' if 0 else 'matte',w-.05,.012,d-.05,0,.776,0,(.44,.56,.36),.004)
+    m=M();w,d=1.80,.95;legs(m,w,d,.72,.022,'oak',O,.08);b_(m,'oak',w,.06,d,0,.74,0,O,.008);b_(m,'matte',w-.05,.012,d-.05,0,.776,0,(.44,.56,.36),.004)
     P=[]
     for i in range(65):
         t=2*pi*i/64;c,s=cos(t),sin(t);P.append(((abs(c)**.75)*(1 if c>0 else -1)*.76,.786,(abs(s)**.75)*(1 if s>0 else -1)*.36))
@@ -192,9 +192,9 @@ def layo():   # a table with a model railway: an oval of track, a little town, t
             if abs(x-.06)<.05:continue
             b_(m,'matte',.075,h,.075,x,.782+h/2,z,C,.002);[b_(m,'glow' if (i*3+int(x*50))%4==0 else 'black',.060,.008,.0765,x,.80+.022*i,z,(1,.85,.55) if (i*3+int(x*50))%4==0 else (.22,.26,.30),.0005) for i in range(int(h/.022)-1)]
     for i in range(18):x,z=float(g.uniform(-.85,.85)),float(g.choice([-.43,.43,.20]))*1.0;S(m,'matte',.020,(x,.812,z),(.30,.46+.08*(i%3)/2,.28),n=9);cy(m,'matte',.004,.03,(x,.792,z),(.35,.26,.18),6)
-    b_(m,'black',.16,.04,.10,.78,.80,.40,DK,.008) if 0 else None;return m
+    None;return m
 def shed():   # a storage bench for the balcony or roof, with a trough of herbs on top
-    m=M();b_(m,'cedar' if 0 else 'oak',1.20,.44,.40,0,.24,0,(.78,.60,.42),.006);[b_(m,'black',1.18,.006,.003,0,y,.2015,DK,.0005) for y in(.13,.24,.35)];tray_(m,'steel',1.20,.20,.40,0,.47,0,GR,.015,.01);b_(m,'soil',1.16,.10,.36,0,.57,0,(1,1,1),.004)
+    m=M();b_(m,'oak',1.20,.44,.40,0,.24,0,(.78,.60,.42),.006);[b_(m,'black',1.18,.006,.003,0,y,.2015,DK,.0005) for y in(.13,.24,.35)];tray_(m,'steel',1.20,.20,.40,0,.47,0,GR,.015,.01);b_(m,'soil',1.16,.10,.36,0,.57,0,(1,1,1),.004)
     g=np.random.default_rng(8)
     for i in range(46):
         x,z=float(g.uniform(-.54,.54)),float(g.uniform(-.14,.14));h=float(g.uniform(.10,.30));q=int((x+.6)/.31);C=((.30,.50,.22),(.42,.58,.28),(.52,.60,.40),(.34,.44,.24))[q%4]

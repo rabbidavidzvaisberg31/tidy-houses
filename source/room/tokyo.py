@@ -75,7 +75,7 @@ def outside(g,wins,doors,glass):
     # frame round the balconies: two fins and a slab for each floor
     ZE=ZO+.16
     for x in(XL-.06,XR+.06):B(FIN,TOP+PH-2.86+.0,ZE-ZW+.02,(x,(TOP+PH+2.86)/2,(ZE+ZW)/2),'concr')
-    for k in(1,2,3,4):B(XR-XL-.04,.20,ZE-ZW+.04,(0,Y[k]-.125,(ZE+ZW)/2),'concr');B(XR-XL-.06,.02,ZO-ZW+.02,(0,Y[k]-.014,(ZO+ZW)/2),'slate' if 0 else 'concr#8d8c88')
+    for k in(1,2,3,4):B(XR-XL-.04,.20,ZE-ZW+.04,(0,Y[k]-.125,(ZE+ZW)/2),'concr');B(XR-XL-.06,.02,ZO-ZW+.02,(0,Y[k]-.014,(ZO+ZW)/2),'concr#8d8c88')
     B(XR-XL-.04,.26,ZE-ZW+.04,(0,TOP-.15,(ZE+ZW)/2),'concr')
     for x,z in((XR+.02,ZE-.20),(CX+.0,ZE-.20)):B(.30 if x>0 else .16,3.0-GY-.12,.30,(x if x<0 else x-.05,(2.88+GY)/2,z),'concr')
     B(.16,2.9,ZE-3.36,(XL-.06,1.44,(ZE+3.36)/2),'concr')
