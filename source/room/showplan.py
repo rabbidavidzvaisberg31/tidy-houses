@@ -3,7 +3,7 @@ import math
 W=19.5;HT=6.2
 # section: its sign, its pair of stand columns (0 left .. 3 right, seen from the door), front or back half, houses. The order here is the order of the house list:
 # the regions of the world by the alphabet, each with a sign of its own, then the kinds of homes that belong to no region
-SECT=[('Africa',2,0,['riad','swah','cairo']),
+SECT=[('Africa',2,0,['riad','swah','cairo','oasis']),
  ('Asia',1,0,['kyoto','tokyo','havel','himal','tashk','hoop']),
  ('Europe: cities',1,1,['venez','dutch','cresc','paris','barca','vien','glas','bauh','sovi']),
  ('Europe: country',0,0,['villa','cotta','tudor','chalet','bavar','mill','dacha','torf','svalb','castle','chato','bohem']),

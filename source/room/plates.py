@@ -5,7 +5,7 @@ import sys,json,math,re,os
 from fixlib import C
 from alarms import mesh,hit
 NO={'wald','tent','prk','grdn'}
-EU={'cairo','jord','levan','persi','tashk','hoop','hoopa','hoopb','hoopc','svalb','torf','dacha','villa','paris','vien','barca','venez','dutch','chalet','bavar','chato','bohem','finca','bauh','sovi','jer','riad','castle','greekx','mill'};BR={'onda'};IND={'himal','havel'};UK={'cresc','cotta','sheph'}
+EU={'oasis','cairo','jord','levan','persi','tashk','hoop','hoopa','hoopb','hoopc','svalb','torf','dacha','villa','paris','vien','barca','venez','dutch','chalet','bavar','chato','bohem','finca','bauh','sovi','jer','riad','castle','greekx','mill'};BR={'onda'};IND={'himal','havel'};UK={'cresc','cotta','sheph'}
 MAT={'brass':'vic brown paris vien barca neocl greek chato bohem castle cresc sanfr octa tudor montr venez libr','steel':'recre glas calco factory yach sailb bunkr camper hoop hoopa hoopb hoopc marin tokyo stak','black':'cargo pomo'}
 ADD={'jord':[(0,1,2,.08,1.58,0.,3.142)]}   # switches where no door asks for one: kind, room, wall, x, y, z, turn
 HIDE={'cairo':[(7,1)]}   # a switch the lining of an arch would cover

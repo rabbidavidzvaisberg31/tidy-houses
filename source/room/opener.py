@@ -159,7 +159,7 @@ def port(L,lo,hi,name):   # a washing machine: the round door swings, a steel dr
     band(big.mat,np.c_[x+k*sq*cs,y+k*sq*sn,z3],np.c_[x+ri*cs,y+ri*sn,z3],C,fr);nr=np.c_[-cs,-sn,0*cs];band('rubber',np.c_[x+ri*cs,y+ri*sn,z3],np.c_[x+ri*.97*cs,y+ri*.97*sn,z3-.05],(.35,.36,.38),nr);band('steel',np.c_[x+ri*.97*cs,y+ri*.97*sn,z3-.05],np.c_[x+ri*.97*cs,y+ri*.97*sn,zd],(.72,.74,.76),nr);band('steel',np.c_[x+ri*.97*cs,y+ri*.97*sn,zd],np.c_[x+0*cs,y+0*sn,zd],(.6,.62,.64),fr)
     for p in body+[turn(p,x-R,z,-pi*.58) for p in G]:out.p.setdefault(p.mat,[]).append((p.P,p.F,p.U,p.C,p.N))
     out.pull=[];out.sh=(lo,hi);out.rows=[('port',-1,[],True)];return out
-INFO={i:dict(lid=0) for i in 'toych gr_blk gw_blk pm_box no_trk tu_che tu_trk th_che lh_che sf_sea hl_che pe_che cches cs_che ri_che tf_chs ch_chs hv_che gm_frz rr_ben jo_che eg_che'.split()}
+INFO={i:dict(lid=0) for i in 'toych gr_blk gw_blk pm_box no_trk tu_che tu_trk th_che lh_che sf_sea hl_che pe_che cches cs_che ri_che tf_chs ch_chs hv_che gm_frz rr_ben jo_che eg_che oa_che'.split()}
 INFO['tf_chs']=dict(lid=.372);INFO['lv_buf']=dict(kind={0:'door',1:'door'},side={0:-1,1:1})
 INFO.update({i:dict(port=1) for i in ('dryer','washer','tk_dru')});INFO['lh_che'].update(solid=1)
 SKIP=set('hydrb hydrp hydrw lh_hyd ri_org cn_pan pbell dfanb dfanm moven mmoka uz_san de_gra de_fan dhifi sv_tv tu_grm or_pod gw_des pr_med pr_chs gr_pis vroll_ kachl vn_stv ck_stv da_stv da_kam wstov hl_stv lh_stv th_stv ct_stov cg_stv gr_ran gw_ran bs_rng og_rng vstove sc_snk_ gw_cab tu_mdc ws_drb'.split())

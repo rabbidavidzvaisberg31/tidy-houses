@@ -364,6 +364,10 @@ LOTS=dict(
   body=[(-7.14,7.14,-8.80,8.90)],flat=[(4.2,6.2,8.86,9.78)],step=[(4.0,5.6,-9.90,-8.76,.28,.28),(4.45,5.95,9.74,10.36,-.02,-.45),(4.15,5.45,-10.80,-9.86,-.45,.28)],low=[],
   path=[(5.2,11.4),(5.2,10.2)],back=[],wstep=[(4.3,6.1,9.7,10.4)],edge=[(-7.16,7.16,-8.82,8.92),(4.15,6.25,8.86,9.82),(3.95,5.65,-10.86,-8.76)],
   lamps=[(3.72,9.16,2.5,.6),(6.68,9.16,2.5,.6)],park=[]),
+ oasis=dict(n='Earthen oasis house',D=16.6,gy=.30,dx=8.3,px=.6,front=(.6,7.6),drive=(-1.5,1.4),ground='desert',yard='oasis',lab=14.6,letter='mterra',
+  body=[(-5.54,5.54,-5.80,2.42),(-5.54,-4.6,5.94,6.50),(-2.55,-1.55,5.94,6.50),(2.75,3.75,5.94,6.50),(4.95,5.54,5.94,6.50)],flat=[(-5.54,5.54,2.40,6.52),(.4,1.7,-6.70,-5.76)],step=[(-1.35,2.55,6.48,6.86,-.02,-.30),(.4,1.7,-7.02,-6.66,-.30,-.02)],low=[],
+  path=[(.6,9.0),(.6,6.9)],back=[],wstep=[(-1.4,2.6,6.4,6.92)],edge=[(-5.56,5.56,-5.82,6.52),(-1.40,2.60,6.4,6.88),(.35,1.75,-7.06,-5.76)],
+  lamps=[(-2.05,3.0,2.3,.6),(3.25,3.0,2.3,.6)],park=[]),
  lhouse=dict(n='Lighthouse keeper’s house',D=18.4,gy=.60,dx=9.75,px=-2.26,front=(-2.26,6.85),drive=(-1.6,1.4),ground='lawn',yard='lhouse',lab=18.6,letter='mblack',
   body=[(-6.34,3.26,-4.54,4.04),(3.16,7.54,-.44,4.64)],flat=[(-6.24,3.12,3.9,5.84),(-1.0,2.66,-6.44,-4.4)],step=[(-2.90,-1.62,5.80,6.72,-.02,-.60),(1.0,2.2,-7.36,-6.40,-.60,-.02)],
   low=[(-6.18,-2.96,5.54,5.70,0,1.),(-1.56,3.12,5.54,5.70,0,1.),(-6.18,-6.02,4.0,5.7,0,1.),(-1.04,.92,-6.42,-6.26,0,1.),(-1.06,-.90,-6.4,-4.54,0,1.),(2.50,2.66,-6.4,-4.54,0,1.)],
@@ -1739,6 +1743,41 @@ def tashkyard():
     for zz in(-12.75,):   # the channel through the orchard, edged with brick
         for u0,u1 in((-6.6,-1.95),(1.95,6.6)):
             if all(LAND.contains(Point(*w2(u,zz)).buffer(.4)) for u in(u0,u1)):at(LOT);B('#5f7f7c',u1-u0,.03,.30,((u0+u1)/2,q+.045,zz));[B('#b5764f',u1-u0,.09,.10,((u0+u1)/2,q+.045,zz+s*.20)) for s in(-1,1)]
+    at(LOT)
+def oasisyard():
+    # sand and packed earth round the house, date palms over it; behind the house a palm garden in three layers: palms, fruit trees, vegetables in small beds with a water channel between them
+    at(LOT);q=-Q['gy'];ear='#cfa471';rr=np.random.RandomState(4);ok=lambda p,r=.5:LAND.contains(Point(p[0],p[1]).buffer(r))
+    c_=[w2(x,z) for x,z in((.35,-.62),(1.6,-.62),(1.6,.62),(.35,.62))];P_=np.array([(a,10.502+Q['gy'],b) for a,b in c_],float);d,e_=P_[1]-P_[0],P_[2]-P_[0];up=d[0]*e_[2]-d[2]*e_[0]<=0
+    tris('#2a251f',P_,np.tile([0.,1,0],(4,1)),np.array([[0,1,2],[0,2,3]] if up else [[0,2,1],[0,3,2]]))   # the opening over the hall, dark from above
+    for x,z,k in((-4.0,6.95,1.),(-4.55,7.05,.8),(4.25,6.95,.95)):   # jars against the piers
+        p=w2(x,z);cyl('#c08a5e',[(p[0],.0,p[1],.13*k),(p[0],.10*k,p[1],.20*k),(p[0],.42*k,p[1],.27*k),(p[0],.66*k,p[1],.20*k),(p[0],.76*k,p[1],.14*k),(p[0],.80*k,p[1],.16*k)],14,local=False);SOL.append(['c',float(p[0]),float(p[1]),.28*k])
+    cur[:]=['',np.eye(3),np.zeros(3)]
+    for x_,z_,h_,l_ in((-8.6,10.2,7.6,.10),(-9.8,5.6,6.4,-.08),(7.4,9.6,6.8,-.10),(8.3,3.2,5.8,.05),(-6.6,-15.4,7.2,.12),(-1.6,-16.0,6.6,.05),(3.6,-15.8,7.6,-.06),(8.0,-13.6,6.4,-.08),(-9.4,-9.0,6.0,.06),(8.2,-7.8,6.9,.06),(-9.6,-1.6,6.6,-.05)):
+        p=w2(x_,z_)
+        if ok(p,.8):palm(p[0],p[1],h_,(l_*5,.25))
+    for X,Z,h_,c in((-7.0,-11.6,2.8,'leafG'),(5.9,-11.9,2.9,'leafG'),(-3.4,-15.0,2.7,'leafA'),(6.0,-15.2,2.8,'leafA')):   # figs, pomegranates, olives
+        p=w2(X,Z)
+        if ok(p,1.):tree(p[0],p[1],h_,c,.8)
+    for i in range(16):   # dry tufts and stones in the sand
+        x_,z_=rr.uniform(-10,9),rr.uniform(-16,12)
+        if -6.6<x_<6.6 and -14.8<z_<8.4:continue
+        p=w2(x_,z_)
+        if ok(p) and not PTHL.intersects(Point(p[0],p[1]).buffer(.6)):tuft(p[0],p[1],.34,14,'mgrass') if i%2 else rock(p[0],p[1],rr.uniform(.12,.24),0.,.6,'#c9a679')
+    at(LOT)
+    if all(ok(w2(x,z),.3) for x in(-5.6,5.0) for z in(-9.0,-14.2)):
+        for i,x0 in enumerate((-5.4,-2.7,.4,3.1)):   # beds with rims of earth
+            for j,z0 in enumerate((-11.0,-13.7)):
+                X_,Z_=x0+.95,z0+.95;B('bark',1.76,.05,1.76,(X_,q+.045,Z_))
+                for s in(-1,1):B(ear,1.96,.13,.14,(X_,q+.065,Z_+s*.92));B(ear,.14,.13,1.72,(X_+s*.92,q+.065,Z_))
+                c_=w2(X_,Z_);SOL.append(['c',float(c_[0]),float(c_[1]),.80]);cur[:]=['',np.eye(3),np.zeros(3)]
+                for a in range(4):
+                    for b in range(4):p=w2(x0+.35+.40*a,z0+.35+.40*b);leaves(('leafB','leafF')[(i+j)%2],(p[0],.20,p[1]),(.17,.15,.17),12,.09,h='')
+                at(LOT)
+        # the channel that waters them, with water in it
+        for x0,x1,z0,z1 in((-5.4,5.0,-11.52,-11.30),(-.62,-.40,-13.7,-11.52)):
+            B('pool',x1-x0,.02,z1-z0,((x0+x1)/2,q+.052,(z0+z1)/2))
+            if x1-x0>z1-z0:[B(ear,x1-x0,.10,.07,((x0+x1)/2,q+.05,z)) for z in(z0-.03,z1+.03)]
+            else:[B(ear,.07,.10,z1-z0,(x,q+.05,(z0+z1)/2)) for x in(x0-.03,x1+.03)]
     at(LOT)
 def cairoyard():
     # right on the lane: worn paving in front of the wall, stone benches on both sides of the door, date palms; behind the house a kitchen garden with a vine over a table, figs and pomegranates
@@ -3497,7 +3536,7 @@ def recreyard():
         for i in range(int((x1-x0)/1.1)):p=w2(rnd.uniform(x0+.2,x1-.2),rnd.uniform(14.0,15.4));flower(p[0],p[1],rnd.uniform(.25,.42),('leafP','leafY','white')[i%3])
     for x_,z_,h_,r_,l_ in((-26.0,29.4,7.2,1.9,'leafA'),(-14.0,29.5,6.6,1.8,'leafA'),(-8.3,29.4,7.0,1.9,'leafA'),(13.6,29.5,6.8,1.8,'leafA'),(24.6,29.4,7.2,1.9,'leafA'),(36.0,29.5,6.6,1.8,'leafA'),(43.6,12.0,7.8,2.1,'leafA'),(44.0,2.0,7.0,1.9,'leafA'),(43.4,-9.0,7.6,2.0,'leafA'),(44.2,-18.0,6.8,1.8,'leafA'),(-40.6,14.0,7.4,2.0,'leafA'),(-44.6,21.0,7.0,1.9,'leafA'),(-36.0,-12.6,6.8,1.8,'leafA'),(-44.0,-13.0,7.4,2.0,'leafA'),(33.6,-39.0,7.0,1.9,'leafA'),(3.0,-38.4,6.6,1.7,'leafA'),(-6.0,-38.6,7.2,1.9,'leafA')):p=w2(x_,z_);tree(p[0],p[1],h_,l_,r_)
     for x_,z_,h_ in((46.2,-37.6,11.),(40.4,-38.6,9.5),(46.4,7.4,10.),(-46.8,28.0,9.5),(46.0,24.0,10.5),(-30.4,-39.4,8.5)):p=w2(x_,z_);pine(p[0],p[1],h_)
-GROUND=dict(cairo=cairoyard,levan=levanyard,jord=jordyard,stak=stakyard,marin=marinyard,tokyo=tokyoyard,hoop=hoopyard,tashk=tashkyard,persi=persiyard,queen=queenyard,havel=havelyard,himal=himalyard,brk=brkyard,cod=codyard,onda=ondayard,recre=recreyard,libr=libryard,svalb=svalbyard,torf=torfyard,dacha=dachayard,pent=pentyard,cotta=cottayard,wmill=wmillyard,octa=octayard,sheph=shephyard,cabo=caboyard,afram=aframyard,earth=earthyard,dome=domeyard,cresc=crescyard,dutch=venezyard,calco=calyard,neco=capeyard,farmh=farmyard,bohem=castyard,chato=chatyard,bavar=alpyard,neocl=neoclyard,venez=venezyard,montr=montryard,wald=waldyard,row=rowyard,home=homeyard,jer=jeryard,prk=prkyard,grdn=grdnyard,club=clubyard,splt=spltyard,van=vanyard,camper=camperyard,tent=tentyard,bunkr=bunkryard,sovi=soviyard,mobil=mobilyard,desert=desert,meadow=meadow,lawn=wallyard,mountain=mountain,school=schoolyard,mill=millyard,barca=patioyard,deco=decoyard,greek=greekyard,glas=glasyard,pomo=pomoyard,shot=shotyard,prair=prairyard,kyoto=kyotoyard,vien=vienyard,brown=brownyard,riad=riadyard,cargo=cargoyard,tudor=tudoryard,treeh=treeyard,seven=sevenyard,castle=castleyard,paris=parisyard,lhouse=lightyard,chalet=alpyard,spanish=missionyard,finca=coffeeyard,palaf=tideyard,swah=swahyard,bauh=bauhyard,eigh=eighyard);
+GROUND=dict(oasis=oasisyard,cairo=cairoyard,levan=levanyard,jord=jordyard,stak=stakyard,marin=marinyard,tokyo=tokyoyard,hoop=hoopyard,tashk=tashkyard,persi=persiyard,queen=queenyard,havel=havelyard,himal=himalyard,brk=brkyard,cod=codyard,onda=ondayard,recre=recreyard,libr=libryard,svalb=svalbyard,torf=torfyard,dacha=dachayard,pent=pentyard,cotta=cottayard,wmill=wmillyard,octa=octayard,sheph=shephyard,cabo=caboyard,afram=aframyard,earth=earthyard,dome=domeyard,cresc=crescyard,dutch=venezyard,calco=calyard,neco=capeyard,farmh=farmyard,bohem=castyard,chato=chatyard,bavar=alpyard,neocl=neoclyard,venez=venezyard,montr=montryard,wald=waldyard,row=rowyard,home=homeyard,jer=jeryard,prk=prkyard,grdn=grdnyard,club=clubyard,splt=spltyard,van=vanyard,camper=camperyard,tent=tentyard,bunkr=bunkryard,sovi=soviyard,mobil=mobilyard,desert=desert,meadow=meadow,lawn=wallyard,mountain=mountain,school=schoolyard,mill=millyard,barca=patioyard,deco=decoyard,greek=greekyard,glas=glasyard,pomo=pomoyard,shot=shotyard,prair=prairyard,kyoto=kyotoyard,vien=vienyard,brown=brownyard,riad=riadyard,cargo=cargoyard,tudor=tudoryard,treeh=treeyard,seven=sevenyard,castle=castleyard,paris=parisyard,lhouse=lightyard,chalet=alpyard,spanish=missionyard,finca=coffeeyard,palaf=tideyard,swah=swahyard,bauh=bauhyard,eigh=eighyard);
 _n0={k:len(v) for k,v in VT.items()};_s0=len(SOL);_fl=flat
 if TP=='s':
     _LR=box(min(SIDE*IN,SIDE*BK),-HALF,max(SIDE*IN,SIDE*BK),HALF).buffer(-.02,join_style=2)
