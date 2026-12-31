@@ -4,7 +4,7 @@ import sys,json,os,pickle,math,importlib,numpy as np
 from embreex import rtcore_scene as rs
 from embreex.mesh_construction import TriangleMesh
 S=os.environ.get('S','')+'/'
-MAT=dict(cape='white',colon='copper',dacha='white',vic='white',craft='mgreen',prair='copper',farmh='white',neco='white',ranch='white',spanish='copper',villa='copper',finca='copper',shot='white',chalet='copper',bavar='copper',lodge='black',eigh='white',seven='black',palaf='white',tiny='black',greek='white',beach='alu')
+MAT=dict(queen='white',cape='white',colon='copper',dacha='white',vic='white',craft='mgreen',prair='copper',farmh='white',neco='white',ranch='white',spanish='copper',villa='copper',finca='copper',shot='white',chalet='copper',bavar='copper',lodge='black',eigh='white',seven='black',palaf='white',tiny='black',greek='white',beach='alu')
 def load(h):
     it=pickle.load(open(S+f'geo_{h}.pkl','rb'))['items'];P=[];F=[];R=[];n=0
     for q in it:

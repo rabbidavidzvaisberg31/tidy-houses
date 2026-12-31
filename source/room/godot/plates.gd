@@ -4,7 +4,7 @@ const HI = Vector2(0.036, 0.058)
 var rows = []; var mm = {}; var key = 0; var sl = []; var sm = {}   # sl: thresholds
 func setup(M, d):
 	rows = d.r; var mt = M._mat(d.m, null)
-	for k in 5:
+	for k in 7:
 		if not rows.any(func(q): return int(q[0]) == k): continue
 		var m = MultiMesh.new(); m.transform_format = MultiMesh.TRANSFORM_3D; m.mesh = _mesh(k); m.instance_count = rows.size(); m.visible_instance_count = 0
 		var mi = MultiMeshInstance3D.new(); mi.multimesh = m; mi.material_override = mt; mi.custom_aabb = M.HB.grow(2.0); add_child(mi); mm[k] = m
@@ -65,6 +65,9 @@ func _mesh(k: int) -> ArrayMesh:
 	elif k == 5:   # India: three round holes, the one on top a little bigger
 		_disc(s, 0.0225, 0.0066, Color(0.88, 0.88, 0.88, 1), 20)
 		_dot(s, 0, 0.0105, 0.0032, 0.0032, D); for x in [-0.0095, 0.0095]: _dot(s, x, -0.0085, 0.0026, 0.0026, D)
+	elif k == 6:   # Australia: two slots that lean in toward the top, one upright below
+		for x in [-1.0, 1.0]: var u = Vector3(0.5 * x, 0.866, 0) * 0.0052; var v = Vector3(0.866, -0.5 * x, 0) * 0.0011; var o = Vector3(-x * 0.0076 if false else x * -0.0076, 0.0050, 0.0082); _face(s, [o - u - v, o - u + v, o + u + v, o + u - v], D)
+		_dot(s, 0, -0.0100, 0.0011, 0.0050, D)
 	else:
 		_dot(s, 0, 0.012, 0.0022, 0.0045, D); for x in [-0.011, 0.011]: _dot(s, x, -0.009, 0.0036, 0.002, D)
 	return s.commit()

@@ -56,7 +56,7 @@ def run(h):
                 if f and not open_(i,f[0],y,f[1]) and clear(f[0],y,f[1],(f[2],f[3])) and all(math.hypot(f[0]-v[3],f[1]-v[5])>.9 or v[1]!=i for v in PL):ok=f;break
             if ok:break
         if ok:PL.append([0,i,side(i,ok[0],ok[1]) if rnd(r) else w,ok[0],y,ok[1],math.atan2(ok[2],ok[3])]);cnt[i]=cnt.get(i,0)+1
-    kd=2 if h in EU else 3 if h in UK else 4 if h in BR else 5 if h in IND else 1
+    kd=2 if h in EU else 3 if h in UK else 4 if h in BR else 5 if h in IND else 6 if h=='queen' else 1
     for i,r in enumerate(R):
         if r.get('out') is not None or SKIP.search(r['n']):continue
         lo,hi=r['lo'],r['hi'];wet,kit=WET.search(r['n']),KIT.search(r['n']);area=(hi[0]-lo[0])*(hi[2]-lo[2]);most=1 if wet or area<7 else 3 if area<16 else 4 if area<30 else 6
