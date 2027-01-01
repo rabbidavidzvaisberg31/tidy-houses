@@ -12,7 +12,7 @@ MAR=(.80,.77,.70);TER=(.56,.36,.26);OAK_=(.38,.25,.16);STO=(.70,.66,.58)
 R=lambda i,n,x0,x1,z0,z1,fc,yaw,y=G,h=H1:(i,n,x0,x1,z0,z1,fc,yaw,y,h)
 A,B_=-13.1,13.1;W0,W1=-5.64,5.64;ZF_,ZB_=13.0,-13.2;CX=5.5
 ROOMS=[R('zag','Entry room',2.9,7.4,10.12,ZF_,MAR,pi),R('bend','Winding passage',-1.4,7.4,8.4,10.0,MAR,pi/2),R('bathg','Guest bathroom',-1.4,2.78,10.12,ZF_,MAR,0),R('din','Dining room',-5.9,-1.52,8.4,ZF_,TER,0),R('kit','Kitchen',A,-6.02,8.4,ZF_,TER,.4),
- R('stair','Stair hall',W1,B_,5.0,8.28,MAR,-pi/2),R('gues','Garden bedroom',7.52,B_,8.4,ZF_,OAK_,0),R('laun','Laundry and pantry',A,W0,4.72,8.28,TER,pi/2),R('mech','Pump and boiler room',A,W0,2.12,4.6,TER,pi/2),
+ R('stair','Stair hall',W1,B_,5.0,8.28,MAR,-pi/2),R('gues','Garden bedroom',7.52,B_,8.4,ZF_,OAK_,0),R('laun','Laundry and pantry',A,W0,4.72,8.28,TER,pi/2),R('mech','Furnace and pumps for the baths',A,W0,2.12,4.6,TER,pi/2),
  R('bathm','Star bath',A,W0,-3.28,2.0,MAR,pi/2),R('dress','Dressing room',A,W0,-6.22,-3.4,OAK_,pi/2),R('mus','Music room',W1,B_,.62,4.88,OAK_,-pi/2),R('lib','Library',W1,B_,-6.22,.5,OAK_,-pi/2),
  R('main','Main bedroom',A,-4.02,ZB_,-6.34,OAK_,0),R('hall','Hall of stars',-3.9,3.9,ZB_,-6.34,MAR,0,G,HH_),R('sal','Living room',4.02,B_,ZB_,-6.34,MAR,0),R('mir','Lookout room',-1.9,1.9,-16.4,-13.32,MAR,0,G,HM),
  R('hallu','Upstairs hall',W1,B_,5.0,8.28,OAK_,pi/2,U,HU),R('four','Corner bedroom',6.0,B_,8.4,ZF_,OAK_,pi,U,H2),R('two','Second bedroom',1.0,5.88,8.4,ZF_,OAK_,pi,U,H2),R('bathu','Upstairs bathroom',-1.9,.88,8.4,ZF_,MAR,pi,U,H2),R('three','Third bedroom',-7.0,-2.02,8.4,ZF_,OAK_,pi,U,H2),R('sew','Workroom',A,-7.12,8.4,ZF_,OAK_,pi,U,H2),

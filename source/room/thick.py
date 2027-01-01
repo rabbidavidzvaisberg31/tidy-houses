@@ -5,7 +5,7 @@ BASE=.14
 # whole thickness in meters
 T=dict(lagos=.44,telav=.26,scot=.70,thai=.14,sydn=.30,hanoi=.24,andal=.46,gyre=.30,gyrea=.30,gyreb=.30,gyrec=.30,djen=.50,pueb=.70,oasis=.50,cairo=.50,jord=.60,levan=.50,tokyo=.26,hoop=.30,hoopa=.30,hoopb=.30,hoopc=.30,havel=.60,persi=.55,tashk=.50,himal=.46,colon=.34,recre=.28,libr=.42,pent=.36,penta=.36,pentb=.36,pentc=.36,pentd=.36,cotta=.60,villa=.50,brown=.36,paris=.50,dutch=.36,school=.46,factory=.50,vien=.55,venez=.46,neocl=.40,montr=.36,cresc=.42,riad=.50,jer=.70,swah=.50,
  bavar=.46,bauh=.30,sovi=.32,lodge=.30,octa=.40,castle=.80,lhouse=.60,chato=.80,bohem=.90,earth=.28)
-PARTY={'sydn','hanoi','pueb','djen','andal','brown','paris','dutch','vien','venez','cresc','riad','swah','montr','sovi','barca','jer','sanfr','factory','havel','tashk','persi','cairo','oasis'}   # stand wall to wall with their neighbors: the walls between them keep their place
+PARTY={'hanok','sydn','hanoi','pueb','djen','andal','brown','paris','dutch','vien','venez','cresc','riad','swah','montr','sovi','barca','jer','sanfr','factory','havel','tashk','persi','cairo','oasis'}   # stand wall to wall with their neighbors: the walls between them keep their place
 THINR={'octa':('cup',),'lhouse':('lamp',)}   # light lookouts on top: wood, iron and glass, as thin as ever
 TOWER={'lhouse'}   # only the round tower is masonry, the keeper's house beside it is a light frame
 OWN={'lagos','telav','gyre','gyrea','gyreb','gyrec','jord','levan','hoop','hoopa','hoopb','hoopc','himal','octa','pent','penta','pentb','pentc','pentd'}   # drawn with its thick walls in its own file

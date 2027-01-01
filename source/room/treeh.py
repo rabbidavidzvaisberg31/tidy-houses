@@ -6,7 +6,7 @@ PIN=(.56,.40,.25);TIL=(.56,.60,.56);PLY=(.60,.46,.30);G=0;EXT=12;WOOD='pine';U=2
 R=lambda i,n,x0,x1,z0,z1,fc,yaw,y=G,h=H1:(i,n,x0,x1,z0,z1,fc,yaw,y,h)
 A,B_,C,D=-4.6,5.2,-3.2,3.2;CX0,CX1,CZ0,CZ1=-2.6,1.4,-14.6,-10.4
 PLAN=dict(H=H1,tx=.08,u0=.73,hdri='je_gray_park',style='treeh',rail='pine',midrail=False,ground=1,gy=GY,lot=[0,-4,11,14],path=[.1,0,9.8],foot=[0,-4.5,7,11],rooms=[
- R('living','Living room',A,1.5,C,D,PIN,.7),R('kitchen','Kitchen',1.62,B_,-.90,D,PLY,-.6),R('bath','Bathroom',1.62,3.7,C,-1.02,TIL,.4),R('mech','Furnace room',3.82,B_,C,-1.02,PLY,-.4),
+ R('living','Living room',A,1.5,C,D,PIN,.7),R('kitchen','Kitchen',1.62,B_,-.90,D,PLY,-.6),R('bath','Bathroom',1.62,3.7,C,-1.02,TIL,.4),R('mech','Gear and tool closet',3.82,B_,C,-1.02,PLY,-.4),
  R('land','Upstairs hall',-1.3,1.5,C,D,PIN,0,U,H2),R('main','Bedroom in the branches',A,-1.42,-1.70,D,PIN,.6,U,H2),R('closet2','Closet',A,-1.42,C,-1.82,PIN,.4,U,H2),
  R('bunk','Bunk room',1.62,B_,-.90,D,PIN,-.6,U,H2),R('bathu','Upstairs bathroom',1.62,3.7,C,-1.02,TIL,.4,U,H2),R('closet','Dress-up closet',3.82,B_,C,-1.02,PIN,-.3,U,H2),
  R('club','Clubhouse',CX0,CX1,CZ0,CZ1,PLY,.5,G,2.5),R('look','Star lookout',CX0,CX1,CZ0,CZ1,PIN,.5,U2,2.3),

@@ -30,7 +30,7 @@ PLAN=dict(H=H1,tx=.085,u0=.73,hdri='lakeside',style='dacha',midrail=False,rail='
  out={16:(5,),17:(5,),18:(5,),19:(5,)},bare=[],sky=[],stairs=[dict(a=1,b=7,x0=.36,x1=1.30,z0=-2.50,z1=1.40,ax=1,s=-1,n=15,well=[.36,1.30,-2.50,1.00],main=1,flip=1,cap=2.72)],
  vault={**{i:dict(p=VT,open=[]) for i in(8,9,11,12)},10:dict(p=VB,open=[])})
 import base as Bs
-Bs.cellar(PLAN,[('cst','Cellar stair hall',-1.30,1.30,-4.0,2.8,Bs.CO,.05,'plain'),('pod','Preserves cellar',-5.4,-1.42,-4.0,2.8,Bs.ST,.5,'vault'),('mech','Furnace room',1.42,5.4,-4.0,-.90,Bs.CO,-2.6,'raw'),('laun','Laundry',1.42,5.4,-.78,2.8,TIL,-.5,'plain')],
+Bs.cellar(PLAN,[('cst','Cellar stair hall',-1.30,1.30,-4.0,2.8,Bs.CO,.05,'plain'),('pod','Preserves cellar',-5.4,-1.42,-4.0,2.8,Bs.ST,.5,'vault'),('mech','Pump room and preserves cellar',1.42,5.4,-4.0,-.90,Bs.CO,-2.6,'raw'),('laun','Laundry',1.42,5.4,-.78,2.8,TIL,-.5,'plain')],
  [(0,1,1.30,2.20,2.05),(0,3,1.70,2.55,2.05),(2,3,3.2,4.05,2.05)],Bs.below(1,.36,1.30,-2.50,main=1,flip=1))
 rm=lambda z:YM-SL*np.abs(np.asarray(z,float)-ZC)      # the main roof
 rc=lambda x:YC-SL*np.abs(np.asarray(x,float))         # the one that crosses it

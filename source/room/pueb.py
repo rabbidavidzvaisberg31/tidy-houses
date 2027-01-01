@@ -12,7 +12,7 @@ R=lambda i,n,x0,x1,z0,z1,fc,yaw,y=G,h=H1:(i,n,x0,x1,z0,z1,fc,yaw,y,h)
 A,B_,ZB_,ZF_=-7.0,7.0,-8.5,8.4;CL,CR_,CB,CF=-2.20,4.00,-3.90,3.60;RB,RF=CB-.14,CF+.14   # the patio; where the rooms behind and in front of it begin
 SX,RX=CL-.14,CR_+.14;OL,OB,OF=-1.0,-2.70,2.40   # the walls left and right of the patio; the edge of the upper corridor
 ROOMS=[R('zag','Entry passage',-1.3,1.3,RF,ZF_,STO,pi),R('taller','Tile painting workshop',A,-1.44,RF,ZF_,TER,.4),R('study','Library',1.44,B_,RF,ZF_,OAK_,-.4),
- R('stair','Stair hall',A,SX,CB,CF,STO,-pi/2),R('bathg','Bathroom',RX,B_,CB,-.62,TLE,-pi/2),R('mech','Pump and boiler room',RX,B_,-.50,CF,TER,pi/2),
+ R('stair','Stair hall',A,SX,CB,CF,STO,-pi/2),R('bathg','Bathroom',RX,B_,CB,-.62,TLE,-pi/2),R('mech','Pump and storage room',RX,B_,-.50,CF,TER,pi/2),
  R('laun','Laundry',A,-3.30,ZB_,RB,TER,0),R('jard','Garden room',-3.18,2.60,ZB_,RB,TER,0),R('guest','Guest bedroom',2.72,B_,ZB_,RB,OAK_,0),
  R('hall','Upstairs hall',A,SX,CB,CF,TER,-pi/2,U,H2),R('sala','Living room over the street',A,1.20,RF,ZF_,OAK_,pi,U,H2),R('main','Main bedroom',1.32,B_,RF,ZF_,OAK_,pi,U,H2),
  R('bathm','Bathroom of the main bedroom',RX,B_,.20,CF,TLE,-pi/2,U,H2),R('bathu','Upstairs bathroom',RX,B_,CB,.08,TLE,-pi/2,U,H2),

@@ -61,7 +61,7 @@ def solve(extra=None):
     return H,free,fix
 def griddata0(fix):
     i=distance_transform_edt(np.isnan(fix),return_distances=False,return_indices=True);return gaussian_filter(fix[tuple(i)],6)
-_x,_z,_=SHOW;BUS=(-7.5,ZH+8.35);PLAZA=unary_union([box(_x-24,_z-10.5,_x+24,_z+66),box(_x+6,_z-31.6,_x+52,_z-6),box(BUS[0]-6,ZH+6,_x+6,_z-6)]);PARKLOT=box(_x+10,_z-31.,_x+48,_z-9.8)   # what is level round the showroom; its small parking lot
+_x,_z,_=SHOW;BUS=(-7.5,ZH+8.35);PLAZA=unary_union([box(_x-24,_z-10.5,_x+24,_z+86),box(_x+6,_z-31.6,_x+52,_z-6),box(BUS[0]-6,ZH+6,_x+6,_z-6)]);PARKLOT=box(_x+10,_z-31.,_x+48,_z-9.8)   # what is level round the showroom; its small parking lot
 import hashlib,pickle,os
 KEY=hashlib.sha1((open(__file__).read()+open(os.path.join(os.path.dirname(os.path.abspath(__file__)),'townmap.py')).read()).encode()).hexdigest();CF=os.path.join(os.path.dirname(os.path.abspath(__file__)),'land.pkl');OLD=pickle.load(open(CF,'rb')) if os.path.exists(CF) else {}
 H1=OLD['H1'] if OLD.get('key')==KEY else solve()[0]

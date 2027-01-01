@@ -7,7 +7,7 @@ R=lambda i,n,x0,x1,z0,z1,fc,yaw,y=G,h=H_:(i,n,x0,x1,z0,z1,fc,yaw,y,h)
 A,B_=-5.5,5.5;C,D=-4.6,4.6;S0,S1=-1.25,1.25;L1,R0=-1.37,1.37;Zm,Zk=-.9,-1.02;Zb=-1.72;Zr,Zq=-1.6,-1.72
 PLAN=dict(H=H_,tx=.085,u0=.73,hdri='je_gray_park',style='sovi',rail='black',midrail=False,ground=1,gy=GY,lot=[0,0,8.6,8.2],path=[0,0,6.6],foot=[0,0,5.9,5.1],rooms=[
  R('stair','Stairwell',S0,S1,-1.6,D,TER,.2),R('living','One-room apartment',A,L1,Zm,D,PAR,.6),R('kitchen','Kitchen, first floor',A,L1,C,Zk,LIN,.5),R('bath','Bathroom, first floor',S0,S1,C,Zb,TER,0),
- R('store','Strollers, bicycles and cellar bins',R0,B_,Zr,D,TER,-.6),R('mech','Boiler room',3.0,B_,C,Zq,TER,-.5),R('closet','Closet',R0,2.88,C,Zq,LIN,0),
+ R('store','Strollers, bicycles and cellar bins',R0,B_,Zr,D,TER,-.6),R('mech','Heat and water from the city',3.0,B_,C,Zq,TER,-.5),R('closet','Closet',R0,2.88,C,Zq,LIN,0),
  R('land','Second-floor landing',S0,S1,-1.6,D,TER,.2,U),R('livb','Living room, second floor left',A,L1,Zm,D,PAR,.6,U),R('kitb','Kitchen, second floor left',A,-3.0,C,Zk,LIN,.5,U),R('nook','Closet passage',-2.88,L1,C,Zk,LIN,0,U),R('bathb','Bathroom, second floor left',S0,-.06,C,Zb,TER,0,U),
  R('livc','Living room, second floor right',R0,B_,Zr,D,PAR,-.6,U),R('kitc','Kitchen, second floor right',3.0,B_,C,Zq,LIN,-.5,U),R('nookc','Closets',R0,2.88,C,Zq,LIN,0,U),R('bathc','Bathroom, second floor right',.06,S1,C,Zb,TER,0,U),
  R('top','Third-floor landing',S0,S1,-1.6,D,TER,.2,V),R('livd','Living room, third floor',A,L1,Zm,D,PAR,.6,V),R('kitd','Kitchen, third floor',A,L1,C,Zk,LIN,.5,V),R('bathd','Bathroom, third floor',S0,S1,C,Zb,TER,0,V),
@@ -22,7 +22,7 @@ PLAN=dict(H=H_,tx=.085,u0=.73,hdri='je_gray_park',style='sovi',rail='black',midr
  out={23:(5,),24:(5,),25:(5,)},bare=[],sky=[],stairs=[dict(a=0,b=7,x0=.25,x1=S1,z0=-.55,z1=3.45,ax=1,s=-1,n=17,well=[.25,S1,-.55,3.2],rail=1,iron=1,mt='concr'),dict(a=7,b=16,x0=.25,x1=S1,z0=-.55,z1=3.45,ax=1,s=-1,n=17,well=[.25,S1,-.55,3.2],rail=1,iron=1,mt='concr')])
 # the basement
 import base as Bs
-Bs.cellar(PLAN,[('base','Cellar bins',-1.25,5.5,-1.6,4.6,Bs.CO,-.4,'plain'),('mech','Boiler room',-5.5,-1.37,-1.6,2.6,Bs.CO,.6,'plain')],[(0,1,-1.2,-.35,2.05)],Bs.below(0,.25,1.25,-.55,rail=1,under=1,frame='black',mt='concr'),('mech','stor','Drying room'))
+Bs.cellar(PLAN,[('base','Cellar bins',-1.25,5.5,-1.6,4.6,Bs.CO,-.4,'plain'),('mech','Heat and water from the city',-5.5,-1.37,-1.6,2.6,Bs.CO,.6,'plain')],[(0,1,-1.2,-.35,2.05)],Bs.below(0,.25,1.25,-.55,rail=1,under=1,frame='black',mt='concr'),('mech','stor','Drying room'))
 EXT=25
 X=5.64;ZF,ZB=D+.14,C-.14;RT=8.95;RY=8.62;I=.14
 def planes(PL,wins,doors):

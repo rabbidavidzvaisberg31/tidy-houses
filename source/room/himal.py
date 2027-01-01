@@ -13,7 +13,7 @@ RC=RY-.26;H3=round(RC-U2+.01,3)             # the boards of the ceiling under th
 CEI=dict(p=[(0.,-SL,RC),(0.,SL,RC)],open=[])
 LX=X+GW
 PLAN=dict(H=H1,tx=.08,u0=.73,hdri='je_gray_park',style='himal',rail=WOOD,ground=1,gy=GY,lot=[0,-.3,8.6,8.6],path=[-.3,0,8.4],foot=[0,-.3,6.6,6.4],rooms=[
- R('hall','Entry hall',HL,HR,C,D,STO,.05),R('weave','Weaving room',A,-1.07,-.9,D,MUD,.6),R('stor','Wool and grain store',A,-3.02,C,-1.02,STO,2.6),R('bath','Downstairs bathroom',-2.90,-1.07,C,-1.02,STO,2.6),R('boots','Boot room',1.37,B_,.98,D,STO,-.6),R('mech','Laundry and heating room',1.37,B_,C,.86,STO,-2.6),
+ R('hall','Entry hall',HL,HR,C,D,STO,.05),R('weave','Weaving room',A,-1.07,-.9,D,MUD,.6),R('stor','Wool and grain store',A,-3.02,C,-1.02,STO,2.6),R('bath','Downstairs bathroom',-2.90,-1.07,C,-1.02,STO,2.6),R('boots','Boot room',1.37,B_,.98,D,STO,-.6),R('mech','Laundry and drying room',1.37,B_,C,.86,STO,-2.6),
  R('landu','Middle landing',HL,HR,C,D,CED,.05,U,H2),R('main','Main bedroom',A,-1.07,-.36,D,CED,.6,U,H2),R('bathu','Family bathroom',A,-1.07,-2.16,-.48,STO,1.9,U,H2),R('dress','Quilt and trunk room',A,-1.07,C,-2.28,CED,2.6,U,H2),R('two','Second bedroom',1.37,B_,.98,D,CED,-.6,U,H2),R('three','Third bedroom',1.37,B_,C,-.12,CED,-2.6,U,H2),R('linen','Closet',1.37,B_,0.,.86,CED,-1.6,U,H2),
  R('great','Winter room by the stove',A,HR,C,D,CED,.6,U2,H3),R('kitchen','Top-floor kitchen',1.37,B_,-.98,D,CED,-.6,U2,H3),R('pantry','Pantry',1.37,B_,-2.12,-1.10,CED,-1.6,U2,H3),R('wc','Top-floor bathroom',1.37,B_,C,-2.24,STO,-2.6,U2,H3),
  R('porch','Front step',-1.45,.85,Z0,Z0+1.36,STO,.1,G,2.3),R('terr','Stone courtyard',-3.2,2.6,-7.0,-Z0,STO,pi-.2,G,2.3),

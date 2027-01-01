@@ -20,7 +20,7 @@ PLAN=dict(H=H1,tx=.085,u0=.73,hdri='je_gray_park',style='levan',rail='black',mid
  trans=[(IX['hall'],IX[k],2.96,2) for k in('salon','kitchen','main','bath')],
  way=[],out={EXT:(5,),EXT+1:(5,)},bare=[],sky=[],stairs=[])
 # the cellar: stores and washing on one side, boiler room on the other
-Bs.cellar(PLAN,[('cel','Cellar',-A,HX,ZB,-4.4,Bs.ST,.5,'raw'),('mech','Boiler room',HX+.12,A,ZB,-4.4,Bs.CO,-.6,'raw')],[(0,1,-6.4,-5.5,2.05)],dict(b=IX['back'],x0=-2.28,x1=1.27,z0=ZB,z1=ZB+.95,ax=0,s=1,n=13,well=[-1.78,1.27,ZB,ZB+.95],rail=1,frame='black',tread='oak'))
+Bs.cellar(PLAN,[('cel','Cellar',-A,HX,ZB,-4.4,Bs.ST,.5,'raw'),('mech','Pump and storage room',HX+.12,A,ZB,-4.4,Bs.CO,-.6,'raw')],[(0,1,-6.4,-5.5,2.05)],dict(b=IX['back'],x0=-2.28,x1=1.27,z0=ZB,z1=ZB+.95,ax=0,s=1,n=13,well=[-1.78,1.27,ZB,ZB+.95],rail=1,frame='black',tread='oak'))
 CE=len(ROOMS)-2;PLAN['win']+=[(CE,1,-7.9,-7.1,1.86,2.24,1),(CE,0,-5.3,-4.5,1.86,2.24,1),(CE+1,3,-7.4,-6.6,1.86,2.24,1),(CE+1,0,4.26,5.06,1.86,2.24,1)]
 X0,X1,Z0,Z1=-A-.14-TH,A+.14+TH,ZB-.14-TH,.14+TH;O=.52
 sh=lambda L:[(w,a,b,lo,hi,at+(TH if w>1 else -TH)) for w,a,b,lo,hi,at in L]

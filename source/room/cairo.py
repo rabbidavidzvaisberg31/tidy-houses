@@ -9,7 +9,7 @@ G,U=0,3.75;H1,H2=3.3,2.9;GY=-.45;UP=.30;WOOD='oak#9a6f48';DK='oak#6e4a2e';LT='oa
 FLR=(.58,.52,.42);TER=(.52,.38,.28);WHT=(.80,.76,.68)
 R=lambda i,n,x0,x1,z0,z1,fc,yaw,y=G,h=H1:(i,n,x0,x1,z0,z1,fc,yaw,y,h)
 A,B_,ZB_,ZF_=-7.0,7.0,-8.3,8.4;Q=2.28;ZQ=-2.72;CL,CR,CB,CF=-2.46,3.16,-2.56,3.56;TOP=7.0;HQ=8.4   # half the hall's middle, its wall to the court, the court, the flat roof, the lantern's ceiling
-ROOMS=[R('entry','Entry',3.3,B_,3.7,ZF_,FLR,pi),R('pass','Bent passage',1.5,3.18,3.7,ZF_,FLR,0),R('mech','Pump and boiler room',-1.88,1.38,3.7,ZF_,FLR,0),R('kitchen','Kitchen',A,-2.0,3.7,ZF_,FLR,.4),
+ROOMS=[R('entry','Entry',3.3,B_,3.7,ZF_,FLR,pi),R('pass','Bent passage',1.5,3.18,3.7,ZF_,FLR,0),R('mech','Pump and storage room',-1.88,1.38,3.7,ZF_,FLR,0),R('kitchen','Kitchen',A,-2.0,3.7,ZF_,FLR,.4),
  R('stair','Stair hall',3.3,5.3,-2.6,3.56,FLR,0),R('bathg','Bathroom and laundry',5.42,B_,-2.6,3.56,WHT,pi),
  R('iwan','Raised hall',A,-Q-.12,ZB_,ZQ,TER,-pi/2,UP,5.9),R('durq','Middle of the great hall',-Q,Q,ZB_,ZQ,WHT,0,G,HQ),R('iwanr','Low raised hall',Q+.12,B_,ZB_,ZQ,TER,pi/2,UP,2.95),
  R('hallu','Upstairs hall',3.3,5.3,-2.6,3.56,TER,pi,U,H2),R('corr','Latticed gallery',A,B_,3.7,4.9,TER,pi/2,U,H2),R('main','Main bedroom',A,-1.0,5.02,ZF_,TER,pi,U,H2),R('bathu','Upstairs bathroom',-.88,1.6,5.02,ZF_,WHT,pi,U,H2),R('two','Second bedroom',1.72,B_,5.02,ZF_,TER,pi,U,H2),

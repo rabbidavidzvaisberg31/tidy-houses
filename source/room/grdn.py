@@ -6,7 +6,7 @@ BRK=(.52,.30,.21);TIL=(.60,.61,.58);GRV=(.55,.53,.48);G=0;GY=-.15;EXT=5;WOOD='wh
 R=lambda i,n,x0,x1,z0,z1,fc,yaw,h=2.5:(i,n,x0,x1,z0,z1,fc,yaw,G,h)
 A,M0,M1,B_,ZB_,ZM,ZF_=-6.4,-.90,-.78,5.4,-3.2,-.96,3.2
 PLAN=dict(H=2.5,tx=.07,u0=.73,hdri='je_gray_park',style='grdn',rail='white',ground=1,gy=GY,lot=[-.5,0,9.0,8.4],path=[2.1,0,7.0],foot=[-.5,.9,6.4,5.6],rooms=[
- R('green','Greenhouse',A,M0,ZB_,ZF_,GRV,.4),R('kitchen','Garden kitchen',M1,B_,ZM+.06,ZF_,BRK,-.4),R('bath','Bathroom',M1,1.20,ZB_,ZM-.06,TIL,.3),R('store','Seed and tool room',1.32,3.40,ZB_,ZM-.06,BRK,0),R('mech','Water and heater room',3.52,B_,ZB_,ZM-.06,GRV,-.3),
+ R('green','Greenhouse',A,M0,ZB_,ZF_,GRV,.4),R('kitchen','Garden kitchen',M1,B_,ZM+.06,ZF_,BRK,-.4),R('bath','Bathroom',M1,1.20,ZB_,ZM-.06,TIL,.3),R('store','Seed and tool room',1.32,3.40,ZB_,ZM-.06,BRK,0),R('mech','Water and tool room',3.52,B_,ZB_,ZM-.06,GRV,-.3),
  R('porch','Terrace',-6.54,5.54,ZF_+.14,6.2,BRK,0,2.6)],
  win=[(0,2,-6.15,-3.35,.50,2.38,4),(0,1,-3.0,-1.1,.50,2.38,3),(0,1,-.95,.95,.50,2.38,3),(0,1,1.1,3.0,.50,2.38,3),(0,0,-6.15,-3.75,.50,2.38,4),(0,0,-3.55,-1.15,.50,2.38,4),
   (1,2,-.45,.95,.95,2.15,2),(1,2,3.25,4.9,.95,2.15,2),(1,3,.1,2.4,.95,2.15,3),(2,0,-.25,.65,1.55,2.15,1),(3,0,1.85,2.85,1.35,2.15,2),(4,3,-2.7,-1.6,1.40,2.15,1)],

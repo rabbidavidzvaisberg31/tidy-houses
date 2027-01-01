@@ -10,7 +10,7 @@ R=lambda i,n,x0,x1,z0,z1,fc,yaw,y=G,h=H1:(i,n,x0,x1,z0,z1,fc,yaw,y,h)
 A,B_,ZB_,ZF_=-7.0,7.0,-8.3,8.4;GX,GB,GF=3.94,-4.14,3.94;CX,CB,CF=2.40,-2.60,2.40;SX=4.06   # the house inside, the galleries' outer line, the open patio, the rooms at the sides
 gal=lambda k,n,y,h:[R('gf'+k,n+', front',-GX,GX,CF+.14,GF,TER,pi,y,h),R('gb'+k,n+', back',-GX,GX,GB,CB-.14,TER,0,y,h),R('gl'+k,n+', left',-GX,-CX-.14,CB,CF,TER,-pi/2,y,h),R('gr'+k,n+', right',CX+.14,GX,CB,CF,TER,pi/2,y,h)]
 ROOMS=[R('zag','Entry passage',-1.1,1.1,GF+.12,ZF_,STO,pi),R('kit','Kitchen',A,-1.22,GF+.12,ZF_,TER,.4),R('study','Music and reading room',1.22,B_,GF+.12,ZF_,OAK_,-.4),
- R('stair','Stair hall',A,-SX,GB,GF,TER,0),R('laun','Laundry and pantry',SX,B_,GB,-1.42,TER,-.4),R('bathg','Bathroom',SX,B_,-1.30,1.20,WHT,-pi/2),R('mech','Pump and boiler room',SX,B_,1.32,GF,TER,pi),
+ R('stair','Stair hall',A,-SX,GB,GF,TER,0),R('laun','Laundry and pantry',SX,B_,GB,-1.42,TER,-.4),R('bathg','Bathroom',SX,B_,-1.30,1.20,WHT,-pi/2),R('mech','Pump and storage room',SX,B_,1.32,GF,TER,pi),
  R('salon','Cool living room',A,2.6,ZB_,GB-.12,TER,0),R('din','Dining room',2.72,B_,ZB_,GB-.12,TER,0),
  R('hall','Upstairs hall',A,-SX,GB,GF,TER,0,U,H2),R('main','Main bedroom',A,.60,GF+.12,ZF_,OAK_,pi,U,H2),R('two','Second bedroom',.72,B_,GF+.12,ZF_,OAK_,pi,U,H2),R('bathu','Upstairs bathroom',SX,B_,GB,-.70,WHT,-pi/2,U,H2),R('sew','Sewing room',SX,B_,-.58,GF,TER,-pi/2,U,H2),
  R('win','Winter living room',A,1.0,ZB_,GB-.12,OAK_,0,U,H2),R('three','Guest bedroom',1.12,B_,ZB_,GB-.12,OAK_,0,U,H2),R('mir','Lookout room',A,-SX,GB,GF,TER,0,T,HM),

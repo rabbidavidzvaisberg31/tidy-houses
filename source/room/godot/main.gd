@@ -1538,7 +1538,7 @@ func _hang_door(it, q):
 	if id != it.id: _swap_to(it, id)
 	if it.has("mi") and is_instance_valid(it.mi) and assets.has(it.id): _dress(it)   # its two faces may look into other rooms now
 	_place(it)
-const SLIDE = ["drbar", "drsho", "drplm"]
+const SLIDE = ["drbar", "drsho", "drplm", "drmun"]
 var swq = []; var sw_t = 0.0
 func _sweep(it, q, r, wl, mir) -> int:   # how much stands where this door would swing, if it were hung like that: 0 is a door that opens all the way
 	var fy = RM[r].lo.y; var al = wl in [0, 2]; var m = (q.p + q.q) * 0.5; var o = Vector3(m, fy, q.at) if al else Vector3(q.at, fy, m); var W = q.q - q.p; var n = _fits(q); var id5 = it.id.left(5); var sl = id5 in SLIDE

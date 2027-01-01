@@ -42,7 +42,7 @@ PLAN=dict(H=H0,tx=.08,u0=.73,hdri='lakeside',style='mill',midrail=False,rail='oa
  round={**{I[n]:pie(R0) for n in('living','hall','wc','pantry')},**{I[n]:pie(R1) for n in('two','three','landu','bathu','clos')},**{I[n]:pie(R2) for n in('main','landv','mbath','dress')},I['lib']:dict(flat=FL),I['stage']:dict(flat=.5,hole=(0.,0.,HB),dw={I['main']:2,I['landv']:0})})
 KI=len(rooms)
 import base as Bs
-Bs.cellar(PLAN,[('cst','Cellar stair hall',*ha(R0),STO,pi,'plain'),('game','Games and music cellar',*fr(R0),OAK,.4,'fin'),('mech','Furnace room',*lb(R0),Bs.CO,2.4,'raw'),('laun','Laundry',*rb(R0),TIL,-2.4,'plain')],
+Bs.cellar(PLAN,[('cst','Cellar stair hall',*ha(R0),STO,pi,'plain'),('game','Games and music cellar',*fr(R0),OAK,.4,'fin'),('mech','Boiler room',*lb(R0),Bs.CO,2.4,'raw'),('laun','Laundry',*rb(R0),TIL,-2.4,'plain')],
  [(0,1,.50,1.34,2.05),(0,2,-1.02,-.24,2.05),(0,3,-1.02,-.24,2.05)],_s(0,1,14))
 PLAN['round'].update({KI+i:pie(R0) for i in range(4)})
 Y0=[r[8] for r in PLAN['rooms']]

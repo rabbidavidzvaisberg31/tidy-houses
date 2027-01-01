@@ -4,7 +4,7 @@ W=19.5;HT=6.2
 # section: its sign, its pair of stand columns (0 left .. 3 right, seen from the door), front or back half, houses. The order here is the order of the house list:
 # the regions of the world by the alphabet, each with a sign of its own, then the kinds of homes that belong to no region
 SECT=[('Africa',2,0,['riad','swah','cairo','oasis','djen','lagos']),
- ('Asia',1,0,['kyoto','tokyo','thai','havel','himal','tashk','hanoi','hoop']),
+ ('Asia',1,0,['kyoto','tokyo','hanok','thai','havel','himal','tashk','hanoi','hoop']),
  ('Europe: cities',1,1,['andal','nasr','venez','dutch','cresc','paris','barca','vien','glas','bauh','cargo','sovi']),
  ('Europe: country',0,0,['villa','cotta','chalet','bavar','mill','dacha','torf','svalb','scot','castle','chato','bohem']),
  ('Latin America',3,1,['finca','palaf','pueb']),
@@ -28,7 +28,7 @@ ZS={};e0=[stack(0,c,Z0) for c in range(4)];[ZS.update(o) for o,_ in e0]
 ZL=min(z for _,z in e0)+DZ-1.2   # the lounge begins behind the front half
 LD=10.4;Z1=ZL-LD-1.6;PL_=(10.9,W-.2,ZL-16.4,ZL-1.6)   # the pool: x from, to, z back, front
 e1=[stack(1,c,PL_[2]-2.6 if c==3 else Z1) for c in range(4)];[ZS.update(o) for o,_ in e1]
-D=-(min(z for _,z in e1)+DZ)+3.4;assert D<64.5,D   # the level ground ends 66 m behind the door
+D=-(min(z for _,z in e1)+DZ)+3.4;assert D<84.5,D   # the level ground ends 86 m behind the door
 def stands():
     for n,c,b,L in SECT:
         for i,h in enumerate(L):yield h,XS[c][i%2],ZS[n]-DZ*(i//2)

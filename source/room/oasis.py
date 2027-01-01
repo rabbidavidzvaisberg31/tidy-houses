@@ -7,7 +7,7 @@ GY=-.30;Y1,Y2,Y3=3.2,6.2,9.2;H0,H1=2.9,2.7;WOOD='oak#a8855a';DK='oak#7a5a38';PLM
 FLR=(.60,.52,.40);TER=(.58,.46,.34);WHT=(.80,.76,.68)
 A,B_,ZB_,ZF_=-5.4,5.4,-5.3,6.0;L1=-1.35;M0,M1=-1.23,3.18;S0=3.3;ZK,Z0,Z1,ZL=-2.4,-2.28,2.28,2.42;HT=7.05   # left rooms end, the hall, the stair, the back rooms end, the hall, the lane begins; the hall's height
 R=lambda i,n,x0,x1,z0,z1,fc,yaw,y=0,h=H0:(i,n,x0,x1,z0,z1,fc,yaw,y,h)
-ROOMS=[R('entry','Entry hall',M0,M1,Z0,Z1,FLR,pi),R('stair','Stairs',S0,B_,ZB_,Z1,FLR,0),R('store','Storeroom and workshop',A,L1,Z0,Z1,FLR,pi/2),R('mech','Pump and boiler room',A,L1,ZB_,ZK,FLR,pi/2),R('bathg','Bathroom and laundry',M0,M1,ZB_,ZK,WHT,pi),
+ROOMS=[R('entry','Entry hall',M0,M1,Z0,Z1,FLR,pi),R('stair','Stairs',S0,B_,ZB_,Z1,FLR,0),R('store','Storeroom and workshop',A,L1,Z0,Z1,FLR,pi/2),R('mech','Water and storage room',A,L1,ZB_,ZK,FLR,pi/2),R('bathg','Bathroom and laundry',M0,M1,ZB_,ZK,WHT,pi),
  R('hall','White hall',M0,M1,Z0,Z1,TER,pi/2,Y1,HT),R('alc','Raised alcove',A,L1,Z0,Z1,TER,-pi/2,Y1+.30,2.4),R('stair1','Stairs, second level',S0,B_,ZB_,Z1,TER,0,Y1,H1),R('main','Main bedroom',M0,M1,ZB_,ZK,TER,pi,Y1,H1),R('bathm','Main bathroom',A,L1,ZB_,ZK,WHT,-pi/2,Y1,H1),R('sit','Room over the lane',M0,B_,ZL,ZF_,TER,pi/2,Y1,H1),R('guest','Guest room',A,L1,ZL,ZF_,TER,pi/2,Y1,H1),
  R('stair2','Stairs, third level',S0,B_,ZB_,Z1,TER,0,Y2,H1),R('lib','Library',A,M1,ZB_,ZK,TER,pi/2,Y2,H1),R('gal','Loft over the hall',A,L1,Z0,Z1,TER,-pi/2,Y2,H1),R('three','Third bedroom',A,L1,ZL,ZF_,TER,pi,Y2,H1),R('bathu','Upstairs bathroom',M0,1.08,ZL,ZF_,WHT,pi,Y2,H1),R('two','Second bedroom',1.2,B_,ZL,ZF_,TER,pi,Y2,H1),
  R('stair3','Top of the stairs',S0,B_,ZB_,Z1,TER,pi,Y3,2.5),R('kitchen','Rooftop kitchen',A,M1,ZB_,ZK,TER,pi/2,Y3,2.5),

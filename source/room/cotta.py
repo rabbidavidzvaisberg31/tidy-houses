@@ -23,7 +23,7 @@ PLAN=dict(H=H1,tx=.085,u0=.73,hdri='lakeside',style='cotta',midrail=False,rail='
  out={14:(5,),15:(5,)},bare=[],sky=[],stairs=[dict(a=1,b=7,x0=.42,x1=1.35,z0=-2.35,z1=1.20,ax=1,s=-1,n=15,well=[.42,1.35,-2.35,.80],main=1,flip=1,cap=2.38)],
  vault={i:dict(p=VT,open=[]) for i in range(7,14)})
 import base as Bs
-Bs.cellar(PLAN,[('cst','Cellar stair hall',-1.35,1.35,-3.1,3.1,Bs.ST,.05,'plain'),('game','Vaulted games cellar',-6.2,L_,-3.1,3.1,Bs.ST,.5,'vault'),('mech','Furnace room',R_,6.2,-3.1,-.30,Bs.CO,-2.6,'raw'),('laun','Laundry',R_,6.2,-.18,3.1,TIL,-.5,'plain')],
+Bs.cellar(PLAN,[('cst','Cellar stair hall',-1.35,1.35,-3.1,3.1,Bs.ST,.05,'plain'),('game','Vaulted games cellar',-6.2,L_,-3.1,3.1,Bs.ST,.5,'vault'),('mech','Boiler room',R_,6.2,-3.1,-.30,Bs.CO,-2.6,'raw'),('laun','Laundry',R_,6.2,-.18,3.1,TIL,-.5,'plain')],
  [(0,1,1.45,2.35,2.05),(0,3,1.80,2.65,2.05),(2,3,3.3,4.15,2.05)],Bs.below(1,.42,1.35,-2.35,main=1,flip=1))
 # the thatch: one height for every spot, the slopes run into each other softly
 XE,ZE=6.90,3.98;YE,SL=4.36,1.12;YH,SH=6.45,1.32;EB=(FC,0.,FT);EK=(-2.65,3.15)

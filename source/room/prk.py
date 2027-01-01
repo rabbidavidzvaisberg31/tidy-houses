@@ -6,7 +6,7 @@ CON=(.56,.55,.52);PLK=(.52,.40,.27);TIL=(.60,.61,.58);G=0;GY=-.15;EXT=3;WOOD='oa
 R=lambda i,n,x0,x1,z0,z1,fc,yaw,h=2.55:(i,n,x0,x1,z0,z1,fc,yaw,G,h)
 A,B_,ZB_,ZF_=-4.9,4.9,-4.5,-.60
 PLAN=dict(H=2.55,tx=.07,u0=.73,hdri='je_gray_park',style='prk',rail='oak',ground=1,gy=GY,lot=[0,0,8.6,8.4],path=[0,0,6.6],foot=[0,.5,6.0,6.0],rooms=[
- R('nature','Nature room',A,.90,ZB_,ZF_,PLK,.5),R('bath','Bathroom',1.02,2.90,ZB_,ZF_,TIL,.2),R('mech','Tool and heater room',3.02,B_,ZB_,ZF_,CON,-.3),R('porch','Picnic pavilion',-5.0,5.0,ZF_+.14,5.6,CON,0,2.7)],
+ R('nature','Nature room',A,.90,ZB_,ZF_,PLK,.5),R('bath','Bathroom',1.02,2.90,ZB_,ZF_,TIL,.2),R('mech','Tool and pump room',3.02,B_,ZB_,ZF_,CON,-.3),R('porch','Picnic pavilion',-5.0,5.0,ZF_+.14,5.6,CON,0,2.7)],
  win=[(0,0,-4.3,-2.9,.95,2.15,2),(0,0,-1.5,-.1,.95,2.15,2),(0,1,-3.7,-1.5,.95,2.15,3),(0,2,-4.4,-2.9,.95,2.15,2),(1,0,1.55,2.35,1.60,2.15,1),(2,3,-3.2,-2.0,1.40,2.15,1)],
  doors=[(0,3,-2.1,-.6,2.2),(1,3,1.5,2.4,2.1),(2,3,3.5,4.4,2.1)],out={3:(5,)},bare=[],sky=[],stairs=[])
 X=5.04;ZB,ZF,ZP=-4.64,-.46,5.6;EV=2.75;SL=.5;CZ=(ZB+ZF)/2;HW=(ZF-ZB)/2;RB=EV+HW*SL;OV=.5;RP=EV+X*SL;STH=1.0
