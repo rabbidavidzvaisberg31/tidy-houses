@@ -160,7 +160,7 @@ add12(_s,'Seating',[('ve_sof','Gilded sofa with a shell on its back','settee cou
 add12(_s,'Tables',[('ve_tab','Round table with a stone-chip top','dining hall terrazzo '+_k,tab6)])
 add12(_s,'Storage',[('ve_com','Swelling chest painted with flowers','dresser commode drawers '+_k,bomb,['#ffffff','#f6e3b8','#f3cfc6','#bcd4ea'])])
 add12(_s,'Beds',[('ve_bed','Painted bed with a gilded shell','double headboard '+_k,bed6,['#e9dfc8','#8f2f3b','#2f5a54','#7f98b8'])])
-add12(_s,'Little things',[('ve_vas','Three vases of colored glass','blown glass vase '+_k,vas6,None),('ve_bwl','Glass bowl with colored canes','blown glass dish '+_k,bow6,None),('ve_msk','Three carnival masks on a rack','carnival party '+_k,msks,None),('ve_pap','Swirled paper and three small books','marbled paper stationery '+_k,papr,None),('ve_for','Carved oarlock on a stone base','boat sculpture walnut '+_k,forc,None)],'d')
-add12(_s,'Workshop',[('ve_prs','Bookbinder’s press','craft book paper '+_k,bprs)],'d')
+add12(_s,'Little things',[('ve_vas','Three vases of colored glass','blown glass vase '+_k,vas6,None),('ve_bwl','Glass bowl with colored canes','blown glass dish '+_k,bow6,None),('ve_msk','Three carnival masks on a rack','carnival party '+_k,msks,None),('ve_pap','Swirled paper and three small books','marbled paper stationery '+_k,papr,None),('ve_for','Carved oarlock on a stone base','boat sculpture walnut '+_k,forc,None)],'f')
+add12(_s,'Workshop',[('ve_prs','Bookbinder’s press','craft book paper '+_k,bprs)],'f')
 LAMP.update(ve_chd=(0,1.7),ve_ch2=(0,1.4),ve_lan=(0,1.2),ve_sco=(0,.8))
 KIT2+=KIT12[K86:]

@@ -4,8 +4,8 @@ from math import pi,sin,cos,hypot
 from ext import *
 from dome import strut
 import vault
-TEK=(.46,.27,.16);DCK=(.42,.30,.21);TIL=(.62,.60,.54);CON=(.55,.54,.51);WOOD='oak#7a4729'
-TK,TD,TP,RTL='oak#7a4729','oak#4e2c1a','oak#8a5533','terra#a8482c'   # frames, dark boards, panels, ridge tiles
+TEK=(.46,.27,.16);DCK=(.42,.30,.21);TIL=(.62,.60,.54);CON=(.55,.54,.51);WOOD='oak#6e4c38'
+TK,TD,TP,RTL='oak#6e4c38','oak#4a3024','oak#7a573f','terra#a8482c'   # frames, dark boards, panels, ridge tiles
 G,V,T,GY=0,-.17,-.34,-2.75;SL=1.35
 A,B_=-4.9,4.9;ZA0,ZA1=-7.4,-3.8;CX0,CX1=5.04,8.5   # the big house at the back; the two at its sides stand between CX0 and CX1, left and right
 HA,HC=3.02,2.72;PA=HA+SL*1.8;PC=HC+SL*1.73;ZM=-5.6;XM=6.77   # wall heights inside, heights under the ridge, where the ridges run
@@ -20,9 +20,9 @@ IX={q[0]:i for i,q in enumerate(ROOMS)};EXT=0;D_=lambda a,b,p,q,h:(IX[a],IX[b],p
 DOORS=[D_('main','ver',-2.95,-2.0,2.10),D_('living','ver',1.6,3.3,2.20),D_('kitchen','ver',-3.15,-2.25,2.10),D_('three','ver',-3.10,-2.20,2.10),D_('kitchen','jar',-7.25,-6.35,2.10),
  D_('main','bath',-7.05,-6.20,2.05),D_('living','bathb',-7.05,-6.20,2.05),D_('three','bathb',7.25,8.10,2.05),D_('two','verb',1.95,2.90,2.10),D_('mech','undw',-7.2,-6.3,2.0)]
 WIN=[W_('main',2,-4.05,.95,.62,2.10),W_('main',2,-.95,.95,.62,2.10),W_('main',0,-3.55,.95,.62,2.10),W_('main',0,-1.25,.95,.62,2.10),W_('living',0,1.25,.95,.62,2.10),W_('living',0,3.55,.95,.62,2.10),W_('living',2,4.25,.8,.62,2.10),
- W_('kitchen',1,-3.9,1.5,1.10,2.10,3),W_('kitchen',2,-5.75,.75,1.10,2.10,1),W_('bath',1,-6.2,.7,1.45,2.10,1),W_('bath',0,-6.8,.7,1.45,2.10,1),W_('bathb',0,6.8,.7,1.45,2.10,1),W_('bathb',3,-6.4,.7,1.45,2.10,1),
- W_('three',3,-4.4,.9,.62,2.10),W_('three',3,-2.7,.9,.62,2.10),W_('three',2,6.77,1.4,.62,2.10,3),W_('two',3,1.5,.9,.62,2.10),W_('two',3,3.4,.9,.62,2.10),W_('two',2,6.77,1.4,.62,2.10,3),W_('two',0,6.77,1.0,.62,2.10),W_('two',1,3.9,.8,.62,2.10),
- W_('mech',1,-5.6,1.0,1.35,1.90)]
+ W_('kitchen',1,-4.30,1.1,1.10,2.10,2),W_('kitchen',2,-5.75,.75,1.10,2.10,1),W_('bath',1,-6.2,.7,1.45,2.10,1),W_('bath',0,-6.8,.7,1.45,2.10,1),W_('bathb',0,6.8,.7,1.45,2.10,1),W_('bathb',3,-6.4,.7,1.45,2.10,1),
+ W_('three',3,-4.4,.9,.62,2.10),W_('three',3,-2.7,.9,.62,2.10),W_('three',2,6.77,1.4,.62,2.10,3),W_('two',3,1.5,.9,.62,2.10),W_('two',3,3.4,.9,.62,2.10),W_('two',2,6.77,1.4,.62,2.10,3),W_('two',0,6.77,1.0,.62,2.10),
+ W_('mech',1,-6.48,1.0,1.35,1.90)]
 pz=lambda z0,h,hw:[(0.,SL,h-SL*z0),(0.,-SL,h+SL*z0)];px=lambda x0,h,hw:[(SL,0.,h-SL*x0),(-SL,0.,h+SL*x0)]
 PLAN=dict(H=2.6,tx=.085,u0=.73,hdri='je_gray_park',style='thai',rail=TK,midrail=False,ground=1,gy=GY,lot=[0,0,11,11],path=[-.9,0,10],foot=[0,-1.4,9,7],clip=99.,cliptop=.02,rooms=ROOMS,win=WIN,doors=DOORS,out={IX[k]:(5,) for k in OUTS},bare=[],sky=[],stairs=[],
  way=[D_('ver','chan',-4.45,2.90,2.45),D_('ver','verb',3.15,4.85,2.45),D_('chan','verb',-1.5,4.5,2.45),D_('chan','sala',.46,4.5,2.45),D_('chan','jar',-1.5,.20,2.45),D_('jar','sala',-8.35,-4.80,2.45),D_('under','undw',-3.8,4.4,2.18)],
@@ -251,7 +251,7 @@ def inside(put,g,RMS,OUT,Y0,HH,cuts):
         for s in(-1,1):
             for d_ in(.62,1.22):vic.bx(m,TK,*((Hi-Lo-.01,.08,.07) if al_ else (.07,.08,Hi-Lo-.01)),P3((Lo+Hi)/2,s*d_,f(d_)-.14))
         vic.bx(m,TK,*((Hi-Lo-.01,.16,.09) if al_ else (.09,.16,Hi-Lo-.01)),P3((Lo+Hi)/2,0,pk-.16))
-        for u in([Lo+(Hi-Lo)*i/3 for i in(1,2)] if Hi-Lo>3.5 else [(Lo+Hi)/2] if Hi-Lo>2.5 else []):
+        for u in([Lo+(Hi-Lo)*i/3 for i in(1,2)] if Hi-Lo>3.5 else [(Lo+Hi)/2] if Hi-Lo>1.5 else []):
             vic.bx(m,TK,*((.12,.15,2*hw-.01) if al_ else (2*hw-.01,.15,.12)),P3(u,0,top+.02));vic.bx(m,TK,.10,pk-.24-top-.09,.10,P3(u,0,(pk-.24+top+.09)/2))
 REG=dict(n='Thai teak house',model='Thai teak house',style='Thai teak',look=9,after='hanoi',heat='AC',tp="[('bt_wood',None)]",ent=['chan',-.9,4.0,0],
  note='A house of teak from the river plain of central Thailand: small houses on tall posts round an open terrace, each with its own steep roof.',

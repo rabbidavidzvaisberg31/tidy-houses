@@ -133,7 +133,7 @@ def gem8():   # a tray of stones and crystals, each in its own small square
     return m
 _w=['#ffffff','#c98f60','#5a3524','#2b2523','#e9e4d6'];_s='Bohemian castle'
 add12(_s,'Storage',[('ck_cur','Cabinet of curiosities','shells stones crystals coral collection museum glass '+_k,cur8,_w)])
-add12(_s,'Little things',[('ck_orr','Model of the planets on turning arms','orrery sun solar system brass science '+_k,orr8,None),('ck_gem','Tray of stones and crystals','minerals gems collection '+_k,gem8,None)],'d')
+add12(_s,'Little things',[('ck_orr','Model of the planets on turning arms','orrery sun solar system brass science '+_k,orr8,None),('ck_gem','Tray of stones and crystals','minerals gems collection '+_k,gem8,None)],'f')
 add12(_s,'Little things',[('ck_glb','Great globe of the earth in a stand','world map geography '+_k,earth8,None),('ck_sky','Great globe of the stars in a stand','sky constellations astronomy '+_k,sky8,None)])
 add12(_s,'Wall art',[('ck_clk','Clock of the hours, sun and moon','astronomical wall clock sky '+_k,ast8,None)],'w')
 add12(_s,'Heating and cooling',[('ck_stv','Tall tile stove in three tiers','ceramic heater warm '+_k,stv8,['#ffffff','#e6d9b8','#7aa0c0','#c98a5a','#3a3a3a'])])

@@ -194,6 +194,6 @@ add12('Club','Storage',[('tc_lok','Four slatted lockers','club changing room hal
 add12('Club','Seating',[('tc_lbn','Changing room bench','club locker gym wooden',lbnc,['#ffffff','#8a5a38'])])
 add12('Club','Tables',[('tc_dsk','Front desk with a bell','club reception hotel lobby counter',fdesk,['#f4f1ea','#26443a','#2f4a66','#e3d3b4'])])
 add12('Club','Heating and cooling',[('tc_pmp','Pool pumps and filters','club mechanical water plant room utility',filt9)])
-add12('Club','Little things',[('tc_cup','Silver cup','club trophy prize shelf',OO(cupt),None),('tc_cu2','Gold cup','club trophy prize shelf',OO(cupt,.28,GLD9,.85),None)],'d')
+add12('Club','Little things',[('tc_cup','Silver cup','club trophy prize shelf',OO(cupt),None),('tc_cu2','Gold cup','club trophy prize shelf',OO(cupt,.28,GLD9,.85),None)],'f')
 LAMP.update(tc_flo=(0,1.1),tc_trc=(0,.35))
 KIT2+=KIT12[K84:]

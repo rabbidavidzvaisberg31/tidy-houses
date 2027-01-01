@@ -52,7 +52,7 @@ GN5=['#4f6b52','#2f4a66','#7a3b30','#efe8d8','#2c2c2a']
 add12('Cabin','Heating and cooling',[('wd_hrt','Brick hearth with a plain shelf','fireplace chimney logs andirons cabin woods cottage',whrt)])
 add12('Cabin','Beds',[('wd_cot','Plain pine cot with a wool blanket','single bed cabin woods simple',wcot,['#5f6f58','#7a3b30','#34465c','#8a8172','#efe6d4'])])
 add12('Cabin','Tables',[('wd_dsk','Small slope-top writing desk','cabin school desk painted green',wdsk,GN5),('wd_tab','Small pine table','cabin kitchen dining plain square',wtab)])
-add12('Cabin','Little things',[('wd_flu','Wooden flute','music instrument cabin',wflu)],'d')
+add12('Cabin','Little things',[('wd_flu','Wooden flute','music instrument cabin',wflu)],'f')
 add12('Cabin','Garden',[('wd_bea','Row of climbing beans','vegetable garden poles yard farm',wbea)])
 add12('Cabin','Storage',[('wd_peg','Peg rail with a narrow shelf','coat hooks hall cabin',wpeg)],'w')
 LAMP.update(wd_hrt=(0,1.2))

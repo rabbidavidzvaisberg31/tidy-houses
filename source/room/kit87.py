@@ -76,7 +76,7 @@ def rou8():   # a plaster round with a wreath, for the wall
 _w=['#ffffff','#c98f60','#5a3524','#2b2523','#e9e4d6'];_s='Neoclassical'
 add12(_s,'Storage',[('ne_lad','Tall rolling ladder for two rows of shelves','wheels brass books '+_k,lad8,_w),('ne_stp','Library steps with a pole','step stool books '+_k,stp8,_w),('ne_mch','Map chest with flat drawers','flat file prints drawings '+_k,map8,_w)])
 add12(_s,'Tables',[('ne_drm','Round drum table with drawers','leather top '+_k,drum,_w),('ne_ped','Short stone column to stand things on','pedestal plinth marble '+_k,pedc)])
-add12(_s,'Little things',[('ne_urn','Stone urn with two handles','vase marble '+_k,urn8,None)],'d')
+add12(_s,'Little things',[('ne_urn','Stone urn with two handles','vase marble '+_k,urn8,None)],'f')
 add12(_s,'Tables',[('ne_atl','Atlas open on a stand','maps geography book lectern '+_k,atl8,None)])
 add12(_s,'Lamps',[('ne_chd','Crystal chandelier with a crown and a basket','cut glass candles '+_k,cry8,None)],'c')
 add12(_s,'Wall art',[('ne_rou','Plaster round with a wreath','relief medallion '+_k,rou8,None)],'w')

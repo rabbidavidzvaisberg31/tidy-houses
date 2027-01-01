@@ -115,7 +115,7 @@ _s='Bavarian';_f=['#ffffff','#4f7088','#56744f','#8f4a36','#caa35a','#e8dfca']
 add12(_s,'Storage',[('by_cup','Cupboard painted with flowers','wardrobe armoire folk painted closet '+_k,cup9,['#4f7088','#56744f','#8f4a36','#caa35a','#e8dfca'])])
 add12(_s,'Beds',[('by_bed','Painted bed with a thick quilt','double folk painted feather '+_k,bed9,['#4f7088','#56744f','#8f4a36','#caa35a','#e8dfca'])])
 add12(_s,'Music',[('by_zit','Zither on a small table','strings instrument folk music '+_k,zit9,None)])
-add12(_s,'Little things',[('by_prz','Pretzels on a wooden stand','bread bakery food snack salt '+_k,prz9,None),('by_mug','Stoneware mug with a pewter lid','stein drink cup '+_k,mug9,['#ffffff','#d9c7a0','#9fb4c4'])],'d')
+add12(_s,'Little things',[('by_prz','Pretzels on a wooden stand','bread bakery food snack salt '+_k,prz9,None),('by_mug','Stoneware mug with a pewter lid','stein drink cup '+_k,mug9,['#ffffff','#d9c7a0','#9fb4c4'])],'f')
 add12(_s,'Little things',[('by_keg','Oak barrel on a stand','keg cellar cider tap '+_k,keg9,None)])
 add12(_s,'Seating',[('by_gar','Long garden table with folding benches','outdoor picnic party beer garden '+_k,gar9,['#ffffff','#7a9a6a','#b06a4a'])])
 add12(_s,'Little things',[('by_may','Maypole with wreaths and trade signs','spring village yard outdoor pole '+_k,may9,None)])

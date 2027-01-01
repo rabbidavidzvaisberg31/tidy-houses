@@ -166,10 +166,10 @@ add12('Spa','Beds',[('wl_mas','Massage table with drawers',_k+' massage bed trea
 add12('Spa','Storage',[('wl_crt','Cart with oils and warm stones',_k+' massage towels trolley',spcart,['#ffffff','#8a5a38','#4a3226'])])
 add12('Spa','Garden',[('wl_bar','Barrel sauna',_k+' cedar outdoor yard hot',spbsau)])
 add12('Spa','Heating and cooling',[('wl_mch','Steam maker and tub heater',_k+' mechanical plant room pump boiler',spmach)])
-add12('Spa','Little things',[('wl_buc','Sauna pail and ladle',_k+' sauna bucket spoon water',spbuck)],'d')
+add12('Spa','Little things',[('wl_buc','Sauna pail and ladle',_k+' sauna bucket spoon water',spbuck)],'f')
 add12('Spa','Wall art',[('wl_tim','Sand timer and thermometer',_k+' sauna clock hourglass',spsand)],'w')
 add12('Club','Outdoor sports',[('pb_net','Pickleball net','club court game yard',pbnet),('pb_bsk','Basket of pickleballs','club court game yard practice balls holes',pbbuck),('pb_scr','Flip scoreboard','club court game pickleball tennis yard numbers',pbscr)])
-add12('Club','Outdoor sports',[('pb_set','Two pickleball paddles and balls','club game sports',OO(pbset),None)],'d')
+add12('Club','Outdoor sports',[('pb_set','Two pickleball paddles and balls','club game sports',OO(pbset),None)],'f')
 add12('Club','Outdoor sports',[('pb_rck','Rack of pickleball paddles','club game wall shelf balls',pbrack)],'w')
 LAMP.update(wl_crt=(1,.15)) if 0 else None
 KIT2+=KIT12[K91:]
