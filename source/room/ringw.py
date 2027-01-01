@@ -188,11 +188,21 @@ class Tower:   # the outside of round rooms, for a house's planes()
             if hi-lo<.05 or m.sum()<2:continue
             a,b=float(l[m][0]),float(l[m][-1]);hs=[h for h in hs if h[1]<=a or h[0]>=b or y1-h[2]<=lo or y1-h[3]>=hi]+[(a,b,y1-hi,y1-lo)]
         return hs
-    def cone(s,cx,cz,r,y,sl,n=16):   # a pointed roof over it: eaves at height y
+    def cone(s,cx,cz,r,y,sl,n=16,cut=None):   # a pointed roof over it: eaves at height y; cut (nx,nz,c,top): what lies at nx*x+nz*z>c below this height stands in a room and is left out
         k=r*sl
         for i in range(n):
             a,b=2*pi*i/n,2*pi*(i+1)/n;A=np.array([cx+r*cos(a),y,cz+r*sin(a)]);B=np.array([cx+r*cos(b),y,cz+r*sin(b)]);T=np.array([cx,y+k,cz]);u=(B-A);L=np.linalg.norm(u);u/=L;dn=(A+B)/2-T;d=np.linalg.norm(dn);nn=np.cross(u,dn/d);nn=nn if nn[1]>0 else -nn;o=T-u*L/2
-            s.PL.append((s.r,22,tuple(o),tuple(u),tuple(dn/d),L,d,tuple(nn),(.3,.3,.3),[],[(0,d),(L,d),(L/2,0)]))
+            row=lambda p:s.PL.append((s.r,22,tuple(o),tuple(u),tuple(dn/d),L,d,tuple(nn),(.3,.3,.3),[],p))
+            if cut is None:row([(0,d),(L,d),(L/2,0)]);continue
+            def half(P,f):   # the part of an outline where f>=0
+                R=[]
+                for p,q in zip(P,P[1:]+P[:1]):
+                    a_,b_=f(p),f(q)
+                    if a_>=0:R.append(p)
+                    if a_*b_<0:t=a_/(a_-b_);R.append((p[0]+(q[0]-p[0])*t,p[1]+(q[1]-p[1])*t))
+                return R
+            W=lambda p:o+u*p[0]+dn/d*p[1];F=[(0,d),(L,d),(L/2,0)];up=half(F,lambda p:W(p)[1]-cut[3]);lo=half(half(F,lambda p:cut[3]-W(p)[1]),lambda p:cut[2]-cut[0]*W(p)[0]-cut[1]*W(p)[2])
+            [row(p) for p in(up,lo) if len(p)>2]
 
 def along(P,F,sd,sg,rn=None):   # for the corners of a bent wall (four to a piece, two triangles each): the way they face and how far along the wall they lie
     if len(F)*2==len(P):m=np.concatenate([np.repeat(sd.near(P[F[i:i+2]].reshape(-1,3).mean(0)[None][:,[0,2]]),4) for i in range(0,len(F),2)])

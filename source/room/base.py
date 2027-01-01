@@ -15,7 +15,7 @@ def quiet(P):return {i:() for i,k in P.get('under',{}).items() if k!='fin'}   # 
 def wells(P,i):return [q['well'] for q in P['stairs'] if q['a']==i and 'well' in q and 'cx' not in q]
 def draw(P,g,Y,HH):
     for r,kind in P.get('under',{}).items():
-        if kind=='vault':_vault(P,r,g((r,4),'white'),g((r,4),'brickt'),Y[r],HH[r])
+        if kind=='vault':_vault(P,r,g((r,4),'white'),g((r,4),P.get('foot','brickt')),Y[r],HH[r],P.get('foot','brickt'))
         if kind=='conc':_beams(P,r,g((r,4),'concr'),Y[r],HH[r])
         if kind!='raw':continue
         _,_,x0,x1,z0,z1,*_=P['rooms'][r];t=Y[r]+HH[r];m=g((r,4),'pine');W=wells(P,r);along=x1-x0<=z1-z0   # joists run the short way
@@ -36,7 +36,7 @@ def _beams(P,r,m,y,h):   # a fireproof floor from below: concrete beams the shor
             if wa-w_/2-.02<c<wb+w_/2+.02:run=[(u,v) for s,e in run for u,v in((s,ca-.03),(cb+.03,e)) if v-u>.25]
         for u,v in run:
             vic.bx(m,'concr',*((v-u,d,w_) if al else (w_,d,v-u)),((u+v)/2,y+h-d/2+.002,c) if al else (c,y+h-d/2+.002,(u+v)/2),r=.010,seg=.5)
-def _vault(P,r,m,b,y,h):   # low plastered vaults side by side, a brick arch-foot between them; they stop short of a stair
+def _vault(P,r,m,b,y,h,ft='brickt'):   # low plastered vaults side by side, a brick arch-foot between them; they stop short of a stair
     _,_,x0,x1,z0,z1,*_=P['rooms'][r]
     for w in wells(P,r):
         if w[0]-x0>x1-w[1]:x1=min(x1,w[0]-.16)
@@ -55,4 +55,4 @@ def _vault(P,r,m,b,y,h):   # low plastered vaults side by side, a brick arch-foo
                     for e in((j,j+1,s+j+1),(j,s+j+1,s+j)):p=V[list(e)];f.append(e if np.cross(p[1]-p[0],p[2]-p[0])[0]*sg>0 else e[::-1])
                 m.add('white',V,np.array(f),V[:,[2,1]],N=np.tile((sg*1.,0,0),(2*s,1)))
     for i in range(n+1):
-        z=z0+l*i;d=.24;c=min(max(z,z0+d/4),z1-d/4) if i in(0,n) else z;vic.bx(b,'brickt',x1-x0,.10,d if 0<i<n else d/2,((x0+x1)/2,y+h-R-.045,c),r=.004,seg=.6)
+        z=z0+l*i;d=.24;c=min(max(z,z0+d/4),z1-d/4) if i in(0,n) else z;vic.bx(b,ft,x1-x0,.10,d if 0<i<n else d/2,((x0+x1)/2,y+h-R-.045,c),r=.004,seg=.6)

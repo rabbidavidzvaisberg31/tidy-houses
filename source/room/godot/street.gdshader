@@ -8,7 +8,7 @@ uniform int kind=1; uniform sampler2D td : filter_linear_mipmap_anisotropic, rep
 uniform vec3 col=vec3(0.8); uniform vec3 col2=vec3(0.8); uniform bool tex=false; uniform float rep=1.0; uniform vec4 gr; uniform vec3 sun; uniform float ex=0.62; uniform int gk=0; uniform float hi=0.0; uniform float room=0.0;
 uniform vec4 lf=vec4(0.0,0.0,1.0,0.0); uniform float flow=0.0; uniform float em=0.0; uniform int pn_=0; uniform vec4 pal_[32];   // lf: where the lot lies and how it is turned
  uniform float pond=0.0; uniform float dec=0.0; uniform float shov=0.0;   // dec: leaves that turn and fall
- uniform float shine=0.0;
+ uniform float shine=0.0; uniform vec4 rk=vec4(0.0);   // rk: a curling pond, the two targets
 uniform float nt=0.0; uniform vec4 lp[24]; uniform int ln=0;
 vec3 lamps(vec3 p, vec3 m){ vec3 e=vec3(0.0); for(int i=0;i<ln;i++){ vec3 d=lp[i].xyz-p; float r=dot(d,d); if(r<330.0) e+=vec3(1.0,0.66,0.34)*lp[i].w*(max(dot(m,d)*inversesqrt(r),0.0)+0.55*smoothstep(-0.25,0.05,dot(m,d)*inversesqrt(r))/(1.0+r*0.9))/(1.0+r*0.16)*(1.0-smoothstep(150.0,330.0,r)); } return e; }
 varying vec3 wp; varying vec3 wn; varying vec4 vc;
@@ -37,13 +37,14 @@ void fragment(){
 		if(d_wx.y>0.0){ float w=d_wx.y*(kind==2?0.3:0.35+0.65*top); a*=1.0-0.42*w; if(kind==3&&gk!=0&&gk!=4&&gk!=3){ float pu=smoothstep(0.56,0.62,wn_(wp.xz*0.42)*0.75+wn_(wp.xz*1.9)*0.25); sp=max(sp,w*(0.35+1.45*pu)); a*=1.0-0.45*pu*w; } else if(kind==0&&n.y>0.9) sp=max(sp,w*top*0.4); }
 		if(d_wx.z>0.0&&n.y>0.4){ float ic=d_wx.z*top*smoothstep(0.38,0.58,wn_(wp.xz*0.7+3.0)*0.65+wn_(wp.xz*2.9)*0.35); if(kind==2||kind==3&&(gk==0||gk==4)) a=mix(a,vec3(0.50,0.58,0.60),d_wx.z*(0.22+0.20*wn_(wp.xz*3.0+wp.y))); else { a=mix(a,a*0.45+vec3(0.16,0.20,0.25),ic*0.85); sp=max(sp,ic*1.3); } }
 		if(d_wx.x>0.0){ float s; if(kind==2) s=(1.0-d_wt.w*0.6)*d_wx.x*0.92*smoothstep(-0.25,0.55,n.y-0.05); else { s=wsnow(wp,n.y,op); if(gk==3&&kind==3) s*=1.0-sp; else if(shov>0.5) s*=wpave(wp.xz); } a=mix(a,wwhite(wp),s); sp*=1.0-s; } }
+	float fz=0.0; if(rk.x!=rk.z||rk.y!=rk.w){ fz=smoothstep(0.12,0.45,max(d_wx.x,d_wx.z)); float q=min(distance(wp.xz,rk.xy),distance(wp.xz,rk.zw)); vec3 i_=vec3(0.52,0.62,0.68)*(0.90+0.16*wn_(wp.xz*1.7)+0.08*wn_(wp.xz*vec2(21.0,3.0))); i_=mix(i_,vec3(0.10,0.22,0.42),0.62*smoothstep(1.50,1.47,q)*smoothstep(1.00,1.03,q)); i_=mix(i_,vec3(0.46,0.07,0.06),0.66*smoothstep(0.50,0.47,q)*smoothstep(0.12,0.15,q)); a=mix(a,i_,fz); sp=mix(sp,0.55,fz); }
 	l*=l; vec3 e=vec3(1.0,0.90,0.76)*d_sun*2.25*l.r+vec3(0.62,0.78,1.0)*d_amb*0.95*l.g+mix(vec3(0.40,0.39,0.31),vec3(0.74,0.80,0.90),d_wx.x*0.8)*d_amb*0.85*l.b;
 	if(kind==4) e+=vec3(1.0,0.90,0.76)*1.1;
 	if(nt>0.0){ vec3 k=(vec3(0.30,0.42,0.80)*0.15+vec3(0.0,0.048,0.024)*d_au)*l.g+vec3(0.55,0.68,1.0)*0.20*l.r+vec3(0.35,0.35,0.42)*0.03*l.b+lamps(wp,kind==2?normalize(n+v*0.6):n)*(0.35+0.65*sqrt(max(l.g+l.b*0.5,0.0)))*1.9+beams(wp,n); k+=room*vec3(1.0,0.86,0.66)*(0.55+0.45*n.y*n.y); if(kind==4) k+=d_lit*vec3(1.0,0.84,0.62)*1.5; e=mix(e,k,nt); }
 	vec3 c=a*e*ex; vec3 h=normalize(v+sun); if(kind<2) c+=vec3(1.0,0.92,0.8)*pow(max(dot(n,h),0.0),40.0)*0.10*l.r*d_sun;
 	if(shine>0.0){ vec3 r=reflect(-v,n); float fr=pow(1.0-max(dot(n,v),0.0),5.0); vec3 w=r.y>0.0?skyc(r):mix(vec3(0.16,0.20,0.19),skyc(vec3(r.x,0.03,r.z)),exp(r.y*7.0))*d_sky; c=mix(c,mix(w*mix(vec3(0.92),a*1.5,0.25),vec3(0.03,0.04,0.07),nt)*(0.45+0.55*l.g),shine*(shine<0.5?0.35+fr*2.0:0.85+0.15*fr)); }
 	c+=d_lit*em_*vec3(1.0,0.74,0.42)*2.6*nt; c*=1.0+hi*0.35;
-	if(pond>0.0&&n.y>0.9){ sp=pond; vec2 fl=flow*TIME*vec2(-0.55,0.12); float w1=ns(wp.xz*1.3+3.0+fl)+0.5*ns(wp.xz*3.7+fl*2.3); c*=0.82+0.24*w1; if(flow>0.0) c+=vec3(0.75,0.85,0.88)*(d_sun*l.r+d_amb*0.5)*(1.0-nt)*0.20*smoothstep(0.60,0.86,ns(wp.xz*vec2(1.1,3.1)+fl*3.0)*0.6+ns(wp.xz*5.0+fl*5.0)*0.4+vc.a*0.25-0.05); }
+	if(pond>0.0&&n.y>0.9&&fz<0.5){ sp=pond; vec2 fl=flow*TIME*vec2(-0.55,0.12); float w1=ns(wp.xz*1.3+3.0+fl)+0.5*ns(wp.xz*3.7+fl*2.3); c*=0.82+0.24*w1; if(flow>0.0) c+=vec3(0.75,0.85,0.88)*(d_sun*l.r+d_amb*0.5)*(1.0-nt)*0.20*smoothstep(0.60,0.86,ns(wp.xz*vec2(1.1,3.1)+fl*3.0)*0.6+ns(wp.xz*5.0+fl*5.0)*0.4+vc.a*0.25-0.05); }
 	if(sp>0.0){ vec3 r=reflect(-v,pond>0.0?normalize(vec3((ns(wp.xz*2.3+flow*TIME*vec2(-0.9,0.2))-0.5)*0.10,1.0,(ns(wp.zx*2.9+5.0+flow*TIME*vec2(0.3,-1.1))-0.5)*0.10)):vec3(0.0,1.0,0.0)); c=mix(c,mix(skyc(vec3(r.x,max(r.y,0.42),r.z)),vec3(0.02,0.03,0.06),nt),sp*(0.03+0.6*pow(1.0-max(v.y,0.0),5.0))); }
 	if(flow>0.0&&wp.x<-46.0) c=mix(c,vec3(0.060,0.058,0.050)*e*ex,smoothstep(-46.5,-51.5,wp.x));   /* at the mouth the sea takes over */
 	float hz=smoothstep(140.0,520.0,length(wp-CAMERA_POSITION_WORLD))*0.85*exp(min(-v.y,0.0)*16.0); if(hz>0.0){ vec3 s=mix(mix(vec3(0.25,0.36,0.42),vec3(0.27,0.30,0.31),d_cl)*d_sky+d_hz*0.5,vec3(0.020,0.028,0.058),nt); c=mix(c,s,hz); }

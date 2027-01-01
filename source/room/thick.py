@@ -3,12 +3,12 @@ so that the rooms, and everything in them, stay where they are. Used by house.py
 import numpy as np
 BASE=.14
 # whole thickness in meters
-T=dict(thai=.14,sydn=.30,hanoi=.24,andal=.46,gyre=.30,gyrea=.30,gyreb=.30,gyrec=.30,djen=.50,pueb=.70,oasis=.50,cairo=.50,jord=.60,levan=.50,tokyo=.26,hoop=.30,hoopa=.30,hoopb=.30,hoopc=.30,havel=.60,persi=.55,tashk=.50,himal=.46,colon=.34,recre=.28,libr=.42,pent=.36,penta=.36,pentb=.36,pentc=.36,pentd=.36,cotta=.60,villa=.50,brown=.36,paris=.50,dutch=.36,school=.46,factory=.50,vien=.55,venez=.46,neocl=.40,montr=.36,cresc=.42,riad=.50,jer=.70,swah=.50,
+T=dict(telav=.26,scot=.70,thai=.14,sydn=.30,hanoi=.24,andal=.46,gyre=.30,gyrea=.30,gyreb=.30,gyrec=.30,djen=.50,pueb=.70,oasis=.50,cairo=.50,jord=.60,levan=.50,tokyo=.26,hoop=.30,hoopa=.30,hoopb=.30,hoopc=.30,havel=.60,persi=.55,tashk=.50,himal=.46,colon=.34,recre=.28,libr=.42,pent=.36,penta=.36,pentb=.36,pentc=.36,pentd=.36,cotta=.60,villa=.50,brown=.36,paris=.50,dutch=.36,school=.46,factory=.50,vien=.55,venez=.46,neocl=.40,montr=.36,cresc=.42,riad=.50,jer=.70,swah=.50,
  bavar=.46,bauh=.30,sovi=.32,lodge=.30,octa=.40,castle=.80,lhouse=.60,chato=.80,bohem=.90,earth=.28)
 PARTY={'sydn','hanoi','pueb','djen','andal','brown','paris','dutch','vien','venez','cresc','riad','swah','montr','sovi','barca','jer','sanfr','factory','havel','tashk','persi','cairo','oasis'}   # stand wall to wall with their neighbors: the walls between them keep their place
 THINR={'octa':('cup',),'lhouse':('lamp',)}   # light lookouts on top: wood, iron and glass, as thin as ever
 TOWER={'lhouse'}   # only the round tower is masonry, the keeper's house beside it is a light frame
-OWN={'gyre','gyrea','gyreb','gyrec','jord','levan','hoop','hoopa','hoopb','hoopc','himal','octa','pent','penta','pentb','pentc','pentd'}   # drawn with its thick walls in its own file
+OWN={'telav','gyre','gyrea','gyreb','gyrec','jord','levan','hoop','hoopa','hoopb','hoopc','himal','octa','pent','penta','pentb','pentc','pentd'}   # drawn with its thick walls in its own file
 PORCH={'himal'}   # of these, the ones whose porches still move out by themselves
 STOOP={'bohem':('porch',-2.5,2.5,16.14,17.70)}   # a landing in front of a gateway: the gateway grows narrower, the landing moves out with the front
 COURT={'sydn','djen','pueb','andal','riad','jer','swah','havel','tashk','persi','cairo','oasis'}   # houses round a court: only the walls to the street and the back grow, the court keeps its size
@@ -22,7 +22,7 @@ def comps(P,F):
     return cc(coo_matrix((np.ones(len(J)*2),(np.r_[J[:,0],J[:,1]],np.r_[J[:,1],J[:,2]])),(k,k)),False)[1][w]
 class Thick:
     def __init__(s,nm,Hs):
-        s.nm=nm;s.d=max(0.,T.get(nm,BASE)-BASE);s.H=Hs['H'];s.R=[tuple(r) for r in Hs['rooms']];s.out=Hs.get('out',{});s.on=s.d>.02;s.party=nm in PARTY;s.y=[r[8] if len(r)>8 else 0. for r in s.R];s.h=[r[9] if len(r)>9 else s.H for r in s.R];s.rnd=Hs.get('round',{});s.tw=Hs.get('thin',())
+        s.nm=nm;s.d=max(0.,T.get(nm,BASE)-BASE);s.H=Hs['H'];s.R=[tuple(r) for r in Hs['rooms']];s.out=Hs.get('out',{});s.on=s.d>.02;s.party=nm in PARTY;s.y=[r[8] if len(r)>8 else 0. for r in s.R];s.h=[r[9] if len(r)>9 else s.H for r in s.R];s.rnd=Hs.get('round',{});s.tw=Hs.get('thin',());s.still=Hs.get('still')   # still(lo,hi): parts of the outside drawn where they belong already
         s.thin={i for i,r in enumerate(s.R) if r[0] in THINR.get(nm,())};ins=[i for i in range(len(s.R)) if i not in s.out];s.ins=ins;s.ytop=min(s.y[i] for i in s.thin) if s.thin else None;s.xm=(min(s.R[i][2] for i in ins),max(s.R[i][3] for i in ins));s.W=[];s.s={};s.new=list(s.R);s.zm=(min(s.R[i][4] for i in ins),max(s.R[i][5] for i in ins)) if s.nm in COURT else None
         if s.on:
             for k in s.out:
@@ -336,6 +336,7 @@ class Thick:
         if not len(P):return P
         c=comps(P,F);k=c.max()+1;lo=np.full((k,3),9e9);hi=-lo;np.minimum.at(lo,c,P);np.maximum.at(hi,c,P);S1=s.off(P);S2=None;used=np.unique(c);order=np.argsort(c,kind='stable');cs=np.searchsorted(c[order],np.arange(k+1));mv={};small=[]
         for i in used:
+            if s.still and s.still(lo[i],hi[i]):continue
             j=order[cs[i]:cs[i+1]];z=s.zone(lo[i],hi[i]);e=hi[i]-lo[i]
             v=s.turret(lo[i],hi[i]) if s.T else None
             if v is not None:P[j,0]+=v[0];P[j,2]+=v[1];continue

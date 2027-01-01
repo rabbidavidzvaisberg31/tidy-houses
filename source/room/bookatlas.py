@@ -163,7 +163,7 @@ def segs(sets,rng):   # rows of eight volumes: first a row of every work, then t
     R_=[[(w,vs[j]) for j in range(0,len(vs)-7,8)] for w,vs in sets];out=[]
     for j in range(max(map(len,R_))):q=[r[j] for r in R_ if len(r)>j];rng.shuffle(q);out+=[(int(w),int(v)) for w,v in q]
     return out
-REG=dict(world=0,en=0,ar=['ar'],arfr=['ar','fr'],jer=['he','ar'],uz=['uz','ru'],fa=['fa'],es=['es'],ca=['ca','es'],sw=['sw','ar','|','en'],ja=['ja'],ko=['ko'],hi=['hi'],hiur=['hi','ur'],gulf=['ar','en','hi','ur','ml'],de=['de'],cs=['cs','de','|','fr','it','es','nl','ru','uk'],frx=['fr','|','it','es','de','nl'],fr=['fr'],fren=['fr','en'],nl=['nl','|','en'],it=['it'],ruuk=['ru','uk'],nb=['nb'],isl=['is'],alps=['de','fr','it'],pt=['pt'],vi=['vi'],th=['th'],story=['de','fr','en'])
+REG=dict(world=0,en=0,ar=['ar'],arfr=['ar','fr'],jer=['he','ar'],he=['he','|','en','de'],uz=['uz','ru'],fa=['fa'],es=['es'],ca=['ca','es'],sw=['sw','ar','|','en'],ja=['ja'],ko=['ko'],hi=['hi'],hiur=['hi','ur'],gulf=['ar','en','hi','ur','ml'],de=['de'],cs=['cs','de','|','fr','it','es','nl','ru','uk'],frx=['fr','|','it','es','de','nl'],fr=['fr'],fren=['fr','en'],nl=['nl','|','en'],it=['it'],ruuk=['ru','uk'],nb=['nb'],isl=['is'],alps=['de','fr','it'],pt=['pt'],vi=['vi'],th=['th'],story=['de','fr','en'])
 SETS=dict(cs=(84,12),frx=(104,15),fren=(14,4),nl=(14,3),it=(9,3),es=(10,3))   # how many series of 72 volumes: thick ones, thin ones
 MADE='Invented for this game'
 JOIN=dict(ja='')

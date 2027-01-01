@@ -15,7 +15,7 @@ var cam: Camera3D; var svp: SubViewport; var scam: Camera3D; var looking = false
 var com = {}                 # shader values every surface shares
 var roam = preload("res://roam.gd").new().setup(self)   # out of the door and onto the street
 var pose = preload("res://pose.gd").new().setup(self)   # sitting, crouching, jumping while walking
-var mats = {}; var tex = {}; var assets = {}; var defs = {}; var mcache = {}; var need = {}
+var mats = {}; var tex = {}; var assets = {}; var defs = {}; var mcache = {}; var need = {}; var began = null
 var stairs = []; var tall = false; var R = {}; var RM = []; var HB = AABB(); var SH = []; var cur = 0; var st = []; var inside = false; var surf = {}; var brush = null; var pin = -1; var auto = []; var vm = "orbit"; var stick = Vector2(); var goal = null; var stuck = 0.0; var ssz = 9.4; var seen_key = null; var sm_wait = 0.0; var sky: MeshInstance3D
 var items = {}; var uid = 1; var sel = 0
 var yaw = -0.46; var pitch = 0.17; var dist = 5.6; var tgt = Vector3(0.45, 0.9, -0.35); var gy = -0.46; var gp = 0.17; var gd = 5.6; var gt = Vector3(0.45, 0.9, -0.35)
@@ -363,6 +363,7 @@ func _asset(d):
 		_dress(items[u])
 		var i7 = items[u]
 		if i7.k == "h" and i7.wl >= 0 and i7.p == 0 and i7.tip == Basis.IDENTITY: i7.tip = _hang(i7)[0]; _place(i7)   # let go on a wall before it had arrived
+	if need.is_empty() and vm == "walk" and began != null and goal == null and gt.distance_to(began) < 0.02: gt = _clear(gt); began = gt   # the walk began before the furniture stood here
 	if need.is_empty():   # everything is here: let the unsettled things down, lowest first, so each finds its shelf
 		var q = items.values().filter(func(i): return i.has("settle")); q.sort_custom(func(a, b): return a.n.position.y < b.n.position.y)
 		for i in q: _settle(i)
@@ -1793,7 +1794,7 @@ func _hop(i):
 		if nr: gy = PI / 2; gt.x = RM[i].hi.x - 1.2; gt.z = (RM[i].lo.z + RM[i].hi.z) * 0.5   # a hallway: look down its length
 		gt = Vector3(clampf(gt.x, RM[i].lo.x + 0.3, RM[i].hi.x - 0.3), RM[i].lo.y + 1.55, clampf(gt.z, RM[i].lo.z + 0.3, RM[i].hi.z - 0.3))
 		if RM[i].rd != null: var g = RM[i].rd.push([Vector2(gt.x, gt.z)], 0.35); gt += Vector3(g.x, 0, g.y)
-		gt = _clear(gt)
+		gt = _clear(gt); began = gt
 	else: _frame(i)
 	yaw = gy; pitch = gp; dist = gd; tgt = gt; seen_key = null; sm_dirty = 3; wake = 30; emit("mode", {"m": vm}); emit("room", {"r": cur})
 func _story() -> AABB:   # the floor you are on
@@ -1839,7 +1840,7 @@ func _walk(on):
 	pose.reset(); roam.off()
 	_select(0); goal = null; stick = Vector2()
 	if on:
-		var c = RM[cur]; var p = Vector3(clampf(cam.position.x, c.lo.x + 0.4, c.hi.x - 0.4), c.lo.y + 1.55, clampf(cam.position.z, c.lo.z + 0.4, c.hi.z - 0.4)); vm = "walk"; gt = _clear(p); gd = 0.02; gp = 0.05; tgt = cam.position; dist = 0.02; pitch = clampf(pitch, -1.0, 1.0)
+		var c = RM[cur]; var p = Vector3(clampf(cam.position.x, c.lo.x + 0.4, c.hi.x - 0.4), c.lo.y + 1.55, clampf(cam.position.z, c.lo.z + 0.4, c.hi.z - 0.4)); vm = "walk"; gt = _clear(p); began = gt; gd = 0.02; gp = 0.05; tgt = cam.position; dist = 0.02; pitch = clampf(pitch, -1.0, 1.0)
 	else: vm = "orbit"; var y = gy; _frame(cur); gy = y; tgt = gt; dist = minf(gd, 2.0)
 	emit("mode", {"m": vm})
 func _foot(p) -> Variant:   # the floor to stand on here, no more than a step up or down: rooms, the doorways between them, and stairs
@@ -1945,15 +1946,19 @@ func _step(p, v):
 		var o = p + a; o.y = f + 1.55
 		if _bump(o) <= (here if here == 0 else here - (0 if a == v else 1)): return o   # if something was put down on top of you, you can still get out
 	return p
-func _clear(p) -> Vector3:   # the nearest spot with nothing in it, and with room to walk away from it
-	if _bump(p) == 0 and _path(p, null, 45).size() >= 45: return p
-	for k in range(1, 17):
-		for a in 12:
+func _clear(p) -> Vector3:   # the nearest spot with nothing in it, and with a way out of any corner closed off by furniture
+	var best = null; var bn = 0; var been = []   # the widest place found, and everywhere already looked at
+	for k in range(0, 17):
+		for a in (12 if k else 1):
 			var o = p + Vector3(sin(a * TAU / 12), 0, cos(a * TAU / 12)) * k * 0.25; var f = _foot(o)
-			if f != null and absf(f + 1.55 - p.y) < 0.1 and _near(o - Vector3(0, 1.0, 0)) == cur and _bump(o) == 0:
-				o.y = f + 1.55
-				if _path(o, null, 45).size() >= 45: return o
-	return p
+			if f == null or absf(f + 1.55 - p.y) >= 0.1 or _near(o - Vector3(0, 1.0, 0)) != cur or _bump(o) != 0: continue
+			o.y = f + 1.55
+			if been.any(func(q): return absf(q.x - o.x) < 0.15 and absf(q.z - o.z) < 0.15): continue
+			var w = _path(o, null, 320)
+			if w.size() >= 320: return o
+			been.append_array(w)
+			if w.size() > bn: bn = w.size(); best = o
+	return p if best == null else best
 func _spot(o) -> Variant:   # the eyes of someone standing here: on the floors of the house, and from a porch or the yard on the ground too; null where nobody can stand
 	var f = _foot(o)
 	if f == null and (roam.on or RM[cur].out != null) and roam.ready(): f = roam._ground(o, o.y - 1.55)
