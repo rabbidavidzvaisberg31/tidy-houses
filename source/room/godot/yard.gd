@@ -423,7 +423,7 @@ func _note(e): if M.defs[e.id].has("fn"): lastf = e.yaw
 func cmd(n, d) -> bool:
 	if h == "": return false
 	if n == "coat": S.coat(h, d.s); return true
-	if n in ["turn", "tip", "rot", "straight", "del", "size"] and it.has(sel) and it[sel].get("pk", false): return true
+	if n in ["turn", "tip", "rot", "straight", "del", "size", "nudge"] and it.has(sel) and it[sel].get("pk", false): return true
 	match n:
 		"down": 
 			var e = _new(d.id, d.get("t"), h); e.new = true
@@ -448,6 +448,7 @@ func cmd(n, d) -> bool:
 				e.on = not e.on; _dress(e); _emit(); _changed()
 				if M.wat.W.has(e.id) and not M.LAMPS.has(e.id): M.emit("tapped", {"on": M.wat.runs(e.id, e.on), "k": int(M.wat.W[e.id].k)})
 		"copy": _copy()
+		"nudge": _nudge(Vector2(d.x, d.y))
 		"del": if it.has(sel): var u = sel; _select(0); _erase(u); _changed()
 		"desel": _select(0)
 		"pin": var e = it.get(sel); if e: e.pk = d.on; _emit(); _where(); _changed()
@@ -530,6 +531,15 @@ func _copy():
 		var k = _keep(n.n.position, n.id); n.n.position = Vector3(k.x, n.n.position.y, k.z)
 		if M.defs[e.id].get("yd", "") == "": var g = _down(n.n.position + Vector3(0, 0.5, 0), [n.u, sel]); n.n.position.y = g.y + (e.n.position.y - _down(e.n.position + Vector3(0, 0.5, 0), [n.u, sel]).y); n.p = g.u
 	_select(n.u); M.emit("drop", {"n": 0}); _changed()
+func _nudge(d):   # the arrow keys push the piece you have picked, as you see it
+	var e = it.get(sel)
+	if e == null or drag: return
+	var g = _grip(sel); var b = root[h].global_basis.inverse() * M.cam.global_basis; var a = snappedf(atan2(b.z.x, b.z.z), PI / 2)
+	if e.wl >= 0: var ax = e.n.basis.x if e.tip.is_equal_approx(Basis.IDENTITY) else Basis(Vector3.UP, e.yaw).x; e.n.position += ax * signf(ax.dot(b.x)) * d.x - Vector3(0, d.y, 0)
+	else:
+		var o = e.n.position; var up = Vector3(0, 0.5, 0); var y0 = _down(o + up, [sel] + kids(sel)).y; var k = _keep(o + Vector3(cos(a), 0, -sin(a)) * d.x + Vector3(sin(a), 0, cos(a)) * d.y, e.id); e.n.position = Vector3(k.x, o.y, k.z)
+		if M.defs[e.id].get("yd", "") == "": var t = _down(e.n.position + up, [sel] + kids(sel)); e.n.position.y = t.y + o.y - y0; e.p = t.u
+	_carry(sel, g); _ring(); _where(); _changed()
 func _free(e) -> bool:   # nothing else is standing there
 	var x = ext(e); var a = AABB(e.n.position + x.position - Vector3(0, 0.4, 0), x.size + Vector3(0, 0.5, 0)); a.position += Vector3(0.05, 0, 0.05); a.size -= Vector3(0.1, 0, 0.1)
 	for u in it: if u != e.u and it[u].h == h and u != e.p and M.assets.has(it[u].id) and not (it[u].id in HOLDI and it[u].n.position.y < e.n.position.y + 0.01 and M.assets[it[u].id].sp.y < 0.2): var y = ext(it[u]); if a.intersects(AABB(it[u].n.position + y.position, y.size)): return false

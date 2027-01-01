@@ -41,7 +41,7 @@ engine.js 1d30aa0a9
 engine.wasm 82821da3a
 feast.js c92931a03
 finishes.json 13bb11991
-game-6a5bf1c3.pck 6a5bf1c3b
+game-76d94be8.pck 76d94be84
 h_afram.bin bac9e694c
 h_andal.bin 41a012a9e
 h_barca.bin 4ef01d95f
@@ -725,6 +725,7 @@ h_wald.bin 89712708a
 h_yach.bin 51d81090c
 houses.json 4f237a441
 ideas.js 6d65cd804
+keys.js 87bcf559d
 kinds.js 2df33c712
 made.js 7f4384a03
 mats.json cf84847cd
@@ -764,7 +765,7 @@ start_dutch.json d89645928
 start_earth.json 6edee68d2
 start_eigh.json c7fb7c532
 start_factory.json 95d725764
-start_farmh.json 07fb71406
+start_farmh.json 39b85c45c
 start_finca.json bc866f3ec
 start_glas.json aa2a1e91c
 start_grdn.json 715eb1aee

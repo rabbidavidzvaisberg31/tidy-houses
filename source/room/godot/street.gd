@@ -1113,9 +1113,12 @@ func _process(dt):
 		var v = Vector3()
 		if M.pose.step(dt): M.wake = 30
 		if not (cart and cart.on): M.pose.look(_seats, gt, yaw, fy, dt)
+		M_look(dt)
 		if cart and cart.on: pass
 		elif M.pose.seat != null: goal = null; way = []
-		elif M.stick.length() > 0.05: gy -= M.stick.x * dt * 1.5; jog = jog + dt if M.stick.y < -0.85 and near == "" and not in_show(gt) else 0.0; v = Vector3(-sin(gy), 0, -cos(gy)) * -M.stick.y * dt * lerpf(3.6, 8.5, smoothstep(1.2, 3.2, jog)); goal = null; way = []
+		elif M.stick.length() > 0.05 or M.keys.z:
+			gy -= M.stick.x * dt * 1.5; jog = jog + dt if M.stick.y < -0.85 and near == "" and not in_show(gt) else 0.0; goal = null; way = []
+			v = (Vector3(-sin(gy), 0, -cos(gy)) * -M.stick.y + Vector3(cos(gy), 0, -sin(gy)) * M.keys.z).limit_length(1.0) * dt * lerpf(3.6, 8.5, 1.0 if M.run and near == "" else smoothstep(1.2, 3.2, jog))
 		elif goal != null:
 			var d = goal - gt; d.y = 0
 			if d.length() < gb - 0.08 or gl != goal: gb = d.length() if gl == goal else INF; gl = goal; gs = 0.0
@@ -1128,7 +1131,7 @@ func _process(dt):
 			elif d.length() < 0.15: goal = way.pop_front() if way.size() else null
 			else: v = d.normalized() * minf(d.length(), dt * 4.0); gy = lerp_angle(gy, atan2(-d.x, -d.z), 1.0 - exp(-dt * 3.0))
 		if M.stick.y > -0.85: jog = 0.0
-		if face != null and (M.stick.length() > 0.05 or not touches.is_empty()): face = null
+		if face != null and (M.stick.length() > 0.05 or M.keys != Vector3() or not touches.is_empty()): face = null
 		if face != null and goal == null: gy = lerp_angle(gy, face[0], 1.0 - exp(-dt * 4.0)); gp = lerpf(gp, face[1], 1.0 - exp(-dt * 4.0)); M.wake = 20; if absf(angle_difference(gy, face[0])) < 0.01: face = null
 		if v.length() > 0.0001: M.wake = 30; if not _go(v) and goal != null: gs += dt * 2.0
 		var nh = ""; var dk = 0; var bd = 1.9
@@ -1150,6 +1153,7 @@ func _process(dt):
 			if push > 0.18: push = -1e9; M.emit("enter", {"h": nh, "d": dk, "j": M.still()})
 		else: push = 0.0
 		if nh != near or dk != nd: near = nh; nd = dk; M.emit("near", {"h": nh, "d": dk})
+	if not walk and M.keys.x: gy -= M.keys.x * dt * 1.2; M.wake = 30
 	if not walk and M.stick.length() > 0.05 and yd.h == "":   # from above the stick glides over the land
 		var u = Vector3(sin(gy), 0, cos(gy)); gt += (u * M.stick.y + u.rotated(Vector3.UP, PI / 2) * M.stick.x) * gd * dt * 0.75; gt = Vector3(clampf(gt.x, -130, 490), 0, clampf(gt.z, -310, 320)); gt.y = hill(gt) + 2.0; M.wake = 30
 	yaw = lerp_angle(yaw, gy, k); pitch = lerpf(pitch, gp, k); dist = lerpf(dist, gd, k); tgt = tgt.lerp(gt, k); _cam()
@@ -1199,6 +1203,12 @@ func _house(p: Vector2) -> String:   # which house is under the finger
 			if packs_at.has(l.id): continue
 			var q = l.inv * o; var t = AABB(Vector3(6.9 if l.s > 0 else -l.dp, 0, -l.hw + 0.4), Vector3(l.dp - 6.9, 0.4, l.hw * 2.0 - 0.8)).intersects_ray(q, l.inv.basis * d); if t != null and t.distance_to(q) < best: best = t.distance_to(q); r = "lot" + l.id
 	return r
+func M_look(dt): if M.keys.x or M.keys.y: gy -= M.keys.x * dt * 1.6; gp = clampf(gp - M.keys.y * dt, -1.0, 1.0); M.wake = 30
+func gaze(by):   # a mouse, or two fingers on a trackpad
+	face = null; gy -= by.x * (-1.0 if walk else 1.0); var r = [0.03, 1.45] if yd.h != "" else [-1.0, 1.0] if walk else [0.12, 1.35]; gp = clampf(gp + by.y * (-0.8 if walk else 0.8), r[0], r[1])
+func zoom(k):
+	if yd.h != "": yd._zoom(k)
+	elif not walk: gd = clampf(gd * k, 14.0, FARV)
 func input(ev):
 	M.wake = 30
 	if grow and grow.on and grow.tap(ev): return

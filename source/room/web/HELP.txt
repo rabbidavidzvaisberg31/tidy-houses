@@ -57,6 +57,9 @@ Tap one, then tap Open. In a house you are looking at from the showroom, one tap
 How do I find a house in the showroom?
 A plan of the floor stands just inside the door, and a sign hangs over every section. Walk up to a model, or tap it, to read about the house, look inside, or put it on your street. When you leave a house you were looking at, you are back where you stood.
 
+How do I play with a keyboard, mouse or trackpad?
+Walk with W A S D or the arrow keys, and steer with the mouse or trackpad while you hold one. Standing still, drag, or swipe with two fingers, to look around; pinch to step closer. To see every key and change it, tap Menu, Settings, then See and change the keys.
+
 Where are the boats?
 Boats you can live in wait at the public pier, down the road by the showroom, after you choose one in the showroom. Small boats lie at the harbor dock, at the pier and in the gardens of the houses on the river. The marina with its beach club, among the community goods in the showroom, brings its own docks and a dozen more boats.
 

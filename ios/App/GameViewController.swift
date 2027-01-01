@@ -1,7 +1,8 @@
 import UIKit
 import WebKit
 
-final class GameViewController: UIViewController, WKScriptMessageHandler, WKNavigationDelegate, WKUIDelegate {
+final class GameViewController: UIViewController, WKScriptMessageHandler, WKNavigationDelegate, WKUIDelegate, UIGestureRecognizerDelegate {
+    static weak var now: GameViewController?
     private var web: WKWebView!
     private let center = GameCenter()
     private var crashes: [Date] = []
@@ -44,11 +45,43 @@ final class GameViewController: UIViewController, WKScriptMessageHandler, WKNavi
         web.isInspectable = true
         #endif
         view.addSubview(web)
+        GameViewController.now = self
+        pointer()
         center.changed = { [weak self] on in self?.web.evaluateJavaScript("window.NATIVE&&(NATIVE.gc=\(on))") }
         let args = ProcessInfo.processInfo.arguments   // the test build opens each house in turn
         let q = args.firstIndex(of: "-open").flatMap { $0 + 1 < args.count ? args[$0 + 1] : nil } ?? ""
         web.load(URLRequest(url: URL(string: "house://app/index.html" + q)!))
     }
+    // MARK: keyboard, mouse and trackpad
+    /// A shortcut from the menu bar. Pasting into a text field needs the words as well.
+    func press(_ key: String) {
+        web.evaluateJavaScript("window.Keys&&Keys.press('\(key)')") { [weak self] r, _ in
+            guard r as? String == "text", let t = UIPasteboard.general.string, let d = try? JSONSerialization.data(withJSONObject: [t]), let j = String(data: d, encoding: .utf8) else { return }
+            self?.web.evaluateJavaScript("Keys.press('\(key)',\(j)[0])")
+        }
+    }
+    /// Two fingers, pinching and the bare mouse, for when the web view keeps them to itself. The page leaves these alone once it hears them on its own.
+    private func pointer() {
+        let pan = UIPanGestureRecognizer(target: self, action: #selector(scrolled(_:))); pan.allowedScrollTypesMask = .all
+        let pinch = UIPinchGestureRecognizer(target: self, action: #selector(pinched(_:)))
+        let hover = UIHoverGestureRecognizer(target: self, action: #selector(hovered(_:)))
+        for g in [pan, pinch, hover] as [UIGestureRecognizer] { g.delegate = self; g.cancelsTouchesInView = false; web.addGestureRecognizer(g) }
+    }
+    private func tell(_ f: String, _ n: [CGFloat]) {
+        guard n.allSatisfy({ $0.isFinite }) else { return }
+        web.evaluateJavaScript("window.Keys&&Keys.\(f)(" + n.map { String(format: "%.3f", Double($0)) }.joined(separator: ",") + ")")
+    }
+    @objc private func scrolled(_ g: UIPanGestureRecognizer) {
+        let t = g.translation(in: web), p = g.location(in: web); g.setTranslation(.zero, in: web)
+        if t != .zero { tell("wheel", [-t.x, -t.y, p.x, p.y, 0]) }
+    }
+    @objc private func pinched(_ g: UIPinchGestureRecognizer) {
+        let p = g.location(in: web); if g.scale > 0, g.scale != 1 { tell("wheel", [0, 0, p.x, p.y, 1 / g.scale]) }; g.scale = 1
+    }
+    @objc private func hovered(_ g: UIHoverGestureRecognizer) { if g.state == .changed { let p = g.location(in: web); tell("hover", [p.x, p.y]) } }
+    func gestureRecognizer(_ g: UIGestureRecognizer, shouldReceive touch: UITouch) -> Bool { false }   // fingers on the glass are the page's own
+    func gestureRecognizer(_ g: UIGestureRecognizer, shouldRecognizeSimultaneouslyWith o: UIGestureRecognizer) -> Bool { true }
+
     private var asked = false
     override func viewDidAppear(_ animated: Bool) {
         super.viewDidAppear(animated)
@@ -67,7 +100,11 @@ final class GameViewController: UIViewController, WKScriptMessageHandler, WKNavi
     func webView(_ w: WKWebView, decidePolicyFor action: WKNavigationAction, decisionHandler: @escaping (WKNavigationActionPolicy) -> Void) {
         decisionHandler(action.request.url?.scheme == "house" || action.request.url?.scheme == "about" ? .allow : .cancel)
     }
-    func webView(_ w: WKWebView, didFinish n: WKNavigation!) { w.evaluateJavaScript("window.NATIVE&&(NATIVE.gc=\(center.signedIn))") }
+    func webView(_ w: WKWebView, didFinish n: WKNavigation!) {
+        #if targetEnvironment(macCatalyst)
+        w.becomeFirstResponder()   // the keys work before the first click
+        #endif
+        w.evaluateJavaScript("window.NATIVE&&(NATIVE.gc=\(center.signedIn))") }
     func webViewWebContentProcessDidTerminate(_ w: WKWebView) {   // iOS closed the page to free memory: open it again, saves are safe
         NSLog("house: page was closed by the system")
         crashes = crashes.filter { $0.timeIntervalSinceNow > -60 } + [Date()]

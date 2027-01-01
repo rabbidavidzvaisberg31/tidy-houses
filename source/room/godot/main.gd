@@ -109,7 +109,7 @@ func emit(n, d): if js_g: js_g.on(n, JSON.stringify(d))
 func buf(k) -> PackedByteArray: return JavaScriptBridge.js_buffer_to_packed_byte_array(js_g.take(int(k)))
 func _js(args):
 	var d = JSON.parse_string(str(args[1])); wake = 30
-	if str(args[0]) in ["turn", "tip", "rot", "straight", "del", "size", "send", "split", "tie", "center"] and items.has(sel) and items[sel].get("pk", false): return
+	if str(args[0]) in ["turn", "tip", "rot", "straight", "del", "size", "send", "split", "tie", "center", "nudge"] and items.has(sel) and items[sel].get("pk", false): return
 	if strt and strt.yd and strt.yd.h != "" and strt.yd.cmd(str(args[0]), d): return
 	match str(args[0]):
 		"defs":
@@ -152,12 +152,13 @@ func _js(args):
 		"down": _spawn_drag(d.id, Vector2(d.x, d.y) * px, d.t if d.get("t") != null else defs[d.id].get("t0"))
 		"drag": if drag_uid: _drag(Vector2(d.x, d.y) * px)
 		"up": _end_drag(d.get("cancel", false))
-		"add": _add_center(d.id, d.t if d.get("t") != null else defs[d.id].get("t0"))   # t0: the color a thing starts out in
+		"add": _add_center(d.id, d.t if d.get("t") != null else defs[d.id].get("t0"), d.get("f", {}))   # t0: the color a thing starts out in
 		"turn": _turn(float(d.a))
 		"tip": _tip()
 		"rot": _rot(d)
 		"straight": _straight()
 		"lamp": _lamp(d)
+		"switch": if not strt and int(d.r) < RM.size(): _room_lamps(int(d.r))
 		"dusk": _dusk(d)
 		"plates":
 			if plates: plates.queue_free()
@@ -200,9 +201,18 @@ func _js(args):
 		"pose": pose.act(d)
 		"lift": _lift(d)
 		"sit": _sit(d)
-		"stick": stick = Vector2(d.x, d.y); gas = d.get("g"); goal = null; stk = 0.0 if d.has("hb") else -1.0
+		"stick":   # x, y: the pad. t turns, v looks up and down, s steps sideways, run goes faster: the keys and the mouse
+			stick = Vector2(d.x, d.y); gas = d.get("g"); keys = Vector3(d.get("t", 0.0), d.get("v", 0.0), d.get("s", 0.0)); run = d.has("run"); stk = 0.0 if d.has("hb") else -1.0; wake = 30
+			if stick != Vector2() or keys.z: goal = null
+		"gaze": _gaze(Vector2(d.x, d.y) * px)
+		"zoomby":
+			wake = 30
+			if strt: strt.zoom(float(d.k))
+			else: _zoom(float(d.k))
+		"nudge": _nudge(Vector2(d.x, d.y))
+		"clip": if items.has(sel): emit("clip", {"id": items[sel].id.trim_suffix("_o"), "t": items[sel].t, "f": items[sel].f})
 		"lift":   # the page has lost sight of the fingers (another app, a call): none of them is down any more
-			stick = Vector2(); stk = -1.0
+			stick = Vector2(); keys = Vector3(); stk = -1.0
 			if vm == "walk": touches.clear()
 			if strt: strt.touches.clear()
 		"over": _over(d.on)
@@ -1049,8 +1059,8 @@ func _end_drag(cancel):
 	if it.k == "d": _one_door(it)
 	if _rt(it) == 2: _one_post(it)
 	emit("drop", {"n": 1 if it.p else 0}); _emit_sel(); _where(); _changed()
-func _add_center(id, t):
-	var it = _new(id, t); it.fresh = true; last_wall = -1; var vs = get_viewport().get_visible_rect().size; var y = {"w": 0.42, "c": 0.12}.get(it.k, 0.8) * (1.0 - low); _aim(it, vs * Vector2(0.5 + randf_range(-0.12, 0.12), y))
+func _add_center(id, t, f = {}):
+	var it = _new(id, t); it.f = f.duplicate(true); it.fresh = true; last_wall = -1; var vs = get_viewport().get_visible_rect().size; var y = {"w": 0.42, "c": 0.12}.get(it.k, 0.8) * (1.0 - low); _aim(it, vs * Vector2(0.5 + randf_range(-0.12, 0.12), y))
 	if _lk(it.r): _erase(it.u); return
 	if not _find_rest(it, vs): return
 	if it.k == "d": it.erase("fresh"); _one_door(it)
@@ -2020,15 +2030,34 @@ func wheel() -> Vector2:   # driving and steering boats: x to the left, y ahead.
 	if gas != null: return Vector2(x, gas if gas != 0 else -signf(stick.y) if absf(stick.y) > 0.6 else 0.0)
 	if l < 0.15: return Vector2.ZERO
 	return Vector2(x, -l if stick.y > 0.3 and stick.y > absf(stick.x) * 0.6 else l)   # pushed to the side it goes on, in a bend
+var keys = Vector3(); var run = false   # from the keyboard: turn, look up and down, sideways; running
+func _keylook(dt):
+	if keys.x or keys.y: gy -= keys.x * dt * 1.9; gp = clampf(gp - keys.y * dt * 1.2, -1.1, 1.1); wake = 30
+func _gaze(by):   # a mouse, two fingers on a trackpad: by is how far the picture is pulled
+	wake = 30
+	if strt: strt.gaze(by / px * 0.0042); return
+	if vm == "over" and not (plan and plan.on): _slide(by); return
+	var s = 0.0042 / px; gy -= by.x * s * (-1.0 if vm == "walk" else 1.0); gp = clampf(gp + by.y * s * (-0.8 if vm == "walk" else 0.8), -0.12 if vm != "walk" else -1.1, 1.35 if vm != "walk" else 1.1)
+func _nudge(d):   # the arrow keys push the piece you have picked, as you see it
+	var it = items.get(sel)
+	if it == null or it.k == "d" or drag_uid or _lk(it.r): return
+	var g = _grip(it); var p = it.n.position
+	if it.wl >= 0: var ax = [Vector3(1, 0, 0), Vector3(0, 0, 1)][it.wl % 2]; p += ax * signf(ax.dot(cam.global_basis.x)) * d.x; p.y -= d.y
+	else: var a = snappedf(yaw, PI / 2); p += Vector3(cos(a), 0, -sin(a)) * d.x + Vector3(sin(a), 0, cos(a)) * d.y
+	var q = _clamp(it, p); q.y = p.y if it.wl < 0 else q.y
+	if it.p and items.has(it.p) and it.wl < 0:   # what stands on a table stays on the table
+		var o = items[it.p]; var b = AABB(o.n.position + ext(o).position, ext(o).size); q.x = clampf(q.x, b.position.x, b.end.x); q.z = clampf(q.z, b.position.z, b.end.z)
+	it.n.position = q; _carry(it, g); sm_dirty = 2; _sel_box(); _changed()
 func _stroll(dt):
+	_keylook(dt)
 	if pose.step(dt): wake = 30
 	pose.look(func(): return items.keys().map(func(u): return [items[u].n, items[u].id, u]), gt, yaw, gt.y - 1.55, dt)
 	if pose.seat != null:
 		goal = null; stick = Vector2()
 		if not is_instance_valid(pose.seat.n) or not pose.seat.n.is_inside_tree() or not pose.seat.n.global_transform.is_equal_approx(pose.seat.t): pose.act({"up": 1})
 		return
-	var v = Vector3.ZERO; var q = stick
-	if q.length() > 0.05: goal = null; v = (Vector3(cos(yaw), 0, -sin(yaw)) * q.x + Vector3(sin(yaw), 0, cos(yaw)) * q.y).limit_length(1.0) * (1.3 if pose.low else 3.4 if roam.on else 2.4) * dt
+	var v = Vector3.ZERO; var q = stick + Vector2(keys.z, 0)
+	if q.length() > 0.05: goal = null; v = (Vector3(cos(yaw), 0, -sin(yaw)) * q.x + Vector3(sin(yaw), 0, cos(yaw)) * q.y).limit_length(1.0) * (1.3 if pose.low else 3.4 if roam.on else 2.4) * (1.6 if run else 1.0) * dt
 	elif goal != null:
 		var left = (3.8 if roam.on else 2.6) * dt
 		while goal.size() and Vector2(goal[0].x - gt.x, goal[0].z - gt.z).length() < 0.06: goal.pop_front()
@@ -2235,12 +2264,16 @@ func _see():
 var turns = []; var sa = 0.0   # the sails of a mill
 var stk = -1.0
 func _process(dt):
-	if stk >= 0.0 and (stick != Vector2() or gas):   # the page says several times a second that the stick is held; when it falls silent, stop
+	if stk >= 0.0 and (stick != Vector2() or gas or keys != Vector3()):   # the page says several times a second that the stick is held; when it falls silent, stop
 		stk += minf(dt, 0.1)
-		if stk > 1.0: stick = Vector2(); gas = null; stk = -1.0
+		if stk > 1.0: stick = Vector2(); keys = Vector3(); gas = null; stk = -1.0
 	if R.is_empty() or thumb: return
 	if drag_uid == 0: _swings()
 	var k = 1.0 - exp(-dt * 14.0); yaw = lerpf(yaw, gy, k); pitch = lerpf(pitch, gp, k); dist = lerpf(dist, gd, k)
+	if vm != "walk" and not strt and (keys.x or keys.y or stick != Vector2()):   # the keys while looking from above
+		wake = 30
+		if vm == "over" and not (plan and plan.on): _slide(-Vector2(stick.x + keys.x, stick.y) * 620.0 * px * minf(dt, 0.05))
+		else: gy -= (stick.x + keys.x) * dt * 1.5; gp = clampf(gp - keys.y * dt, -0.12, 1.35); _zoom(1.0 + stick.y * minf(dt, 0.05) * 1.3)
 	if vm == "walk" and not (lift and lift.busy): _stroll(dt)
 	if cur != at_r and items.size() and not roam.on and vm in ["orbit", "walk"] and not (plan and plan.on): _enter(cur)
 	_rolls(dt)

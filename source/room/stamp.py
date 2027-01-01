@@ -11,7 +11,7 @@ def add(f):
     if not c or c[:2]!=k:c=C[f]=k+[hashlib.sha1(open(f,'rb').read()).hexdigest()[:9]]
     L.append(f+' '+c[2])
 for f in sorted(os.listdir('.')):
-    if os.path.isfile(f) and (f==pack or re.fullmatch(r'(h_\w+\.bin|\w+\.json|(engine|made|kinds|drape|feast|cab|plan|build|sound|weather|tutor|ideas|peek|town|townmap)\.\w+|(towns|zones|LICENSES|PRIVACY)\.txt)',f)):add(f)
+    if os.path.isfile(f) and (f==pack or re.fullmatch(r'(h_\w+\.bin|\w+\.json|(engine|made|kinds|drape|feast|cab|plan|build|sound|weather|tutor|ideas|keys|peek|town|townmap)\.\w+|(towns|zones|LICENSES|PRIVACY)\.txt)',f)):add(f)
 for d in('items','thumbs','mats','hd','fin','fonts','shop','tut','peek'):
     if os.path.isdir(d):
      for f in sorted(os.listdir(d)):add(d+'/'+f)
