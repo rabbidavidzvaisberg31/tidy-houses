@@ -2231,7 +2231,7 @@ func _see():
 	if plates: plates.see(now, outs, vm == "ext")
 	for e in SH:
 		var v = 1 if edge.has(e.r) else now[e.r]   # (also when a mirror wants that room for itself)
-		if roam.lk and (e.x or RM[e.r].out != null or e.m == "cap"): e.n.layers = 16; if e.m in ["cap", "pane"]: e.n.visible = false
+		if roam.lk and (e.x or RM[e.r].out != null or e.m == "cap"): e.n.layers = 1 if e.mat == "stain" and roam.ks == 2 else 16; if e.m in ["cap", "pane"]: e.n.visible = false
 		if roam.lk and (e.x or RM[e.r].out != null or e.m == "cap"): continue
 		if e.x or vm == "ext":
 			e.n.layers = 1 if (e.x and (vm == "ext" or (e.m != "pane" and xon))) or (not e.x and vm == "ext" and RM[e.r].out != null and e.m != "cap") else 16

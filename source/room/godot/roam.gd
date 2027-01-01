@@ -27,7 +27,7 @@ func cut(c):   # the doors and windows between a porch and the rooms are the hou
 	if kd.size() + kw.size() > 24 and kat.distance_to(c) > 1.0: ks = -1   # more openings than fit at once: those close by come first
 	var z = M.hood.mine.size() if M.hood else 0
 	if k == ks and mn == z: return
-	ks = k; kat = c; mn = z   # pieces of the picture that arrive later are cut as well
+	ks = k; kat = c; mn = z; for e in M.SH: if k and e.x and e.mat == "stain": e.n.layers = 1 if k == 2 else 16   # colored glass is the house's own as well; pieces of the picture that arrive later are cut as well
 	if kd.is_empty():
 		for q in M.R.doors:
 			var A = M.RM[int(q.a)]; var B_ = M.RM[int(q.b)]
