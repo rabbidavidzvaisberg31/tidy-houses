@@ -9,7 +9,7 @@ EU={'hanoi','djen','nasr','andal','oasis','cairo','jord','levan','persi','tashk'
 MAT={'brass':'gyre gyrea gyreb gyrec vic brown paris vien barca neocl greek chato bohem castle cresc sanfr octa tudor montr venez libr','steel':'recre glas calco factory yach sailb bunkr camper hoop hoopa hoopb hoopc marin tokyo stak','black':'cargo pomo'}
 ADD={'jord':[(0,1,2,.08,1.58,0.,3.142)]}   # switches where no door asks for one: kind, room, wall, x, y, z, turn
 HIDE={'cairo':[(7,1)]}   # a switch the lining of an arch would cover
-MOVE={'levan':[(1,3,-1.43,-2.80)],'himal':[(13,0,-.93,-2.17)],'persi':[(13,2,3.12,3.74)]}
+MOVE={'pueb':[(7,2,.67,1.40)],'levan':[(1,3,-1.43,-2.80)],'himal':[(13,0,-.93,-2.17)],'persi':[(13,2,3.12,3.74)]}
 FIN={h:m for m,L in MAT.items() for h in L.split()}
 SKIP=re.compile(r'elevator|closet|dress|wardrobe|pantry|cupboard|lamp room|lantern|cap$|root|wine|passage|crawl',re.I);WET=re.compile(r'bath|powder|toilet|wash|shower|sauna|steam|plunge|pool',re.I);KIT=re.compile(r'kitch|galley',re.I)
 N=((0,1),(1,0),(0,-1),(-1,0))
