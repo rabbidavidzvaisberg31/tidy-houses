@@ -65,6 +65,7 @@ def run(h):
             i=j+1
     if h=='ranch':   # not across the front door: down the post of the carport instead
         D=[d for d in D if not(d[0][2]>0 and -1<d[0][0]<6)];D.append([[10.9,2.45,5.05],[10.9,2.37,5.05],[10.9,1.87,4.31],[10.9,-.20,4.31],[10.9,-.26,4.44]])
+    if h=='lagos':D=[d for d in D if not(d[0][2]>6 and abs(d[0][0])<5.3)]   # the two at the corners are enough, none before the windows
     return dict(m=MAT.get(h,'white'),g=G,d=D)
 PRO=[(0,0),(0,-.105),(.075,-.105),(.110,-.055),(.115,0),(.098,0),(.094,-.045),(.012,-.045),(.012,0)]
 def draw(m,q):   # m: the mesh of the house's outside
