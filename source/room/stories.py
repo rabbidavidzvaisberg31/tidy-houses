@@ -616,6 +616,7 @@ an_pot='Every pot sits in its own iron ring, so each can be lifted down for wate
 an_ger='Geraniums forgive a lot: hot sun, small pots, a missed watering. That is why they are everywhere on hot walls.',
 an_wel='The wheel changes the direction of the pull. You pull down, where your weight helps, and the bucket comes up.',
 an_wfo='A thin stream is enough. What you want is the sound, and the cooler air near the water.',
+drcnl='An iron gate where another house would have a solid door: between the entry passage and the patio. Closed, it keeps people out. The breeze and the view go right through.',
 an_fan='Folded, a fan fits in a pocket. Open, it moves a surprising amount of air. The leaf is painted cloth on thin wooden ribs.',
 an_bli='Hung outside the window, it stops the sun before the glass gets hot. The breeze still comes through the gaps.',
 an_cas='Two shells of hard wood on a cord round the thumb. Players use a pair in each hand, and the two pairs are tuned a little apart.',

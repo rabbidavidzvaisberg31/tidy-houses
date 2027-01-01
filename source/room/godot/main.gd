@@ -1189,7 +1189,20 @@ func _bring(d):   # something, with all that stands on it, comes in from elsewhe
 		for u in us:
 			if items.has(u): items[u].n.queue_free(); items.erase(u)
 		emit("brought", {"ok": false, "k": d.get("k", 0)}); return
-	_carry(it, g); _select(it.u); emit("drop", {"n": 0}); _changed(); emit("brought", {"ok": true, "k": d.get("k", 0), "u": it.u})
+	_beside(it, us); _carry(it, g); _select(it.u); emit("drop", {"n": 0}); _changed(); emit("brought", {"ok": true, "k": d.get("k", 0), "u": it.u})
+func _beside(it, us):   # not inside what stands there already: the nearest free spot on the floor round about, if there is one
+	if it.p != 0 or it.wl >= 0 or it.k in ["w", "c", "d"]: return
+	var e = ext(it); if e.size.y < 0.06: return
+	var at = it.n.position; var lo = RM[it.r].lo; var hi = RM[it.r].hi; var L = []
+	for u in items:
+		var o = items[u]; if u in us or o.p != 0: continue
+		var b = ext(o); b.position += o.n.position
+		if b.size.y > 0.06 and b.position.y < at.y + e.end.y - 0.03 and b.end.y > at.y + e.position.y + 0.03: L.append(b.grow(0.03))
+	for i in 97:
+		var a = TAU * (i - 1) / 12.0; var r = 0.0 if i == 0 else 0.3 * (1 + (i - 1) / 12); var p = at + Vector3(sin(a), 0, cos(a)) * r
+		var b = AABB(e.position + p, e.size)
+		if b.position.x < lo[0] + 0.02 or b.position.z < lo[2] + 0.02 or b.end.x > hi[0] - 0.02 or b.end.z > hi[2] - 0.02: continue
+		if not L.any(func(o): return o.intersects(b)): it.n.position = p; return
 func _awake(d):   # the house wakes up, or goes to sleep, one thing after another, outward from where you are
 	var L = []; var o = cam.global_position; var on = d.on; var n = 0
 	for u in items:
@@ -1514,7 +1527,7 @@ func _dscale(it) -> Vector3:
 	if _gar(it): return Vector3((q.q - q.p + 0.05) / (3.02 if id.begins_with("drgas") else 4.68), (q.h + 0.025) / 2.2, 1)   # it laps over the opening a little, all round
 	var b = id.left(5); var tall = b in ["drpan", "drfla", "drgla", "drlou"]; var n = 0 if defs[id].s[0] < 1.5 else 1 if defs[id].s[0] < 2.6 else 2   # the size the door itself was made in
 	return Vector3(mx * (q.q - q.p - 0.01) / ([0.92, 1.7, 3.4] if tall or b in ["drsho", "drplm"] else [0.92, 1.62, 2.72])[n], (q.h - 0.004) / (2.45 if tall and n else 2.12), 1)
-func _shut(it) -> bool: return it.k == "d" and not it.id.ends_with("_o") and not it.id.begins_with("drgla") and not it.id.begins_with("drysg") and assets.has(it.id) and it.get("rl", 0.0) < 0.05
+func _shut(it) -> bool: return it.k == "d" and not it.id.ends_with("_o") and not it.id.begins_with("drgla") and not it.id.begins_with("drysg") and not it.id.begins_with("drcnl") and assets.has(it.id) and it.get("rl", 0.0) < 0.05
 func _hang_door(it, q):
 	var al = int(q.wa) in [0, 2]; var f = [q.a, q.wa, q.b, q.wb]
 	if minf(RM[int(q.a)].hi.x - RM[int(q.a)].lo.x, RM[int(q.a)].hi.z - RM[int(q.a)].lo.z) < 1.8: f = [q.b, q.wb, q.a, q.wa]   # swing into the room, not the hallway

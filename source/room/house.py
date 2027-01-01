@@ -84,7 +84,12 @@ GLASS=[]
 def slab(m,p,t=.05):   # the underside and the edges of a roof face; cloth is thin, and its strips run on into each other
     cl=p[12] if len(p)>12 else None;t=.016 if cl else t;on=cl and any(len(q)>12 and q[12] and q[12][2]>0 and np.linalg.norm(np.array(p[2])+np.array(p[4])*p[6]-np.array(q[2]))<.02 for q in PL)   # another strip follows below
     o,u,v,n=(np.array(p[i],float) for i in(2,3,4,7));uv=p[10] if len(p)>10 and p[10] else [(0,0),(p[5],0),(p[5],p[6]),(0,p[6])];C=np.array([o+u*a+v*b for a,b in uv]);D=C-n*t;k=len(C)
-    F=np.array([[0,i,i+1] for i in range(1,k-1)]);f=lambda P,F,nn:m.add('ext',P,F if np.cross(P[F[0][1]]-P[F[0][0]],P[F[0][2]]-P[F[0][0]])@nn>0 else F[:,::-1],np.zeros((len(P),2)),N=np.tile(nn,(len(P),1)));f(D,F,-n);c=C.mean(0)
+    F=np.array([[0,i,i+1] for i in range(1,k-1)]);f=lambda P,F,nn:m.add('ext',P,F if np.cross(P[F[0][1]]-P[F[0][0]],P[F[0][2]]-P[F[0][0]])@nn>0 else F[:,::-1],np.zeros((len(P),2)),N=np.tile(nn,(len(P),1)));c=C.mean(0)
+    if len(p)>9 and p[9]:   # a roof light goes through the underside as well
+        from shapely.geometry import Polygon,box as bx_;from shapely import constrained_delaunay_triangles as cdt;q_=Polygon(uv)
+        for a,b,e,g in p[9]:q_=q_.difference(bx_(a,e,b,g))
+        T_=[np.array(x.exterior.coords)[:3] for r_ in getattr(q_,'geoms',[q_]) for x in cdt(r_).geoms];f(np.array([o+u*x+v*y-n*t for w_ in T_ for x,y in w_]),np.arange(3*len(T_)).reshape(-1,3),-n)
+    else:f(D,F,-n)
     for i in range(k):
         a,b=C[i],C[(i+1)%k];e=np.cross(b-a,n);l=np.linalg.norm(e)
         if l<1e-6 or cl and cl[2]>0 and max(uv[i][1],uv[(i+1)%k][1])<.001 or on and min(uv[i][1],uv[(i+1)%k][1])>p[6]-.001:continue
@@ -258,7 +263,7 @@ def thicken(G):   # the outside of the house moves out by what its walls are thi
                 for j,(V,F,*o) in enumerate(L):L[j]=((TK.soft if k[2] in thick.THATCH.get(nm,()) else TK.move)(V,F),F,*o)
     sg=lambda w:1 if w>1 else -1;mv=lambda l:[(w,a,b,lo,hi,at+sg(w)*TK.at(w,(a+b)/2,(lo+hi)/2,at)) for w,a,b,lo,hi,at in l]
     for i,g in enumerate(GLASS):
-        if g[0]=='q':c=np.array(g[1],float);d=TK.off(c);d=d[np.argmax(np.abs(d).sum(1))];c[:,0]+=d[0];c[:,2]+=d[1];GLASS[i]=('q',c)
+        if g[0]=='q':c=np.array(g[1],float);d=TK.off(c);d=d[np.argmax(np.abs(d).sum(1))];c[:,0]+=d[0];c[:,2]+=d[1];u_=np.cross(c[1]-c[0],c[2]-c[0]);c=c[::-1] if u_[1]<-.35*np.linalg.norm(u_) else c;GLASS[i]=('q',c)   # glass in a roof looks up, or it is a dark mirror from the room below
         elif g[0]=='r':_,r,w,a,b,lo,hi,at=g;GLASS[i]=(_,r,w,a,b,lo,hi,at+sg(w)*TK.d*(r not in TK.thin))
         else:GLASS[i]=mv([g])[0]
     XW,XD=mv(XW),mv(XD);n=len(PL);PL[:]=TK.tops(list(PL),[TK.plane(p,i) if p[1]>=20 else p for i,p in enumerate(PL)]);print('roof bent by',round(getattr(TK,'bent',0),3),'porch walls',getattr(TK,'moved',0))

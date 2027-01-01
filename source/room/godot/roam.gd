@@ -20,13 +20,14 @@ func _turn(v):
 	on = v; M.seen_key = null; M.sm_dirty = 2; M.wake = 30; asked = ""; if M.hood: M.hood.walk = v
 	M.emit("outside", {"on": v}); if not v: M.emit("room", {"r": M.cur})
 const PAINTED = ["chato", "cresc", "montr", "neocl", "kyoto", "venez", "castle", "bohem", "dacha"]   # their doors are painted like the trim
-var ks = 0; var kd = []; var kw = []; var kat = Vector3.INF
+var ks = 0; var kd = []; var kw = []; var kat = Vector3.INF; var mn = 0
 func cut(c):   # the doors and windows between a porch and the rooms are the house's own: the street's picture of them steps aside
 	var k = 0 if not lk else 1
 	if k and M.HB.grow(5.0).has_point(c): k = 2
 	if kd.size() + kw.size() > 24 and kat.distance_to(c) > 1.0: ks = -1   # more openings than fit at once: those close by come first
-	if k == ks: return
-	ks = k; kat = c
+	var z = M.hood.mine.size() if M.hood else 0
+	if k == ks and mn == z: return
+	ks = k; kat = c; mn = z   # pieces of the picture that arrive later are cut as well
 	if kd.is_empty():
 		for q in M.R.doors:
 			if (M.RM[int(q.a)].out != null) == (M.RM[int(q.b)].out != null): continue
@@ -37,7 +38,8 @@ func cut(c):   # the doors and windows between a porch and the rooms are the hou
 			for q in o.wn:
 				if M.RM[q[4]].out != null: continue
 				var b = _box(q[0], q[1], q[2], q[7] if q.size() > 7 else o.lo.y, q[3], q[6] if q.size() > 6 else [o.lo.z, o.lo.x, o.hi.z, o.hi.x][q[0]], _deep(q[4], int(q[0])))
-				if kd.any(func(e): return e[0].x > b[0].x - 0.05 and e[1].x < b[1].x + 0.05 and e[0].z > b[0].z - 0.05 and e[1].z < b[1].z + 0.05 and e[0].y > b[0].y - 0.1 and e[1].y < b[1].y + 0.1): var u = Vector3(0.14, 0.14, 0.06) if int(q[0]) in [0, 2] else Vector3(0.06, 0.14, 0.14); kd.append([b[0] - Vector3(u.x, 0, u.z), b[1] + u])   # a glass wall with a door in it: its frame, all round, is the house's own too
+				var g = Vector2(0.05, 0.4) if int(q[0]) in [0, 2] else Vector2(0.4, 0.05)   # along the wall it must fit, through the wall the two are measured from different faces
+				if kd.any(func(e): return e[0].x > b[0].x - g.x and e[1].x < b[1].x + g.x and e[0].z > b[0].z - g.y and e[1].z < b[1].z + g.y and e[0].y > b[0].y - 0.1 and e[1].y < b[1].y + 0.1): var u = Vector3(0.14, 0.14, 0.06) if int(q[0]) in [0, 2] else Vector3(0.06, 0.14, 0.14); kd.append([b[0] - Vector3(u.x, -0.015, u.z), b[1] + u])   # a glass wall with a door in it: its frame, all round, is the house's own too
 				else: kw.append(b)
 	var L = kd + kw
 	if L.size() > 24: L.sort_custom(func(a, b): return (a[0] + a[1]).distance_squared_to(c * 2.0) < (b[0] + b[1]).distance_squared_to(c * 2.0))

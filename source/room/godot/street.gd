@@ -317,7 +317,7 @@ func _groups(q, at, gl, sk, u0, S, taken, into = null):
 				var q0 = [g.h, ck, mt, g, mi, {}]; for k in ["tex", "td", "tn", "rep", "col"]: q0[5][k] = mt.get_shader_parameter(k)
 				coats.append(q0)
 				if g.k == "" and not g.has("pal") and look.get(g.h, {}).has(ck): _coat(q0)
-		grp.append([g.h, mt]); if own != "" and g.h == own: mine.append([mi, g, mt]); mi.visible = false; _court(mt)
+		grp.append([g.h, mt]); if own != "" and g.h == own: mine.append([mi, g, mt]); mi.visible = false; _court(mt); M.seen_key = null
 		if q.id == "" and g.h != "" and g.h != "show": tn.append([mi, g.h])
 		if g.m in ["sailw", "saild", "sailr"]:
 			for h in q.R.houses: if h.id == g.h: spins.append([mi, Vector3(h.x, h.y, h.z) + SPIN[str(h.get("kind", h.id)).get_slice("~", 0)].rotated(Vector3.UP, h.a), Vector3(0, 0, 1).rotated(Vector3.UP, h.a)])
@@ -774,10 +774,15 @@ func cmd(d):
 	if d.has("skip") and grow: grow.t = grow.end
 	if d.has("bld") and grow and is_instance_valid(grow): grow.cmd(d.bld)
 	if d.has("truck"):   # the moving truck waits at the curb in front of this house
-		if d.truck.get("at") != null: var w = d.truck.at; _things([["trk_box", [w[0], w[1], w[2]], w[3], d.truck.get("c"), 0.0, 1, "trk_box@move"]], true); M.emit("truck", {"p": [w[0], w[1], w[2]], "a": w[3]})
+		var it_ = things.filter(func(n): return is_instance_valid(n) and n.has_meta("key") and n.get_meta("key") == "trk_box@move")
+		if it_.size(): var g_ = loc(it_[0].global_transform); M.emit("truck", {"p": [g_.origin.x, g_.origin.y, g_.origin.z], "a": it_[0].rotation.y})
+		elif not M.assets.has("trk_box"): pass
+		elif d.truck.get("at") != null: var w = d.truck.at; _things([["trk_box", [w[0], w[1], w[2]], w[3], d.truck.get("c"), 0.0, 1, "trk_box@move"]], true); M.emit("truck", {"p": [w[0], w[1], w[2]], "a": w[3]})
 		else: for h in H:
 			if h.id != d.truck.h: continue
 			var l = at_of(h.at) if LT.has(h.get("at", "")) else null; var p = l.origin if l != null else Vector3(h.x, 0, h.z); var r = _road(p); var v = _along(r); var o = p - r; o.y = 0; if v.cross(Vector3.UP).dot(o) < 0.0: v = -v
+			var n_ = _next(r, d.truck.to) if d.truck.get("to") != null else []
+			if n_.size() and v.x * (n_[0] - r.x) + v.z * (n_[1] - r.z) < 0.0: v = -v   # nose the way it has to go
 			var q = r + v.cross(Vector3.UP) * 2.4 + v * 3.0; q.y = _floor(q, hill(q) + 0.4); if q.y > 90.0: q.y = hill(q)
 			_things([["trk_box", [q.x, q.y, q.z], atan2(v.x, v.z), d.truck.get("c"), 0.0, 1, "trk_box@move"]], true); M.emit("truck", {"p": [q.x, q.y, q.z], "a": atan2(v.x, v.z)})
 			break
@@ -821,7 +826,10 @@ func cmd(d):
 		goal = null; gt = M._v(d.at); fy = _floor(gt, gt.y - 1.55)
 		if walk and fy < 90.0: gt.y = fy + 1.62
 		tgt = gt; way = []; gy = d.get("yaw", gy); yaw = gy; gp = -d.get("pitch", 0.0); pitch = gp
-	if d.has("me"): M.emit("me", {"x": snappedf(gt.x, 0.1), "z": snappedf(gt.z, 0.1), "yaw": snappedf(gy, 0.01), "walk": walk})   # where the player is, for the map
+	if d.has("me"):
+		var o = {"x": snappedf(gt.x, 0.1), "z": snappedf(gt.z, 0.1), "yaw": snappedf(cart.a + PI if cart and cart.on and d.has("to") else gy, 0.01), "walk": walk}
+		if d.has("to"): o.n = _next(gt, d.to)
+		M.emit("me", o)   # where the player is, for the map
 	if d.has("goto"): _goto(Vector3(d.goto[0], 0, d.goto[1]))
 	if d.has("trail"):   # for the tests: can this line be walked and driven all along?
 		var bad = []; var L = d.trail; var y = d.get("y", hill(Vector3(L[0][0], 0, L[0][1])))
@@ -1006,6 +1014,13 @@ func _ways():   # roads, trails and the pier as one net of lines to walk along
 		var v = path.get_point_position(i); path.set_point_disabled(i, true); var nb_ = path.get_point_connections(i); for q in nb_: path.set_point_disabled(q, true)
 		var j = path.get_closest_point(v); path.set_point_disabled(i, false); for q in nb_: path.set_point_disabled(q, false)
 		if j >= 0 and path.get_point_position(j).distance_to(v) < 14.0: path.connect_points(i, j)
+func _next(a: Vector3, to) -> Array:   # on the way from a to there: the spot to head for now, and how far it still is
+	var z = Vector3(to[0], a.y, to[1]); var P = _way(a, z); var q = null; var m = 0.0; var l = a; P.append(z)
+	for p in P:
+		m += Vector2(p.x - l.x, p.z - l.z).length(); l = p
+		if q == null and Vector2(p.x - a.x, p.z - a.z).length() > 14.0: q = p
+	if q == null: q = z
+	return [snappedf(q.x, 0.1), snappedf(q.z, 0.1), snappedf(m, 0.1)]
 func _way(a: Vector3, z: Vector3) -> Array:   # from a to z along the roads and paths, or straight when it is close by
 	var l = Vector2(a.x - z.x, a.z - z.z).length(); if l < 26.0: return []
 	_ways(); var i = path.get_closest_point(a); var j = path.get_closest_point(z); if i < 0 or j < 0: return []
