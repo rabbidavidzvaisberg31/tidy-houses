@@ -52,16 +52,17 @@ def turbv():
     S(m,'alu',.09,(0,.42,0),sy=.4,n=14);return m
 def rvent():m=M();X(m,'matte',.38,.02,.42,(0,.01,0),(.13,.13,.14));X(m,'matte',.28,.11,.28,(0,.06,-.02),(.13,.13,.14),.04,seg=.07);return m
 def pipev():m=M();cy(m,'enamel',.05,.55,(0,-.18,0),(.75,.75,.74),n=16);L(m,'plas',[(.13,.0),(.055,.10),(.05,.10)],C=DGR,n=18);return m
-def flagr(st=False):
-    m=M();h=5.6 if st else 1.9;L(m,'alu',[(.045,0 if st else -.3),(.022,h)],n=12,C=(.9,.9,.9));S(m,'brass',.05,(0,h+.03,0),n=12);w,hh=(1.5,.8) if st else (.9,.5)
-    if st:cy(m,'concr',.22,.06,(0,0,0),(.8,.8,.78))
-    u,v,F=grid(22,13);x=u*w;y=h-.06-v*hh-.05*u;z=.07*np.sin(u*7+v)*u**.5;P=np.stack([x+.025,y,z],1);N=smooth(P,F);C=np.array([(.80,.80,.78),(.62,.06,.09)])[(np.floor(v*13)%2<1).astype(int)];C=np.where(((u<.42)&(v<.54))[:,None],np.array((.04,.07,.24)),C)
-    for s in(1,-1):f=np.cross(P[F[0,1]]-P[F[0,0]],P[F[0,2]]-P[F[0,0]]);m.add('canvas',P+N*.002*s,F if s>0 else F[:,::-1],np.stack([u*2,v],1),C,N*s)
-    f=lambda U,V:(.025+U*w,h-.06-V*hh-.05*U,.07*np.sin(U*7+V)*U**.5)
-    for i in range(9):
-        for j in range(6-i%2):
-            U,V=(.42*(2*j+1+i%2)/12,.54*(i+1)/10);c=np.array(f(U,V))
-            for s in(-1,1):a=np.arange(5)*2*pi/5+pi/2;r=.024*hh;[sheet7(m,'enamel',[tuple(c+[r*np.cos(b),r*np.sin(b),s*.004]),tuple(c+[r*.45*np.cos(b+2.2),r*.45*np.sin(b+2.2),s*.004]),tuple(c+[r*.45*np.cos(b-2.2),r*.45*np.sin(b-2.2),s*.004])],WHT,.0008) for b in a]
+def flagr(st=False):   # a short pole with a plain flag for the roof, or a tall one with strings of small flags down to the ground
+    m=M();h=5.6 if st else 1.9;L(m,'alu',[(.045,0 if st else -.3),(.022,h)],n=12,C=(.9,.9,.9));S(m,'brass',.05,(0,h+.03,0),n=12)
+    if not st:
+        u,v,F=grid(16,8);P=np.stack([.025+u*.9,1.84-v*.5-.05*u,.07*np.sin(u*7+v)*u**.5],1);N=smooth(P,F);[m.add('canvas',P+N*.002*s,F if s>0 else F[:,::-1],np.stack([u*2,v],1),(1,1,1),N*s) for s in(1,-1)];return m
+    cy(m,'concr',.22,.06,(0,0,0),(.8,.8,.78));CC=[(.72,.16,.10),(.90,.62,.10),(.12,.34,.52),(.20,.48,.26),(.86,.84,.78),(.55,.22,.42)]
+    for k in range(4):
+        a=k*np.pi/2+np.pi/4;d=np.array([np.cos(a),0,np.sin(a)]);A=np.array([0,5.5,0.]);B=d*1.9;n=13
+        Q=[A+(B-A)*q+np.array([0,-.55*q*(1-q)*2,0]) for q in np.linspace(0,1,n+1)];T(m,'canvas',[tuple(q) for q in Q],.006,5,C=(.85,.84,.80));cy(m,'oak',.02,.12,tuple(B),(.45,.30,.17),n=8)
+        for i in range(n-1):
+            p,q=Q[i]+(Q[i+1]-Q[i])*.18,Q[i]+(Q[i+1]-Q[i])*.82;s_=(q-p)/np.linalg.norm(q-p);e_=d-s_*(d@s_);c=(p+q)/2+e_/np.linalg.norm(e_)*.26;V=np.array([p,q,c]);f=np.cross(q-p,c-p);f/=np.linalg.norm(f)
+            for s in(1,-1):m.add('canvas',V+f*.002*s,np.array([[0,1,2]] if s>0 else [[0,2,1]]),np.array([[0,0],[1,0],[.5,1.]]),CC[(i+k)%6],np.tile(f*s,(3,1)))
     return m
 def flagp():   # a plain pennant pole the player can recolour
     m=M();L(m,'alu',[(.045,0),(.022,5.6)],n=12,C=(.9,.9,.9));S(m,'brass',.05,(0,5.63,0),n=12);cy(m,'concr',.22,.06,(0,0,0),(.8,.8,.78));u,v,F=grid(16,8);P=np.stack([.025+u*1.5,5.54-v*.8*(1)-.05*u,.07*np.sin(u*7+v)*u**.5],1);N=smooth(P,F);[m.add('canvas',P+N*.002*s,F if s>0 else F[:,::-1],np.stack([u*2,v],1),(1,1,1),N*s) for s in(1,-1)];return m
@@ -71,8 +72,8 @@ def antgr():
     m=M();X(m,'black',1.9,.03,1.3,(0,.015,0),(.3,.3,.3));X(m,'soil',1.84,.05,1.24,(0,.05,0));g=rnd(1);n=2600;q=np.stack([(g.rand(n)-.5)*1.82,.06+.03*g.rand(n),(g.rand(n)-.5)*1.22],1);many(m,'leafm',q,np.stack([g.randn(n)*.5,np.ones(n),g.randn(n)*.5],1),.09+.05*g.rand(n),.035,np.array([(.30,.42,.14),(.18,.32,.12),(.50,.36,.20),(.40,.48,.24)])[(g.randint(4,size=n)+(q[:,0]*2).astype(int))%4]*(.6+.5*g.rand(n,1)),np.tile([0,1.,0],(n,1)),2);return m
 ROOFLAY|={'solr1','solr4','solr8','skyli','skytu','skydo','rvent','greenr'}
 add7('Roof',[('solr1','Solar panel','roof electricity',solar),('solr4','Four solar panels','roof electricity',PP(solar,4)),('solr8','Eight solar panels','roof electricity',PP(solar,4,2)),('skyli','Skylight','roof window',skyl),('skydo','Domed skylight','roof window',domes),('skytu','Sun tunnel','roof window skylight round',tubes),('greenr','Green roof tray','roof plants sedum garden',antgr),('rvent','Roof vent','roof',rvent),
- ('dormr','Gabled dormer','roof window gable attic',dormer),('dorms','Wide shed dormer','roof window attic',shedd),('chimb','Brick chimney','roof fireplace',chimy),('chims','Stone chimney','roof fireplace',PP(chimy,'stone',(.62,.60,.56))),('cupol','Cupola','roof lantern copper',cupol),('vaner','Rooster weathervane','roof',vane),('vanew','Whale weathervane','roof sea',PP(vane,'whale')),('dishs','Satellite dish','roof tv',dish),('anten','TV antenna','roof aerial',anten),('turbv','Turbine vent','roof attic fan spinning',turbv),('pipev','Vent pipe','roof plumbing',pipev),('flagr','Flag on a short pole','roof american',flagr),('rtac','Rooftop air conditioner','roof cooling',rtac)])
-add7('Garden',[('flags','Flagpole with American flag','yard',PP(flagr,True)),('flagp','Flagpole, plain color flag','yard',flagp,['#8fb8c4','#c8453c','#26374a','#f4f2ec','#5d7468','#e6c36a'])])
+ ('dormr','Gabled dormer','roof window gable attic',dormer),('dorms','Wide shed dormer','roof window attic',shedd),('chimb','Brick chimney','roof fireplace',chimy),('chims','Stone chimney','roof fireplace',PP(chimy,'stone',(.62,.60,.56))),('cupol','Cupola','roof lantern copper',cupol),('vaner','Rooster weathervane','roof',vane),('vanew','Whale weathervane','roof sea',PP(vane,'whale')),('dishs','Satellite dish','roof tv',dish),('anten','TV antenna','roof aerial',anten),('turbv','Turbine vent','roof attic fan spinning',turbv),('pipev','Vent pipe','roof plumbing',pipev),('flagr','Flag on a short pole','roof plain color',flagr,['#8fb8c4','#c8453c','#26374a','#f4f2ec','#5d7468','#e6c36a']),('rtac','Rooftop air conditioner','roof cooling',rtac)])
+add7('Garden',[('flags','Flagpole with strings of little flags','yard bunting pennants party fair celebration',PP(flagr,True)),('flagp','Flagpole, plain color flag','yard',flagp,['#8fb8c4','#c8453c','#26374a','#f4f2ec','#5d7468','#e6c36a'])])
 # ---------- fences: each runs along x from -w/2 to w/2; gates swing on the left post
 def picket(w=1.8,h=1.0,gate=False,op=False,C=WHT):
     m=M();n=round(w/.15)

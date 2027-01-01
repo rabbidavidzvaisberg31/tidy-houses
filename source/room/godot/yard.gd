@@ -1,6 +1,6 @@
 extends Node3D
 ## Everything the player stands outside: yards, driveways, walls and roofs. Rows are kept in each house's own frame, like the rows indoors.
-var S; var M; var root = {}; var hs = {}; var it = {}; var uid = 1; var h = ""; var sel = 0; var want = {}; var tri = {}; var gtri = []; var boxes = []; var sinks = []; var smask = {}
+var S; var M; var root = {}; var hs = {}; var it = {}; var uid = 1; var h = ""; var sel = 0; var want = {}; var tri = {}; var gtri = []; var boxes = []; var ramps = []; var sinks = []; var smask = {}
 var touches = {}; var mode = ""; var start = Vector2(); var moved = false; var hu = 0; var grab = Vector2(); var drag = 0; var pinch = 0.0; var mid = Vector2(); var rot = {}; var lastf = 0.0; var kidsT = {}; var gates = []; var lkey = Vector3(1e6, 0, 0); var atlas = {}; var ring; var fresh = false; var cc = {}
 var LOT = {"beach": [-13.5, 14.0, -23.0, 20.0], "vic": [-13.5, 12.5, -20.5, 20.0], "craft": [-12.5, 13.0, -19.0, 20.0], "villa": [-13.0, 12.5, -16.0, 20.0]}
 const HOLDG = ["Seating", "Tables", "Storage", "Beds", "Kitchen", "Bathroom", "Organizers", "Rugs"]
@@ -161,7 +161,7 @@ func _sol(e, g, y0):   # where it is in the way, remembered by kind, height and 
 	return cc[ck]
 func _y0(e, g) -> float: return hs[e.h].y if e.n.position.y > -0.3 and _deck(e.h, e.n.position) else S.top(g.origin)
 func _world():
-	boxes = []; sinks = []; gates = []
+	boxes = []; sinks = []; gates = []; ramps = []
 	for u in it:
 		var e = it[u]
 		if not M.assets.has(e.id) or e.has("drv"): continue   # (it is being driven)
@@ -171,6 +171,11 @@ func _world():
 		else:
 			if M.defs[e.id].g == "Fences" and M.defs.has(e.id + "_o") and M.assets.has(e.id + "_o"): gates.append(u)
 			c = _sol(e, g, y0)
+		if e.id == "ac_rmp" and e.n.basis.y.y > 0.99:   # a ramp is there to go up: only its rails are in the way
+			c = c.duplicate()
+			for k in c.keys(): if absf((k.x + 0.5) * M.CELL) < 0.5: c.erase(k)
+			var a = M.assets[e.id]; var zz = a.lo.z; var q = r.a + e.yaw
+			ramps.append([o.x, o.z, q, -0.5, 0.5, zz, zz + 1.5, o.y + 0.327, o.y + 0.327]); ramps.append([o.x, o.z, q, -0.5, 0.5, zz + 1.5, zz + 5.12, o.y + 0.327, o.y + 0.02])
 		if c == null or c.is_empty(): continue
 		if not rad.has(sk):
 			var r2 = 0

@@ -46,7 +46,7 @@ What time is it in the game?
 The same time as where you are, inside and outside: the sun sets when yours does. To choose for yourself, tap Menu and pick Day, Sunset or Night. Now goes back to the real time.
 
 Can I light the fire?
-Yes. Tap a fireplace, stove or candle and choose Light or Put out. Weather, lamps and more, in the Menu, also turns everything in the house on or off at once.
+Yes. Tap a fireplace, stove or candle and choose Light or Put out. Light and weather, in the Menu, also turns everything in the house on or off at once.
 
 How do I open cabinets, drawers and chests?
 Tap one, then tap Open. In a house you are looking at from the showroom, one tap is enough. Refrigerators, ovens, wardrobes, desks, trunks and washing machines open too, and whatever lies in a drawer comes out with it.
@@ -67,7 +67,7 @@ Where are the trails?
 On the street, tap Places and choose Woods trail, Hill trail or Beach path. You can also walk or drive onto one wherever it crosses a road. The paths join up, so you can go all the way around.
 
 The weather is wrong
-The game guesses a town from your time zone. Tap Menu, then Weather, lamps and more, to choose your own town, or to choose the weather yourself.
+The game guesses a town from your time zone. Tap Menu, then Light and weather, to choose your own town, or to choose the weather yourself.
 
 I want to start a house over
 Go to the house, tap Menu, then "Start again, furnished" or "Clear the house". Undo brings it back if you change your mind right away.

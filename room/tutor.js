@@ -16,7 +16,7 @@ open:['Open and close','Doors, drawers and cupboards open: tap one, then tap Ope
 lock:['Lock it','Tap More, then Lock, and a thing stays where it is until you unlock it.'],
 undo:['Changed your mind?','After a change, an arrow at the top takes it back. The other one puts it back again. You can’t break anything.'],
 paint:['Paint','Tap Decorate, then Paint. Choose a color, paper, tile or wood, then tap a wall, the floor or a thing.'],
-light:['Light and weather','Tap Menu for day, sunset or night. Weather, lamps and more has the rest.'],
+light:['Light and weather','Tap Menu for day, sunset or night. Light and weather has the rest.'],
 pile:['Something to organize','Drop a pile puts a heap of things on the floor. Find a place for each one.'],
 more:['Menu','Here you can lock a whole room, empty it, or start again with the furniture it came with. Help is at the top.'],
 gear:['Settings','Settings are in the Menu too: picture quality, sound, these tours and starting over.'],

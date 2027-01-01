@@ -712,7 +712,7 @@ func _floor(p: Vector3, y: float) -> float:   # what is underfoot, no more than 
 		if mo > best:
 			if mo > y + 0.36: return 99.0
 			best = mo
-	for s in flrb.get(cell(p), []):
+	for s in (flrb.get(cell(p), []) + yd.ramps if yd.ramps.size() else flrb.get(cell(p), [])):
 		if s.size() > 9 and not _on(s[9] if s[9][0] == "m" else "s" + s[9]): continue   # a bridge that is not there yet, or a footbridge that has made room for one
 		var x = p.x - s[0]; var z = p.z - s[1]; var c = cos(s[2]); var q = sin(s[2]); var lx = x * c - z * q; var lz = x * q + z * c
 		if lx > s[3] and lx < s[4] and lz > s[5] and lz < s[6]:
@@ -721,7 +721,7 @@ func _floor(p: Vector3, y: float) -> float:   # what is underfoot, no more than 
 			elif h < y + 1.7: return 99.0   # the side of a porch: no way through
 	return dk if dk > best or (dk > best - 0.8 and wet(p)) else best   # steps that go down into the water are lower than the bank they cut through
 func _deck(p: Vector3, y: float) -> bool:   # standing on something built: steps, a landing, a dock
-	for s in flrb.get(cell(p), []):
+	for s in (flrb.get(cell(p), []) + yd.ramps if yd.ramps.size() else flrb.get(cell(p), [])):
 		if s.size() > 9 and not _on(s[9] if s[9][0] == "m" else "s" + s[9]): continue
 		var x = p.x - s[0]; var z = p.z - s[1]; var c = cos(s[2]); var q = sin(s[2]); var lx = x * c - z * q; var lz = x * q + z * c
 		if lx > s[3] and lx < s[4] and lz > s[5] and lz < s[6] and absf(lerpf(s[7], s[8], (lz - s[5]) / (s[6] - s[5])) - y) < 0.1: return true

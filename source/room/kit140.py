@@ -199,11 +199,23 @@ def starc():   # the stars round the south pole of the sky, each where it belong
     for ab in 'acr gcr|bcr dcr|ace bce|avi asp|asp kve|kve dve|dve avi|dve gve|gve lve|lve kve|atr btr|btr gtr|gtr atr|agr bgr|aar bar|ant esc|esc msc|msc zsc|zsc hsc|hsc tsc|tsc ksc|ksc lsc|bhy ahy|ahy ghy|ghy bhy|avi can'.split('|'):a,b=(p(*S_[k][:2]) for k in ab.split());rod(m,'paper',(*a,z),(*b,z),.0009,(.30,.44,.58),4)
     for k,(ra,de,mg) in S_.items():x,y=p(ra,de);cZ(m,'paper',.0092-.0017*mg,.0022,x,y,z+.0008,(.95,.93,.82) if k not in('gcr','ant') else (.95,.62,.40),n=10)
     return m
+def slab(m,mat,P,t,C,z=0):   # a flat shape with a smooth outline, t thick
+    k=len(P);V=np.array([(x,y,z+e*t/2) for e in(1,-1) for x,y in P]);c=V[:k].mean(0)
+    for e in(0,1):
+        v=np.vstack([V[e*k:e*k+k],[[c[0],c[1],z+(1-2*e)*t/2]]]);F=np.array([[k,i,(i+1)%k] for i in range(k)]);n=np.array((0,0,1.-2*e))
+        if np.cross(v[F[0][1]]-v[F[0][0]],v[F[0][2]]-v[F[0][0]])@n<0:F=F[:,::-1]
+        m.add(mat,v,F,v[:,:2],np.tile(C,(k+1,1)),np.tile(n,(k+1,1)))
+    for i in range(k):
+        j=(i+1)%k;v=V[[i,j,j+k,i+k]];d=v[1]-v[0];n=np.array((d[1],-d[0],0));n/=np.linalg.norm(n)+1e-9
+        if n@(v[0]-c)<0:n=-n
+        F=np.array([[0,1,2],[0,2,3]])
+        if np.cross(v[1]-v[0],v[2]-v[0])@n<0:F=F[:,::-1]
+        m.add(mat,v,F,v[:,1:],np.tile(C,(4,1)),np.tile(n,(4,1)))
 def bod():   # a bodyboard leaning on its tail, two swim fins beside it
-    m=M();o=M();H=1.06;n=14;prv=None
-    for i in range(n):
-        y0,y1=H*i/n,H*(i+1)/n;u=(i+.5)/n;w=.50*(1-.10*(1-u)-.34*max(0,(u-.72)/.28)**2);b_(o,'plas',w,H/n+.001,.050,0,(y0+y1)/2,0,(.9,.9,.9),0);b_(o,'plas',w+.012,H/n+.001,.020,0,(y0+y1)/2,0,(.86,.45,.10),0)
-    T(o,'plas',[(0,.80,.03),(.05,.72,.045),(-.02,.62,.05),(.06,.55,.05),(.10,.50,.045)],.006,6,BK,k=1);b_(o,'plas',.07,.022,.10,.10,.50,.045,BK,.006)
+    m=M();o=M();H=1.06;f=lambda u:(.225+.030*sin(u*pi*.9))*(1 if u<.80 else sqrt(max(0,1-((u-.80)/.26)**2)))
+    U=[*np.linspace(.03,.8,12),.86,.91,.95,.98,1.];P=[(f(u),H*u) for u in U]+[(-f(u),H*u) for u in U[::-1]]+[(-.13,0),(-.07,.03),(.07,.03),(.13,0)]
+    slab(o,'plas',P,.046,(.9,.9,.9));slab(o,'plas',[(x*1.02,.5*H+(y-.5*H)*1.01) for x,y in P],.018,(.86,.45,.10))
+    b_(o,'plas',.045,.045,.012,0,.80,.028,BK,.005);T(o,'plas',[(.03*cos(v)+.0015*v,.755+.022*sin(v)-.0045*v,.030) for v in np.linspace(0,10*pi,61)],.0032,5,BK);b_(o,'plas',.05,.11,.012,.045,.565,.030,BK,.005)
     for s in(-1,1):b_(o,'plas',.05,.28,.004,s*.10,.18,.0265,(.86,.45,.10),0)
     m.merge(o,(0,.008,0),0,1,-.16)
     for s in(-1,1):
