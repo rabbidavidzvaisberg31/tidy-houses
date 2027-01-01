@@ -10,7 +10,7 @@ uniform vec4 lf=vec4(0.0,0.0,1.0,0.0); uniform float flow=0.0; uniform float em=
  uniform float pond=0.0; uniform float dec=0.0; uniform float shov=0.0;   // dec: leaves that turn and fall
  uniform float shine=0.0;
 uniform float nt=0.0; uniform vec4 lp[24]; uniform int ln=0;
-vec3 lamps(vec3 p, vec3 m){ vec3 e=vec3(0.0); for(int i=0;i<ln;i++){ vec3 d=lp[i].xyz-p; float r=dot(d,d); if(r<330.0) e+=vec3(1.0,0.66,0.34)*lp[i].w*max(dot(m,d)*inversesqrt(r),0.0)/(1.0+r*0.16)*(1.0-smoothstep(150.0,330.0,r)); } return e; }
+vec3 lamps(vec3 p, vec3 m){ vec3 e=vec3(0.0); for(int i=0;i<ln;i++){ vec3 d=lp[i].xyz-p; float r=dot(d,d); if(r<330.0) e+=vec3(1.0,0.66,0.34)*lp[i].w*(max(dot(m,d)*inversesqrt(r),0.0)+0.55*smoothstep(-0.25,0.05,dot(m,d)*inversesqrt(r))/(1.0+r*0.9))/(1.0+r*0.16)*(1.0-smoothstep(150.0,330.0,r)); } return e; }
 varying vec3 wp; varying vec3 wn; varying vec4 vc;
 float h2(vec2 p){ p=fract(p*vec2(123.34,456.21)); p+=dot(p,p+45.32); return fract(p.x*p.y); }
 float ns(vec2 p){ vec2 i=floor(p),f=fract(p); f=f*f*(3.0-2.0*f); return mix(mix(h2(i),h2(i+vec2(1,0)),f.x),mix(h2(i+vec2(0,1)),h2(i+vec2(1,1)),f.x),f.y); }

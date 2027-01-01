@@ -122,6 +122,7 @@ def man():   # a white marble mantelpiece, an arched iron grate with painted til
     for y in(.13,.30):T(m,'black',[(-fw/2+.03,y,zz+.0),(-fw/4,y,zz+.05),(fw/4,y,zz+.05),(fw/2-.03,y,zz+.0)],.009,7,BK,k=1)
     rn=np.random.default_rng(4)
     for i in range(26):S(m,'matte',.030+.014*rn.random(),(-fw/2+.08+(fw-.16)*rn.random(),.17+.09*rn.random(),zz-.05+.06*rn.random()),(.03,.03,.032),.8,7)
+    for i in range(7):S(m,'glow',.026+.010*rn.random(),(-fw/2+.11+(fw-.22)*(i+.5)/7,.255+.02*rn.random(),zz-.02+.04*rn.random()),(1,.42,.12),.7,7)
     b_(m,'slate',W,.035,.42,0,.018,D/2+.20,(.16,.17,.19),.006);rod(m,'brass',(-W/2+.03,.10,D/2+.38),(W/2-.03,.10,D/2+.38),.012,BR,8)
     for x in np.linspace(-W/2+.03,W/2-.03,7):rod(m,'brass',(x,.035,D/2+.38),(x,.10,D/2+.38),.007,BR,7)
     return m
@@ -141,7 +142,7 @@ def wara(m,x,y,z,ry,rx,k=1):   # a waratah: a dome of curled red florets on a co
     o=M();RD=(.62,.030,.045);RL=(.72,.06,.06)
     for i in range(9):a=i*2*pi/9;leaf_(o,np.array([.018*cos(a),0,.018*sin(a)]),np.array([cos(a),.25-.45*(i%2),sin(a)]),np.array([0,1,0]),.085,.030,RL)
     for j in range(6):
-        e=j/6*1.35;n=max(1,int(13*cos(e)))
+        e=j/6*1.35;n=max(1,int(11*cos(e)))
         for i in range(n):a=i*2*pi/n+j*.4;d=np.array([cos(e)*cos(a),sin(e)*1.15,cos(e)*sin(a)]);p=d*.040+np.array([0,.012,0]);q=d*.056+np.array([0,.020,0]);T(o,'matte',[tuple(p*.5),tuple(p),tuple(q)],.0062,5,RD if (i+j)%3 else RL);S(o,'matte',.0074,tuple(q),RL if (i+j)%2 else RD,1,6)
     m.merge(o,(x,y,z),ry,k,rx)
 def stem(m,a,b,C=GL,r=.005,n=6):T(m,'leafm',[a,((a[0]+b[0])/2*1.0,(a[1]+b[1])/2+.02,(a[2]+b[2])/2),b],r,n,C,k=1)

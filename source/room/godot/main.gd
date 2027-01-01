@@ -2431,15 +2431,17 @@ func _lamp(d):   # one switch, or all of them
 func _tap_on(it):   # the water runs, or stops
 	it.on = not it.on; it.lv = it.get("lv", 0.0); if assets.has(it.id): _dress(it)
 	emit("tapped", {"on": wat.runs(it.id, it.on), "k": int(wat.W[it.id].k)}); if not looking: _changed()
+func _self(it) -> bool:   # comes on by itself and obeys the wall switch: every lamp, candle chandeliers and sconces too, but no fireplace, stove or loose candle
+	return LAMPS.has(it.id) and (not fires.has(it.id) or it.k == "c" or it.k == "w" and int(fires[it.id][0]) == 1)
 func _room_lamps(r: int):   # the switch on the wall
-	var L = items.keys().filter(func(u): return items[u].r == r and LAMPS.has(items[u].id) and not fires.has(items[u].id)); var on = not L.any(func(u): return items[u].on)
+	var L = items.keys().filter(func(u): return items[u].r == r and _self(items[u])); var on = not L.any(func(u): return items[u].on)
 	for u in L: _put(items[u], on, true)
 	if L.size():
 		sm_dirty = 3
 		if not looking: _changed()
 	emit("switch", {"r": r, "on": on, "n": L.size()})
 func _put(it, on: bool, hand: bool):
-	if hand and not fires.has(it.id):
+	if hand and _self(it):
 		if on: put_out.erase(it.u)
 		else: put_out[it.u] = true
 		emit("putout", {"u": put_out.keys()})
@@ -2451,12 +2453,12 @@ func _dusk(d):   # after sunset the lamps are lit, but for those the player has 
 	if dark: _evening()
 func _evening():
 	var n = 0
-	for u in items: var it = items[u]; if LAMPS.has(it.id) and not it.on and not fires.has(it.id) and not put_out.has(u): _put(it, true, false); n += 1
+	for u in items: var it = items[u]; if not it.on and not put_out.has(u) and _self(it): _put(it, true, false); n += 1
 	if n: sm_dirty = 3; _changed(true)
 func _enter(r: int):   # into a room: the lamps there come first, and where no daylight reaches somebody has left a light on
 	at_r = r; lamp_dirty = true; lamp_key = null
 	if RM[r].out != null or winr.has(r) and not dark: return
-	var L = items.values().filter(func(it): return it.r == r and LAMPS.has(it.id) and not fires.has(it.id)); if L.any(func(it): return it.on): return
+	var L = items.values().filter(func(it): return it.r == r and _self(it)); if L.any(func(it): return it.on): return
 	L = L.filter(func(it): return not put_out.has(it.u)); if L.is_empty(): return
 	for it in L: _put(it, true, false)
 	sm_dirty = 3; _changed(true)

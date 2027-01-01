@@ -396,6 +396,11 @@ LOTS=dict(
   body=[(-2.74,2.74,-3.74,6.14),(-1.06,2.74,-12.34,-3.74)],flat=[(-2.5,2.5,6.0,7.68),(-2.6,-1.06,-12.5,-3.6),(-2.6,2.6,-16.3,-12.3)],step=[],low=[(-2.74,-2.48,6.1,7.68,0,10.0),(2.48,2.74,6.1,7.68,0,10.0),(-2.74,-2.60,-16.38,-3.7,0,1.9),(2.60,2.74,-16.38,-12.3,0,1.9),(-2.74,.74,-16.38,-16.22,0,1.9),(1.96,2.74,-16.38,-16.22,0,1.9)],
   path=[(1.65,8.4),(1.65,7.3)],back=[(1.35,-17.6,0),(1.35,-15.9,0)],wstep=[(.9,2.4,7.5,8.7)],edge=[(-2.74,2.74,-16.38,7.70)],
   lamps=[(.55,6.3,2.3,.6)],park=[('car_hatch',6.2,1.0,'#7fa3a6',pi*0,.0)]),
+ thai=dict(n='Thai teak house',D=20.6,gy=2.6,dx=6.77,px=-.9,front=(-.9,12.0),drive=(5.2,1.6),ground='lawn',yard='thai',lab=10.0,letter='mblack',
+  body=[],flat=[(-4.66,3.10,-1.66,4.74),(3.0,4.96,-1.66,4.74),(-8.62,-4.56,-1.6,.32),(-8.62,-4.56,.32,4.74),(-4.94,4.94,-3.74,-1.6)],step=[(-1.56,-.24,4.72,7.80,-.36,-2.6)],
+  low=[(-5.0,5.0,-7.56,-3.64,-.4,3.4),(-8.66,-4.88,-7.56,-1.54,-.4,3.1),(4.88,8.66,-7.56,-1.54,-.4,3.1),(4.88,8.66,.04,4.76,-.4,3.1),(-8.46,-4.94,-7.36,-3.84,-2.6,-.4)],
+  path=[(-.9,12.6),(-.9,8.0)],back=[],wstep=[(-1.66,-.14,4.7,8.1)],edge=[(-8.5,8.5,-7.4,4.6)],
+  lamps=[(-1.9,4.0,1.9,.6),(-6.57,2.5,1.7,.6),(0,0,-.7,.6)],park=[('car_pickup',6.77,1.2,'#5d7f8f',pi*0,.0)]),
  lhouse=dict(n='Lighthouse keeper’s house',D=18.4,gy=.60,dx=9.75,px=-2.26,front=(-2.26,6.85),drive=(-1.6,1.4),ground='lawn',yard='lhouse',lab=18.6,letter='mblack',
   body=[(-6.34,3.26,-4.54,4.04),(3.16,7.54,-.44,4.64)],flat=[(-6.24,3.12,3.9,5.84),(-1.0,2.66,-6.44,-4.4)],step=[(-2.90,-1.62,5.80,6.72,-.02,-.60),(1.0,2.2,-7.36,-6.40,-.60,-.02)],
   low=[(-6.18,-2.96,5.54,5.70,0,1.),(-1.56,3.12,5.54,5.70,0,1.),(-6.18,-6.02,4.0,5.7,0,1.),(-1.04,.92,-6.42,-6.26,0,1.),(-1.06,-.90,-6.4,-4.54,0,1.),(2.50,2.66,-6.4,-4.54,0,1.)],
@@ -1977,6 +1982,45 @@ def andalyard():
                 for i in range(7):t=i/6;leaves('leafN',(p[0],.6+h_*.85*t,p[1]),(.48*(1-.75*t)+.06,h_*.11,.48*(1-.75*t)+.06),46,.15,h='')
                 cyl('bark',[(p[0],0,p[1],.09),(p[0],.8,p[1],.07)],7,local=False);oc(p,.4)
             else:tree(p[0],p[1],h_,k_,.9)
+def sydnyard():
+    # an iron fence along the street; down the sides of the house tall gum trees with pale bark, bottlebrush and banksia in beds edged with sandstone, flax-like lilies, a lemon tree behind
+    ironfence();at(LOT);cur[:]=['',np.eye(3),np.zeros(3)];ok=lambda p,r=.5:LAND.contains(Point(p[0],p[1]).buffer(r)) and not PTHL.intersects(Point(p[0],p[1]).buffer(r+.1));rr=np.random.RandomState(23)
+    def gum(x,z,h_,ln):   # a gum tree: a smooth leaning trunk that forks twice, thin hanging leaves in loose clouds
+        p=w2(x,z)
+        if not ok(p,.9):return
+        SOL.append(['c',float(p[0]),float(p[1]),.28]);a0=ln;b_=np.array([p[0]+.35*cos(a0),h_*.42,p[1]+.35*sin(a0)]);k0=h_*.022
+        cyl('#d9cfbd',[(p[0],-.05,p[1],k0*1.5),(p[0]+.05*cos(a0),h_*.10,p[1]+.05*sin(a0),k0*1.1),(p[0]+.20*cos(a0),h_*.27,p[1]+.20*sin(a0),k0*.95),(b_[0],b_[1],b_[2],k0*.85)],9,local=False,h='')
+        for i in range(4):
+            a=a0+i*pi/2+.4;r=h_*(.13+.05*(i%2));m=b_+np.array([r*cos(a)*.6,h_*.20,r*sin(a)*.6]);t=m+np.array([r*cos(a+.5)*.7,h_*(.17+.05*(i%3)),r*sin(a+.5)*.7])
+            cyl('#e0d7c7',[(b_[0],b_[1]-.05,b_[2],k0*.60),(m[0],m[1],m[2],k0*.42),(t[0],t[1],t[2],k0*.16)],7,local=False,h='')
+            for c,s in((t,1.),(m+np.array([.4*cos(a),.25,.4*sin(a)]),.72)):leaves(('#6f8c72','#7d9a80')[i%2],(c[0],c[1]+.15,c[2]),(h_*.15*s,h_*.085*s,h_*.15*s),int(95*s),.20,h='')
+    gum(-5.4,1.6,8.6,.7);gum(12.0,-6.2,9.4,2.4);gum(-7.6,-12.0,7.6,4.0)
+    def brush(x,z,k=1.):   # bottlebrush: a shrub with red flower spikes
+        p=w2(x,z)
+        if not ok(p,.5):return
+        leaves('#5f7d55',(p[0],.62*k,p[1]),(.55*k,.55*k,.55*k),70,.13,h='');SOL.append(['c',float(p[0]),float(p[1]),.35*k])
+        for i in range(13):t=2.4*i;r=.48*k*np.sqrt((i+.5)/13);y=.62*k+.50*k*np.sqrt(max(0,1-(r/(.56*k))**2));cyl('#c3272e',[(p[0]+r*cos(t),y-.06,p[1]+r*sin(t),.012),(p[0]+r*cos(t)*1.02,y-.02,p[1]+r*sin(t)*1.02,.038),(p[0]+r*cos(t)*1.08,y+.12,p[1]+r*sin(t)*1.08,.036),(p[0]+r*cos(t)*1.1,y+.15,p[1]+r*sin(t)*1.1,.008)],7,local=False,h='')
+    def lily(x,z):   # long straps of leaves, violet heads
+        p=w2(x,z)
+        if not ok(p,.25):return
+        tuft(p[0],p[1],.45,13,'leafB')
+        for i in range(3):t=i*2.1+x;q=(p[0]+.16*cos(t),p[1]+.16*sin(t));cyl('#6c8a55',[(q[0],.05,q[1],.010),(q[0],.62,q[1],.008)],5,local=False,h='');leaves('#8a86d0',(q[0],.68,q[1]),(.07,.06,.07),12,.05,h='')
+    def bed(x0,x1,z0,z1):   # a bed with an edge of sandstone blocks
+        q=-Q['gy']
+        for z in(z0,z1):
+            for i in range(max(1,round((x1-x0)/.5))):n=max(1,round((x1-x0)/.5));p=w2(x0+(x1-x0)*(i+.5)/n,z);LAND.contains(Point(*p)) and B('limest#d8bd8c',(x1-x0)/n-.02,.16,.16,(x0+(x1-x0)*(i+.5)/n,q+.06,z))
+        for x in(x0,x1):
+            for i in range(round((z1-z0)/.5)):n=round((z1-z0)/.5);p=w2(x,z0+(z1-z0)*(i+.5)/n);LAND.contains(Point(*p)) and B('limest#d8bd8c',.16,.16,(z1-z0)/n-.02,(x,q+.06,z0+(z1-z0)*(i+.5)/n))
+        c=w2((x0+x1)/2,(z0+z1)/2);B('#4b382b',x1-x0,.05,z1-z0,((x0+x1)/2,q+.035,(z0+z1)/2))
+    at(LOT);bed(-4.35,-3.15,-3.4,5.6);bed(3.15,4.15,-11.4,3.4)
+    cur[:]=['',np.eye(3),np.zeros(3)]
+    for i,z in enumerate(np.arange(-2.8,5.3,1.15)):(brush if i%3==1 else lily)(-3.75,z)
+    for i,z in enumerate(np.arange(-10.8,3.0,1.15)):(brush if i%3==0 else lily)(3.65,z)
+    for x in np.arange(-2.3,.6,.55):lily(x,8.25)
+    p=w2(-6.0,-14.6)
+    if ok(p,.9):   # the lemon tree
+        tree(p[0],p[1],2.9,'leafB')
+        for i in range(18):t=2.4*i;r=.55+.45*np.sqrt((i+.5)/18);y=1.45+.9*((i*7)%9)/9;c=(p[0]+r*cos(t),p[1]+r*sin(t));cyl('#f0cf3a',[(c[0],y,c[1],.01),(c[0],y+.03,c[1],.04),(c[0],y+.08,c[1],.04),(c[0],y+.12,c[1],.008)],7,local=False,h='')
 def puebyard():
     # gray stone paving along the front; behind the house a kitchen garden between low walls of volcanic stone: corn, beans and squash together, herbs, prickly pear and agave, fruit trees
     at(LOT);q=-Q['gy'];zf=9.16;ze=Q['D']-IN-.05;C_=('#8f8b84','#85817a','#99958d','#7d7a74');rr=np.random.RandomState(17);ok=lambda p,r=.5:LAND.contains(Point(p[0],p[1]).buffer(r));oc=lambda c,r=.4:SOL.append(['c',float(c[0]),float(c[1]),r])
@@ -3912,7 +3956,7 @@ def recreyard():
         for i in range(int((x1-x0)/1.1)):p=w2(rnd.uniform(x0+.2,x1-.2),rnd.uniform(14.0,15.4));flower(p[0],p[1],rnd.uniform(.25,.42),('leafP','leafY','white')[i%3])
     for x_,z_,h_,r_,l_ in((-26.0,29.4,7.2,1.9,'leafA'),(-14.0,29.5,6.6,1.8,'leafA'),(-8.3,29.4,7.0,1.9,'leafA'),(13.6,29.5,6.8,1.8,'leafA'),(24.6,29.4,7.2,1.9,'leafA'),(36.0,29.5,6.6,1.8,'leafA'),(43.6,12.0,7.8,2.1,'leafA'),(44.0,2.0,7.0,1.9,'leafA'),(43.4,-9.0,7.6,2.0,'leafA'),(44.2,-18.0,6.8,1.8,'leafA'),(-40.6,14.0,7.4,2.0,'leafA'),(-44.6,21.0,7.0,1.9,'leafA'),(-36.0,-12.6,6.8,1.8,'leafA'),(-44.0,-13.0,7.4,2.0,'leafA'),(33.6,-39.0,7.0,1.9,'leafA'),(3.0,-38.4,6.6,1.7,'leafA'),(-6.0,-38.6,7.2,1.9,'leafA')):p=w2(x_,z_);tree(p[0],p[1],h_,l_,r_)
     for x_,z_,h_ in((46.2,-37.6,11.),(40.4,-38.6,9.5),(46.4,7.4,10.),(-46.8,28.0,9.5),(46.0,24.0,10.5),(-30.4,-39.4,8.5)):p=w2(x_,z_);pine(p[0],p[1],h_)
-GROUND=dict(pueb=puebyard,hanoi=hanoiyard,djen=djenyard,nasr=nasryard,andal=andalyard,gyre=gyreyard,oasis=oasisyard,cairo=cairoyard,levan=levanyard,jord=jordyard,stak=stakyard,marin=marinyard,tokyo=tokyoyard,hoop=hoopyard,tashk=tashkyard,persi=persiyard,queen=queenyard,havel=havelyard,himal=himalyard,brk=brkyard,cod=codyard,onda=ondayard,recre=recreyard,libr=libryard,svalb=svalbyard,torf=torfyard,dacha=dachayard,pent=pentyard,cotta=cottayard,wmill=wmillyard,octa=octayard,sheph=shephyard,cabo=caboyard,afram=aframyard,earth=earthyard,dome=domeyard,cresc=crescyard,dutch=venezyard,calco=calyard,neco=capeyard,farmh=farmyard,bohem=castyard,chato=chatyard,bavar=alpyard,neocl=neoclyard,venez=venezyard,montr=montryard,wald=waldyard,row=rowyard,home=homeyard,jer=jeryard,prk=prkyard,grdn=grdnyard,club=clubyard,splt=spltyard,van=vanyard,camper=camperyard,tent=tentyard,bunkr=bunkryard,sovi=soviyard,mobil=mobilyard,desert=desert,meadow=meadow,lawn=wallyard,mountain=mountain,school=schoolyard,mill=millyard,barca=patioyard,deco=decoyard,greek=greekyard,glas=glasyard,pomo=pomoyard,shot=shotyard,prair=prairyard,kyoto=kyotoyard,vien=vienyard,brown=brownyard,riad=riadyard,cargo=cargoyard,tudor=tudoryard,treeh=treeyard,seven=sevenyard,castle=castleyard,paris=parisyard,lhouse=lightyard,chalet=alpyard,spanish=missionyard,finca=coffeeyard,palaf=tideyard,swah=swahyard,bauh=bauhyard,eigh=eighyard);
+GROUND=dict(sydn=sydnyard,pueb=puebyard,hanoi=hanoiyard,djen=djenyard,nasr=nasryard,andal=andalyard,gyre=gyreyard,oasis=oasisyard,cairo=cairoyard,levan=levanyard,jord=jordyard,stak=stakyard,marin=marinyard,tokyo=tokyoyard,hoop=hoopyard,tashk=tashkyard,persi=persiyard,queen=queenyard,havel=havelyard,himal=himalyard,brk=brkyard,cod=codyard,onda=ondayard,recre=recreyard,libr=libryard,svalb=svalbyard,torf=torfyard,dacha=dachayard,pent=pentyard,cotta=cottayard,wmill=wmillyard,octa=octayard,sheph=shephyard,cabo=caboyard,afram=aframyard,earth=earthyard,dome=domeyard,cresc=crescyard,dutch=venezyard,calco=calyard,neco=capeyard,farmh=farmyard,bohem=castyard,chato=chatyard,bavar=alpyard,neocl=neoclyard,venez=venezyard,montr=montryard,wald=waldyard,row=rowyard,home=homeyard,jer=jeryard,prk=prkyard,grdn=grdnyard,club=clubyard,splt=spltyard,van=vanyard,camper=camperyard,tent=tentyard,bunkr=bunkryard,sovi=soviyard,mobil=mobilyard,desert=desert,meadow=meadow,lawn=wallyard,mountain=mountain,school=schoolyard,mill=millyard,barca=patioyard,deco=decoyard,greek=greekyard,glas=glasyard,pomo=pomoyard,shot=shotyard,prair=prairyard,kyoto=kyotoyard,vien=vienyard,brown=brownyard,riad=riadyard,cargo=cargoyard,tudor=tudoryard,treeh=treeyard,seven=sevenyard,castle=castleyard,paris=parisyard,lhouse=lightyard,chalet=alpyard,spanish=missionyard,finca=coffeeyard,palaf=tideyard,swah=swahyard,bauh=bauhyard,eigh=eighyard);
 _n0={k:len(v) for k,v in VT.items()};_s0=len(SOL);_fl=flat
 if TP=='s':
     _LR=box(min(SIDE*IN,SIDE*BK),-HALF,max(SIDE*IN,SIDE*BK),HALF).buffer(-.02,join_style=2)

@@ -8,7 +8,7 @@ uniform sampler2D td : filter_linear_mipmap_anisotropic, repeat_enable; uniform 
 uniform bool tex=false; uniform bool own=false; uniform bool leaf=false; uniform bool pic=false; uniform vec3 col=vec3(1.0); uniform float rough=0.5; uniform float metal=0.0; uniform float rep=1.0; uniform float fab=0.0; uniform float glow=0.0; uniform vec2 emb=vec2(99.0,0.0); uniform bool rec=false; 
 uniform float nt=0.0; uniform vec4 lp[24]; uniform int ln=0; uniform float hi=0.0; uniform float cov=0.0; uniform float veh=0.0; uniform float room=0.0;
 varying vec3 wp; varying vec3 wn; varying vec4 vc;
-vec3 lamps(vec3 p, vec3 m){ vec3 e=vec3(0.0); for(int i=0;i<ln;i++){ vec3 d=lp[i].xyz-p; float r=dot(d,d); if(r<330.0) e+=vec3(1.0,0.66,0.34)*lp[i].w*max(dot(m,d)*inversesqrt(r),0.0)/(1.0+r*0.16)*(1.0-smoothstep(150.0,330.0,r)); } return e; }
+vec3 lamps(vec3 p, vec3 m){ vec3 e=vec3(0.0); for(int i=0;i<ln;i++){ vec3 d=lp[i].xyz-p; float r=dot(d,d); if(r<330.0) e+=vec3(1.0,0.66,0.34)*lp[i].w*(max(dot(m,d)*inversesqrt(r),0.0)+0.55*smoothstep(-0.25,0.05,dot(m,d)*inversesqrt(r))/(1.0+r*0.9))/(1.0+r*0.16)*(1.0-smoothstep(150.0,330.0,r)); } return e; }
 vec3 lampr(vec3 p, vec3 r, float sh){ vec3 e=vec3(0.0); for(int i=0;i<ln;i++){ vec3 d=lp[i].xyz-p; float q=dot(d,d); if(q<700.0) e+=vec3(1.0,0.72,0.42)*lp[i].w*pow(max(dot(r,d)*inversesqrt(q),0.0),sh)*3.0/(1.0+q*0.03); } return e; }
 vec3 lin(vec3 c){ return pow(c,vec3(2.2)); }
 vec3 skyc(vec3 d,float lod){ return wsky(lin(textureLod(t,vec2(u0+atan(d.x,-d.z)/6.2831853,acos(clamp(d.y,-1.0,1.0))/3.14159265),lod).rgb)*1.9,d)*d_sky; }

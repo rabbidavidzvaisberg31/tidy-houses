@@ -151,7 +151,7 @@ def outside(g,wins,doors,glass):
         c=[(x0-.03,yb+.015,z1+.03),(x1+.03,yb+.015,z1+.03),(x1+.03,yb+.015,z0-.03),(x0-.03,yb+.015,z0-.03)];glass.append(('q',c))
         for x in((x0+x1)/2,):B(.04,.03,z1-z0+.12,(x,yb+.03,(z0+z1)/2),WH)
     # the court and the garden: walls of brick to the neighbors, a gate to the lane
-    BR='limest#b9795c'
+    BR='brickt'
     for w_,d_,c_ in((.14,ZB-ZL,(-X+.07,(ZB+ZL)/2)),(.14,3.96,(-X+.07,-14.32)),(.14,3.96,(X-.07,-14.32)),(3.44,.16,(-.98,-16.30)),(.74,.16,(2.33,-16.30))):
         k=max(1,round(max(w_,d_)/1.6))
         for i in range(k):o=(i+.5)/k-.5;B(w_/k if w_>d_ else w_,1.95,d_/k if d_>w_ else d_,(c_[0]+(o*w_ if w_>d_ else 0),.825,c_[1]+(o*d_ if d_>w_ else 0)),BR)
