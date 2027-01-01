@@ -1,0 +1,27 @@
+name Chinese
+rev
+f 小史;的秘密生活;禮讚;的哲學;大全=The Complete Book of;回憶錄;之謎;歷險記;之夢;的藝術;的科學;歸來;的理論;博物館;王國;審判記;之友;的智慧;的語言;地理;之歌;圖鑑=The Illustrated Book of;辭典;造反記
+n 茶;咖啡;饅頭=Steamed Buns;麵條=Noodles;檸檬;洋蔥;鹽;蜂蜜;雨傘;帽子;鈕扣;拖鞋;失蹤的襪子;鑰匙;門;窗;樓梯;椅子;茶壺;湯匙;時鐘;鏡子;燈;月亮;風;雨;雲;貓;山羊;蝸牛;蚊子;麻雀;自行車;耐心;沉默;笑;午睡;哈欠;悄悄話;口袋
+a 甄愛讀;史書香;文多彩;莫停筆;葉翻飛;章小回;賈作家;余白
+紅樓夢|曹雪芹|Dream of the Red Chamber, by Cao Xueqin, China, printed in 1791
+儒林外史|吳敬梓|The Scholars, by Wu Jingzi, China, 1750
+鏡花緣|李汝珍|Flowers in the Mirror, by Li Ruzhen, China, 1827
+西遊記|吳承恩|Journey to the West, by Wu Cheng’en, China, 1500s
+三國演義|羅貫中|Romance of the Three Kingdoms, by Luo Guanzhong, China, 1300s
+水滸傳|施耐庵|Water Margin, by Shi Nai’an, China, 1300s
+聊齋誌異|蒲松齡|Strange Tales from a Chinese Studio, by Pu Songling, China, printed in 1766
+浮生六記|沈復|Six Records of a Floating Life, by Shen Fu, China, early 1800s
+老殘遊記|劉鶚|The Travels of Lao Can, by Liu E, China, 1907
+吶喊|魯迅|Call to Arms, stories by Lu Xun, China, 1923
+唐詩三百首|蘅塘退士|Three Hundred Tang Poems, China, about 1763
+茶經|陸羽|The Classic of Tea, by Lu Yu, China, 760s
+園冶|計成|The Craft of Gardens, by Ji Cheng, China, 1631
+夢溪筆談|沈括|Dream Pool Essays, notes on nearly everything, by Shen Kuo, China, 1000s
+隨園食單|袁枚|Recipes from the Garden of Contentment, by Yuan Mei, China, 1792
+天工開物|宋應星|The Works of Heaven and Human Skill, how things are made, by Song Yingxing, China, 1600s
+東京夢華錄|孟元老|Dreams of the Eastern Capital, city life remembered by Meng Yuanlao, China, 1147
+陶庵夢憶|張岱|Dream Recollections, by Zhang Dai, China, 1600s
+閑情偶寄|李漁|Casual Notes on Idle Pleasures, by Li Yu, China, 1600s
+牡丹亭|湯顯祖|The Peony Pavilion, a play by Tang Xianzu, China, 1598
+西廂記|王實甫|Romance of the Western Chamber, a play by Wang Shifu, China, about 700 years ago
+本草綱目|李時珍|Compendium of Materia Medica, by Li Shizhen, China, 1596

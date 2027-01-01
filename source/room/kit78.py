@@ -82,5 +82,5 @@ add12(_s,'Lamps',[('tn_lit','String of bulbs in three swags','fairy festoon ligh
 add12(_s,'Lamps',[('tn_lic','String of bulbs for a ceiling','fairy festoon lights pole ridge '+_k8,lambda:lit8(3.4,True))],'c')
 add12(_s,'Soft things',[('tn_skn','Sheepskin','rug throw floor cozy '+_k8,skin8)])
 add12(_s,'Wall things' if 0 else 'Soft things',[('tn_bun','Little flags on a cord','bunting pennants garland party '+_k8,bunt8)],'w')
-LAMP.update(tn_lan=(0,.16),tn_lit=(.15,-.12),tn_lic=(0,-.35))
+LAMP.update(tn_lan=(0,.16),tn_lit=(0,.7),tn_lic=(0,1.7))
 KM78={};KIT2+=KIT12[K78:]
