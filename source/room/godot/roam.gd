@@ -20,7 +20,7 @@ func _turn(v):
 	on = v; M.seen_key = null; M.sm_dirty = 2; M.wake = 30; asked = ""; if M.hood: M.hood.walk = v
 	M.emit("outside", {"on": v}); if not v: M.emit("room", {"r": M.cur})
 const PAINTED = ["chato", "cresc", "montr", "neocl", "kyoto", "venez", "castle", "bohem", "dacha"]   # their doors are painted like the trim
-var ks = 0; var kd = []; var kw = []; var kat = Vector3.INF; var mn = 0
+var ks = 0; var kd = []; var kw = []; var kg = []; var kat = Vector3.INF; var mn = 0
 func cut(c):   # the doors and windows between a porch and the rooms are the house's own: the street's picture of them steps aside
 	var k = 0 if not lk else 1
 	if k and M.HB.grow(5.0).has_point(c): k = 2
@@ -30,9 +30,11 @@ func cut(c):   # the doors and windows between a porch and the rooms are the hou
 	ks = k; kat = c; mn = z   # pieces of the picture that arrive later are cut as well
 	if kd.is_empty():
 		for q in M.R.doors:
-			if (M.RM[int(q.a)].out != null) == (M.RM[int(q.b)].out != null): continue
-			var y = M.RM[int(q.a)].lo.y; var o = M.RM[int(q.a)].out != null; var w = int(q.wb if o else q.wa)
-			kd.append(_box(w, q.p, q.q, y + 0.015, y + q.h, q.at, _deep(int(q.b if o else q.a), w)))
+			var A = M.RM[int(q.a)]; var B_ = M.RM[int(q.b)]
+			if (A.out != null) == (B_.out != null) and A.id != "garage" and B_.id != "garage": continue   # the street draws its own leaf between a garage and the house as well
+			var y = A.lo.y; var o = A.out != null or (B_.out == null and A.id == "garage"); var w = int(q.wb if o else q.wa); var dp = _deep(int(q.b if o else q.a), w)
+			kd.append(_box(w, q.p, q.q, y + 0.015, y + (q.h if A.out != null or B_.out != null else maxf(q.h, 2.14)), q.at, dp if A.out != null or B_.out != null else maxf(dp, 0.3)))
+			if A.out == null and B_.out == null: var e = kd[-1]; var u = Vector3(0.05, 0.05, 0.02) if w in [0, 2] else Vector3(0.02, 0.05, 0.05); kg.append([e[0] - Vector3(u.x, 0, u.z), Vector3(e[1].x + u.x, maxf(e[1].y, y + 2.12) + 0.05, e[1].z + u.z)])   # and its frame
 		for o in M.RM:
 			if o.out == null: continue
 			for q in o.wn:
@@ -44,8 +46,8 @@ func cut(c):   # the doors and windows between a porch and the rooms are the hou
 	var L = kd + kw
 	if L.size() > 24: L.sort_custom(func(a, b): return (a[0] + a[1]).distance_squared_to(c * 2.0) < (b[0] + b[1]).distance_squared_to(c * 2.0))
 	for q in M.hood.mine:
-		if k and str(q[1].k).begins_with("ext.") and not (q[1].k == "ext.4" and M.hood.own.get_slice("~", 0) in PAINTED): continue   # arches and frames are part of the house and stay
-		var B = [] if k == 0 else (L if k == 2 and q[1].m in ["pane", "clearp"] else kd).slice(0, 24); var m = q[2]
+		if k and str(q[1].k).begins_with("ext.") and not (q[1].k == "ext.4" and M.hood.own.get_slice("~", 0) in PAINTED) and (kg.is_empty() or q[1].k != "ext.4"): continue   # arches and frames are part of the house and stay
+		var B = [] if k == 0 else (L if k == 2 and q[1].m in ["pane", "clearp"] else kg if q[1].k == "ext.4" and not (M.hood.own.get_slice("~", 0) in PAINTED) else kd).slice(0, 24); var m = q[2]
 		while m:   # a tall building draws its windows in several passes
 			m.set_shader_parameter("kn_", B.size())
 			if B.size(): m.set_shader_parameter("ka_", PackedVector3Array(B.map(func(b): return b[0]))); m.set_shader_parameter("kb_", PackedVector3Array(B.map(func(b): return b[1])))
