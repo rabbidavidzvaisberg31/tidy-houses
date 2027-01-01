@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 # Clocks that go: takes the hands and pendulums out of the finished models and stores each as a part of its own,
 # turned to twelve o'clock, with "h" = [kind, middle x, y, z, face (0 looks forward, 1 looks up), length].
-# Kinds: 0 hour, 1 minute, 2 seconds, 3 pendulum, 4 sun (once a day), 5 moon, 6 digits. The engine turns them (main.gd, _clocks).
+# Kinds: 0 hour, 1 minute, 2 seconds, 3 pendulum, 4 sun (once a day), 5 moon, 6 digits, 7 the shaft of a windmill (turns with the sails). The engine turns them (main.gd, _clocks).
 #   python3 clocks.py [ids]   (after zfix.py; a model that has been done is left alone)
 import sys,json,zlib,struct,os,numpy as np
 D='/home/user/realroom/site/items/'
@@ -85,6 +85,14 @@ def do(i):
             hr=b[0]-a[0]<.009;c=(np.array([a[0]+.0009,0,b[2]-.0009]) if hr else np.array([b[0]-.0011,0,a[2]+.001]));c[1]=(a[1]+b[1])/2
             v=V(j,k)-c;f=v[np.linalg.norm(v,axis=1)>.0065 if hr else np.linalg.norm(v,axis=1)>.009].mean(0);take(j,CO[j][k],0 if hr else 1,c,1,ang(f[0],-f[2]),0 if hr else .0003)
         print('  hands',len(C))
+    if i=='wm_whl':   # the shaft and its great wheel turn with the sails; the timbers and straps that carry them stay
+        B=[(j,k,V(j,k)) for j in CO for k in range(len(CO[j]))];ax=max((v for j,k,v in B if L[j]['p']['m']=='oak'),key=lambda v:np.ptp(v[:,2]));mid=np.array([0,(ax[:,1].min()+ax[:,1].max())/2,0]);G={}
+        for j,k,v in B:
+            z=(v[:,2].min()+v[:,2].max())/2
+            if np.ptp(v[:,2])<.3 and min(abs(z+.84),abs(z-.78))<.10 and not(-.45<z<-.1):continue
+            G.setdefault(j,[]).append(CO[j][k])
+        for j,t in G.items():take(j,np.concatenate(t),7,mid,0,0)
+        print('  shaft at',mid.round(3),'moving',{L[j]['p']['m']:len(t) for j,t in G.items()},'of',len(B))
     if i=='ck_clk':
         take(2,CO[2][23],4,np.array([0,0,.082]),0,ang(-.2873,.2076));t=ang(.2943,-.104)
         for k in range(len(CO[2])):
@@ -119,6 +127,6 @@ def do(i):
         print('  box grew',(l2-lo).round(4),(h2-lo-sp).round(4))
     for q in new:q['P']=np.round((q.pop('w')-l2)/s2*65535).astype(np.uint16)
     H['lo']=[round(float(x),6) for x in l2];H['sp']=[round(float(x),6) for x in s2];write(io,H,L+new,tail);print(i,[(q['p']['m'],q['p']['h'][0]) for q in new])
-ALL=[*P0,*UP,'ck_clk','tw_sta',*DIG]
+ALL=[*P0,*UP,'ck_clk','wm_whl','tw_sta',*DIG]
 if __name__=='__main__':
     for i in [x for x in sys.argv[1:] if x.removesuffix('_o') in ALL] if len(sys.argv)>1 else ALL:do(i)

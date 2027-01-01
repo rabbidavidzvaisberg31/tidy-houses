@@ -129,4 +129,6 @@ func near(it, o: Vector3, d: Vector3) -> bool:   # the finger is on the tap itse
 	for t in w.get("t", []): P.append(Vector3(t[1], t[2], t[3]))
 	for h in w.get("h", []): P.append(Vector3(h[0], h[1], h[2]))
 	if P.is_empty(): return int(w.k) == 3
-	return P.any(func(p): var g = it.n.global_transform * p; return (g - o).cross(d).length() < 0.17)
+	if P.any(func(p): var g = it.n.global_transform * p; return (g - o).cross(d).length() < 0.17): return true
+	return int(w.k) == 1 and d.y < -0.1 and w.get("s", []).any(func(s):   # or in the basin: where the finger comes past the rim
+		var g = it.n.global_transform * Vector3(s[0], s[1] + 0.17, s[2]); var q = o + d * ((g.y - o.y) / d.y); return g.y < o.y and (q - g).length() < 0.25)

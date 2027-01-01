@@ -84,5 +84,20 @@
   const mute = v => { on = !v; if (ac) out.gain.setTargetAtTime(on ? .8 : 0, ac.currentTime, .05); };
   const wakeup = () => { init(); if (rv && !rn) rain(rv); if (wv && !wn) water(wv); }; addEventListener('pointerdown', wakeup, true); addEventListener('touchend', wakeup, true);
   document.addEventListener('visibilitychange', () => { if (ac) document.hidden ? ac.suspend() : ac.resume(); });
-  window.Sound = { play(n, p = 0) { if (!ac || !on || !S[n]) return; try { S[n](ac.currentTime + .004, +p || 0); } catch (e) {} }, music, mute, rain, water, thunder, motor, air };
+  /* instruments and bells, for a tap on them: a few notes each, never the same twice */
+  const inst = k => { if (!ac || !on) return; try { const t = ac.currentTime + .01, n = [0, 1, 2, 3, 4].map(() => Math.random() * 8 | 0), N = (i, o = 0) => midi(60 + o + scale[i % 5] + 12 * (i / 5 | 0));
+    const long = (f, a, d, v, ty, c) => { const o = ac.createOscillator(), g = ac.createGain(), b = ac.createBiquadFilter(); o.type = ty; o.frequency.value = f; const l = ac.createOscillator(), lg = ac.createGain(); l.frequency.value = 5.5; lg.gain.value = f * .006; l.connect(lg); lg.connect(o.frequency); b.type = 'lowpass'; b.frequency.value = c; g.gain.setValueAtTime(.0001, a); g.gain.linearRampToValueAtTime(v, a + d * .25); g.gain.linearRampToValueAtTime(.0001, a + d); o.connect(b); b.connect(g); g.connect(out); g.connect(out.rev); o.start(a); l.start(a); o.stop(a + d + .05); l.stop(a + d + .05) };
+    if (k === 'piano') n.slice(0, 4).forEach((i, j) => { const a = t + j * .2; tone(N(i), a, 1.6, .22, 'triangle'); tone(N(i) * 2, a, .9, .07) });
+    else if (k === 'pluck') n.forEach((i, j) => { const a = t + j * .11; tone(N(i, -5), a, 1.1, .17, 'sawtooth', out, N(i, -5) * .998); tone(N(i, -5) * 2, a, .5, .06, 'triangle') });
+    else if (k === 'bow') n.slice(0, 2).forEach((i, j) => long(N(i), t + j * .7, .95, .1, 'sawtooth', 1900));
+    else if (k === 'brass') n.slice(0, 3).forEach((i, j) => long(N(i, -12), t + j * .3, .45, .13, 'sawtooth', 1300));
+    else if (k === 'wind') n.slice(0, 4).forEach((i, j) => long(N(i, 12), t + j * .24, .36, .13, 'sine', 4000));
+    else if (k === 'reed') [0, 2, 4].forEach(i => long(N(i), t, 1.1, .05, 'square', 1800));
+    else if (k === 'drum') [0, .22, .33, .55].forEach((q, j) => { tone(j % 2 ? 190 : 110, t + q, .28, .5, 'sine', out, j % 2 ? 120 : 52); noise(t + q, .05, .1, 900, .6, 'lowpass') });
+    else if (k === 'wood') n.forEach((i, j) => tone(N(i, 12), t + j * .13, .35, .25, 'sine'));
+    else if (k === 'bell' || k === 'clock') { const f = k === 'clock' ? 523 : 880; for (let j = 0; j < (k === 'clock' ? 2 : 1); j++) [1, 2.01, 2.99, 4.2].forEach((m, i) => tone(f * m, t + j * .8, 2.2 - i * .4, .14 / (i + 1))) }
+    else if (k === 'synth') n.forEach((i, j) => tone(N(i), t + j * .12, .2, .09, 'square'));
+    else if (k === 'tune') for (let j = 0; j < 12; j++) { const a = t + j * .24; tone(N(Math.random() * 8 | 0), a, .4, .09, 'triangle'); if (!(j % 2)) tone(N(0, -24 + (j % 4 ? 7 : 0)), a, .3, .14, 'triangle') }
+  } catch (e) {} };
+  window.Sound = { inst, play(n, p = 0) { if (!ac || !on || !S[n]) return; try { S[n](ac.currentTime + .004, +p || 0); } catch (e) {} }, music, mute, rain, water, thunder, motor, air };
 })();

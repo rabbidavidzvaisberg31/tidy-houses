@@ -19,7 +19,7 @@ DOORS=[D_('hall','porch',-1.32,1.32,2.45),D_('hall','stair',-.55,1.05,2.5),D_('s
 WIN=[W_('kitchen',0,.75,1.7,1.10,2.35)]+[W_(r,2,s*1.50,.84,.80,2.30) for r in('main','kids') for s in(-1,1)]+[W_(r,0,s*1.02,1.25,.85,2.30) for r in('gran','study') for s in(-1,1)]+[W_('hallw',2,1.30,1.1,.75,2.10),W_('hallw',0,1.30,1.1,.75,2.10)]
 SX=1.21;Z0,Z1=-2.0,2.0;WL=[.16,B_,Z0,Z1];SKY=(.20,2.12,-2.0,2.0)
 PLAN=dict(H=H1,tx=.085,u0=.73,hdri='je_gray_park',style='hanoi',midrail=False,rail='walnut',ground=1,gy=GY,lot=[0,0,6,16],path=[0,0,13],foot=[0,0,2.4,8.5],rooms=ROOMS,win=WIN,doors=DOORS,out={i:(5,) for i in range(EXT,len(ROOMS))},bare=[],sky=[(IX['hallw'],*SKY)],
- stairs=[dict(a=IX[a],b=IX[b],x0=SX,x1=B_,z0=Z0,z1=Z1,ax=1,s=-1,n=n,well=WL,rail=1,flip=1,frame='black',mt='terra') for a,b,n in(('stair','hallu',17),('hallu','hallv',16),('hallv','hallw',16))])
+ stairs=[dict(a=IX[a],b=IX[b],x0=SX,x1=B_,z0=Z0,z1=Z1,ax=1,s=-1,n=n,well=WL,rail=1,wide=1,flip=1,frame='black',mt='terra') for a,b,n in(('stair','hallu',17),('hallu','hallv',16),('hallv','hallw',16))])
 R1=Q-.02;RT=Q+H4+.18;PP=Q+1.10;ZR=3.24;I=.16   # the terraces; the roof over the top of the stairs; the tops of the terrace walls
 def planes(PL,wins,doors):
     s=Shell(PL,wins,doors,EXT);W=s.wall
@@ -156,9 +156,9 @@ def inside(put,g,RMS,OUT,Y0,HH,cuts):
     import flight
     for q in('hallu','hallv','hallw'):   # iron railings round the open shaft on every floor
         r=IX[q];y=Y0[r];g5=lambda r_,mt:g((r_[0] if isinstance(r_,tuple) else r_,5),mt)
-        flight.gallery(g5,'hanoi',r,Z0,Z1,y,.16-.03,0,-1);flight.gallery(g5,'hanoi',r,.13,SX-.02,y,Z1+.03,1,1);flight.gallery(g5,'hanoi',r,.13,SX-.02,y,Z0-.03,1,-1)
+        flight.gallery(g5,'hanoi',r,Z0-.03,Z1+.045,y,.13,0,-1,H=.90);flight.gallery(g5,'hanoi',r,.13,SX-(.045 if q=='hallw' else -.02),y,Z1+.045,1,1,H=.90);flight.gallery(g5,'hanoi',r,.13,SX+.045,y,Z0-.03,1,-1,H=.90)   # the stairs bring the piece at their own front
+        vic.bx(g((r,5),'stonef#b9a58e'),'stonef#b9a58e',B_-SX-.01,.030,.07,((SX+B_)/2,y-.0125,Z0-.030))   # the edge of the floor at the top step
         for w,d,c in((.05,Z1-Z0+.05,(.16,y-.30,(Z0+Z1)/2)),(B_-.16,.05,((B_+.16)/2,y-.30,Z0)),(B_-.16,.05,((B_+.16)/2,y-.30,Z1))):vic.bx(g((r,5),'white'),'white',w,.05,d,c)   # a plaster bead under the edge of the shaft
-        if q=='hallw':flight.gallery(g5,'hanoi',r,SX+.02,B_-.01,y,Z1+.03,1,1)
     for q in('hall','main','kids','study','gran'):   # a plaster cove and a rose in the middle of the ceiling
         r=IX[q];x0,x1,z0,z1=ROOMS[r][2:6];y=Y0[r]+HH[r];m=g((r,4),'white')
         for w,h,d,c in((x1-x0-.01,.07,.09,((x0+x1)/2,y-.035,z0+.045)),(x1-x0-.01,.07,.09,((x0+x1)/2,y-.035,z1-.045)),(.09,.07,z1-z0-.01,(x0+.045,y-.035,(z0+z1)/2)),(.09,.07,z1-z0-.01,(x1-.045,y-.035,(z0+z1)/2))):vic.bx(m,'white',w,h,d,c)

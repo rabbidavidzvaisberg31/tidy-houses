@@ -9,10 +9,11 @@ func start(s, d):   # d: {id: lot, road: [pieces of road in the order they are b
 	S = s; M = s.M; id = d.id; boat = not S.LT.has(id); var new = d.get("road", []); if not new is Array: new = []
 	for h in S.H: if h.id == S.packs_at.get(id, ""): hs = h
 	if hs == null or not S.lotn.has(id): return
-	on = true; t = 0.0; T = S.at_of(id); sd = 1.0 if boat else S.LT[id].s; base = hs.g; _path(new)
+	on = true; t = 0.0; free = d.has("free"); T = S.at_of(id); sd = 1.0 if boat else S.LT[id].s; base = hs.g; _path(new)
 	if P.size() > 1: laid = clampf(D[-1] / 14.0, 5.0, 15.0); road = laid + 1.8   # built all the way, then a moment to look at it, and only then the house
 	var k0 = "" if boat else Roll.kind(hs.id); late = Roll.TIME + 0.6 if k0 != "" else 0.0; way = {} if boat else Raise.of(hs.id); len_ = 9.4 if boat or not way.has("w") else float(way.get("T", 14.0))
 	end = road + late + (0.0 if boat else len_); y0 = maxf(base, hs.y - 0.6); top = y0 + float(hs.lot.bb[4]) + 0.6
+	if free: M.emit("bsteps", {"s": (way.get("s", []) if not boat else []).map(func(q): return [snappedf((q[0] + late) / maxf(end - road, 0.1), 0.001), q[2]])})
 	if not boat:
 		for n in S.lotn[id].n:
 			if not n.has_meta("g"): bare.append(n); continue
@@ -123,6 +124,10 @@ func _yard(v):   # what stands in the yard waits until the house is done
 		var q = l.inv * n.position; var fl = n.has_meta("id") and S.HELM.W.has(n.get_meta("id"))
 		if absf(q.z) < l.hw + (70.0 if fl and str(hs.id).begins_with("marin") else 0.0) and q.x * sd > 6.0 and q.x * sd < l.dp + (8.0 if fl else 0.0): n.visible = v or fl and sail_
 func tap(ev) -> bool:   # a tap ends it, a drag looks round
+	if free:
+		if ev is InputEventScreenTouch and ev.pressed: down = ev.position
+		elif ev is InputEventScreenTouch and ev.position.distance_to(down) < 8.0 * M.px: S.touches.erase(ev.index); return true
+		return false
 	if ev is InputEventScreenTouch:
 		if ev.pressed: down = ev.position
 		elif ev.position.distance_to(down) < 8.0 * M.px: t = maxf(t, end)
@@ -202,8 +207,22 @@ func _show(dt):
 	for q in puffs: q[2] += dt; q[0] += q[1] * dt; q[1] *= 1.0 - dt
 	puffs = puffs.filter(func(q): return q[2] < q[3]); dust.visible_instance_count = puffs.size()
 	for i in puffs.size(): var q = puffs[i]; var w = q[2] / q[3]; dust.set_instance_transform(i, Transform3D(Basis().scaled(Vector3.ONE * q[4] * (0.6 + 1.6 * w)), q[0])); dust.set_instance_color(i, Color(1, 1, 1, 0.55 * sin(PI * pow(w, 0.6))))
+var free = false; var play = true; var rate = 0.6; var said = 0.0; var eyes = false   # How it is built: forward, back, stop, as the player likes
+func cmd(d):
+	if d.has("free"): free = true
+	if d.has("play"):
+		play = d.play; if play and t > end - 0.1: t = road
+	if d.has("rate"): rate = float(d.rate)
+	if d.has("t"): t = clampf(road + float(d.t) * (end - road), 0.0, end - 0.02); _show(0.001); said = 0.0
+	if d.has("end"): free = false; t = end; _done()
+func _free(dt):
+	if play: t = minf(t + dt * rate, end - 0.02); _show(dt * rate); if t > end - 0.05: play = false
+	if S.touches.size(): eyes = true
+	if not eyes: _aim(dt)
+	said -= dt; if said <= 0.0: said = 0.12; M.emit("bat", {"t": snappedf((t - road) / maxf(end - road, 0.1), 0.001), "play": play})
 func _process(dt):
 	if not on: return
+	if free: M.wake = 30; _free(minf(dt, 0.1)); return
 	dt = minf(dt, 0.1); M.wake = 30; if still: M.wake = 30; return
 	if hold: _aim(4.0); return
 	t += dt

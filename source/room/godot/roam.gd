@@ -33,7 +33,12 @@ func cut(c):   # the doors and windows between a porch and the rooms are the hou
 			var y = M.RM[int(q.a)].lo.y; var o = M.RM[int(q.a)].out != null; var w = int(q.wb if o else q.wa)
 			kd.append(_box(w, q.p, q.q, y + 0.015, y + q.h, q.at, _deep(int(q.b if o else q.a), w)))
 		for o in M.RM:
-			if o.out != null: for q in o.wn: if M.RM[q[4]].out == null: kw.append(_box(q[0], q[1], q[2], q[7] if q.size() > 7 else o.lo.y, q[3], q[6] if q.size() > 6 else [o.lo.z, o.lo.x, o.hi.z, o.hi.x][q[0]], _deep(q[4], int(q[0]))))
+			if o.out == null: continue
+			for q in o.wn:
+				if M.RM[q[4]].out != null: continue
+				var b = _box(q[0], q[1], q[2], q[7] if q.size() > 7 else o.lo.y, q[3], q[6] if q.size() > 6 else [o.lo.z, o.lo.x, o.hi.z, o.hi.x][q[0]], _deep(q[4], int(q[0])))
+				if kd.any(func(e): return e[0].x > b[0].x - 0.05 and e[1].x < b[1].x + 0.05 and e[0].z > b[0].z - 0.05 and e[1].z < b[1].z + 0.05 and e[0].y > b[0].y - 0.1 and e[1].y < b[1].y + 0.1): var u = Vector3(0.14, 0.14, 0.06) if int(q[0]) in [0, 2] else Vector3(0.06, 0.14, 0.14); kd.append([b[0] - Vector3(u.x, 0, u.z), b[1] + u])   # a glass wall with a door in it: its frame, all round, is the house's own too
+				else: kw.append(b)
 	var L = kd + kw
 	if L.size() > 24: L.sort_custom(func(a, b): return (a[0] + a[1]).distance_squared_to(c * 2.0) < (b[0] + b[1]).distance_squared_to(c * 2.0))
 	for q in M.hood.mine:
@@ -86,15 +91,15 @@ func _go(p, v) -> Vector3:
 func tap(sp, far = 60.0) -> bool:   # a tap on the ground outside: go there; far: how far off the wall of the room stands
 	if not ready(): return false
 	var o = M.cam.project_ray_origin(sp); var d = M.cam.project_ray_normal(sp); var y = M.gt.y - 1.55
-	if d.y > -0.03: return on
+	if d.y > -0.03: return on and M._toward(o, d, 60.0)
 	var t = 0.0; var H = M.hood
 	while t < 45.0:   # along the ray until it meets the ground
 		t += 0.2; if not on and t > far: return false
 		var q = o + d * t; var g = H._floor(H.OX * q, y + H.OX.origin.y + 0.3); g = y if g > 90.0 else g - H.OX.origin.y
 		if q.y <= g + 0.02:
 			if not on and _in(q): return false
-			M.goal = [Vector3(q.x, g + 1.55, q.z)]; M.stuck = 0.0; M.emit("goal", {}); return true
-	return on
+			return M._walk_to(Vector3(q.x, g, q.z))
+	return on and M._toward(o, d, 60.0)
 func _in(q) -> bool: return M.RM.any(func(r): return q.x > r.lo.x and q.x < r.hi.x and q.z > r.lo.z and q.z < r.hi.z and absf(q.y - r.lo.y) < 0.5)
 func tick(dt, v: Vector3, moved: bool):   # what is close: another house's door you walk up to, the showroom, the golf cart
 	if not on: return

@@ -597,7 +597,7 @@ def draw(g,q,ya,yb,room=None):
                 f=e if mt==a else e+.0012;M_=A(mt);quad(M_,mt,(xc+p,y+f,z+ns),(xc+r,y+f,z+ns),(xc+r,y+f,z-td),(xc+p,y+f,z-td),(0,1,0));quad(M_,mt,(xc+p,y-tt-.004,z+ns+f),(xc+r,y-tt-.004,z+ns+f),(xc+r,y+f,z+ns),(xc+p,y+f,z+ns),(0,.3,.95));quad(M_,mt,(xc+p,y-ri+e,z+f),(xc+r,y-ri+e,z+f),(xc+r,y-tt-.004,z+f),(xc+p,y-tt-.004,z+f),(0,0,1))
             if k:K.tube(A('brass'),'brass',[(xc-w-.035,y-ri+.016,z+.016),(xc+w+.035,y-ri+.016,z+.016)],.0062,6);[ball(A('brass'),'brass',(xc+s*(w+.038),y-ri+.016,z+.016),.0125,6) for s in(-1,1)]
     # railings: along each open side up to where the ceiling is reached, then bars up to it
-    H=T.get('H',.86);rm,rp=T['rail'];ur=(Ha-ri-H-.075)/m;top_u=min(L,ur)
+    H=T.get('H',.86);rm,rp=T['rail'];ur=(Ha-ri-H-.075)/m;top_u=L if q.get('wide') else min(L,ur)   # wide: beside an open shaft no ceiling is in the way
     for s in op:
         x=x1-s*0-.045 if s>0 else x0+.045
         if T['side']=='chest' or mass:x=x
@@ -611,7 +611,7 @@ def draw(g,q,ya,yb,room=None):
                 for u in R.slots(top_u,L,.118):
                     h=ya+Ha-(ya+ri+m*u);b=R.base(u)
                     if h-b>.10:R.bar(FM,u,b,h,.012 if T.get('led') else .016)
-        elif q.get('ys') or Ha>8:T.get('post2',T['post'])(A,x,yb,z0+.02,H-.0)
+        elif q.get('ys') or q.get('wide') or Ha>8:T.get('post2',T['post'])(A,x,yb,z0+.02,H-.0)
     for s in(-1,1):   # and a handrail on the wall
         if s in op or not T.get('wall') or (x1-x0)<.8:continue
         x=x0+.065 if s<0 else x1-.065;e=min(L,L);mt=T['wall'];K.tube(A(mt),mt,[(x,pit(z1-.05)+H,z1-.05)]+[(x,pit(z0+.04)+H,z0+.04)],.019,8);[ball(A(mt),mt,(x,pit(z)+H,z),.019,8) for z in(z1-.05,z0+.04)]
@@ -621,12 +621,15 @@ def draw(g,q,ya,yb,room=None):
     B_=lambda mt:g(q['b'],mt);a,b,c,d=q['well'];e=.045;p2=T.get('post2',T['post']);H2=.90
     lf=not q.get('sides') and not(q.get('under') and a-room[1]<.3) and a-room[1]>.3;rt=room[2]-b>.3;fz=d+e;run=[]
     xl=a-e if lf else max(a-e,room[1]+.03);xr=b+e if rt else min(b+e,room[2]-.03)
-    if lf:run.append(((a-e,yb,c),(0,0,1),d+e-c,(1,0,0)))
+    if lf and not q.get('wide'):run.append(((a-e,yb,c),(0,0,1),d+e-c,(1,0,0)))
     kv=q.get('cover')   # the next flight, closed below, stands on part of the opening
-    if rt and not kv:run.append(((b+e,yb,c),(0,0,1),d+e-c,(-1,0,0)))
+    if rt and not kv and not q.get('wide'):run.append(((b+e,yb,c),(0,0,1),d+e-c,(-1,0,0)))
     if rt and kv and kv[0]-c>.3:run.append(((b+e,yb,c),(0,0,1),kv[0]-c,(-1,0,0)))
-    if not q.get('under') and room[4]-d>.2 and not(kv and kv[1]>=d):run.append(((xl,yb,fz),(1,0,0),xr-xl,(0,0,-1)))
-    done=set()
+    nx=q.get('nx');done=set()   # nx: the next flight, open below, starts here: its foot stays free, and the railing ends at its newel
+    if not q.get('under') and room[4]-d>.2 and not(kv and kv[1]>=d):
+        for p_,q_ in([(xl,xr)] if not nx else [(xl,nx[0]+.03),(nx[1]-.03,xr)]):
+            if q_-p_>.14:run.append(((p_,yb,fz),(1,0,0),q_-p_,(0,0,-1)))
+        if nx:done|={(round(v,2),round(fz,2)) for v in(nx[0]+.03,nx[1]-.03)}
     for org,dr,l_,out in run:
         R=Run(g,q['b'],org,dr,0.,l_,out,H2);i=(l_>.3)*.05;T['inf'](R,i,l_-i);R.rail(rm,rp,0,l_,H2)
         for u in(0,l_):

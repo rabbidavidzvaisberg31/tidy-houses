@@ -227,7 +227,7 @@ def trims():
                 else:vic.stairx(g_,q,*q['ys'],RM0[q['a']][1:6] if q.get('rw') else None)   # rw: with handrails on the walls of its stairwell
                 continue
             if 'ys' in q:vic.stair(g_,dict(q,ra=q.get('ra') or RM0[q['a']][1:6],Ha=HH[q['a']]),*q['ys']);continue
-            vic.stair(g_,dict(q,ra=RM0[q['a']][1:6],Ha=HH[q['a']],cov=any(t is not q and t['a']==q['b'] and (t.get('main') or t.get('sq')) and t['x0']<q['x1'] and t['x1']>q['x0'] and t['z0']<q['z1'] and t['z1']>q['z0'] for t in STR),over=any(t is not q and t['b']==q['a'] and t.get('well') and t['well'][0]<q['x1'] and t['well'][1]>q['x0'] and t['well'][2]<q['z1'] and t['well'][3]>q['z0'] for t in STR)),Y0[q['a']],Y0[q['b']],RM0[q['b']][1:6]);vic.shaft(g_,q,Y0[q['a']]+HH[q['a']],Y0[q['b']],0)
+            vic.stair(g_,dict(q,nx=next(([t['x0'],t['x1']] for t in STR if q.get('well') and t is not q and t['a']==q['b'] and t.get('ax')==1 and not(t.get('main') or t.get('sq') or t.get('ys')) and t['x0']<q['x1'] and t['x1']>q['x0'] and t['z0']<q['z1'] and t['z1']>q['z0'] and (Y0[t['b']]-Y0[t['a']])*(t['z1']-q['well'][3]-.045)/(t['z1']-t['z0'])<1),None),ra=RM0[q['a']][1:6],Ha=HH[q['a']],cov=any(t is not q and t['a']==q['b'] and (t.get('main') or t.get('sq')) and t['x0']<q['x1'] and t['x1']>q['x0'] and t['z0']<q['z1'] and t['z1']>q['z0'] for t in STR),over=any(t is not q and t['b']==q['a'] and t.get('well') and t['well'][0]<q['x1'] and t['well'][1]>q['x0'] and t['well'][2]<q['z1'] and t['well'][3]>q['z0'] for t in STR)),Y0[q['a']],Y0[q['b']],RM0[q['b']][1:6]);vic.shaft(g_,q,Y0[q['a']]+HH[q['a']],Y0[q['b']],0)
     elif OUT:outside(G)
     for r,R in enumerate(RMS):
         if r in OUT or VIC:continue

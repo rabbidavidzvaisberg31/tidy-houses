@@ -7,7 +7,7 @@ var touches = {}; var pinch = 0.0; var mid = Vector2(); var moved = false; var s
 const SPIN = {"mill": Vector3(0.0, 14.75, 5.42)}   # houses with sails: where these turn
 var spins = []; var sa = 0.0
 func _spin(dt):
-	sa = wrapf(sa + dt * (0.30 + 0.55 * absf(M.WX.wind if M.WX else 0.0)), 0.0, TAU); spins = spins.filter(func(s): return is_instance_valid(s[0]))
+	sa = M.sa if M.turns.size() else wrapf(sa + dt * (0.30 + 0.55 * absf(M.WX.wind if M.WX else 0.0)), 0.0, TAU); spins = spins.filter(func(s): return is_instance_valid(s[0]))
 	for s in spins: var b = Basis(s[2], sa); s[0].transform = Transform3D(b, s[1] - b * s[1])
 const COL = {"sailw": [0.74, 0.72, 0.66], "saild": [0.10, 0.17, 0.12], "sailr": [0.44, 0.075, 0.045], "pcop": [0.150, 0.330, 0.255], "sgra": [0.200, 0.165, 0.130], "pblu": [0.200, 0.330, 0.450], "ppin": [0.660, 0.360, 0.290], "pflo": [0.62, 0.030, 0.026], "pgre": [0.074, 0.147, 0.070], "poch": [0.584, 0.347, 0.091], "pred": [0.296, 0.060, 0.028], "oak": [0.40, 0.255, 0.14], "alu": [0.52, 0.53, 0.55], "mirror": [0.62, 0.64, 0.67], "carglass": [0.016, 0.020, 0.023], "cream": [0.74, 0.70, 0.62], "pool": [0.030, 0.165, 0.190], "palmt": [0.30, 0.225, 0.155], "palmf": [0.115, 0.215, 0.050], "duneg": [0.36, 0.38, 0.17], "white": [0.80, 0.79, 0.76], "black": [0.030, 0.031, 0.034], "walnut": [0.20, 0.105, 0.055], "doorw": [0.23, 0.105, 0.050], "brickt": [0.36, 0.17, 0.12], "brass": [0.62, 0.45, 0.20], "bark": [0.16, 0.115, 0.080], "curbc": [0.50, 0.49, 0.46], "stonec": [0.52, 0.50, 0.46], "cedarc": [0.42, 0.22, 0.115], "cord": [0.50, 0.39, 0.25], "ropeb": [0.40, 0.28, 0.16], "footg": [0.30, 0.29, 0.27], "modgrass": [0.12, 0.24, 0.05], "mred": [0.50, 0.07, 0.05], "mblue": [0.10, 0.22, 0.36], "mstone": [0.68, 0.55, 0.36], "mgreen": [0.12, 0.24, 0.16], "mslate": [0.09, 0.10, 0.12], "mterra": [0.52, 0.19, 0.09], "lampg": [1.6, 1.35, 0.95], "copper": [0.5, 0.25, 0.14], "cactus": [0.150, 0.235, 0.105], "agave": [0.235, 0.330, 0.255], "pearc": [0.210, 0.320, 0.150], "ocot": [0.250, 0.215, 0.145], "packed": [0.30, 0.255, 0.195], "granr": [0.330, 0.325, 0.310], "cedar": [0.30, 0.165, 0.080], "pine": [0.30, 0.165, 0.080], "rock": [0.480, 0.345, 0.245], "verde": [0.300, 0.340, 0.130], "turf": [0.165, 0.225, 0.060], "mgrass": [0.205, 0.290, 0.075], "birch": [0.66, 0.64, 0.58], "steel": [0.42, 0.43, 0.45], "flowW": [0.82, 0.81, 0.74], "flowB": [0.20, 0.20, 0.66], "flowL": [0.42, 0.27, 0.56], "flowP": [0.62, 0.12, 0.33], "flowR": [0.70, 0.12, 0.09], "flowY": [0.84, 0.55, 0.06], "soil": [0.075, 0.050, 0.035], "slate": [0.095, 0.105, 0.125], "terra": [0.47, 0.17, 0.085], "iron": [0.035, 0.035, 0.038], "tide": [0.045, 0.085, 0.085]}
 const DEC = ["leafA", "leafY", "leafC", "leafP"]   # trees that turn in the fall
@@ -138,6 +138,7 @@ func thin():   # a plainer street for a slow device: only the nearest house in f
 func follow(vm):
 	dome.position = OX * M.cam.global_position; var e = vm == "ext"
 	if flora and visible: flora.follow(M.cam)
+	if spins.size() and visible and not is_processing(): _spin(M.get_process_delta_time())
 	if mine.size() and mine[0][0].visible != e: for q in mine: q[0].visible = e
 var packs = []; var t_ms = 0; var lots = []; var hills = []; var mounds = []; var pits = []; var packs_at = {}
 var solb = {}; var flrb = {}; var lotn = {}; var queue = []; var busy = false; var asked = {}; var full = 6; var gdat = {}; var grow = null
@@ -408,6 +409,7 @@ func _smat(nm: String, tint):   # a piece's own material, in the daylight of the
 	for k in base: m.set_shader_parameter(k, base[k])
 	m.set_shader_parameter("lp", lamp_all); m.set_shader_parameter("ln", lamp_all.size()); m.set_shader_parameter("nt", nt); return m
 func _piece(n, id, tint, f, on) -> Array:   # a thing standing outdoors, put together under n; gives back its materials
+	on = on or M.inner.has(id)
 	var a = M.assets[id]; var ms = []; var mi = MeshInstance3D.new(); mi.mesh = a.mesh; n.add_child(mi); mi.visibility_range_end = clampf(a.sp.length() * 40.0, 16.0, 160.0) if a.sp.length() < 4.0 else 0.0; var mn = M._main(a.mats, id)
 	for i in a.mats.size():
 		var nm = a.mats[i]; var own = nm.begins_with("@"); var m = _smat(f[nm][0] if f.has(nm) and not own else nm, f[nm][1] if f.has(nm) else tint if nm == mn or (own and not nm.ends_with("!") and mn.begins_with("@")) else null)
@@ -473,6 +475,7 @@ func _things(L, more_ = false):   # [id, [x, y, z], turn, color] in the street, 
 		if not M.assets.has(q[0]): continue
 		var a = M.assets[q[0]]; var n = Node3D.new(); n.position = M._v(q[1]); n.rotation.y = q[2]; var tilt = hm == null and q.size() > 4
 		if tilt: n.rotation.x = q[4]   # parked on a slope
+		if hm == null and q.size() > 6 and not tilt and not HELM.W.has(q[0]): var fl = _floor(n.position, n.position.y); if fl < 90.0 and fl > n.position.y: n.position.y = fl   # a car never stands lower than the floor under it
 		var boat = 99.0
 		if hm == null and q.size() > 6 and HELM.W.has(q[0]): boat = _afloat(q, n)
 		if hm == null and q.size() > 6: n.set_meta("key", q[6]); n.set_meta("id", q[0])   # a car: this is how it is known when it has been driven elsewhere
@@ -769,6 +772,15 @@ func cmd(d):
 	if d.has("yards"): for h in d.yards: yd.load_rows(h, d.yards[h])
 	if d.has("grow"): grow = Node3D.new(); grow.set_script(load("res://grow.gd")); add_child(grow); grow.start(self, d.grow)
 	if d.has("skip") and grow: grow.t = grow.end
+	if d.has("bld") and grow and is_instance_valid(grow): grow.cmd(d.bld)
+	if d.has("truck"):   # the moving truck waits at the curb in front of this house
+		if d.truck.get("at") != null: var w = d.truck.at; _things([["trk_box", [w[0], w[1], w[2]], w[3], d.truck.get("c"), 0.0, 1, "trk_box@move"]], true); M.emit("truck", {"p": [w[0], w[1], w[2]], "a": w[3]})
+		else: for h in H:
+			if h.id != d.truck.h: continue
+			var l = at_of(h.at) if LT.has(h.get("at", "")) else null; var p = l.origin if l != null else Vector3(h.x, 0, h.z); var r = _road(p); var v = _along(r); var o = p - r; o.y = 0; if v.cross(Vector3.UP).dot(o) < 0.0: v = -v
+			var q = r + v.cross(Vector3.UP) * 2.4 + v * 3.0; q.y = _floor(q, hill(q) + 0.4); if q.y > 90.0: q.y = hill(q)
+			_things([["trk_box", [q.x, q.y, q.z], atan2(v.x, v.z), d.truck.get("c"), 0.0, 1, "trk_box@move"]], true); M.emit("truck", {"p": [q.x, q.y, q.z], "a": atan2(v.x, v.z)})
+			break
 	if d.has("gt") and grow: grow.t = maxf(grow.t, float(d.gt))
 	if d.has("gz") and grow: grow.jump(float(d.gz))
 	if d.has("gf"): _film(float(d.gf))

@@ -6,7 +6,9 @@ COAL=dict(dj_tea=.12,dj_sto=.33,tf_frg=.5,da_stv=.4,da_kam=.45,vstove=.35,gw_ran
 CAND=dict(du_chd=2.2,candle=.25,candst=.25,brcan=.7,ccsti=.35,bdayc=.3,brlan=.35,wolan=.3,lantn=.3,diya=.6,chan2=2.4,ironc=2.4,ironc2=3.,irons=.6,ironf=1.3,go_chn=2.6,go_chs=1.8,go_lan=1.2,go_scn=.9,go_fla=1.3,go_can=.6,gr_chd=2.3,gr_sco=.9,gr_cst=.4,gr_hal=1.5,gw_cst=.25,pm_cdl=.25,no_gas=1.,no_gaw=.8,no_sco=.7,no_lmp=1.2,pr_cdl=.4,ri_cnd=.4,tu_chd=2.,tu_ch2=1.5,tu_sco=.8,tu_can=.45,th_scn=.7,th_lnt=.5,sv_cnd=.25,sv_fnd=.15,cs_chd=1.5,ps_chd=1.5,ps_sco=.8,tn_lan=.45,hj_can=.5,hj_cas=.5,hj_ca2=.5,hj_hav=.45,hj_mem=.2,hj_ha1=.7,hj_ha7=.7,hj_ha2=.7,hj_ha3=.7,hj_ha4=.7,hj_ha5=.6)
 AT=dict(candle=[(0,.052,0)],candst=[(-.001,.216,-.001)],brcan=[(.103,.432,0),(.052,.437,-.09),(0,.483,-.001),(-.103,.432,0),(-.053,.438,.089),(-.053,.437,-.089),(.052,.437,.09)],ccsti=[(-.07,.419,0),(.07,.479,0)],bdayc=[(.06,.238,0),(.037,.238,.047),(-.013,.238,.058),(-.054,.238,.026),(-.054,.238,-.026),(-.013,.238,-.058),(.037,.238,-.047)],brlan=[(0,.105,0)],wolan=[(0,.20,0)])   # where nothing in the model glows
 HT=dict(bdayc=.026,brlan=.035,wolan=.045)
-OTHER=dict(mstar=(0,.9),cg_hod=(1,.6),sv_hud=(1,.6),sl_hod=(1,.6))   # lamps that only looked lit
+OTHER=dict(mstar=(0,.9),khood=(1,.6),cg_hod=(1,.6),sv_hud=(1,.6),sl_hod=(1,.6))   # lamps that only looked lit
+# lights inside things, which come on with the door and never go out while it is open (or that always burn): strength, and how blue
+INNER=dict(ko_ven=.3,mr_ice=.28,mr_cou=.28,ko_sho=.25)
 def glow(i):
     m=I.mesh(i).p;q=[a for k in('glow','neon') for a in m.get(k,[])];P=[];F=[];n=0
     for a in q:P.append(a[0]);n+=len(a[0])
@@ -16,9 +18,12 @@ def comps(P,d=.022):   # flames that stand apart
     if len(P)<3:return [P]
     c=fcluster(linkage(P*[1,.25,1],'single'),d,'distance');return [P[c==k] for k in np.unique(c)]
 def run(K):
-    R=lambda L:[round(float(x),4) for x in L]
+    R=lambda L:[round(float(x),4) for x in L];import opener;N={e['id']:e['n'].lower() for e in K};L_={e['id']:e['l'] for e in K if e.get('l')}
     for e in K:
-        i=e['id'];e.pop('fl',None)
+        i=e['id'];e.pop('fl',None);e.pop('il',None)
+        if i in INNER or i.endswith('_o') and (i[:-2] in opener.LITOV or any(u in N.get(i[:-2],'') for u in('fridge','refrig','freezer'))):
+            Q=I.mesh(i).p.get('neon') or I.mesh(i).p.get('glow')
+            if Q:P=np.concatenate([a[0] for a in Q]);P=P[P[:,1]>P[:,1].max()-.07] if i!='ko_ven' else P*0+[-.1,1.3,.1];b=(P.min(0)+P.max(0))/2;e['il']=R([b[0],P[:,1].min()-.03,b[2]+.02])+[INNER.get(i,.26),0 if i[:-2] in opener.LITOV and i!='ys_wal_o' or i[:-2] in opener.OLDF else 1]
         if i in OTHER:
             P,_=glow(i);b=(P.min(0)+P.max(0))/2;k,s=OTHER[i]
             if k==1:b[1]=P[:,1].min()-.004

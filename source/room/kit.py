@@ -83,16 +83,20 @@ def hood():
     P=np.array([[-w/2,.09,0],[w/2,.09,0],[w/2,.09,d],[-w/2,.09,d],[-.17,.42,0],[.17,.42,0],[.17,.42,.28],[-.17,.42,.28]],float)
     for a,b,c,e in((3,2,6,7),(2,1,5,6),(0,3,7,4)):
         Q=P[[a,b,c,e]];o=Q[0];x=(Q[1]-Q[0])/np.linalg.norm(Q[1]-Q[0]);n=np.cross(Q[1]-Q[0],Q[3]-Q[0]);n/=np.linalg.norm(n);y=np.cross(n,x);m.add('front',Q,np.array([[0,1,2],[0,2,3]]),np.stack([(Q-o)@x,(Q-o)@y],1),(1,1,1),np.tile(n,(4,1)))
-    B(m,'front',.34,.55,.28,(0,.69,.14),r=.002,seg=.2);B(m,'black',w-.1,.004,d-.1,(0,.0,d/2),r=.001,seg=.4);return m
+    B(m,'front',.34,.55,.28,(0,.69,.14),r=.002,seg=.2);B(m,'black',w-.1,.004,d-.1,(0,.0,d/2),r=.001,seg=.4);[B(m,'glow',.07,.004,.045,(s*.22,-.003,d-.14),r=.0015,seg=.4) for s in(-1,1)];return m
 def fridge(o=False):
     m=M();w,h,D=.9,1.8,.68;t=.03;mat='enamel'
     for s in(-1,1):B(m,mat,t,h-.03,D,(s*(w/2-t/2),h/2+.015,0),r=.003,seg=.25)
     B(m,mat,w,t,D,(0,h-t/2,0),r=.003,seg=.25);B(m,mat,w-.02,h-.04,t,(0,h/2+.015,-D/2+t/2),r=.002,seg=.3);B(m,'black',w-.04,.03,D-.08,(0,.015,-.02),r=.002)
     B(m,mat,w-2*t,.04,D-.02,(0,.66,-.0),r=.002,seg=.25);B(m,'white',w-2*t,.02,D-.05,(0,.05,0),r=.002,seg=.25)
-    for y in(.95,1.22,1.49):B(m,'clear',w-2*t-.01,.008,D-.14,(0,y,-.05),r=.002,seg=.4);B(m,'white',w-2*t-.01,.022,.012,(0,y,D/2-.125),r=.003,seg=.3)
+    if o:
+        import opener as _o;_o.coldin(m,[-w/2+t,w/2-t,.682,h-t],-D/2+t,D/2-.004)
+    for y in(.95,1.22,1.49) if not o else ():B(m,'clear',w-2*t-.01,.008,D-.14,(0,y,-.05),r=.002,seg=.4);B(m,'white',w-2*t-.01,.022,.012,(0,y,D/2-.125),r=.003,seg=.3)
     for s in(-1,1):
         d=M();W=w/2-.003;B(d,mat,W,1.125,.055,(-s*W/2,0,0),r=.007,seg=.25)
-        bar(d,-s*(W-.05),0,.027,.6,True,'alu',.045,.009);m.merge(d,(s*w/2,1.235,D/2+.03),ry=s*1.75 if o else 0)
+        bar(d,-s*(W-.05),0,.027,.6,True,'alu',.045,.009)
+        if o:_o.coldleaf(d,[-s*W/2-W/2,-s*W/2+W/2,-.55,.55],-.0275)
+        m.merge(d,(s*w/2,1.235,D/2+.03),ry=s*1.75 if o else 0)
     B(m,mat,w-.004,.63,.055,(0,.345,D/2+.03+(.36 if o else 0)),r=.007,seg=.25);bar(m,0,.6,D/2+.057+(.36 if o else 0),.6,mat='alu',o=.045,r=.009)
     if o:
         for s in(-1,1):B(m,'white',.01,.26,.4,(s*(w/2-.06),.32,D/2+.16),r=.002,seg=.3)

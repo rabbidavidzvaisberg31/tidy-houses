@@ -277,8 +277,8 @@ import opener   # cabinets, desks, chests and ovens: their open selves are made 
 OPN=set(json.load(open('opn.json')));_have={c[0] for c in C}
 def _opn(c):
     if c[0] in opener.OWN:
-        o=opener.OWN[c[0]]();P=np.concatenate([q[0] for l in c[5]().p.values() for q in l]);o.sh=(P.min(0),P.max(0));o.pull=[];return o
-    r=c[5]();return r if not isinstance(r,K.M) else opener.opened(r,c[1],**opener.INFO.get(c[0],{}))
+        o=opener.OWN[c[0]]();P=np.concatenate([q[0] for l in c[5]().p.values() for q in l]);o.sh=(P.min(0),P.max(0));o.pull=[];o.rows=getattr(o,'rows',[]);return o
+    r=c[5]();return r if not isinstance(r,K.M) else opener.opened(r,c[1],**dict(opener.INFO.get(c[0],{}),id=c[0]))
 C+=[(c[0]+'_o','','',c[3],c[4],lambda c=c:_opn(c),*c[6:7]) for c in C if c[0] in OPN and c[0]+'_o' not in _have]
 _o=[c[0] for c in C]
 # sets that can be taken apart: how many objects (the biggest pieces lead), or which material leads; then what one is called

@@ -126,7 +126,8 @@ def snk():   # a washbasin with open space underneath, so a seat on wheels rolls
     b_(m,'ceramic',W,.10,.022,0,y+.045,-D/2+.011,WH,.008);cY(m,'steel',.022,.004,0,y-.1165,cz,ST,.022,20)
     zt=-D/2+.075;cY(m,'steel',.027,.05,0,y,zt,ST,.024,24);T(m,'steel',[(0,y+.045,zt),(0,y+.12,zt+.005),(0,y+.145,zt+.06),(0,y+.125,zt+.125)],.012,12,ST,k=1);T(m,'steel',[(0,y+.14,zt-.0),(0,y+.155,zt+.02),(0,y+.165,zt+.15)],.007,8,ST,k=1)
     T(m,'steel',[(0,y-.15,cz),(0,y-.20,cz),(0,y-.215,cz-.05),(0,y-.215,-D/2+.0)],.018,12,ST,k=0)
-    for s in(-1,1):b_(m,'steel',.03,.12,.20,s*.25,y-.15,-D/2+.10,ST,.004)
+    for s in(-1,1):b_(m,'steel',.03,.12,.20,s*.25,y-.15,-D/2+.10,ST,.004);cY(m,'steel',.016,y-.15,s*.25,0,-D/2+.035,ST,.016,16);cY(m,'steel',.032,.010,s*.25,0,-D/2+.035,ST,.030,20)   # slim legs against the wall: it stands by itself
+    b_(m,'steel',.50,.022,.022,0,.16,-D/2+.035,ST,.004)
     return m
 def bel():   # a doorbell that flashes as well as rings
     m=M();BW(m,'plas',.13,.19,.030,(0,0,.017),WH,r=.012,seg=5);o=M();S(o,'glow',.040,(0,0,0),(1,.97,.90),.35,22);m.merge(o,(0,.040,.033),0,1,pi/2);o=M();ring(o,'plas',.043,.005,(0,0,0),(.70,.72,.74),30,pi/2);m.merge(o,(0,.040,.033))

@@ -26,8 +26,11 @@ func tick() -> bool:   # true while a pendulum is swinging in view
 	for q in L:
 		if not is_instance_valid(q[0]): gone = true; continue
 		var n = q[0]; var k = int(q[1][0])
-		if k != 3 and not fresh: continue
+		if k != 3 and k != 7 and not fresh: continue
 		if not n.is_visible_in_tree() or e.distance_squared_to(n.global_position) > (100.0 if k == 3 else 900.0): continue
+		if k == 7:   # the shaft in a windmill goes round with its sails
+			if M.turns.size(): n.rotation.z = M.sa; sw = true
+			continue
 		if k == 3: n.rotation.z = 0.065 * sin(Time.get_ticks_msec() * 0.001 * sqrt(9.81 / maxf(q[1][5], 0.05))); sw = sw or M.cam.is_position_in_frustum(n.global_position); continue
 		_pose(q, s)
 	if gone: L = L.filter(func(q): return is_instance_valid(q[0]))
@@ -36,7 +39,7 @@ func _pose(q, s):   # what one hand shows at this second of the day
 	var n = q[0]; var k = int(q[1][0]); var si = int(s)
 	if k == 6:
 		if q[2] != si / 60: q[2] = si / 60; n.mesh = _digits(q[1], si)
-	elif k != 3:
+	elif k != 3 and k != 7:
 		var a = [s / 43200.0, fmod(s, 3600.0) / 3600.0, floorf(fmod(s, 60.0)) / 60.0, 0.0, s / 86400.0 - 0.5, s / 86400.0 - 0.5 - moon][k] * TAU
 		if int(q[1][4]) == 0: n.rotation.z = -a
 		else: n.rotation.y = -a
