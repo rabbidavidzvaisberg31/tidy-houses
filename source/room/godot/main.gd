@@ -2440,7 +2440,8 @@ func _lamps(moved: bool):
 	if R.get("lift") != null: for c in R.lift.get("cells", []): amb[int(c)] = Vector3(1.0, 0.80, 0.60) * 0.8 * day.k   # an elevator has a light of its own
 	for it in all:   # soft light that fills the room, with a little for the rooms next door
 		var lv = _lcv(it); var c = (lv if lv != null else Vector3(1.0, 0.52, 0.2) if fires.has(it.id) else Vector3(1.0, 0.78, 0.56)) * _lmp(it.id)[2] * day.k * (0.07 if it in L else 0.2); amb[it.r] += c
-		for q in RM[it.r].dr: amb[q[4]] += c * 0.16
+		var nb = {}; for q in RM[it.r].dr: nb[q[4]] = 1   # once for each room next door, however many openings lead there
+		for q in nb: amb[q] += c * 0.16
 		for q in RM[it.r].wells: amb[q[5]] += c * 0.3
 	for i in lit_n:
 		if L[i] == null: rms[i] = -1; lamp_at[i] = null; continue

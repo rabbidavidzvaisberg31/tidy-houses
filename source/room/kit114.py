@@ -493,5 +493,5 @@ add12(_n,'Bathroom',[('rc_chg','Fold-down baby changing table',_h+'family public
 add12(_n,'Gym',[('rc_sqt','Squash court other side wall line',_h+'markings paint',rcsqt)],'w')
 add12(_n,'Gym',[('rc_tr1','Running track lines, long straight',_h+'lanes markings paint',lambda:rctrs(14.12)),('rc_tr2','Running track lines, short straight',_h+'lanes markings paint',lambda:rctrs(9.46)),('rc_tr3','Running track lines, corner',_h+'lanes markings paint curve',rctrc)])
 add12(_n,'Heating and cooling',[('rc_fan','Giant slow fan',_h+'ceiling air high hall',rcfan),('rc_dct','Round duct of cloth',_h+'ceiling air vent high hall',rcdct,['#ffffff','#c2412f','#2c5b85','#6f7376','#d9a23a'])],'c')
-LAMP.update(rc_lgt=(1,1.9),rc_hib=(1,3.2),rc_scb=(0,.5),rc_msk=(0,.6),rc_tro=(0,.4))
+LAMP.update(rc_lgt=(1,.95),rc_hib=(1,1.5),rc_scb=(0,.5),rc_msk=(0,.6),rc_tro=(0,.4))
 KIT2+=KIT12[K114:]

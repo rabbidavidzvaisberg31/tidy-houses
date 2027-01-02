@@ -42,3 +42,5 @@ Sans famille|Hector Malot|Nobody’s Boy, France, 1878
 Les Anciens Canadiens|P. Aubert de Gaspé|The Canadians of Old, Quebec, 1863
 Angéline de Montbrun|Laure Conan|Quebec, 1880s
 La Légende d’un peuple|Louis Fréchette|The Legend of a People, Quebec, 1887
+Stella|Émeric Bergeaud|Paris, 1859: often called the first Haitian novel
+Thémistocle-Épaminondas Labasterre|Frédéric Marcelin|a Haitian novel, Paris 1901

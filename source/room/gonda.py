@@ -133,7 +133,7 @@ def outside(g,wins,doors,glass):
         for j in range(k):
             u=a+l*(j+.5)/k;bx_(.56,.46,.34,u,yb+hh+.28,.20,BA);bx_(.42,.14,.28,u,yb+hh+.58,.20,BA);bx_(.24,.13,.20,u,yb+hh+.71,.20,BA)
     xo,zf,zb=X1+E+DT,E+DT,Z0-E-DT;tx=HS+E+DT
-    para(2,-xo,xo,zf,.52);para(0,-xo,-tx,zb,.52);para(0,tx,xo,zb,.52);para(1,-7.35,-3.45,-xo,.52);para(3,-7.35,-3.45,xo,.52)
+    xp=8.86;para(2,-xp,xp,zf,.52);para(0,-xp,-tx,zb,.52);para(0,tx,xp,zb,.52);para(1,-7.35,-3.45,-xo,.52);para(3,-7.35,-3.45,xo,.52)
     for s in(-1,1):   # where a tower's door opens: stone on both sides of it
         for z,(p,q) in((-1.0,((-3.5,-1.46),(-.54,zf-.5))),(-9.8,((zb+.5,-10.26),(-9.34,-7.3)))):
             for a_,b_ in(p,q):B(.10,1.10,b_-a_,(s*(X1+.01),U2+.55,(a_+b_)/2),PL_);B(.16,.08,b_-a_,(s*(X1+.0),U2+1.12,(a_+b_)/2),TU)
