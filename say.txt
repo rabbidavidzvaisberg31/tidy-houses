@@ -1,0 +1,5 @@
+sandbox_extension_issue_file failed for /tmp/ddm/Build/Products/Debug-maccatalyst/MyHouse.app: 1 (Operation not permitted)
+2027-01-02 12:02:49.389 MyHouse[46066:104888] house: STAGE Loading
+2027-01-02 12:02:50.811 MyHouse[46066:104888] house: STAGE Opening the door
+2027-01-02 12:02:57.552 MyHouse[46066:104888] house: STAGE Bringing in the furniture
+2027-01-02 12:03:17.147 MyHouse[46066:104888] house: READY 28353
