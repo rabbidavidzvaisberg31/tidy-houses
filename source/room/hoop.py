@@ -254,11 +254,13 @@ def ring(t,g,EXT,p,lvs):   # the round opening: a rim on both faces, a warm lini
             a,b=A[i],A[i+1];V=np.array([(CX+R_*cos(u),CY+R_*sin(u),z) for z in zs for u in(a,b)]);N=np.array([(-cos(u),-sin(u),0) for z in zs for u in(a,b)]);f=[]
             gate=(-1.90-D_,-.40+D_) if c[i]<0 else (.05-D_,1.55+D_)
             for j in range(nz-1):
-                if CY+R_*min(s[i],s[i+1])<DK+.14 and gate[0]<(zs[j]+zs[j+1])/2<gate[1]:continue   # nothing stands in front of the two gates
+                if CY+R_*min(s[i],s[i+1])<DK+2.34 and s[i]<0 and gate[0]<(zs[j]+zs[j+1])/2<gate[1]:continue   # nothing stands in front of the two gates
                 k=2*j;f+=[(k,k+1,k+3),(k,k+3,k+2)]
             f=np.array(f);f=f if np.cross(V[1]-V[0],V[3]-V[0])@N[0]>0 else f[:,::-1];W.add('oak#c08a58',V,f,np.c_[V[:,2],np.repeat(0,len(V))+np.tile((a*R_,b*R_),nz)],(1,1,1),N)
         for i in range(0,n_,3):   # fine dark joints across the lining
-            if CY+R_*s[i]>DK+.1 and keep(min(i,n_-1)):t.B(.02,.012,2*Z_-.02,(CX+(R_-.006)*c[i],CY+(R_-.006)*s[i],0),'black',rz=A[i]+pi/2 if 0 else A[i]-pi/2)
+            if CY+R_*s[i]>DK+.1 and keep(min(i,n_-1)):
+                gate=(-1.90-D_,-.40+D_) if c[i]<0 else (.05-D_,1.55+D_);low=CY+R_*s[i]<DK+2.34 and s[i]<0
+                for a_,b_ in([(-Z_+.01,gate[0]),(gate[1],Z_-.01)] if low else [(-Z_+.01,Z_-.01)]):t.B(.02,.012,b_-a_,(CX+(R_-.006)*c[i],CY+(R_-.006)*s[i],(a_+b_)/2),'black',rz=A[i]-pi/2)
         for z in(-4.2,0,4.2):   # rings of light
             for i in range(n_):
                 if CY+R_*(s[i]+s[i+1])/2<DK+.6 or not keep(i):continue

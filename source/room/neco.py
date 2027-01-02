@@ -35,7 +35,7 @@ def planes(PL,wins,doors):
         yo=WT-(xo-XA)*WL;W(w,3,z0,z1,GY,-.06,q*xo);W(w,0,z0,z1,-.06,yo,q*xo);a,b=sorted((q*XA,q*xo));L=b-a;h=WT-yo
         for w2,at in((0,z0),(2,z1)):W(w2,3,a,b,GY,-.06,at);W(w2,0,a,b,-.06,yo,at);W(w2,0,a,b,yo,WT,at,[(0,h),(L,h),(0 if q>0 else L,0)])
         s.slope((q*XA,WT+.03,z0-.28),(0,0,1),z1-z0+.56,(q,-WL,0),(xo-XA+.30)*np.hypot(1,WL),(q*WL,1,0))
-    s.gable_z(-1.6,1.6,ZF,6.3,2.76,.62,.22,.24,walls=(2,),mat=1)
+    s.gable_z(-1.6,1.6,ZF+.19,6.3,2.76,.62,.22,.24,walls=(2,),mat=1)
     for w,a,b,at in((2,-1.6,1.6,6.3),(1,ZF,6.3,-1.6),(3,ZF,6.3,1.6),(0,-XA,XA,-7.2),(1,-7.2,ZB,-XA),(3,-7.2,ZB,XA),(2,5.86,8.0,2.7),(3,1.54,2.7,8.0)):W(w,3,a,b,GY,-.02,at)
 def outside(g,wins,doors,glass):
     t=Trim(g,EXT,GY);B,bar=t.B,t.bar
