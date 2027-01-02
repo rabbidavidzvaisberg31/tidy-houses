@@ -2534,6 +2534,10 @@ func _mirrors() -> int:   # one looking glass a picture, whichever has aged the 
 		if d < 0.01: continue
 		var seen = false
 		for q in [Vector2.ZERO, Vector2(-0.5, -0.5), Vector2(0.5, -0.5), Vector2(-0.5, 0.5), Vector2(0.5, 0.5)]: seen = seen or cam.is_position_in_frustum(c + r * a.ms.x * q.x + up * a.ms.y * q.y)
+		if not seen:   # close up none of those five may be in view: try the glass all over
+			var fw = -cam.global_basis.z; var o = eye - c; var fd = -fw.dot(n)
+			for p in [o, o + fw * (d / fd) if fd > 0.05 else o] + range(35).map(func(i): return r * a.ms.x * ((i % 5) / 4.0 - 0.5) + up * a.ms.y * ((i / 5) / 6.0 - 0.5)):
+				if cam.is_position_in_frustum(c + r * clampf(p.dot(r), -a.ms.x * 0.5, a.ms.x * 0.5) + up * clampf(p.dot(up), -a.ms.y * 0.5, a.ms.y * 0.5)): seen = true; break
 		if seen: L.append([g, a, c, n, up, r, d, eye])
 	if L.is_empty(): return 0
 	var n0 = L.size(); mir_in = false   # a glass that faces another one: it is pictured as the first one sees it, and each shows the other's last picture, so the two go on into the distance
