@@ -210,9 +210,9 @@ func _holes():   # cut the lawn open over every pond and pool
 		m.set_shader_parameter("hn", A.size())
 		if A.size(): m.set_shader_parameter("ha", A); m.set_shader_parameter("hb", B); m.set_shader_parameter("hm", atlas.t)
 func lamps(force = false):   # the lit lamps nearest to where you are
-	var c = S.tgt if S.own == "" else S.OX.origin
-	if not force and lkey.y != INF and Vector2(c.x - lkey.x, c.z - lkey.z).length() < 4.0: return
-	lkey = Vector3(c.x, 0, c.z); var L = []
+	var c = S.tgt if S.own == "" else S.OX * M.gt; c.y = c.y if S.own != "" else 0.0   # in a house: where you stand, and on which floor
+	if not force and lkey.y != INF and c.distance_to(lkey) < 3.0: return
+	lkey = c; var L = []
 	for u in it:
 		var e = it[u]
 		if e.on and M.LAMPS.has(e.id) and M.LAMPS[e.id][0] != null: var q = S.loc(e.n.global_transform) * M.LAMPS[e.id][0]; L.append(Vector4(q.x, q.y, q.z, 0.30 if M.defs[e.id].s[1] < 1.2 else 0.5))
@@ -220,7 +220,7 @@ func lamps(force = false):   # the lit lamps nearest to where you are
 		for it_ in M.items.values():
 			if it_.on and M.LAMPS.has(it_.id) and it_.r < M.RM.size() and M.RM[it_.r].out != null and M.LAMPS[it_.id][0] != null: var p = S.OX * (it_.n.global_transform * M._bulb(it_)); L.append(Vector4(p.x, p.y, p.z, clampf(M.LAMPS[it_.id][2] * 1.1, 0.5, 1.5)))
 	L.append_array(S.porch)
-	var f = func(q): return Vector2(q.x - c.x, q.z - c.z).length_squared()
+	var f = func(q): return Vector2(q.x - c.x, q.z - c.z).length_squared() + (pow((q.y - c.y) * 2.0, 2) if S.own != "" else 0.0)
 	var A = L.map(func(q): return [f.call(q), q]) + S.lps.map(func(q): return [f.call(q) * 0.5, q]); A.sort_custom(func(a, b): return a[0] < b[0]); A = A.slice(0, 24).map(func(q): return Vector4(q[1].x, q[1].y, q[1].z, q[1].w * S.lampk)); S.lamp_all = A
 	for m in all_mats() + S.tmat + S.grp.map(func(e): return e[1]) + ([S.blades.material_override] if S.blades else []): m.set_shader_parameter("lp", A); m.set_shader_parameter("ln", A.size())
 func all_mats() -> Array:

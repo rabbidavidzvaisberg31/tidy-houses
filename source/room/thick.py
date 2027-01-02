@@ -3,15 +3,15 @@ so that the rooms, and everything in them, stay where they are. Used by house.py
 import numpy as np
 BASE=.14
 # whole thickness in meters
-T=dict(sanaa=.60,gonda=.70,haban=.56,lagos=.44,telav=.26,scot=.70,thai=.14,sydn=.30,hanoi=.24,andal=.46,gyre=.30,gyrea=.30,gyreb=.30,gyrec=.30,djen=.50,pueb=.70,oasis=.50,cairo=.50,jord=.60,levan=.50,tokyo=.26,hoop=.30,hoopa=.30,hoopb=.30,hoopc=.30,havel=.60,persi=.55,tashk=.50,himal=.46,colon=.34,recre=.28,libr=.42,pent=.36,penta=.36,pentb=.36,pentc=.36,pentd=.36,cotta=.60,villa=.50,brown=.36,paris=.50,dutch=.36,school=.46,factory=.50,vien=.55,venez=.46,neocl=.40,montr=.36,cresc=.42,riad=.50,jer=.70,swah=.50,
+T=dict(sanaa=.60,gonda=.70,haban=.56,baire=.44,lagos=.44,telav=.26,scot=.70,thai=.14,sydn=.30,hanoi=.24,andal=.46,gyre=.30,gyrea=.30,gyreb=.30,gyrec=.30,djen=.50,pueb=.70,oasis=.50,cairo=.50,jord=.60,levan=.50,tokyo=.26,hoop=.30,hoopa=.30,hoopb=.30,hoopc=.30,havel=.60,persi=.55,tashk=.50,himal=.46,colon=.34,recre=.28,libr=.42,pent=.36,penta=.36,pentb=.36,pentc=.36,pentd=.36,cotta=.60,villa=.50,brown=.36,paris=.50,dutch=.36,school=.46,factory=.50,vien=.55,venez=.46,neocl=.40,montr=.36,cresc=.42,riad=.50,jer=.70,swah=.50,
  bavar=.46,bauh=.30,sovi=.32,lodge=.30,octa=.40,castle=.80,lhouse=.60,chato=.80,bohem=.90,earth=.28)
-PARTY={'haban','beij','hanok','sydn','hanoi','pueb','djen','andal','brown','paris','dutch','vien','venez','cresc','riad','swah','montr','sovi','barca','jer','sanfr','factory','havel','tashk','persi','cairo','oasis'}   # stand wall to wall with their neighbors: the walls between them keep their place
+PARTY={'haban','baire','beij','hanok','sydn','hanoi','pueb','djen','andal','brown','paris','dutch','vien','venez','cresc','riad','swah','montr','sovi','barca','jer','sanfr','factory','havel','tashk','persi','cairo','oasis'}   # stand wall to wall with their neighbors: the walls between them keep their place
 THINR={'octa':('cup',),'lhouse':('lamp',)}   # light lookouts on top: wood, iron and glass, as thin as ever
 TOWER={'lhouse'}   # only the round tower is masonry, the keeper's house beside it is a light frame
 OWN={'lagos','telav','gyre','gyrea','gyreb','gyrec','jord','levan','hoop','hoopa','hoopb','hoopc','himal','octa','pent','penta','pentb','pentc','pentd'}   # drawn with its thick walls in its own file
 PORCH={'himal'}   # of these, the ones whose porches still move out by themselves
 STOOP={'bohem':('porch',-2.5,2.5,16.14,17.70)}   # a landing in front of a gateway: the gateway grows narrower, the landing moves out with the front
-COURT={'haban','sydn','djen','pueb','andal','riad','jer','swah','havel','tashk','persi','cairo','oasis'}   # houses round a court: only the walls to the street and the back grow, the court keeps its size
+COURT={'haban','baire','sydn','djen','pueb','andal','riad','jer','swah','havel','tashk','persi','cairo','oasis'}   # houses round a court: only the walls to the street and the back grow, the court keeps its size
 THATCH={'cotta':('trenc','pine')}
 MANSARD={'paris'}   # steep attic roofs move out whole, with their dormers
 MAPONLY=dict(nasr=.44,barca=.60,deco=.26,mill=.60,bunkr=.60,glas=.24,calco=.22,spanish=.24,greek=.18,tudor=.20,finca=.22,kyoto=.14,dacha=.20,torf=1.0,svalb=.24,stak=.22)   # only drawn so on the floor map: earth all round, or a light wall that is right as it is
@@ -26,7 +26,7 @@ class Thick:
         s.thin={i for i,r in enumerate(s.R) if r[0] in THINR.get(nm,())};ins=[i for i in range(len(s.R)) if i not in s.out];s.ins=ins;s.ytop=min(s.y[i] for i in s.thin) if s.thin else None;s.xm=(min(s.R[i][2] for i in ins),max(s.R[i][3] for i in ins));s.W=[];s.s={};s.new=list(s.R);s.zm=(min(s.R[i][4] for i in ins),max(s.R[i][5] for i in ins)) if s.nm in COURT else None
         if s.on:
             for k in s.out:
-                if s.nm not in TOWER and (s.nm not in OWN or s.nm in PORCH):s._outdoor(k)
+                if s.nm not in TOWER and (s.nm not in OWN or s.nm in PORCH) and k not in Hs.get('fix',()):s._outdoor(k)
             K=[k for k in s.out if k in s.s]
             for a in K:   # two courts that moved into one another: the paving of the one that moved ends where the other begins
                 for b in K:
