@@ -379,5 +379,5 @@ add12(_n,'Workshop',[('lr_prs','Book press',_h+'binding mending repair glue iron
 add12(_n,'Little things',[('lr_cas','Glass case with shells, crystals and fossils',_h+'museum display science minerals ammonite',cabine,WTL),('lr_rar','Glass case with old books',_h+'museum display rare books',rarec,WTL),('lr_lan','Magic lantern on a stand',_h+'slide projector lecture lens slides',lanter)])
 add12(_n,'Little things',[('lr_old','Shelf of old leather books',_h+'antique rare volumes set row',oldrow,WTL),('lr_ol2','Another shelf of old leather books',_h+'antique rare volumes set row',lambda:oldrow(seed=11),WTL)])
 add12(_n,'Bathroom',[('lr_stl','Marble bathroom stall',_h+'toilet partition cubicle door public',stallw),('lr_stl_o','','',lambda:stallw(True))])
-LAMP.update(lr_bks=(0,.35),lr_bk2=(0,.35),lr_tab=(1,.8),lr_tor=(0,1.4),lr_lan=(0,.25),lr_chn=(1,2.6),lr_ch2=(1,2.0))
+LAMP.update(lr_bks=(0,.10),lr_bk2=(0,.10),lr_tab=(1,.45),lr_tor=(0,.7),lr_lan=(0,.25),lr_chn=(1,1.5),lr_ch2=(1,1.4))
 KIT2+=KIT12[K112:]

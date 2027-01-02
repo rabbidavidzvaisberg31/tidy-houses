@@ -2414,7 +2414,9 @@ func _lamps(moved: bool):
 	burn = fires.size() > 0 and L.any(func(a): return fires.has(a.id) and st[a.r] > 0)
 	if L.is_empty() and lit_n == 0: return
 	var all = L.duplicate(); var pr = func(a): return _lmp(a.id)[2] + (20.0 if a.r == cur else 10.0 if st[a.r] == 1 else 0.0)
-	L.sort_custom(func(a, b): return pr.call(a) > pr.call(b) or (pr.call(a) == pr.call(b) and a.u < b.u)); var inl = L.filter(func(a): return inner.has(a.id) and not LAMPS.has(a.id) and a.r == cur).slice(0, 2); L = L.filter(func(a): return not inner.has(a.id) or LAMPS.has(a.id)).slice(0, 8 - inl.size()) + inl
+	L.sort_custom(func(a, b): return pr.call(a) > pr.call(b) or (pr.call(a) == pr.call(b) and a.u < b.u)); var inl = L.filter(func(a): return inner.has(a.id) and not LAMPS.has(a.id) and a.r == cur).slice(0, 2); L = L.filter(func(a): return not inner.has(a.id) or LAMPS.has(a.id))
+	var weak = L.filter(func(a): return _lmp(a.id)[2] < 0.15); var mine = L.filter(func(a): return a.r == cur and not a in weak); var seen = L.filter(func(a): return a.r != cur and st[a.r] == 1 and not a in weak); var far = L.filter(func(a): return a.r != cur and st[a.r] != 1 and not a in weak)   # up to five here, then the rooms seen from here get theirs, then the rest
+	L = (mine.slice(0, 5) + seen.slice(0, 3) + mine.slice(5) + seen.slice(3) + weak + far).slice(0, 8 - inl.size()) + inl
 	var hd = L.slice(0, 4); var o4 = [null, null, null, null]   # a lamp that already has its shadows keeps its place, and one that must give it up lets them fade first
 	for i in 4:
 		if lamp_at[i] == null: continue

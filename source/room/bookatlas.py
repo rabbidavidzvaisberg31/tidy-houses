@@ -11,7 +11,7 @@ SC,LC,LN,AX=128,32,5,32   # cells along a back; cells in a line of a label, line
 OLD=[x.split('|') for x in open(R+'books/old.txt').read().strip().split('\n')]
 rows=lambda f:[x.split('|') for x in unicodedata.normalize('NFC',open(R+'books/'+f).read()).strip().split('\n') if x and x[0]!='#']
 KID={x.strip() for x in open(R+'books/kids.txt').read().split('\n') if x.strip()}
-SCR=[('arab',0x600,0x6ff),('hebr',0x590,0x5ff),('deva',0x900,0x97f),('beng',0x980,0x9ff),('taml',0xb80,0xbff),('mlym',0xd00,0xd7f),('telu',0xc00,0xc7f),('thai',0xe00,0xe7f),('armn',0x530,0x58f),('geor',0x10a0,0x10ff),('kore',0xac00,0xd7af),('jpan',0x3040,0x30ff)]
+SCR=[('arab',0x600,0x6ff),('hebr',0x590,0x5ff),('deva',0x900,0x97f),('beng',0x980,0x9ff),('taml',0xb80,0xbff),('mlym',0xd00,0xd7f),('telu',0xc00,0xc7f),('thai',0xe00,0xe7f),('armn',0x530,0x58f),('ethi',0x1200,0x139f),('geor',0x10a0,0x10ff),('kore',0xac00,0xd7af),('jpan',0x3040,0x30ff)]
 FORCE={}   # words that need the letters of one country
 def script(s):
     if s in FORCE:return FORCE[s]
@@ -19,7 +19,7 @@ def script(s):
         if any(a<=ord(c)<=b for c in s):return k
     if any(0x4e00<=ord(c)<=0x9fff for c in s):return 'hant'
     return 'latn' if any(0x370<=ord(c)<=0x52f for c in s) else ''
-WHOLE=('arab','hebr','deva','beng','taml','mlym','telu','thai');TALL=('hant','jpan','kore')
+WHOLE=('arab','hebr','deva','beng','taml','mlym','telu','thai','ethi');TALL=('hant','jpan','kore')
 _f={};_c={}
 def font(k,s=EM*2):
     if (k,s) not in _f:
@@ -163,7 +163,7 @@ def segs(sets,rng):   # rows of eight volumes: first a row of every work, then t
     R_=[[(w,vs[j]) for j in range(0,len(vs)-7,8)] for w,vs in sets];out=[]
     for j in range(max(map(len,R_))):q=[r[j] for r in R_ if len(r)>j];rng.shuffle(q);out+=[(int(w),int(v)) for w,v in q]
     return out
-REG=dict(world=0,en=0,ar=['ar'],arfr=['ar','fr'],jer=['he','ar'],he=['he','|','en','de'],uz=['uz','ru'],fa=['fa'],es=['es'],ca=['ca','es'],sw=['sw','ar','|','en'],ja=['ja'],ko=['ko'],zh=['zh'],hi=['hi'],hiur=['hi','ur'],gulf=['ar','en','hi','ur','ml'],de=['de'],cs=['cs','de','|','fr','it','es','nl','ru','uk'],frx=['fr','|','it','es','de','nl'],fr=['fr'],fren=['fr','en'],nl=['nl','|','en'],it=['it'],ruuk=['ru','uk'],nb=['nb'],isl=['is'],alps=['de','fr','it'],pt=['pt'],lag=['en','|','pt'],vi=['vi'],th=['th'],story=['de','fr','en'])
+REG=dict(world=0,en=0,ar=['ar'],arfr=['ar','fr'],jer=['he','ar'],he=['he','|','en','de'],uz=['uz','ru'],fa=['fa'],es=['es'],ca=['ca','es'],sw=['sw','ar','|','en'],ja=['ja'],ko=['ko'],zh=['zh'],am=['am'],hi=['hi'],hiur=['hi','ur'],gulf=['ar','en','hi','ur','ml'],de=['de'],cs=['cs','de','|','fr','it','es','nl','ru','uk'],frx=['fr','|','it','es','de','nl'],fr=['fr'],fren=['fr','en'],nl=['nl','|','en'],it=['it'],ruuk=['ru','uk'],nb=['nb'],isl=['is'],alps=['de','fr','it'],pt=['pt'],lag=['en','|','pt'],vi=['vi'],th=['th'],story=['de','fr','en'])
 SETS=dict(cs=(84,12),frx=(104,15),fren=(14,4),nl=(14,3),it=(9,3),es=(10,3))   # how many series of 72 volumes: thick ones, thin ones
 MADE='Invented for this game'
 JOIN=dict(ja='',zh='')

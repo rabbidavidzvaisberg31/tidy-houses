@@ -5,7 +5,7 @@ import sys,json,math,re,os
 from fixlib import C
 from alarms import mesh,hit
 NO={'wald','tent','prk','grdn'}
-EU={'haban','beij','hanok','hanoi','djen','nasr','andal','oasis','cairo','jord','levan','persi','tashk','hoop','hoopa','hoopb','hoopc','svalb','torf','dacha','villa','paris','vien','barca','venez','dutch','chalet','bavar','chato','bohem','finca','bauh','sovi','jer','telav','riad','castle','greekx','mill','cargo'};BR={'onda'};IND={'himal','havel'};UK={'lagos','scot','gyre','gyrea','gyreb','gyrec','cresc','cotta','sheph'}
+EU={'gonda','haban','beij','hanok','hanoi','djen','nasr','andal','oasis','cairo','jord','levan','persi','tashk','hoop','hoopa','hoopb','hoopc','svalb','torf','dacha','villa','paris','vien','barca','venez','dutch','chalet','bavar','chato','bohem','finca','bauh','sovi','jer','telav','riad','castle','greekx','mill','cargo'};BR={'onda'};IND={'himal','havel'};UK={'lagos','scot','gyre','gyrea','gyreb','gyrec','cresc','cotta','sheph'}
 MAT={'brass':'gyre gyrea gyreb gyrec vic brown paris vien barca neocl greek chato bohem castle cresc sanfr octa tudor montr venez libr','steel':'recre glas calco factory yach sailb bunkr camper hoop hoopa hoopb hoopc marin tokyo stak','black':'scot cargo pomo'}
 ADD={'jord':[(0,1,2,.08,1.58,0.,3.142)],'beij':[(0,12,1,-3.08,1.1,7.85,1.571),(0,13,1,.02,1.1,7.75,1.571),(0,10,3,-5.32,1.1,7.85,-1.571)]}   # switches where no door asks for one: kind, room, wall, x, y, z, turn
 HIDE={'cairo':[(7,1)]}   # a switch the lining of an arch would cover

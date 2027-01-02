@@ -462,3 +462,4 @@ exec(open(__file__.replace("kit2.py","kit130.py")).read(),dict(N7));exec(open(__
 exec(open(__file__.replace("kit2.py","kit147.py")).read(),dict(N7))
 exec(open(__file__.replace("kit2.py","kit148.py")).read(),dict(N7))
 exec(open(__file__.replace("kit2.py","kit149.py")).read(),dict(N7))
+exec(open(__file__.replace("kit2.py","kit150.py")).read(),dict(N7))

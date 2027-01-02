@@ -1,0 +1,6 @@
+name Amharic
+rev
+f አጭር ታሪክ;ምስጢር=The Secret of;ጉዞ=The Journey of;ሕልም=The Dream of;መጽሐፍ=The Book of;ዓለም=The World of;ጥበብ=The Wisdom of;ትዝታ=Memories of;ቋንቋ=The Language of;ዘፈን=The Song of;ካርታ=The Map of;መዝገበ ቃላት=A Dictionary of;ሙዚየም=The Museum of;መንግሥት=The Kingdom of;ወዳጆች=The Friends of;ፍልስፍና=The Philosophy of;ሳይንስ=The Science of;ጥላ=The Shadow of;ተረት=The Tale of;ትምህርት ቤት=The School of
+n የሻይ;የቡና;የዳቦ;የሾርባ;የሎሚ;የሽንኩርት;የጨው;የማር;የጃንጥላ;የባርኔጣ;የአዝራር;የጫማ=the Shoe;የካልሲ=the Sock;የቁልፍ;የበር;የመስኮት;የደረጃ;የወንበር;የጀበና=the Coffee Pot;የማንኪያ;የሰዓት;የመስታወት;የመብራት;የጨረቃ;የነፋስ;የዝናብ;የደመና;የድመት;የፍየል;የቀንድ አውጣ;የንብ=the Bee;የድንቢጥ;የብስክሌት;የትዕግሥት;የዝምታ;የሳቅ;የእንቅልፍ=Sleep;የቅርጫት=the Basket;የሹክሹክታ;የኪስ
+a አልማዝ ብራና;ከበደ ቀለም;ሰላም ወረቀት;ታደሰ ብዕር;ሂሩት መደርደሪያ;አበበ ምዕራፍ;ዘነበ ገጽ;ሐና ፊደል
+ልብ ወለድ ታሪክ|አፈወርቅ ገብረ ኢየሱስ|An Imagined Story, printed in Rome in 1908; often called the first novel in Amharic
