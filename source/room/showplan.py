@@ -4,7 +4,7 @@ W=19.5;HT=6.2
 # section: its sign, its pair of stand columns (0 left .. 3 right, seen from the door), front or back half, houses. The order here is the order of the house list:
 # the regions of the world by the alphabet, each with a sign of its own, then the kinds of homes that belong to no region
 SECT=[('Africa',2,0,['riad','swah','cairo','oasis','djen','gonda','lagos']),
- ('Asia',1,0,['kyoto','tokyo','hanok','beij','thai','havel','himal','tashk','hanoi','hoop']),
+ ('Asia',1,0,['kyoto','tokyo','hanok','beij','singa','thai','havel','himal','tashk','hanoi','hoop']),
  ('Europe: cities',1,1,['andal','nasr','venez','dutch','cresc','paris','barca','vien','glas','bauh','cargo','sovi']),
  ('Europe: country',0,0,['villa','cotta','chalet','bavar','mill','dacha','torf','svalb','scot','castle','chato','bohem']),
  ('Latin America',3,1,['finca','palaf','pueb','haban','baire','haiti']),

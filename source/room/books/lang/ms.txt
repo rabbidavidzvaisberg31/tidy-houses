@@ -1,0 +1,6 @@
+name Malay
+f Sejarah Ringkas;Kehidupan Rahsia;Pujian untuk;Falsafah;Kitab Besar;Memoir;Misteri;Pengembaraan;Impian;Seni;Sains;Kembalinya;Teori;Muzium;Kerajaan;Perbicaraan;Sahabat;Kebijaksanaan;Bahasa;Geografi;Lagu-lagu;Atlas;Kamus;Pemberontakan
+n Teh;Kopi;Roti;Sup;Limau;Bawang;Garam;Madu;Payung;Topi;Butang;Selipar;Stoking yang Hilang;Kunci;Pintu;Tingkap;Tangga;Kerusi;Teko;Sudu;Jam;Cermin;Lampu;Bulan;Angin;Hujan;Awan;Kucing;Kambing;Siput;Nyamuk;Burung Pipit;Basikal;Kesabaran;Kesunyian;Ketawa;Tidur Sekejap;Kuap;Bisikan;Poket
+a Siti Kertas;Ahmad Dakwat;Zainab Rak;Rahim Pena;Aminah Bab;Salleh Jilid
+Hikayat Abdullah|Abdullah bin Abdul Kadir|The Story of Abdullah, his own life, printed in Singapore in 1849
+Kisah Pelayaran Abdullah|Abdullah bin Abdul Kadir|The Voyage of Abdullah, a travel book in Malay, 1838
